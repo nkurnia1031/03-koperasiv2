@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<?php echo $this->runChild('Layout.head'); ?>
+
+
+
+
+<body class="<?php echo \htmlentities($GLOBALS['hal'] != 'Cetak' ? 'bg-white hold-transition login-page' : 'bg-white'??'', ENT_QUOTES, 'UTF-8', false); ?> "
+ <?php echo $GLOBALS['hal'] == 'Cetak' ? " onload='print()'" : ''; ?>>
+
+ <?php echo $this->yieldContent('isi'); ?>
+
+
+
+ <?php echo $this->runChild('Layout.js'); ?>
+ <?php echo $this->yieldContent('js'); ?>
+
+
+</body>
+
+
+
+</html>
