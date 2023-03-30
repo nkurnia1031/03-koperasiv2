@@ -1,0 +1,8 @@
+<?php $_shouldextend[1]=1; ?>
+<?php $this->startSection('js'); ?>
+<?php $this->stopSection(); ?>
+<?php $this->startSection('isi'); ?>
+ <?php echo $this->runChild('Pages.Anggota.Formulir'); ?>
+<?php $this->stopSection(); ?>
+
+<?php if (isset($_shouldextend[1])) { echo $this->runChild('Layout.out'); } ?>

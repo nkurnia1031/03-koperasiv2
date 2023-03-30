@@ -1,0 +1,40 @@
+<?php $_shouldextend[1]=1; ?>
+<?php $this->startSection('js'); ?>
+<?php $this->stopSection(); ?>
+<?php $this->startSection('isi'); ?>
+ <!-- Outer Row -->
+ <form class="row " action="Master-Anggota-CRUD" enctype="multipart/form-data" autocomplete="off" method="post">
+ <div class="col-lg-4 col-12 mb-3">
+
+ <div class="card o-hidden  border-bottom-info shadow mt-3 ">
+ <div class="card-header py-3">
+ <h6 class="m-0 font-weight-bold text-info">Pengaturan Umum Aplikasi</h6>
+ </div>
+ <div class="card-body ">
+ <div class="row">
+ <?php $__currentLoopData = collect($data['field'])->chunk(1); $this->addLoop($__currentLoopData);$this->getFirstLoop();
+ foreach($__currentLoopData as $v2 => $e2): $loop = $this->incrementLoopIndices();  ?>
+ <div class="col-12 col-lg-12">
+ <?php echo $this->runChild('Komponen.input', [
+ 'e2' => $e2,
+ 'key' => isset($data['key']) ? $data['key'] : null,
+ ]); ?>
+ </div>
+ <?php endforeach; $this->popLoop(); $loop = $this->getFirstLoop(); ?>
+
+ </div>
+ </div>
+ <div class="card-footer d-flex flex-column mt-3">
+ <div class="w-100 d-flex justify-content-end">
+ <button type="submit" id="submitButton" name="aksi" value="insert"
+ class="btn shadow btn-info   text-white  mx-2">Simpan</button>
+ </div>
+ </div>
+
+
+ </div>
+
+ </form>
+<?php $this->stopSection(); ?>
+
+<?php if (isset($_shouldextend[1])) { echo $this->runChild('Layout.html'); } ?>

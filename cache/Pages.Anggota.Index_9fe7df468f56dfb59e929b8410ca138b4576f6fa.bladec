@@ -1,0 +1,127 @@
+<?php 
+ use app\Fungsi;
+ ?>
+<?php $_shouldextend[1]=1; ?>
+<?php $this->startSection('js'); ?>
+<?php $this->stopSection(); ?>
+<?php $this->startSection('isi'); ?>
+ <div class="row">
+
+ <div class="col-lg-12 col-md-12">
+ <div class="card o-hidden  border-bottom-info shadow  ">
+ <div class="card-header align-items-center justify-content-between d-flex py-3">
+ <span>
+ <h6 class="m-0 font-weight-bold text-info">Data</h6>
+ </span>
+ <span> <a href="Master-Anggota-Form" class="btn btn-sm btn-info">Tambah Data</a> <a
+ href="Master-Anggota-Cetak-All" target="_blank" class="btn btn-sm btn-secondary">Cetak Formulir
+ Kolektif</a></span>
+ </div>
+ <div class="">
+ <table class="table text-nowrap  tb2 w-100">
+ <thead>
+ <tr>
+ <th style="width:1%" class="border-top-0">#</th>
+ <th class="border-top-0 text-nowrap">Nama</th>
+ <th class="border-top-0 text-nowrap">Unit Kerja</th>
+ <th class="border-top-0 text-nowrap">Kontak</th>
+ <th class="border-top-0 text-nowrap">Level Akses</th>
+ <th class="border-top-0 text-nowrap">Total Simpanan</th>
+
+ <?php /* <?php $__currentLoopData = $data['data']->fields->except(['password']); $this->addLoop($__currentLoopData);$this->getFirstLoop();
+ foreach($__currentLoopData as $v => $e): $loop = $this->incrementLoopIndices();  ?>
+ <th class="border-top-0 text-nowrap"><?php echo \htmlentities($e->label??'', ENT_QUOTES, 'UTF-8', false); ?></th>
+ <?php endforeach; $this->popLoop(); $loop = $this->getFirstLoop(); ?> */ ?>
+ <th class="border-top-0">Aksi</th>
+ </tr>
+ </thead>
+ <tbody>
+ <?php $__currentLoopData = $data['data']->data->sortBy('nama')->values(); $this->addLoop($__currentLoopData);$this->getFirstLoop();
+ foreach($__currentLoopData as $no => $e): $loop = $this->incrementLoopIndices();  ?>
+ <tr>
+ <td><?php echo \htmlentities($no + 1??'', ENT_QUOTES, 'UTF-8', false); ?></td>
+ <td>
+ <?php echo \htmlentities($e->nama??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ <br>
+ <small class="text-muted">No. Anggota: <?php echo \htmlentities($e->noAnggota??'', ENT_QUOTES, 'UTF-8', false); ?></small>
+ </td>
+ <td>
+ <?php echo \htmlentities($e->unit??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ <br>
+ <small class="text-muted">No. Pekerja: <?php echo \htmlentities($e->nomorPekerja??'', ENT_QUOTES, 'UTF-8', false); ?></small>
+ <br>
+ <small class="text-muted">Pengangkatan: <?php echo \htmlentities($e->pengangkatanKaryawanTetap??'', ENT_QUOTES, 'UTF-8', false); ?></small>
+ </td>
+ <td>
+ <?php echo \htmlentities($e->noTelepon??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ <br>
+ <small class="text-muted">Email: <?php echo \htmlentities($e->email??'', ENT_QUOTES, 'UTF-8', false); ?></small>
+ <br>
+ <small class="text-muted text-wrap">Alamat: <?php echo \htmlentities($e->alamat??'', ENT_QUOTES, 'UTF-8', false); ?>,
+ <?php echo \htmlentities($e->kelurahan??'', ENT_QUOTES, 'UTF-8', false); ?>,
+ <?php echo \htmlentities($e->kecamatan??'', ENT_QUOTES, 'UTF-8', false); ?>, <?php echo \htmlentities($e->kota??'', ENT_QUOTES, 'UTF-8', false); ?> - <?php echo \htmlentities($e->kodePos??'', ENT_QUOTES, 'UTF-8', false); ?></small>
+ </td>
+ <td>
+ <?php echo \htmlentities($e->level??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ <div>
+ <?php if(!empty($e->ver)): ?>
+ <small>Status: <span class="badge badge-success">Diverifikasi</span></small>
+ <?php else: ?>
+ <small>Status: <span class="badge badge-danger">Tidak
+ Diverifikasi</span></small>
+ <?php endif; ?>
+ </div>
+
+ </td>
+ <td>
+ Rp.<?php echo \htmlentities(number_format(25000000)??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ <br>
+ <small class="text-muted">Pokok: Rp.<?php echo \htmlentities(number_format(500000)??'', ENT_QUOTES, 'UTF-8', false); ?></small>
+ <br>
+ <small class="text-muted">Wajib: Rp.<?php echo \htmlentities(number_format(16500000)??'', ENT_QUOTES, 'UTF-8', false); ?></small>
+ <br>
+
+ <small class="text-muted">Sukarela: Rp.<?php echo \htmlentities(number_format(8000000)??'', ENT_QUOTES, 'UTF-8', false); ?></small>
+ </td>
+
+ <td>
+ <a data-toggle="tooltip" data-original-title="Cetak Kartu"
+ href="Master-Anggota-Cetak-Kartu?key=<?php echo \htmlentities($e->$id??'', ENT_QUOTES, 'UTF-8', false); ?>"
+ class="shadow  btn btn-sm btn-secondary mx-1">Cetak Kartu</a>
+ <a data-toggle="tooltip" data-original-title="Cetak Formulir"
+ href="Master-Anggota-Cetak?key=<?php echo \htmlentities($e->$id??'', ENT_QUOTES, 'UTF-8', false); ?>"
+ class="shadow  btn btn-sm btn-secondary mx-1">Cetak Formulir</a>
+ <?php if(empty($e->ver)): ?>
+ <a data-toggle="tooltip" data-original-title="Verifikasi Anggota"
+ onclick="return confirm('Anda yakin? ')"
+ href="Master-Anggota-Verifikasi?key=<?php echo \htmlentities($e->$id??'', ENT_QUOTES, 'UTF-8', false); ?>"
+ class="shadow  btn btn-sm btn-primary mx-1">Verifikasi</a>
+ <?php endif; ?>
+
+ <a href="Master-Anggota-Form?key=<?php echo \htmlentities($e->$id??'', ENT_QUOTES, 'UTF-8', false); ?>&" data-toggle="tooltip"
+ data-original-title="Edit Data"
+ class="shadow btn text-white btn-sm btn-success mx-1">Edit</a>
+ <a data-toggle="tooltip" data-original-title="Hapus Data"
+ onclick="return confirm('Anda yakin? ')"
+ href="Master-Anggota-CRUD?key=<?php echo \htmlentities($e->$id??'', ENT_QUOTES, 'UTF-8', false); ?>&aksi=delete"
+ class="shadow  btn btn-sm btn-danger mx-1">Hapus</a>
+ </td>
+ </tr>
+ <?php endforeach; $this->popLoop(); $loop = $this->getFirstLoop(); ?>
+ </tbody>
+ </table>
+
+
+ </div>
+ </div>
+ </div>
+ <!-- Column -->
+ </div>
+<?php $this->stopSection(); ?>
+
+<?php if (isset($_shouldextend[1])) { echo $this->runChild('Layout.html'); } ?>

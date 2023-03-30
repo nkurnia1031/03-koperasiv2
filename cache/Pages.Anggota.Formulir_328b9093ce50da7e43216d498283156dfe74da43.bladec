@@ -1,0 +1,900 @@
+<?php 
+ use app\Fungsi;
+ ?>
+<style>
+ body {
+ color: black !important;
+ font-size: 9pt
+ }
+
+ .mb-1 {
+ margin-bottom: 0 !important;
+ }
+</style>
+
+<div class="container">
+ <?php $__currentLoopData = $data['data']->data; $this->addLoop($__currentLoopData);$this->getFirstLoop();
+ foreach($__currentLoopData as $item): $loop = $this->incrementLoopIndices();  ?>
+ <?php 
+ $data['satu'] = $item;
+ ?>
+ <div class="row mt-5">
+ <div class="col-7">
+ <div class="d-flex align-items-center">
+ <div class="mr-4"><img src="upload/logo2.png" alt=""></div>
+ <div class="d-flex flex-column">
+ <div><strong>Koperasi Pekerja Putri Tujuh</strong></div>
+ <div>MC8W+QVG, Cilacap, Bukit Datuk, Dumai Barat, Bintan, Dumai, Kota Dumai, Riau 28826</div>
+ <div>Telp. : +62765443369 . Fax. : (021) 65835022</div>
+ <div>Ext : 105 / 114 (Bag. Keanggotaan)</div>
+ <div>Email : customer.care@koperasi-ppt.com</div>
+ <div>www.koperasi-ppt.com</div>
+
+ </div>
+ </div>
+
+ </div>
+ <div class="col-5">
+ <div class="d-flex align-items-center d-flex flex-column text-uppercase p-4"
+ style="border: solid 3px black">
+
+ <div><strong class="font-weight-bolder text-uppercase">Khusus Karyawan tetap</strong></div>
+ <div class="mt-3">KELOMPOK PERUSAHAAN</div>
+ <div class="font-weight-bold ">PT Pertamina</div>
+ </div>
+
+ </div>
+ </div>
+ <div class="row mb-5">
+ <div class="col-12 mt-2">
+ <ul class="font-weight-bold">
+ <li>Seluruh data formulir wajib diisi dengan lengkap dan benar</li>
+ <li>Lampirkan Fotocopy KTP, ID Card & NPWP</li>
+ <li>Simpanan Pokok disetor langsung ke Koperasi Astra atau transfer bank melalui :
+ <ul>
+ <li>BANK PERMATA Cabang Hayam Wuruk a/n Koperasi Astra International No. Acc : 0-200-162-099
+ <br>
+ <span class="font-weight-normal"> (Bukti Transfer dikirim ke KAI atau fax ke 021.
+ 65835022)
+ up. Bag. Keanggotaan, dengan
+ menyertakan formulir
+ pendaftaran )</span>
+ </li>
+ </ul>
+ </li>
+ </ul>
+ </div>
+ <div class="col-12 mt-3">
+ <h4 class="text-center font-weight-bold">FORMULIR PENDAFTARAN KEANGGOTAAN</h4>
+ <p class="font-weight-bold mb-0">Saya yang bertanda tangan di bawah ini mengajukan permohonan untuk
+ menjadi
+ anggota :
+ </p>
+ <div class="border-1 border border-dark px-3 py-1">
+ <table class="table-borderless w-100">
+ <?php $__currentLoopData = $data['data']->fields; $this->addLoop($__currentLoopData);$this->getFirstLoop();
+ foreach($__currentLoopData as $r => $i): $loop = $this->incrementLoopIndices();  ?>
+ <?php switch ($r) {
+ case ('jk'): ?>
+ <tr class="my-1">
+ <th class="text-nowrap" style="width: 19%"><?php echo \htmlentities($i->label??'', ENT_QUOTES, 'UTF-8', false); ?></th>
+ <th style="width: 1%">:</th>
+ <th class=" " style="vertical-align: middle">
+ <div class="row mx-0 no-gutters mb-1 py-1 align-items-center">
+ <div class="col-6">
+ <div class="d-flex">
+ <span class="mx-2">
+ <input
+ <?php echo \htmlentities($data['satu']->$r == 'Laki-Laki' ? 'checked' : 'disabled'??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ type="checkbox" class="mr-1">Laki-Laki
+ </span>
+ <span class="mx-2">
+ <input type="checkbox"
+ <?php echo \htmlentities($data['satu']->$r == 'Perempuan' ? 'checked' : 'disabled'??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ class="mr-1">Perempuan
+ </span>
+ </div>
+ </div>
+ <div class="col-6">
+ <div class="d-flex align-items-center w-100 ">
+ <span class="mr-2">Agama</span>
+ <span class="mr-2">:</span>
+ <div class="border-1 mb-1 py-1 px-2 w-100 border-dark border h-100">
+ <?php echo \htmlentities($data['satu']->agama??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+ </div>
+
+ </div>
+ </div>
+ </th>
+ </tr>
+ <?php break; ?>
+
+ <?php case ('statusTempatTinggal'): ?>
+ <tr class="my-1">
+ <th class="text-nowrap" style="width: 19%"><?php echo \htmlentities($i->label??'', ENT_QUOTES, 'UTF-8', false); ?></th>
+ <th style="width: 1%">:</th>
+ <th class=" " style="vertical-align: middle">
+ <div class="row mx-0 no-gutters mb-1 py-1 align-items-center">
+ <div class="col-12">
+ <div class="d-flex">
+ <?php $__currentLoopData = Fungsi::$statusTinggal; $this->addLoop($__currentLoopData);$this->getFirstLoop();
+ foreach($__currentLoopData as $r2 => $et): $loop = $this->incrementLoopIndices();  ?>
+ <span class="mx-2">
+ <input <?php echo \htmlentities($data['satu']->$r == $et ? 'checked' : 'disabled'??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ type="checkbox" class="mr-1"><?php echo \htmlentities($et??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </span>
+ <?php endforeach; $this->popLoop(); $loop = $this->getFirstLoop(); ?>
+
+
+ </div>
+ </div>
+
+ </div>
+ </th>
+ </tr>
+ <?php break; ?>
+
+ <?php case ('pendidikan'): ?>
+ <tr class="my-1">
+ <th class="text-nowrap" style="width: 19%"><?php echo \htmlentities($i->label??'', ENT_QUOTES, 'UTF-8', false); ?></th>
+ <th style="width: 1%">:</th>
+ <th class=" " style="vertical-align: middle">
+ <div class="row mx-0 no-gutters mb-1 py-1 align-items-center">
+ <div class="col-12">
+ <div class="d-flex">
+ <?php $__currentLoopData = Fungsi::$pendidikan; $this->addLoop($__currentLoopData);$this->getFirstLoop();
+ foreach($__currentLoopData as $r2 => $et): $loop = $this->incrementLoopIndices();  ?>
+ <span class="mx-2">
+ <input <?php echo \htmlentities($data['satu']->$r == $et ? 'checked' : 'disabled'??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ type="checkbox" class="mr-1"><?php echo \htmlentities($et??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </span>
+ <?php endforeach; $this->popLoop(); $loop = $this->getFirstLoop(); ?>
+
+
+ </div>
+ </div>
+
+ </div>
+ </th>
+ </tr>
+ <?php break; ?>
+
+ <?php case ('statusPerkawinan'): ?>
+ <tr class="my-1">
+ <th class="text-nowrap" style="width: 19%"><?php echo \htmlentities($i->label??'', ENT_QUOTES, 'UTF-8', false); ?></th>
+ <th style="width: 1%">:</th>
+ <th class=" " style="vertical-align: middle">
+ <div class="row mx-0 no-gutters mb-1 py-1 align-items-center">
+ <div class="col-12">
+ <div class="d-flex">
+ <?php $__currentLoopData = Fungsi::$statusPerkawinan; $this->addLoop($__currentLoopData);$this->getFirstLoop();
+ foreach($__currentLoopData as $r2 => $et): $loop = $this->incrementLoopIndices();  ?>
+ <span class="mx-2">
+ <input <?php echo \htmlentities($data['satu']->$r == $et ? 'checked' : 'disabled'??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ type="checkbox" class="mr-1"><?php echo \htmlentities($et??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </span>
+ <?php endforeach; $this->popLoop(); $loop = $this->getFirstLoop(); ?>
+
+
+ </div>
+ </div>
+
+ </div>
+ </th>
+ </tr>
+ <?php break; ?>
+
+ <?php case ('hubunganAhliWaris'): ?>
+ <tr class="my-1">
+ <th class="text-nowrap" style="width: 19%"><?php echo \htmlentities($i->label??'', ENT_QUOTES, 'UTF-8', false); ?></th>
+ <th style="width: 1%">:</th>
+ <th class=" " style="vertical-align: middle">
+ <div class="row mx-0 no-gutters mb-1 py-1 align-items-center">
+ <div class="col-12">
+ <div class="d-flex">
+ <?php $__currentLoopData = Fungsi::$hubunganAhliWaris; $this->addLoop($__currentLoopData);$this->getFirstLoop();
+ foreach($__currentLoopData as $r2 => $et): $loop = $this->incrementLoopIndices();  ?>
+ <span class="mx-2">
+ <input <?php echo \htmlentities($data['satu']->$r == $et ? 'checked' : 'disabled'??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ type="checkbox" class="mr-1"><?php echo \htmlentities($et??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </span>
+ <?php endforeach; $this->popLoop(); $loop = $this->getFirstLoop(); ?>
+
+
+ </div>
+ </div>
+
+ </div>
+ </th>
+ </tr>
+ <?php break; ?>
+
+ <?php case ('tempatLahir'): ?>
+ <tr class="my-1">
+ <th class="text-nowrap" style="width: 1%;vertical-align: top"><?php echo \htmlentities($i->label??'', ENT_QUOTES, 'UTF-8', false); ?></th>
+ <th style="width: 1%;vertical-align: top">:</th>
+ <th class=" " style="vertical-align: top">
+ <div class="row mx-0 no-gutters mb-1 py-1 ">
+ <div class="col-6 mr-3">
+ <div class="border-1 mb-1 py-1 px-2 w-100 border-dark border ">
+ <?php echo \htmlentities($data['satu']->$r??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+ </div>
+ <div class="col-1">
+ <div class="d-flex align-items-center w-100 ">
+ <div class="d-flex flex-column mr-3">
+ <div class="d-flex">
+ <div
+ class="border-1 mb-1 py-1 px-2 w-100 border-dark border h-100">
+ <?php echo \htmlentities($data['satu']->lahir2['tgl'][0]??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+ <div
+ class="border-1 mb-1 py-1 px-2 w-100 border-dark border h-100">
+ <?php echo \htmlentities($data['satu']->lahir2['tgl'][1]??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+
+ </div>
+ <div class="d-flex  justify-content-around"><span>tgl</span>
+ <span>/</span>
+ </div>
+ </div>
+ <div class="d-flex flex-column mr-3">
+ <div class="d-flex">
+ <div
+ class="border-1 mb-1 py-1 px-2 w-100 border-dark border h-100">
+ <?php echo \htmlentities($data['satu']->lahir2['bln'][0]??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+ <div
+ class="border-1 mb-1 py-1 px-2 w-100 border-dark border h-100">
+ <?php echo \htmlentities($data['satu']->lahir2['bln'][1]??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+
+ </div>
+
+ </div>
+ <div class="d-flex justify-content-around"><span>bln</span>
+ <span>/</span>
+ </div>
+ </div>
+ <div class="d-flex flex-column ">
+ <div class="d-flex">
+ <div
+ class="border-1 mb-1 py-1 px-2 w-100 border-dark border h-100">
+ <?php echo \htmlentities($data['satu']->lahir2['thn'][0]??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+
+ </div>
+ <div
+ class="border-1 mb-1 py-1 px-2 w-100 border-dark border h-100">
+ <?php echo \htmlentities($data['satu']->lahir2['thn'][1]??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+
+ </div>
+ <div
+ class="border-1 mb-1 py-1 px-2 w-100 border-dark border h-100">
+ <?php echo \htmlentities($data['satu']->lahir2['thn'][2]??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+
+ </div>
+ <div
+ class="border-1 mb-1 py-1 px-2 w-100 border-dark border h-100">
+ <?php echo \htmlentities($data['satu']->lahir2['thn'][3]??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+
+ </div>
+
+ </div>
+ <div class="d-flex  justify-content-around"><span>thn</span>
+ </div>
+ </div>
+
+ </div>
+
+ </div>
+ </div>
+ </th>
+ </tr>
+ <?php break; ?>
+
+ <?php case ('alamat'): ?>
+ <tr class="my-1">
+ <th class="text-nowrap" style="width: 1%;vertical-align: top"><?php echo \htmlentities($i->label??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </th>
+ <th style="width: 1%;vertical-align: top">:</th>
+ <th class=" " style="vertical-align: top">
+ <div class="row mx-0 no-gutters mb-1 py-1 ">
+ <div class="col-12 ">
+ <div class="border-1 mb-1 py-1 px-2 w-100 border-dark border ">
+ <?php echo \htmlentities($data['satu']->$r??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+ </div>
+ <div class="col-12 ">
+ <div class="border-1 mb-1 py-1 px-2 w-100 border-dark border ">
+ <div class="mx-0 no-gutters row">
+ <div class="col-6">
+ <span class="mr-3">Kelurahan</span> <span
+ class="mr-3">:</span>
+ <?php echo \htmlentities($data['satu']->kelurahan??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+ <div class="col-6">
+ <span class="mr-3">Kecamatan</span> <span
+ class="mr-3">:</span>
+ <?php echo \htmlentities($data['satu']->kecamatan??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="col-8 ">
+ <div class="border-1 mb-1 py-1 px-2 w-100 border-dark border ">
+ <span class="mr-3">Kotamadya/ Kabupaten</span> <span
+ class="mr-3">:</span>
+ <?php echo \htmlentities($data['satu']->kota??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+ </div>
+ <div class="col-3 ml-5 ">
+ <div class="d-flex align-items-center">
+ <span class="text-nowrap mr-2">Kode Pos</span>
+ <div class="d-flex flex-column ">
+ <div class="d-flex">
+ <?php $__currentLoopData = str_split($data['satu']->kodePos); $this->addLoop($__currentLoopData);$this->getFirstLoop();
+ foreach($__currentLoopData as $ix): $loop = $this->incrementLoopIndices();  ?>
+ <div
+ class="border-1 mb-1 py-1 px-2 w-100 border-dark border h-100">
+ <?php echo \htmlentities($ix??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+
+ </div>
+ <?php endforeach; $this->popLoop(); $loop = $this->getFirstLoop(); ?>
+
+
+
+ </div>
+
+ </div>
+
+ </div>
+ </div>
+
+ </div>
+ </th>
+ </tr>
+ <?php break; ?>
+
+ <?php default: ?>
+ <tr class="my-1">
+ <th class="text-nowrap" style="width: 19%"><?php echo \htmlentities($i->label??'', ENT_QUOTES, 'UTF-8', false); ?></th>
+ <th style="width: 1%">:</th>
+ <th class=" ">
+ <div class="border-1 mb-1 py-1 px-2 border-dark border h-100">
+ <?php echo \htmlentities($data['satu']->$r??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+ </th>
+ </tr>
+ <?php } // end switch ?>
+ <?php endforeach; $this->popLoop(); $loop = $this->getFirstLoop(); ?>
+
+ </table>
+
+ </div>
+ <div class="border-1 border border-dark mt-3 px-3 py-1">
+ <table class="table-borderless w-100">
+ <?php $__currentLoopData = $data['data']->fields2; $this->addLoop($__currentLoopData);$this->getFirstLoop();
+ foreach($__currentLoopData as $r => $i): $loop = $this->incrementLoopIndices();  ?>
+ <?php switch ($r) {
+ case ('jk'): ?>
+ <tr class="my-1">
+ <th class="text-nowrap" style="width: 19%"><?php echo \htmlentities($i->label??'', ENT_QUOTES, 'UTF-8', false); ?></th>
+ <th style="width: 1%">:</th>
+ <th class=" " style="vertical-align: middle">
+ <div class="row mx-0 no-gutters mb-1 py-1 align-items-center">
+ <div class="col-6">
+ <div class="d-flex">
+ <span class="mx-2">
+ <input
+ <?php echo \htmlentities($data['satu']->$r == 'Laki-Laki' ? 'checked' : 'disabled'??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ type="checkbox" class="mr-1">Laki-Laki
+ </span>
+ <span class="mx-2">
+ <input type="checkbox"
+ <?php echo \htmlentities($data['satu']->$r == 'Perempuan' ? 'checked' : 'disabled'??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ class="mr-1">Perempuan
+ </span>
+ </div>
+ </div>
+ <div class="col-6">
+ <div class="d-flex align-items-center w-100 ">
+ <span class="mr-2">Agama</span>
+ <span class="mr-2">:</span>
+ <div class="border-1 mb-1 py-1 px-2 w-100 border-dark border h-100">
+ <?php echo \htmlentities($data['satu']->agama??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+ </div>
+
+ </div>
+ </div>
+ </th>
+ </tr>
+ <?php break; ?>
+
+ <?php case ('statusTempatTinggal'): ?>
+ <tr class="my-1">
+ <th class="text-nowrap" style="width: 19%"><?php echo \htmlentities($i->label??'', ENT_QUOTES, 'UTF-8', false); ?></th>
+ <th style="width: 1%">:</th>
+ <th class=" " style="vertical-align: middle">
+ <div class="row mx-0 no-gutters mb-1 py-1 align-items-center">
+ <div class="col-12">
+ <div class="d-flex">
+ <?php $__currentLoopData = Fungsi::$statusTinggal; $this->addLoop($__currentLoopData);$this->getFirstLoop();
+ foreach($__currentLoopData as $r2 => $et): $loop = $this->incrementLoopIndices();  ?>
+ <span class="mx-2">
+ <input <?php echo \htmlentities($data['satu']->$r == $et ? 'checked' : 'disabled'??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ type="checkbox" class="mr-1"><?php echo \htmlentities($et??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </span>
+ <?php endforeach; $this->popLoop(); $loop = $this->getFirstLoop(); ?>
+
+
+ </div>
+ </div>
+
+ </div>
+ </th>
+ </tr>
+ <?php break; ?>
+
+ <?php case ('pendidikan'): ?>
+ <tr class="my-1">
+ <th class="text-nowrap" style="width: 19%"><?php echo \htmlentities($i->label??'', ENT_QUOTES, 'UTF-8', false); ?></th>
+ <th style="width: 1%">:</th>
+ <th class=" " style="vertical-align: middle">
+ <div class="row mx-0 no-gutters mb-1 py-1 align-items-center">
+ <div class="col-12">
+ <div class="d-flex">
+ <?php $__currentLoopData = Fungsi::$pendidikan; $this->addLoop($__currentLoopData);$this->getFirstLoop();
+ foreach($__currentLoopData as $r2 => $et): $loop = $this->incrementLoopIndices();  ?>
+ <span class="mx-2">
+ <input <?php echo \htmlentities($data['satu']->$r == $et ? 'checked' : 'disabled'??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ type="checkbox" class="mr-1"><?php echo \htmlentities($et??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </span>
+ <?php endforeach; $this->popLoop(); $loop = $this->getFirstLoop(); ?>
+
+
+ </div>
+ </div>
+
+ </div>
+ </th>
+ </tr>
+ <?php break; ?>
+
+ <?php case ('statusPerkawinan'): ?>
+ <tr class="my-1">
+ <th class="text-nowrap" style="width: 19%"><?php echo \htmlentities($i->label??'', ENT_QUOTES, 'UTF-8', false); ?></th>
+ <th style="width: 1%">:</th>
+ <th class=" " style="vertical-align: middle">
+ <div class="row mx-0 no-gutters mb-1 py-1 align-items-center">
+ <div class="col-12">
+ <div class="d-flex">
+ <?php $__currentLoopData = Fungsi::$statusPerkawinan; $this->addLoop($__currentLoopData);$this->getFirstLoop();
+ foreach($__currentLoopData as $r2 => $et): $loop = $this->incrementLoopIndices();  ?>
+ <span class="mx-2">
+ <input <?php echo \htmlentities($data['satu']->$r == $et ? 'checked' : 'disabled'??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ type="checkbox" class="mr-1"><?php echo \htmlentities($et??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </span>
+ <?php endforeach; $this->popLoop(); $loop = $this->getFirstLoop(); ?>
+
+
+ </div>
+ </div>
+
+ </div>
+ </th>
+ </tr>
+ <?php break; ?>
+
+ <?php case ('hubunganAhliWaris'): ?>
+ <tr class="my-1">
+ <th class="text-nowrap" style="width: 19%"><?php echo \htmlentities($i->label??'', ENT_QUOTES, 'UTF-8', false); ?></th>
+ <th style="width: 1%">:</th>
+ <th class=" " style="vertical-align: middle">
+ <div class="row mx-0 no-gutters mb-1 py-1 align-items-center">
+ <div class="col-12">
+ <div class="d-flex">
+ <?php $__currentLoopData = Fungsi::$hubunganAhliWaris; $this->addLoop($__currentLoopData);$this->getFirstLoop();
+ foreach($__currentLoopData as $r2 => $et): $loop = $this->incrementLoopIndices();  ?>
+ <span class="mx-2">
+ <input <?php echo \htmlentities($data['satu']->$r == $et ? 'checked' : 'disabled'??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ type="checkbox" class="mr-1"><?php echo \htmlentities($et??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </span>
+ <?php endforeach; $this->popLoop(); $loop = $this->getFirstLoop(); ?>
+
+
+ </div>
+ </div>
+
+ </div>
+ </th>
+ </tr>
+ <?php break; ?>
+
+ <?php case ('tempatLahir'): ?>
+ <tr class="my-1">
+ <th class="text-nowrap" style="width: 1%;vertical-align: top"><?php echo \htmlentities($i->label??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </th>
+ <th style="width: 1%;vertical-align: top">:</th>
+ <th class=" " style="vertical-align: top">
+ <div class="row mx-0 no-gutters mb-1 py-1 ">
+ <div class="col-6 mr-3">
+ <div class="border-1 mb-1 py-1 px-2 w-100 border-dark border ">
+ <?php echo \htmlentities($data['satu']->$r??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+ </div>
+ <div class="col-1">
+ <div class="d-flex align-items-center w-100 ">
+ <div class="d-flex flex-column mr-3">
+ <div class="d-flex">
+ <div
+ class="border-1 mb-1 py-1 px-2 w-100 border-dark border h-100">
+ <?php echo \htmlentities($data['satu']->lahir2['tgl'][0]??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+ <div
+ class="border-1 mb-1 py-1 px-2 w-100 border-dark border h-100">
+ <?php echo \htmlentities($data['satu']->lahir2['tgl'][1]??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+
+ </div>
+ <div class="d-flex  justify-content-around"><span>tgl</span>
+ <span>/</span>
+ </div>
+ </div>
+ <div class="d-flex flex-column mr-3">
+ <div class="d-flex">
+ <div
+ class="border-1 mb-1 py-1 px-2 w-100 border-dark border h-100">
+ <?php echo \htmlentities($data['satu']->lahir2['bln'][0]??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+ <div
+ class="border-1 mb-1 py-1 px-2 w-100 border-dark border h-100">
+ <?php echo \htmlentities($data['satu']->lahir2['bln'][1]??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+
+ </div>
+
+ </div>
+ <div class="d-flex justify-content-around"><span>bln</span>
+ <span>/</span>
+ </div>
+ </div>
+ <div class="d-flex flex-column ">
+ <div class="d-flex">
+ <div
+ class="border-1 mb-1 py-1 px-2 w-100 border-dark border h-100">
+ <?php echo \htmlentities($data['satu']->lahir2['thn'][0]??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+
+ </div>
+ <div
+ class="border-1 mb-1 py-1 px-2 w-100 border-dark border h-100">
+ <?php echo \htmlentities($data['satu']->lahir2['thn'][1]??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+
+ </div>
+ <div
+ class="border-1 mb-1 py-1 px-2 w-100 border-dark border h-100">
+ <?php echo \htmlentities($data['satu']->lahir2['thn'][2]??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+
+ </div>
+ <div
+ class="border-1 mb-1 py-1 px-2 w-100 border-dark border h-100">
+ <?php echo \htmlentities($data['satu']->lahir2['thn'][3]??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+
+ </div>
+
+ </div>
+ <div class="d-flex  justify-content-around"><span>thn</span>
+ </div>
+ </div>
+
+ </div>
+
+ </div>
+ </div>
+ </th>
+ </tr>
+ <?php break; ?>
+
+ <?php case ('alamat'): ?>
+ <tr class="my-1">
+ <th class="text-nowrap" style="width: 1%;vertical-align: top"><?php echo \htmlentities($i->label??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </th>
+ <th style="width: 1%;vertical-align: top">:</th>
+ <th class=" " style="vertical-align: top">
+ <div class="row mx-0 no-gutters mb-1 py-1 ">
+ <div class="col-12 ">
+ <div class="border-1 mb-1 py-1 px-2 w-100 border-dark border ">
+ <?php echo \htmlentities($data['satu']->$r??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+ </div>
+ <div class="col-12 ">
+ <div class="border-1 mb-1 py-1 px-2 w-100 border-dark border ">
+ <div class="mx-0 no-gutters row">
+ <div class="col-6">
+ <span class="mr-3">Kelurahan</span> <span
+ class="mr-3">:</span>
+ <?php echo \htmlentities($data['satu']->kelurahan??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+ <div class="col-6">
+ <span class="mr-3">Kecamatan</span> <span
+ class="mr-3">:</span>
+ <?php echo \htmlentities($data['satu']->kecamatan??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="col-8 ">
+ <div class="border-1 mb-1 py-1 px-2 w-100 border-dark border ">
+ <span class="mr-3">Kotamadya/ Kabupaten</span> <span
+ class="mr-3">:</span>
+ <?php echo \htmlentities($data['satu']->kota??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+ </div>
+ <div class="col-3 ml-5 ">
+ <div class="d-flex align-items-center">
+ <span class="text-nowrap mr-2">Kode Pos</span>
+ <div class="d-flex flex-column ">
+ <div class="d-flex">
+ <?php $__currentLoopData = str_split($data['satu']->kodePos); $this->addLoop($__currentLoopData);$this->getFirstLoop();
+ foreach($__currentLoopData as $ix): $loop = $this->incrementLoopIndices();  ?>
+ <div
+ class="border-1 mb-1 py-1 px-2 w-100 border-dark border h-100">
+ <?php echo \htmlentities($ix??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+
+ </div>
+ <?php endforeach; $this->popLoop(); $loop = $this->getFirstLoop(); ?>
+
+
+
+ </div>
+
+ </div>
+
+ </div>
+ </div>
+
+ </div>
+ </th>
+ </tr>
+ <?php break; ?>
+
+ <?php default: ?>
+ <tr class="my-1">
+ <th class="text-nowrap" style="width: 19%"><?php echo \htmlentities($i->label??'', ENT_QUOTES, 'UTF-8', false); ?></th>
+ <th style="width: 1%">:</th>
+ <th class=" ">
+ <div class="border-1 mb-1 py-1 px-2 border-dark border h-100">
+ <?php echo \htmlentities($data['satu']->$r??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+ </th>
+ </tr>
+ <?php } // end switch ?>
+ <?php endforeach; $this->popLoop(); $loop = $this->getFirstLoop(); ?>
+
+ </table>
+
+ </div>
+ <div class="border-1 border border-dark mt-3 px-3 py-1">
+ <table class="table-borderless w-100">
+ <tr>
+ <th colspan="3">
+ <p class="mb-0">Rekening untuk pembayaran SHU (Sisa Hasil Usaha) - sesuai buku bank
+ </p>
+ </th>
+ </tr>
+ <?php $__currentLoopData = $data['rekening']->fields; $this->addLoop($__currentLoopData);$this->getFirstLoop();
+ foreach($__currentLoopData as $r => $i): $loop = $this->incrementLoopIndices();  ?>
+ <?php switch ($r) {
+ case ('alamat'): ?>
+ <tr class="my-1">
+ <th class="text-nowrap" style="width: 1%;vertical-align: top"><?php echo \htmlentities($i->label??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </th>
+ <th style="width: 1%;vertical-align: top">:</th>
+ <th class=" " style="vertical-align: top">
+ <div class="row mx-0 no-gutters mb-1 py-1 ">
+ <div class="col-12 ">
+ <div class="border-1 mb-1 py-1 px-2 w-100 border-dark border ">
+ <?php echo \htmlentities($data['satu']->$r??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+ </div>
+ <div class="col-12 ">
+ <div class="border-1 mb-1 py-1 px-2 w-100 border-dark border ">
+ <div class="mx-0 no-gutters row">
+ <div class="col-6">
+ <span class="mr-3">Kelurahan</span> <span
+ class="mr-3">:</span>
+ <?php echo \htmlentities($data['satu']->kelurahan??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+ <div class="col-6">
+ <span class="mr-3">Kecamatan</span> <span
+ class="mr-3">:</span>
+ <?php echo \htmlentities($data['satu']->kecamatan??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="col-8 ">
+ <div class="border-1 mb-1 py-1 px-2 w-100 border-dark border ">
+ <span class="mr-3">Kotamadya/ Kabupaten</span> <span
+ class="mr-3">:</span>
+ <?php echo \htmlentities($data['satu']->kota??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+ </div>
+ <div class="col-3 ml-5 ">
+ <div class="d-flex align-items-center">
+ <span class="text-nowrap mr-2">Kode Pos</span>
+ <div class="d-flex flex-column ">
+ <div class="d-flex">
+ <?php $__currentLoopData = str_split($data['satu']->kodePos); $this->addLoop($__currentLoopData);$this->getFirstLoop();
+ foreach($__currentLoopData as $ix): $loop = $this->incrementLoopIndices();  ?>
+ <div
+ class="border-1 mb-1 py-1 px-2 w-100 border-dark border h-100">
+ <?php echo \htmlentities($ix??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+
+ </div>
+ <?php endforeach; $this->popLoop(); $loop = $this->getFirstLoop(); ?>
+
+
+
+ </div>
+
+ </div>
+
+ </div>
+ </div>
+
+ </div>
+ </th>
+ </tr>
+ <?php break; ?>
+
+ <?php default: ?>
+ <tr class="my-1">
+ <th class="text-nowrap" style="width: 19%"><?php echo \htmlentities($i->label??'', ENT_QUOTES, 'UTF-8', false); ?></th>
+ <th style="width: 1%">:</th>
+ <th class=" ">
+ <div class="border-1 mb-1 py-1 px-2 border-dark border h-100">
+ <?php echo \htmlentities($data['satu']->rek->$r??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ </div>
+ </th>
+ </tr>
+ <?php } // end switch ?>
+ <?php endforeach; $this->popLoop(); $loop = $this->getFirstLoop(); ?>
+
+ </table>
+
+ </div>
+ <p class="font-weight-bold mb-0">
+ Bersedia memenuhi semua ketentuan yang tertera dalam Anggaran Dasar, Anggaran Rumah Tangga ,
+ Peraturan
+ khusus
+ dan kebijakan - kebijakan lainnya yang terdapat di Koperasi Astra International
+ </p>
+ <p class="font-weight-bold mb-0 text-right">
+ Demikian permohonan saya, dan semua data sudah di isi dengan benar.
+ </p>
+ <div class="row justify-content-end mb-5">
+ <div class="col-4">
+ <table align="center" style="">
+ <tr>
+ <td class=" text-nowrap"> <b style="color:black;"> Dumai, <?php echo \htmlentities(date('d')??'', ENT_QUOTES, 'UTF-8', false); ?>
+
+ <?php echo \htmlentities(Fungsi::$bulan[date('n')]??'', ENT_QUOTES, 'UTF-8', false); ?> <?php echo \htmlentities(date('Y')??'', ENT_QUOTES, 'UTF-8', false); ?></b></td>
+ </tr>
+ <tr>
+ <td class="text-center">
+ <p style="color:black" class="m-0 p-0 ">
+ <b style="color:black;">
+ Pemohon
+ </b>
+
+ </p>
+ </td>
+ </tr>
+ <tr>
+ <td class="">
+ <p style="color:black" class="m-0 p-0 ">
+
+ </p>
+ </td>
+ </tr>
+ <tr>
+ <td class="text-center">
+ </td>
+ </tr>
+ <tr>
+ <td>
+ <div class=" mt-3 text-center border-1 border border-dark"
+ style="width: 50px; height: 40px;">
+ Materai <br> 6000
+ </div>
+ <br>
+
+
+ </td>
+ </tr>
+ <tr>
+ <td style="color: black;">
+ <p class="m-0 p-0">
+ (..........................................................)
+ </p>
+ <p class="m-0 p-0 text-center">
+ </p>
+ <p class="m-0 p-0 text-center">
+ Tanda Tangan
+ </p>
+ </td>
+ </tr>
+ </table>
+ </div>
+ </div>
+
+ </div>
+
+
+
+ </div>
+ <?php endforeach; $this->popLoop(); $loop = $this->getFirstLoop(); ?>
+
+</div>

@@ -1,0 +1,620 @@
+{
+    "bank": [
+        {
+            "bank": "Bank BCA (Bank Central Asia)",
+            "kode": "14"
+        },
+        {
+            "bank": "Bank Mandiri",
+            "kode": "8"
+        },
+        {
+            "bank": "Bank BNI (Bank Negara Indonesia)",
+            "kode": "9"
+        },
+        {
+            "bank": "Bank Syariah Indonesia (Eks BNI SYARIAH)",
+            "kode": "427"
+        },
+        {
+            "bank": "Bank BRI (Bank Rakyat Indonesia)",
+            "kode": "2"
+        },
+        {
+            "bank": "Bank Syariah Indonesia (Eks BSM)",
+            "kode": "451"
+        },
+        {
+            "bank": "Bank CIMB Niaga",
+            "kode": "22"
+        },
+        {
+            "bank": "Bank CIMB Niaga Syariah",
+            "kode": "22"
+        },
+        {
+            "bank": "Bank Muamalat",
+            "kode": "147"
+        },
+        {
+            "bank": "Bank BTPN (Bank Tabungan Pensiunan Nasional)",
+            "kode": "213"
+        },
+        {
+            "bank": "Bank BTPN Syariah",
+            "kode": "547"
+        },
+        {
+            "bank": "Jenius",
+            "kode": "213"
+        },
+        {
+            "bank": "Bank Syariah Indonesia (Eks BRI Syariah)",
+            "kode": "422"
+        },
+        {
+            "bank": "Bank Tabungan Negara (Bank BTN)",
+            "kode": "200"
+        },
+        {
+            "bank": "Permata Bank",
+            "kode": "13"
+        },
+        {
+            "bank": "Bank Danamon",
+            "kode": "11"
+        },
+        {
+            "bank": "Bank BII Maybank",
+            "kode": "16"
+        },
+        {
+            "bank": "Bank Mega",
+            "kode": "426"
+        },
+        {
+            "bank": "Bank Sinar Mas",
+            "kode": "153"
+        },
+        {
+            "bank": "Bank Commonwealth",
+            "kode": "950"
+        },
+        {
+            "bank": "Bank OCBC NISP",
+            "kode": "28"
+        },
+        {
+            "bank": "Bank KB Bukopin",
+            "kode": "441"
+        },
+        {
+            "bank": "Bank KB Bukopin Syariah",
+            "kode": "521"
+        },
+        {
+            "bank": "Bank BCA Syariah",
+            "kode": "536"
+        },
+        {
+            "bank": "Bank Lippo",
+            "kode": "26"
+        },
+        {
+            "bank": "Citibank",
+            "kode": "31"
+        },
+        {
+            "bank": "Indosat Dompetku",
+            "kode": "789"
+        },
+        {
+            "bank": "Telkomsel Tcash",
+            "kode": "911"
+        },
+        {
+            "bank": "LinkAja",
+            "kode": "911"
+        },
+        {
+            "bank": "Bank DBS Indonesia",
+            "kode": "46"
+        },
+        {
+            "bank": "Digibank",
+            "kode": "46"
+        },
+        {
+            "bank": "SeaBank (Eks Bank Kesejahteraan Ekonomi)",
+            "kode": "535"
+        },
+        {
+            "bank": "Bank Jago (Eks Bank Artos Indonesia)",
+            "kode": "542"
+        },
+        {
+            "bank": "Bank UOB Indonesia",
+            "kode": "23"
+        },
+        {
+            "bank": "TMRW by UOB Indonesia",
+            "kode": "23"
+        },
+        {
+            "bank": "Bank Neo Commerce (Akulaku)",
+            "kode": "490"
+        },
+        {
+            "bank": "Allo Bank (Eks Bank Harda)",
+            "kode": "567"
+        },
+        {
+            "bank": "Bank Aladin Syariah (Eks Bank Maybank Indocorp)",
+            "kode": "947"
+        },
+        {
+            "bank": "Bank Jabar dan Banten (Bank BJB)",
+            "kode": "110"
+        },
+        {
+            "bank": "Bank DKI Jakarta",
+            "kode": "111"
+        },
+        {
+            "bank": "BPD DIY (Yogyakarta)",
+            "kode": "112"
+        },
+        {
+            "bank": "Bank JATENG (Jawa Tengah)",
+            "kode": "113"
+        },
+        {
+            "bank": "Bank JATIM (Jawa Timur)",
+            "kode": "114"
+        },
+        {
+            "bank": "Bank Jambi",
+            "kode": "115"
+        },
+        {
+            "bank": "BPD Aceh",
+            "kode": "116"
+        },
+        {
+            "bank": "BPD Aceh Syariah",
+            "kode": "116"
+        },
+        {
+            "bank": "Bank SUMUT (Sumatra Utara)",
+            "kode": "117"
+        },
+        {
+            "bank": "Bank NAGARI (Bank SUMBAR)",
+            "kode": "118"
+        },
+        {
+            "bank": "Bank Riau Kepri",
+            "kode": "119"
+        },
+        {
+            "bank": "Bank SUMSEL BABEL",
+            "kode": "120"
+        },
+        {
+            "bank": "Bank Lampung",
+            "kode": "121"
+        },
+        {
+            "bank": "Bank KALSEL (Bank Kalimantan Selatan)",
+            "kode": "122"
+        },
+        {
+            "bank": "Bank KALBAR (Bank Kalimantan Barat)",
+            "kode": "123"
+        },
+        {
+            "bank": "Bank KALTIMTARA (Bank Kalimantan Timur dan Utara)",
+            "kode": "124"
+        },
+        {
+            "bank": "Bank KALTENG (Bank Kalimantan Tengah)",
+            "kode": "125"
+        },
+        {
+            "bank": "Bank SULSELBAR (Bank Sulawesi Selatan dan Barat)",
+            "kode": "126"
+        },
+        {
+            "bank": "Bank SULUTGO (Bank Sulawesi Utara dan Gorontalo)",
+            "kode": "127"
+        },
+        {
+            "bank": "Bank NTB",
+            "kode": "128"
+        },
+        {
+            "bank": "Bank NTB Syariah",
+            "kode": "128"
+        },
+        {
+            "bank": "Bank BPD Bali",
+            "kode": "129"
+        },
+        {
+            "bank": "Bank NTT",
+            "kode": "130"
+        },
+        {
+            "bank": "Bank Maluku MALUT",
+            "kode": "131"
+        },
+        {
+            "bank": "Bank PAPUA",
+            "kode": "132"
+        },
+        {
+            "bank": "Bank Bengkulu",
+            "kode": "133"
+        },
+        {
+            "bank": "Bank SULTENG (Bank Sulawesi Tengah)",
+            "kode": "134"
+        },
+        {
+            "bank": "Bank SULTRA",
+            "kode": "135"
+        },
+        {
+            "bank": "Bank BPD Banten",
+            "kode": "137"
+        },
+        {
+            "bank": "Bank Ekspor Indonesia",
+            "kode": "3"
+        },
+        {
+            "bank": "Bank Panin",
+            "kode": "19"
+        },
+        {
+            "bank": "Bank Panin Dubai Syariah",
+            "kode": "517"
+        },
+        {
+            "bank": "Bank Arta Niaga Kencana",
+            "kode": "20"
+        },
+        {
+            "bank": "American Express Bank LTD",
+            "kode": "30"
+        },
+        {
+            "bank": "Citibank N.A.",
+            "kode": "31"
+        },
+        {
+            "bank": "JP. Morgan Chase Bank, N.A.",
+            "kode": "32"
+        },
+        {
+            "bank": "Bank of America, N.A",
+            "kode": "33"
+        },
+        {
+            "bank": "Ing Indonesia Bank",
+            "kode": "34"
+        },
+        {
+            "bank": "Bank Multicor",
+            "kode": "36"
+        },
+        {
+            "bank": "Bank Artha Graha Internasional",
+            "kode": "37"
+        },
+        {
+            "bank": "Bank Credit Agricole Indosuez",
+            "kode": "39"
+        },
+        {
+            "bank": "The Bangkok Bank Comp. LTD",
+            "kode": "40"
+        },
+        {
+            "bank": "Bank HSBC Indonesia",
+            "kode": "87"
+        },
+        {
+            "bank": "The Bank of Tokyo Mitsubishi UFJ LTD",
+            "kode": "42"
+        },
+        {
+            "bank": "Bank Sumitomo Mitsui Indonesia",
+            "kode": "45"
+        },
+        {
+            "bank": "Bank Resona Perdania",
+            "kode": "47"
+        },
+        {
+            "bank": "Bank Mizuho Indonesia",
+            "kode": "48"
+        },
+        {
+            "bank": "Standard Chartered Bank",
+            "kode": "50"
+        },
+        {
+            "bank": "Bank ABN AMRO",
+            "kode": "52"
+        },
+        {
+            "bank": "Bank Keppel Tatlee Buana",
+            "kode": "53"
+        },
+        {
+            "bank": "Bank Capital Indonesia",
+            "kode": "54"
+        },
+        {
+            "bank": "Bank BNP Paribas Indonesia",
+            "kode": "57"
+        },
+        {
+            "bank": "Korea Exchange Bank Danamon",
+            "kode": "59"
+        },
+        {
+            "bank": "RABOBANK Internasional Indonesia",
+            "kode": "60"
+        },
+        {
+            "bank": "Bank ANZ Indonesia",
+            "kode": "61"
+        },
+        {
+            "bank": "Bank Woori Saudara",
+            "kode": "212"
+        },
+        {
+            "bank": "Bank of China",
+            "kode": "69"
+        },
+        {
+            "bank": "Bank Bumi Arta",
+            "kode": "76"
+        },
+        {
+            "bank": "Bank HSBC Indonesia (Eks. Bank Ekonomi)",
+            "kode": "87"
+        },
+        {
+            "bank": "Bank AntarDaerah",
+            "kode": "88"
+        },
+        {
+            "bank": "Bank Haga",
+            "kode": "89"
+        },
+        {
+            "bank": "Bank IFI",
+            "kode": "93"
+        },
+        {
+            "bank": "Bank J Trust Indonesia",
+            "kode": "95"
+        },
+        {
+            "bank": "Bank Mayapada",
+            "kode": "97"
+        },
+        {
+            "bank": "Bank Nusantara Parahyangan",
+            "kode": "145"
+        },
+        {
+            "bank": "Bank Swadesi (Bank of India Indonesia)",
+            "kode": "146"
+        },
+        {
+            "bank": "Bank Mestika Dharma",
+            "kode": "151"
+        },
+        {
+            "bank": "Bank SHINHAN Indonesia (Bank Metro Express)",
+            "kode": "152"
+        },
+        {
+            "bank": "Bank Maspion Indonesia",
+            "kode": "157"
+        },
+        {
+            "bank": "Bank Hagakita",
+            "kode": "159"
+        },
+        {
+            "bank": "Bank Ganesha",
+            "kode": "161"
+        },
+        {
+            "bank": "Bank Windu Kentjana",
+            "kode": "162"
+        },
+        {
+            "bank": "Bank ICBC Indonesia (Halim Indonesia Bank)",
+            "kode": "164"
+        },
+        {
+            "bank": "Bank Harmoni International",
+            "kode": "166"
+        },
+        {
+            "bank": "Bank QNB Kesawan (Bank QNB Indonesia)",
+            "kode": "167"
+        },
+        {
+            "bank": "Bank Himpunan Saudara 1906",
+            "kode": "212"
+        },
+        {
+            "bank": "Bank Swaguna",
+            "kode": "405"
+        },
+        {
+            "bank": "Bank Bisnis Internasional",
+            "kode": "459"
+        },
+        {
+            "bank": "Bank Sri Partha",
+            "kode": "466"
+        },
+        {
+            "bank": "Bank Jasa Jakarta",
+            "kode": "472"
+        },
+        {
+            "bank": "Bank Hana (Eks. Bank Bintang Manunggal)",
+            "kode": "484"
+        },
+        {
+            "bank": "Bank MNC Internasional (Bank Bumiputera)",
+            "kode": "485"
+        },
+        {
+            "bank": "Bank Yudha Bhakti",
+            "kode": "490"
+        },
+        {
+            "bank": "Bank Mitraniaga",
+            "kode": "491"
+        },
+        {
+            "bank": "Bank Raya (BRI Agro Niaga)",
+            "kode": "494"
+        },
+        {
+            "bank": "Bank SBI Indonesia (Bank Indomonex)",
+            "kode": "498"
+        },
+        {
+            "bank": "Bank Royal Indonesia",
+            "kode": "501"
+        },
+        {
+            "bank": "Bank National Nobu (Bank Alfindo)",
+            "kode": "503"
+        },
+        {
+            "bank": "Bank Mega Syariah",
+            "kode": "506"
+        },
+        {
+            "bank": "Bank Ina Perdana",
+            "kode": "513"
+        },
+        {
+            "bank": "Bank Harfa",
+            "kode": "517"
+        },
+        {
+            "bank": "Prima Master Bank",
+            "kode": "520"
+        },
+        {
+            "bank": "Bank Persyarikatan Indonesia",
+            "kode": "521"
+        },
+        {
+            "bank": "Bank Akita",
+            "kode": "525"
+        },
+        {
+            "bank": "Bank Oke Indonesia (Liman International Bank)",
+            "kode": "526"
+        },
+        {
+            "bank": "Anglomas Internasional Bank",
+            "kode": "531"
+        },
+        {
+            "bank": "Bank Sahabat Sampoerna (Bank Dipo International)",
+            "kode": "523"
+        },
+        {
+            "bank": "Bank Purba Danarta",
+            "kode": "547"
+        },
+        {
+            "bank": "Bank Multi Arta Sentosa",
+            "kode": "548"
+        },
+        {
+            "bank": "Bank Mayora Indonesia",
+            "kode": "553"
+        },
+        {
+            "bank": "Bank Index Selindo",
+            "kode": "555"
+        },
+        {
+            "bank": "Bank Victoria International",
+            "kode": "566"
+        },
+        {
+            "bank": "Bank Eksekutif",
+            "kode": "558"
+        },
+        {
+            "bank": "Centratama Nasional Bank",
+            "kode": "559"
+        },
+        {
+            "bank": "Bank Fama Internasional",
+            "kode": "562"
+        },
+        {
+            "bank": "Bank Mandiri Taspen Pos (Bank Sinar Harapan Bali)",
+            "kode": "564"
+        },
+        {
+            "bank": "Bank Agris (Bank Finconesia)",
+            "kode": "945"
+        },
+        {
+            "bank": "Bank Merincorp",
+            "kode": "946"
+        },
+        {
+            "bank": "Bank CTBC (China Trust) Indonesia",
+            "kode": "949"
+        },
+        {
+            "bank": "Bank BJB Syariah",
+            "kode": "425"
+        },
+        {
+            "bank": "BPR KS (Karyajatnika Sedaya)",
+            "kode": "688"
+        },
+        {
+            "bank": "BPR Supra Artapersada",
+            "kode": "600"
+        },
+        {
+            "bank": "BPR Danagung Abadi",
+            "kode": "28"
+        },
+        {
+            "bank": "BPR Danagung Bakti",
+            "kode": "28"
+        },
+        {
+            "bank": "BPR Danagung Ramulti",
+            "kode": "28"
+        },
+        {
+            "bank": "Bank IBK Indonesia",
+            "kode": "945"
+        }
+    ]
+}
