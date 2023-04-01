@@ -37,7 +37,7 @@ $hal = substr($_SERVER['REQUEST_URI'], $num);
 $hal = explode("?", $hal);
 $hal = $hal[0];
 if ($hal == '') {
-    echo "<script>location.href = 'Dashboard';</script>";
+    echo "<script>location.href = 'Profil';</script>";
     die();
 }
 

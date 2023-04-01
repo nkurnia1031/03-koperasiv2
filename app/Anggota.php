@@ -139,11 +139,16 @@ class Anggota
 
         $data['data'] = $this->models->Anggota;
         $data['data']->data =  $data['data']->all2()->where('idAnggota', $Session['admin']->idAnggota);
+        if ($Session['admin']->level == 'Admin') {
+            if (isset($Request->key)) {
+                $data['data']->data =  $data['data']->all2()->where('idAnggota', $Request->key);
+            }
+        }
         $data['rekening'] = $this->models->Rekening;
         $data['anggota'] = $data['data'];
 
 
-        $data['key'] = $data['data']->data->where($data['data']->primary, $Session['admin']->idAnggota)->first();
+        $data['key'] = $data['data']->data->first();
         if (empty($data['key'])) {
             echo "<script>location.href = '$data[link]';</script>";
             die();

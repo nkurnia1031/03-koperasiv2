@@ -93,6 +93,11 @@
                                     <h5 class="text-info">Informasi Pribadi</h5>
                                 </span>
                                 <div class="d-flex">
+                                    @if ($Session['admin']->level == 'Admin')
+                                        <a href="Master-Anggota" class="btn mr-2 btn-sm btn-warning"><i
+                                                class="fas fa-arrow-left"></i>
+                                            Kembali</a>
+                                    @endif
                                     <a href="Cetak-Kartu" class="btn mr-2 btn-sm btn-secondary"><i
                                             class="fas fa-address-card"></i> Cetak Kartu</a>
                                     <a href="Master-Anggota-Cetak" class="btn mr-2 btn-sm btn-dark"><i
@@ -100,6 +105,7 @@
                                         Cetak Formulir</a>
                                     <a href="Profil-Update" class="btn mr-2 btn-sm btn-success"><i class="fas fa-edit"></i>
                                         Update Profil</a>
+
                                 </div>
                             </div>
                         </div>
