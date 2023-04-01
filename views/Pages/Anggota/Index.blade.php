@@ -88,14 +88,16 @@
                                             class="shadow  btn btn-sm btn-secondary mx-1">Cetak Kartu</a>
                                         <a data-toggle="tooltip" data-original-title="Cetak Formulir"
                                             href="Master-Anggota-Cetak?key={{ $e->$id }}"
-                                            class="shadow  btn btn-sm btn-secondary mx-1">Cetak Formulir</a>
+                                            class="shadow  btn btn-sm btn-dark mx-1">Cetak Formulir</a>
                                         @if (empty($e->ver))
                                             <a data-toggle="tooltip" data-original-title="Verifikasi Anggota"
                                                 onclick="return confirm('Anda yakin? ')"
                                                 href="Master-Anggota-Verifikasi?key={{ $e->$id }}"
                                                 class="shadow  btn btn-sm btn-primary mx-1">Verifikasi</a>
                                         @endif
-
+                                        <a href="Profil?key={{ $e->$id }}&" data-toggle="tooltip"
+                                            data-original-title="Profil"
+                                            class="shadow btn text-white btn-sm btn-primary mx-1">Profil</a>
                                         <a href="Master-Anggota-Form?key={{ $e->$id }}&" data-toggle="tooltip"
                                             data-original-title="Edit Data"
                                             class="shadow btn text-white btn-sm btn-success mx-1">Edit</a>

@@ -33,7 +33,7 @@ class Master
         ];
         $link = 'Dashboard';
         $data['rekening'] = new Rekenings;
-        dd(collect($data['rekening']->fields)->pluck('label'));
+        // dd(collect($data['rekening']->fields)->pluck('label'));
 
         $data['rekening']->fields = collect($data['rekening']->fields)->except(['idRekening', 'idAnggota', 'updated_at', 'created_at']);
         $data['anggota'] = new Anggotas;
@@ -59,7 +59,7 @@ class Master
             'icon' => 'fa fa-lock',
 
         ];
-        $link = 'Dashboard';
+        $link = 'Profil';
 
         if (isset($Session['admin'])) {
             echo "<script>location.href = '$link';</script>";
