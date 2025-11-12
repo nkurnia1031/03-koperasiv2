@@ -470,6 +470,8 @@
  });
  </script>
  <script>
+ <?php if($data['sec'] == 'akun'): ?>
+
  const password1 = document.querySelector("#password1");
  const password2 = document.querySelector("#password2");
  const passwordError = document.querySelector("#password-error");
@@ -493,10 +495,16 @@
 
  password1.addEventListener("input", validatePassword);
  password2.addEventListener("input", validatePassword);
+ <?php endif; ?>
+
+ $(document).ready(function() {
+ $("#bank1").val("<?php echo \htmlentities($data['key']->rek->bank??'', ENT_QUOTES, 'UTF-8', false); ?>").trigger('change');;
+ });
  </script>
 <?php $this->stopSection(); ?>
 <?php $this->startSection('isi'); ?>
  <!-- Outer Row -->
+
  <form class="row " action="Master-Anggota-CRUD" enctype="multipart/form-data" autocomplete="off" method="post">
  <div class="col-lg-4 col-12 mb-3">
  <div class="card o-hidden  border-bottom-info shadow ">
@@ -505,8 +513,8 @@
  <img src="upload/<?php echo \htmlentities(!empty($data['key']->foto) ? $data['key']->foto : 'no-img-placeholder.png'??'', ENT_QUOTES, 'UTF-8', false); ?>"
  class="w-100 rounded-top " id="image-preview">
  <div class="custom-file">
- <input type="file" accept="image/*" onchange="previewImage()" class=" custom-file-input"
- name="input[]" id="image-source">
+ <input type="file" accept=".jpg, .png, .gif, .jpeg, .webp" onchange="previewImage()"
+ class=" custom-file-input" name="input[]" id="image-source">
  <label class="custom-file-label text-left" for="image-source">Pilih Foto Profil</label>
  </div>
  <div class="input-group ">
@@ -539,9 +547,30 @@
  <div class="col-lg-8 col-12 ">
  <div class="card o-hidden  border-bottom-info shadow  ">
  <div class="card-header align-items-center justify-content-between d-flex py-3">
- <span>
- <h6 class="m-0 font-weight-bold text-info">Data Diri</h6>
- </span>
+ <ul class="nav nav-tabs">
+ <li class="nav-item">
+ <a class="nav-link <?php echo \htmlentities($data['sec'] == 'pribadi' ? 'active' : ''??'', ENT_QUOTES, 'UTF-8', false); ?>"
+ href="?sec=pribadi<?php echo \htmlentities(isset($Request->key) ? '&key=' . $Request->key : ''??'', ENT_QUOTES, 'UTF-8', false); ?>">Informasi
+ Pribadi</a>
+ </li>
+ <?php /* <li class="nav-item">
+ <a class="nav-link"
+ href="?sec=shu<?php echo \htmlentities(isset($Request->key) ? '&key=' . $Request->key : ''??'', ENT_QUOTES, 'UTF-8', false); ?>">Rekening SHU</a>
+ </li> */ ?>
+ <li class="nav-item">
+ <a class="nav-link <?php echo \htmlentities($data['sec'] == 'tambahan' ? 'active' : ''??'', ENT_QUOTES, 'UTF-8', false); ?>"
+ href="?sec=tambahan<?php echo \htmlentities(isset($Request->key) ? '&key=' . $Request->key : ''??'', ENT_QUOTES, 'UTF-8', false); ?>">Infomasi
+ Tambahan</a>
+ </li>
+
+ <li class="nav-item">
+ <a class="nav-link <?php echo \htmlentities($data['sec'] == 'akun' ? 'active' : ''??'', ENT_QUOTES, 'UTF-8', false); ?>"
+ href="?sec=akun<?php echo \htmlentities(isset($Request->key) ? '&key=' . $Request->key : ''??'', ENT_QUOTES, 'UTF-8', false); ?>">Infomasi
+ Akun</a>
+ </li>
+
+
+ </ul>
  <?php /* <span> <a href="Master-Anggota-Cetak-All" target="_blank" class="btn btn-sm btn-danger">Pengajuan Resign</a></span> */ ?>
  </div>
  <div class="card-body ">
@@ -558,9 +587,11 @@
  <div class="card-footer d-flex flex-column mt-3">
  <div class="w-100 d-flex justify-content-end">
  <?php /* <button type="reset" class="btn  btn-secondary shadow text-white me-2">Batal</button> */ ?>
- <a href="Profil" class="btn  btn-secondary shadow text-white me-2">Batal</a>
+ <a href="Profil<?php echo \htmlentities(isset($Request->key) ? '?key=' . $Request->key : ''??'', ENT_QUOTES, 'UTF-8', false); ?>"
+ class="btn  btn-secondary shadow text-white me-2">Batal</a>
 
- <input type="hidden" name="link" value="Profil">
+ <input type="hidden" name="link"
+ value="Profil<?php echo \htmlentities(isset($Request->key) ? '?key=' . $Request->key : ''??'', ENT_QUOTES, 'UTF-8', false); ?>">
  <?php $id=@ $data['data']->primary;?>
  <?php if(isset($data['key'])): ?>
  <?php $__currentLoopData = $data['data']->cekP; $this->addLoop($__currentLoopData);$this->getFirstLoop();

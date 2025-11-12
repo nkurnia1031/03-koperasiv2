@@ -6,8 +6,7 @@
 
 
 
-<body class="{{ $GLOBALS['hal'] != 'Cetak' ? 'bg-white hold-transition login-page' : 'bg-white' }} "
-    {!! $GLOBALS['hal'] == 'Cetak' ? " onload='print()'" : '' !!}>
+<body class="bg-white" onload='print()'>
 
     @yield('isi')
 

@@ -13,7 +13,7 @@
 <script src="assets/mine/select2.full.min.js"></script>
 <script src="assets/mine/datatables.min.js"></script>
 <script src="assets/mine/jQuery.print.js"></script>
-<?php /* <script src="assets/mine/pdfobject.min.js"> </script> */ ?>
+<script src="assets/mine/pdfobject.min.js"></script>
 <?php /* <script src="assets/mine/summernote-0.8.18-dist/summernote-lite.js"> </script> */ ?>
 <script src="assets/mine/moment.min.js"></script>
 <script src="assets/mine/id.min.js"></script>
@@ -22,17 +22,33 @@
 <script src="assets/mine/inputmask.binding.js"></script>
 <?php /* <script src="assets/mine/mermaid.min.js"></script> */ ?>
 <?php /* <script src="assets/mine/Chart.min.js"></script> */ ?>
-<?php /* <script src="assets/mine/bootstrap-switch.min.js"></script> */ ?>
+<script src="assets/mine/qrcode.min.js"></script>
+<script src="assets/mine/vue.global.js"></script>
+<script src="assets/mine/Toast.min.js"></script>
+<script src="assets/mine/axios.min.js"></script>
+<script src="assets/mine/collect.min.js"></script>
+<script src="assets/mine/lodash.core.js"></script>
+<script src="assets/mine/daterangepicker.min.js"></script>
 
 <!-- Github buttons -->
 <!-- Control Center for Material Dashboard: parallax effects, scripts for the example pages etc -->
 <?php /* <script>
 mermaid.initialize({ startOnLoad: true });
 </script> */ ?>
+
+
 <script type="text/javascript">
  var aneh;
 
+ const token = localStorage.getItem('jwt');; // token JWT yang telah disimpan
 
+ const axiosInstance = axios.create({
+ baseURL: 'http://localhost/2023/03-koperasiv2',
+ headers: {
+ 'Content-Type': 'multipart/form-data',
+ 'Authorization': `Bearer ${token}`
+ }
+ });
 
  var datetime = null,
  date = null;
@@ -44,19 +60,16 @@ mermaid.initialize({ startOnLoad: true });
  datetime.html(date);;
  };
 
+ function inArray(needle, haystack) {
+ for (var i = 0; i < haystack.length; i++) {
+ if (haystack[i] === needle) {
+ return true;
+ }
+ }
+ return false;
+ }
 
 
- $(function() {
-
-
- $('[data-toggle="tooltip"]').tooltip();
- $('[data-toggle="popover"]').popover();
- $('[data-inputmask]').inputmask();
- // $(".switch").bootstrapSwitch();
-
-
-
- });
 
  function uang(value) {
  let val = (value / 1).toFixed(0).replace('.', ',')
@@ -65,13 +78,151 @@ mermaid.initialize({ startOnLoad: true });
 
 
  $(document).ready(function() {
+ // $('[data-toggle="popover"]').popover();
+ // $('[data-inputmask]').inputmask();
  //var collapseElementList = [].slice.call();
  //new bootstrap.Collapse(document.querySelectorAll('.collapse'));
  datetime = $('#datetime')
  update();
  setInterval(update, 1000);
 
- aneh = $('.tb').DataTable({
+
+
+
+
+ AktifDataTable2('.tb2');
+ AktifDataTable('.tb');
+ AktifDataTable3('.tb3');
+
+ inisiasiAwal();
+
+
+
+
+ });
+</script>
+<script type="text/javascript">
+ function removeCurrencyFormat(value) {
+ // Menghapus karakter selain digit, titik, atau koma
+ let formattedValue = value.replace(/[^0-9.,]/g, '');
+
+ // Menghapus koma jika ada
+ formattedValue = formattedValue.replace(/,/g, '');
+
+ // Menghapus dua digit desimal di akhir jika ada
+ if (formattedValue.includes('.')) {
+ formattedValue = formattedValue.replace(/^\./, '');
+ formattedValue = formattedValue.replace(/0+$/, '');
+ formattedValue = formattedValue.replace(/\.$/, '');
+ }
+
+ return formattedValue;
+ }
+
+ function inisiasiAwal() {
+ $(".input-mask").inputmask();
+
+ $('input[type="daterange"]').daterangepicker({
+ autoUpdateInput: false,
+ locale: {
+ cancelLabel: 'Clear'
+ }
+ });
+
+ $('input[type="daterange"]').on('apply.daterangepicker', function(ev, picker) {
+ $(this).val(picker.startDate.format('MM/DD/YYYY') + ' - ' + picker.endDate.format('MM/DD/YYYY'));
+ });
+
+ $('input[type="daterange"]').on('cancel.daterangepicker', function(ev, picker) {
+ $(this).val('');
+ });
+
+ $('[data-toggle="tooltip"]').tooltip();
+ $('.select').select2({
+ theme: "bootstrap4",
+
+ });
+ }
+
+ function AktifDataTable2(id) {
+
+ return $(id).DataTable({
+
+ responsive: {
+
+ details: {
+
+ renderer: function(api, rowIdx, columns) {
+
+ var data = $.map(columns, function(col, i) {
+
+ return col.hidden ?
+
+ '<li  class="list-group-item w-100" data-dtr-index="1" data-dt-row="' +
+ col.rowIndex + '" data-dt-column="' + col.columnIndex +
+ '">' +
+
+ '<div class="d-flex justify-content-between w-100" >' +
+
+
+
+ '<span class="dtr-title ">' + col.title + ':' + '</span> ' +
+
+ '<span class="dtr-data  text-sm font-weight-bold mb-0 text-break text-wrap">' +
+ col.data + '</span>' +
+
+ '</li></div>' :
+
+ '';
+
+ }).join('');
+
+
+
+ return data ?
+
+ $('<ul style="display:block;" class="list-group" />').append(data) :
+
+ false;
+
+ }
+
+ }
+
+ },
+ "dom": '<"p-2 d-flex justify-content-between" fl>t<"card-body d-flex justify-content-between w-100" i p>',
+
+
+ "lengthMenu": [
+
+ [10, 20, -1],
+
+ [10, 20, "All"]
+
+ ],
+
+ "language": {
+
+ "paginate": {
+
+ "previous": "<",
+
+ "next": ">",
+
+ },
+
+ search: "Cari",
+
+
+
+ }
+
+ });
+
+ }
+
+ function AktifDataTable(id) {
+ return $(id).DataTable({
 
  responsive: {
 
@@ -147,81 +298,30 @@ mermaid.initialize({ startOnLoad: true });
  }
 
  });
-
- aneh = $('.tb2').DataTable({
-
- responsive: {
-
- details: {
-
- renderer: function(api, rowIdx, columns) {
-
- var data = $.map(columns, function(col, i) {
-
- return col.hidden ?
-
- '<li  class="list-group-item w-100" data-dtr-index="1" data-dt-row="' +
- col.rowIndex + '" data-dt-column="' + col.columnIndex +
- '">' +
-
- '<div class="d-flex justify-content-between w-100" >' +
-
-
-
- '<span class="dtr-title ">' + col.title + ':' + '</span> ' +
-
- '<span class="dtr-data  text-sm font-weight-bold mb-0 text-break text-wrap">' +
- col.data + '</span>' +
-
- '</li></div>' :
-
- '';
-
- }).join('');
-
-
-
- return data ?
-
- $('<ul style="display:block;" class="list-group" />').append(data) :
-
- false;
-
  }
 
+ function numberFormat(number, decimals = 2, decimalSeparator = '.', thousandsSeparator = ',') {
+ number = parseFloat(number);
+
+ if (isNaN(number)) {
+ return '';
  }
 
- },
- "dom": '<"p-2 d-flex justify-content-between" fl>t<"card-body d-flex justify-content-between w-100" i p>',
+ let fixedNumber = number.toFixed(decimals);
+ let parts = fixedNumber.split('.');
+ let integerPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, thousandsSeparator);
+ let formattedNumber = integerPart;
 
-
- "lengthMenu": [
-
- [10, 20, -1],
-
- [10, 20, "All"]
-
- ],
-
- "language": {
-
- "paginate": {
-
- "previous": "<",
-
- "next": ">",
-
- },
-
- search: "Cari",
-
-
-
+ if (decimals > 0) {
+ let decimalPart = parts[1] || '';
+ formattedNumber += decimalSeparator + decimalPart.padEnd(decimals, '0');
  }
 
- });
+ return formattedNumber;
+ }
 
- aneh = $('.tb3').DataTable({
+ function AktifDataTable3(id) {
+ return $(id).DataTable({
 
 
 
@@ -252,24 +352,8 @@ mermaid.initialize({ startOnLoad: true });
  }
 
  });
+ }
 
- $('.select').select2({
- theme: "bootstrap4",
-
- });
-
- $(".input-mask").inputmask();
-
-
-
-
-
-
-
-
- });
-</script>
-<script type="text/javascript">
  function previewImage() {
 
  var oFReader = new FileReader();

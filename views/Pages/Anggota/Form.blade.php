@@ -504,8 +504,9 @@
                     <div class=" text-center">
                         <img src="upload/no-img-placeholder.png" class="w-100 rounded-top " id="image-preview">
                         <div class="custom-file">
-                            <input type="file" {{ !isset($Request->key) ? 'required' : '' }} accept="image/*"
-                                onchange="previewImage()" class=" custom-file-input" name="input[]" id="image-source">
+                            <input type="file" {{ !isset($Request->key) ? 'required' : '' }}
+                                accept=".jpg, .png, .gif, .jpeg, .webp" onchange="previewImage()" class=" custom-file-input"
+                                name="input[]" id="image-source">
                             <label class="custom-file-label text-left" for="image-source">Pilih Foto Profil</label>
                         </div>
                         <div class="input-group ">
