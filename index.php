@@ -1,5 +1,7 @@
 <?php
 session_start();
+error_reporting(E_ALL & ~E_DEPRECATED);
+
 // error_reporting(0);
 // MODE_DEBUG allows to pinpoint troubles.
 require_once "vendor/autoload.php";
@@ -41,10 +43,22 @@ if ($hal == '') {
     die();
 }
 
+if (empty($route[$hal])) {
+    header('Content-Type: image/png');
+    readfile('upload/no-img-placeholder.png');
+    die();
+};
+
 $ctr = $route[$hal]['class'];
 $hal2 = $route[$hal]['@'];
 $akses = $route[$hal]['akses'];
 if (!is_null($akses)) {
+    $headers = apache_request_headers();
+    if (isset($headers['Authorization'])) {
+        $auth_header = $headers['Authorization'];
+        $jwt = str_replace("Bearer ", "", $auth_header);
+        app\Master::cekToken($jwt);
+    }
 
     if (!isset($Session['admin'])) {
         $msg->error('Anda belum login, silahkan login');

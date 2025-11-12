@@ -4,16 +4,17 @@ namespace app\Model;
 
 use app\Model\Rekening;
 use app\Model\Verifikasi;
+use app\Crud as Crud;
 
 class Anggota extends Model
 {
     static $instance = null;
     public $cekP = [
-        'noAnggota' => ['key' => 'noAnggota', 'label' => 'Nomor Anggota'],
-        'noKTP' => ['key' => 'noKTP', 'label' => 'No. KTP'],
-        'email' => ['key' => 'email', 'label' => 'Email'],
-        'npwp' => ['key' => 'npwp', 'label' => 'NPWP'],
-        'nomorPekerja' => ['key' => 'nomorPekerja', 'label' => 'Nomor Pekerja'],
+        // 'noAnggota' => ['key' => 'noAnggota', 'label' => 'Nomor Anggota'],
+        // 'noKTP' => ['key' => 'noKTP', 'label' => 'No. KTP'],
+        // 'email' => ['key' => 'email', 'label' => 'Email'],
+        // 'npwp' => ['key' => 'npwp', 'label' => 'NPWP'],
+        // 'nomorPekerja' => ['key' => 'nomorPekerja', 'label' => 'Nomor Pekerja'],
         // 'noHP' => ['key' => 'noHP', 'label' => 'No. HP'],
         // 'NIP' => ['key' => 'NIP', 'label' => 'NIP'],
     ];
@@ -32,16 +33,23 @@ class Anggota extends Model
         // $this->fields->harga->type = 'text';
         // $this->fields->idBarang->small = 'Bisa barcode, kosongkan jika ingin digenerate otomatis';
 
-        // $this->fields->harga->red = 'required data-inputmask="\'alias\': \'numeric\', \'groupSeparator\': \',\', \'digits\': 0, \'digitsOptional\': false, \'prefix\': \'Rp. \', \'placeholder\': \'0\'"';
+
         foreach ($this->fields as $t => $k) {
             $this->fields->$t->red = "required";
         }
         $this->fields->kodePos->red = 'required data-inputmask="\'mask\': \'99999\'"';
-        $this->fields->nomorPekerja->red = 'required data-inputmask="\'mask\': \'999999\'"';
+        $this->fields->nomorPekerja->red = 'minlength="6" required  "';
         $this->fields->noKTP->red = 'required data-inputmask="\'mask\': \'9999999999999999\'"';
         $this->fields->npwp->red = 'required data-inputmask="\'mask\': \'99.999.999.9-999.999\'"';
         $this->fields->email->type = 'email';
         $this->fields->password->type = 'password';
+        $this->fields->saldoAwal->type = "text";
+        $this->fields->simpananPokok->type = "text";
+        $this->fields->modalPenyertaan->type = "text";
+        $this->fields->saldoAwal->red = 'required data-inputmask="\'alias\': \'currency\', \'groupSeparator\': \',\', \'digitsOptional\': false, \'prefix\': \'Rp. \', \'placeholder\': \'0\'"';
+        $this->fields->saldoAwal->small = 'Saldo awal adalah saldo simpanan wajib + simpanan pokok';
+        $this->fields->simpananPokok->red = 'required data-inputmask="\'alias\': \'currency\',\'digits\': 2, \'prefix\': \'Rp. \'"';
+        $this->fields->modalPenyertaan->red = 'required data-inputmask="\'alias\': \'currency\',\'digits\': 2, \'prefix\': \'Rp. \'"';
     }
 
     public function ProsesField($Request)
@@ -49,10 +57,30 @@ class Anggota extends Model
 
         $fields = array_keys(get_object_vars($this->fields));
         $input = collect($Request->input)->only($fields)->filter(function ($item) {
-            return !empty($item);
+            return $item != "";
         })->toArray();
 
         return $input;
+    }
+    public function all($new = null)
+    {
+        if (isset($new)) {
+            $data = collect($new->get());
+        } else {
+            $data = collect($this->table()->select()->where('level', '!=', 'Management')->where('level', '!=', 'Admin')->get());
+        }
+        if (isset($this->relasi)) {
+            $relasi = $this->relasi;
+            $data = $data->map(function ($item) use ($relasi) {
+                foreach ($relasi as $v => $k) {
+                    $r = $k[1];
+                    $item->$v = collect(Crud::table($k[2])->select()->where($k[0], $item->$r)->get());
+                }
+                return $item;
+            });
+        }
+
+        return $data;
     }
     public function all2()
     {

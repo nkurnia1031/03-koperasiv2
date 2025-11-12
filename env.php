@@ -1,8 +1,13 @@
 <?php
+$dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
+$dotenv->safeLoad();
+$db = $_ENV['DB_NAME'];;
+$user = $_ENV['DB_USER'];
+$pass = $_ENV['DB_PASS'];
+$jwtKey = $_ENV['JWT_KEY'];
+$baseURL = $_ENV['baseURL'];
 
-$db = '2023_03_koperasi_hartas';
-$user = 'root';
-$pass = '';
+
 date_default_timezone_set('Asia/Jakarta');
 //error_reporting(0);
 $msg = new \Plasticbrain\FlashMessages\FlashMessages();

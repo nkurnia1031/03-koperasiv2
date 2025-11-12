@@ -470,34 +470,390 @@
         });
     </script>
     <script>
-        const password1 = document.querySelector("#password1");
-        const password2 = document.querySelector("#password2");
-        const passwordError = document.querySelector("#password-error");
-        const submitButton = document.getElementById("submitButton");
+        @if ($data['sec'] == 'akun')
 
-        function validatePassword() {
-            if (password1.value !== password2.value) {
-                password2.classList.add("is-invalid");
-                password2.classList.remove("is-valid");
+            const password1 = document.querySelector("#password1");
+            const password2 = document.querySelector("#password2");
+            const passwordError = document.querySelector("#password-error");
+            const submitButton = document.getElementById("submitButton");
 
-                passwordError.classList.remove("d-none");
-                submitButton.disabled = true;
+            function validatePassword() {
+                if (password1.value !== password2.value) {
+                    password2.classList.add("is-invalid");
+                    password2.classList.remove("is-valid");
 
-            } else {
-                password2.classList.remove("is-invalid");
-                password2.classList.add("is-valid");
-                passwordError.classList.add("d-none");
-                submitButton.disabled = false;
+                    passwordError.classList.remove("d-none");
+                    submitButton.disabled = true;
+
+                } else {
+                    password2.classList.remove("is-invalid");
+                    password2.classList.add("is-valid");
+                    passwordError.classList.add("d-none");
+                    submitButton.disabled = false;
+                }
             }
-        }
 
-        password1.addEventListener("input", validatePassword);
-        password2.addEventListener("input", validatePassword);
+            password1.addEventListener("input", validatePassword);
+            password2.addEventListener("input", validatePassword);
+        @endif
+
+        $(document).ready(function() {
+            $("#bank1").val("{{ $data['key']->rek->bank }}").trigger('change');;
+        });
+    </script>
+    <script>
+        const {
+            createApp
+        } = Vue
+
+        app = createApp({
+            data() {
+                return {
+                    key: '',
+                    tahun: '',
+                    idAnggota: {{ $Request->key }},
+                    shu: '',
+                    index: '',
+                    method: 'post',
+                    edit: false,
+                    data: '',
+                    fields: '',
+                    filter: '',
+                    lastQuery: '',
+                    ttd: null,
+                    ttdPengurus: null,
+                    ttd2: '',
+                    ttdPengurus2: '',
+                    tambahan: [],
+                    request: {
+                        'q': null,
+                        'SortBy': 'tanggal',
+                        'SortWith': 'DESC',
+                        'limit': 100
+                    },
+                    proses: false,
+                    prosesFilter: false,
+                    form: false,
+                    idTable: '#idTable',
+                    primary: "",
+                    baseURL: "SHU",
+                    datatable: null
+                }
+            },
+            computed: {
+                // a computed getter
+                data2() {
+                    // `this` points to the component instance
+                    if (this.data != '') {
+
+                        return this.data.all();
+                    } else {
+                        return this.data;
+
+                    }
+
+                },
+                fields2() {
+                    if (!app.edit) {
+                        field = app.tambahan.fieldsAnggota;
+
+                    } else {
+                        field = app.tambahan.fieldsPengurus;
+
+                    }
+                    if (this.fields != '') {
+
+                        return this.fields.whereIn('name', field).chunk(1).all();
+                    } else {
+                        return this.fields;
+
+                    }
+
+                }
+            },
+
+
+            mounted() {
+
+                this.GetData('?idAnggota[]={{ $Request->key }}');
+
+            },
+            beforeUpdated() {
+
+
+            },
+            updated() {
+
+
+            },
+            methods: {
+                onAfterEnter() {
+                    app.ttdPengurus2 = '';
+                    app.ttd2 = '';
+                    if (!app.edit) {
+                        app.ttd = BikinTtd('#ttd');
+                        app.ttd.addEventListener("endStroke", () => {
+                            app.ttd2 = app.ttd.toDataURL("image/svg+xml");
+
+                        });
+                    } else {
+                        app.ttdPengurus = BikinTtd('#ttdPengurus');
+                        app.ttdPengurus.addEventListener("endStroke", () => {
+                            app.ttdPengurus2 = app.ttdPengurus.toDataURL("image/svg+xml");
+
+                        });
+                    }
+                },
+                numberFormat(number, decimals = 0, decimalSeparator = ',', thousandsSeparator = '.') {
+                    return numberFormat(number, decimals, decimalSeparator, thousandsSeparator)
+                },
+                hapusDatatable() {
+                    if (app.datatable != null) {
+                        app.datatable.destroy();
+                        app.datatable = null;
+                    }
+                },
+                inisiasiLagi() {
+
+                    setTimeout(function() {
+
+                        if (app.ttdPengurus != null) {
+                            app.ttdPengurus.clear();
+                        }
+                        if (app.ttd != null) {
+                            app.ttd.clear();
+                        }
+
+                        app.datatable = AktifDataTable2(app.idTable);
+
+                        inisiasiAwal();
+                    }, 100);
+                },
+                inArray(needle, haystack) {
+                    return inArray(needle, haystack);
+                },
+                setPDF(pdf) {
+                    PDFObject.embed(pdf, "#example1");
+                },
+                onFilter() {
+                    this.prosesFilter = true;
+                    const form = document.querySelector('#form-filter');
+                    const formData = new FormData(form);
+                    const urlSearchParams = new URLSearchParams(formData);
+                    const queryString = urlSearchParams.toString();
+                    this.lastQuery = queryString;
+                    this.GetData("?" + queryString);
+                },
+
+                HapusData(index) {
+                    if (confirm("Apakah Anda yakin?")) {
+                        this.hapusDatatable();
+
+                        const formData = new FormData();
+                        const key = app.data.get(index)[app.primary];
+                        axiosInstance.delete(`/${this.baseURL}-CRUD?key=` + key, {})
+                            .then(function(response) {
+                                data = response.data;
+                                app.proses = false;
+                                if (data.status) {
+                                    app.data.forget(index);
+                                    app.filter = collect(data.data.filter);
+
+                                    // _.debounce(function() {
+                                    //         app.datatable = AktifDataTable2(app.idTable);
+                                    //     }, 500),
+                                    //     app.datatable = AktifDataTable2(app.idTable);
+                                    new Toast({
+                                        message: data.data.msg,
+                                        type: 'success'
+                                    });
+                                    app.inisiasiLagi();
+
+                                } else {
+                                    new Toast({
+                                        message: data.data.msg,
+                                        type: 'danger'
+                                    });
+                                }
+
+                            }).catch(function(error) {
+                                new Toast({
+                                    message: error,
+                                    type: 'danger'
+                                });
+                                console.log(error);
+                            });
+
+                    }
+                },
+                GetData(request = '') {
+                    this.hapusDatatable();
+
+                    axiosInstance.get(`/${this.baseURL}-Api` + request, {
+
+                        })
+                        .then(function(response) {
+                            data = response.data;
+                            if (data.status) {
+                                app.fields = collect(data.data.fields);
+                                app.tambahan = data.data.tambahan;
+                                app.filter = collect(data.data.filter);
+                                app.data = collect(data.data.data);
+                                app.primary = data.data.primary;
+                                app.request = data.data.request;
+
+                                app.inisiasiLagi();
+
+
+                            } else {
+                                new Toast({
+                                    message: data.data.msg,
+                                    type: 'danger'
+                                });
+                            }
+
+                        })
+                        .catch(function(error) {
+                            new Toast({
+                                message: error,
+                                type: 'danger'
+                            });
+
+                        });
+
+                    this.prosesFilter = false;
+
+
+
+                },
+                setSHU() {
+                    alert($('#shuShu').val());
+                },
+                Tanggapan(index) {
+                    app.EditData(index);
+                },
+                EditData(index) {
+                    this.index = index;
+                    const data = app.data.get(index);
+                    this.key = data[this.primary];
+                    this.tahun = data.tahun;
+                    this.idAnggota = data.idAnggota;
+                    this.shu = data.shu;
+                    $('#shuShu').val(this.shu)
+
+                    this.edit = true;
+
+
+
+                },
+                handleKeyDown(event) {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                        // Jalankan fungsi lain yang Anda inginkan di sini
+                        this.onSubmit();
+                    }
+                },
+                onSubmit(event) {
+                    this.hapusDatatable();
+                    this.proses = true;
+                    // const form = document.querySelector('#form-input');
+                    // Membuat objek FormData
+                    const formData = new FormData();
+                    if (this.tahun == '' || this.tahun == null) {
+                        this.proses = false;
+                        new Toast({
+                            message: 'Tahun harus diisi',
+                            type: 'danger'
+                        });
+                        return;
+                    }
+                    if (this.shu == '' || this.shu == null) {
+                        this.proses = false;
+                        new Toast({
+                            message: 'SHU harus diisi',
+                            type: 'danger'
+                        });
+                        return;
+                    }
+                    formData.append('input[tahun]', this.tahun);
+                    formData.append('input[shu]', this.shu);
+                    formData.append('input[idAnggota]', this.idAnggota);
+
+
+                    // Mengirim request dengan axios
+
+                    if (this.edit) {
+                        formData.append('update', true);
+                        formData.append('key', this.key);
+
+
+                    }
+                    axiosInstance({
+                            method: this.method,
+                            url: `/${this.baseURL}-CRUD`,
+                            data: formData
+                        })
+                        .then(function(response) {
+                            data = response.data;
+                            app.proses = false;
+                            if (data.status) {
+                                if (app.edit) {
+                                    app.form = false;
+                                    app.edit = false;
+
+                                } else {}
+                                app.tahun = null;
+                                app.key = '';
+                                app.shu = '';
+                                $('#shuShu').val('');
+                                // $('#tahunShu').val('');
+
+                                app.GetData("?idAnggota[]={{ $Request->key }}");
+
+                                new Toast({
+                                    message: data.data.msg,
+                                    type: 'success'
+                                });
+
+
+
+
+                            } else {
+                                new Toast({
+                                    message: data.data.msg,
+                                    type: 'danger'
+                                });
+                            }
+
+                        })
+                        .catch(function(error) {
+                            new Toast({
+                                message: error + "<br>",
+                                type: 'danger'
+                            });
+
+                        });
+
+
+
+
+
+                }
+            }
+        }).mount('#app')
+        $(document).ready(function() {
+            $('#shuShu').keydown(function(e) {
+                app.shu = $('#shuShu').val();
+
+            });
+        });
     </script>
 @endsection
 @section('isi')
     <!-- Outer Row -->
-    <form class="row " action="Master-Anggota-CRUD" enctype="multipart/form-data" autocomplete="off" method="post">
+
+    <form class="row " id="form-all" action="{{ $data['sec'] == 'shu' ? 'Master-SHU-CRUD' : 'Master-Anggota-CRUD' }}"
+        enctype="multipart/form-data" autocomplete="off" method="post">
         <div class="col-lg-4 col-12 mb-3">
             <div class="card o-hidden  border-bottom-info shadow ">
                 <div class="card-body p-0">
@@ -505,8 +861,8 @@
                         <img src="upload/{{ !empty($data['key']->foto) ? $data['key']->foto : 'no-img-placeholder.png' }}"
                             class="w-100 rounded-top " id="image-preview">
                         <div class="custom-file">
-                            <input type="file" accept="image/*" onchange="previewImage()" class=" custom-file-input"
-                                name="input[]" id="image-source">
+                            <input type="file" accept=".jpg, .png, .gif, .jpeg, .webp" onchange="previewImage()"
+                                class=" custom-file-input" name="input[]" id="image-source">
                             <label class="custom-file-label text-left" for="image-source">Pilih Foto Profil</label>
                         </div>
                         <div class="input-group ">
@@ -514,66 +870,161 @@
                     </div>
                 </div>
             </div>
-            <div class="card o-hidden  border-bottom-info shadow mt-3 ">
-                <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-info">Rekening untuk pembayaran SHU (Sisa Hasil Usaha) - sesuai
-                        buku bank</h6>
-                </div>
-                <div class="card-body ">
-                    <div class="row">
-                        @foreach ($data['rekening']->fields->chunk(1) as $v2 => $e2)
-                            <div class="col-12 col-lg-12">
-                                @include('Komponen.input', [
-                                    'e2' => $e2,
-                                    'key' => isset($data['key']) ? $data['key'] : null,
-                                ])
-                            </div>
-                        @endforeach
+            @if (!in_array($data['key']->level, ['Admin', 'Management']))
+                <div class="card o-hidden  border-bottom-info shadow mt-3 ">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-info">Rekening untuk pembayaran SHU (Sisa Hasil Usaha) - sesuai
+                            buku bank</h6>
+                    </div>
+                    <div class="card-body ">
+                        <div class="row">
+                            @foreach ($data['rekening']->fields->chunk(1) as $v2 => $e2)
+                                <div class="col-12 col-lg-12">
+                                    @include('Komponen.input', [
+                                        'e2' => $e2,
+                                        'key' => isset($data['key']) ? $data['key'] : null,
+                                    ])
+                                </div>
+                            @endforeach
+                        </div>
                     </div>
                 </div>
-            </div>
+            @endif
 
 
         </div>
         <div class="col-lg-8 col-12 ">
             <div class="card o-hidden  border-bottom-info shadow  ">
                 <div class="card-header align-items-center justify-content-between d-flex py-3">
-                    <span>
-                        <h6 class="m-0 font-weight-bold text-info">Data Diri</h6>
-                    </span>
+                    <ul class="nav nav-tabs">
+                        <li class="nav-item">
+                            <a class="nav-link {{ $data['sec'] == 'pribadi' ? 'active' : '' }}"
+                                href="?sec=pribadi{{ isset($Request->key) ? '&key=' . $Request->key : '' }}">Informasi
+                                Pribadi</a>
+                        </li>
+                        {{-- <li class="nav-item">
+                            <a class="nav-link"
+                                href="?sec=shu{{ isset($Request->key) ? '&key=' . $Request->key : '' }}">Rekening SHU</a>
+                        </li> --}}
+                        <li class="nav-item">
+                            <a class="nav-link {{ $data['sec'] == 'tambahan' ? 'active' : '' }}"
+                                href="?sec=tambahan{{ isset($Request->key) ? '&key=' . $Request->key : '' }}">Infomasi
+                                Tambahan</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link {{ $data['sec'] == 'akun' ? 'active' : '' }}"
+                                href="?sec=akun{{ isset($Request->key) ? '&key=' . $Request->key : '' }}">Infomasi
+                                Akun</a>
+                        </li>
+                        {{-- <li class="nav-item">
+                            <a class="nav-link {{ $data['sec'] == 'shu' ? 'active' : '' }}"
+                                href="?sec=shu{{ isset($Request->key) ? '&key=' . $Request->key : '' }}">Riwayat
+                                SHU</a>
+                        </li> --}}
+
+
+
+                    </ul>
                     {{-- <span> <a href="Master-Anggota-Cetak-All" target="_blank" class="btn btn-sm btn-danger">Pengajuan Resign</a></span> --}}
                 </div>
-                <div class="card-body ">
+                {{-- @if ($data['sec'] == 'shu')
+                @else
+                @endif --}}
+                @if ($data['sec'] == 'akun')
                     <div class="row">
-                        @foreach ($data['anggota']->fields->chunk(1) as $v2 => $e2)
-                            @include('Komponen.input', [
-                                'e2' => $e2,
-                                'key' => isset($data['key']) ? $data['key'] : null,
-                            ])
-                        @endforeach
-                    </div>
-                </div>
-                <div class="card-footer d-flex flex-column mt-3">
-                    <div class="w-100 d-flex justify-content-end">
-                        {{-- <button type="reset" class="btn  btn-secondary shadow text-white me-2">Batal</button> --}}
-                        <a href="Profil" class="btn  btn-secondary shadow text-white me-2">Batal</a>
 
-                        <input type="hidden" name="link" value="Profil">
-                        @set($id = $data['data']->primary)
-                        @isset($data['key'])
-                            @foreach ($data['data']->cekP as $vs => $cek)
-                                <input type="hidden" name="cek[{{ $vs }}]" value="{{ $data['key']->$vs }}">
-                            @endforeach
-                            <input type="hidden" name="key" value="{{ $data['key']->$id }}">
-                            <button type="submit" id="submitButton" name="aksi" value="update"
-                                class="btn shadow btn-info   text-white  mx-2">Simpan</button>
-                        @else
-                            <button type="submit" id="submitButton" name="aksi" value="insert"
-                                class="btn shadow btn-info   text-white  mx-2">Simpan</button>
-                        @endisset
+                        @if (!in_array($data['key']->level, ['Admin', 'Management']))
+                            <div class="col-12 mb-2">
+                                <div class="card border-left-primary shadow h-100 py-2">
+                                    <div class="card-body">
+                                        <div class="row no-gutters align-items-center">
+                                            <div class="col mr-2">
+                                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                                    Total Simpanan</div>
+                                                <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                                    Rp.{{ number_format($data['key']->totalSim) }}
+                                                </div>
+                                            </div>
+                                            <div class="col-auto">
+                                                <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 mb-2">
+                                <div class="card border-left-success shadow h-100 py-2">
+                                    <div class="card-body">
+                                        <div class="row no-gutters align-items-center">
+                                            <div class="col mr-2">
+                                                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                                    Simpanan Pokok</div>
+                                                <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                                    Rp.{{ number_format($data['key']->simpananPokok) }}
+                                                </div>
+                                            </div>
+                                            <div class="col-auto">
+                                                <i class="fas fa-clipboard-list fa-2x text-gray-300"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 mb-2 ">
+                                <div class="card border-left-info shadow h-100 py-2">
+                                    <div class="card-body">
+                                        <div class="row no-gutters align-items-center">
+                                            <div class="col mr-2">
+                                                <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                                    Simpanan Wajib
+                                                </div>
+                                                <div class="row no-gutters align-items-center">
+                                                    <div class="col-auto">
+                                                        <div class="h5 mb-0 mr-3 font-weight-bold text-gray-800">
+                                                            Rp.{{ number_format($data['key']->totalWajib) }}
+                                                        </div>
+
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                            <div class="col-auto">
+                                                <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 ">
+                                <div class="card border-left-warning shadow h-100 py-2">
+                                    <div class="card-body">
+                                        <div class="row no-gutters align-items-center">
+                                            <div class="col mr-2">
+                                                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                                    Modal Pernyertaan</div>
+                                                <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                                    Rp.{{ number_format($data['key']->modalPenyertaan) }}</div>
+                                            </div>
+                                            <div class="col-auto">
+                                                <i class="fas fa-handshake fa-2x text-gray-300"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                @include('Pages.Anggota.shu')
+                            </div>
+                        @endif
+
 
                     </div>
-                </div>
+                @endif
+                @include('Pages.Anggota.upAkun')
+
+
+
             </div>
         </div>
     </form>

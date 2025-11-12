@@ -18,11 +18,15 @@ class Crud
     public $result;
     public function __construct()
     {
-        $this->dbname = $GLOBALS['db'];
+        $dotenv = \Dotenv\Dotenv::createImmutable(__DIR__ . '/..');
+        $dotenv->safeLoad();
+
+        $this->dbname = $GLOBALS['db']  ?? $_ENV['DB_NAME'];
         $server = 'localhost';
         $dbname = $this->dbname;
-        $user = $GLOBALS['user'];
-        $pass = $GLOBALS['pass'];
+        $user = $GLOBALS['user'] ?? $_ENV['DB_USER'];
+        $pass = $GLOBALS['pass'] ?? $_ENV['DB_PASS'];
+
 
         try {
             $this->mysqli = new \PDO("mysql:host=$server;dbname=$dbname", $user, $pass);

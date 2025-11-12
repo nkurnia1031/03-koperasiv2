@@ -18,15 +18,27 @@
     <link rel="stylesheet" href="assets/mine/datatables.min.css" />
     <link rel="stylesheet" href="assets/mine/select2.min.css" />
     <link rel="stylesheet" href="assets/mine/select2-bootstrap4.min.css" />
+    <link rel="stylesheet" href="assets/mine/Toast.min.css" />
+    <link rel="stylesheet" href="assets/mine/daterangepicker.css" />
+    <link rel="stylesheet" href="assets/mine/c3.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
     {{-- <link rel="stylesheet" href="assets/mine/toggle-switchy.css" /> --}}
     {{-- <link rel="stylesheet" href="assets/mine/fontawesome-free/css/all.min.css" /> --}}
     {{--
     <link rel="stylesheet" href="assets/mine/fontawesome-free/css/all.min.css" /> --}}
-    {{--
-    <link rel="stylesheet" href="assets/mine/summernote-0.8.18-dist/summernote-lite.min.css" /> --}}
+
+    <link rel="stylesheet" href="assets/mine/summernote-0.8.18-dist/summernote-lite.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/default.min.css">
+
     {{--
     <link rel="stylesheet" href="assets/mine/summernote-0.8.18-dist/summernote-lite.css" /> --}}
+    @yield('css')
     <style type="text/css">
+        .card-header {
+            flex-wrap: wrap;
+        }
+
         .bg-1 {
             background: #F1F2B5;
             /* fallback for old browsers */
@@ -36,8 +48,22 @@
             /* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */
         }
 
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
             font-size: .85rem;
+        }
+
+        .bg-2 {
+            background-color: #01212c;
+            background-image: -webkit-linear-gradient(-65.3deg, #00292d 50%, #01212c 50%);
+
+        }
+
+        th {
+            vertical-align: middle !important
         }
 
         .page-item.active .page-link {
@@ -47,4 +73,5 @@
             border-color: #36b9cc;
         }
     </style>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
 </head>
