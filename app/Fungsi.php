@@ -7,11 +7,86 @@
 namespace app;
 
 use ClanCats\Hydrahon\Query\Expression as Ex;
+use PHPMailer\PHPMailer\Exception;
+use PHPMailer\PHPMailer\PHPMailer;
+use GeoIp2\Database\Reader;
+use Firebase\JWT\JWT;
+use Firebase\JWT\Key;
+
+
 use \DateInterval;
 use \DateTime;
 
 class Fungsi
 {
+    /**
+     * 🗺️ Dapatkan nama kota berdasarkan IP (Offline)
+     */
+    public static function getCityFromIp($ip)
+    {
+        try {
+            // gunakan file mmdb di dalam folder project
+            $mmdbPath = __DIR__ . '/db/GeoLite2-City.mmdb';
+            if (!file_exists($mmdbPath)) {
+                return 'Unknown';
+            }
+
+            $reader = new Reader($mmdbPath);
+            $record = $reader->city($ip);
+
+            return $record->city->name ?? 'Unknown';
+        } catch (Exception $e) {
+            return 'Unknown';
+        }
+    }
+
+    /**
+     * 🧾 Catat log normal (aktivitas biasa)
+     */
+    public static function logNormal($entitas, $aksi, $msg, $username, $idAnggota = 0)
+    {
+        DB::con()->insert('log', [
+            'tipe' => 'Normal',
+            'entitas' => $entitas,
+            'aksi' => $aksi,
+            'tambahan' => json_encode([
+                'msg' => $msg,
+                'request' => $username,
+                'device' => [
+                    'ip'         => $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0',
+                    'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown',
+                    'method'     => $_SERVER['REQUEST_METHOD'] ?? 'CLI',
+                    'uri'        => $_SERVER['REQUEST_URI'] ?? '-',
+                ]
+            ]),
+            'idAnggota' => $idAnggota,
+            'created_at' => date('Y-m-d H:i:s'),
+        ]);
+    }
+
+    /**
+     * ⚠️ Catat log error
+     */
+    public static function logError($entitas, $aksi, $msg, $username, $idAnggota = 0)
+    {
+        DB::con()->insert('log', [
+            'tipe' => 'Error',
+            'entitas' => $entitas,
+            'aksi' => $aksi,
+            'tambahan' => json_encode([
+                'msg' => $msg,
+                'request' => $username,
+                'device' => [
+                    'ip'         => $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0',
+                    'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown',
+                    'method'     => $_SERVER['REQUEST_METHOD'] ?? 'CLI',
+                    'uri'        => $_SERVER['REQUEST_URI'] ?? '-',
+                ]
+            ]),
+            'idAnggota' => $idAnggota,
+            'created_at' => date('Y-m-d H:i:s'),
+        ]);
+    }
 
     // public static $roles = ['Umum', 'Bagian', 'Kepala'];
     public static $jk = ['Laki-laki', 'Perempuan'];
@@ -40,11 +115,42 @@ class Fungsi
     ];
 
     public static $hari = [
-        1 => 'Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu', 'Minggu',
+        1 => 'Senin',
+        'Selasa',
+        'Rabu',
+        'Kamis',
+        "Jum'at",
+        'Sabtu',
+        'Minggu',
 
     ];
     public static $huruf = [
-        1 => 'A', 'B', 'C', 'D', "E", 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
+        1 => 'A',
+        'B',
+        'C',
+        'D',
+        "E",
+        'F',
+        'G',
+        'H',
+        'I',
+        'J',
+        'K',
+        'L',
+        'M',
+        'N',
+        'O',
+        'P',
+        'Q',
+        'R',
+        'S',
+        'T',
+        'U',
+        'V',
+        'W',
+        'X',
+        'Y',
+        'Z',
 
     ];
 
@@ -65,10 +171,49 @@ class Fungsi
 
     public static $agama = ['Islam', 'Kristen Protestan', 'Katolik', 'Hindu', 'Buddha', 'Konghucu'];
     public static $statusTinggal = ['Milik sendiri', 'Rumah Dinas', 'Milik Orang Tua', 'Kontrak', 'Lainnya'];
-    public static $pendidikan = ['SMA/MA/SMK/MAK', 'Sarjana', 'Magister', 'Doktor'];
+    public static $pendidikan = ['SMA/MA/SMK/MAK', 'D3/Diploma', 'Sarjana', 'Magister', 'Doktor'];
     public static $statusPerkawinan = ['Belum Menikah', 'Menikah', 'Duda/Janda'];
     public static $hubunganAhliWaris = ['Istri / Suami', 'Anak', 'Orang Tua', 'Lainnya'];
+    public static function turnstileVerify($response)
+    {
+        if ($_ENV['ENV'] == 'development') {
+            if ($response == 'invalid_token') {
+                return json_encode(['success' => false]);
+            }
+            if ($response == 'token_valid_dari_cloudflare') {
+                return json_encode(['success' => true]);
+            }
+        }
+        $url = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+        $data = array(
+            'secret' => $_SERVER['CF_SECRET'],
+            'response' => $response,
+            'ipaddress' => $_SERVER['REMOTE_ADDR'],
+        );
 
+        $ch = curl_init($url);
+
+        curl_setopt($ch, CURLOPT_POST, 1);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($data));
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+
+        try {
+            $response = curl_exec($ch);
+
+            if ($response === false) {
+                throw new \Exception('Curl error: ' . curl_error($ch));
+            }
+
+            return $response;
+        } catch (\Exception $e) {
+            // Handle error
+            return 'Error: ' . $e->getMessage();
+        } finally {
+            // Close curl connection
+            curl_close($ch);
+        }
+    }
 
     public static function hapusKosong($input, $array)
     {
@@ -155,17 +300,16 @@ class Fungsi
         $nama = $file['name'][$key];
         $x = explode('.', $nama);
         $ekstensi = strtolower(end($x));
-        $nama = uniqid() . "." . $ekstensi;
-        $result = [
+        $nama = $x[0] . uniqid() . "." . $ekstensi;
+        $result = (object) [
             'nama' => $nama,
             'status' => false,
             'error' => "Sukses",
         ];
-        $result = json_decode(json_encode($result));
         $ukuran = $file['size'][$key];
         $file_tmp = $file['tmp_name'][$key];
         //  if (in_array($ekstensi, $ekstensi2) === true) {
-        if (in_array($ekstensi, $ekstensi2)) {
+        if (in_array($ekstensi, $ekstensi2, false)) {
 
             if ($ukuran < $size * 5) {
                 move_uploaded_file($file_tmp, $path . $nama);
@@ -214,6 +358,24 @@ class Fungsi
         }, $addends);
         return $addends;
     }
+    public static function removeCurrencyFormat($value)
+    {
+        // Menghapus karakter selain digit, titik, atau koma
+        $formattedValue = preg_replace('/[^0-9.,]/', '', $value);
+
+        // Menghapus koma jika ada
+        $formattedValue = str_replace(',', '', $formattedValue);
+
+        // Menghapus dua digit desimal di akhir jika ada
+        if (strpos($formattedValue, '.') !== false) {
+            $formattedValue = ltrim($formattedValue, '.');
+            $formattedValue = rtrim($formattedValue, '0');
+            $formattedValue = rtrim($formattedValue, '.');
+        }
+
+        return $formattedValue;
+    }
+
     public static function addMonths($months, DateTime $dateObject)
     {
         $next = new DateTime($dateObject->format('Y-m-d'));
@@ -240,5 +402,72 @@ class Fungsi
         $dateReturned = $newDate->format('Y-m-d');
 
         return $dateReturned;
+    }
+    public static function generateJWT($user)
+    {
+        $exp_time = time() + 604800; // 7 hari
+        $token = [
+            "iss" => "example.com",
+            "aud" => "example.com",
+            "iat" => time(),
+            "exp" => $exp_time,
+            "sub" => $user,
+        ];
+        return JWT::encode($token, $GLOBALS['jwtKey'], 'HS256');
+    }
+    public static function kirim($array)
+    {
+        if (empty($array)) {
+
+            $array = [
+                'subject' => "Uji Coba",
+                'body' => $GLOBALS['blade']->run('Layout.email', [
+                    'data' => '$data',
+                    'Request' => '$Request',
+                    'Session' => ' $Session',
+                ]),
+                'to' => ['nkurnia1031@gmail.com', 'Nama Penerima'],
+
+            ];
+        }
+
+        $mail = new PHPMailer(true); // create a new object
+        //Set mailer to use smtp
+
+        try {
+            //Server settings
+            // $mail->SMTPDebug = SMTP::DEBUG_SERVER; //Enable verbose debug output
+            $mail->isSMTP(); //Send using SMTP
+            $mail->SMTPOptions = array(
+                'ssl' => array(
+                    'verify_peer' => false,
+                    'verify_peer_name' => false,
+                    'allow_self_signed' => true,
+                ),
+            );
+            $mail->Host = 'mail.koperasi-ppt.com'; //Set the SMTP server to send through
+            $mail->SMTPAuth = true; //Enable SMTP authentication
+            $mail->Username = $_SERVER['mail']; //SMTP username
+            $mail->Password = $_SERVER['mail_pass']; //SMTP password
+            $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS; //Enable implicit TLS encryption
+            $mail->Port = 587; //TCP port to connect to; use 587 if you have set `SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS`
+
+            //Recipients
+            $mail->setFrom($_SERVER['mail'], "Koperasi Jasa Pekerja Putri Tujuh");
+            $mail->addAddress($array['to'][0], $array['to'][1]); //Add a recipient
+
+            //Content
+            $mail->isHTML(true); //Set email format to HTML
+            $mail->Subject = $array['subject'];
+            $mail->Body = $array['body'];
+            // $mail->AltBody = 'This is the body in plain text for non-HTML mail clients';
+
+            $mail->send();
+            // echo 'Message has been sent';
+        } catch (Exception $e) {
+            dd($e);
+            // echo "Message could not be sent. Mailer Error: {$mail->ErrorInfo}";
+            // die();
+        }
     }
 }

@@ -4,7 +4,8 @@
 <style>
     body {
         color: black !important;
-        font-size: 9pt
+        font-size: 9pt;
+        font-family: 'Times New Roman', Times, serif !important
     }
 
     .mb-1 {
@@ -20,12 +21,12 @@
         <div class="row mt-5 justify-content-between">
             <div class="col-7">
                 <div class="d-flex align-items-center">
-                    <div class="mr-4"><img src="upload/logo2.png" alt=""></div>
+                    <div class="mr-4"><img src="upload/logo2.png" width="120" alt=""></div>
                     <div class="d-flex flex-column">
                         <div><strong>Koperasi Jasa Pekerja Putri Tujuh</strong></div>
-                        <div>MC8W+QVG, Cilacap, Bukit Datuk, Dumai Barat, Bintan, Dumai, Kota Dumai, Riau 28826</div>
-                        <div>Telp. : +62765443369 . Fax. : (021) 65835022</div>
-                        <div>Ext : 105 / 114 (Bag. Keanggotaan)</div>
+                        <div>Gedung Koperasi Putri Tujuh, Jl. Cilacap, Kel. Bukit Datuk, Kec. Dumai Selatan, Kota Dumai,
+                            Provinsi Riau. Kode Pos : 28825</div>
+                        <div>Telp. (0765) 443369, 443398 Facs. 0765-31532</div>
                         <div>Email : customer.care@koperasi-ppt.com</div>
                         <div>www.koperasi-ppt.com</div>
 
@@ -33,10 +34,10 @@
                 </div>
 
             </div>
-            <div class="col-3">
+            <div class="col-2">
                 <div class="d-flex align-items-center d-flex flex-column text-uppercase p-1"
                     style="border: solid 3px black">
-                    <img height="150" class="img-fluid"
+                    <img height="150" style="height: 150px !important;" class="img-fluid"
                         src="upload/{{ !empty($data['satu']->foto) ? $data['satu']->foto : 'profil.png' }}"
                         alt="Foto Profil">
 
@@ -69,7 +70,7 @@
                 </ul>
             </div>
             <div class="col-12 mt-3">
-                <h4 class="text-center font-weight-bold">FORMULIR PENDAFTARAN KEANGGOTAAN</h4>
+                <h4 class="text-center font-weight-bold">FORMULIR DAFTAR ANGGOTA</h4>
                 <p class="font-weight-bold mb-0">Saya yang bertanda tangan di bawah ini mengajukan permohonan untuk
                     menjadi
                     anggota :
@@ -759,7 +760,7 @@
                     khusus
                     dan kebijakan - kebijakan lainnya yang terdapat di Koperasi Jasa Pekerja Putri Tujuh
                 </p>
-                <p class="font-weight-bold mb-0 text-right">
+                <p class="font-weight-bold mb-0 text-left">
                     Demikian permohonan saya, dan semua data sudah di isi dengan benar.
                 </p>
                 <div class="row justify-content-end mb-5">
@@ -792,10 +793,12 @@
                             </tr>
                             <tr>
                                 <td>
-                                    <div class=" mt-3 text-center border-1 border border-dark"
+                                    {{-- <div class=" mt-3 text-center border-1 border border-dark"
                                         style="width: 50px; height: 40px;">
                                         Materai <br> 6000
-                                    </div>
+                                    </div> --}}
+                                    <br>
+                                    <br>
                                     <br>
 
 

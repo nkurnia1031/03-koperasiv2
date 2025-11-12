@@ -114,7 +114,7 @@ abstract class Model
     }
     public function delData($key)
     {
-        Crud::table($this->table)->delete()->where($this->primary, $key)->execute();
+        return Crud::table($this->table)->delete()->where($this->primary, $key)->execute();
     }
     public function defaultInsert($input)
     {

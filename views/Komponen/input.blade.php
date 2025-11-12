@@ -1,5 +1,6 @@
 @php
     use app\Fungsi;
+    use app\Model\AnggotaNew;
 @endphp
 @foreach ($e2 as $v => $e)
     @switch($v)
@@ -33,6 +34,21 @@
             </div>
         @break
 
+        @case('unit')
+            <div class="form-group col-12 col-lg-6">
+                <label class="col-form-label">{{ $e->label }}</label>
+                <select id="{{ $v }}1" aria-describedby="{{ $v }}12" {!! $e->red !!}
+                    value="{{ $e->val }}" maxlength="{{ $e->max }}" name="input[{{ $v }}]"
+                    class=" form-control ">
+                    @foreach (AnggotaNew::$unit as $r => $et)
+                        <option value="{{ $et }}" {{ $et == $e->val ? 'selected' : '' }}>{{ $et }}
+                        </option>
+                    @endforeach
+                </select>
+                {{-- <small class="text-danger">Pilih Ya jika nanti bisa milih lebih dari 1 sub-kriteria</small> --}}
+            </div>
+        @break
+
         @case('jk')
             <div class="form-group col-12 col-lg-6">
                 <label class="col-form-label">{{ $e->label }}</label>
@@ -54,7 +70,7 @@
                 <select id="{{ $v }}1" aria-describedby="{{ $v }}12" {!! $e->red !!}
                     value="{{ $e->val }}" maxlength="{{ $e->max }}" name="input[{{ $v }}]"
                     class=" form-control ">
-                    @foreach (['Admin', 'Anggota'] as $r => $et)
+                    @foreach (['Admin', 'Anggota', 'Ketua', 'Wakil Ketua', 'Sekretaris', 'Bendahara I', 'Bendahara II', 'Pengawas', 'Manajemen'] as $r => $et)
                         <option value="{{ $et }}" {{ $et == $e->val ? 'selected' : '' }}>{{ $et }}
                         </option>
                     @endforeach
@@ -204,7 +220,8 @@
                 <label class=" col-form-label ">{{ $e->label }}</label>
                 <input type="{{ $e->type }}" {!! $e->red !!} value="{{ $e->val }}"
                     maxlength="{{ $e->max }}" name="input[{{ $v }}]" class="form-control "
-                    id="{{ $v }}1" placeholder="{{ $e->label }}" aria-describedby="{{ $v }}12">
+                    id="{{ $v }}1" placeholder="{{ $e->label }}"
+                    aria-describedby="{{ $v }}12">
                 <small class="text-danger">{{ isset($e->small) ? $e->small : '' }}</small>
             </div>
         @break
@@ -261,6 +278,48 @@
             </div>
         @break
 
+        @case('nomorPekerja')
+            <div class="form-group col-8">
+                <div class="row">
+                    <div class="form-group col-12 col-lg-6">
+                        {{-- col-form-label-sm --}}
+                        {{-- form-control-sm --}}
+                        <label class=" col-form-label ">Direct Hire</label>
+                        <select name="input[directHire]" id="direct-hire" class="form-control">
+                            @foreach (AnggotaNew::$directHire as $item)
+                                <option>{{ $item }}</option>
+                            @endforeach
+
+                        </select>
+                        <small class="text-danger">{{ isset($e->small) ? $e->small : '' }}</small>
+                    </div>
+                    <div class="form-group col-12 col-lg-6">
+                        {{-- col-form-label-sm --}}
+                        {{-- form-control-sm --}}
+                        <label class=" col-form-label ">{{ $e->label }}</label>
+                        <input type="{{ $e->type }}" {!! $e->red !!} value="{{ $e->val }}"
+                            maxlength="{{ $e->max }}" name="input[{{ $v }}]" class="form-control "
+                            id="{{ $v }}1" placeholder="{{ $e->label }}"
+                            aria-describedby="{{ $v }}12">
+                        <small class="text-danger">{{ isset($e->small) ? $e->small : '' }}</small>
+                    </div>
+                </div>
+            </div>
+        @break
+
+        @case('pengangkatanKaryawanTetap')
+            <div class="form-group col-12 col-lg-4">
+                {{-- col-form-label-sm --}}
+                {{-- form-control-sm --}}
+                <label class=" col-form-label ">{{ $e->label }}</label>
+                <input type="{{ $e->type }}" {!! $e->red !!} value="{{ $e->val }}"
+                    maxlength="{{ $e->max }}" name="input[{{ $v }}]" class="form-control "
+                    id="{{ $v }}1" placeholder="{{ $e->label }}"
+                    aria-describedby="{{ $v }}12">
+                <small class="text-danger">{{ isset($e->small) ? $e->small : '' }}</small>
+            </div>
+        @break
+
         @case('password')
             <div class="form-group col-12 col-lg-12">
                 {{-- col-form-label-sm --}}
@@ -273,7 +332,7 @@
                 <small class="text-danger">{{ isset($e->small) ? $e->small : '' }}</small>
             </div>
             <div class="form-group col-12 col-lg-12">
-                <label for="password2">Konfirmasi Password:</label>
+                <label for="password2">Konfirmasi {{ $e->label }}:</label>
                 <input type="password" autocomplete="new-password" class="form-control" id="password2"
                     name="input[password2]">
                 <small id="password-error" class="form-text text-danger d-none">Password tidak sama!</small>

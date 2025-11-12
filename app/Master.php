@@ -7,10 +7,10 @@
 namespace app;
 
 use app\Crud as Crud;
-
-use app\Model\Rekening as Rekenings;
 use app\Model\Anggota as Anggotas;
-use Fuse\Fuse;
+use app\Model\Rekening as Rekenings;
+use Firebase\JWT\JWT;
+use Firebase\JWT\Key;
 
 class Master
 {
@@ -39,9 +39,24 @@ class Master
         $data['anggota'] = new Anggotas;
 
         // dd(collect($data['anggota']->fields)->pluck('label'));
-        $data['anggota']->fields = collect($data['anggota']->fields)->except(['idAnggota', 'noAnggota', 'simpananPokok', 'level', 'foto', 'updated_at', 'created_at']);
+        $data['anggota']->fields = collect($data['anggota']->fields)->except(['idAnggota', 'directHire', 'noAnggota', 'simpananPokok', 'saldoAwal', 'level', 'foto', 'modalPenyertaan', 'updated_at', 'created_at', 'status']);
 
+        return $blade->run($data['path'], [
+            'data' => $data,
+            'Request' => $Request,
+            'Session' => $Session,
 
+        ]);
+    }
+    public function BerhasilDaftar($Request, $Session, $blade)
+    {
+        $data = [
+            'judul' => 'Pendaftaran Berhasil',
+            'path' => 'Pages.BerhasilDaftar',
+            'link' => 'Daftar',
+            'icon' => 'fa fa-address-card',
+
+        ];
 
         return $blade->run($data['path'], [
             'data' => $data,
@@ -52,6 +67,7 @@ class Master
     }
     public function Login($Request, $Session, $blade)
     {
+        // dd(password_hash('admin', PASSWORD_DEFAULT));
         $data = [
             'judul' => 'Login',
             'path' => 'Pages.Login',
@@ -65,32 +81,7 @@ class Master
             echo "<script>location.href = '$link';</script>";
             die();
         }
-        if (isset($Request->login)) {
-
-            $data['admin'] = collect(Crud::table('anggota')->select()->where('nomorPekerja', $Request->user)->get());
-            if ($data['admin']->isEmpty()) {
-                $GLOBALS['msg']->error('Nomor Pekerja anda tidak terdaftar');
-                echo "<script>location.href = 'Login';</script>";
-                die();
-            } else {
-
-                // dd(password_hash($Request->pass, PASSWORD_DEFAULT));
-
-                $cek = (password_verify($Request->pass, $data['admin']->first()->password));
-                if ($cek) {
-                    $GLOBALS['msg']->success('Selamat Datang Kembali :)');
-
-                    $_SESSION['admin'] = $data['admin']->first();
-
-                    echo "<script>location.href = '$link';</script>";
-                    die();
-                } else {
-                    $GLOBALS['msg']->error('Password anda Salah');
-                    echo "<script>location.href = 'Login';</script>";
-                    die();
-                }
-            }
-        }
+        // dd($_SERVER);
 
         return $blade->run($data['path'], [
             'data' => $data,
@@ -98,6 +89,270 @@ class Master
             'Session' => $Session,
 
         ]);
+    }
+    public function ProsesLogin($Request, $Session, $blade)
+    {
+        $link = 'Beranda';
+        if (!is_object($Request)) {
+            $Request = (object) $Request;
+        }
+
+        // ✅ Validasi token Cloudflare
+        if (empty($Request->token)) {
+            return json_encode(['status' => false, 'data' => ['msg' => 'Token cloudflare tidak ditemukan']]);
+        }
+
+        $cek = Fungsi::turnstileVerify($Request->token);
+        $cek = json_decode($cek);
+        if (!$cek->success) {
+            Fungsi::logError('Anggota', 'Login', 'Token cloudflare tidak valid, kemungkinan brute force', $Request->username);
+            return json_encode(['status' => false, 'data' => ['msg' => 'Token cloudflare tidak valid']]);
+        }
+
+        // ✅ Cari user berdasarkan username
+        $data = collect(Crud::table('anggota')->select()->where('nomorPekerja', $Request->username)->get());
+        if ($data->isEmpty()) {
+            Fungsi::logError('Anggota', 'Login', 'Nomor pekerja tidak terdaftar', $Request->username);
+            return json_encode(['status' => false, 'data' => ['msg' => 'Nomor Pekerja anda tidak terdaftar']]);
+        }
+
+        $user = $data->first();
+        if (!password_verify($Request->password, $user->password)) {
+            Fungsi::logError('Anggota', 'Login', 'Password salah', $Request->username);
+            return json_encode(['status' => false, 'data' => ['msg' => 'Password anda salah']]);
+        }
+
+        // ✅ Cek apakah user sudah diverifikasi
+        $verif = Crud::table('verifikasi')->select()->where('idAnggota', $user->idAnggota)->get();
+        if (empty($verif)) {
+            Fungsi::logError('Anggota', 'Login', 'Akun belum diverifikasi', $Request->username, $user->idAnggota);
+            return json_encode(['status' => false, 'data' => ['msg' => 'Akun belum diverifikasi, silakan hubungi admin']]);
+        }
+
+        // ✅ Identifikasi device dari cookie
+        $cookie = $_COOKIE['device_token'] ?? null;
+        $agent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
+        $ip    = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+        $kota  = Fungsi::getCityFromIp($ip); // pakai GeoLite2 / IP2Location
+        $now   = date('Y-m-d H:i:s');
+
+        if ($cookie) {
+            // Cari session berdasarkan cookie
+            $session = DB::con()->run(
+                'select * from user_session 
+                join anggota on anggota.idAnggota = user_session.idAnggota 
+                 where user_session.idAnggota = ? and cookie = ? and token_otp is null',
+                $user->idAnggota,
+                $cookie
+            );
+            $session = collect($session)->first();
+            if (!empty($session)) {
+
+                DB::con()->update('user_session', [
+                    'ip'           => $ip,
+                    'agent'        => $agent,
+                    'kota'         => $kota,
+                    'tgl_terakhir' => $now
+                ], ['id' =>  $session->id]);
+
+                $jwt = Fungsi::generateJWT($user);
+                $_SESSION['admin'] = (object)[
+                    'idAnggota' => $user->idAnggota,
+                    'level'     => $user->level,
+                    'nama'      => $user->nama
+                ];
+
+                Fungsi::logNormal('Anggota', 'Login', 'Login berhasil dari device dikenal', $Request->username, $user->idAnggota);
+                return json_encode(['status' => true, 'data' => ['msg' => 'Selamat datang kembali :)', 'jwt' => $jwt]]);
+            }
+        }
+
+        // Buat OTP untuk device baru
+        $this->buatOtp($user, $agent, $now, $ip, $kota);
+
+        $GLOBALS['msg']->warning('Device baru terdeteksi. OTP telah dikirim ke email anda.');
+        return json_encode([
+            'status' => true,
+            'data'   => [
+                'msg'   => 'Device baru terdeteksi. OTP telah dikirim ke email anda.',
+            ]
+        ]);
+    }
+    public function ReSentOpt($Request, $Session, $blade)
+    {
+
+        $agent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
+        $ip    = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+        $kota  = Fungsi::getCityFromIp($ip); // pakai GeoLite2 / IP2Location
+        $now   = date('Y-m-d H:i:s');
+        $user = $_SESSION['temp_login'];
+        $this->buatOtp($user, $agent, $now, $ip, $kota);
+        return json_encode([
+            'status' => true,
+            'data'   => [
+                'msg'   => 'OTP Baru telah dikirim ke email anda.',
+                'btsOtp' => $_SESSION['temp_login']->batas_otp,
+            ]
+        ]);
+    }
+
+    public function buatOtp($user, $agent, $now, $ip, $kota)
+    {
+        $cookie = $_COOKIE['device_token'] ?? null;
+
+        if (empty($cookie)) {
+            // ✅ Device belum dikenal → buat session baru dan kirim OTP
+            $cookie = bin2hex(random_bytes(32)); // device ID unik
+            setcookie('device_token', $cookie, time() + (86400 * 365), '/'); // 1 tahun
+        }
+
+        $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $batasOtp = date('Y-m-d H:i:s', time() + 300); // 5 menit dari sekarang
+
+        DB::con()->insert('user_session', [
+            'idAnggota'    => $user->idAnggota,
+            'cookie'       => $cookie,
+            'agent'        => $agent,
+            'tgl_pertama'  => $now,
+            'tgl_terakhir' => $now,
+            'ip'           => $ip,
+            'kota'         => $kota,
+            'token_otp'    => $otp,
+            'batas_otp'    => $batasOtp
+        ]);
+
+        // Kirim OTP via email (pseudo)
+        $user->kota = $kota;
+        $user->ip = $ip;
+        $user->agent = $agent;
+        $this->sendOtpEmail($user->email, $otp, $user);
+        $_SESSION['temp_login'] = (object)[
+            'idAnggota' => $user->idAnggota,
+            'username'  => $user->username ?? $user->nomorPekerja,
+            'newCookie' => $cookie,
+            'batas_otp' => $batasOtp,
+            'nama'      => $user->nama,
+            'email' => $user->email,
+        ];
+
+        $user =  $_SESSION['temp_login'];
+        Fungsi::logNormal('Anggota', 'Login', 'OTP dikirim untuk device baru', $user->username, $user->idAnggota);
+        return  $batasOtp;
+    }
+    public function OTPLogin($Request, $Session, $blade)
+    {
+        if (empty($Session['temp_login'])) {
+            return  "<script>location.href = 'Login';</script>";
+        }
+        $data = [
+            'judul' => 'Verifikasi OTP',
+            'path' => 'Pages.OTPLogin',
+            'link' => 'OTPLogin',
+            'icon' => 'fa fa-lock',
+
+        ];
+        if (!is_object($Request)) {
+            $Request = (object) $Request;
+        }
+        if (!empty($Request->otp)) {
+
+            // ✅ Validasi token Cloudflare
+            if (empty($Request->token)) {
+                return json_encode(['status' => false, 'data' => ['msg' => 'Token cloudflare tidak ditemukan']]);
+            }
+
+            $cek = Fungsi::turnstileVerify($Request->token);
+            $cek = json_decode($cek);
+            if (!$cek->success) {
+                Fungsi::logError('Anggota', 'Login', 'Token cloudflare tidak valid, kemungkinan brute force', $_SESSION['temp_login']->username, $_SESSION['temp_login']->idAnggota);
+                return json_encode(['status' => false, 'data' => ['msg' => 'Token cloudflare tidak valid']]);
+            }
+            $cek = DB::con()->run('select * from user_session join anggota on anggota.idAnggota = user_session.idAnggota  where user_session.idAnggota = ? and token_otp = ? and batas_otp >= ?', $_SESSION['temp_login']->idAnggota, $Request->otp, date('Y-m-d H:i:s'));
+            $cek = collect($cek)->first();
+            if (empty($cek)) {
+                Fungsi::logError('Anggota', 'Login', 'Gagal: OTP tidak valid atau sudah kadaluarsa', $_SESSION['temp_login']->username, $_SESSION['temp_login']->idAnggota);
+                return json_encode(['status' => false, 'data' => ['msg' => 'Gagal: OTP tidak valid atau sudah kadaluarsa']]);
+            }
+            $now   = date('Y-m-d H:i:s');
+            // hapus token otp biar gak bisa dipake lagi
+            DB::con()->update('user_session', [
+                'token_otp' => null,
+                'batas_otp' => null,
+                'tgl_terakhir' => $now
+
+            ], ['id' => $cek->id]);
+
+            $user =  $cek;
+            $jwt = Fungsi::generateJWT($user);
+            $_SESSION['admin'] = (object)[
+                'idAnggota' => $user->idAnggota,
+                'level'     => $user->level,
+                'nama'      => $user->nama
+            ];
+            Fungsi::logNormal('Anggota', 'Login', 'Login berhasil setelah verifikasi OTP', $user->nomorPekerja, $user->idAnggota);
+            return json_encode(['status' => true, 'data' => ['msg' => 'Selamat datang kembali :)', 'jwt' => $jwt]]);
+
+            unset($_SESSION['temp_login']);
+        }
+        return $blade->run($data['path'], [
+            'data' => $data,
+            'Request' => $Request,
+            'Session' => $Session,
+
+        ]);
+    }
+    public function sendOtpEmail($email, $otp, $key)
+    {
+        $array = [
+            'subject' => "Kode OTP Login",
+            'body'    => $GLOBALS['blade']->run('Pages.Email.OtpLogin', [
+                'data' => [
+                    'otp' => $otp,
+                    'key' => $key,
+                ],
+
+            ]),
+            'to'      => [$email, $key->nama],
+
+        ];
+        $array['body'];
+
+        Fungsi::kirim($array);
+    }
+
+    public static function cekToken($jwt)
+    {
+        // verifikasi token
+        if ($jwt) {
+            try {
+                $decoded = JWT::decode($jwt, new Key($GLOBALS['jwtKey'], 'HS256'));
+
+                $user = $decoded->sub;
+                $_SESSION['admin'] = $user;
+                // user berhasil diotentikasi
+
+            } catch (\UnexpectedValueException $e) {
+                // token tidak valid
+                $response = [
+                    'success' => false,
+                    'message' => 'Token tidak valid',
+                ];
+                header('Content-Type: application/json');
+                http_response_code(401);
+                echo json_encode($response);
+                die();
+            }
+        } else {
+            // token tidak ditemukan di header
+            $response = [
+                'success' => false,
+                'message' => 'Token tidak ditemukan di header',
+            ];
+            header('Content-Type: application/json');
+            http_response_code(401);
+            echo json_encode($response);
+            die();
+        }
     }
     public function SearchBank($Request, $Session, $blade)
     {
@@ -116,20 +371,40 @@ class Master
     {
         // error_reporting(0);
         session_destroy();
-        session_start();
-        $msg = new \Plasticbrain\FlashMessages\FlashMessages();
-        $msg->setCssClassMap([
+        // session_start();
+        // $msg = new \Plasticbrain\FlashMessages\FlashMessages();
+        // $msg->setCssClassMap([
 
-            $msg::INFO => 'alert alert-info text-white  alert-dismissible fade show mb-4',
-            $msg::SUCCESS => 'alert alert-success text-white alert-dismissible fade show mb-4',
-            $msg::WARNING => 'alert alert-warning text-white alert-dismissible fade show  mb-4',
-            $msg::ERROR => 'alert alert-danger  text-white alert-dismissible fade show mb-4',
-        ]);
-        $GLOBALS['msg'] = $msg;
-        $GLOBALS['msg']->success('Berhasil');
+        //     $msg::INFO => 'alert alert-info text-white  alert-dismissible fade show mb-4',
+        //     $msg::SUCCESS => 'alert alert-success text-white alert-dismissible fade show mb-4',
+        //     $msg::WARNING => 'alert alert-warning text-white alert-dismissible fade show  mb-4',
+        //     $msg::ERROR => 'alert alert-danger  text-white alert-dismissible fade show mb-4',
+        // ]);
+        // $GLOBALS['msg'] = $msg;
+        // $GLOBALS['msg']->success('Berhasil');
 
         echo "<script>location.href = 'Login';</script>";
         die();
+    }
+    public function Coming($Request, $Session, $blade)
+    {
+        $data = [
+            'judul' => 'Coming',
+            'path' => 'Pages.Coming',
+            'induk' => 'Master',
+            'link' => 'Home',
+            'icon' => 'fa-home',
+
+        ];
+
+        return $blade->run($data['path'], [
+            'data' => $data,
+            'Request' => $Request,
+            'Session' => $Session,
+
+        ]);
+
+        return $data;
     }
 
     public function Layout($Request, $Session, $blade)
@@ -229,7 +504,180 @@ class Master
 
         ]);
     }
+    public function checkForTokenConflict($token, $expiryTime)
+    {
 
+        // Buat query untuk memeriksa apakah token sudah ada dalam tabel dan masih berlaku
+        $cek = DB::con()->safeQuery("SELECT token FROM reset_password WHERE token = ? AND exp >= ? AND status = 1", [$token, $expiryTime]);
+        return !empty($cek);
+    }
+    public function GetIdAnggota($token, $expiryTime)
+    {
+        $cek = DB::con()->safeQuery("SELECT idAnggota FROM reset_password WHERE token = ? AND exp >= ? AND status = 1", [$token, $expiryTime]);
+        return $cek;
+    }
+    public function generateRandomToken()
+    {
+        return mt_rand(000000, 999999); // Menghasilkan angka acak antara 100000 dan 999999
+    }
+    public function TokenReset($Request, $Session, $blade)
+    {
+        $data = [
+            'judul' => 'Konfimasi Reset Password',
+            'induk' => 'Menu',
+            'path' => 'Pages.ResetPass',
+            'link' => 'TokenReset',
+            'icon' => 'fas fa-fw fa-home',
+
+        ];
+        try {
+
+            $data['anggota'] = new Anggotas;
+
+            $data['anggota']->fields = collect($data['anggota']->fields)->only(['password']);
+            if (isset($Request->token)) {
+                $data['id'] = $this->GetIdAnggota($Request->token, time());
+                if (empty($data['id'])) {
+                    throw new \Exception('Kode token tidak valid');
+                }
+            }
+            $link = "TokenReset";
+
+            if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+                // $GLOBALS['msg'] = $msg;
+                if ($Request->input->password != $Request->input->password2) {
+                    throw new \Exception('Password tidak sesuai satu sama lain');
+                }
+
+                // $cek = Crud::table('reset_password')->select()->where('token', $Request->)->get();
+                // $cek = collect($cek)->first();
+
+                $id = $data['id'][0]->idAnggota;
+
+                DB::con()->update('anggota', [
+                    'password' => password_hash($Request->input->password, PASSWORD_DEFAULT),
+                ], ['idAnggota' => $id]);
+
+                DB::con()->update('reset_password', [
+                    'status' => 0,
+                ], ['idAnggota' => $id]);
+                $GLOBALS['msg']->success('Berhasil: Silahkan Login');
+                echo "<script>location.href = '$link';</script>";
+                die();
+            }
+        } catch (\Exception $e) {
+            $GLOBALS['msg']->error('Gagal: ' . $e->getMessage());
+            $link = "TokenReset";
+            echo "<script>location.href = '$link';</script>";
+            die();
+        }
+
+        return $blade->run($data['path'], [
+            'data' => $data,
+            'Request' => $Request,
+            'Session' => $Session,
+
+        ]);
+    }
+
+    public function ResetPass($Request, $Session, $blade)
+    {
+        $status = true;
+        $out = [];
+
+        try {
+            if (!empty($Request->token)) {
+                $cek = Fungsi::turnstileVerify($Request->token);
+                $cek = json_decode($cek);
+            } else {
+                $cek = (object) ['success' => false];
+            }
+            if (!$cek->success) {
+                throw new \Exception('Token cloudflare tidak valid');
+            }
+            //code...
+            $cek = Crud::table('anggota')->select()->where('email', $Request->email)->get();
+            $cek = collect($cek)->first();
+            if (empty($cek)) {
+                throw new \Exception('Email tidak terdaftar dalam sistem kami, silakan hubungi pengurus untuk konfirmasi lebih lanjut');
+            }
+
+            // Mendapatkan timestamp UNIX untuk waktu kedaluwarsa (10 menit dari sekarang)
+            $expiryTime = time() + (10 * 60); // 10 menit dalam detik
+
+            // Lakukan iterasi untuk memastikan tidak ada token yang bentrok dalam rentang waktu yang sama
+            $token = $this->generateRandomToken();
+            while ($conflictToken = $this->checkForTokenConflict($token, $expiryTime)) {
+                $token = $this->generateRandomToken(); // Buat token baru jika ada bentrok
+            }
+            $data = [
+                'token' => $token,
+                'key' => $cek,
+            ];
+
+            $array = [
+                'subject' => "Konfirmasi Reset Password",
+                'body' => $GLOBALS['blade']->run('Pages.Email.ResetPass', [
+                    'data' => $data,
+                    'Request' => $Request,
+                    'Session' => $Session,
+                ]),
+                'to' => [$cek->email, $cek->nama],
+
+            ];
+            // return  $array['body'];
+
+            Fungsi::kirim($array);
+            $expiryTime = time() + (10 * 60);
+            DB::con()->update('reset_password', [
+                'status' => 0,
+            ], ['idAnggota' => $cek->idAnggota]);
+            DB::con()->insert('reset_password', [
+                'idAnggota' => $cek->idAnggota,
+                'token' => $token,
+                'exp' => $expiryTime,
+                'status' => 1,
+            ]);
+            DB::con()->insert('log', [
+                'tipe' => 'Normal',
+                'entitas ' => 'reset_password',
+                'aksi' => 'Request Reset Password',
+                'tambahan' => '',
+                'idAnggota ' => $cek->idAnggota,
+                'created_at ' => date('Y-m-d H:i:s'),
+
+            ]);
+
+            $out['msg'] = 'Email konfirmasi berhasil dikirim, silahkan cek inbox anda';
+        } catch (\Throwable $th) {
+            // dd($th);
+            // Penanganan pengecualian
+            DB::con()->insert('log', [
+                'tipe' => 'Error',
+                'entitas ' => 'reset_password',
+                'aksi' => 'Request Reset Password',
+                'tambahan'   => json_encode([
+                    'request' => $Request,
+                    'message' => $th->getMessage(),
+                    'device'  => [
+                        'ip'         => $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0',
+                        'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown',
+                        'method'     => $_SERVER['REQUEST_METHOD'] ?? 'CLI',
+                        'uri'        => $_SERVER['REQUEST_URI'] ?? '-',
+                    ]
+                ]),
+                'idAnggota ' => $Request->email,
+                'created_at ' => date('Y-m-d H:i:s'),
+
+            ]);
+            $status = false;
+            $out['msg'] = $th->getMessage();
+        }
+
+        return json_encode(
+            ['status' => $status, 'data' => $out]
+        );
+    }
 
     public function Laporan($Request, $Session, $blade)
     {

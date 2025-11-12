@@ -517,6 +517,24 @@
             var formId = $(this).closest('form').attr('id');
             localStorage.removeItem(formId);
         });
+        turnstile.ready(function() {
+            turnstile.render('#example-container', {
+                sitekey: '{{ $_SERVER['CF_SITE'] }}',
+                theme: 'light',
+                callback: function(token2) {
+                    $('#token').val(token2);
+                    $('#btn-daftar').html(
+                        '<button type="submit" id="submitButton" name="aksi" value="insert" class="btn shadow btn-info   text-white  mx-2">Daftar</button>'
+                        );
+
+                    $('[data-toggle="tooltip"]').tooltip('hide')
+                    // console.log(`Challenge Success ${token2}`);
+                },
+            });
+        });
+        $(function() {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
     </script>
 @endsection
 @section('isi')
@@ -528,7 +546,7 @@
                     <div class=" text-center">
                         <img src="upload/no-img-placeholder.png" class="w-100 rounded-top " id="image-preview">
                         <div class="custom-file">
-                            <input type="file" required accept="image/*" onchange="previewImage()"
+                            <input type="file" required accept=".jpg, .png, .gif, .jpeg, .webp" onchange="previewImage()"
                                 class=" custom-file-input" name="input[]" id="image-source">
                             <label class="custom-file-label text-left" for="image-source">Pilih Foto Profil</label>
                         </div>
@@ -555,8 +573,6 @@
                     </div>
                 </div>
             </div>
-
-
         </div>
         <div class="col-lg-8 col-12 ">
             <div class="card o-hidden  border-bottom-info shadow  ">
@@ -571,14 +587,21 @@
                                 'key' => isset($data['key']) ? $data['key'] : null,
                             ])
                         @endforeach
+                        <div class="col-12">
+                            <input type="hidden" name="token" id="token">
+                            <div id="example-container"></div>
+                        </div>
                     </div>
                 </div>
                 <div class="card-footer d-flex flex-column mt-3">
                     <div class="w-100 d-flex justify-content-end">
                         <button type="reset" class="btn  btn-secondary shadow text-white me-2">Batal</button>
-                        <input type="hidden" name="link" value="Login">
-                        <button type="submit" id="submitButton" name="aksi" value="insert"
-                            class="btn shadow btn-info   text-white  mx-2">Daftar</button>
+                        <input type="hidden" name="link" value="BerhasilDaftar">
+                        <div id="btn-daftar">
+                            <button type="button" disabled="disabled" data-toggle="tooltip" data-placement="top"
+                                title="Sedang Proses Validasi Bukan Bot"
+                                class="btn btn-block rounded-pill btn-white disabled">Submit</button>
+                        </div>
                     </div>
                 </div>
             </div>

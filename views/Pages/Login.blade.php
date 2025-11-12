@@ -1,50 +1,298 @@
-@extends('Layout.html')
+@extends('Layout.out2')
+@section('js')
+    <script>
+        const {
+            createApp
+        } = Vue
+
+        app = createApp({
+            data() {
+                return {
+                    user: '',
+                    email: '',
+                    pass: '',
+                    token: '',
+                    reset: false,
+                    proses: false
+                }
+            },
+            mounted() {
+                this.renderCF();
+            },
+            methods: {
+                renderCF() {
+                    app.token = '';
+                    turnstile.ready(function() {
+                        turnstile.render('#example-container', {
+                            sitekey: '{{ $_SERVER['CF_SITE'] }}',
+                            theme: 'light',
+                            callback: function(token2) {
+                                app.token = token2;
+                                $('[data-toggle="tooltip"]').tooltip('hide')
+                                // console.log(`Challenge Success ${token2}`);
+                            },
+                        });
+                    });
+
+                },
+                onSubmit(event) {
+                    this.proses = true;
+
+                    axiosInstance.post('/ProsesLogin', {
+                            username: this.user,
+                            password: this.pass,
+                            token: this.token
+                        })
+                        .then(function(response) {
+                            app.proses = false;
+
+                            data = response.data;
+                            if (data.status) {
+
+                                if (data.data.jwt) {
+                                    new Toast({
+                                        message: data.data.msg,
+                                        type: 'success'
+                                    });
+                                    localStorage.setItem('jwt', data.data.jwt);
+                                    setTimeout(function() {
+                                        location.href = 'Beranda';
+                                    }, 2000);
+                                } else {
+                                    new Toast({
+                                        message: data.data.msg,
+                                        type: 'warning'
+                                    });
+                                    setTimeout(function() {
+
+                                        location.href = 'OTPLogin';
+                                    }, 3000);
+                                }
+
+
+                            } else {
+                                new Toast({
+                                    message: data.data.msg,
+                                    type: 'danger'
+                                });
+                            }
+                            app.token = '';
+                            turnstile.reset('#example-container');
+
+                        })
+                        .catch(function(error) {
+                            app.proses = false;
+                            app.token = '';
+
+                            turnstile.reset('#example-container');
+                            new Toast({
+                                message: error,
+                                type: 'danger'
+                            });
+                            console.log(error);
+                        });
+
+                },
+                toggleReset(event) {
+                    this.reset = !this.reset;
+                    setTimeout(() => {
+                        app.renderCF();
+                    }, 200);
+                },
+                onReset(event) {
+                    this.proses = true;
+                    axiosInstance.post('/ResetPass', {
+                            email: this.email,
+                            token: this.token
+                        })
+                        .then(function(response) {
+                            app.proses = false;
+
+                            data = response.data;
+                            if (data.status) {
+                                new Toast({
+                                    message: data.data.msg,
+                                    type: 'success'
+                                });
+                                app.token = '';
+
+                                turnstile.reset('#example-container');
+                                setTimeout(function() {
+                                    location.href = 'TokenReset';
+                                }, 2000);
+
+                            } else {
+                                new Toast({
+                                    message: data.data.msg,
+                                    type: 'danger'
+                                });
+                            }
+
+                        })
+                        .catch(function(error) {
+                            app.proses = false;
+                            app.token = '';
+
+                            turnstile.reset('#example-container');
+                            new Toast({
+                                message: error,
+                                type: 'danger'
+                            });
+                            console.log(error);
+                        });
+
+                }
+
+            }
+        }).mount('#app')
+        $(function() {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
+    </script>
+@endsection
 @section('isi')
+    <style>
+        input:-internal-autofill-selected {
+            appearance: menulist-button;
+            background-image: none !important;
+            background-color: #ffffff2e !important;
+            color: fieldtext !important;
+        }
+
+        .corner-div {
+            position: fixed;
+            bottom: 10%;
+            right: -16%;
+            z-index: 2;
+            /* menempatkan corner-div di atas content */
+            transition: 1s ease;
+            /* animasi transisi 3 detik */
+        }
+
+        .corner-div:hover {
+
+            right: 0;
+        }
+    </style>
     <!-- Outer Row -->
-    <div class="row justify-content-center align-items-center">
-        <div class="col-lg-5 col-12 my-5 py-5">
-            <div class="card o-hidden  border-bottom-info shadow-lg ">
-                <div class="card-body p-0">
-                    <!-- Nested Row within Card Body -->
-                    <div class="row">
-                        <div class="col-lg-12">
-                            <div class="p-5">
-                                <div class="text-center">
+    <div class="container">
+        <div class="row justify-content-center align-items-center" style="height: 100vh">
+            <div class="col-lg-5 col-12 ">
+                <div class="card o-hidden  border-0  " style="background-color: #fff0">
+                    <div class="card-body p-0">
+                        <!-- Nested Row within Card Body -->
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <div class="p-5" id="app">
+                                    <div class="text-center">
+                                        <img src="upload/logo2.png" width="200" alt="" srcset="">
+                                        <h1 class="h3 text-white mb-0">Koperasi Jasa <br> Pekerja
+                                            Putri Tujuh</h1>
+                                        <h1 class="h4 text-white mb-4">
+                                            <Transition name="custom-classes2"
+                                                enter-active-class="animate__animated animate__rubberBand ">
+                                                <small v-if="!reset">Masuk dengan nomor pegawai dan password anda</small>
+                                                <small v-else>Silahkan Input Email akun anda untuk menerima <strong>kode
+                                                        konfirmasi</strong>
+                                                </small>
+                                            </Transition>
+                                        </h1>
+                                    </div>
+                                    <Transition name="custom-classes"
+                                        enter-active-class="animate__animated animate__rubberBand ">
+                                        <form v-if="!reset" class="user" @submit.prevent="onSubmit" method="POST">
+                                            {{-- {{ $GLOBALS['msg']->display() }} --}}
+                                            <div class="form-group">
+                                                <div class="d-flex align-items-center mb-3">
+                                                    <div class="bg-white rounded-circle p-3"
+                                                        style="margin-right: -10%;z-index: 2;">
+                                                        <i style="width: 20px;height: 20px;"
+                                                            class="text-center fas fa-user"></i>
+                                                    </div>
+                                                    <input type="text"
+                                                        class="form-control form-control-lg border-0 rounded-pill"
+                                                        style="padding-left: 12%;color:white;background-color: #ffffff2e !important"
+                                                        id="exampleInputEmail" v-model="user" placeholder="Nomor Pekerja"
+                                                        aria-describedby="emailHelp" name="user" autocomplete="off"
+                                                        required="">
+                                                </div>
+                                            </div>
+                                            <div class="form-group mb-3">
+                                                <div class="d-flex align-items-center ">
+                                                    <input type="password"
+                                                        class="form-control form-control-lg border-0 rounded-pill"
+                                                        style="padding-right: 12%;color:white;background-color: #ffffff2e !important"
+                                                        id="exampleInputpass" v-model="pass" placeholder="********"
+                                                        aria-describedby="emailHelp" name="pass" autocomplete="off"
+                                                        required="">
+                                                    <div class="bg-white rounded-circle p-3"
+                                                        style="margin-left: -10%;z-index: 2;">
+                                                        <i style="width: 20px;height: 20px;"
+                                                            class="text-center fas fa-lock"></i>
+                                                    </div>
+                                                </div>
+                                                <a @click="toggleReset()" href="javascript:;" class="text-white ml-3">Lupa
+                                                    Password?</a>
+                                            </div>
 
-                                    <h1 class="h4 text-gray-900 mb-0">Koperasi Jasa Pekerja Putri Tujuh</h1>
-                                    <h1 class="h5 text-muted mb-4"><small>Masuk dengan nomor pegawai dan password anda
-                                        </small></h1>
+                                            <div class="text-center">
+                                                <div id="example-container"></div>
+                                            </div>
+
+                                            <div class="d-flex flex-row-reverse">
+                                                <button disabled="disabled" v-if="proses"
+                                                    class="btn btn-block rounded-pill btn-secondary disabled">Proses...</button>
+                                                <button disabled="disabled" data-toggle="tooltip" data-placement="top"
+                                                    title="Sedang Proses Validasi Bukan Bot " v-else-if="!token"
+                                                    class="btn btn-block rounded-pill bg-white disabled">Login</button>
+                                                <button v-else type="submit" name="login" value="1"
+                                                    class="btn bg-white btn-block rounded-pill">Login</button>
+                                            </div>
+                                            <div class="d-flex mt-2 flex-row-reverse">
+                                                <a href="Daftar" class="btn btn-info btn-block rounded-pill">Daftar</a>
+                                            </div>
+                                        </form>
+                                        <form v-else class="user" @submit.prevent="onReset" method="POST">
+                                            {{-- {{ $GLOBALS['msg']->display() }} --}}
+                                            <div class="form-group">
+                                                <div class="d-flex align-items-center mb-3">
+                                                    <div class="bg-white rounded-circle p-3"
+                                                        style="margin-right: -10%;z-index: 2;">
+                                                        <i style="width: 20px;height: 20px;"
+                                                            class="text-center fas fa-envelope"></i>
+                                                    </div>
+                                                    <input type="email"
+                                                        class="form-control form-control-lg border-0 rounded-pill"
+                                                        style="padding-left: 12%;color:white;background-color: #ffffff2e !important"
+                                                        v-model="email" placeholder="Fulan@mail.com"
+                                                        aria-describedby="emailHelp" name="email"
+                                                        autocomplete="new-password" required="">
+                                                </div>
+                                            </div>
+                                            <div class="text-center">
+                                                <div id="example-container"></div>
+                                            </div>
+
+                                            <div class="d-flex flex-row-reverse">
+                                                <button disabled="disabled" v-if="proses"
+                                                    class="btn btn-block rounded-pill btn-secondary disabled">Proses...</button>
+                                                <button disabled="disabled" data-toggle="tooltip" data-placement="top"
+                                                    title="Sedang Proses Validasi Bukan Bot" v-else-if="!token"
+                                                    class="btn btn-block rounded-pill bg-white disabled">Sedang Proses
+                                                    Validasi Bukan Bot...</button>
+
+                                                <button v-else type="submit" name="login" value="1"
+                                                    class="btn bg-white btn-block rounded-pill">Submit</button>
+                                            </div>
+                                            <div class="d-flex mt-2 flex-row-reverse">
+                                                <a href="javascript:;" @click="toggleReset()"
+                                                    class="btn btn-info btn-block rounded-pill">Kembali</a>
+                                            </div>
+                                        </form>
+
+                                    </Transition>
+
                                 </div>
-                                <form class="user" method="post">
-                                    <div class="form-group">
-                                        <div class="input-group mb-3">
-                                            <div class="input-group-prepend">
-                                                <span class="input-group-text " id="basic-addon1"><i
-                                                        class="fas fa-user"></i></span>
-                                            </div>
-                                            <input type="text" class="form-control " id="exampleInputEmail"
-                                                placeholder="Nomor Pekerja" aria-describedby="emailHelp" name="user"
-                                                autocomplete="off" required="">
-                                        </div>
-                                    </div>
-                                    <div class="form-group">
-                                        <div class="input-group mb-3">
-                                            <div class="input-group-prepend">
-                                                <span class="input-group-text " id="basic"><i
-                                                        class="fas fa-key"></i></span>
-                                            </div>
-                                            <input type="password" class="form-control " name="pass" autocomplete="off"
-                                                required="" placeholder="*********">
-
-                                        </div>
-                                    </div>
-                                    <hr>
-                                    <div class="d-flex flex-row-reverse">
-                                        <button type="submit" name="login" value="1"
-                                            class="btn btn-info ">Login</button>
-
-                                    </div>
-                                </form>
                             </div>
                         </div>
                     </div>

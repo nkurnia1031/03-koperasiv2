@@ -3,67 +3,22 @@
 @include('Layout.head')
 @yield('css')
 
-<body id="page-top" class="bg-1">
+<body id="page-top" class="bg-1 ">
 
     <!-- Page Wrapper -->
     <div id="wrapper" class="bg-1 rounded"
         style="padding-right: 2vw;padding-left: 2vw;padding-top: 3vh;padding-bottom: 3vh; ">
 
         <!-- Sidebar -->
-        <ul class="navbar-nav bg-1 shadow sidebar rounded-left sidebar-dark accordion"
-            style="background-size: cover;background:no-repeat center center fixed" id="accordionSidebar">
-            <!-- Sidebar - Brand -->
-            <div class="py-2 px-0 rounded-left" style="background: #F1F2B5">
-                <img src="upload/logo.png" alt="..." class=" img-fluid shadow-lg ">
-            </div>
-            <!-- Divider -->
-            <hr class="sidebar-divider my-0">
-            <!-- Nav Item - Dashboard -->
-
-            <?php if (isset($Session['admin'])): ?>
-
-            <?php if (in_array($Session['admin']->level, ['Admin'])): ?>
-            <li class="nav-item <?php if ($data['link'] == 'Anggota'): ?> active <?php endif;?> ">
-                <a class="nav-link text-white" href="Master-Anggota">
-                    <i class="fas fa-fw fa-users"></i>
-                    <span>Data Anggota</span></a>
-            </li>
-
-
-            <?php endif;?>
-
-            <li class="nav-item <?php if ($data['link'] == 'Profil'): ?> active <?php endif;?> ">
-                <a class="nav-link text-white" href="Profil">
-                    <i class="fas fa-fw fa-user"></i>
-                    <span>Profil</span></a>
-            </li>
-
-
-            <li class="nav-item <?php if ($data['link'] == 'Logout'): ?> active <?php endif;?> ">
-                <a class="nav-link text-white" href="Logout">
-                    <i class="fas fa-fw fa-sign-out-alt"></i>
-                    <span>Logout</span></a>
-            </li>
-            <?php else: ?>
-            <li class="nav-item <?php if ($data['link'] == 'Daftar'): ?> active <?php endif;?> ">
-                <a class="nav-link text-white" href="Daftar">
-                    <i class="fas fa-fw fa-address-card"></i>
-                    <span>Daftar</span></a>
-            </li>
-            <li class="nav-item <?php if ($data['link'] == 'Login'): ?> active <?php endif;?> ">
-                <a class="nav-link text-white" href="Login">
-                    <i class="fas fa-fw fa-lock"></i>
-                    <span>Login</span></a>
-            </li>
-            <?php endif;?>
-            <!-- Divider -->
-            <!-- Divider -->
-            <hr class="sidebar-divider d-none d-md-block">
-            <!-- Sidebar Toggler (Sidebar) -->
-            <div class="text-center d-none d-md-inline">
-                <button style="display: none;" class="rounded-circle border-0" id="sidebarToggle"></button>
-            </div>
-        </ul>
+        @if (isset($Session['admin']))
+            @if ($Session['admin']->level == 'Anggota')
+                @include('Layout.sidebar.Anggota')
+            @else
+                @include('Layout.sidebar.Admin')
+            @endif
+        @else
+            @include('Layout.sidebar.tamu')
+        @endif
         <!-- End of Sidebar -->
 
         <!-- Content Wrapper -->
@@ -92,7 +47,7 @@
                         <li class="nav-item dropdown no-arrow ml-0">
                             <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
                                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <span class="btn btn-outline-dark" id="datetime">Selamat Datang,
+                                <span class="btn btn-outline-dark d-none d-lg-block " id="datetime">Selamat Datang,
                                     <strong>Pengunjung</strong></span>
                             </a>
                             <!-- Dropdown - User Information -->
@@ -101,7 +56,7 @@
                         <div class="topbar-divider d-none d-sm-block mr-0">
                         </div>
                         <!-- Nav Item - User Information -->
-                        <li class="nav-item dropdown no-arrow ml-0">
+                        <li class="nav-item dropdown d-none d-lg-block no-arrow ml-0">
                             <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
                                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 <?php if (isset($Session['admin'])): ?>
@@ -140,7 +95,7 @@
             <footer class="sticky-footer bg-white">
                 <div class="container my-auto">
                     <div class="copyright text-center my-auto">
-                        <span>Copyright &copy; Koperasi Pekerja Putri Tujuh 2023</span>
+                        <span>Copyright &copy; Koperasi Jasa Pekerja Putri Tujuh {{ date('Y') }}</span>
                     </div>
                 </div>
             </footer>
@@ -179,6 +134,7 @@
     @yield('modal')
     @include('Layout.js')
     @yield('js')
+
 </body>
 
 </html>
