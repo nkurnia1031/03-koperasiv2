@@ -119,6 +119,11 @@
             <i class="fas fa-fw fa-calendar-alt"></i>
             <span>Log</span></a>
     </li>
+    <li class="nav-item <?php if ($data['link'] == 'Sessions'): ?> active <?php endif;?> ">
+        <a class="nav-link text-white" href="Sessions">
+            <i class="fas fa-fw fa-desktop"></i>
+            <span>Sessions</span></a>
+    </li>
 
 
 
