@@ -1,5 +1,50 @@
 <?php
 $route = [
+    'Sessions' => [
+        'class' => "app\SessionsController",
+        '@' => 'index',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Anggota',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'Sessions-Api' => [
+        'class' => "app\SessionsController",
+        '@' => 'indexApi',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Anggota',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'Sessions-Delete' => [
+        'class' => "app\SessionsController",
+        '@' => 'Delete',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Anggota',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
 
     'BerhasilDaftar' => [
         'class' => "app\Master",
@@ -1813,7 +1858,6 @@ $route = [
         '@' => 'HapusAll',
         'akses' => [
             'Admin',
-            'Anggota',
             'Ketua',
             'Wakil Ketua',
             'Sekretaris',
@@ -1828,7 +1872,6 @@ $route = [
         '@' => 'index',
         'akses' => [
             'Admin',
-            'Anggota',
             'Ketua',
             'Wakil Ketua',
             'Sekretaris',

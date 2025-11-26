@@ -330,22 +330,23 @@
         </div>
         <div class="card shadow ">
             <!-- Card Header - Dropdown -->
-            @if ($Session['admin']->level != 'Anggota')
-                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                    <h6 class="m-0 font-weight-bold text-info">Log Aplikasi Terbaru</h6>
-                    <div class="dropdown no-arrow">
-                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink"
-                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
-                        </a>
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-info">Log Aplikasi Terbaru</h6>
+                <div class="dropdown no-arrow">
+                    <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink"
+                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                    </a>
+                    @if ($Session['admin']->level != 'Anggota')
                         <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in"
                             aria-labelledby="dropdownMenuLink">
                             <div class="dropdown-header">Menu:</div>
                             <a class="dropdown-item" href="Log">Selengkapnya</a>
                         </div>
-                    </div>
+                    @endif
+
                 </div>
-            @endif
+            </div>
             <!-- Card Body -->
             <div class="card-body">
                 <table class="table w-100 tb2 table-hover table-striped">
