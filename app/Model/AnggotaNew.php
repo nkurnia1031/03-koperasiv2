@@ -48,6 +48,7 @@ class AnggotaNew extends ModelNew
         $this->fields->noKTP->red = 'required data-inputmask="\'mask\': \'9999999999999999\'"';
         $this->fields->npwp->red = 'required data-inputmask="\'mask\': \'99.999.999.9-999.999\'"';
         $this->fields->email->type = 'email';
+        $this->fields->level->req = true;
         $this->fields->password->type = 'password';
         $this->fields->saldoAwal->type = "text";
         $this->fields->simpananPokok->type = "text";
@@ -59,7 +60,7 @@ class AnggotaNew extends ModelNew
         $this->fields->simpananPokok->red = 'required data-inputmask="\'alias\': \'currency\',\'digits\': 2, \'prefix\': \'Rp. \'"';
         $this->fields->simpananPokok->small = 'tetap di isi walaupun sudah termasuk saldo awal, akan di hitung otomatis jika saldo awal lebih dari 0';
 
-        $this->fields->modalPenyertaan->red = 'required data-inputmask="\'alias\': \'currency\',\'digits\': 2, \'prefix\': \'Rp. \'"';
+        $this->fields->modalPenyertaan->red = ' data-inputmask="\'alias\': \'currency\',\'digits\': 2, \'prefix\': \'Rp. \'"';
         // $this->fields->harga->type = "text";
         // $this->fields->harga2->type = "text";
     }
@@ -76,7 +77,7 @@ class AnggotaNew extends ModelNew
     public function WithRek()
     {
         $Rekening = new Rekening;
-        $Rekening = $Rekening->all();
+        $Rekening->all();
         $Verifikasi = new Verifikasi;
         $Verifikasi = $Verifikasi->all();
         $this->data = $this->data->map(function ($item) use ($Rekening, $Verifikasi) {
@@ -85,7 +86,7 @@ class AnggotaNew extends ModelNew
             $item->lahir2['tgl'] = str_split($tgl->format('d'));
             $item->lahir2['bln'] = str_split($tgl->format('m'));
             $item->lahir2['thn'] = str_split($tgl->format('Y'));
-            $item->rek = $Rekening->where('idAnggota', $item->idAnggota)->first();
+            $item->rek = $Rekening->data->where('idAnggota', $item->idAnggota)->first();
             $item->ver = $Verifikasi->where('idAnggota', $item->idAnggota)->first();
 
             return $item;

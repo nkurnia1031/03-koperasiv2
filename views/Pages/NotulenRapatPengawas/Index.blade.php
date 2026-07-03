@@ -57,6 +57,14 @@
                     }
 
                 },
+                fieldKeputusan() {
+                    if (!this.fields) return this.fieldholder;
+                    return this.fields.where('name', 'keputusan').first();
+                },
+                fieldAcara() {
+                    if (!this.fields) return this.fieldholder;
+                    return this.fields.where('name', 'acara').first();
+                },
                 fields2() {
                     field = null;
                     // if (app.tambahan.length > 0) {
@@ -107,6 +115,12 @@
                     $('.summernote').css('display', 'block');
                     // $('.summernote').css('height', '1%');
 
+                    $("#keputusan1").on('summernote.change', (we, contents, $editable) => {
+                        this.fieldKeputusan.val = contents;
+                    });
+                    $("#acara1").on('summernote.change', (we, contents, $editable) => {
+                        this.fieldAcara.val = contents;
+                    });
 
                     app.ttdKetua2 = '';
                     app.ttdNotulis2 = '';

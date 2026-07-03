@@ -486,7 +486,8 @@ abstract class Controller
         $model->setStatement($where);
         $model->all();
         $Request->cek = json_decode(json_encode($model->data->first()), true);
-        $model->upData($Request, [$model->primary => $Request->key]);
+        // $model->upData($Request, [$model->primary => $Request->key]);
+        $this->afterUpdate($model, $Request, $Request->key);
         $model->all();
         $out['msg'] .= "Data Berhasil Update";
         $out['filter'] = $this->prepareFilter(collect($model->fields), $model->getDB(), $model->getTable());
@@ -505,6 +506,7 @@ abstract class Controller
     public function insert($model, $Request, $out)
     {
         $id = $model->addData($Request);
+        $this->afterInsert($model, $Request, $id);
         $where = EasyStatement::open()->with(" $model->primary = ?", $id);
         $model->setStatement($where);
         $model->all();
@@ -515,6 +517,14 @@ abstract class Controller
 
         $out['data'] = $model->data->first();
         return $out;
+    }
+    public function afterInsert($model, $Request, $id)
+    {
+        return;
+    }
+    public function afterUpdate($model, $Request, $id)
+    {
+        return;
     }
 }
 /*

@@ -467,6 +467,7 @@
         $("#bank1").select2({
             data: bank,
             theme: "bootstrap4",
+            tags: true,
         });
     </script>
     <script>

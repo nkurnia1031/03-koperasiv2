@@ -293,12 +293,13 @@
                                 <h5 class="text-info">Informasi Pribadi</h5>
                             </span>
                             <div class="d-flex flex-wrap">
-                                @if ($Session['admin']->level == 'Admin')
+                                @if (in_array($Session['admin']->level, ['Admin','Management', 'Sekretaris' , 'Bendahara I','Bendahara II']))
                                     <span> <a href="Master-Anggota" class="btn mb-1 mr-2 btn-sm btn-warning"><i
                                                 class="fas fa-arrow-left"></i>
                                             Kembali</a></span>
                                 @endif
-                                @if (!in_array($data['key']->level, ['Admin', 'Management']))
+                                @if (in_array($Session['admin']->level, ['Admin','Management', 'Sekretaris' , 'Bendahara I','Bendahara II']))
+                                
                                     <span> <a href="#KTA" class="btn mb-1 mr-2 btn-sm btn-info"><i
                                                 class="fas fa-address-card"></i>
                                             Kartu Anggota</a></span>
@@ -318,7 +319,8 @@
                                             Update Profil</a></span>
                                 @else
                                     @if (isset($Request->key))
-                                        @if ($Session['admin']->level == 'Admin')
+                                @if (in_array($Session['admin']->level, ['Admin','Management', 'Sekretaris' , 'Bendahara I','Bendahara II']))
+
                                             <span><a href="Profil-Update?key={{ $Request->key }}&"
                                                     class="btn mb-1 mr-2 btn-sm btn-success"><i class="fas fa-edit"></i>
                                                     Update Profil</a></span>

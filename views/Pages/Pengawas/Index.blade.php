@@ -509,7 +509,7 @@
                             class="btn mr-1 mb-1 btn-sm btn-info"><i class="fa fa-plus"></i>
                             Tambah Data</a> --}}
                         @if ($Session['admin']->level == 'Admin')
-                            <a href="Master-Anggota-Form" class="btn btn-sm btn-info">Tambah Data</a>
+                            <a href="Master-Anggota-Form" class="btn mr-1 mb-1 btn-sm btn-info">Tambah Data</a>
                         @endif
                         <a :href="baseURL + '-Cetak?' + lastQuery" target="_blank" class="btn mr-1 mb-1 btn-sm btn-dark"><i
                                 class="fa fa-print"></i> Cetak</a>
@@ -538,7 +538,7 @@
                                         <img :src="'upload/' + i[a.name]" width="100" class="img-thumbnail"
                                             alt="" srcset="">
                                     </template>
-                                    <template v-else-if="inArray(a.name,['saldoAwal','simpananPokok'])">
+                                    <template v-else-if="inArray(a.name,['saldoAwal','modalPenyertaan','simpananPokok'])">
                                         Rp @{{ numberFormat(i[a.name]) }}
                                     </template>
                                     <template v-else>
