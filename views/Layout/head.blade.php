@@ -35,6 +35,10 @@
     <link rel="stylesheet" href="assets/mine/summernote-0.8.18-dist/summernote-lite.css" /> --}}
     @yield('css')
     <style type="text/css">
+        .rounded-circle {
+            aspect-ratio: 1 / 1;
+        }
+
         .card-header {
             flex-wrap: wrap;
         }

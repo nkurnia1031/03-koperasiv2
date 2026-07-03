@@ -540,7 +540,7 @@
                                         <img :src="'upload/' + i[a.name]" width="100" class="img-thumbnail"
                                             alt="" srcset="">
                                     </template>
-                                    <template v-else-if="inArray(a.name,['saldoAwal','simpananPokok'])">
+                                    <template v-else-if="inArray(a.name,['saldoAwal','simpananPokok','modalPenyertaan'])">
                                         Rp @{{ numberFormat(i[a.name]) }}
                                     </template>
                                     <template v-else>

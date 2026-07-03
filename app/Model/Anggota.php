@@ -85,7 +85,7 @@ class Anggota extends Model
     public function all2()
     {
         $Rekening = new Rekening;
-        $Rekening = $Rekening->all();
+        $Rekening->all();
         $Verifikasi = new Verifikasi;
         $Verifikasi = $Verifikasi->all();
         $data = $this->all();
@@ -95,7 +95,7 @@ class Anggota extends Model
             $item->lahir2['tgl'] = str_split($tgl->format('d'));
             $item->lahir2['bln'] = str_split($tgl->format('m'));
             $item->lahir2['thn'] = str_split($tgl->format('Y'));
-            $item->rek = $Rekening->where('idAnggota', $item->idAnggota)->first();
+            $item->rek = $Rekening->data->where('idAnggota', $item->idAnggota)->first();
             $item->ver = $Verifikasi->where('idAnggota', $item->idAnggota)->first();
 
             return $item;

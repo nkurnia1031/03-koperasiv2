@@ -20,9 +20,9 @@ class Anggota
     public $models;
     public function __construct()
     {
-        $this->models = (object) [];
-        $this->models->Anggota = new Anggotas;
-        $this->models->Rekening = new Rekenings;
+        $this->models             = (object) [];
+        $this->models->Anggota    = new Anggotas;
+        $this->models->Rekening   = new Rekenings;
         $this->models->Verifikasi = new Verifikasis;
     }
     public function Index($Request, $Session, $blade)
@@ -31,25 +31,25 @@ class Anggota
         $data = [
             'judul' => 'Data Anggota',
             'induk' => 'Master',
-            'path' => 'Pages.Anggota.Index',
-            'link' => 'Anggota',
-            'icon' => 'fas fa-fw fa-home',
+            'path'  => 'Pages.Anggota.Index',
+            'link'  => 'Anggota',
+            'icon'  => 'fas fa-fw fa-home',
 
         ];
 
         // dd(collect($data['data']->fields)->pluck('label')->toJson());
         $data['data'] = $this->models->Anggota;
 
-        if (!isset($Request->verif)) {
+        if (! isset($Request->verif)) {
             $data['data']->data = $data['data']->all2();
-            $idNot = AnggotaNew::getBelumVerif()->pluck('idAnggota')->toArray();
+            $idNot              = AnggotaNew::getBelumVerif()->pluck('idAnggota')->toArray();
             $data['data']->data = $data['data']->data->whereNotIn('idAnggota', $idNot);
         } else {
             $data['data']->data = AnggotaNew::getBelumVerif();
         }
 
         if (isset($Request->input)) {
-            $primary = $data['data']->primary;
+            $primary                               = $data['data']->primary;
             $data['data']->fields->$primary->small = "";
 
             // $data['data']->fields->$primary->val = Fungsi::id($data['data']->table, $primary);
@@ -62,7 +62,7 @@ class Anggota
                 die();
             } else {
                 foreach ($data['data']->fields as $v => $k) {
-                    $x = $data['key']->$v;
+                    $x                             = $data['key']->$v;
                     $data['data']->fields->$v->val = $x;
                 }
                 $data['data']->fields->idPegawai->small = "";
@@ -73,10 +73,10 @@ class Anggota
         $data['data']->fields = collect($data['data']->fields)->except($exp);
 
         return $blade->run($data['path'], [
-            'data' => $data,
+            'data'    => $data,
             'Request' => $Request,
             'Session' => $Session,
-            'id' => $data['data']->primary,
+            'id'      => $data['data']->primary,
 
         ]);
     }
@@ -85,19 +85,19 @@ class Anggota
         $data = [
             'judul' => 'Form Anggota',
             'induk' => 'Master',
-            'path' => 'Pages.Anggota.Form',
-            'link' => 'Anggota',
-            'icon' => 'fas fa-fw fa-home',
+            'path'  => 'Pages.Anggota.Form',
+            'link'  => 'Anggota',
+            'icon'  => 'fas fa-fw fa-home',
 
         ];
 
-        $data['data'] = $this->models->Anggota;
+        $data['data']       = $this->models->Anggota;
         $data['data']->data = $data['data']->all2();
-        $data['rekening'] = $this->models->Rekening;
-        $data['anggota'] = $data['data'];
+        $data['rekening']   = $this->models->Rekening;
+        $data['anggota']    = $data['data'];
 
         if (isset($Request->input)) {
-            $primary = $data['data']->primary;
+            $primary                               = $data['data']->primary;
             $data['data']->fields->$primary->small = "";
 
             $data['data']->fields->$primary->val = Fungsi::id($data['data']->table, $primary);
@@ -110,12 +110,12 @@ class Anggota
                 die();
             } else {
                 foreach ($data['anggota']->fields as $v => $k) {
-                    $x = $data['key']->$v;
+                    $x                                = $data['key']->$v;
                     $data['anggota']->fields->$v->val = $x;
                 }
                 $data['anggota']->fields->password->red = "";
                 foreach ($data['rekening']->fields as $v => $k) {
-                    $x = $data['key']->rek->$v;
+                    $x                                 = $data['key']->rek->$v;
                     $data['rekening']->fields->$v->val = $x;
                 }
             }
@@ -125,10 +125,10 @@ class Anggota
         $data['anggota']->fields = collect($data['anggota']->fields)->except(['idAnggota', 'foto', 'updated_at', 'created_at']);
 
         return $blade->run($data['path'], [
-            'data' => $data,
+            'data'    => $data,
             'Request' => $Request,
             'Session' => $Session,
-            'id' => $data['data']->primary,
+            'id'      => $data['data']->primary,
 
         ]);
     }
@@ -137,18 +137,18 @@ class Anggota
         $data = [
             'judul' => 'Profil',
             'induk' => 'Profil',
-            'path' => 'Pages.Anggota.Profil',
-            'link' => 'Profil',
-            'icon' => 'fas fa-fw fa-user',
+            'path'  => 'Pages.Anggota.Profil',
+            'link'  => 'Profil',
+            'icon'  => 'fas fa-fw fa-user',
 
         ];
         $total = file_get_contents('app/Model/total.php');
         $total = json_decode($total, true);
 
         $data['data'] = new AnggotaNew;
-        $where = EasyStatement::open()->with(" idAnggota=?", $Session['admin']->idAnggota);
+        $where        = EasyStatement::open()->with(" idAnggota=?", $Session['admin']->idAnggota);
 
-        if ($Session['admin']->level == 'Admin') {
+        if (in_array($Session['admin']->level, ['Admin', 'Sekretaris' , 'Bendahara I','Bendahara II'])) {
             if (isset($Request->key)) {
                 $where = EasyStatement::open()->with(" idAnggota=?", $Request->key);
             }
@@ -158,12 +158,12 @@ class Anggota
         $data['data']->WithTotal();
         $data['data']->WithRek();
         $data['rekening'] = $this->models->Rekening;
-        $data['anggota'] = $data['data'];
+        $data['anggota']  = $data['data'];
 
-        $data['key'] = $data['data']->data->first();
-        $data['key']->shu = DB::con()->run('select * from shu where idAnggota=? order by tahun asc', $data['key']->idAnggota);
+        $data['key']           = $data['data']->data->first();
+        $data['key']->shu      = DB::con()->run('select * from shu where idAnggota=? order by tahun asc', $data['key']->idAnggota);
         $data['key']->tahunMax = collect($data['key']->shu)->max('tahun');
-        $data['key']->total = 0;
+        $data['key']->total    = 0;
         // if (isset($total[$data['key']->nomorPekerja])) {
         //     $data['key']->total = $total[$data['key']->nomorPekerja]['total'];
         // }
@@ -172,7 +172,7 @@ class Anggota
             die();
         } else {
             foreach ($data['anggota']->fields as $v => $k) {
-                $x = $data['key']->$v;
+                $x                                = $data['key']->$v;
                 $data['anggota']->fields->$v->val = $x;
             }
 
@@ -182,7 +182,7 @@ class Anggota
             }
             $data['anggota']->fields->password->red = "";
             foreach ($data['rekening']->fields as $v => $k) {
-                $x = isset($data['key']->rek->$v) ? $data['key']->rek->$v : "";
+                $x                                 = isset($data['key']->rek->$v) ? $data['key']->rek->$v : "";
                 $data['rekening']->fields->$v->val = $x;
             }
         }
@@ -193,7 +193,7 @@ class Anggota
             if (isset($Request->sec)) {
                 $data['sec'] = $Request->sec;
             }
-            $data['path'] = "Pages.Anggota.Form2";
+            $data['path']  = "Pages.Anggota.Form2";
             $data['judul'] = "Update Profil";
             switch ($data['sec']) {
                 case 'pribadi':
@@ -206,7 +206,7 @@ class Anggota
                     break;
                 case 'akun':
                     $data['anggota']->fields->password->label = 'Ubah Password';
-                    $data['anggota']->fields = collect($data['anggota']->fields)->only(['password', 'simpananPokok', 'saldoAwal', 'modalPenyertaan', 'level']);
+                    $data['anggota']->fields                  = collect($data['anggota']->fields)->only(['password', 'simpananPokok', 'saldoAwal', 'modalPenyertaan', 'level']);
                     if (in_array($data['key']->level, ['Admin', 'Management'])) {
                         $data['anggota']->fields = $data['anggota']->fields->only(['password', 'level']);
                     }
@@ -221,7 +221,7 @@ class Anggota
                         } else {
 
                             foreach ($data['shu']->fields as $v => $k) {
-                                $x = $data['key2']->$v;
+                                $x                            = $data['key2']->$v;
                                 $data['shu']->fields->$v->val = $x;
                             }
                         }
@@ -237,8 +237,8 @@ class Anggota
                     # code...
                     break;
             }
-            if (!isset($Request->key)) {
-                $Request = (object) [];
+            if (! isset($Request->key)) {
+                $Request      = (object) [];
                 $Request->key = $Session['admin']->idAnggota;
             }
             if ($Session['admin']->level == 'Anggota') {
@@ -250,16 +250,16 @@ class Anggota
         }
 
         return $blade->run($data['path'], [
-            'data' => $data,
+            'data'    => $data,
             'Request' => $Request,
             'Session' => $Session,
-            'id' => $data['data']->primary,
+            'id'      => $data['data']->primary,
 
         ]);
     }
     public function getJumAnggota($tgl, $tgl2, $shu)
     {
-        if (!file_exists('jum.json')) {
+        if (! file_exists('jum.json')) {
             file_put_contents('jum.json', json_encode(['tgl' => ['', ''], 'data' => []]));
         }
         $cekAwal = file_get_contents('jum.json');
@@ -270,91 +270,89 @@ class Anggota
         $sql = "SELECT DATE(a.created_at) as tgl, COUNT(DISTINCT a.idAnggota) as jum
         FROM anggota a
         JOIN verifikasi v ON v.idAnggota = a.idAnggota
-        WHERE a.level != 'Admin'
+        WHERE a.level != 'Admin' and  a.level!='Management'
         AND DATE(a.created_at) >= '$tgl'
         AND DATE(a.created_at) <= CURDATE()
         GROUP BY DATE(a.created_at)
         ORDER BY tgl;";
-        $data['anggota'] =  $shu->getDB()->run($sql);
-        $start_date = new \DateTime($tgl);
-        $end_date   = new \DateTime($tgl2);
-        $dataMap = [];
+        $data['anggota'] = $shu->getDB()->run($sql);
+        $start_date      = new \DateTime($tgl);
+        $end_date        = new \DateTime($tgl2);
+        $dataMap         = [];
         foreach ($data['anggota'] as $row) {
-            $dataMap[$row->tgl] = (int)$row->jum;
+            $dataMap[$row->tgl] = (int) $row->jum;
         }
 
-        $result = [];
+        $result       = [];
         $runningTotal = 0;
-        $period = new \DatePeriod($start_date, new \DateInterval('P1D'), $end_date->modify('+1 day'));
+        $period       = new \DatePeriod($start_date, new \DateInterval('P1D'), $end_date->modify('+1 day'));
 
         foreach ($period as $date) {
-            $tglx = $date->format("Y-m-d");
+            $tglx   = $date->format("Y-m-d");
             $harian = $dataMap[$tglx] ?? 0;
 
             // untuk kumulatif:
             $runningTotal += $harian;
 
             $result[] = [
-                'tgl' => $tglx,
-                'harian' => $harian,
-                'kumulatif' => $runningTotal
+                'tgl'       => $tglx,
+                'harian'    => $harian,
+                'kumulatif' => $runningTotal,
             ];
         }
         file_put_contents('jum.json', json_encode(['tgl' => [$tgl, $tgl2], 'data' => $result]));
-        return  $result;
+        return $result;
     }
     public function Beranda($Request, $Session, $blade)
     {
         // $start_time = microtime(true);
 
-
         $data = [
             'judul' => 'Beranda',
             'induk' => 'Beranda',
-            'path' => 'Pages.Beranda',
-            'link' => 'Beranda',
-            'icon' => 'fas fa-fw fa-home',
+            'path'  => 'Pages.Beranda',
+            'link'  => 'Beranda',
+            'icon'  => 'fas fa-fw fa-home',
 
         ];
         // Fungsi::kirim('');
         // die();
-
 
         if ($Session['admin']->level == 'Anggota') {
             echo "<script>location.href='Profil'</script>";
             die();
         }
         $data['data'] = new AnggotaNew;
-        $where = EasyStatement::open()->with(" idAnggota=?", $Session['admin']->idAnggota);
+        $where        = EasyStatement::open()->with(" idAnggota=?", $Session['admin']->idAnggota);
 
         $data['data']->setStatement($where);
         $data['data']->all();
         $data['data']->WithTotal();
         $data['data']->WithRek();
         $data['rekening'] = $this->models->Rekening;
-        $data['anggota'] = $data['data'];
-        $db = $data['data']->getDB();
+        $data['anggota']  = $data['data'];
+        $db               = $data['data']->getDB();
 
         $data['key'] = $data['data']->data->first();
-        $anggota = $db->run("SELECT idAnggota, simpananPokok, modalPenyertaan, saldoAwal 
-                     FROM anggota WHERE status='Aktif'");
+        $anggota     = $db->run("SELECT idAnggota, simpananPokok, modalPenyertaan, saldoAwal
+                     FROM anggota WHERE  level != 'Admin' and  level!='Management' and status='Aktif'");
 
-        $totalSim = 0;
-        $totalWajib = 0;
-        $totalPokok = 0;
+        $totalSim        = 0;
+        $totalWajib      = 0;
+        $totalPokok      = 0;
         $totalPenyertaan = 0;
-        $totalSaldoAwal = 0;
-        $shu = new shu;
+        $totalSaldoAwal  = 0;
+        $shu             = new shu;
         $shu->setSelect('sum(shu) as shu,max(tahun) as tahun');
         $shu->setStatementafter($shu->getStatementafter()->with(' group by tahun'));
         $shu->all();
         foreach ($anggota as $a) {
-            $pokok = (int)$a->simpananPokok;
-            $penyertaan = (int)$a->modalPenyertaan;
-            $saldo = (int)$a->saldoAwal;
+            $pokok      = (int) $a->simpananPokok;
+            $penyertaan = (int) $a->modalPenyertaan;
+            $saldo      = (int) $a->saldoAwal;
 
             // total wajib dasar anggota ini
-            $wajibDasar = (int)$db->cell("SELECT SUM(jumlah) FROM simpanan WHERE idAnggota=?", $a->idAnggota);
+            $wajibDasar = (int) $db->cell("SELECT SUM(jumlah) FROM simpanan WHERE idAnggota=?", $a->idAnggota);
 
             $wajib = $wajibDasar;
             $sim   = $wajibDasar + $saldo + $penyertaan;
@@ -365,19 +363,19 @@ class Anggota
                 $sim += $pokok;
             }
 
-            $totalSim   += $sim;
-            $totalWajib += $wajib;
-            $totalPokok += $pokok;
+            $totalSim        += $sim;
+            $totalWajib      += $wajib;
+            $totalPokok      += $pokok;
             $totalPenyertaan += $penyertaan;
-            $totalSaldoAwal += $saldo;
+            $totalSaldoAwal  += $saldo;
         }
 
         $data['total'] = (object) [
-            'totalSim'         => $totalSim,
-            'simpananPokok'    => $totalPokok,
-            'modalPenyertaan'  => $totalPenyertaan,
-            'totalWajib'       => $totalWajib,
-            'shu' => collect($shu->data)->where('shu', '>', 0),
+            'totalSim'        => $totalSim,
+            'simpananPokok'   => $totalPokok,
+            'modalPenyertaan' => $totalPenyertaan,
+            'totalWajib'      => $totalWajib,
+            'shu'             => collect($shu->data)->where('shu', '>', 0),
         ];
 
         // $end_time = microtime(true);
@@ -385,35 +383,35 @@ class Anggota
         // dd($execution_time);
 
         $data['key']->tahunMax = collect($shu->data)->max('tahun');
-        $data['anggota'] = [];
-        $tgl = '2023-01-01';
-        $tgl2 = date('Y-m-d');
-        if (!empty($Request->tgl) && date_create($Request->tgl[0]) && date_create($Request->tgl[1])) {
+        $data['anggota']       = [];
+        $tgl                   = '2023-01-01';
+        $tgl2                  = date('Y-m-d');
+        if (! empty($Request->tgl) && date_create($Request->tgl[0]) && date_create($Request->tgl[1])) {
 
-            $tgl = $Request->tgl[0];
+            $tgl  = $Request->tgl[0];
             $tgl2 = $Request->tgl[1];
         }
-        $data['tgl']   = [$tgl, $tgl2];
+        $data['tgl'] = [$tgl, $tgl2];
 
         $result = $this->getJumAnggota($tgl, $tgl2, $shu);
 
-        $data['anggota'] = collect($result);
+        $data['anggota']  = collect($result);
         // dd($data['anggota']);
-        $data['highlights'] = new Highlights;
+        $data['highlights']  = new Highlights;
         $data['highlights']->all();
-        $data['highlights'] = collect($data['highlights']->data)->sortBy('urutan')->values();
-        $data['log'] = new Log;
+        $data['highlights']  = collect($data['highlights']->data)->sortBy('urutan')->values();
+        $data['log']         = new Log;
         $data['log']->setSelect('tipe,entitas,aksi,log.created_at,anggota.nama as oleh,tambahan');
         $data['log']->setJoin('left join anggota on anggota.idAnggota=log.idAnggota');
         $data['log']->setStatementAfter($data['log']->getStatementAfter()->with('order by idLog DESC limit 10 '));
         $data['log']->all();
-        $data['log'] = $data['log']->data;
+        $data['log']  = $data['log']->data;
 
         return $blade->run($data['path'], [
-            'data' => $data,
+            'data'    => $data,
             'Request' => $Request,
             'Session' => $Session,
-            'id' => $data['data']->primary,
+            'id'      => $data['data']->primary,
 
         ]);
     }
@@ -422,13 +420,13 @@ class Anggota
         $data = [
             'judul' => 'Form Anggota',
             'induk' => 'Master',
-            'path' => 'Pages.Anggota.CetakAll',
-            'link' => 'Anggota',
-            'icon' => 'fas fa-fw fa-home',
+            'path'  => 'Pages.Anggota.CetakAll',
+            'link'  => 'Anggota',
+            'icon'  => 'fas fa-fw fa-home',
 
         ];
 
-        $data['data'] = $this->models->Anggota;
+        $data['data']       = $this->models->Anggota;
         $data['data']->data = $data['data']->all2();
 
         if ($GLOBALS['hal'] == 'Master-Anggota-Cetak-All') {
@@ -441,8 +439,8 @@ class Anggota
         }
 
         $data['data']->fields2 = collect($data['data']->fields)->only(['unit', 'nomorPekerja', 'pengangkatanKaryawanTetap']);
-        $data['data']->fields = collect($data['data']->fields)->except(['idAnggota', 'kelurahan', 'kecamatan', 'kota', 'tanggalLahir', 'agama', 'noAnggota', 'foto', 'updated_at', 'created_at', 'kodePos', 'password', 'level', 'unit', 'nomorPekerja', 'pengangkatanKaryawanTetap', 'simpananPokok', 'namaKartu']);
-        $data['rekening'] = $this->models->Rekening;
+        $data['data']->fields  = collect($data['data']->fields)->except(['idAnggota', 'kelurahan', 'kecamatan', 'kota', 'tanggalLahir', 'agama', 'noAnggota', 'foto', 'updated_at', 'created_at', 'kodePos', 'password', 'level', 'unit', 'nomorPekerja', 'pengangkatanKaryawanTetap', 'simpananPokok', 'namaKartu']);
+        $data['rekening']      = $this->models->Rekening;
 
         $data['rekening']->fields = collect($data['rekening']->fields)->except(['idRekening', 'idAnggota', 'updated_at', 'created_at']);
         if ($GLOBALS['hal'] == 'Cetak-Kartu') {
@@ -453,10 +451,10 @@ class Anggota
         }
 
         return $blade->run($data['path'], [
-            'data' => $data,
+            'data'    => $data,
             'Request' => $Request,
             'Session' => $Session,
-            'id' => $data['data']->primary,
+            'id'      => $data['data']->primary,
 
         ]);
     }
@@ -465,42 +463,42 @@ class Anggota
         $data = [
             'judul' => 'Form Anggota',
             'induk' => 'Master',
-            'path' => 'Pages.Anggota.Kartu',
-            'link' => 'Anggota',
-            'icon' => 'fas fa-fw fa-home',
+            'path'  => 'Pages.Anggota.Kartu',
+            'link'  => 'Anggota',
+            'icon'  => 'fas fa-fw fa-home',
 
         ];
 
-        $data['data'] = $this->models->Anggota;
+        $data['data']       = $this->models->Anggota;
         $data['data']->data = $data['data']->all2();
-        $idNot = AnggotaNew::getBelumVerif()->pluck('idAnggota')->toArray();
+        $idNot              = AnggotaNew::getBelumVerif()->pluck('idAnggota')->toArray();
         $data['data']->data = $data['data']->data->whereNotIn('idAnggota', $idNot);
 
         return $blade->run($data['path'], [
-            'data' => $data,
+            'data'    => $data,
             'Request' => $Request,
             'Session' => $Session,
-            'id' => $data['data']->primary,
+            'id'      => $data['data']->primary,
 
         ]);
     }
     public function CRUD($Request, $Session, $blade)
     {
-        if (!array_key_exists('admin', $Session)) {
-            if (!empty($Request->token)) {
+        if (! array_key_exists('admin', $Session)) {
+            if (! empty($Request->token)) {
                 $cek = Fungsi::turnstileVerify($Request->token);
                 $cek = json_decode($cek);
             } else {
                 $cek = (object) ['success' => false];
             }
-            if (!$cek->success) {
+            if (! $cek->success) {
                 $GLOBALS['msg']->error("<strong>Gagal</strong>: Token tidak valid");
                 echo "<script>location.href='Daftar'</script>";
                 die();
             }
         }
 
-        $Anggota = $this->models->Anggota;
+        $Anggota  = $this->models->Anggota;
         $Rekening = $this->models->Rekening;
         foreach (['noKTP', 'kodePos', 'nomorPekerja'] as $k) {
             if (isset($Request->input->$k)) {
@@ -510,10 +508,11 @@ class Anggota
 
         foreach (['saldoAwal', 'simpananPokok', 'modalPenyertaan'] as $k) {
             if (isset($Request->input->$k)) {
-                $Request->input->$k = Fungsi::HapusHuruf(explode('.', $Request->input->$k)[1]);
+                $Request->input->$k = Fungsi::HapusHuruf(explode('.', $Request->input->$k)[1] ?? 0);
             }
         }
-        if (!empty($Request->input->password)) {
+
+        if (! empty($Request->input->password)) {
             foreach (['password'] as $k) {
                 $k2 = $k . "2";
                 if ($Request->input->$k != $Request->input->$k2) {
@@ -530,7 +529,7 @@ class Anggota
             }
         }
 
-        if (!empty($_FILES['input']['name'][0])) {
+        if (! empty($_FILES['input']['name'][0])) {
             $Request->input->foto = Fungsi::upload($_FILES['input'], 0)->nama;
         }
         $aksi = ['update' => 'Update Data', 'delete' => 'Menghapus Data', 'POST' => 'Menambahkan Data'];
@@ -538,15 +537,16 @@ class Anggota
         if (isset($Request->link)) {
             $link = $Request->link;
         }
+        $Request->aksi = strtolower($Request->aksi);
         try {
 
             switch ($Request->aksi) {
                 case 'update':
                     $Anggota->upData($Request);
                     $Rekening->primary = 'idAnggota';
-                    $Rekening->delData($Request->key);
+                    $Rekening->delData([$Rekening->primary => $Request->key]);
                     $Request->input->idAnggota = $Request->key;
-                    $r = $Rekening->addData($Request);
+                    $r                         = $Rekening->addData($Request);
 
                     break;
                 case 'delete':
@@ -554,39 +554,42 @@ class Anggota
                     break;
 
                 default:
-                    $Request->aksi = 'POST';
+                    $Request->aksi             = 'POST';
                     $Request->input->noAnggota = date('Y') . date('m');
                     if ($Request->input->kota == 'Dumai') {
                         $Request->input->noAnggota = $Request->input->noAnggota . "00";
                     } else {
                         $Request->input->noAnggota = $Request->input->noAnggota . "01";
                     }
-                    $last = Crud::table('anggota')->select(['noAnggota'])->orderBy('idAnggota', 'desc')->limit(1)->get();
-                    $last = empty($last->noAnggota) ? 0 : substr($last->noAnggota, -3);
-                    $last = $last + 1;
-                    $last = str_pad($last, 3, '0', STR_PAD_LEFT);
+                    $last                      = Crud::table('anggota')->select(['noAnggota'])->orderBy('idAnggota', 'desc')->limit(1)->get();
+                    $last                      = empty($last->noAnggota) ? 0 : substr($last->noAnggota, -3);
+                    $last                      = $last + 1;
+                    $last                      = str_pad($last, 3, '0', STR_PAD_LEFT);
                     $Request->input->noAnggota = $Request->input->noAnggota . $last;
-                    $id = $Anggota->addData($Request);
+                    $id                        = $Anggota->addData($Request);
 
                     $Request->input->idAnggota = $id;
                     $Rekening->addData($Request);
 
                     break;
             }
+            unset($Request->input->password);
+            unset($Request->input->password2);
+
             DB::con()->insert('log', [
-                'tipe' => 'Normal',
-                'entitas ' => 'Anggota',
-                'aksi' => $aksi[$Request->aksi],
-                'tambahan'   => json_encode([
+                'tipe'        => 'Normal',
+                'entitas '    => 'Anggota',
+                'aksi'        => $aksi[$Request->aksi],
+                'tambahan'    => json_encode([
                     'request' => $Request,
                     'device'  => [
                         'ip'         => $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0',
                         'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown',
                         'method'     => $_SERVER['REQUEST_METHOD'] ?? 'CLI',
                         'uri'        => $_SERVER['REQUEST_URI'] ?? '-',
-                    ]
+                    ],
                 ]),
-                'idAnggota ' => $_SESSION['admin']->idAnggota ?? 0,
+                'idAnggota '  => $_SESSION['admin']->idAnggota ?? 0,
                 'created_at ' => date('Y-m-d H:i:s'),
 
             ]);
@@ -600,10 +603,10 @@ class Anggota
             }
 
             DB::con()->insert('log', [
-                'tipe' => 'Error',
-                'entitas ' => 'Anggota',
-                'aksi' => $aksi[$_SERVER['REQUEST_METHOD']],
-                'tambahan'   => json_encode([
+                'tipe'        => 'Error',
+                'entitas '    => 'Anggota',
+                'aksi'        => $aksi[$_SERVER['REQUEST_METHOD']],
+                'tambahan'    => json_encode([
                     'request' => $Request,
                     'message' => $th->getMessage(),
                     'device'  => [
@@ -611,9 +614,9 @@ class Anggota
                         'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown',
                         'method'     => $_SERVER['REQUEST_METHOD'] ?? 'CLI',
                         'uri'        => $_SERVER['REQUEST_URI'] ?? '-',
-                    ]
+                    ],
                 ]),
-                'idAnggota ' => $_SESSION['admin']->idAnggota ?? 0,
+                'idAnggota '  => $_SESSION['admin']->idAnggota ?? 0,
                 'created_at ' => date('Y-m-d H:i:s'),
 
             ]);
@@ -624,36 +627,36 @@ class Anggota
     }
     public function Verifikasi($Request, $Session, $blade)
     {
-        $Anggota = $this->models->Verifikasi;
+        $Anggota        = $this->models->Verifikasi;
         $Request->input = (object) [
             'idAnggota' => $Request->key,
-            'oleh' => $Session['admin']->idAnggota,
+            'oleh'      => $Session['admin']->idAnggota,
         ];
         try {
             $Anggota->addData($Request);
             DB::con()->insert('log', [
-                'tipe' => 'Normal',
-                'entitas ' => 'Anggota',
-                'aksi' => "Verifikasi",
-                'tambahan'   => json_encode([
+                'tipe'        => 'Normal',
+                'entitas '    => 'Anggota',
+                'aksi'        => "Verifikasi",
+                'tambahan'    => json_encode([
                     'request' => $Request,
                     'device'  => [
                         'ip'         => $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0',
                         'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown',
                         'method'     => $_SERVER['REQUEST_METHOD'] ?? 'CLI',
                         'uri'        => $_SERVER['REQUEST_URI'] ?? '-',
-                    ]
+                    ],
                 ]),
-                'idAnggota ' => $_SESSION['admin']->idAnggota,
+                'idAnggota '  => $_SESSION['admin']->idAnggota,
                 'created_at ' => date('Y-m-d H:i:s'),
 
             ]);
         } catch (\Exception $th) {
             DB::con()->insert('log', [
-                'tipe' => 'Error',
-                'entitas ' => 'Anggota',
-                'aksi' => "Verifikasi",
-                'tambahan'   => json_encode([
+                'tipe'        => 'Error',
+                'entitas '    => 'Anggota',
+                'aksi'        => "Verifikasi",
+                'tambahan'    => json_encode([
                     'request' => $Request,
                     'message' => $th->getMessage(),
                     'device'  => [
@@ -661,9 +664,9 @@ class Anggota
                         'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown',
                         'method'     => $_SERVER['REQUEST_METHOD'] ?? 'CLI',
                         'uri'        => $_SERVER['REQUEST_URI'] ?? '-',
-                    ]
+                    ],
                 ]),
-                'idAnggota ' => $_SESSION['admin']->idAnggota,
+                'idAnggota '  => $_SESSION['admin']->idAnggota,
                 'created_at ' => date('Y-m-d H:i:s'),
 
             ]);
