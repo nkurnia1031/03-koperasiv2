@@ -535,7 +535,7 @@
                         {{-- <a href="#atas" @click="form=!form"
                             class="btn mr-1 mb-1 btn-sm btn-info"><i class="fa fa-plus"></i>
                             Tambah Data</a> --}}
-                        @if (in_array($Session['admin']->level, ['Admin', 'Sekretaris']))
+                        @if (in_array($Session['admin']->level, ['Admin', 'Sekretaris' , 'Bendahara I','Bendahara II']))
                             <a href="Master-Anggota-Form" class="btn mb-1 btn-sm btn-info">Tambah Data</a>
 
                             <a v-if="!request.verif" @click="setVerif" href="javascript:;"
@@ -655,7 +655,7 @@
                                     <a :href="'Profil?key=' + a.idAnggota" data-toggle="tooltip"
                                         data-original-title="Profil"
                                         class="shadow btn text-white btn-sm btn-primary mx-1">Profil</a>
-                                    @if ($Session['admin']->level == 'Admin')
+                                        @if (in_array($Session['admin']->level, ['Admin', 'Sekretaris' , 'Bendahara I','Bendahara II']))
                                         <a :href="'Profil-Update?key=' + a.idAnggota" data-toggle="tooltip"
                                             data-original-title="Edit Data"
                                             class="shadow btn text-white btn-sm btn-success mx-1">Edit</a>

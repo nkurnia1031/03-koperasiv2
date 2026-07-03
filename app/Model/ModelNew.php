@@ -136,8 +136,7 @@ abstract class ModelNew
         //   $input = $this->defaultInsert($input);
         // $input[$this->created_at] = date('Y-m-d H:i:s');
 
-        return $this->DB->db->insertReturnId($this->table, $input);
-        ;
+        return $this->DB->db->insertReturnId($this->table, $input);;
     }
     public function upData($Request, $where)
     {
@@ -151,8 +150,11 @@ abstract class ModelNew
         // $input[$this->updated_at] = date('Y-m-d H:i:s');
 
         // $input = $this->defaultUp($input);
-        return $this->DB->db->update($this->table, $input, $where);
-        ;
+        // dd($this->table);
+        // if ($this->table == 'rekening') {
+        //     dd($input, $where);
+        // }
+        return $this->DB->db->update($this->table, $input, $where);;
 
         // DB::table($this->table)->update($input)->where($this->primary, $Request->key)->execute();
     }

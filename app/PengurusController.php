@@ -20,7 +20,7 @@ class PengurusController
     protected $judul;
     public function __construct()
     {
-        $this->judul = "Data Pengurus";
+        $this->judul = "Daftar Pengurus";
     }
     public function Index($Request, $Session, $blade)
     {
@@ -285,8 +285,7 @@ class PengurusController
                 if (in_array($name, ['foto'])) {
                     if (!empty($val)) {
                         # code...
-                        $val = $GLOBALS['baseURL'] . "upload/" . $val;
-                        ;
+                        $val = $GLOBALS['baseURL'] . "upload/" . $val;;
                     } else {
                         $val = "-";
                     }
@@ -326,8 +325,7 @@ class PengurusController
                     $Request->input->$k = $cek->nama;
                 } else {
                     $status = false;
-                    $out['msg'] .= $cek->error . "\n";
-                    ;
+                    $out['msg'] .= $cek->error . "\n";;
                 }
             }
         }

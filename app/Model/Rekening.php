@@ -4,7 +4,7 @@ namespace app\Model;
 
 
 
-class Rekening extends Model
+class Rekening extends ModelNew
 {
     static $instance = null;
     public $cekP = [
@@ -49,9 +49,9 @@ class Rekening extends Model
     {
 
         $data = $this->all();
-        $data = $data->map(function ($item) {
-            return $item;
-        });
+        // $data = $data->map(function ($item) {
+        //     return $item;
+        // });
         return $data;
     }
 }

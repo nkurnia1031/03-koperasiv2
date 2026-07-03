@@ -362,7 +362,7 @@ class AnggotaController
         if (isset($Request->update)) {
             $_SERVER['REQUEST_METHOD'] = 'PUT';
         }
-        $aksi = ['PUT' => 'Update Data', 'update' => 'Update Data', 'delete' => 'Menghapus Data', 'POST' => 'Menambahkan Data'];
+        $aksi = ['PUT' => 'Update Data', 'update' => 'Update Data', 'DELETE' => 'Menghapus Data', 'POST' => 'Menambahkan Data'];
         if ($status) {
             try {
                 switch ($_SERVER['REQUEST_METHOD']) {
