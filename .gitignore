@@ -2,3 +2,7 @@
 .env
 /cache
 
+# Graphify local-only state
+graphify-out/cost.json
+graphify-out/20*/
+

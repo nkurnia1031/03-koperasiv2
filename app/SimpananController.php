@@ -9,13 +9,10 @@ use app\Model\Settings;
 use app\Fungsi;
 use app\DB;
 use \ParagonIE\EasyDB\EasyStatement;
-use Box\Spout\Common\Entity\Row;
-use Box\Spout\Common\Entity\Style\Border;
-use Box\Spout\Common\Entity\Style\CellAlignment;
-use Box\Spout\Writer\Common\Creator\Style\BorderBuilder;
-use Box\Spout\Common\Entity\Style\Color;
-use Box\Spout\Writer\Common\Creator\Style\StyleBuilder;
-use Box\Spout\Writer\Common\Creator\WriterEntityFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 
 class SimpananController
@@ -183,139 +180,172 @@ class SimpananController
 
     public function exportXKSX($data)
     {
+        return $this->exportXlsxWithPhpSpreadsheet($data);
+    }
 
-        // $writer = WriterEntityFactory::createODSWriter();
-        // $writer = WriterEntityFactory::createCSVWriter();
-        $writer = WriterEntityFactory::createXLSXWriter();
-        $writer->openToFile('export/Simpanan.xlsx'); // write data to a file or to a PHP stream
-        //$writer->openToBrowser($fileName); // stream data directly to the browser
+    private function exportXlsxWithPhpSpreadsheet($data)
+    {
+        $year = (int) ($data['request']['thn'] ?? date('Y'));
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Simpanan ' . $year);
+        $sheet->setShowGridlines(false);
 
-        $cells = [
-            WriterEntityFactory::createCell("Export Data $this->judul"),
-        ];
-        $style = (new StyleBuilder())
-            ->setFontBold()
-            ->setFontSize(20)
-            ->build();
-        /** add a row at a time */
-        $singleRow = WriterEntityFactory::createRow($cells, $style);
-        $values = ['Tanggal Export', date('d/m/Y H:i:s')];
-        $rowFromValues = WriterEntityFactory::createRowFromArray($values);
-        $values = ['Tahun', $data['request']['thn']];
-        $rowFromValues2 = WriterEntityFactory::createRowFromArray($values);
-        // $values = ['Filter Data'];
-        // $style = (new StyleBuilder())
-        //     ->setFontBold()
-        //     ->build();
-        // $rowFromValues2 = WriterEntityFactory::createRowFromArray($values, $style);
-        $multipleRows = [
-            $singleRow,
-            $rowFromValues,
-            $rowFromValues2,
-        ];
-
-        $writer->addRows($multipleRows);
-        // foreach ($data['filter'] as $k) {
-        //     if (array_key_exists($k->name, $data['request'])) {
-        //         $val = $data['request'][$k->name];
-        //     } else {
-        //         $val = "-";
-        //     }
-        //     if (is_array($val)) {
-        //         $val = implode(', ', $val);
-        //     }
-        //     $values = [$k->label, $val];
-        //     $rowFromValues = WriterEntityFactory::createRowFromArray($values);
-        //     $writer->addRow($rowFromValues);
-        // }
-        // $values = ['Pencarian', $data['request']['q']];
-        // $style = (new StyleBuilder())
-        //     ->setFontBold()
-        //     ->build();
-        // $writer->addRow(WriterEntityFactory::createRowFromArray($values, $style));
-        // $values = ['Urut Berdasarkan', $data['request']['SortBy']];
-        // $rowFromValues = WriterEntityFactory::createRowFromArray($values);
-        // $writer->addRow($rowFromValues);
-        // $values = ['Urut Dengan', $data['request']['SortWith']];
-        // $rowFromValues = WriterEntityFactory::createRowFromArray($values);
-        // $writer->addRow($rowFromValues);
-        // $values = ['Limit Data', $data['request']['limit']];
-        // $rowFromValues = WriterEntityFactory::createRowFromArray($values);
-        // $writer->addRow($rowFromValues);
-        // $values = [''];
-        // $rowFromValues = WriterEntityFactory::createRowFromArray($values);
-        // $writer->addRow($rowFromValues);
-        $border = (new BorderBuilder())
-            ->setBorderBottom(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->setBorderTop(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->setBorderLeft(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->build();
-        $border2 = (new BorderBuilder())
-            ->setBorderBottom(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->setBorderTop(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->setBorderRight(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->build();
-        $border3 = (new BorderBuilder())
-            ->setBorderLeft(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-
-            ->setBorderBottom(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->setBorderTop(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->setBorderRight(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->build();
-        $style = (new StyleBuilder())
-            ->setFontBold()
-            ->setBorder($border)
-            ->build();
-
-        $style2 = (new StyleBuilder())
-            ->setFontBold()
-            ->setBorder($border2)
-            ->build();
-        $style3 = (new StyleBuilder())
-            ->setFontBold()
-            ->setBorder($border3)
-            ->build();
-        $style4 = (new StyleBuilder())
-            ->setBorder($border3)
-            ->build();
-        // $cells = [
-        //     WriterEntityFactory::createCell(""),
-        //     WriterEntityFactory::createCell("Nomor", $style),
-        //     WriterEntityFactory::createCell("", $style2),
-        // ];
-        // $singleRow = WriterEntityFactory::createRow($cells);
-        // $writer->addRow($singleRow);
-
-        // $values = $data['fields']->pluck('label')->toArray();
-
-
-
-        $values = ['Nomor Urut', 'Nama', 'Nomor Pekerja'];
-        $values = array_merge($values, Fungsi::$bulan, ['Total', 'Total Simpanan']);
-        $rowFromValues = WriterEntityFactory::createRowFromArray($values, $style3);
-        $writer->addRow($rowFromValues);
-        foreach ($data['data'] as $k => $v) {
-            $values = [$k + 1, $v->nama, $v->nomorPekerja];
-            foreach (Fungsi::$bulan as $kz) {
-                array_push($values, "Rp." . number_format($v->$kz));
-            }
-            array_push($values, "Rp." . number_format($v->total));
-            array_push($values, "Rp." . number_format($v->totalSim));
-
-            $rowFromValues = WriterEntityFactory::createRowFromArray($values, $style4);
-            $writer->addRow($rowFromValues);
+        $monthly = [];
+        foreach (($data['tambahan']['simpanan'] ?? []) as $item) {
+            $idAnggota = (string) $item->idAnggota;
+            $bulan = (int) $item->bln;
+            $monthly[$idAnggota][$bulan] = ($monthly[$idAnggota][$bulan] ?? 0) + (float) $item->jumlah;
         }
 
+        $lastColumn = 'T';
+        $sheet->mergeCells("A1:{$lastColumn}1");
+        $sheet->setCellValue('A1', 'SIMPANAN ANGGOTA');
+        $sheet->mergeCells("A2:{$lastColumn}2");
+        $sheet->setCellValue('A2', 'Rekapitulasi simpanan wajib dan komponen simpanan anggota');
+        $sheet->setCellValue('A4', 'Tahun');
+        $sheet->setCellValue('B4', $year);
+        $sheet->setCellValue('D4', 'Tanggal export');
+        $sheet->setCellValue('E4', date('d/m/Y H:i:s'));
 
+        $sheet->mergeCells('A6:C6');
+        $sheet->setCellValue('A6', 'IDENTITAS ANGGOTA');
+        $sheet->mergeCells('D6:O6');
+        $sheet->setCellValue('D6', 'SIMPANAN WAJIB BULANAN');
+        $sheet->mergeCells('P6:T6');
+        $sheet->setCellValue('P6', 'RINGKASAN SIMPANAN');
 
+        $headers = ['No', 'Nama Anggota', 'Nomor Pekerja'];
+        foreach (Fungsi::$bulan as $namaBulan) {
+            $headers[] = $namaBulan;
+        }
+        $headers = array_merge($headers, [
+            'Total Wajib ' . $year,
+            'Total Simpanan Wajib',
+            'Modal Penyertaan',
+            'Simpanan Pokok',
+            'Total Simpanan',
+        ]);
+        $sheet->fromArray($headers, null, 'A7');
 
+        $row = 8;
+        foreach ($data['data'] as $index => $anggota) {
+            $idAnggota = (string) $anggota->idAnggota;
+            $monthlyValues = [];
+            for ($bulan = 1; $bulan <= 12; $bulan++) {
+                $monthlyValues[] = (float) ($monthly[$idAnggota][$bulan] ?? 0);
+            }
+            $totalWajibTahun = array_sum($monthlyValues);
 
+            $sheet->fromArray(array_merge([
+                $index + 1,
+                $anggota->nama,
+                $anggota->nomorPekerja,
+            ], $monthlyValues, [
+                $totalWajibTahun,
+                (float) ($anggota->totalWajib ?? 0),
+                (float) ($anggota->modalPenyertaan ?? 0),
+                (float) ($anggota->simpananPokok ?? 0),
+                (float) ($anggota->totalSim ?? 0),
+            ]), null, "A{$row}");
+            $row++;
+        }
 
-        /** Shortcut: add a row from an array of values */
+        $totalRow = $row;
+        $sheet->mergeCells("A{$totalRow}:C{$totalRow}");
+        $sheet->setCellValue("A{$totalRow}", 'TOTAL');
+        foreach (range('D', 'T') as $column) {
+            $sheet->setCellValue(
+                "{$column}{$totalRow}",
+                $totalRow > 8 ? "=SUM({$column}8:{$column}" . ($totalRow - 1) . ')' : 0
+            );
+        }
 
-        $writer->close();
-        echo "<script>window.location.href = 'export/Simpanan.xlsx';setTimeout(function() {window.close();}, 100)</script>";
+        $titleStyle = [
+            'font' => ['bold' => true, 'size' => 18, 'color' => ['rgb' => 'FFFFFF']],
+            'fill' => ['fillType' => 'solid', 'startColor' => ['rgb' => '123B5D']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+        ];
+        $subtitleStyle = [
+            'font' => ['italic' => true, 'color' => ['rgb' => '52606D']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+        ];
+        $groupHeaderStyle = [
+            'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+            'fill' => ['fillType' => 'solid', 'startColor' => ['rgb' => '167D9A']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => true],
+        ];
+        $headerStyle = [
+            'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+            'fill' => ['fillType' => 'solid', 'startColor' => ['rgb' => '1D4ED8']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => true],
+        ];
+        $thinBorder = [
+            'borders' => [
+                'allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'D7DEE7']],
+            ],
+        ];
+
+        $sheet->getStyle('A1:T1')->applyFromArray($titleStyle);
+        $sheet->getStyle('A2:T2')->applyFromArray($subtitleStyle);
+        $sheet->getStyle('A6:T6')->applyFromArray($groupHeaderStyle);
+        $sheet->getStyle('A7:T7')->applyFromArray($headerStyle);
+        $sheet->getStyle("A7:T{$totalRow}")->applyFromArray($thinBorder);
+        $sheet->getStyle("A{$totalRow}:T{$totalRow}")->applyFromArray([
+            'font' => ['bold' => true, 'color' => ['rgb' => '123B5D']],
+            'fill' => ['fillType' => 'solid', 'startColor' => ['rgb' => 'DFF5F8']],
+        ]);
+        $sheet->getStyle("A8:A{$totalRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle("C8:C{$totalRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle("D8:T{$totalRow}")->getNumberFormat()->setFormatCode('"Rp" #,##0;[Red]-"Rp" #,##0;-');
+        $sheet->getStyle("D8:T{$totalRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+
+        for ($dataRow = 8; $dataRow < $totalRow; $dataRow++) {
+            if (($dataRow - 8) % 2 === 1) {
+                $sheet->getStyle("A{$dataRow}:T{$dataRow}")->applyFromArray([
+                    'fill' => ['fillType' => 'solid', 'startColor' => ['rgb' => 'F7FAFC']],
+                ]);
+            }
+        }
+
+        $widths = [
+            'A' => 7, 'B' => 28, 'C' => 18,
+            'D' => 14, 'E' => 14, 'F' => 14, 'G' => 14, 'H' => 14, 'I' => 14,
+            'J' => 14, 'K' => 14, 'L' => 14, 'M' => 14, 'N' => 14, 'O' => 14,
+            'P' => 18, 'Q' => 20, 'R' => 18, 'S' => 16, 'T' => 18,
+        ];
+        foreach ($widths as $column => $width) {
+            $sheet->getColumnDimension($column)->setWidth($width);
+        }
+        $sheet->getRowDimension(1)->setRowHeight(30);
+        $sheet->getRowDimension(2)->setRowHeight(22);
+        $sheet->getRowDimension(6)->setRowHeight(24);
+        $sheet->getRowDimension(7)->setRowHeight(36);
+        $sheet->freezePane('D8');
+        $sheet->setAutoFilter("A7:T{$totalRow}");
+        $sheet->getSheetView()->setZoomScale(85);
+        $sheet->getPageSetup()->setOrientation(\PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::ORIENTATION_LANDSCAPE);
+        $sheet->getPageSetup()->setPaperSize(\PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::PAPERSIZE_A4);
+        $sheet->getPageSetup()->setFitToWidth(1);
+        $sheet->getPageSetup()->setFitToHeight(0);
+        $sheet->getPageSetup()->setRowsToRepeatAtTopByStartAndEnd(1, 7);
+        $sheet->getPageMargins()->setTop(0.35)->setRight(0.25)->setBottom(0.35)->setLeft(0.25);
+        $sheet->getHeaderFooter()->setOddFooter('&LGenerated by Koperasi&CPage &P of &N');
+
+        $fileName = 'Simpanan-' . $year . '-' . date('Ymd-His') . '.xlsx';
+        $writer = new Xlsx($spreadsheet);
+        $writer->setPreCalculateFormulas(true);
+        if (ob_get_length()) {
+            ob_end_clean();
+        }
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="' . $fileName . '"');
+        header('Cache-Control: max-age=0');
+        $writer->save('php://output');
+        $spreadsheet->disconnectWorksheets();
+        unset($spreadsheet);
     }
+
     public function MassAdd($Request, $Session, $blade)
     {
 

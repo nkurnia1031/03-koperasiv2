@@ -502,6 +502,102 @@
             $("#bank1").val("{{ $data['key']->rek->bank }}").trigger('change');;
         });
     </script>
+    @if ($data['sec'] == 'tanda_tangan')
+        <script>
+            $(function() {
+                const form = document.getElementById('form-all');
+                const canvas = document.getElementById('profile-signature-pad');
+                const input = document.getElementById('profile-tandaTangan');
+                const box = document.querySelector('.profile-signature-box');
+                const clearButton = document.getElementById('profile-clear-signature');
+                const preview = document.getElementById('profile-signature-preview');
+                const existingSignature = @json($data['key']->tandaTangan ?? '');
+
+                if (!form || !canvas || !input || typeof SignaturePad === 'undefined') {
+                    return;
+                }
+
+                input.value = existingSignature || '';
+                const signaturePad = new SignaturePad(canvas, {
+                    penColor: @json(\app\Fungsi::$signatureColor),
+                    backgroundColor: 'rgba(255,255,255,0)'
+                });
+
+                function resizeSignatureCanvas() {
+                    const ratio = Math.max(window.devicePixelRatio || 1, 1);
+                    const data = signaturePad.isEmpty() ? null : signaturePad.toData();
+                    canvas.width = canvas.offsetWidth * ratio;
+                    canvas.height = canvas.offsetHeight * ratio;
+                    canvas.getContext('2d').scale(ratio, ratio);
+                    signaturePad.clear();
+                    if (data) {
+                        signaturePad.fromData(data);
+                    }
+                }
+
+                function clearInvalid() {
+                    if (box) {
+                        box.classList.remove('profile-signature-box--invalid');
+                    }
+                    $('#profile-signature-feedback').remove();
+                }
+
+                function setInvalid(message) {
+                    clearInvalid();
+                    if (box) {
+                        box.classList.add('profile-signature-box--invalid');
+                    }
+                    $('<div id="profile-signature-feedback" class="text-danger small font-weight-bold mt-1"></div>')
+                        .text(message)
+                        .insertAfter(clearButton);
+                }
+
+                function captureSignature() {
+                    if (typeof normalizeSignatureTwice === 'function') {
+                        return normalizeSignatureTwice(signaturePad.toDataURL('image/svg+xml'));
+                    }
+                    if (typeof captureNormalizedSignature === 'function') {
+                        return captureNormalizedSignature(signaturePad);
+                    }
+
+                    return signaturePad.toDataURL('image/svg+xml');
+                }
+
+                resizeSignatureCanvas();
+                window.addEventListener('resize', resizeSignatureCanvas);
+
+                clearButton.addEventListener('click', function() {
+                    signaturePad.clear();
+                    input.value = '';
+                    if (preview) {
+                        preview.classList.add('d-none');
+                    }
+                    clearInvalid();
+                });
+
+                signaturePad.addEventListener('endStroke', function() {
+                    input.value = captureSignature();
+                    if (preview) {
+                        preview.classList.add('d-none');
+                    }
+                    clearInvalid();
+                });
+
+                form.addEventListener('submit', function(event) {
+                    if (!signaturePad.isEmpty()) {
+                        input.value = captureSignature();
+                    } else if (input.value && typeof normalizeSignatureTwice === 'function') {
+                        input.value = normalizeSignatureTwice(input.value);
+                    }
+
+                    if (!input.value) {
+                        event.preventDefault();
+                        setInvalid('Tanda tangan wajib diisi');
+                    }
+                });
+            });
+        </script>
+    @endif
     <script>
         const {
             createApp
@@ -594,13 +690,13 @@
                     if (!app.edit) {
                         app.ttd = BikinTtd('#ttd');
                         app.ttd.addEventListener("endStroke", () => {
-                            app.ttd2 = app.ttd.toDataURL("image/svg+xml");
+                            app.ttd2 = typeof captureNormalizedSignature === 'function' ? captureNormalizedSignature(app.ttd) : app.ttd.toDataURL("image/svg+xml");
 
                         });
                     } else {
                         app.ttdPengurus = BikinTtd('#ttdPengurus');
                         app.ttdPengurus.addEventListener("endStroke", () => {
-                            app.ttdPengurus2 = app.ttdPengurus.toDataURL("image/svg+xml");
+                            app.ttdPengurus2 = typeof captureNormalizedSignature === 'function' ? captureNormalizedSignature(app.ttdPengurus) : app.ttdPengurus.toDataURL("image/svg+xml");
 
                         });
                     }
@@ -852,6 +948,34 @@
 @endsection
 @section('isi')
     <!-- Outer Row -->
+    <style>
+        .profile-signature-box {
+            border: 1px solid #1d4ed8;
+            border-radius: 6px;
+            background: #fff;
+            height: 150px;
+            max-width: 360px;
+            overflow: hidden;
+        }
+
+        .profile-signature-box--invalid {
+            border-color: #dc3545;
+            box-shadow: 0 0 0 .14rem rgba(220, 53, 69, .16);
+        }
+
+        #profile-signature-pad {
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: none;
+        }
+
+        .profile-signature-preview img {
+            width: 220px;
+            height: 78px;
+            object-fit: contain;
+        }
+    </style>
 
     <form class="row " id="form-all" action="{{ $data['sec'] == 'shu' ? 'Master-SHU-CRUD' : 'Master-Anggota-CRUD' }}"
         enctype="multipart/form-data" autocomplete="off" method="post">
@@ -917,6 +1041,11 @@
                             <a class="nav-link {{ $data['sec'] == 'akun' ? 'active' : '' }}"
                                 href="?sec=akun{{ isset($Request->key) ? '&key=' . $Request->key : '' }}">Infomasi
                                 Akun</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ $data['sec'] == 'tanda_tangan' ? 'active' : '' }}"
+                                href="?sec=tanda_tangan{{ isset($Request->key) ? '&key=' . $Request->key : '' }}">Tanda
+                                Tangan</a>
                         </li>
                         {{-- <li class="nav-item">
                             <a class="nav-link {{ $data['sec'] == 'shu' ? 'active' : '' }}"

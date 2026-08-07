@@ -39,7 +39,7 @@ class Master
         $data['anggota'] = new Anggotas;
 
         // dd(collect($data['anggota']->fields)->pluck('label'));
-        $data['anggota']->fields = collect($data['anggota']->fields)->except(['idAnggota', 'directHire', 'noAnggota', 'simpananPokok', 'saldoAwal', 'level', 'foto', 'modalPenyertaan', 'updated_at', 'created_at', 'status']);
+        $data['anggota']->fields = collect($data['anggota']->fields)->except(['idAnggota', 'directHire', 'noAnggota', 'simpananPokok', 'saldoAwal', 'level', 'foto', 'modalPenyertaan', 'updated_at', 'created_at', 'status', 'tandaTangan']);
 
         return $blade->run($data['path'], [
             'data' => $data,
@@ -267,7 +267,12 @@ class Master
                 Fungsi::logError('Anggota', 'Login', 'Token cloudflare tidak valid, kemungkinan brute force', $_SESSION['temp_login']->username, $_SESSION['temp_login']->idAnggota);
                 return json_encode(['status' => false, 'data' => ['msg' => 'Token cloudflare tidak valid']]);
             }
-            $cek = DB::con()->run('select * from user_session join anggota on anggota.idAnggota = user_session.idAnggota  where user_session.idAnggota = ? and token_otp = ? and batas_otp >= ?', $_SESSION['temp_login']->idAnggota, $Request->otp, date('Y-m-d H:i:s'));
+            $otp = preg_replace('/\D/', '', (string) $Request->otp);
+            if (strlen($otp) > 0 && strlen($otp) < 6) {
+                $otp = str_pad($otp, 6, '0', STR_PAD_LEFT);
+            }
+
+            $cek = DB::con()->run('select * from user_session join anggota on anggota.idAnggota = user_session.idAnggota  where user_session.idAnggota = ? and token_otp = ? and batas_otp >= ?', $_SESSION['temp_login']->idAnggota, $otp, date('Y-m-d H:i:s'));
             $cek = collect($cek)->first();
             if (empty($cek)) {
                 Fungsi::logError('Anggota', 'Login', 'Gagal: OTP tidak valid atau sudah kadaluarsa', $_SESSION['temp_login']->username, $_SESSION['temp_login']->idAnggota);

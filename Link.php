@@ -990,6 +990,449 @@ $route = [
     ],
 
 
+    'TabunganUmroh' => [
+        'class' => "app\TabunganUmrohController",
+        '@' => 'index',
+        'akses' => [
+            'Admin',
+            'Anggota',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'TabunganUmroh-Progres' => [
+        'class' => "app\TabunganUmrohController",
+        '@' => 'Progress',
+        'akses' => [
+            'Admin',
+            'Anggota',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'TabunganUmroh-Api' => [
+        'class' => "app\TabunganUmrohController",
+        '@' => 'indexApi',
+        'akses' => [
+            'Admin',
+            'Anggota',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'TabunganUmroh-Komit' => [
+        'class' => "app\TabunganUmrohController",
+        '@' => 'Komit',
+        'akses' => [
+            'Admin',
+            'Anggota',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'TabunganUmroh-Tiket' => [
+        'class' => "app\TabunganUmrohController",
+        '@' => 'TiketStore',
+        'akses' => [
+            'Admin',
+            'Anggota',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'TabunganUmroh-Tiket-Detail' => [
+        'class' => "app\TabunganUmrohController",
+        '@' => 'TiketDetail',
+        'akses' => [
+            'Admin',
+            'Anggota',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'TabunganUmroh-Tiket-Pesan' => [
+        'class' => "app\TabunganUmrohController",
+        '@' => 'TiketPesan',
+        'akses' => [
+            'Admin',
+            'Anggota',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'TabunganUmroh-Tiket-Approval' => [
+        'class' => "app\TabunganUmrohController",
+        '@' => 'TiketApproval',
+        'akses' => [
+            'Admin',
+            'Anggota',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'TabunganUmrohAdmin' => [
+        'class' => "app\TabunganUmrohAdminController",
+        '@' => 'index',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'TabunganUmrohAdmin-Api' => [
+        'class' => "app\TabunganUmrohAdminController",
+        '@' => 'indexApi',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'TabunganUmrohAdmin-Mutasi' => [
+        'class' => "app\TabunganUmrohAdminController",
+        '@' => 'MutasiApi',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'TabunganUmrohAdmin-Setoran' => [
+        'class' => "app\TabunganUmrohAdminController",
+        '@' => 'Setoran',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'TabunganUmrohAdmin-Status' => [
+        'class' => "app\TabunganUmrohAdminController",
+        '@' => 'Status',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'TabunganUmrohAdmin-Tiket' => [
+        'class' => "app\TabunganUmrohAdminController",
+        '@' => 'TiketList',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'TabunganUmrohAdmin-Tiket-Detail' => [
+        'class' => "app\TabunganUmrohAdminController",
+        '@' => 'TiketDetail',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'TabunganUmrohAdmin-Tiket-Pesan' => [
+        'class' => "app\TabunganUmrohAdminController",
+        '@' => 'TiketPesan',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'TabunganUmrohAdmin-Tiket-Proses' => [
+        'class' => "app\TabunganUmrohAdminController",
+        '@' => 'TiketProses',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'PaketUmroh' => [
+        'class' => "app\PaketUmrohController",
+        '@' => 'index',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'PaketUmroh-Api' => [
+        'class' => "app\PaketUmrohController",
+        '@' => 'indexApi',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'PaketUmroh-XLSX' => [
+        'class' => "app\PaketUmrohController",
+        '@' => 'indexApi',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'PaketUmroh-Cetak' => [
+        'class' => "app\PaketUmrohController",
+        '@' => 'indexApi',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'PaketUmroh-CRUD' => [
+        'class' => "app\PaketUmrohController",
+        '@' => 'CRUD',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'PaketUmroh-Brosur' => [
+        'class' => "app\PaketUmrohController",
+        '@' => 'Brosur',
+        'akses' => [
+            'Admin',
+            'Anggota',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'PaketUmroh-Restore' => [
+        'class' => "app\PaketUmrohController",
+        '@' => 'Restore',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'PaketUmroh-ForceDelete' => [
+        'class' => "app\PaketUmrohController",
+        '@' => 'ForceDelete',
+        'akses' => [
+            'Admin'
+        ]
+    ],
+    'JadwalUmroh' => [
+        'class' => "app\JadwalUmrohController",
+        '@' => 'index',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'JadwalUmroh-Api' => [
+        'class' => "app\JadwalUmrohController",
+        '@' => 'indexApi',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'JadwalUmroh-XLSX' => [
+        'class' => "app\JadwalUmrohController",
+        '@' => 'indexApi',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'JadwalUmroh-Cetak' => [
+        'class' => "app\JadwalUmrohController",
+        '@' => 'indexApi',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'JadwalUmroh-CRUD' => [
+        'class' => "app\JadwalUmrohController",
+        '@' => 'CRUD',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'JadwalUmroh-Restore' => [
+        'class' => "app\JadwalUmrohController",
+        '@' => 'Restore',
+        'akses' => [
+            'Admin',
+            'Ketua',
+            'Wakil Ketua',
+            'Sekretaris',
+            'Bendahara I',
+            'Bendahara II',
+            'Pengawas',
+            'Manajemen'
+        ]
+    ],
+    'JadwalUmroh-ForceDelete' => [
+        'class' => "app\JadwalUmrohController",
+        '@' => 'ForceDelete',
+        'akses' => [
+            'Admin'
+        ]
+    ],
     'Pengurus' => [
         'class' => "app\PengurusController",
         '@' => 'index',

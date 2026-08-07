@@ -37,6 +37,10 @@ class SuratKuasaOnline extends ModelNew
     {
 
         // $Request->input->AnggotaHadir = implode(';', $Request->input->AnggotaHadir);
+        if (empty($Request->input->ttd)) {
+            throw new \InvalidArgumentException('Tanda tangan anggota wajib tersedia sebelum surat kuasa disimpan.');
+        }
+
         $Request->input->idAnggota = $_SESSION['admin']->idAnggota;
         $Request->input->created_at = date('Y-m-d H:i:s');
 

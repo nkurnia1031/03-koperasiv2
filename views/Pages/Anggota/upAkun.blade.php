@@ -1,11 +1,34 @@
 <div class="card-body ">
     <div class="row">
-        @foreach ($data['anggota']->fields->chunk(1) as $v2 => $e2)
-            @include('Komponen.input', [
-                'e2' => $e2,
-                'key' => isset($data['key']) ? $data['key'] : null,
-            ])
-        @endforeach
+        @if ($data['sec'] == 'tanda_tangan')
+            <div class="col-12">
+                <label class="col-form-label font-weight-bold" for="profile-signature-pad">Tanda Tangan</label>
+                <div id="profile-signature-preview"
+                    class="profile-signature-preview mb-3 {{ empty($data['key']->tandaTangan ?? '') ? 'd-none' : '' }}">
+                    <div class="small text-muted mb-1">Tanda tangan saat ini</div>
+                    @if (!empty($data['key']->tandaTangan ?? ''))
+                        <img src="{{ $data['key']->tandaTangan }}" data-signature-normalize="twice"
+                            alt="Tanda tangan {{ $data['key']->nama }}">
+                    @endif
+                </div>
+                <div class="profile-signature-box mb-2">
+                    <canvas id="profile-signature-pad"></canvas>
+                </div>
+                <input type="hidden" id="profile-tandaTangan" name="input[tandaTangan]"
+                    value="{{ $data['key']->tandaTangan ?? '' }}">
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="profile-clear-signature">
+                    Hapus / Tanda Tangan Ulang
+                </button>
+                <small class="form-text text-muted">Gambar tanda tangan baru jika ingin mengganti tanda tangan lama.</small>
+            </div>
+        @else
+            @foreach ($data['anggota']->fields->chunk(1) as $v2 => $e2)
+                @include('Komponen.input', [
+                    'e2' => $e2,
+                    'key' => isset($data['key']) ? $data['key'] : null,
+                ])
+            @endforeach
+        @endif
     </div>
 </div>
 <div class="card-footer d-flex flex-column mt-3">

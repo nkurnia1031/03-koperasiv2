@@ -1,0 +1,1366 @@
+{
+  "communities": {
+    "0": [
+      "app_anggota",
+      "app_anggotacontroller",
+      "app_bukutamucontroller",
+      "app_catatanpengawascontroller",
+      "app_controller",
+      "app_crud",
+      "app_db",
+      "app_fungsi",
+      "app_inventariscontroller",
+      "app_master",
+      "app_model_anggota",
+      "app_model_anggotanew",
+      "app_model_bukutamu",
+      "app_model_bukutamu_bukutamu",
+      "app_model_bukutamu_bukutamu_construct",
+      "app_model_bukutamu_bukutamu_prosesfield",
+      "app_model_catatanpengawas",
+      "app_model_catatanpengawas_catatanpengawas",
+      "app_model_catatanpengawas_catatanpengawas_construct",
+      "app_model_catatanpengawas_catatanpengawas_prosesfield",
+      "app_model_highlights",
+      "app_model_inventaris",
+      "app_model_log",
+      "app_model_model",
+      "app_model_modelnew",
+      "app_model_rekening",
+      "app_model_sarananggota",
+      "app_model_sarananggota_sarananggota",
+      "app_model_sarananggota_sarananggota_construct",
+      "app_model_sarananggota_sarananggota_prosesfield",
+      "app_model_settings",
+      "app_model_shu",
+      "app_model_simpanan",
+      "app_model_suratkuasaonline",
+      "app_model_suratmasuk",
+      "app_model_usersession",
+      "app_model_usersession_usersession",
+      "app_model_usersession_usersession_construct",
+      "app_model_usersession_usersession_prosesfield",
+      "app_model_verifikasi",
+      "app_pengawascontroller",
+      "app_penguruscontroller",
+      "app_shucontroller",
+      "app_simpanancontroller",
+      "app_suratkeluarcontroller",
+      "app_suratkuasaonlinecontroller",
+      "app_suratmasukcontroller",
+      "app_upload",
+      "tests_mastercontrollertest"
+    ],
+    "1": [
+      "app_tabunganumrohadmincontroller",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_auditmeta",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_buildproposal",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_buildstats",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_calculatetargetdana",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_construct",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_createcancellationticketfromstatus",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_decodepayload",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_executionsummaryhtml",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_firstrow",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_getadminid",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_gettabungansnapshot",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_getticket",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_getticketaudits",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_getticketmessages",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_gettickets",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_index",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_indexapi",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_insertperubahan",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_insertticketaudit",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_insertticketmessage",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_ishtmlblank",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_jenistiket",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_json",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_mutasiapi",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_normalizenumeric",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_normalizerows",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_normalizetabunganrows",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_processendapbatal",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_processpenarikan",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_processrefundbatal",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_processubahrencana",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_proposalactionlabel",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_proposalsummaryhtml",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_sanitizehtml",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_setoran",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_status",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_statustiket",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_syncstatuslunas",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_tiketdetail",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_tiketlist",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_tiketpesan",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_tiketproses",
+      "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller_toint"
+    ],
+    "2": [
+      "app_crud_crud",
+      "app_crud_crud_auto",
+      "app_crud_crud_construct",
+      "app_crud_crud_getfields",
+      "app_crud_crud_idupin",
+      "app_crud_crud_mysqli",
+      "app_crud_crud_raw",
+      "app_crud_crud_table",
+      "app_fungsi_fungsi_cekunik",
+      "app_fungsi_fungsi_id",
+      "app_master_master_convert",
+      "app_model_anggota_anggota",
+      "app_model_anggota_anggota_all",
+      "app_model_anggota_anggota_all2",
+      "app_model_anggota_anggota_construct",
+      "app_model_anggota_anggota_prosesfield",
+      "app_model_model_model",
+      "app_model_model_model_adddata",
+      "app_model_model_model_all",
+      "app_model_model_model_cekunik",
+      "app_model_model_model_cekunik2",
+      "app_model_model_model_construct",
+      "app_model_model_model_defaultinsert",
+      "app_model_model_model_defaultup",
+      "app_model_model_model_deldata",
+      "app_model_model_model_insert",
+      "app_model_model_model_mulai",
+      "app_model_model_model_prosesfield",
+      "app_model_model_model_table",
+      "app_model_model_model_updata",
+      "app_model_verifikasi_verifikasi",
+      "app_model_verifikasi_verifikasi_all2",
+      "app_model_verifikasi_verifikasi_construct",
+      "app_model_verifikasi_verifikasi_prosesfield"
+    ],
+    "3": [
+      "app_tabunganumrohcontroller",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_auditmeta",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_construct",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_firstrow",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_getidanggota",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_gettabunganaktif",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_getticketaudits",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_getticketmessages",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_gettickets",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_index",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_indexapi",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_insertticketaudit",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_insertticketmessage",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_ishtmlblank",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_jenistiket",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_json",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_komit",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_normalizenumeric",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_normalizerows",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_normalizetabungan",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_progress",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_sanitizehtml",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_statustiket",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_tiketapproval",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_tiketdetail",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_tiketpesan",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_tiketstore",
+      "app_tabunganumrohcontroller_tabunganumrohcontroller_toint"
+    ],
+    "4": [
+      "composer",
+      "composer_autoload",
+      "composer_autoload_dev",
+      "composer_autoload_dev_psr_4",
+      "composer_autoload_psr_4",
+      "composer_description",
+      "composer_homepage",
+      "composer_name",
+      "composer_psr_4_app",
+      "composer_psr_4_tests",
+      "composer_require",
+      "composer_require_box_spout",
+      "composer_require_clancats_hydrahon",
+      "composer_require_dev",
+      "composer_require_dev_mockery_mockery",
+      "composer_require_dev_phpunit_phpunit",
+      "composer_require_eftec_bladeone",
+      "composer_require_firebase_php_jwt",
+      "composer_require_geoip2_geoip2",
+      "composer_require_loilo_fuse",
+      "composer_require_paragonie_easydb",
+      "composer_require_phpmailer_phpmailer",
+      "composer_require_phpoffice_phpspreadsheet",
+      "composer_require_plasticbrain_php_flash_messages",
+      "composer_require_respect_validation",
+      "composer_require_robmorgan_phinx",
+      "composer_require_tightenco_collect",
+      "composer_require_vlucas_phpdotenv",
+      "composer_type"
+    ],
+    "5": [
+      "app_anggota_anggota",
+      "app_anggota_anggota_beranda",
+      "app_anggota_anggota_cetakall",
+      "app_anggota_anggota_construct",
+      "app_anggota_anggota_crud",
+      "app_anggota_anggota_form",
+      "app_anggota_anggota_getjumanggota",
+      "app_anggota_anggota_index",
+      "app_anggota_anggota_kartuall",
+      "app_anggota_anggota_profil",
+      "app_anggota_anggota_verifikasi",
+      "app_model_anggotanew_anggotanew",
+      "app_model_anggotanew_anggotanew_construct",
+      "app_model_anggotanew_anggotanew_getbelumverif",
+      "app_model_anggotanew_anggotanew_prosesfield",
+      "app_model_anggotanew_anggotanew_withrek",
+      "app_model_anggotanew_anggotanew_withsurat",
+      "app_model_anggotanew_anggotanew_withtotal",
+      "app_model_suratkuasaonline_suratkuasaonline",
+      "app_model_suratkuasaonline_suratkuasaonline_construct",
+      "app_model_suratkuasaonline_suratkuasaonline_getids",
+      "app_model_suratkuasaonline_suratkuasaonline_prosesfield",
+      "app_suratkuasaonlinecontroller_suratkuasaonlinecontroller",
+      "app_suratkuasaonlinecontroller_suratkuasaonlinecontroller_construct",
+      "app_suratkuasaonlinecontroller_suratkuasaonlinecontroller_hapusall",
+      "app_suratkuasaonlinecontroller_suratkuasaonlinecontroller_index",
+      "app_suratkuasaonlinecontroller_suratkuasaonlinecontroller_indexapi",
+      "app_suratkuasaonlinecontroller_suratkuasaonlinecontroller_preparefilter"
+    ],
+    "6": [
+      "app_master_master",
+      "app_master_master_berhasildaftar",
+      "app_master_master_buatotp",
+      "app_master_master_cektoken",
+      "app_master_master_checkfortokenconflict",
+      "app_master_master_coming",
+      "app_master_master_construct",
+      "app_master_master_daftar",
+      "app_master_master_dashboard",
+      "app_master_master_generaterandomtoken",
+      "app_master_master_laporan",
+      "app_master_master_layout",
+      "app_master_master_login",
+      "app_master_master_logout",
+      "app_master_master_pengaturan",
+      "app_master_master_proseslogin",
+      "app_master_master_resentopt",
+      "app_master_master_resetpass",
+      "app_master_master_searchbank",
+      "app_master_master_sendotpemail"
+    ],
+    "7": [
+      "app_model_modelnew_modelnew",
+      "app_model_modelnew_modelnew_adddata",
+      "app_model_modelnew_modelnew_addwith",
+      "app_model_modelnew_modelnew_all",
+      "app_model_modelnew_modelnew_cekunik",
+      "app_model_modelnew_modelnew_cekunik2",
+      "app_model_modelnew_modelnew_construct",
+      "app_model_modelnew_modelnew_deldata",
+      "app_model_modelnew_modelnew_get",
+      "app_model_modelnew_modelnew_getdb",
+      "app_model_modelnew_modelnew_getfields",
+      "app_model_modelnew_modelnew_getstatement",
+      "app_model_modelnew_modelnew_getstatementafter",
+      "app_model_modelnew_modelnew_gettable",
+      "app_model_modelnew_modelnew_prosesfield",
+      "app_model_modelnew_modelnew_setjoin",
+      "app_model_modelnew_modelnew_setselect",
+      "app_model_modelnew_modelnew_setstatement",
+      "app_model_modelnew_modelnew_setstatementafter",
+      "app_model_modelnew_modelnew_updata"
+    ],
+    "8": [
+      "app_fungsi_fungsi",
+      "app_fungsi_fungsi_addmonths",
+      "app_fungsi_fungsi_auto",
+      "app_fungsi_fungsi_endcycle",
+      "app_fungsi_fungsi_fields",
+      "app_fungsi_fungsi_generatejwt",
+      "app_fungsi_fungsi_getcityfromip",
+      "app_fungsi_fungsi_hapushuruf",
+      "app_fungsi_fungsi_hapuskosong",
+      "app_fungsi_fungsi_hariini",
+      "app_fungsi_fungsi_kirim",
+      "app_fungsi_fungsi_operator",
+      "app_fungsi_fungsi_randomarray",
+      "app_fungsi_fungsi_removecurrencyformat",
+      "app_fungsi_fungsi_truemod",
+      "app_fungsi_fungsi_turnstileverify",
+      "app_fungsi_fungsi_upload",
+      "datetime"
+    ],
+    "9": [
+      "app_bukutamucontroller_bukutamucontroller",
+      "app_bukutamucontroller_bukutamucontroller_construct",
+      "app_controller_controller",
+      "app_controller_controller_cetak",
+      "app_controller_controller_exportxksx",
+      "app_controller_controller_getallowedwhere",
+      "app_controller_controller_getdb",
+      "app_controller_controller_getjudul",
+      "app_controller_controller_index",
+      "app_controller_controller_indexapi",
+      "app_controller_controller_setallowedwhere",
+      "app_controller_controller_setfieldsforexcel",
+      "app_controller_controller_setindex",
+      "app_controller_controller_setjudul",
+      "app_controller_controller_setmodelafter",
+      "app_controller_controller_setmodelbefore",
+      "app_controller_controller_setmodelforexcel"
+    ],
+    "10": [
+      "phpunit_framework_testcase",
+      "tests_mastercontrollertest_mastercontrollertest",
+      "tests_mastercontrollertest_mastercontrollertest_berhasil_login_dengan_otp_valid",
+      "tests_mastercontrollertest_mastercontrollertest_gagal_jika_otp_tidak_valid",
+      "tests_mastercontrollertest_mastercontrollertest_gagal_jika_token_cloudflare_tidak_dikirim",
+      "tests_mastercontrollertest_mastercontrollertest_gagal_jika_token_cloudflare_tidak_valid",
+      "tests_mastercontrollertest_mastercontrollertest_redirect_ke_login_jika_temp_login_kosong",
+      "tests_mastercontrollertest_mastercontrollertest_setup",
+      "tests_mastercontrollertest_mastercontrollertest_teardown",
+      "tests_proseslogincurltest",
+      "tests_proseslogincurltest_proseslogincurltest",
+      "tests_proseslogincurltest_proseslogincurltest_curlpost",
+      "tests_proseslogincurltest_proseslogincurltest_test_login_berhasil",
+      "tests_proseslogincurltest_proseslogincurltest_test_login_device_baru",
+      "tests_proseslogincurltest_proseslogincurltest_test_token_salah",
+      "tests_proseslogincurltest_proseslogincurltest_test_token_tidak_dikirim"
+    ],
+    "11": [
+      "2026_07_05_create_paket_tabungan_umroh",
+      "2026_07_05_create_paket_tabungan_umroh_sql_anggota",
+      "2026_07_05_create_paket_tabungan_umroh_umroh_jadwal_keberangkatan",
+      "2026_07_05_create_paket_tabungan_umroh_umroh_paket",
+      "2026_07_05_create_paket_tabungan_umroh_umroh_tabungan",
+      "2026_07_05_create_paket_tabungan_umroh_umroh_tabungan_mutasi",
+      "2026_07_05_create_paket_tabungan_umroh_umroh_tabungan_perubahan",
+      "2026_07_05_create_paket_tabungan_umroh_umroh_tabungan_tiket",
+      "2026_07_05_create_paket_tabungan_umroh_umroh_tabungan_tiket_pesan",
+      "2026_07_10_create_tiket_tabungan_umroh",
+      "2026_07_10_create_tiket_tabungan_umroh_sql_anggota",
+      "2026_07_10_create_tiket_tabungan_umroh_umroh_tabungan_perubahan",
+      "2026_07_10_create_tiket_tabungan_umroh_umroh_tabungan_tiket",
+      "2026_07_10_create_tiket_tabungan_umroh_umroh_tabungan_tiket_pesan"
+    ],
+    "12": [
+      "app_simpanancontroller_simpanancontroller",
+      "app_simpanancontroller_simpanancontroller_cetak",
+      "app_simpanancontroller_simpanancontroller_construct",
+      "app_simpanancontroller_simpanancontroller_crud",
+      "app_simpanancontroller_simpanancontroller_exportxksx",
+      "app_simpanancontroller_simpanancontroller_exportxlsxwithphpspreadsheet",
+      "app_simpanancontroller_simpanancontroller_hapustahun",
+      "app_simpanancontroller_simpanancontroller_index",
+      "app_simpanancontroller_simpanancontroller_indexapi",
+      "app_simpanancontroller_simpanancontroller_massadd",
+      "app_simpanancontroller_simpanancontroller_massdelete",
+      "app_simpanancontroller_simpanancontroller_preparefilter"
+    ],
+    "13": [
+      "app_anggotacontroller_anggotacontroller",
+      "app_anggotacontroller_anggotacontroller_cetak",
+      "app_anggotacontroller_anggotacontroller_construct",
+      "app_anggotacontroller_anggotacontroller_crud",
+      "app_anggotacontroller_anggotacontroller_index",
+      "app_anggotacontroller_anggotacontroller_indexapi",
+      "app_anggotacontroller_anggotacontroller_preparefilter",
+      "app_anggotacontroller_anggotacontroller_setfieldsforexcel",
+      "app_anggotacontroller_anggotacontroller_setmodelforexcel"
+    ],
+    "14": [
+      "app_pegawaicontroller",
+      "app_pegawaicontroller_pegawaicontroller",
+      "app_pegawaicontroller_pegawaicontroller_afterinsert",
+      "app_pegawaicontroller_pegawaicontroller_afterupdate",
+      "app_pegawaicontroller_pegawaicontroller_construct",
+      "app_pegawaicontroller_pegawaicontroller_index",
+      "app_pegawaicontroller_pegawaicontroller_penambahaninput",
+      "app_pegawaicontroller_pegawaicontroller_setmodelafter",
+      "app_pegawaicontroller_pegawaicontroller_setmodelbefore"
+    ],
+    "15": [
+      "app_controller_controller_afterinsert",
+      "app_controller_controller_afterupdate",
+      "app_controller_controller_crud",
+      "app_controller_controller_hapus",
+      "app_controller_controller_insert",
+      "app_controller_controller_penambahaninput",
+      "app_controller_controller_preparefilter",
+      "app_controller_controller_update"
+    ],
+    "16": [
+      "app_db_db",
+      "app_db_db_con",
+      "app_db_db_construct",
+      "app_fungsi_fungsi_logerror",
+      "app_fungsi_fungsi_lognormal",
+      "app_master_master_getidanggota",
+      "app_master_master_otplogin",
+      "app_master_master_tokenreset"
+    ],
+    "17": [
+      "app_pengawascontroller_pengawascontroller",
+      "app_pengawascontroller_pengawascontroller_cetak",
+      "app_pengawascontroller_pengawascontroller_construct",
+      "app_pengawascontroller_pengawascontroller_crud",
+      "app_pengawascontroller_pengawascontroller_exportxksx",
+      "app_pengawascontroller_pengawascontroller_index",
+      "app_pengawascontroller_pengawascontroller_indexapi",
+      "app_pengawascontroller_pengawascontroller_preparefilter"
+    ],
+    "18": [
+      "app_penguruscontroller_penguruscontroller",
+      "app_penguruscontroller_penguruscontroller_cetak",
+      "app_penguruscontroller_penguruscontroller_construct",
+      "app_penguruscontroller_penguruscontroller_crud",
+      "app_penguruscontroller_penguruscontroller_exportxksx",
+      "app_penguruscontroller_penguruscontroller_index",
+      "app_penguruscontroller_penguruscontroller_indexapi",
+      "app_penguruscontroller_penguruscontroller_preparefilter"
+    ],
+    "19": [
+      "app_sessionscontroller",
+      "app_sessionscontroller_sessionscontroller",
+      "app_sessionscontroller_sessionscontroller_construct",
+      "app_sessionscontroller_sessionscontroller_delete",
+      "app_sessionscontroller_sessionscontroller_index",
+      "app_sessionscontroller_sessionscontroller_setmodelafter",
+      "app_sessionscontroller_sessionscontroller_setmodelbefore",
+      "app_sessionscontroller_sessionscontroller_setmodelforexcel"
+    ],
+    "20": [
+      "app_highlightscontroller",
+      "app_highlightscontroller_highlightscontroller",
+      "app_highlightscontroller_highlightscontroller_construct",
+      "app_highlightscontroller_highlightscontroller_index",
+      "app_highlightscontroller_highlightscontroller_setmodelafter",
+      "app_highlightscontroller_highlightscontroller_setmodelbefore",
+      "app_highlightscontroller_highlightscontroller_setmodelforexcel"
+    ],
+    "21": [
+      "app_jadwalumrohcontroller",
+      "app_jadwalumrohcontroller_jadwalumrohcontroller",
+      "app_jadwalumrohcontroller_jadwalumrohcontroller_afterupdate",
+      "app_jadwalumrohcontroller_jadwalumrohcontroller_construct",
+      "app_jadwalumrohcontroller_jadwalumrohcontroller_index",
+      "app_jadwalumrohcontroller_jadwalumrohcontroller_indexapi",
+      "app_jadwalumrohcontroller_jadwalumrohcontroller_setmodelafter"
+    ],
+    "22": [
+      "app_logcontroller",
+      "app_logcontroller_logcontroller",
+      "app_logcontroller_logcontroller_construct",
+      "app_logcontroller_logcontroller_index",
+      "app_logcontroller_logcontroller_setmodelafter",
+      "app_logcontroller_logcontroller_setmodelbefore",
+      "app_logcontroller_logcontroller_setmodelforexcel"
+    ],
+    "23": [
+      "app_upload_upload",
+      "app_upload_upload_construct",
+      "app_upload_upload_index",
+      "app_upload_upload_prosesmodalpenyertaan",
+      "app_upload_upload_prosessaldoawal",
+      "app_upload_upload_prosesshu",
+      "app_upload_upload_prosesupload"
+    ],
+    "24": [
+      "app_model_settings_settings",
+      "app_model_settings_settings_construct",
+      "app_model_settings_settings_getall",
+      "app_model_settings_settings_getval",
+      "app_model_settings_settings_prosesfield",
+      "app_model_settings_settings_setval"
+    ],
+    "25": [
+      "app_notulenrapatanggotacontroller",
+      "app_notulenrapatanggotacontroller_notulenrapatanggotacontroller",
+      "app_notulenrapatanggotacontroller_notulenrapatanggotacontroller_construct",
+      "app_notulenrapatanggotacontroller_notulenrapatanggotacontroller_setmodelafter",
+      "app_notulenrapatanggotacontroller_notulenrapatanggotacontroller_setmodelbefore",
+      "app_notulenrapatanggotacontroller_notulenrapatanggotacontroller_setmodelforexcel"
+    ],
+    "26": [
+      "app_notulenrapatpengawascontroller",
+      "app_notulenrapatpengawascontroller_notulenrapatpengawascontroller",
+      "app_notulenrapatpengawascontroller_notulenrapatpengawascontroller_construct",
+      "app_notulenrapatpengawascontroller_notulenrapatpengawascontroller_setmodelafter",
+      "app_notulenrapatpengawascontroller_notulenrapatpengawascontroller_setmodelbefore",
+      "app_notulenrapatpengawascontroller_notulenrapatpengawascontroller_setmodelforexcel"
+    ],
+    "27": [
+      "app_notulenrapatpenguruscontroller",
+      "app_notulenrapatpenguruscontroller_notulenrapatpenguruscontroller",
+      "app_notulenrapatpenguruscontroller_notulenrapatpenguruscontroller_construct",
+      "app_notulenrapatpenguruscontroller_notulenrapatpenguruscontroller_setmodelafter",
+      "app_notulenrapatpenguruscontroller_notulenrapatpenguruscontroller_setmodelbefore",
+      "app_notulenrapatpenguruscontroller_notulenrapatpenguruscontroller_setmodelforexcel"
+    ],
+    "28": [
+      "app_paketumrohcontroller",
+      "app_paketumrohcontroller_paketumrohcontroller",
+      "app_paketumrohcontroller_paketumrohcontroller_afterupdate",
+      "app_paketumrohcontroller_paketumrohcontroller_construct",
+      "app_paketumrohcontroller_paketumrohcontroller_index",
+      "app_paketumrohcontroller_paketumrohcontroller_setmodelafter"
+    ],
+    "29": [
+      "layout_sidebar_admin",
+      "layout_sidebar_anggota",
+      "layout_sidebar_tamu",
+      "views_layout_html_blade",
+      "views_layout_html_blade_php_layout_head",
+      "views_layout_html_blade_php_layout_js"
+    ],
+    "30": [
+      "app_anjuranpejabatkoperasicontroller",
+      "app_anjuranpejabatkoperasicontroller_anjuranpejabatkoperasicontroller",
+      "app_anjuranpejabatkoperasicontroller_anjuranpejabatkoperasicontroller_construct",
+      "app_anjuranpejabatkoperasicontroller_anjuranpejabatkoperasicontroller_setmodelafter",
+      "app_anjuranpejabatkoperasicontroller_anjuranpejabatkoperasicontroller_setmodelbefore"
+    ],
+    "31": [
+      "app_anjuranpenjabatpemerintahlainnyacontroller",
+      "app_anjuranpenjabatpemerintahlainnyacontroller_anjuranpenjabatpemerintahlainnyacontroller",
+      "app_anjuranpenjabatpemerintahlainnyacontroller_anjuranpenjabatpemerintahlainnyacontroller_construct",
+      "app_anjuranpenjabatpemerintahlainnyacontroller_anjuranpenjabatpemerintahlainnyacontroller_setmodelafter",
+      "app_anjuranpenjabatpemerintahlainnyacontroller_anjuranpenjabatpemerintahlainnyacontroller_setmodelbefore"
+    ],
+    "32": [
+      "app_catatankejadianpentingcontroller",
+      "app_catatankejadianpentingcontroller_catatankejadianpentingcontroller",
+      "app_catatankejadianpentingcontroller_catatankejadianpentingcontroller_construct",
+      "app_catatankejadianpentingcontroller_catatankejadianpentingcontroller_setmodelafter",
+      "app_catatankejadianpentingcontroller_catatankejadianpentingcontroller_setmodelbefore"
+    ],
+    "33": [
+      "app_sarananggotacontroller",
+      "app_sarananggotacontroller_sarananggotacontroller",
+      "app_sarananggotacontroller_sarananggotacontroller_construct",
+      "app_sarananggotacontroller_sarananggotacontroller_setmodelafter",
+      "app_sarananggotacontroller_sarananggotacontroller_setmodelbefore"
+    ],
+    "34": [
+      "app_model_anjuranpejabatkoperasi",
+      "app_model_anjuranpejabatkoperasi_anjuranpejabatkoperasi",
+      "app_model_anjuranpejabatkoperasi_anjuranpejabatkoperasi_construct",
+      "app_model_anjuranpejabatkoperasi_anjuranpejabatkoperasi_prosesfield"
+    ],
+    "35": [
+      "app_model_anjuranpenjabatkoperasi",
+      "app_model_anjuranpenjabatkoperasi_anjuranpenjabatkoperasi",
+      "app_model_anjuranpenjabatkoperasi_anjuranpenjabatkoperasi_construct",
+      "app_model_anjuranpenjabatkoperasi_anjuranpenjabatkoperasi_prosesfield"
+    ],
+    "36": [
+      "app_model_anjuranpenjabatpemerintahlainnya",
+      "app_model_anjuranpenjabatpemerintahlainnya_anjuranpenjabatpemerintahlainnya",
+      "app_model_anjuranpenjabatpemerintahlainnya_anjuranpenjabatpemerintahlainnya_construct",
+      "app_model_anjuranpenjabatpemerintahlainnya_anjuranpenjabatpemerintahlainnya_prosesfield"
+    ],
+    "37": [
+      "app_model_catatankejadianpenting",
+      "app_model_catatankejadianpenting_catatankejadianpenting",
+      "app_model_catatankejadianpenting_catatankejadianpenting_construct",
+      "app_model_catatankejadianpenting_catatankejadianpenting_prosesfield"
+    ],
+    "38": [
+      "app_model_jadwalumroh",
+      "app_model_jadwalumroh_jadwalumroh",
+      "app_model_jadwalumroh_jadwalumroh_construct",
+      "app_model_jadwalumroh_jadwalumroh_prosesfield"
+    ],
+    "39": [
+      "app_model_log_log",
+      "app_model_log_log_construct",
+      "app_model_log_log_getids",
+      "app_model_log_log_prosesfield"
+    ],
+    "40": [
+      "app_model_notulenrapatanggota",
+      "app_model_notulenrapatanggota_notulenrapatanggota",
+      "app_model_notulenrapatanggota_notulenrapatanggota_construct",
+      "app_model_notulenrapatanggota_notulenrapatanggota_prosesfield"
+    ],
+    "41": [
+      "app_model_notulenrapatpengawas",
+      "app_model_notulenrapatpengawas_notulenrapatpengawas",
+      "app_model_notulenrapatpengawas_notulenrapatpengawas_construct",
+      "app_model_notulenrapatpengawas_notulenrapatpengawas_prosesfield"
+    ],
+    "42": [
+      "app_model_notulenrapatpengurus",
+      "app_model_notulenrapatpengurus_notulenrapatpengurus",
+      "app_model_notulenrapatpengurus_notulenrapatpengurus_construct",
+      "app_model_notulenrapatpengurus_notulenrapatpengurus_prosesfield"
+    ],
+    "43": [
+      "app_model_paketumroh",
+      "app_model_paketumroh_paketumroh",
+      "app_model_paketumroh_paketumroh_construct",
+      "app_model_paketumroh_paketumroh_prosesfield"
+    ],
+    "44": [
+      "app_model_rekening_rekening",
+      "app_model_rekening_rekening_all2",
+      "app_model_rekening_rekening_construct",
+      "app_model_rekening_rekening_prosesfield"
+    ],
+    "45": [
+      "app_model_sessions",
+      "app_model_sessions_sessions",
+      "app_model_sessions_sessions_construct",
+      "app_model_sessions_sessions_prosesfield"
+    ],
+    "46": [
+      "app_model_suratkeluar",
+      "app_model_suratkeluar_suratkeluar",
+      "app_model_suratkeluar_suratkeluar_construct",
+      "app_model_suratkeluar_suratkeluar_prosesfield"
+    ],
+    "47": [
+      "db_migrations_20230412010725_awal_mule",
+      "db_migrations_20230412010725_awal_mule_awalmule",
+      "db_migrations_20230412010725_awal_mule_awalmule_change",
+      "phinx_migration_abstractmigration"
+    ],
+    "48": [
+      "drawsql_mysql_export_2023_03_22",
+      "drawsql_mysql_export_2023_03_22_anggota",
+      "drawsql_mysql_export_2023_03_22_rekening",
+      "drawsql_mysql_export_2023_03_22_varifikasi"
+    ],
+    "49": [
+      "pages_anggota_shu",
+      "pages_anggota_upakun",
+      "views_pages_anggota_form2_blade",
+      "views_pages_anggota_form2_blade_php_komponen_input"
+    ],
+    "50": [
+      "2023_03_koperasi_hartas",
+      "2023_03_koperasi_hartas_anggota",
+      "2023_03_koperasi_hartas_rekening"
+    ],
+    "51": [
+      "2026_07_10_create_audit_tiket_tabungan_umroh",
+      "2026_07_10_create_audit_tiket_tabungan_umroh_sql_umroh_tabungan_tiket",
+      "2026_07_10_create_audit_tiket_tabungan_umroh_umroh_tabungan_tiket_audit"
+    ],
+    "52": [
+      "app_catatanpengawascontroller_catatanpengawascontroller",
+      "app_catatanpengawascontroller_catatanpengawascontroller_construct",
+      "app_catatanpengawascontroller_catatanpengawascontroller_setindex"
+    ],
+    "53": [
+      "app_inventariscontroller_inventariscontroller",
+      "app_inventariscontroller_inventariscontroller_construct",
+      "app_inventariscontroller_inventariscontroller_setindex"
+    ],
+    "54": [
+      "app_model_highlights_highlights",
+      "app_model_highlights_highlights_construct",
+      "app_model_highlights_highlights_prosesfield"
+    ],
+    "55": [
+      "app_model_inventaris_inventaris",
+      "app_model_inventaris_inventaris_construct",
+      "app_model_inventaris_inventaris_prosesfield"
+    ],
+    "56": [
+      "app_model_shu_shu",
+      "app_model_shu_shu_construct",
+      "app_model_shu_shu_prosesfield"
+    ],
+    "57": [
+      "app_model_simpanan_simpanan",
+      "app_model_simpanan_simpanan_construct",
+      "app_model_simpanan_simpanan_prosesfield"
+    ],
+    "58": [
+      "app_model_suratmasuk_suratmasuk",
+      "app_model_suratmasuk_suratmasuk_construct",
+      "app_model_suratmasuk_suratmasuk_prosesfield"
+    ],
+    "59": [
+      "app_shucontroller_shucontroller",
+      "app_shucontroller_shucontroller_construct",
+      "app_shucontroller_shucontroller_setindex"
+    ],
+    "60": [
+      "app_suratkeluarcontroller_suratkeluarcontroller",
+      "app_suratkeluarcontroller_suratkeluarcontroller_construct",
+      "app_suratkeluarcontroller_suratkeluarcontroller_setindex"
+    ],
+    "61": [
+      "app_suratmasukcontroller_suratmasukcontroller",
+      "app_suratmasukcontroller_suratmasukcontroller_construct",
+      "app_suratmasukcontroller_suratmasukcontroller_setindex"
+    ],
+    "62": [
+      "views_layout_out2_blade",
+      "views_layout_out2_blade_php_layout_head",
+      "views_layout_out2_blade_php_layout_js"
+    ],
+    "63": [
+      "views_layout_out_blade",
+      "views_layout_out_blade_php_layout_head",
+      "views_layout_out_blade_php_layout_js"
+    ],
+    "64": [
+      "2026_07_10_upgrade_tiket_tabungan_umroh_approval",
+      "2026_07_10_upgrade_tiket_tabungan_umroh_approval_add_umroh_ticket_column"
+    ],
+    "65": [
+      "assets_js_demo_chart_area_demo",
+      "assets_js_demo_chart_area_demo_number_format"
+    ],
+    "66": [
+      "assets_js_demo_chart_bar_demo",
+      "assets_js_demo_chart_bar_demo_number_format"
+    ],
+    "67": [
+      "views_pages_anggota_cetakall_blade",
+      "views_pages_anggota_cetakall_blade_php_pages_anggota_formulir"
+    ],
+    "68": [
+      "views_pages_anggota_form_blade",
+      "views_pages_anggota_form_blade_php_komponen_input"
+    ],
+    "69": [
+      "views_pages_anggota_formulir2_blade",
+      "views_pages_anggota_formulir2_blade_php_komponen_kop"
+    ],
+    "70": [
+      "views_pages_anggota_upakun_blade",
+      "views_pages_anggota_upakun_blade_php_komponen_input"
+    ],
+    "71": [
+      "views_pages_daftar_blade",
+      "views_pages_daftar_blade_php_komponen_input"
+    ],
+    "72": [
+      "views_pages_dashboard_cetakall_blade",
+      "views_pages_dashboard_cetakall_blade_php_pages_anggota_formulir"
+    ],
+    "73": [
+      "views_pages_dashboard_form_blade",
+      "views_pages_dashboard_form_blade_php_komponen_input"
+    ],
+    "74": [
+      "views_pages_notulenrapatanggota_index_blade",
+      "views_pages_notulenrapatanggota_index_blade_php_komponen_kop"
+    ],
+    "75": [
+      "views_pages_notulenrapatpengawas_index_blade",
+      "views_pages_notulenrapatpengawas_index_blade_php_komponen_kop"
+    ],
+    "76": [
+      "views_pages_notulenrapatpengurus_index_blade",
+      "views_pages_notulenrapatpengurus_index_blade_php_komponen_kop"
+    ],
+    "77": [
+      "views_pages_pengaturan_index_blade",
+      "views_pages_pengaturan_index_blade_php_komponen_input"
+    ],
+    "78": [
+      "views_pages_resetpass_blade",
+      "views_pages_resetpass_blade_php_komponen_input"
+    ],
+    "79": [
+      "views_pages_suratkuasaonline_anggota_blade",
+      "views_pages_suratkuasaonline_anggota_blade_php_komponen_kop"
+    ],
+    "80": [
+      "views_pages_suratkuasaonline_anggotasudah_blade",
+      "views_pages_suratkuasaonline_anggotasudah_blade_php_komponen_kop"
+    ],
+    "81": [
+      "views_pages_suratkuasaonline_cetak_blade",
+      "views_pages_suratkuasaonline_cetak_blade_php_komponen_kop"
+    ],
+    "82": [
+      "views_pages_suratkuasaonline_index_blade",
+      "views_pages_suratkuasaonline_index_blade_php_komponen_kop"
+    ],
+    "83": [
+      "2026_07_04_add_tanda_tangan_anggota"
+    ],
+    "84": [
+      "2026_07_04_add_tanda_tangan_anggota_sql_anggota"
+    ],
+    "85": [
+      "2026_07_05_dummy_paket_jadwal_umroh"
+    ],
+    "86": [
+      "2026_07_10_add_jumlah_orang_umroh_tabungan"
+    ],
+    "87": [
+      "2026_07_10_upgrade_tiket_tabungan_umroh_approval_sql_umroh_tabungan_tiket"
+    ],
+    "88": [
+      "app_model_total"
+    ],
+    "89": [
+      "assets_js_demo_chart_pie_demo"
+    ],
+    "90": [
+      "assets_js_demo_datatables_demo"
+    ],
+    "91": [
+      "assets_js_sb_admin_2"
+    ],
+    "92": [
+      "assets_js_sb_admin_2_min"
+    ],
+    "93": [
+      "env"
+    ],
+    "94": [
+      "index"
+    ],
+    "95": [
+      "link"
+    ],
+    "96": [
+      "phinx"
+    ],
+    "97": [
+      "views_komponen_input_blade"
+    ],
+    "98": [
+      "views_komponen_kop_blade"
+    ],
+    "99": [
+      "views_komponen_ttd_blade"
+    ],
+    "100": [
+      "views_layout_email_blade"
+    ],
+    "101": [
+      "views_layout_head_blade"
+    ],
+    "102": [
+      "views_layout_js_blade"
+    ],
+    "103": [
+      "views_layout_sidebar_admin_blade"
+    ],
+    "104": [
+      "views_layout_sidebar_anggota_blade"
+    ],
+    "105": [
+      "views_layout_sidebar_tamu_blade"
+    ],
+    "106": [
+      "views_pages_agendasuratkeluar_cetak_blade"
+    ],
+    "107": [
+      "views_pages_agendasuratkeluar_index_blade"
+    ],
+    "108": [
+      "views_pages_agendasuratmasuk_cetak_blade"
+    ],
+    "109": [
+      "views_pages_agendasuratmasuk_index_blade"
+    ],
+    "110": [
+      "views_pages_anggota_cetak_blade"
+    ],
+    "111": [
+      "views_pages_anggota_formulir_blade"
+    ],
+    "112": [
+      "views_pages_anggota_index2_blade"
+    ],
+    "113": [
+      "views_pages_anggota_index_blade"
+    ],
+    "114": [
+      "views_pages_anggota_kartu_blade"
+    ],
+    "115": [
+      "views_pages_anggota_profil_blade"
+    ],
+    "116": [
+      "views_pages_anggota_shu_blade"
+    ],
+    "117": [
+      "views_pages_anjuranpejabatkoperasi_cetak_blade"
+    ],
+    "118": [
+      "views_pages_anjuranpejabatkoperasi_index_blade"
+    ],
+    "119": [
+      "views_pages_anjuranpenjabatpemerintahlainnya_cetak_blade"
+    ],
+    "120": [
+      "views_pages_anjuranpenjabatpemerintahlainnya_index_blade"
+    ],
+    "121": [
+      "views_pages_beranda_blade"
+    ],
+    "122": [
+      "views_pages_berhasildaftar_blade"
+    ],
+    "123": [
+      "views_pages_bukutamu_cetak_blade"
+    ],
+    "124": [
+      "views_pages_bukutamu_index_blade"
+    ],
+    "125": [
+      "views_pages_catatankejadianpenting_cetak_blade"
+    ],
+    "126": [
+      "views_pages_catatankejadianpenting_index_blade"
+    ],
+    "127": [
+      "views_pages_catatanpengawas_cetak_blade"
+    ],
+    "128": [
+      "views_pages_catatanpengawas_index_blade"
+    ],
+    "129": [
+      "views_pages_coming_blade"
+    ],
+    "130": [
+      "views_pages_cuti_form_blade"
+    ],
+    "131": [
+      "views_pages_cuti_index_blade"
+    ],
+    "132": [
+      "views_pages_dashboard_formulir_blade"
+    ],
+    "133": [
+      "views_pages_dashboard_index_blade"
+    ],
+    "134": [
+      "views_pages_email_otplogin_blade"
+    ],
+    "135": [
+      "views_pages_email_resetpass_blade"
+    ],
+    "136": [
+      "views_pages_highlights_cetak_blade"
+    ],
+    "137": [
+      "views_pages_highlights_index_blade"
+    ],
+    "138": [
+      "views_pages_inventaris_cetak_blade"
+    ],
+    "139": [
+      "views_pages_inventaris_index_blade"
+    ],
+    "140": [
+      "views_pages_jadwalumroh_cetak_blade"
+    ],
+    "141": [
+      "views_pages_jadwalumroh_index_blade"
+    ],
+    "142": [
+      "views_pages_log_cetak_blade"
+    ],
+    "143": [
+      "views_pages_log_index_blade"
+    ],
+    "144": [
+      "views_pages_login_blade"
+    ],
+    "145": [
+      "views_pages_notulenrapatanggota_cetak_blade"
+    ],
+    "146": [
+      "views_pages_notulenrapatpengawas_cetak_blade"
+    ],
+    "147": [
+      "views_pages_notulenrapatpengurus_cetak_blade"
+    ],
+    "148": [
+      "views_pages_otplogin_blade"
+    ],
+    "149": [
+      "views_pages_paketumroh_cetak_blade"
+    ],
+    "150": [
+      "views_pages_paketumroh_index_blade"
+    ],
+    "151": [
+      "views_pages_pegawai_cetak_blade"
+    ],
+    "152": [
+      "views_pages_pegawai_index_blade"
+    ],
+    "153": [
+      "views_pages_pengawas_cetak_blade"
+    ],
+    "154": [
+      "views_pages_pengawas_index_blade"
+    ],
+    "155": [
+      "views_pages_pengurus_cetak_blade"
+    ],
+    "156": [
+      "views_pages_pengurus_index_blade"
+    ],
+    "157": [
+      "views_pages_sarananggota_cetak_blade"
+    ],
+    "158": [
+      "views_pages_sarananggota_index_blade"
+    ],
+    "159": [
+      "views_pages_sessions_cetak_blade"
+    ],
+    "160": [
+      "views_pages_sessions_index_blade"
+    ],
+    "161": [
+      "views_pages_simpanan_cetak_blade"
+    ],
+    "162": [
+      "views_pages_simpanan_index_blade"
+    ],
+    "163": [
+      "views_pages_suratkeluar_cetak_blade"
+    ],
+    "164": [
+      "views_pages_suratkeluar_index_blade"
+    ],
+    "165": [
+      "views_pages_suratmasuk_cetak_blade"
+    ],
+    "166": [
+      "views_pages_suratmasuk_index_blade"
+    ],
+    "167": [
+      "views_pages_tabunganumroh_index_blade"
+    ],
+    "168": [
+      "views_pages_tabunganumrohadmin_index_blade"
+    ],
+    "169": [
+      "views_pages_upload_blade"
+    ]
+  },
+  "cohesion": {
+    "0": 0.07482993197278912,
+    "1": 0.1292929292929293,
+    "2": 0.0873440285204991,
+    "3": 0.18719211822660098,
+    "4": 0.06896551724137931,
+    "5": 0.07936507936507936,
+    "6": 0.12631578947368421,
+    "7": 0.14210526315789473,
+    "8": 0.1111111111111111,
+    "9": 0.16911764705882354,
+    "10": 0.16666666666666666,
+    "11": 0.27472527472527475,
+    "12": 0.22727272727272727,
+    "13": 0.3055555555555556,
+    "14": 0.2222222222222222,
+    "15": 0.32142857142857145,
+    "16": 0.2857142857142857,
+    "17": 0.39285714285714285,
+    "18": 0.39285714285714285,
+    "19": 0.25,
+    "20": 0.2857142857142857,
+    "21": 0.2857142857142857,
+    "22": 0.2857142857142857,
+    "23": 0.42857142857142855,
+    "24": 0.3333333333333333,
+    "25": 0.3333333333333333,
+    "26": 0.3333333333333333,
+    "27": 0.3333333333333333,
+    "28": 0.3333333333333333,
+    "29": 0.3333333333333333,
+    "30": 0.4,
+    "31": 0.4,
+    "32": 0.4,
+    "33": 0.4,
+    "34": 0.5,
+    "35": 0.5,
+    "36": 0.5,
+    "37": 0.5,
+    "38": 0.5,
+    "39": 0.5,
+    "40": 0.5,
+    "41": 0.5,
+    "42": 0.5,
+    "43": 0.5,
+    "44": 0.5,
+    "45": 0.5,
+    "46": 0.5,
+    "47": 0.6666666666666666,
+    "48": 0.5,
+    "49": 0.5,
+    "50": 0.6666666666666666,
+    "51": 0.6666666666666666,
+    "52": 0.6666666666666666,
+    "53": 0.6666666666666666,
+    "54": 0.6666666666666666,
+    "55": 0.6666666666666666,
+    "56": 0.6666666666666666,
+    "57": 0.6666666666666666,
+    "58": 0.6666666666666666,
+    "59": 0.6666666666666666,
+    "60": 0.6666666666666666,
+    "61": 0.6666666666666666,
+    "62": 0.6666666666666666,
+    "63": 0.6666666666666666,
+    "64": 1.0,
+    "65": 1.0,
+    "66": 1.0,
+    "67": 1.0,
+    "68": 1.0,
+    "69": 1.0,
+    "70": 1.0,
+    "71": 1.0,
+    "72": 1.0,
+    "73": 1.0,
+    "74": 1.0,
+    "75": 1.0,
+    "76": 1.0,
+    "77": 1.0,
+    "78": 1.0,
+    "79": 1.0,
+    "80": 1.0,
+    "81": 1.0,
+    "82": 1.0,
+    "83": 1.0,
+    "84": 1.0,
+    "85": 1.0,
+    "86": 1.0,
+    "87": 1.0,
+    "88": 1.0,
+    "89": 1.0,
+    "90": 1.0,
+    "91": 1.0,
+    "92": 1.0,
+    "93": 1.0,
+    "94": 1.0,
+    "95": 1.0,
+    "96": 1.0,
+    "97": 1.0,
+    "98": 1.0,
+    "99": 1.0,
+    "100": 1.0,
+    "101": 1.0,
+    "102": 1.0,
+    "103": 1.0,
+    "104": 1.0,
+    "105": 1.0,
+    "106": 1.0,
+    "107": 1.0,
+    "108": 1.0,
+    "109": 1.0,
+    "110": 1.0,
+    "111": 1.0,
+    "112": 1.0,
+    "113": 1.0,
+    "114": 1.0,
+    "115": 1.0,
+    "116": 1.0,
+    "117": 1.0,
+    "118": 1.0,
+    "119": 1.0,
+    "120": 1.0,
+    "121": 1.0,
+    "122": 1.0,
+    "123": 1.0,
+    "124": 1.0,
+    "125": 1.0,
+    "126": 1.0,
+    "127": 1.0,
+    "128": 1.0,
+    "129": 1.0,
+    "130": 1.0,
+    "131": 1.0,
+    "132": 1.0,
+    "133": 1.0,
+    "134": 1.0,
+    "135": 1.0,
+    "136": 1.0,
+    "137": 1.0,
+    "138": 1.0,
+    "139": 1.0,
+    "140": 1.0,
+    "141": 1.0,
+    "142": 1.0,
+    "143": 1.0,
+    "144": 1.0,
+    "145": 1.0,
+    "146": 1.0,
+    "147": 1.0,
+    "148": 1.0,
+    "149": 1.0,
+    "150": 1.0,
+    "151": 1.0,
+    "152": 1.0,
+    "153": 1.0,
+    "154": 1.0,
+    "155": 1.0,
+    "156": 1.0,
+    "157": 1.0,
+    "158": 1.0,
+    "159": 1.0,
+    "160": 1.0,
+    "161": 1.0,
+    "162": 1.0,
+    "163": 1.0,
+    "164": 1.0,
+    "165": 1.0,
+    "166": 1.0,
+    "167": 1.0,
+    "168": 1.0,
+    "169": 1.0
+  },
+  "gods": [
+    {
+      "id": "app_model_modelnew_modelnew",
+      "label": "ModelNew",
+      "degree": 45
+    },
+    {
+      "id": "app_controller_controller",
+      "label": "Controller",
+      "degree": 44
+    },
+    {
+      "id": "app_tabunganumrohadmincontroller_tabunganumrohadmincontroller",
+      "label": "TabunganUmrohAdminController",
+      "degree": 44
+    },
+    {
+      "id": "app_db_db",
+      "label": "DB",
+      "degree": 42
+    },
+    {
+      "id": "app_fungsi_fungsi",
+      "label": "Fungsi",
+      "degree": 41
+    },
+    {
+      "id": "app_tabunganumrohcontroller_tabunganumrohcontroller",
+      "label": "TabunganUmrohController",
+      "degree": 28
+    },
+    {
+      "id": "app_master_master",
+      "label": "Master",
+      "degree": 24
+    },
+    {
+      "id": "app_crud_crud",
+      "label": "Crud",
+      "degree": 23
+    },
+    {
+      "id": "app_model_model_model",
+      "label": "Model",
+      "degree": 16
+    },
+    {
+      "id": "composer_require",
+      "label": "require",
+      "degree": 15
+    }
+  ],
+  "surprises": [
+    {
+      "source": "`umroh_tabungan_perubahan`",
+      "target": "`umroh_tabungan`",
+      "source_files": [
+        "2026_07_10_create_tiket_tabungan_umroh.sql",
+        "2026_07_05_create_paket_tabungan_umroh.sql"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "connects across different repos/directories"
+    },
+    {
+      "source": "`umroh_tabungan_tiket`",
+      "target": "`umroh_tabungan`",
+      "source_files": [
+        "2026_07_10_create_tiket_tabungan_umroh.sql",
+        "2026_07_05_create_paket_tabungan_umroh.sql"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "connects across different repos/directories"
+    },
+    {
+      "source": "AnggotaController",
+      "target": "Controller",
+      "source_files": [
+        "app/AnggotaController.php",
+        "app/Controller.php"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "inherits",
+      "why": "bridges separate communities"
+    },
+    {
+      "source": "AnjuranPejabatKoperasiController",
+      "target": "Controller",
+      "source_files": [
+        "app/AnjuranPejabatKoperasiController.php",
+        "app/Controller.php"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "inherits",
+      "why": "bridges separate communities"
+    },
+    {
+      "source": "AnjuranPenjabatPemerintahLainnyaController",
+      "target": "Controller",
+      "source_files": [
+        "app/AnjuranPenjabatPemerintahLainnyaController.php",
+        "app/Controller.php"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "inherits",
+      "why": "bridges separate communities"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `Controller` connect `Community 9` to `Community 0`, `Community 5`, `Community 13`, `Community 14`, `Community 15`, `Community 19`, `Community 20`, `Community 21`, `Community 22`, `Community 25`, `Community 26`, `Community 27`, `Community 28`, `Community 30`, `Community 31`, `Community 32`, `Community 33`, `Community 52`, `Community 53`, `Community 59`, `Community 60`, `Community 61`?",
+      "why": "High betweenness centrality (0.179) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `DB` connect `Community 16` to `Community 0`, `Community 1`, `Community 3`, `Community 5`, `Community 6`, `Community 9`, `Community 12`, `Community 13`, `Community 15`, `Community 19`, `Community 23`?",
+      "why": "High betweenness centrality (0.159) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `ModelNew` connect `Community 7` to `Community 0`, `Community 5`, `Community 24`, `Community 34`, `Community 35`, `Community 36`, `Community 37`, `Community 38`, `Community 39`, `Community 40`, `Community 41`, `Community 42`, `Community 43`, `Community 44`, `Community 45`, `Community 46`, `Community 54`, `Community 55`, `Community 56`, `Community 57`, `Community 58`?",
+      "why": "High betweenness centrality (0.128) - this node is a cross-community bridge."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 39 inferred relationships involving `DB` (e.g. with `.CRUD()` and `.Profil()`) actually correct?",
+      "why": "`DB` has 39 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 20 inferred relationships involving `Fungsi` (e.g. with `.CRUD()` and `.Form()`) actually correct?",
+      "why": "`Fungsi` has 20 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "isolated_nodes",
+      "question": "What connects ``anggota``, ``rekening``, `name` to the rest of the system?",
+      "why": "55 weakly-connected nodes found - possible documentation gaps or missing edges."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 0` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.07482993197278912 - nodes in this community are weakly interconnected."
+    }
+  ]
+}

@@ -204,6 +204,10 @@ class Anggota
                     $data['anggota']->fields = collect($data['anggota']->fields)->only(['namaIbuKandung', 'namaAhliWaris', 'statusPerkawinan', 'statusTempatTinggal', 'jk', 'agama', 'pendidikan', 'tempatLahir', 'tanggalLahir']);
 
                     break;
+                case 'tanda_tangan':
+                    $data['anggota']->fields = collect([]);
+
+                    break;
                 case 'akun':
                     $data['anggota']->fields->password->label = 'Ubah Password';
                     $data['anggota']->fields                  = collect($data['anggota']->fields)->only(['password', 'simpananPokok', 'saldoAwal', 'modalPenyertaan', 'level']);
@@ -433,6 +437,7 @@ class Anggota
         } else {
             if (isset($Request->key)) {
                 $data['data']->data = $data['data']->data->where('idAnggota', $Request->key);
+
             } else {
                 $data['data']->data = $data['data']->data->where('idAnggota', $Session['admin']->idAnggota);
             }
@@ -496,6 +501,11 @@ class Anggota
                 echo "<script>location.href='Daftar'</script>";
                 die();
             }
+            if (empty($Request->input->tandaTangan)) {
+                $GLOBALS['msg']->error("<strong>Gagal</strong>: Tanda tangan wajib diisi");
+                echo "<script>location.href='Daftar'</script>";
+                die();
+            }
         }
 
         $Anggota  = $this->models->Anggota;
@@ -537,6 +547,9 @@ class Anggota
         if (isset($Request->link)) {
             $link = $Request->link;
         }
+        if (! isset($Request->aksi)) {
+            $Request->aksi = 'insert';
+        }
         $Request->aksi = strtolower($Request->aksi);
         try {
 
@@ -550,6 +563,7 @@ class Anggota
 
                     break;
                 case 'delete':
+                    $this->assertNoUmrohReferences($Anggota->getDB(), $Request->key);
                     $Anggota->delData($Request->key);
                     break;
 
@@ -622,8 +636,32 @@ class Anggota
             ]);
             $GLOBALS['msg']->error("<strong>Gagal</strong>: " . $th->getMessage());
         }
-
         echo "<script>location.href='$link'</script>";
+    }
+
+    protected function assertNoUmrohReferences($db, $idAnggota)
+    {
+        try {
+            $row = $db->safeQuery("
+                SELECT
+                    (SELECT COUNT(*) FROM umroh_tabungan WHERE idAnggota = ?) AS jumlahTabungan,
+                    (SELECT COUNT(*) FROM umroh_tabungan_tiket WHERE idAnggota = ?) AS jumlahTiket
+            ", [$idAnggota, $idAnggota]);
+        } catch (\Throwable $th) {
+            // Instalasi lama yang belum memiliki modul Umroh tetap dapat menghapus anggota.
+            return;
+        }
+
+        $row = collect($row)->first();
+        $jumlahTabungan = (int) ($row->jumlahTabungan ?? 0);
+        $jumlahTiket = (int) ($row->jumlahTiket ?? 0);
+        if ($jumlahTabungan > 0 || $jumlahTiket > 0) {
+            throw new \Exception(
+                'Anggota tidak dapat dihapus karena masih memiliki '
+                . $jumlahTabungan . ' tabungan Umroh dan '
+                . $jumlahTiket . ' tiket Umroh. Nonaktifkan anggota atau selesaikan proses pembatalan terlebih dahulu.'
+            );
+        }
     }
     public function Verifikasi($Request, $Session, $blade)
     {

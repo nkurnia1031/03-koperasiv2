@@ -317,6 +317,12 @@
                                     <span><a href="Profil-Update" class="btn mb-1 mr-2 btn-sm btn-success"><i
                                                 class="fas fa-edit"></i>
                                             Update Profil</a></span>
+                                    <span><a href="Master-Anggota-CetakPendaftaran" target="_blank"
+                                            class="btn mb-1 mr-2 btn-sm btn-dark"><i class="fas fa-print"></i>
+                                            Download Kuasa Potong Gaji</a></span>
+                                    <span><a href="Master-Anggota-Cetak" target="_blank"
+                                            class="btn mb-1 mr-2 btn-sm btn-dark"><i class="fas fa-print"></i>
+                                            Download Formulir Anggota</a></span>
                                 @else
                                     @if (isset($Request->key))
                                 @if (in_array($Session['admin']->level, ['Admin','Management', 'Sekretaris' , 'Bendahara I','Bendahara II']))

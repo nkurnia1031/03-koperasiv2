@@ -25,8 +25,8 @@ class Fungsi
     public static function getCityFromIp($ip)
     {
         try {
-            // gunakan file mmdb di dalam folder project
-            $mmdbPath = __DIR__ . '/db/GeoLite2-City.mmdb';
+            // Database GeoLite berada di folder db pada root project.
+            $mmdbPath = dirname(__DIR__) . '/db/GeoLite2-City.mmdb';
             if (!file_exists($mmdbPath)) {
                 return 'Unknown';
             }
@@ -35,7 +35,7 @@ class Fungsi
             $record = $reader->city($ip);
 
             return $record->city->name ?? 'Unknown';
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
             return 'Unknown';
         }
     }
@@ -89,6 +89,7 @@ class Fungsi
     }
 
     // public static $roles = ['Umum', 'Bagian', 'Kepala'];
+    public static $signatureColor = '#1d4ed8';
     public static $jk = ['Laki-laki', 'Perempuan'];
 
     public static $type = [
@@ -405,13 +406,21 @@ class Fungsi
     }
     public static function generateJWT($user)
     {
+        $user = (object) $user;
         $exp_time = time() + 604800; // 7 hari
+        $sessionUser = (object) [
+            'idAnggota' => (int) ($user->idAnggota ?? 0),
+            'level' => $user->level ?? 'Anggota',
+            'nama' => $user->nama ?? '',
+            'nomorPekerja' => $user->nomorPekerja ?? ($user->username ?? ''),
+            'email' => $user->email ?? null,
+        ];
         $token = [
             "iss" => "example.com",
             "aud" => "example.com",
             "iat" => time(),
             "exp" => $exp_time,
-            "sub" => $user,
+            "sub" => $sessionUser,
         ];
         return JWT::encode($token, $GLOBALS['jwtKey'], 'HS256');
     }

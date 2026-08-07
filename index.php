@@ -58,6 +58,7 @@ if (!is_null($akses)) {
         $auth_header = $headers['Authorization'];
         $jwt = str_replace("Bearer ", "", $auth_header);
         app\Master::cekToken($jwt);
+        $Session = $_SESSION;
     }
 
     if (!isset($Session['admin'])) {

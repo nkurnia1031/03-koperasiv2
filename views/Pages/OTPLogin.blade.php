@@ -165,8 +165,9 @@
                     <div class="card-body ">
                         <div class="row">
                             <div class="form-group col-12 col-lg-12">
-                                <input type="number" v-model="otp" maxlength="6" minlength="6" required name="otp"
-                                    class="form-control " placeholder="Contoh: 982930" aria-describedby="otp">
+                                <input type="text" v-model.trim="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" minlength="6" required name="otp"
+                                    class="form-control " placeholder="Contoh: 082930" aria-describedby="otp"
+                                    autocomplete="one-time-code" v-on:input="otp = otp.replace(/\D/g, '').slice(0, 6)">
                                 <small class="text-danger">Silahkan masukan otp yang dikirimkan ke Email anda</small>
                             </div>
                             <div class="form-group col-12">

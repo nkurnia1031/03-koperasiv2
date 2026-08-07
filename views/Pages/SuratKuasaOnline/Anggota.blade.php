@@ -12,24 +12,19 @@
             data() {
                 return {
                     'setuju': false,
-                    'ttd': null,
-                    'ttd2': '',
                 }
             },
             computed: {
 
             },
 
-
             mounted() {
-                this.ttd = BikinTtd('#ttd');
-                this.ttd.addEventListener("endStroke", () => {
-                    this.ttd2 = this.ttd.toDataURL("image/svg+xml");
-
-                });
-
-
+                const signatureInput = document.getElementById('ttd');
+                if (signatureInput && signatureInput.value && typeof normalizeSignatureTwice === 'function') {
+                    signatureInput.value = normalizeSignatureTwice(signatureInput.value);
+                }
             },
+
             beforeUpdated() {
 
 
@@ -41,6 +36,20 @@
             methods: {
                 onSubmit(event) {
                     const form = document.querySelector('#form-input');
+                    if (!form.checkValidity()) {
+                        form.classList.add('was-validated');
+                        form.reportValidity();
+                        return;
+                    }
+
+                    if (!@json(!empty($data['anggota']->tandaTangan ?? ''))) {
+                        new Toast({
+                            message: 'Tanda tangan belum tersedia di profil anggota. Silakan isi tanda tangan terlebih dahulu.',
+                            type: 'danger'
+                        });
+                        return;
+                    }
+
                     const formData = new FormData(form);
                     axiosInstance({
                             method: 'post',
@@ -111,6 +120,38 @@
 
             padding: 0.1rem !important;
         }
+
+        .surat-kuasa-card {
+            border-radius: .75rem;
+        }
+
+        .surat-kuasa-content {
+            max-width: 980px;
+            margin: 0 auto;
+        }
+
+        .surat-kuasa-signature {
+            min-width: 250px;
+        }
+
+        .surat-kuasa-signature img {
+            display: block;
+            width: 220px;
+            height: 78px;
+            object-fit: contain;
+            margin: 6px auto;
+        }
+
+        @media (max-width: 575.98px) {
+            .surat-kuasa-signature {
+                min-width: 0;
+                width: 100%;
+            }
+
+            .table-surat {
+                white-space: normal !important;
+            }
+        }
     </style>
 @endsection
 @section('modal')
@@ -118,7 +159,7 @@
 @section('isi')
     <div class="row" id="app">
         <div class="col-lg-12 mb-3 col-md-12">
-            <div class="card o-hidden  border-bottom-info shadow  ">
+            <div class="card o-hidden border-bottom-info shadow surat-kuasa-card">
                 <div class="card-header align-items-center justify-content-between d-flex py-3">
                     <span>
                         <h6 class="m-0 font-weight-bold text-info">Surat Kuasa Online</h6>
@@ -128,7 +169,7 @@
                 </div>
                 <form @submit.prevent="onSubmit" id="form-input" method="POST">
 
-                    <div class="card-body " style="padding-left: 10%;padding-right: 10%;">
+                    <div class="card-body surat-kuasa-content px-3 px-md-5">
                         <div style="padding-left: 4%;padding-right: 4%;">
                             @include('Komponen.Kop')
                         </div>
@@ -171,11 +212,10 @@
                             </div>
                             <p>Melalui surat kuasa ini menyatakan <b><u>MENYETUJUI</u></b> segala Keputusan Rapat Anggota
                                 Tahunan (RAT) Tahun Buku {{date('Y')-1}} Koperasi Jasa Pekerja Putri Tujuh.</p>
-                            <div class="row mt-4 justify-content-between " id="ttdNYa">
-                                <div class="col-4">
+                            <div class="row mt-4 justify-content-between" id="ttdNYa">
+                                <div class="col-12 col-md-4"></div>
 
-                                </div>
-                                <div class="col-4 mt-5">
+                                <div class="col-12 col-md-4 mt-5 surat-kuasa-signature">
                                     <table align="center" style="">
                                         <tr>
                                             <td class=" text-nowrap"> <b style="color:black;"> Dumai, {{ date('d') }}
@@ -183,19 +223,20 @@
                                         </tr>
 
                                         <tr>
-                                            <td>
-                                                <div class="w-100 d-flex  flex-column ">
-                                                    <span>
-                                                        <canvas id="ttd" class="shadow-sm"></canvas>
-                                                        <input v-model="ttd2" type="text"
-                                                            style="width: 1px; height: 1px;position: absolute;left: 50%;
-                                                            top: 50%;z-index: -9;"
-                                                            required id="ttd1" name="input[ttd]">
-
-                                                    </span>
-                                                    <span> <a onclick="app.ttd.clear();app.ttd2=null;" href="javascript:;"
-                                                            class="btn btn-sm btn-secondary">Clear</a></span>
-                                                </div>
+                                        <td>
+                                                @if (!empty($data['anggota']->tandaTangan ?? ''))
+                                                    <img src="{{ $data['anggota']->tandaTangan }}" data-signature-normalize="twice"
+                                                        alt="Tanda tangan {{ $data['anggota']->nama }}">
+                                                    <input type="hidden" id="ttd" name="input[ttd]"
+                                                        value="{{ $data['anggota']->tandaTangan }}">
+                                                    <small class="d-block text-center text-muted">Tanda tangan diambil dari profil anggota</small>
+                                                @else
+                                                    <div class="alert alert-warning small mb-0" role="alert">
+                                                        Tanda tangan belum tersedia. Lengkapi tanda tangan di
+                                                        <a href="Profil?sec=tanda_tangan" class="alert-link">profil anggota</a> terlebih dahulu.
+                                                    </div>
+                                                    <input type="hidden" id="ttd" name="input[ttd]" value="">
+                                                @endif
                                             </td>
                                         </tr>
                                         <tr>
