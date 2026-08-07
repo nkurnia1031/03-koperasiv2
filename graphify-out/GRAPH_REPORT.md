@@ -5,12 +5,12 @@
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1083 nodes · 1447 edges · 197 communities (121 shown, 76 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 90 edges (avg confidence: 0.8)
+- 1085 nodes · 1395 edges · 196 communities (120 shown, 76 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 38 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4ed20ced`
+- Built from commit: `dbcac5d5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -33,7 +33,7 @@
 - 2026_07_IMPORT_ORDER.md
 - PengawasController
 - PegawaiController
-- SessionsController
+- DB
 - HighlightsController
 - JadwalUmrohController
 - LogController
@@ -52,12 +52,12 @@
 - Crud.php
 - AnjuranPenjabatPemerintahLainnya
 - CatatanKejadianPenting
-- JadwalUmroh
+- Anggota
 - app/Anggota.php
 - Fungsi
 - EmployeeIdentityService
 - Workflow Approval, Audit, dan Notifikasi
-- PaketUmroh
+- AnjuranPenjabatKoperasi
 - Repository Agent Policy
 - KernelTest
 - SimpananController
@@ -66,7 +66,7 @@
 - Form2.blade.php
 - 2023_03_koperasi_hartas.sql
 - 2026_07_10_create_audit_tiket_tabungan_umroh.sql
-- JsonResponder
+- NotulenRapatPengawas
 - IdentityRepository
 - Absensi dan Jadwal Kerja
 - CsrfGuard
@@ -107,70 +107,65 @@
 - Kontrak Bersama Seluruh Modul HRD
 - Fondasi Modular Monolith HRD
 - Orkestrasi Pengembangan Workspace HRD
-- KernelTest.php
+- IdentityController.php
 - CatatanPengawas
-- Simpanan
+- BukuTamu
 - PengurusController
-- PermissionGate.php
+- KernelTest.php
 - Inventaris
 - UserSession
-- DB
+- MasterDataController
 - Cara Mulai Pengembangan HRD
 - IdentityController
-- Upload
-- HrManifestException.php
+- SuratMasuk
 - MasterDataRepository
 - SaranAnggota
 - Sessions
 
 ## God Nodes (most connected - your core abstractions)
-1. `DB` - 53 edges
-2. `ModelNew` - 45 edges
-3. `Controller` - 44 edges
-4. `TabunganUmrohAdminController` - 44 edges
-5. `Fungsi` - 41 edges
-6. `TabunganUmrohController` - 28 edges
-7. `Master` - 24 edges
-8. `Crud` - 23 edges
-9. `JadwalUmrohController` - 20 edges
-10. `PaketUmrohController` - 20 edges
+1. `Controller` - 44 edges
+2. `TabunganUmrohAdminController` - 44 edges
+3. `Fungsi` - 41 edges
+4. `ModelNew` - 41 edges
+5. `TabunganUmrohController` - 28 edges
+6. `Master` - 24 edges
+7. `JadwalUmrohController` - 20 edges
+8. `PaketUmrohController` - 20 edges
+9. `Crud` - 16 edges
+10. `require` - 15 edges
 
 ## Surprising Connections (you probably didn't know these)
 - ``umroh_tabungan_perubahan`` --references--> ``umroh_tabungan``  [EXTRACTED]
   2026_07_10_create_tiket_tabungan_umroh.sql → 2026_07_05_create_paket_tabungan_umroh.sql
 - ``umroh_tabungan_tiket`` --references--> ``umroh_tabungan``  [EXTRACTED]
   2026_07_10_create_tiket_tabungan_umroh.sql → 2026_07_05_create_paket_tabungan_umroh.sql
-- `HrManifestException` --inherits--> `HrException`  [EXTRACTED]
-  app/HRD/Contracts/HrManifestException.php → app/HRD/Contracts/HrException.php
+- `HrAuthorizationException` --inherits--> `HrException`  [EXTRACTED]
+  app/HRD/Contracts/HrAuthorizationException.php → app/HRD/Contracts/HrException.php
+- `HrConflictException` --inherits--> `HrException`  [EXTRACTED]
+  app/HRD/Contracts/HrConflictException.php → app/HRD/Contracts/HrException.php
 - `AnggotaController` --inherits--> `Controller`  [EXTRACTED]
   app/AnggotaController.php → app/Controller.php
-- `AnjuranPejabatKoperasiController` --inherits--> `Controller`  [EXTRACTED]
-  app/AnjuranPejabatKoperasiController.php → app/Controller.php
 
 ## Import Cycles
 - None detected.
 
-## Communities (197 total, 76 thin omitted)
+## Communities (196 total, 76 thin omitted)
 
 ### Community 2 - "Crud"
-Cohesion: 0.09
-Nodes (4): Crud, Anggota, Model, Verifikasi
+Cohesion: 0.12
+Nodes (3): Crud, Model, Verifikasi
 
 ### Community 4 - "require"
 Cohesion: 0.07
 Nodes (28): autoload, autoload-dev, psr-4, psr-4, description, homepage, name, app\\ (+20 more)
 
 ### Community 5 - "Anggota"
-Cohesion: 0.06
-Nodes (5): Anggota, AnggotaController, AnggotaNew, SuratKuasaOnline, SuratKuasaOnlineController
-
-### Community 7 - "ModelNew"
-Cohesion: 0.10
-Nodes (3): BukuTamu, ModelNew, SuratMasuk
+Cohesion: 0.09
+Nodes (3): Anggota, AnggotaController, AnggotaNew
 
 ### Community 8 - "HrException"
-Cohesion: 0.29
-Nodes (5): HrAuthorizationException, HrConflictException, HrException, HrValidationException, RuntimeException
+Cohesion: 0.18
+Nodes (5): HrException, HrManifestException, HrValidationException, RouteRegistry, RuntimeException
 
 ### Community 10 - "ModuleRegistry"
 Cohesion: 0.07
@@ -185,8 +180,12 @@ Cohesion: 0.15
 Nodes (12): Acceptance criteria, Data dan konfigurasi yang harus disetujui, Graphify dan konteks, Hasil akhir, Import dan seed, Kegagalan dan keamanan, Langkah implementasi, Ownership (+4 more)
 
 ### Community 15 - "TransactionManager"
-Cohesion: 0.22
-Nodes (3): AssignmentService, OrganizationService, TransactionManager
+Cohesion: 0.19
+Nodes (4): HrConflictException, AssignmentService, OrganizationService, TransactionManager
+
+### Community 19 - "DB"
+Cohesion: 0.06
+Nodes (8): DB, JadwalUmroh, PaketUmroh, SuratKuasaOnline, SessionsController, SuratKuasaOnlineController, Upload, ModelNew
 
 ### Community 23 - "Identitas Bersama, Role, dan Akses HRD"
 Cohesion: 0.17
@@ -195,10 +194,6 @@ Nodes (11): Acceptance criteria, Endpoint dan UI, Graphify dan konteks, Hasil ak
 ### Community 29 - "html.blade.php"
 Cohesion: 0.33
 Nodes (5): Layout.sidebar.Admin, Layout.sidebar.Anggota, Layout.sidebar.tamu, Layout.head, Layout.js
-
-### Community 35 - "Crud.php"
-Cohesion: 0.12
-Nodes (3): AnjuranPenjabatKoperasi, NotulenRapatAnggota, NotulenRapatPengawas
 
 ### Community 39 - "app/Anggota.php"
 Cohesion: 0.14
@@ -277,24 +272,24 @@ Cohesion: 0.18
 Nodes (10): 1. Masuk ke folder proyek, 2. Siapkan environment, 3. Siapkan tabel dasar untuk testing, 4. Jalankan migration HRD, 5. Jalankan test dan lint, 6. Memahami hasil yang bisa dicoba, 7. Pemeriksaan Graphify, 8. Urutan pengembangan selanjutnya (+2 more)
 
 ## Knowledge Gaps
-- **216 isolated node(s):** ``anggota``, ``rekening``, `name`, `description`, `homepage` (+211 more)
+- **216 isolated node(s):** `Urutan Import SQL Umroh 2026_07`, `graphify`, `1. Masuk ke folder proyek`, `2. Siapkan environment`, `3. Siapkan tabel dasar untuk testing` (+211 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **76 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Controller` connect `Controller` to `Fungsi.php`, `Anggota`, `PegawaiController`, `SessionsController`, `HighlightsController`, `JadwalUmrohController`, `LogController`, `NotulenRapatAnggotaController`, `NotulenRapatPengawasController`, `NotulenRapatPengurusController`, `PaketUmrohController`, `AnjuranPejabatKoperasiController`, `AnjuranPenjabatPemerintahLainnyaController`, `CatatanKejadianPentingController`, `SaranAnggotaController`, `CatatanPengawasController`, `InventarisController`, `SHUController`, `DB`, `SuratKeluarController`, `SuratMasukController`?**
-  _High betweenness centrality (0.116) - this node is a cross-community bridge._
-- **Why does `DB` connect `DB` to `Fungsi.php`, `TabunganUmrohAdminController`, `Upload`, `TabunganUmrohController`, `Anggota`, `Master`, `Controller`, `SimpananController`, `SessionsController`, `JadwalUmrohController`, `PaketUmrohController`, `IdentityController`?**
-  _High betweenness centrality (0.115) - this node is a cross-community bridge._
-- **Why does `ModelNew` connect `ModelNew` to `Fungsi.php`, `Anggota`, `NotulenRapatPengurus`, `Rekening`, `Settings`, `AnjuranPejabatKoperasi`, `Crud.php`, `AnjuranPenjabatPemerintahLainnya`, `CatatanKejadianPenting`, `JadwalUmroh`, `app/Anggota.php`, `PaketUmroh`, `CatatanPengawas`, `SuratKeluar`, `Simpanan`, `Inventaris`, `UserSession`, `SaranAnggota`, `Sessions`?**
-  _High betweenness centrality (0.087) - this node is a cross-community bridge._
-- **Are the 50 inferred relationships involving `DB` (e.g. with `.CRUD()` and `.Profil()`) actually correct?**
-  _`DB` has 50 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `Fungsi` connect `Fungsi` to `Fungsi.php`, `TabunganUmrohAdminController`, `Crud`, `TabunganUmrohController`, `Anggota`, `Master`, `Controller`, `SimpananController`, `PengawasController`, `PengurusController`?**
+  _High betweenness centrality (0.136) - this node is a cross-community bridge._
+- **Why does `Controller` connect `Controller` to `Fungsi.php`, `Anggota`, `PegawaiController`, `DB`, `HighlightsController`, `JadwalUmrohController`, `LogController`, `NotulenRapatAnggotaController`, `NotulenRapatPengawasController`, `NotulenRapatPengurusController`, `PaketUmrohController`, `AnjuranPejabatKoperasiController`, `AnjuranPenjabatPemerintahLainnyaController`, `CatatanKejadianPentingController`, `SaranAnggotaController`, `CatatanPengawasController`, `InventarisController`, `SHUController`, `SuratKeluarController`, `SuratMasukController`?**
+  _High betweenness centrality (0.130) - this node is a cross-community bridge._
+- **Why does `ModelNew` connect `ModelNew` to `Fungsi.php`, `NotulenRapatPengurus`, `Rekening`, `Settings`, `AnjuranPejabatKoperasi`, `Crud.php`, `AnjuranPenjabatPemerintahLainnya`, `CatatanKejadianPenting`, `app/Anggota.php`, `AnjuranPenjabatKoperasi`, `NotulenRapatPengawas`, `CatatanPengawas`, `BukuTamu`, `SuratKeluar`, `Inventaris`, `UserSession`, `SuratMasuk`, `SaranAnggota`, `Sessions`?**
+  _High betweenness centrality (0.052) - this node is a cross-community bridge._
 - **Are the 20 inferred relationships involving `Fungsi` (e.g. with `.CRUD()` and `.Form()`) actually correct?**
   _`Fungsi` has 20 INFERRED edges - model-reasoned connections that need verification._
-- **What connects ``anggota``, ``rekening``, `name` to the rest of the system?**
+- **What connects `Urutan Import SQL Umroh 2026_07`, `graphify`, `1. Masuk ke folder proyek` to the rest of the system?**
   _216 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `TabunganUmrohAdminController` be split into smaller, more focused modules?**
   _Cohesion score 0.13424947145877378 - nodes in this community are weakly interconnected._
+- **Should `Crud` be split into smaller, more focused modules?**
+  _Cohesion score 0.12307692307692308 - nodes in this community are weakly interconnected._
