@@ -6,13 +6,11 @@ use app\Model\BukuTamu;
 use app\Fungsi;
 use app\DB;
 use \ParagonIE\EasyDB\EasyStatement;
-use Box\Spout\Common\Entity\Row;
-use Box\Spout\Common\Entity\Style\Border;
-use Box\Spout\Common\Entity\Style\CellAlignment;
-use Box\Spout\Writer\Common\Creator\Style\BorderBuilder;
-use Box\Spout\Common\Entity\Style\Color;
-use Box\Spout\Writer\Common\Creator\Style\StyleBuilder;
-use Box\Spout\Writer\Common\Creator\WriterEntityFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 
 
 abstract class Controller
@@ -31,6 +29,7 @@ abstract class Controller
 
     protected $Link;
     protected $files;
+    protected $fileExtensions = [];
     protected $SortBy = 'tanggal';
     protected $Limit = '100';
     protected $SortWith = 'DESC';
@@ -119,6 +118,11 @@ abstract class Controller
     public function setModelForExcel($x)
     {
         return $x;
+    }
+
+    public function setFieldsForExcel($fields)
+    {
+        return $fields;
     }
 
 
@@ -238,147 +242,147 @@ abstract class Controller
 
     public function exportXKSX($data)
     {
-        $data['fields'] = $data['fields']->whereNotIn('name', $this->exceptExcel);
+        $fields = collect($data['fields'] ?? [])
+            ->whereNotIn('name', $this->exceptExcel)
+            ->values();
+        $fields = $this->setFieldsForExcel($fields);
+        $rows = $this->setModelForExcel($data['data'] ?? []);
+        $rowCount = is_countable($rows) ? count($rows) : 0;
+        $columnCount = max(1, $fields->count());
+        $lastColumn = Coordinate::stringFromColumnIndex($columnCount);
 
-        // $writer = WriterEntityFactory::createODSWriter();
-        // $writer = WriterEntityFactory::createCSVWriter();
-        $writer = WriterEntityFactory::createXLSXWriter();
-        $writer->openToFile("export/$this->Link.xlsx"); // write data to a file or to a PHP stream
-        //$writer->openToBrowser($fileName); // stream data directly to the browser
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle(substr((string) ($this->Link ?: 'Export'), 0, 31));
+        $sheet->setShowGridlines(false);
 
-        $cells = [
-            WriterEntityFactory::createCell("Export Data $this->judul"),
+        $sheet->mergeCells("A1:{$lastColumn}1");
+        $sheet->setCellValue('A1', 'EXPORT ' . strtoupper($this->judul ?: $this->Link));
+        $sheet->mergeCells("A2:{$lastColumn}2");
+        $sheet->setCellValue('A2', 'Data diekspor dari sistem Koperasi PPT');
+
+        $metaRows = [
+            ['Tanggal Export', date('d/m/Y H:i:s')],
+            ['Jumlah Data', $rowCount],
         ];
-        $style = (new StyleBuilder())
-            ->setFontBold()
-            ->setFontSize(20)
-            ->build();
-        /** add a row at a time */
-        $singleRow = WriterEntityFactory::createRow($cells, $style);
-        $values = ['Tanggal Export', date('d/m/Y H:i:s')];
-        $rowFromValues = WriterEntityFactory::createRowFromArray($values);
-        $values = ['Filter Data'];
-        $style = (new StyleBuilder())
-            ->setFontBold()
-            ->build();
-        $rowFromValues2 = WriterEntityFactory::createRowFromArray($values, $style);
-        $multipleRows = [
-            $singleRow,
-            $rowFromValues,
-            $rowFromValues2,
-        ];
-
-        $writer->addRows($multipleRows);
-        foreach ($data['filter'] as $k) {
-            if (array_key_exists($k->name, $data['request'])) {
-                $val = $data['request'][$k->name];
-            } else {
-                $val = "-";
+        foreach (($data['filter'] ?? []) as $filter) {
+            $name = is_array($filter) ? ($filter['name'] ?? '') : ($filter->name ?? '');
+            $label = is_array($filter) ? ($filter['label'] ?? $name) : ($filter->label ?? $name);
+            $value = $data['request'][$name] ?? '-';
+            if (is_array($value)) {
+                $value = implode(', ', $value);
             }
-            if (is_array($val)) {
-                $val = implode(', ', $val);
+            if (is_bool($value)) {
+                $value = $value ? 'Ya' : 'Tidak';
             }
-            $values = [$k->label, $val];
-            $rowFromValues = WriterEntityFactory::createRowFromArray($values);
-            $writer->addRow($rowFromValues);
+            $metaRows[] = [$label, $value === '' || $value === null ? '-' : $value];
         }
-        $values = ['Pencarian', $data['request']['q']];
-        $style = (new StyleBuilder())
-            ->setFontBold()
-            ->build();
-        $writer->addRow(WriterEntityFactory::createRowFromArray($values, $style));
-        $values = ['Urut Berdasarkan', $data['request']['SortBy']];
-        $rowFromValues = WriterEntityFactory::createRowFromArray($values);
-        $writer->addRow($rowFromValues);
-        $values = ['Urut Dengan', $data['request']['SortWith']];
-        $rowFromValues = WriterEntityFactory::createRowFromArray($values);
-        $writer->addRow($rowFromValues);
-        $values = ['Limit Data', $data['request']['limit']];
-        $rowFromValues = WriterEntityFactory::createRowFromArray($values);
-        $writer->addRow($rowFromValues);
-        $values = [''];
-        $rowFromValues = WriterEntityFactory::createRowFromArray($values);
-        $writer->addRow($rowFromValues);
-        $border = (new BorderBuilder())
-            ->setBorderBottom(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->setBorderTop(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->setBorderLeft(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->build();
-        $border2 = (new BorderBuilder())
-            ->setBorderBottom(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->setBorderTop(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->setBorderRight(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->build();
-        $border3 = (new BorderBuilder())
-            ->setBorderLeft(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
+        $metaRows[] = ['Pencarian', $data['request']['q'] ?? '-'];
+        $metaRows[] = ['Urut Berdasarkan', $data['request']['SortBy'] ?? '-'];
+        $metaRows[] = ['Urut Dengan', $data['request']['SortWith'] ?? '-'];
+        $metaRows[] = ['Limit Data', $data['request']['limit'] ?? '-'];
 
-            ->setBorderBottom(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->setBorderTop(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->setBorderRight(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->build();
-        $style = (new StyleBuilder())
-            ->setFontBold()
-            ->setBorder($border)
-            ->build();
+        $metaStartRow = 4;
+        $sheet->fromArray($metaRows, null, "A{$metaStartRow}");
+        $headerRow = $metaStartRow + count($metaRows) + 1;
+        $dataStartRow = $headerRow + 1;
+        $headers = $fields->pluck('label')->toArray();
+        if (empty($headers)) {
+            $headers = ['Data'];
+        }
+        $sheet->fromArray($headers, null, "A{$headerRow}");
 
-        $style2 = (new StyleBuilder())
-            ->setFontBold()
-            ->setBorder($border2)
-            ->build();
-        $style3 = (new StyleBuilder())
-            ->setFontBold()
-            ->setBorder($border3)
-            ->build();
-        $style4 = (new StyleBuilder())
-            ->setBorder($border3)
-            ->build();
-        // $cells = [
-        //     WriterEntityFactory::createCell(""),
-        //     WriterEntityFactory::createCell("Nomor", $style),
-        //     WriterEntityFactory::createCell("", $style2),
-        // ];
-        // $singleRow = WriterEntityFactory::createRow($cells);
-        // $writer->addRow($singleRow);
-
-        $values = $data['fields']->pluck('label')->toArray();
-        $rowFromValues = WriterEntityFactory::createRowFromArray($values, $style3);
-        $writer->addRow($rowFromValues);
-        $data['data'] = $this->setModelForExcel($data['data']);
-        foreach ($data['data'] as $k => $v) {
+        foreach ($rows as $rowIndex => $item) {
             $values = [];
-            // $values = [
-            //     $v->tanggal, $k + 1
-
-            // ];
-            foreach ($data['fields'] as $key) {
-                $name = $key->name;
-                $val = $v->$name;
-                if (in_array($name, $this->formatUang)) {
-                    if (!empty($val)) {
-                        # code...
-                        $val = "Rp. " . number_format($val);
-                    } else {
-                        $val = "-";
-                    }
+            foreach ($fields as $field) {
+                $name = $field->name;
+                $value = is_array($item) ? ($item[$name] ?? null) : ($item->{$name} ?? null);
+                if (in_array($name, (array) $this->formatUang, true)) {
+                    $value = ($value === '' || $value === null) ? 0 : (float) $value;
+                } elseif (in_array($name, (array) $this->files, true)) {
+                    $value = !empty($value)
+                        ? rtrim((string) ($GLOBALS['baseURL'] ?? ''), '/') . '/upload/' . ltrim($value, '/')
+                        : '-';
+                } elseif ($value === '' || $value === null) {
+                    $value = '-';
                 }
-                if (in_array($name, $this->files)) {
-                    if (!empty($val)) {
-                        # code...
-                        $val = $GLOBALS['baseURL'] . "upload/" . $val;
-                    } else {
-                        $val = "-";
-                    }
-                }
-                array_push($values, $val);
+                $values[] = $value;
             }
-            $rowFromValues = WriterEntityFactory::createRowFromArray($values, $style4);
-            $writer->addRow($rowFromValues);
+            $sheet->fromArray($values, null, 'A' . ($dataStartRow + $rowIndex));
         }
 
-        /** Shortcut: add a row from an array of values */
+        $lastDataRow = max($headerRow, $dataStartRow + $rowCount - 1);
+        $titleStyle = [
+            'font' => ['bold' => true, 'size' => 18, 'color' => ['rgb' => 'FFFFFF']],
+            'fill' => ['fillType' => 'solid', 'startColor' => ['rgb' => '123B5D']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+        ];
+        $subtitleStyle = [
+            'font' => ['italic' => true, 'color' => ['rgb' => '52606D']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+        ];
+        $metaLabelStyle = [
+            'font' => ['bold' => true, 'color' => ['rgb' => '123B5D']],
+            'fill' => ['fillType' => 'solid', 'startColor' => ['rgb' => 'EAF4F8']],
+        ];
+        $headerStyle = [
+            'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+            'fill' => ['fillType' => 'solid', 'startColor' => ['rgb' => '1D4ED8']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => true],
+        ];
+        $thinBorder = [
+            'borders' => [
+                'allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'D7DEE7']],
+            ],
+        ];
 
-        $writer->close();
-        echo "<script>window.location.href = 'export/$this->Link.xlsx'</script>";
+        $sheet->getStyle("A1:{$lastColumn}1")->applyFromArray($titleStyle);
+        $sheet->getStyle("A2:{$lastColumn}2")->applyFromArray($subtitleStyle);
+        $sheet->getStyle("A{$metaStartRow}:B" . ($headerRow - 2))->applyFromArray($thinBorder);
+        $sheet->getStyle("A{$metaStartRow}:A" . ($headerRow - 2))->applyFromArray($metaLabelStyle);
+        $sheet->getStyle("A{$headerRow}:{$lastColumn}{$lastDataRow}")->applyFromArray($thinBorder);
+        $sheet->getStyle("A{$headerRow}:{$lastColumn}{$headerRow}")->applyFromArray($headerStyle);
+        $sheet->getStyle("A{$dataStartRow}:{$lastColumn}{$lastDataRow}")->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
+
+        foreach ($fields as $index => $field) {
+            $column = Coordinate::stringFromColumnIndex($index + 1);
+            if (in_array($field->name, (array) $this->formatUang, true)) {
+                $sheet->getStyle("{$column}{$dataStartRow}:{$column}{$lastDataRow}")
+                    ->getNumberFormat()->setFormatCode('"Rp" #,##0;[Red]-"Rp" #,##0;-');
+                $sheet->getStyle("{$column}{$dataStartRow}:{$column}{$lastDataRow}")
+                    ->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+            }
+            $labelLength = strlen(strip_tags((string) $field->label));
+            $sheet->getColumnDimension($column)->setWidth(min(32, max(14, $labelLength + 3)));
+        }
+
+        $sheet->getColumnDimension('A')->setWidth(max(14, $sheet->getColumnDimension('A')->getWidth()));
+        $sheet->getRowDimension(1)->setRowHeight(30);
+        $sheet->getRowDimension(2)->setRowHeight(22);
+        $sheet->getRowDimension($headerRow)->setRowHeight(36);
+        $sheet->freezePane("A{$dataStartRow}");
+        $sheet->setAutoFilter("A{$headerRow}:{$lastColumn}{$lastDataRow}");
+        $sheet->getSheetView()->setZoomScale(90);
+        $sheet->getPageSetup()->setOrientation(\PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::ORIENTATION_LANDSCAPE);
+        $sheet->getPageSetup()->setPaperSize(\PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::PAPERSIZE_A4);
+        $sheet->getPageSetup()->setFitToWidth(1);
+        $sheet->getPageSetup()->setFitToHeight(0);
+        $sheet->getPageSetup()->setRowsToRepeatAtTopByStartAndEnd(1, $headerRow);
+        $sheet->getPageMargins()->setTop(0.35)->setRight(0.35)->setBottom(0.35)->setLeft(0.35);
+        $sheet->getHeaderFooter()->setOddFooter('&LGenerated by Koperasi&CPage &P of &N');
+
+        $fileName = ($this->Link ?: 'Export') . '-' . date('Ymd-His') . '.xlsx';
+        $writer = new Xlsx($spreadsheet);
+        $writer->setPreCalculateFormulas(true);
+        if (ob_get_length()) {
+            ob_end_clean();
+        }
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="' . $fileName . '"');
+        header('Cache-Control: max-age=0');
+        $writer->save('php://output');
+        $spreadsheet->disconnectWorksheets();
+        unset($spreadsheet);
     }
     public function penambahanInput($Request)
     {
@@ -404,7 +408,8 @@ abstract class Controller
 
         foreach ($this->files as $k) {
             if (!empty($_FILES['input']['name'][$k])) {
-                $cek = Fungsi::upload($_FILES['input'], $k);
+                $extensions = $this->fileExtensions[$k] ?? ['png', 'jpg', 'jpeg', 'pdf'];
+                $cek = Fungsi::upload($_FILES['input'], $k, $extensions);
                 if ($cek->status) {
                     $Request->input->$k = $cek->nama;
                 } else {
@@ -497,6 +502,18 @@ abstract class Controller
     }
     public function hapus($model, $Request, $out)
     {
+        $protectedTables = [
+            'umroh_tabungan',
+            'umroh_tabungan_mutasi',
+            'umroh_tabungan_tiket',
+            'umroh_tabungan_tiket_pesan',
+            'umroh_tabungan_perubahan',
+            'umroh_tabungan_tiket_audit',
+        ];
+        if (in_array($model->getTable(), $protectedTables, true)) {
+            throw new \Exception('Data tabungan, mutasi, tiket, pesan, perubahan, dan audit tidak dapat dihapus. Gunakan proses pembatalan atau koreksi yang tersedia.');
+        }
+
         $model->delData([$model->primary => $Request->key]);
         $out['filter'] = $this->prepareFilter(collect($model->fields), $model->getDB(), $model->getTable());
         $out['filter'] = array_values($out['filter']);

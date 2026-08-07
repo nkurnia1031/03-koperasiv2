@@ -1,0 +1,92 @@
+# Kontrak Bersama Seluruh Modul HRD
+
+`depends_on: []`
+
+Dokumen ini mengikat seluruh modul. Pilih solusi paling kecil yang memenuhi kontrak. Hindari abstraksi yang baru dipakai satu kali, tetapi gunakan service/repository saat aturan bisnis dipakai lintas controller.
+
+## Struktur dan ownership
+
+- PHP: `app/HRD/Modules/<Module>/{Controllers,Models,Repositories,Services,Policies,DTO}`.
+- View: `views/Pages/HRD/<Module>/`.
+- Test: `tests/HRD/<Module>/`.
+- Migration: `db/migrations/<timestamp>_hr_<tujuan>.php`.
+- Manifest: `app/HRD/Modules/<Module>/module.php`.
+- Tabel HRD wajib berawalan `hr_`; primary key menggunakan `id` unsigned bigint bila tabel baru.
+- Foreign key memakai `RESTRICT` untuk data transaksi/audit dan `CASCADE` hanya untuk detail murni yang tidak punya nilai audit sendiri.
+
+## Kontrak manifest
+
+Setiap manifest mengembalikan array PHP berikut:
+
+```php
+return [
+    'name' => 'attendance',
+    'workspace' => 'hrd',
+    'permissions' => ['hrd.attendance.view'],
+    'routes' => [
+        'HRD-Attendance' => [
+            'class' => 'app\\HRD\\Modules\\Attendance\\Controllers\\AttendanceController',
+            '@' => 'index',
+            'methods' => ['GET'],
+            'permission' => 'hrd.attendance.view',
+        ],
+    ],
+    'navigation' => [[
+        'label' => 'Absensi', 'route' => 'HRD-Attendance',
+        'icon' => 'fas fa-clock', 'permission' => 'hrd.attendance.view',
+        'order' => 200,
+    ]],
+];
+```
+
+Nama route dan permission harus unik. Route UI memakai `HRD-<Feature>`, API/aksi memakai `HRD-<Feature>-<Action>`. Jangan mengandalkan `anggota.level` untuk otorisasi HRD.
+
+## HTTP, validasi, dan error
+
+- GET hanya membaca; POST membuat/menjalankan aksi; PUT memperbarui; DELETE hanya arsip bila diizinkan.
+- Endpoint JSON mengembalikan HTTP status yang sesuai dan envelope:
+
+```json
+{"status":false,"message":"Data belum lengkap.","data":null,"errors":{"field":["Pesan yang dapat ditindaklanjuti."]}}
+```
+
+- Jangan bocorkan query, stack trace, path server, nama constraint, atau data penggajian ke pengguna yang tidak berhak.
+- Validasi frontend hanya membantu UX; backend tetap sumber kebenaran.
+- Semua form mutasi memakai CSRF. File upload memeriksa MIME nyata, ekstensi, ukuran, nama acak, dan menyimpan file di lokasi non-executable.
+- Gunakan transaction untuk perubahan lebih dari satu tabel. Aksi retryable harus idempotent atau memakai idempotency key.
+
+## Identitas, waktu, dan uang
+
+- Actor utama tetap `anggota.idAnggota` selama fase transisi.
+- Data pribadi dibaca melalui identity service; modul tidak menyalin nama, KTP, NPWP, rekening, foto, atau tanda tangan ke tabel transaksi.
+- Simpan timestamp dalam zona aplikasi `Asia/Jakarta` secara konsisten. Untuk absensi, waktu server adalah nilai resmi; waktu perangkat hanya metadata.
+- Uang disimpan sebagai integer rupiah atau decimal terdefinisi, tidak sebagai string terformat. Pembulatan dilakukan satu kali oleh calculation service.
+- Peraturan bertanggal efektif memiliki `effective_from`, `effective_until`, status, dan tidak boleh diubah setelah dipakai payroll final.
+
+## Status, penghapusan, dan audit
+
+- Gunakan status bisnis eksplisit dan transition service; controller tidak boleh mengubah status bebas.
+- Master data memakai `deleted_at` bila perlu arsip. Transaksi menggunakan pembatalan/reversal, bukan hard delete.
+- Attendance, keputusan approval, payroll final, slip final, dan audit bersifat immutable. Koreksi dibuat sebagai record baru yang mereferensikan record lama.
+- Audit minimal mencatat actor, workspace, aksi, entity type/id, before/after yang telah disensor, IP, user agent, waktu, dan correlation ID.
+- Jangan merekam password, token, foto biner, dokumen penuh, atau data rekening lengkap dalam audit.
+
+## UI dan aksesibilitas
+
+- Pertahankan BladeOne, Bootstrap, dan pola JavaScript yang sudah tersedia; jangan menambah framework frontend.
+- Desktop dan mobile harus memiliki urutan fokus, label form, error dekat input, empty/loading/error state, serta tombol submit yang mencegah double submit.
+- Tabel besar memiliki filter periode/status, pagination, sticky action seperlunya, dan tampilan kartu/scroll yang tetap terbaca di mobile.
+- Nilai sensitif seperti gaji, NPWP, rekening, dan dokumen hanya ditampilkan berdasarkan permission khusus.
+
+## Pengujian minimum
+
+- Unit test untuk calculation/transition/policy service.
+- Endpoint test untuk guest, tanpa permission, input invalid, sukses, konflik status, dan retry.
+- Migration test `up/down/up` pada database testing.
+- Test manifest untuk route/permission duplikat.
+- `php -l` semua PHP yang berubah dan PHPUnit test terfokus.
+- Tidak mengandalkan tanggal hari ini, jaringan eksternal, atau urutan test.
+
+## Batas versi pertama
+
+Web responsif mencakup QR, GPS browser, kamera, approval, PDF, dan Excel. WhatsApp, fingerprint, face recognition, Flutter, serta transfer bank langsung hanya diberi interface/adapter; jangan implementasikan provider nyata.

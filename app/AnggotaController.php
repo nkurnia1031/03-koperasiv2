@@ -7,21 +7,18 @@ use app\Model\Rekening;
 use app\Fungsi;
 use app\DB;
 use \ParagonIE\EasyDB\EasyStatement;
-use Box\Spout\Common\Entity\Row;
-use Box\Spout\Common\Entity\Style\Border;
-use Box\Spout\Common\Entity\Style\CellAlignment;
-use Box\Spout\Writer\Common\Creator\Style\BorderBuilder;
-use Box\Spout\Common\Entity\Style\Color;
-use Box\Spout\Writer\Common\Creator\Style\StyleBuilder;
-use Box\Spout\Writer\Common\Creator\WriterEntityFactory;
 
 
-class AnggotaController
+class AnggotaController extends Controller
 {
     protected $judul;
     public function __construct()
     {
         $this->judul = "Data Anggota";
+        $this->Link = 'Anggota';
+        $this->formatUang = [];
+        $this->exceptExcel = [];
+        $this->files = [];
     }
     public function Index($Request, $Session, $blade)
     {
@@ -61,6 +58,29 @@ class AnggotaController
         }
         return $data['filter'];
     }
+
+    public function setFieldsForExcel($fields)
+    {
+        $rekening = new Rekening;
+        $rekeningFields = collect($rekening->fields)->only(['noRekening', 'atasNama', 'bank'])->values();
+
+        return $fields->merge($rekeningFields)->merge([
+            (object) ['name' => 'totalSim', 'label' => 'Total Simpanan'],
+        ])->values();
+    }
+
+    public function setModelForExcel($data)
+    {
+        foreach ($data as $anggota) {
+            $rekening = $anggota->rek ?? null;
+            $anggota->noRekening = $rekening->noRekening ?? '-';
+            $anggota->atasNama = $rekening->atasNama ?? '-';
+            $anggota->bank = $rekening->bank ?? '-';
+        }
+
+        return $data;
+    }
+
     public function IndexApi($Request, $Session, $blade)
     {
         $data['request'] = [
@@ -176,166 +196,6 @@ class AnggotaController
         ]);
     }
 
-    public function exportXKSX($data)
-    {
-
-        // $writer = WriterEntityFactory::createODSWriter();
-        // $writer = WriterEntityFactory::createCSVWriter();
-        $writer = WriterEntityFactory::createXLSXWriter();
-        $writer->openToFile('export/Anggota.xlsx'); // write data to a file or to a PHP stream
-        //$writer->openToBrowser($fileName); // stream data directly to the browser
-
-        $cells = [
-            WriterEntityFactory::createCell("Export $this->judul"),
-        ];
-        $style = (new StyleBuilder())
-            ->setFontBold()
-            ->setFontSize(20)
-            ->build();
-        /** add a row at a time */
-        $singleRow = WriterEntityFactory::createRow($cells, $style);
-        $values = ['Tanggal Export', date('d/m/Y H:i:s')];
-        $rowFromValues = WriterEntityFactory::createRowFromArray($values);
-        $values = ['Filter Data'];
-        $style = (new StyleBuilder())
-            ->setFontBold()
-            ->build();
-        $rowFromValues2 = WriterEntityFactory::createRowFromArray($values, $style);
-        $multipleRows = [
-            $singleRow,
-            $rowFromValues,
-            $rowFromValues2,
-        ];
-
-        $writer->addRows($multipleRows);
-        foreach ($data['filter'] as $k) {
-            if (array_key_exists($k->name, $data['request'])) {
-                $val = $data['request'][$k->name];
-            } else {
-                $val = "-";
-            }
-            if (is_array($val)) {
-                $val = implode(', ', $val);
-            }
-            $values = [$k->label, $val];
-            $rowFromValues = WriterEntityFactory::createRowFromArray($values);
-            $writer->addRow($rowFromValues);
-        }
-        $values = ['Pencarian', $data['request']['q']];
-        $style = (new StyleBuilder())
-            ->setFontBold()
-            ->build();
-        $writer->addRow(WriterEntityFactory::createRowFromArray($values, $style));
-        $values = ['Urut Berdasarkan', $data['request']['SortBy']];
-        $rowFromValues = WriterEntityFactory::createRowFromArray($values);
-        $writer->addRow($rowFromValues);
-        $values = ['Urut Dengan', $data['request']['SortWith']];
-        $rowFromValues = WriterEntityFactory::createRowFromArray($values);
-        $writer->addRow($rowFromValues);
-        $values = ['Limit Data', $data['request']['limit']];
-        $rowFromValues = WriterEntityFactory::createRowFromArray($values);
-        $writer->addRow($rowFromValues);
-        $values = [''];
-        $rowFromValues = WriterEntityFactory::createRowFromArray($values);
-        $writer->addRow($rowFromValues);
-        $border = (new BorderBuilder())
-            ->setBorderBottom(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->setBorderTop(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->setBorderLeft(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->build();
-        $border2 = (new BorderBuilder())
-            ->setBorderBottom(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->setBorderTop(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->setBorderRight(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->build();
-        $border3 = (new BorderBuilder())
-            ->setBorderLeft(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-
-            ->setBorderBottom(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->setBorderTop(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->setBorderRight(Color::BLACK, Border::WIDTH_THIN, Border::STYLE_SOLID)
-            ->build();
-        $style = (new StyleBuilder())
-            ->setFontBold()
-            ->setBorder($border)
-            ->build();
-
-        $style2 = (new StyleBuilder())
-            ->setFontBold()
-            ->setBorder($border2)
-            ->build();
-        $style3 = (new StyleBuilder())
-            ->setFontBold()
-            ->setBorder($border3)
-            ->build();
-        $style4 = (new StyleBuilder())
-            ->setBorder($border3)
-            ->build();
-        // $cells = [
-        //     WriterEntityFactory::createCell(""),
-        //     WriterEntityFactory::createCell("Nomor", $style),
-        //     WriterEntityFactory::createCell("", $style2),
-        // ];
-        // $singleRow = WriterEntityFactory::createRow($cells);
-        // $writer->addRow($singleRow);
-        $rekening = new Rekening;
-        $rekening->fields = collect($rekening->fields)->only(['noRekening', 'atasNama', 'bank'])->toArray();
-        $data['fields'] = $data['fields']->merge($rekening->fields);
-        $data['fields'] = $data['fields']->merge([
-            (object) ['name' => 'totalSim', 'label' => 'Total Simpanan'],
-        ])->values();
-
-
-
-        $values = $data['fields']->pluck('label')->toArray();
-
-        $rowFromValues = WriterEntityFactory::createRowFromArray($values, $style3);
-        $writer->addRow($rowFromValues);
-        foreach ($data['data'] as $k => $v) {
-            $v->noRekening = $v->rek->noRekening;
-            $v->atasNama = $v->rek->atasNama;
-            $v->bank = $v->rek->bank;
-            $values = [];
-            // $values = [
-            //     $v->tanggal, $k + 1
-
-            // ];
-            foreach ($data['fields'] as $key) {
-                $name = $key->name;
-                $val = $v->$name;
-                if (in_array($name, ['simpananPokok', 'saldoAwal', 'modalPenyertaan', 'totalSim'])) {
-                    if (!empty($val)) {
-                        # code...
-                        // $val = number_format($val);
-                    } else {
-                        $val = "-";
-                    }
-                }
-                if (in_array($name, ['foto'])) {
-                    if (!empty($val)) {
-                        # code...
-                        $val = $GLOBALS['baseURL'] . "upload/" . $val;;
-                    } else {
-                        $val = "-";
-                    }
-                }
-                array_push($values, $val);
-            }
-            $rowFromValues = WriterEntityFactory::createRowFromArray($values, $style4);
-            $writer->addRow($rowFromValues);
-        }
-
-
-
-
-
-
-        /** Shortcut: add a row from an array of values */
-
-        $writer->close();
-        echo "<script>window.location.href = 'export/Anggota.xlsx';setTimeout(function() {window.close();}, 5000)</script>";
-    }
-
     public function CRUD($Request, $Session, $blade)
     {
         // sleep(5);
@@ -380,6 +240,7 @@ class AnggotaController
                         $out['data'] = $model->data->first();
                         break;
                     case 'DELETE':
+                        $this->assertNoUmrohReferences($model->getDB(), $Request->key);
                         $model->delData([$model->primary => $Request->key]);
                         $out['filter'] = $this->prepareFilter(collect($model->fields), $model->getDB(), $model->getTable());
                         $out['filter'] = array_values($out['filter']);
@@ -446,6 +307,31 @@ class AnggotaController
         echo json_encode(
             ['status' => $status, 'data' => $out]
         );
+    }
+
+    protected function assertNoUmrohReferences($db, $idAnggota)
+    {
+        try {
+            $row = $db->safeQuery("
+                SELECT
+                    (SELECT COUNT(*) FROM umroh_tabungan WHERE idAnggota = ?) AS jumlahTabungan,
+                    (SELECT COUNT(*) FROM umroh_tabungan_tiket WHERE idAnggota = ?) AS jumlahTiket
+            ", [$idAnggota, $idAnggota]);
+        } catch (\Throwable $th) {
+            // Instalasi lama yang belum memiliki modul Umroh tetap dapat menghapus anggota.
+            return;
+        }
+
+        $row = collect($row)->first();
+        $jumlahTabungan = (int) ($row->jumlahTabungan ?? 0);
+        $jumlahTiket = (int) ($row->jumlahTiket ?? 0);
+        if ($jumlahTabungan > 0 || $jumlahTiket > 0) {
+            throw new \Exception(
+                'Anggota tidak dapat dihapus karena masih memiliki '
+                . $jumlahTabungan . ' tabungan Umroh dan '
+                . $jumlahTiket . ' tiket Umroh. Nonaktifkan anggota atau selesaikan proses pembatalan terlebih dahulu.'
+            );
+        }
     }
 }
 /*

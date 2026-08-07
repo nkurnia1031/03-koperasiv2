@@ -83,8 +83,8 @@
                                         <tr>
                                             <td>
                                                 <div class="w-100 d-flex  flex-column ">
-                                                    <img src="{{ $data['anggota']->surat->ttd }}" class="w-75"
-                                                        alt="" srcset="">
+                                                    <img src="{{ $data['anggota']->surat->ttd }}" data-signature-normalize="twice"
+                                                        style="width:220px;height:78px;object-fit:contain" alt="" srcset="">
 
                                                 </div>
                                             </td>

@@ -49,16 +49,21 @@ mermaid.initialize({ startOnLoad: true });
 <script type="text/javascript">
     var aneh;
 
-    const token = localStorage.getItem('jwt');; // token JWT yang telah disimpan
+    const token = localStorage.getItem('jwt'); // token JWT yang telah disimpan
+    const axiosHeaders = {
+        'Content-Type': 'multipart/form-data'
+    };
+
+    if (token && token.length < 3500) {
+        axiosHeaders.Authorization = `Bearer ${token}`;
+    } else if (token) {
+        localStorage.removeItem('jwt');
+    }
 
     const axiosInstance = axios.create({
         baseURL: '{{ $GLOBALS['baseURL'] }}',
-        headers: {
-            'Content-Type': 'multipart/form-data',
-            'Authorization': `Bearer ${token}`
-        }
+        headers: axiosHeaders
     });
-
     var datetime = null,
         date = null;
 
@@ -168,10 +173,258 @@ mermaid.initialize({ startOnLoad: true });
         }
     }
 
+
+    const SIGNATURE_NORMALIZER_VERSION = '2';
+    const SIGNATURE_NORMALIZER_PADDING_RATIO = 0.08;
+    const SIGNATURE_NORMALIZER_ASPECT_RATIO = 2.8;
+
+    function decodeSignatureSvgDataUri(svgDataUri) {
+        if (typeof svgDataUri !== 'string' || svgDataUri.indexOf('data:image/svg+xml') !== 0) {
+            return null;
+        }
+
+        const commaIndex = svgDataUri.indexOf(',');
+        if (commaIndex === -1) {
+            return null;
+        }
+
+        const metadata = svgDataUri.substring(0, commaIndex);
+        const payload = svgDataUri.substring(commaIndex + 1);
+
+        try {
+            if (/;base64/i.test(metadata)) {
+                return atob(payload);
+            }
+
+            return decodeURIComponent(payload);
+        } catch (error) {
+            console.warn('Gagal membaca SVG tanda tangan.', error);
+            return null;
+        }
+    }
+
+    function encodeSignatureSvgDataUri(svgMarkup) {
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
+    }
+
+    function getSignatureNormalizationStage() {
+        if (window.__spkmptSignatureNormalizationStage) {
+            return window.__spkmptSignatureNormalizationStage;
+        }
+
+        const stage = document.createElement('div');
+        stage.setAttribute('aria-hidden', 'true');
+        stage.style.position = 'fixed';
+        stage.style.left = '-10000px';
+        stage.style.top = '-10000px';
+        stage.style.width = '2000px';
+        stage.style.height = '1000px';
+        stage.style.overflow = 'hidden';
+        stage.style.opacity = '0';
+        stage.style.visibility = 'hidden';
+        stage.style.pointerEvents = 'none';
+        document.body.appendChild(stage);
+        window.__spkmptSignatureNormalizationStage = stage;
+
+        return stage;
+    }
+
+    function getSignatureBoundingBox(svgElement) {
+        const isValidBox = function(box) {
+            return box &&
+                Number.isFinite(box.x) &&
+                Number.isFinite(box.y) &&
+                Number.isFinite(box.width) &&
+                Number.isFinite(box.height) &&
+                box.width > 0 &&
+                box.height > 0;
+        };
+
+        const graphicNodes = svgElement.querySelectorAll('path, polyline, polygon, line, rect, circle, ellipse');
+        let minX = null;
+        let minY = null;
+        let maxX = null;
+        let maxY = null;
+
+        graphicNodes.forEach((node) => {
+            try {
+                const box = node.getBBox();
+                if (!isValidBox(box)) {
+                    return;
+                }
+
+                minX = minX === null ? box.x : Math.min(minX, box.x);
+                minY = minY === null ? box.y : Math.min(minY, box.y);
+                maxX = maxX === null ? (box.x + box.width) : Math.max(maxX, box.x + box.width);
+                maxY = maxY === null ? (box.y + box.height) : Math.max(maxY, box.y + box.height);
+            } catch (error) {
+                // Abaikan node yang tidak mendukung getBBox().
+            }
+        });
+
+        if (minX === null || minY === null || maxX === null || maxY === null) {
+            return null;
+        }
+
+        const width = maxX - minX;
+        const height = maxY - minY;
+
+        if (width <= 0 || height <= 0) {
+            return null;
+        }
+
+        return {
+            x: minX,
+            y: minY,
+            width,
+            height
+        };
+    }
+
+    function normalizeSignatureSvgDataUri(svgDataUri, options = {}) {
+        if (typeof svgDataUri !== 'string' || svgDataUri.indexOf('data:image/svg+xml') !== 0) {
+            return svgDataUri;
+        }
+
+        const version = `${options.version || SIGNATURE_NORMALIZER_VERSION}`;
+        const force = options.force === true;
+        const svgMarkup = decodeSignatureSvgDataUri(svgDataUri);
+
+        if (!svgMarkup) {
+            return svgDataUri;
+        }
+
+        const parser = new DOMParser();
+        const xml = parser.parseFromString(svgMarkup, 'image/svg+xml');
+        const parserError = xml.querySelector('parsererror');
+        const svg = xml.documentElement;
+
+        if (parserError || !svg || svg.nodeName.toLowerCase() !== 'svg') {
+            return svgDataUri;
+        }
+
+        if (!force && svg.getAttribute('data-spkmpt-signature-version') === version) {
+            return svgDataUri;
+        }
+
+        if (!svg.getAttribute('xmlns')) {
+            svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        }
+
+        const stage = getSignatureNormalizationStage();
+        const renderedSvg = document.importNode(svg, true);
+        renderedSvg.style.display = 'block';
+        renderedSvg.style.overflow = 'visible';
+        stage.innerHTML = '';
+        stage.appendChild(renderedSvg);
+
+        const bbox = getSignatureBoundingBox(renderedSvg);
+        stage.innerHTML = '';
+
+        if (!bbox) {
+            return svgDataUri;
+        }
+
+        const paddingRatio = typeof options.paddingRatio === 'number' ? options.paddingRatio : SIGNATURE_NORMALIZER_PADDING_RATIO;
+        const paddingX = Math.max(bbox.width * paddingRatio, 1);
+        const paddingY = Math.max(bbox.height * paddingRatio, 1);
+        let viewBoxX = bbox.x - paddingX;
+        let viewBoxY = bbox.y - paddingY;
+        let viewBoxWidth = bbox.width + (paddingX * 2);
+        let viewBoxHeight = bbox.height + (paddingY * 2);
+        const aspectRatio = typeof options.aspectRatio === 'number' && options.aspectRatio > 0 ?
+            options.aspectRatio : SIGNATURE_NORMALIZER_ASPECT_RATIO;
+        const currentAspectRatio = viewBoxWidth / viewBoxHeight;
+
+        if (currentAspectRatio > aspectRatio) {
+            const targetHeight = viewBoxWidth / aspectRatio;
+            viewBoxY -= (targetHeight - viewBoxHeight) / 2;
+            viewBoxHeight = targetHeight;
+        } else {
+            const targetWidth = viewBoxHeight * aspectRatio;
+            viewBoxX -= (targetWidth - viewBoxWidth) / 2;
+            viewBoxWidth = targetWidth;
+        }
+
+        const normalizedViewBox = [viewBoxX, viewBoxY, viewBoxWidth, viewBoxHeight].join(' ');
+
+        svg.setAttribute('viewBox', normalizedViewBox);
+        svg.setAttribute('width', '1000');
+        svg.setAttribute('height', `${Math.round(1000 / aspectRatio)}`);
+        svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        svg.setAttribute('data-spkmpt-signature-version', version);
+
+        const serializer = new XMLSerializer();
+        return encodeSignatureSvgDataUri(serializer.serializeToString(svg));
+    }
+
+    function normalizeSignatureTwice(svgDataUri, options = {}) {
+        if (typeof svgDataUri !== 'string' || svgDataUri.indexOf('data:image/svg+xml') !== 0) {
+            return svgDataUri;
+        }
+
+        const version = `${options.version || SIGNATURE_NORMALIZER_VERSION}`;
+        const normalizeOptions = {
+            ...options,
+            aspectRatio: options.aspectRatio || SIGNATURE_NORMALIZER_ASPECT_RATIO,
+            paddingRatio: typeof options.paddingRatio === 'number' ? options.paddingRatio : SIGNATURE_NORMALIZER_PADDING_RATIO,
+            force: true
+        };
+
+        const firstPass = normalizeSignatureSvgDataUri(svgDataUri, {
+            ...normalizeOptions,
+            version: `${version}.1`
+        });
+
+        return normalizeSignatureSvgDataUri(firstPass, {
+            ...normalizeOptions,
+            version: `${version}.2`
+        });
+    }
+
+    function normalizeSignatureImage(image) {
+        if (!image || typeof image.getAttribute !== 'function') {
+            return;
+        }
+
+        const source = image.getAttribute('src') || '';
+        if (source.indexOf('data:image/svg+xml') !== 0) {
+            return;
+        }
+
+        const normalized = normalizeSignatureTwice(source, {
+            force: true
+        });
+        if (normalized) {
+            image.setAttribute('src', normalized);
+        }
+    }
+
+    function normalizeSignatureImages(root = document) {
+        if (!root || typeof root.querySelectorAll !== 'function') {
+            return;
+        }
+
+        root.querySelectorAll('img[data-signature-normalize]').forEach(normalizeSignatureImage);
+    }
+
+    $(function() {
+        normalizeSignatureImages();
+    });
+
+    function captureNormalizedSignature(signaturePad, options = {}) {
+        if (!signaturePad || typeof signaturePad.isEmpty !== 'function' || signaturePad.isEmpty()) {
+            return '';
+        }
+
+        return normalizeSignatureTwice(signaturePad.toDataURL('image/svg+xml'), options);
+    }
+
     function BikinTtd(id) {
         const canvas = document.querySelector(id);
         const signaturePad = new SignaturePad(canvas, {
-            penColor: "#2a0ad3"
+            penColor: @json(\app\Fungsi::$signatureColor),
+            backgroundColor: 'rgba(255,255,255,0)'
         });
         return signaturePad;
     }

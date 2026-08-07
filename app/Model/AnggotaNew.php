@@ -50,6 +50,10 @@ class AnggotaNew extends ModelNew
         $this->fields->email->type = 'email';
         $this->fields->level->req = true;
         $this->fields->password->type = 'password';
+        if (isset($this->fields->tandaTangan)) {
+            $this->fields->tandaTangan->type = 'hidden';
+            $this->fields->tandaTangan->red = '';
+        }
         $this->fields->saldoAwal->type = "text";
         $this->fields->simpananPokok->type = "text";
         $this->fields->modalPenyertaan->type = "text";
