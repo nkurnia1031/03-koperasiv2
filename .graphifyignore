@@ -1,0 +1,20 @@
+# Runtime, generated output, uploads, and archives
+upload/
+export/
+graphify-out/
+*.zip
+
+# Agent integration files should guide agents, not become application graph nodes
+.codex/
+.agents/
+
+# Third-party frontend distributions; keep project-owned assets/js and assets/scss
+assets/vendor/
+assets/css/
+assets/mine/
+assets/img/
+assets/kartu/
+
+# Local scratch files
+Untitled-1.js
+form.html

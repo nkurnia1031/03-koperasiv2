@@ -43,6 +43,10 @@ class Anggota extends Model
         $this->fields->npwp->red = 'required data-inputmask="\'mask\': \'99.999.999.9-999.999\'"';
         $this->fields->email->type = 'email';
         $this->fields->password->type = 'password';
+        if (isset($this->fields->tandaTangan)) {
+            $this->fields->tandaTangan->type = 'hidden';
+            $this->fields->tandaTangan->red = '';
+        }
         $this->fields->saldoAwal->type = "text";
         $this->fields->simpananPokok->type = "text";
         $this->fields->modalPenyertaan->type = "text";

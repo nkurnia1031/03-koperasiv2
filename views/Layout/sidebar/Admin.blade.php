@@ -53,6 +53,25 @@
             <i class="fas fa-fw fa-handshake"></i>
             <span>Simpanan</span></a>
     </li>
+    <li class="nav-item py-0 <?php if ($data['induk'] == 'TabunganUmroh'): ?> active <?php endif;?>">
+        <a class="nav-link text-light py-2 collapsed" href="#" data-toggle="collapse" data-target="#collapseUmroh"
+            aria-expanded="true" aria-controls="collapseUmroh">
+            <i class="fas fa-fw fa-kaaba"></i>
+            <span>Tabungan Umroh</span>
+        </a>
+        <div id="collapseUmroh" class="collapse <?php if ($data['induk'] == 'TabunganUmroh'): ?> show <?php endif;?>"
+            aria-labelledby="headingUmroh" data-parent="#accordionSidebar">
+            <div class="bg-white text-wrap py-2 collapse-inner rounded">
+                <h6 class="collapse-header">Umroh :</h6>
+                <a class="collapse-item <?php if ($data['link'] == 'TabunganUmrohAdmin'): ?> text-info active <?php endif;?>"
+                    href="TabunganUmrohAdmin">Tabungan Anggota</a>
+                <a class="collapse-item <?php if ($data['link'] == 'PaketUmroh'): ?> text-info active <?php endif;?>"
+                    href="PaketUmroh">Paket Umroh</a>
+                <a class="collapse-item <?php if ($data['link'] == 'JadwalUmroh'): ?> text-info active <?php endif;?>"
+                    href="JadwalUmroh">Jadwal Keberangkatan</a>
+            </div>
+        </div>
+    </li>
     <li class="nav-item py-0 <?php if ($data['induk'] == 'Master'): ?> active <?php endif;?>">
         <a class="nav-link text-light py-2 collapsed" href="#" data-toggle="collapse" data-target="#collapseTwo"
             aria-expanded="true" aria-controls="collapseTwo">

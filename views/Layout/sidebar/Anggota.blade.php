@@ -20,6 +20,11 @@
             <i class="fas fa-fw fa-handshake"></i>
             <span>Simpanan</span></a>
     </li>
+    <li class="nav-item <?php if ($data['link'] == 'TabunganUmroh'): ?> active <?php endif;?> ">
+        <a class="nav-link text-white" href="TabunganUmroh">
+            <i class="fas fa-fw fa-kaaba"></i>
+            <span>Tabungan Umroh</span></a>
+    </li>
     <li class="nav-item <?php if ($data['link'] == 'SaranAnggota'): ?> active <?php endif;?> ">
         <a class="nav-link text-white" href="SaranAnggota">
             <i class="fas fa-fw fa-comments"></i>

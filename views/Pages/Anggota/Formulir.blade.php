@@ -797,17 +797,23 @@
                                         style="width: 50px; height: 40px;">
                                         Materai <br> 6000
                                     </div> --}}
-                                    <br>
-                                    <br>
-                                    <br>
 
 
+                                    @if (!empty($data['satu']->tandaTangan ?? ''))
+                                        <img src="{{ $data['satu']->tandaTangan }}" data-signature-normalize="twice"
+                                            alt="Tanda tangan {{ $data['satu']->nama }}"
+                                            style="display:block;width:180px;height:68px;object-fit:contain;margin:6px auto;">
+                                    @else
+                                        <br>
+                                        <br>
+                                        <br>
+                                    @endif
                                 </td>
                             </tr>
                             <tr>
                                 <td style="color: black;">
                                     <p class="m-0 p-0">
-                                        (..........................................................)
+                                        ({{ !empty($data['satu']->tandaTangan ?? '') ? $data['satu']->nama : '..........................................................' }})
                                     </p>
                                     <p class="m-0 p-0 text-center">
                                     </p>

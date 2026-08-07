@@ -133,6 +133,25 @@
 
 
                 },
+                anggotaRows() {
+                    if (Array.isArray(this.data)) {
+                        return this.data;
+                    }
+                    if (this.data && typeof this.data.all === 'function') {
+                        return this.data.all();
+                    }
+                    return [];
+                },
+                totalSimpananTahun() {
+                    return this.anggotaRows.reduce((total, anggota) => {
+                        return total + Number(this.simpanan[anggota.idAnggota]?.total || 0);
+                    }, 0);
+                },
+                totalSimpananKeseluruhan() {
+                    return this.anggotaRows.reduce((total, anggota) => {
+                        return total + Number(anggota.totalSim || 0);
+                    }, 0);
+                },
                 bln2() {
                     if (this.tambahan.bulan && this.request.bln !== undefined) {
                         return this.tambahan.bulan[this.request.bln] || null;
@@ -626,6 +645,91 @@
             color: black !important
         }
 
+        .simpanan-card {
+            border-radius: .75rem;
+        }
+
+        .simpanan-card .card-header {
+            background: linear-gradient(135deg, rgba(54, 185, 204, .12), rgba(29, 78, 216, .06));
+        }
+
+        .simpanan-summary-card {
+            border: 1px solid #e3edf4;
+            border-left: 4px solid #36b9cc;
+            border-radius: .6rem;
+            background: #fff;
+            min-height: 76px;
+        }
+
+        .simpanan-summary-card .summary-value {
+            color: #123b5d;
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .simpanan-table-wrap {
+            max-height: calc(100vh - 350px);
+            overflow: auto;
+        }
+
+        #idTable {
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: .8rem;
+        }
+
+        #idTable thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: #1d4ed8;
+            color: #fff;
+            border-color: #1641b5 !important;
+            vertical-align: middle;
+        }
+
+        #idTable tbody td {
+            height: 38px;
+            vertical-align: middle;
+            border-color: #e3edf4 !important;
+        }
+
+        #idTable tbody tr:hover td {
+            background: #eef8fb;
+        }
+
+        .simpanan-amount {
+            display: inline-block;
+            min-width: 88px;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .simpanan-action {
+            opacity: .55;
+            margin-left: .25rem;
+        }
+
+        .simpanan-action:hover {
+            opacity: 1;
+        }
+
+        .simpanan-empty {
+            padding: 3rem 1rem;
+            color: #6c7a89;
+            text-align: center;
+        }
+
+        @media (max-width: 767.98px) {
+            .simpanan-table-wrap {
+                max-height: none;
+            }
+
+            .simpanan-summary-card {
+                margin-bottom: .75rem;
+            }
+        }
+
         .slide-fade-enter-active {
             transition: all 0.3s ease-out;
         }
@@ -767,7 +871,14 @@
             </div>
         </Transition> --}}
         <div class="col-lg-12 mb-3 col-md-12">
-            <div class="card o-hidden  border-bottom-info shadow  ">
+            <div class="card o-hidden border-bottom-info shadow simpanan-card">
+
+                <div class="card-header py-3">
+                    <div>
+                        <h6 class="m-0 font-weight-bold text-info">Filter Simpanan</h6>
+                        <small class="text-muted">Pilih tahun untuk melihat atau mengelola transaksi simpanan.</small>
+                    </div>
+                </div>
 
                 <form method="POST" @submit.prevent="MassAdd" id="form-filter">
 
@@ -891,16 +1002,18 @@
             </div>
         </div>
         <div class="col-lg-12 col-md-12">
-            <div class="card o-hidden  border-bottom-info shadow  ">
+            <div class="card o-hidden border-bottom-info shadow simpanan-card">
                 <div class="card-header align-items-center justify-content-between d-flex py-3">
                     <span>
-                        <h6 class="m-0 font-weight-bold text-info">Data @{{ request.thn }}</h6>
+                        <h6 class="m-0 font-weight-bold text-info">Data Simpanan @{{ request.thn }}</h6>
+                        <small class="text-muted">Ringkasan simpanan anggota pada tahun yang dipilih.</small>
                     </span>
                     <span class="d-flex flex-wrap justify-content-end">
                         {{-- <a href="#atas" @click="form=!form"
                             class="btn mr-1 mb-1 btn-sm btn-info"><i class="fa fa-plus"></i>
                             Tambah Data</a> --}}
                         @if (in_array($Session['admin']->level, [
+                                'Admin',
                                 'Ketua',
                                 'Wakil Ketua',
                                 'Sekretaris',
@@ -911,15 +1024,38 @@
                             <a :href="baseURL + '-Cetak?' + lastQuery" target="_blank"
                                 class="btn mr-1 mb-1 btn-sm btn-dark"><i class="fa fa-print"></i> Cetak</a>
                             <a :href="baseURL + '-XLSX?' + lastQuery" target="_blank"
-                                class="btn mr-1 mb-1 btn-sm btn-success"><i class="fa fa-file-excel"></i> Export XLSX</a>
+                                title="Unduh rekap simpanan dalam format Excel"
+                                class="btn mr-1 mb-1 btn-sm btn-success"><i class="fa fa-file-excel"></i> Unduh Excel</a>
                         @endif
                     </span>
                 </div>
 
+                <div v-if="!prosesFilter" class="card-body border-bottom py-3">
+                    <div class="row">
+                        <div class="col-12 col-md-4 mb-2 mb-md-0">
+                            <div class="simpanan-summary-card p-3 d-flex align-items-center justify-content-between">
+                                <div><small class="text-muted d-block">Anggota ditampilkan</small><span class="summary-value">@{{ anggotaRows.length }}</span></div>
+                                <i class="fas fa-users text-info fa-lg"></i>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4 mb-2 mb-md-0">
+                            <div class="simpanan-summary-card p-3 d-flex align-items-center justify-content-between">
+                                <div><small class="text-muted d-block">Simpanan wajib @{{ request.thn }}</small><span class="summary-value">Rp @{{ numberFormat(totalSimpananTahun) }}</span></div>
+                                <i class="fas fa-calendar-check text-success fa-lg"></i>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="simpanan-summary-card p-3 d-flex align-items-center justify-content-between">
+                                <div><small class="text-muted d-block">Total simpanan keseluruhan</small><span class="summary-value">Rp @{{ numberFormat(totalSimpananKeseluruhan) }}</span></div>
+                                <i class="fas fa-wallet text-primary fa-lg"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-                <div v-if="!prosesFilter" class="table-responsive">
+                <div v-if="!prosesFilter" class="table-responsive simpanan-table-wrap">
                     @if ($Session['admin']->level != 'Anggota')
-                        <table class="table text-nowrap table-striped  w-100" id="idTable">
+                        <table v-if="anggotaRows.length > 0" class="table text-nowrap table-striped  w-100" id="idTable">
                             <thead class="text-center">
                                 <tr>
                                     <th data-orderable="false"
@@ -942,7 +1078,7 @@
                                     <th class="border border-left-0  text-nowrap text-center">Simpanan Pokok
                                     </th>
 
-                                    <th class="border border-left-0  text-nowrap text-center">Todal Simpanan Keseluruhan
+                                    <th class="border border-left-0  text-nowrap text-center">Total Simpanan Keseluruhan
                                     </th>
 
                                 </tr>
@@ -957,29 +1093,28 @@
                                     <td class="text-center" v-for="(a,index2) in tambahan.bulan">
                                         <div v-if="!i['proses'+a]">
                                             <template v-if="simpanan[i.idAnggota]?.[index2]>0">
-                                                <pre class="d-flex mb-0">Rp @{{ numberFormat(simpanan[i.idAnggota][index2]) }} 
+                                                <span class="simpanan-amount">Rp @{{ numberFormat(simpanan[i.idAnggota][index2]) }}</span>
                                                 @if ($Session['admin']->level == 'Admin')
-<a  @click="HapusData(i.idAnggota,index2,index)" 
+<a @click="HapusData(i.idAnggota,index2,index)"
                                              title="Data Akan dihapus selamanya"
-                                            href="javascript:;" class="text-danger"><i
+                                            href="javascript:;" class="simpanan-action text-danger"><i
                                                 class="fa fa-trash-alt"></i></a>
 @endif
-</pre>
 
                                             </template>
                                             <template v-else>
-                                                <pre class=" mb-0">0 @if ($Session['admin']->level == 'Admin')
+                                                <span class="simpanan-amount text-muted">—</span>
+                                                @if ($Session['admin']->level == 'Admin')
 <a v-if="!i['proses'+a]" @click="AddData(i.idAnggota,index2,index)" 
                                             title="Menambahkan Simpanan Individu"
-                                           href="javascript:;" class="text-info"><i
+                                           href="javascript:;" class="simpanan-action text-info"><i
                                                class="fa fa-plus-square "></i></a>
 @endif
-</pre>
 
                                             </template>
                                         </div>
                                         <div v-else>
-                                            <pre><i class="fas fa-spinner fa-pulse"></i></pre>
+                                            <span class="text-muted"><i class="fas fa-spinner fa-pulse"></i></span>
 
                                     </td>
                                     <td class="text-center  font-weight-bold">Rp @{{ numberFormat(simpanan[i.idAnggota]?.['total']) }}</td>
@@ -994,7 +1129,7 @@
                             </tbody>
                         </table>
                     @else
-                        <table class="table table-bordered w-100" v-for="(i,index) in data">
+                        <table v-if="anggotaRows.length > 0" class="table table-bordered w-100" v-for="(i,index) in anggotaRows">
                             <thead>
                                 <tr>
                                     <th style="width: 1%">No.</th>
@@ -1006,15 +1141,14 @@
                             <tbody>
 
                                 <tr v-for="(a,index2) in tambahan.bulan">
-                                    <td>@{{ index2 }}</td>
+                                    <td>@{{ index2 + 1 }}</td>
                                     <th>@{{ a }}</th>
                                     <td class="text-right">
                                         <template v-if="simpanan[i.idAnggota]?.[index2]>0">
-                                            <pre class="d-flex mb-0">Rp @{{ numberFormat(simpanan[i.idAnggota][index2]) }} 
-                                            </pre>
+                                            <span class="simpanan-amount">Rp @{{ numberFormat(simpanan[i.idAnggota][index2]) }}</span>
                                         </template>
                                         <template v-else>
-                                            <pre class=" mb-0">0</pre>
+                                            <span class="simpanan-amount text-muted">—</span>
                                         </template>
                                     </td>
                                 </tr>
@@ -1066,6 +1200,12 @@
 
                         </table>
                     @endif
+
+                    <div v-if="anggotaRows.length === 0" class="simpanan-empty">
+                        <i class="fas fa-inbox fa-2x mb-3 text-info"></i>
+                        <div class="font-weight-bold">Belum ada data simpanan</div>
+                        <small>Data akan muncul setelah anggota memiliki transaksi pada tahun @{{ request.thn }}.</small>
+                    </div>
 
 
 

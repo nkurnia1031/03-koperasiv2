@@ -470,29 +470,291 @@
         });
     </script>
     <script>
-        const password1 = document.querySelector("#password1");
-        const password2 = document.querySelector("#password2");
-        const passwordError = document.querySelector("#password-error");
-        const submitButton = document.getElementById("submitButton");
+        $(function() {
+            const password1 = document.querySelector("#password1");
+            const password2 = document.querySelector("#password2");
+            const passwordError = document.querySelector("#password-error");
+            const tokenInput = document.querySelector("#token");
 
-        function validatePassword() {
-            if (password1.value !== password2.value) {
-                password2.classList.add("is-invalid");
-                password2.classList.remove("is-valid");
-
-                passwordError.classList.remove("d-none");
-                submitButton.disabled = true;
-
-            } else {
-                password2.classList.remove("is-invalid");
-                password2.classList.add("is-valid");
-                passwordError.classList.add("d-none");
-                submitButton.disabled = false;
+            if (!password1 || !password2 || !passwordError) {
+                return;
             }
-        }
 
-        password1.addEventListener("input", validatePassword);
-        password2.addEventListener("input", validatePassword);
+            password2.required = true;
+
+            window.validateDaftarPassword = function() {
+                const hasInput = password1.value.length > 0 || password2.value.length > 0;
+                const matches = password1.value === password2.value;
+                const valid = !hasInput || matches;
+                const submitButton = document.getElementById("submitButton");
+
+                password2.classList.toggle("is-invalid", hasInput && !matches);
+                password2.classList.toggle("is-valid", hasInput && matches);
+                passwordError.classList.toggle("d-none", !hasInput || matches);
+
+                if (submitButton) {
+                    submitButton.disabled = !valid || !tokenInput || !tokenInput.value;
+                }
+
+                return valid;
+            };
+
+            password1.addEventListener("input", window.validateDaftarPassword);
+            password2.addEventListener("input", window.validateDaftarPassword);
+            window.validateDaftarPassword();
+        });
+    </script>
+    <script>
+        $(function() {
+            const form = document.getElementById('form-daftar-anggota');
+
+            if (!form) {
+                return;
+            }
+
+            function getFieldContainer(field) {
+                return field.closest('.form-group') || field.parentElement;
+            }
+
+            function getFieldLabel(field) {
+                if (field.type === 'file') {
+                    return 'Foto profil';
+                }
+
+                const container = getFieldContainer(field);
+                const label = container ? container.querySelector('label') : null;
+                const text = label ? label.textContent.replace(/\s+/g, ' ').trim() : '';
+
+                return text || 'Field ini';
+            }
+
+            function getValidationMessage(field) {
+                const label = getFieldLabel(field);
+                const customMessage = typeof field.getCustomValidity === 'function' ? field.getCustomValidity() : '';
+
+                if (customMessage) {
+                    return customMessage;
+                }
+                if (field.validity.valueMissing) {
+                    return `${label} wajib diisi.`;
+                }
+                if (field.validity.typeMismatch) {
+                    return `${label} harus berupa format yang valid.`;
+                }
+                if (field.validity.tooShort) {
+                    return `${label} minimal ${field.minLength} karakter.`;
+                }
+                if (field.validity.rangeUnderflow || field.validity.rangeOverflow) {
+                    return `${label} memiliki nilai di luar batas yang diperbolehkan.`;
+                }
+                if (field.validity.badInput) {
+                    return `${label} belum diisi dengan format yang benar.`;
+                }
+
+                return `Periksa kembali ${label}.`;
+            }
+
+            function clearFieldValidation(field) {
+                if (!field || field.type === 'hidden') {
+                    return;
+                }
+
+                field.classList.remove('is-invalid');
+                const container = getFieldContainer(field);
+                if (container) {
+                    $(container).find('.frontend-invalid-feedback').remove();
+                }
+                field.removeAttribute('aria-invalid');
+                field.removeAttribute('data-validation-custom');
+                if (field.getAttribute('data-validation-managed') === 'true') {
+                    field.setCustomValidity('');
+                    field.removeAttribute('data-validation-managed');
+                }
+            }
+
+            function showFieldValidation(field) {
+                if (!field || field.type === 'hidden' || !field.validity || field.validity.valid) {
+                    return;
+                }
+
+                const container = getFieldContainer(field);
+                if (!container) {
+                    return;
+                }
+
+                const message = getValidationMessage(field);
+                const feedback = $('<div class="frontend-invalid-feedback"></div>')
+                    .text(message)
+                    .attr('role', 'alert');
+
+                field.classList.add('is-invalid');
+                field.setAttribute('aria-invalid', 'true');
+                $(container).find('.frontend-invalid-feedback').remove();
+                $(container).append(feedback);
+
+                // Mengganti pesan bawaan browser dengan pesan yang lebih jelas dan berbahasa Indonesia.
+                if (!field.getCustomValidity() && !field.validity.customError) {
+                    field.setCustomValidity(message);
+                    field.setAttribute('data-validation-managed', 'true');
+                } else {
+                    field.setAttribute('data-validation-custom', 'true');
+                }
+            }
+
+            form.addEventListener('invalid', function(event) {
+                showFieldValidation(event.target);
+            }, true);
+
+            form.addEventListener('input', function(event) {
+                clearFieldValidation(event.target);
+            });
+
+            form.addEventListener('change', function(event) {
+                clearFieldValidation(event.target);
+            });
+
+            form.addEventListener('reset', function() {
+                form.querySelectorAll('.frontend-invalid-feedback').forEach(function(feedback) {
+                    feedback.remove();
+                });
+                form.querySelectorAll('.is-invalid').forEach(function(field) {
+                    field.classList.remove('is-invalid');
+                    field.removeAttribute('aria-invalid');
+                    field.setCustomValidity('');
+                    field.removeAttribute('data-validation-managed');
+                    field.removeAttribute('data-validation-custom');
+                });
+            });
+        });
+    </script>
+    <script>
+        $(function() {
+            const form = document.getElementById('form-daftar-anggota');
+            const canvas = document.getElementById('signature-pad');
+            const signatureInput = document.getElementById('tandaTangan');
+            const signatureBox = document.querySelector('.signature-box');
+            const clearButton = document.getElementById('clear-signature');
+            const imageInput = document.getElementById('image-source');
+
+            if (!form || !canvas || !signatureInput || typeof SignaturePad === 'undefined') {
+                return;
+            }
+
+            const signaturePad = new SignaturePad(canvas, {
+                penColor: @json(\app\Fungsi::$signatureColor),
+                backgroundColor: 'rgba(255,255,255,0)'
+            });
+            let isSubmitting = false;
+
+            function resizeSignatureCanvas() {
+                const ratio = Math.max(window.devicePixelRatio || 1, 1);
+                const data = signaturePad.isEmpty() ? null : signaturePad.toData();
+                canvas.width = canvas.offsetWidth * ratio;
+                canvas.height = canvas.offsetHeight * ratio;
+                canvas.getContext('2d').scale(ratio, ratio);
+                signaturePad.clear();
+                if (data) {
+                    signaturePad.fromData(data);
+                }
+            }
+
+            function clearSignatureInvalid() {
+                if (!signatureBox) {
+                    return;
+                }
+
+                signatureBox.classList.remove('signature-box--invalid');
+                $('#signature-invalid-feedback').remove();
+            }
+
+            function setSignatureInvalid(message) {
+                clearSignatureInvalid();
+                if (signatureBox) {
+                    signatureBox.classList.add('signature-box--invalid');
+                }
+                $('<div id="signature-invalid-feedback" class="text-danger small font-weight-bold mt-1"></div>')
+                    .text(message)
+                    .insertAfter(clearButton);
+            }
+
+            function validateImage() {
+                if (!imageInput || !imageInput.files.length) {
+                    return true;
+                }
+
+                const file = imageInput.files[0];
+                const validType = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'].includes(file.type);
+                const validSize = file.size <= 5 * 1024 * 1024;
+                const message = !validType ? 'Format foto harus JPG, PNG, GIF, atau WEBP.' :
+                    (!validSize ? 'Ukuran foto maksimal 5 MB.' : '');
+
+                imageInput.setCustomValidity(message);
+                $(imageInput).closest('.custom-file').find('.invalid-feedback').remove();
+                if (message) {
+                    $('<div class="invalid-feedback d-block"></div>').text(message)
+                        .appendTo($(imageInput).closest('.custom-file'));
+                }
+
+                return !message;
+            }
+
+            function captureSignature() {
+                if (typeof normalizeSignatureTwice === 'function') {
+                    return normalizeSignatureTwice(signaturePad.toDataURL('image/svg+xml'));
+                }
+                if (typeof captureNormalizedSignature === 'function') {
+                    return captureNormalizedSignature(signaturePad);
+                }
+
+                return signaturePad.toDataURL('image/svg+xml');
+            }
+
+            resizeSignatureCanvas();
+            window.addEventListener('resize', resizeSignatureCanvas);
+
+            clearButton.addEventListener('click', function() {
+                signaturePad.clear();
+                signatureInput.value = '';
+                clearSignatureInvalid();
+            });
+
+            if (imageInput) {
+                imageInput.addEventListener('change', validateImage);
+            }
+
+            signaturePad.addEventListener('endStroke', clearSignatureInvalid);
+
+            form.addEventListener('submit', function(event) {
+                if (isSubmitting) {
+                    return;
+                }
+
+                event.preventDefault();
+                if (!validateImage() || !form.checkValidity()) {
+                    form.classList.add('was-validated');
+                    form.reportValidity();
+                    return;
+                }
+
+                if (signaturePad.isEmpty()) {
+                    setSignatureInvalid('Tanda tangan wajib diisi');
+                    return;
+                }
+
+                signatureInput.value = captureSignature();
+                isSubmitting = true;
+                HTMLFormElement.prototype.submit.call(form);
+            });
+
+            form.addEventListener('reset', function() {
+                signaturePad.clear();
+                signatureInput.value = '';
+                clearSignatureInvalid();
+                if (imageInput) {
+                    imageInput.setCustomValidity('');
+                }
+            });
+        });
     </script>
     <script>
         // Simpan semua input kecuali password ke dalam localStorage ketika ada perubahan nilai pada form
@@ -527,6 +789,10 @@
                         '<button type="submit" id="submitButton" name="aksi" value="insert" class="btn shadow btn-info   text-white  mx-2">Daftar</button>'
                         );
 
+                    if (typeof window.validateDaftarPassword === 'function') {
+                        window.validateDaftarPassword();
+                    }
+
                     $('[data-toggle="tooltip"]').tooltip('hide')
                     // console.log(`Challenge Success ${token2}`);
                 },
@@ -539,26 +805,138 @@
 @endsection
 @section('isi')
     <!-- Outer Row -->
-    <form class="row " action="Master-Anggota-CRUD" enctype="multipart/form-data" method="post">
-        <div class="col-lg-4 col-12 mb-3">
-            <div class="card o-hidden  border-bottom-info shadow ">
+    <style>
+        .registration-page {
+            align-items: flex-start;
+        }
+
+        .registration-card {
+            border-radius: .75rem;
+        }
+
+        .registration-card .card-header {
+            background: linear-gradient(135deg, rgba(54, 185, 204, .12), rgba(29, 78, 216, .05));
+        }
+
+        .registration-intro {
+            border-left: 4px solid #36b9cc;
+        }
+
+        .frontend-invalid-feedback {
+            display: block;
+            width: 100%;
+            margin-top: .35rem;
+            color: #dc3545;
+            font-size: .78rem;
+            font-weight: 600;
+        }
+
+        .form-control.is-invalid,
+        .custom-file-input.is-invalid {
+            border-color: #dc3545;
+            box-shadow: 0 0 0 .14rem rgba(220, 53, 69, .12);
+        }
+
+        .registration-section-title {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            color: #2c3e50;
+            font-size: .95rem;
+            font-weight: 700;
+            margin: .25rem 0 1rem;
+        }
+
+        .registration-fields {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            margin-left: -.5rem;
+            margin-right: -.5rem;
+        }
+
+        .registration-fields > .form-group,
+        .registration-fields > .col-12 {
+            width: auto !important;
+            max-width: none !important;
+            flex: none !important;
+            margin-bottom: 1rem;
+            padding-left: .5rem;
+            padding-right: .5rem;
+        }
+
+        .registration-fields > .form-group:has(textarea),
+        .registration-fields > .form-group:has(#password1),
+        .registration-fields > .form-group:has(#password2),
+        .registration-fields > .col-12 {
+            grid-column: 1 / -1;
+        }
+
+        .registration-sidebar .card {
+            border-radius: .75rem;
+        }
+
+        .profile-photo-preview {
+            min-height: 220px;
+            object-fit: cover;
+        }
+
+        .signature-box {
+            border: 1px solid #1d4ed8;
+            border-radius: 6px;
+            background: #fff;
+            height: 140px;
+            overflow: hidden;
+        }
+
+        .signature-box--invalid {
+            border-color: #dc3545;
+            box-shadow: 0 0 0 .14rem rgba(220, 53, 69, .16);
+        }
+
+        #signature-pad {
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: none;
+        }
+
+        @media (max-width: 767.98px) {
+            .registration-fields {
+                grid-template-columns: 1fr;
+            }
+
+            .registration-fields > .form-group:has(textarea),
+            .registration-fields > .form-group:has(#password1),
+            .registration-fields > .form-group:has(#password2),
+            .registration-fields > .col-12 {
+                grid-column: auto;
+            }
+        }
+    </style>
+    <form id="form-daftar-anggota" class="row registration-page" action="Master-Anggota-CRUD" enctype="multipart/form-data" method="post" autocomplete="off">
+        <div class="col-lg-4 col-12 mb-3 registration-sidebar">
+            <div class="card o-hidden border-bottom-info shadow registration-card">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-info"><i class="fas fa-user-circle mr-1"></i> Foto Profil</h6>
+                </div>
                 <div class="card-body p-0">
                     <div class=" text-center">
-                        <img src="upload/no-img-placeholder.png" class="w-100 rounded-top " id="image-preview">
+                        <img src="upload/no-img-placeholder.png" class="w-100 rounded-top profile-photo-preview" id="image-preview" alt="Pratinjau foto profil">
                         <div class="custom-file">
                             <input type="file" required accept=".jpg, .png, .gif, .jpeg, .webp" onchange="previewImage()"
                                 class=" custom-file-input" name="input[]" id="image-source">
                             <label class="custom-file-label text-left" for="image-source">Pilih Foto Profil</label>
                         </div>
+                        <small class="d-block text-muted text-left px-3 py-2">JPG, PNG, GIF, atau WEBP. Maksimal 5 MB.</small>
                         <div class="input-group ">
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="card o-hidden  border-bottom-info shadow mt-3 ">
+            <div class="card o-hidden border-bottom-info shadow mt-3 registration-card">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-info">Rekening untuk pembayaran SHU (Sisa Hasil Usaha) - sesuai
-                        buku bank</h6>
+                        <h6 class="m-0 font-weight-bold text-info">Rekening Pembayaran SHU</h6>
+                        <small class="text-muted d-block mt-1">Isi sesuai buku bank yang aktif.</small>
                 </div>
                 <div class="card-body ">
                     <div class="row">
@@ -575,12 +953,17 @@
             </div>
         </div>
         <div class="col-lg-8 col-12 ">
-            <div class="card o-hidden  border-bottom-info shadow  ">
+            <div class="card o-hidden border-bottom-info shadow registration-card">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-info">Formulir Pendaftaran Keanggotaan</h6>
+                    <h6 class="m-0 font-weight-bold text-info"><i class="fas fa-clipboard-list mr-1"></i> Formulir Pendaftaran Keanggotaan</h6>
                 </div>
                 <div class="card-body ">
-                    <div class="row">
+                    <div class="registration-intro alert alert-info small mb-4" role="alert">
+                        <strong>Lengkapi data dengan benar.</strong> Kolom wajib diisi.
+                        Pastikan foto dan tanda tangan terlihat jelas sebelum mengirim pendaftaran.
+                    </div>
+                    <div class="registration-section-title"><i class="fas fa-id-card text-info"></i> Data Anggota</div>
+                    <div class="registration-fields">
                         @foreach ($data['anggota']->fields->chunk(1) as $v2 => $e2)
                             @include('Komponen.input', [
                                 'e2' => $e2,
@@ -588,8 +971,22 @@
                             ])
                         @endforeach
                         <div class="col-12">
+                            <div class="form-group">
+                                <label class="font-weight-bold form-control-label" for="signature-pad">Tanda Tangan</label>
+                                <small class="d-block text-muted mb-2">Gunakan jari atau mouse untuk menandatangani di dalam kotak.</small>
+                                <div class="signature-box mb-2">
+                                    <canvas id="signature-pad"></canvas>
+                                </div>
+                                <input type="hidden" id="tandaTangan" name="input[tandaTangan]">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" id="clear-signature">
+                                    Hapus Tanda Tangan
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-12">
                             <input type="hidden" name="token" id="token">
                             <div id="example-container"></div>
+                            <small class="d-block text-muted mt-2">Verifikasi keamanan diperlukan sebelum pendaftaran dapat dikirim.</small>
                         </div>
                     </div>
                 </div>
@@ -597,8 +994,10 @@
                     <div class="w-100 d-flex justify-content-end">
                         <button type="reset" class="btn  btn-secondary shadow text-white me-2">Batal</button>
                         <input type="hidden" name="link" value="BerhasilDaftar">
+                        <input type="hidden" name="aksi" value="insert">
+
                         <div id="btn-daftar">
-                            <button type="button" disabled="disabled" data-toggle="tooltip" data-placement="top"
+                            <button type="button" id="submitButton" disabled="disabled" data-toggle="tooltip" data-placement="top"
                                 title="Sedang Proses Validasi Bukan Bot"
                                 class="btn btn-block rounded-pill btn-white disabled">Submit</button>
                         </div>
