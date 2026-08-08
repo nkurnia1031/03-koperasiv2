@@ -6,6 +6,10 @@
 
 User yang berhak dapat berpindah antara **Kelola Koperasi** dan **Kelola HRD** tanpa login ulang. Workspace hanya mengubah konteks UI/default route; permission tetap menentukan akses sebenarnya.
 
+## Status aktual: partial demo
+
+Dashboard, switch session, manifest navigation, dan sidebar HRD sudah dapat diuji setelah koreksi `04A`. Audit switch, fallback role revoked, preferensi workspace/login non-anggota, dan integrasi final belum selesai karena tahap `05` belum tersedia. Jangan menyatakan tahap `06` selesai dan jangan menambahkan menu fitur yang belum siap.
+
 ## Graphify dan konteks
 
 ```powershell

@@ -5,67 +5,146 @@ declare(strict_types=1);
 namespace app\HRD\Modules\Identity\Controllers;
 
 use app\DB;
+use app\HRD\Http\HrdController;
+use app\HRD\Http\HrdResponse;
 use app\HRD\Modules\Identity\Repositories\IdentityRepository;
 use app\HRD\Modules\Identity\Services\EmployeeIdentityService;
 use app\HRD\Modules\Identity\Services\RbacPermissionGate;
 use app\HRD\Support\JsonResponder;
 use app\HRD\Support\TransactionManager;
-use Throwable;
 
-final class IdentityController
+final class IdentityController extends HrdController
 {
-    public function index(mixed $request = null, mixed $session = null, mixed $blade = null): array
+    protected function pageDefinition(): array
     {
-        try {
-            return (new JsonResponder())->success((new IdentityRepository(DB::con()))->listEmployees(), 'Data karyawan berhasil dimuat.');
-        } catch (Throwable $exception) {
-            return (new JsonResponder())->failure($exception, 'Data karyawan belum dapat dimuat.');
-        }
+        return [
+            'title' => 'Karyawan',
+            'view' => 'Pages.HRD.Identity.Index',
+            'route' => 'HRD-Karyawan',
+            'icon' => 'fa fa-users',
+        ];
+    }
+
+    protected function pagePayload(mixed $request, array $session): array
+    {
+        $db = DB::con();
+        $repository = new IdentityRepository($db);
+        return [
+            'employees' => $repository->listEmployees(),
+            'lookups' => $repository->organizationLookups(),
+            'canManageEmployees' => (new RbacPermissionGate($db))->allows($this->actorId($session), 'hrd.employee.manage'),
+        ];
+    }
+
+    public function IndexApi(mixed $request = null, mixed $session = null, mixed $blade = null): array
+    {
+        return (new JsonResponder())->success(
+            (new IdentityRepository(DB::con()))->listEmployees(),
+            'Data karyawan berhasil dimuat.'
+        );
+    }
+
+    public function OptionsApi(mixed $request = null, mixed $session = null, mixed $blade = null): array
+    {
+        return (new JsonResponder())->success(
+            (new IdentityRepository(DB::con()))->listAvailableAccounts((string) ($this->value($request, 'q') ?? '')),
+            'Pilihan akun berhasil dimuat.'
+        );
+    }
+
+    public function DetailApi(mixed $request = null, mixed $session = null, mixed $blade = null): array
+    {
+        $employee = (new IdentityRepository(DB::con()))->findEmployeeById((int) ($this->value($request, 'key') ?? 0));
+        if (!$employee) throw new \app\HRD\Contracts\HrValidationException('Karyawan tidak ditemukan.');
+        return (new JsonResponder())->success($employee, 'Detail karyawan berhasil dimuat.');
+    }
+
+    public function IdCard(mixed $request = null, mixed $session = null, mixed $blade = null): HrdResponse
+    {
+        $employee = (new IdentityRepository(DB::con()))->findEmployeeById((int) ($this->value($request, 'key') ?? 0));
+        if (!$employee) throw new \app\HRD\Contracts\HrValidationException('Karyawan tidak ditemukan.');
+        if ($blade === null) throw new \RuntimeException('Renderer ID Card tidak tersedia.');
+        return HrdResponse::html($blade->run('Pages.HRD.Identity.IdCard', ['employee' => $employee]));
+    }
+
+    public function create(mixed $request = null, mixed $session = null, mixed $blade = null): array
+    {
+        $db = DB::con();
+        $service = new EmployeeIdentityService(
+            $db,
+            new IdentityRepository($db),
+            new TransactionManager($db),
+            new RbacPermissionGate($db)
+        );
+        $input = $this->input($request);
+        $mode = (string) ($input['mode'] ?? 'new');
+        $employeeId = $mode === 'existing'
+            ? $service->linkExistingAccount((int) ($input['idAnggota'] ?? 0), $input, $this->actorId($session))
+            : $service->createNonMemberAccount($input, $this->actorId($session));
+
+        return (new JsonResponder())->success(['employee_id' => $employeeId], 'Karyawan berhasil ditambahkan.');
+    }
+
+    public function update(mixed $request = null, mixed $session = null, mixed $blade = null): array
+    {
+        $db = DB::con();
+        $input = $this->input($request);
+        $service = new EmployeeIdentityService(
+            $db, new IdentityRepository($db), new TransactionManager($db), new RbacPermissionGate($db)
+        );
+        $service->updateEmployee((int) ($input['employee_id'] ?? 0), $input, $this->actorId($session));
+        return (new JsonResponder())->success(null, 'Data karyawan berhasil diperbarui.');
     }
 
     public function link(mixed $request = null, mixed $session = null, mixed $blade = null): array
     {
-        try {
-            $db = DB::con();
-            $gate = new RbacPermissionGate($db);
-            $service = new EmployeeIdentityService($db, new IdentityRepository($db), new TransactionManager($db), $gate);
-            return (new JsonResponder())->success($service->linkExistingAccount((int) $this->value($request, 'idAnggota'), $this->input($request), $this->actorId($session)), 'Akun berhasil ditautkan sebagai karyawan.');
-        } catch (Throwable $exception) {
-            return (new JsonResponder())->failure($exception, 'Akun belum dapat ditautkan.');
-        }
+        $db = DB::con();
+        $service = new EmployeeIdentityService(
+            $db,
+            new IdentityRepository($db),
+            new TransactionManager($db),
+            new RbacPermissionGate($db)
+        );
+        $employee = $service->linkExistingAccount(
+            (int) $this->value($request, 'idAnggota'),
+            $this->input($request),
+            $this->actorId($session)
+        );
+
+        return (new JsonResponder())->success($employee, 'Akun berhasil ditautkan sebagai karyawan.');
     }
 
     public function assignRole(mixed $request = null, mixed $session = null, mixed $blade = null): array
     {
-        try {
-            $db = DB::con();
-            $service = new EmployeeIdentityService($db, new IdentityRepository($db), new TransactionManager($db), new RbacPermissionGate($db));
-            $service->assignRole((int) $this->value($request, 'idAnggota'), (string) $this->value($request, 'role'), $this->actorId($session), (string) ($this->value($request, 'effective_from') ?: date('Y-m-d')), $this->value($request, 'effective_until'));
-            return (new JsonResponder())->success(null, 'Role berhasil diberikan.');
-        } catch (Throwable $exception) {
-            return (new JsonResponder())->failure($exception, 'Role belum dapat diberikan.');
-        }
+        $db = DB::con();
+        $service = new EmployeeIdentityService(
+            $db,
+            new IdentityRepository($db),
+            new TransactionManager($db),
+            new RbacPermissionGate($db)
+        );
+        $service->assignRole(
+            (int) $this->value($request, 'idAnggota'),
+            (string) $this->value($request, 'role'),
+            $this->actorId($session),
+            (string) ($this->value($request, 'effective_from') ?: date('Y-m-d')),
+            $this->value($request, 'effective_until')
+        );
+
+        return (new JsonResponder())->success(null, 'Role berhasil diberikan.');
     }
 
     public function revokeRole(mixed $request = null, mixed $session = null, mixed $blade = null): array
     {
-        try {
-            $db = DB::con();
-            $service = new EmployeeIdentityService($db, new IdentityRepository($db), new TransactionManager($db), new RbacPermissionGate($db));
-            $service->revokeRole((int) $this->value($request, 'id'), $this->actorId($session));
-            return (new JsonResponder())->success(null, 'Role berhasil dicabut.');
-        } catch (Throwable $exception) {
-            return (new JsonResponder())->failure($exception, 'Role belum dapat dicabut.');
-        }
-    }
+        $db = DB::con();
+        $service = new EmployeeIdentityService(
+            $db,
+            new IdentityRepository($db),
+            new TransactionManager($db),
+            new RbacPermissionGate($db)
+        );
+        $service->revokeRole((int) $this->value($request, 'id'), $this->actorId($session));
 
-    private function input(mixed $request): array
-    {
-        if (is_array($request)) return $request;
-        if (is_object($request) && isset($request->input)) return (array) $request->input;
-        return [];
+        return (new JsonResponder())->success(null, 'Role berhasil dicabut.');
     }
-
-    private function value(mixed $request, string $key): mixed { return $this->input($request)[$key] ?? null; }
-    private function actorId(mixed $session): int { return (int) ((is_array($session) ? ($session['admin']->idAnggota ?? 0) : ($_SESSION['admin']->idAnggota ?? 0))); }
 }

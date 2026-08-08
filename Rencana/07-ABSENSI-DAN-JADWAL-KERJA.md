@@ -6,6 +6,12 @@
 
 Karyawan dapat check-in/check-out melalui web dengan QR lokasi, GPS, foto kamera, dan metadata perangkat. Sistem menghitung jam kerja, keterlambatan, pulang cepat, serta kandidat lembur secara konsisten dan dapat diaudit.
 
+## Status aktual: vertical slice PDF KJPPT, belum tahap 07 penuh
+
+`HRD-Absensi` sudah mendukung selfie wajib dari webcam melalui `getUserMedia`, permintaan lokasi otomatis dengan akurasi tinggi, metadata GPS/perangkat, geofence bila lokasi kerja telah dikonfigurasi, jadwal normal 08.00–17.00, toleransi 10 menit, istirahat 60 menit, keterlambatan, pulang cepat, jam efektif, bukti menit lembur, shift lintas tengah malam, riwayat, dan ringkasan bulanan. Admin dapat mencetak QR statis masuk/pulang sesuai brief PDF. Waktu server Asia/Jakarta tetap menjadi sumber resmi.
+
+Yang belum selesai untuk acceptance criteria tahap 07 penuh adalah token QR bertanda tangan/kedaluwarsa, koreksi dan approval, status dari modul Cuti/Izin/Dinas, kalender libur, admin monitor, endpoint bukti foto berizin, retention policy, serta event ke modul Lembur. QR statis saat ini hanya mempermudah membuka halaman; autentikasi dan CSRF tetap diwajibkan.
+
 ## Graphify dan konteks
 
 ```powershell
@@ -23,7 +29,7 @@ Baca upload helper, session/login, kontrak lokasi/shift, workflow event, layout 
 - `views/Pages/HRD/Attendance/**`
 - `tests/HRD/Attendance/**`
 - `upload/hrd/attendance/.gitignore` bila sesuai kebijakan upload
-- migration `20260810050000`–`20260810059999`
+- migration `20260810050000`–`20260810069999`
 
 `forbidden_paths`: upload anggota lama, helper global kecuali extension proposal, route/layout pusat, modul Overtime/Payroll.
 
@@ -49,7 +55,7 @@ Buat `AttendanceCalculator` murni dengan input schedule snapshot, hari libur, ch
 
 ## Endpoint dan UI
 
-- Scan/open QR → halaman konfirmasi → minta GPS dan kamera → submit sekali.
+- Buka halaman/QR → kamera dan GPS diminta otomatis → ambil foto webcam → submit sekali.
 - Endpoint check-in/out, today status, history, correction request, admin monitor.
 - Permission: `hrd.attendance.self`, `hrd.attendance.view`, `hrd.attendance.manage`, `hrd.attendance.correct`, `hrd.attendance.photo`.
 - QR harus signed/acak, bertanggal kedaluwarsa, terikat lokasi dan arah. Jangan memakai QR statis berisi URL aksi tanpa token.
@@ -65,7 +71,7 @@ Buat `AttendanceCalculator` murni dengan input schedule snapshot, hari libur, ch
 
 ## Kegagalan dan keamanan
 
-- Tolak double check-in/out, token expired/revoked, lokasi di luar geofence, accuracy di atas batas konfigurasi, foto/MIME invalid, employee tidak aktif, atau tidak punya assignment.
+- Tolak double check-in/out, token expired/revoked, lokasi tidak tersedia, lokasi di luar geofence, accuracy di atas batas konfigurasi, foto/MIME invalid, employee tidak aktif, atau tidak punya assignment.
 - Kegagalan GPS/kamera menampilkan alasan dan jalur “Ajukan Koreksi”, bukan diam-diam menerima.
 - Simpan IP/user agent seperlunya, hash fingerprint, dan jangan mengklaim face recognition.
 - Lock record saat check-out/koreksi untuk mencegah race.

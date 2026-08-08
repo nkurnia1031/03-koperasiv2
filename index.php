@@ -25,6 +25,10 @@ spl_autoload_register(function ($className) {
     }
 });
 
+// Compile manifest HRD setelah autoloader siap, tanpa menghapus route koperasi lama.
+$hrdManifests = (new app\HRD\Kernel\ModuleRegistry())->all();
+$route = (new app\HRD\Kernel\RouteRegistry())->compile($route, $hrdManifests);
+
 use eftec\bladeone\BladeOne;
 
 $views = __DIR__ . '/views';
@@ -72,9 +76,41 @@ if (!is_null($akses)) {
         die();
     }
 }
+
 $Controller = new $ctr;
 $komponen = 'views/Komponen';
-echo $Controller->$hal2($Request, $Session, $blade);
+
+if (isset($route[$hal]['_hrd'])) {
+    $headers = function_exists('getallheaders') ? (getallheaders() ?: []) : [];
+    if (isset($_SERVER['HTTP_X_HRD_CSRF']) && !isset($headers['X-HRD-CSRF'])) {
+        $headers['X-HRD-CSRF'] = (string) $_SERVER['HTTP_X_HRD_CSRF'];
+    }
+
+    $runtime = new app\HRD\Http\HrdRuntime(
+        new app\HRD\Modules\Identity\Services\RbacPermissionGate(app\DB::con())
+    );
+    $runtime->dispatch(
+        $route[$hal]['_hrd'],
+        $Request,
+        is_array($Session) ? $Session : [],
+        (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'),
+        static fn () => $Controller->$hal2($Request, $Session, $blade),
+        $headers
+    )->emit();
+    die();
+}
+
+$response = $Controller->$hal2($Request, $Session, $blade);
+
+// Controller HRD menggunakan response envelope array; route lama tetap
+// mengembalikan HTML/string. Jangan mencetak array langsung karena PHP akan
+// menghasilkan warning "Array to string conversion".
+if (is_array($response)) {
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($response, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+} else {
+    echo $response;
+}
 
 //include 'views/html.php';
 

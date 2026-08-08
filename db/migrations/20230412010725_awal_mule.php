@@ -19,6 +19,12 @@ final class AwalMule extends AbstractMigration
      */
     public function change(): void
     {
+        // Schema dump terbaru sudah memiliki tabel ini. Migration tetap dicatat
+        // sebagai applied tanpa mencoba membuat ulang tabel dan menghapus data.
+        if ($this->hasTable('surat_masuk')) {
+            return;
+        }
+
         $table = $this->table('surat_masuk', ['id' => 'idSuratMasuk']);
         $table
             ->addColumn('tanggal', 'date', ['comment' => "Tanggal", 'null' => true])

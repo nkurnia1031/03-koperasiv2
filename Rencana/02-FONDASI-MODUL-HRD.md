@@ -6,6 +6,10 @@
 
 Tersedia kernel HRD yang dapat menemukan manifest modul secara deterministik, memvalidasi route/menu/permission, menyediakan response/CSRF/authorization helper, dan dapat dipasang oleh agent integrasi tanpa modul fitur mengubah file pusat.
 
+## Status aktual
+
+Kernel awal telah dibuat. Koreksi `04A` kemudian menambahkan kontrak `response`, `HrdController`, `HrdRuntime`, normalisasi request, page context, status HTTP nyata, dan integration test render. Implementasi pusat ini sudah aktif; agent modul tidak boleh membuat dispatcher kedua atau mengembalikan JSON dari route halaman.
+
 ## Graphify dan konteks
 
 Jalankan:
@@ -31,7 +35,7 @@ Baca `Link.php`, `index.php`, `app/Controller.php`, `app/DB.php`, `env.php`, lay
 ## Kontrak yang dibuat
 
 - `ModuleRegistry`: menemukan hanya `app/HRD/Modules/*/module.php`, mengurutkan berdasarkan nama modul, dan menolak manifest invalid/duplikat.
-- `RouteRegistry`: menghasilkan route map kompatibel dengan bentuk `$route` lama, tetapi mempertahankan metadata `methods` dan `permission` untuk adapter integrasi.
+- `RouteRegistry`: menghasilkan route map kompatibel dengan bentuk `$route` lama, tetapi mempertahankan metadata `methods`, `permission`, dan `response` untuk adapter integrasi.
 - `NavigationRegistry`: memfilter item berdasarkan workspace dan permission, lalu mengurutkan `order`, `label`.
 - `PermissionGate` contract: `allows(int $actorId, string $permission): bool` dan `assertAllowed(...)` yang melempar domain exception aman.
 - `CsrfGuard`: generate token session, validasi `hash_equals`, rotasi setelah login, dan tidak menerima token dari query string.

@@ -8,6 +8,15 @@ Menambahkan workspace **Kelola HRD** ke aplikasi koperasi yang sudah berjalan. S
 
 Implementasi adalah modular monolith pada aplikasi PHP 8.2/MVC kustom/BladeOne/MySQL/Phinx yang ada. Jangan mengganti framework, membuat SPA baru, atau memindahkan modul koperasi.
 
+## Status implementasi aktual (8 Agustus 2026)
+
+- Tahap `02` dan sebagian `03`/`04` sudah menghasilkan kernel, schema, repository, dan service.
+- Koreksi runtime `04A` selesai: halaman/API/redirect dipisahkan, dispatcher menangani permission/method/CSRF, dan menu publik hanya Dashboard HRD serta Karyawan.
+- Vertical slice `04B` selesai: pembuatan akun non-anggota, linking akun lama, dan redirect login/OTP HRD sudah tersedia.
+- Profil/detail/edit karyawan, assignment jadwal awal, BPJS, rekening, komponen dasar, dan ID Card sudah tersedia. Tahap `04` masih belum selesai untuk CRUD organisasi lengkap, histori assignment, archive, dan restore.
+- Tahap `05` belum dikerjakan. Tahap `06` masih **partial demo**.
+- `04C` belum selesai. Modul `07` sudah memiliki vertical slice PDF KJPPT: QR statis, selfie, geofence terkonfigurasi, kalkulasi jadwal, terlambat/pulang cepat, dan ringkasan. QR dinamis, koreksi/approval, kalender, admin monitor, dan integrasi modul lain belum selesai.
+
 ## Sumber brief
 
 - `ref/Super App Karywan KJPPT.pdf`: sumber kebutuhan utama.
@@ -19,27 +28,25 @@ Jika brief bertentangan dengan kontrak pada `01-KONTRAK-BERSAMA.md`, kontrak ber
 ## Urutan dan paralelisasi
 
 ```text
-02 Fondasi Modul
-  -> 03 Identitas/RBAC
-       -> 04 Master HRD ---------> 07 Absensi -> 09 Lembur --+
-       -> 05 Workflow Approval --> 08 Cuti/Izin ------------+-> 11 Payroll
-                 |               -> 10 Perjalanan Dinas ----+
-                 +-> 06 Workspace/Navigasi
+02 Fondasi Modul -> 03 Identitas/RBAC
+  -> 04A Koreksi Runtime -> 04B Demo Tambah Karyawan -> 04C Master Organisasi
+  -> 05 Workflow Approval -> penyelesaian 06 Workspace/Navigasi
+  -> 07 Absensi -> 09 Lembur --------------------------------+
+  -> 08 Cuti/Izin --------------------------------------------+-> 11 Payroll
+  -> 10 Perjalanan Dinas -------------------------------------+
 
 07..11 -> 12 Dashboard/Laporan
 06..12 -> 13 ESS
 seluruh modul -> 90 Integrasi/Regresi -> 99 UAT/Rollout
 ```
 
-Batch yang aman:
+Urutan terdekat yang aman:
 
-1. Jalankan `02` sendiri.
-2. Jalankan `03` setelah `02` selesai.
-3. Jalankan `04` dan `05` paralel setelah `03`.
-4. Jalankan `06`, `07`, `08`, dan `10` sesuai `depends_on` masing-masing.
-5. Jalankan `09`, kemudian `11`.
-6. Jalankan `12` dan `13` setelah API sumbernya stabil.
-7. Jalankan `90`, kemudian `99`.
+1. `04A` selesai; jangan mengulang kecuali test regresinya gagal.
+2. Jalankan `04B`, lalu berhenti dan lakukan demo tambah karyawan.
+3. Jalankan `04C`, kemudian `05`.
+4. Selesaikan `06`; lanjutkan modul `07`–`13` sesuai dependency.
+5. Jalankan `90`, kemudian `99`.
 
 ## Protokol agent
 
@@ -63,7 +70,7 @@ Agent modul dilarang mengubah:
 - `views/Layout/sidebar/*.blade.php`;
 - controller/model koperasi lama, kecuali file tugas menyebut pengecualian eksplisit.
 
-Modul mendaftarkan route, menu, dan permission melalui `app/HRD/Modules/<Module>/module.php`. Hanya agent `90` yang memasang registry tersebut ke file pusat.
+Modul mendaftarkan route, menu, dan permission melalui `app/HRD/Modules/<Module>/module.php`. Hanya agent `90` yang memasang registry tersebut ke file pusat. Pengecualian satu kali diberikan kepada agent `04A` untuk memperbaiki runtime yang telanjur terpasang di `index.php`, layout/sidebar HRD, dan adapter terkait. Setelah `04A`, file pusat kembali menjadi milik agent `90`.
 
 ## Definition of done per agent
 

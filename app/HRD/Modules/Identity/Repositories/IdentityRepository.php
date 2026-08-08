@@ -16,6 +16,22 @@ final class IdentityRepository
         return $this->first($rows);
     }
 
+    public function findAccountByWorkerNumber(string $workerNumber): ?object
+    {
+        return $this->first($this->connection->run(
+            'SELECT idAnggota FROM anggota WHERE nomorPekerja = ? LIMIT 1',
+            $workerNumber
+        ));
+    }
+
+    public function findAccountByEmail(string $email): ?object
+    {
+        return $this->first($this->connection->run(
+            'SELECT idAnggota FROM anggota WHERE LOWER(email) = LOWER(?) LIMIT 1',
+            $email
+        ));
+    }
+
     public function findEmployee(int $idAnggota): ?object
     {
         $rows = $this->connection->run('SELECT * FROM hr_employees WHERE idAnggota = ? AND deleted_at IS NULL LIMIT 1', $idAnggota);
@@ -28,13 +44,79 @@ final class IdentityRepository
         return $this->first($rows);
     }
 
+    public function findEmployeeById(int $employeeId): ?object
+    {
+        return $this->first($this->connection->run(
+            'SELECT e.*, a.nama, a.email, a.nomorPekerja, a.noAnggota, a.noKTP, a.noTelepon, a.npwp, a.foto,
+                    x.department_id, x.position_id, x.grade_id, x.location_id, x.schedule_id,
+                    d.name department_name, p.name position_name, g.name grade_name,
+                    l.name location_name, s.name schedule_name
+             FROM hr_employees e
+             JOIN anggota a ON a.idAnggota = e.idAnggota
+             LEFT JOIN hr_employee_assignments x ON x.id = (
+                SELECT ax.id FROM hr_employee_assignments ax WHERE ax.employee_id = e.id
+                AND ax.effective_from <= CURRENT_DATE()
+                AND (ax.effective_until IS NULL OR ax.effective_until >= CURRENT_DATE())
+                ORDER BY ax.effective_from DESC, ax.id DESC LIMIT 1
+             )
+             LEFT JOIN hr_departments d ON d.id = x.department_id
+             LEFT JOIN hr_positions p ON p.id = x.position_id
+             LEFT JOIN hr_grades g ON g.id = x.grade_id
+             LEFT JOIN hr_work_locations l ON l.id = x.location_id
+             LEFT JOIN hr_work_schedules s ON s.id = x.schedule_id
+             WHERE e.id = ? AND e.deleted_at IS NULL LIMIT 1',
+            $employeeId
+        ));
+    }
+
     /** @return list<object> */
     public function listEmployees(bool $includeArchived = false): array
     {
         $where = $includeArchived ? '' : ' WHERE e.deleted_at IS NULL';
         return $this->connection->run(
-            'SELECT e.id, e.idAnggota, e.employee_number, e.employment_status, e.join_date, e.end_date, a.nama, a.email, a.noAnggota
-             FROM hr_employees e JOIN anggota a ON a.idAnggota = e.idAnggota' . $where . ' ORDER BY a.nama ASC'
+            'SELECT e.id, e.idAnggota, e.employee_number, e.employment_type, e.employment_status, e.join_date, e.end_date,
+                    a.nama, a.email, a.noAnggota, a.noTelepon,
+                    d.name department_name, p.name position_name, g.name grade_name, s.name schedule_name
+             FROM hr_employees e JOIN anggota a ON a.idAnggota = e.idAnggota
+             LEFT JOIN hr_employee_assignments x ON x.id = (
+                SELECT ax.id FROM hr_employee_assignments ax WHERE ax.employee_id = e.id
+                AND ax.effective_from <= CURRENT_DATE()
+                AND (ax.effective_until IS NULL OR ax.effective_until >= CURRENT_DATE())
+                ORDER BY ax.effective_from DESC, ax.id DESC LIMIT 1
+             )
+             LEFT JOIN hr_departments d ON d.id = x.department_id
+             LEFT JOIN hr_positions p ON p.id = x.position_id
+             LEFT JOIN hr_grades g ON g.id = x.grade_id
+             LEFT JOIN hr_work_schedules s ON s.id = x.schedule_id' . $where . ' ORDER BY a.nama ASC'
+        ) ?: [];
+    }
+
+    /** @return array<string, list<object>> */
+    public function organizationLookups(): array
+    {
+        return [
+            'departments' => $this->connection->run('SELECT id, name FROM hr_departments WHERE active=1 AND deleted_at IS NULL ORDER BY name') ?: [],
+            'positions' => $this->connection->run('SELECT id, name, department_id FROM hr_positions WHERE active=1 AND deleted_at IS NULL ORDER BY name') ?: [],
+            'grades' => $this->connection->run('SELECT id, name FROM hr_grades WHERE active=1 AND deleted_at IS NULL ORDER BY sort_order, name') ?: [],
+            'locations' => $this->connection->run('SELECT id, name FROM hr_work_locations WHERE active=1 AND deleted_at IS NULL ORDER BY name') ?: [],
+            'schedules' => $this->connection->run('SELECT id, name, start_time, end_time FROM hr_work_schedules WHERE active=1 AND deleted_at IS NULL ORDER BY name') ?: [],
+        ];
+    }
+
+    /** @return list<object> */
+    public function listAvailableAccounts(string $query = ''): array
+    {
+        $query = trim($query);
+        $like = '%' . $query . '%';
+        return $this->connection->run(
+            'SELECT a.idAnggota, a.nama, a.nomorPekerja, a.noAnggota, a.email
+             FROM anggota a LEFT JOIN hr_employees e ON e.idAnggota = a.idAnggota AND e.deleted_at IS NULL
+             WHERE e.id IS NULL AND (? = \'\' OR a.nama LIKE ? OR a.nomorPekerja LIKE ? OR a.email LIKE ?)
+             ORDER BY a.nama ASC LIMIT 50',
+            $query,
+            $like,
+            $like,
+            $like
         ) ?: [];
     }
 

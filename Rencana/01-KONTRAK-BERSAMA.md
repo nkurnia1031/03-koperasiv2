@@ -29,6 +29,7 @@ return [
             '@' => 'index',
             'methods' => ['GET'],
             'permission' => 'hrd.attendance.view',
+            'response' => 'html',
         ],
     ],
     'navigation' => [[
@@ -39,7 +40,9 @@ return [
 ];
 ```
 
-Nama route dan permission harus unik. Route UI memakai `HRD-<Feature>`, API/aksi memakai `HRD-<Feature>-<Action>`. Jangan mengandalkan `anggota.level` untuk otorisasi HRD.
+Nama route dan permission harus unik. `response` wajib bernilai `html`, `json`, atau `redirect`. Navigasi hanya boleh menunjuk route GET dengan response `html`. Route `-Api` wajib `json`; mutasi wajib `json` atau `redirect`. Route UI memakai `HRD-<Feature>`, API/aksi memakai `HRD-<Feature>-<Action>`. Jangan mengandalkan `anggota.level` untuk otorisasi HRD.
+
+Controller halaman HRD mewarisi `app\HRD\Http\HrdController`, yang sendiri mewarisi controller pusat aplikasi. Base controller hanya menangani request/page context/render Blade. Aturan bisnis tetap berada pada service/repository modul. Jangan membuat generic repository atau controller CRUD baru.
 
 ## HTTP, validasi, dan error
 
@@ -53,6 +56,8 @@ Nama route dan permission harus unik. Route UI memakai `HRD-<Feature>`, API/aksi
 - Jangan bocorkan query, stack trace, path server, nama constraint, atau data penggajian ke pengguna yang tidak berhak.
 - Validasi frontend hanya membantu UX; backend tetap sumber kebenaran.
 - Semua form mutasi memakai CSRF. File upload memeriksa MIME nyata, ekstensi, ukuran, nama acak, dan menyimpan file di lokasi non-executable.
+- Dispatcher menerima token CSRF dari body root, `input[...]`, atau header `X-HRD-CSRF`; jangan membaca token dari query string.
+- Gunakan status nyata: 401 guest API, 403 permission, 405 method, 409 conflict, 419 CSRF, 422 validation, dan 500 unexpected error. Kegagalan tidak boleh dikirim sebagai HTTP 200.
 - Gunakan transaction untuk perubahan lebih dari satu tabel. Aksi retryable harus idempotent atau memakai idempotency key.
 
 ## Identitas, waktu, dan uang

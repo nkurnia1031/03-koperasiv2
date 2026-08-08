@@ -8,13 +8,13 @@ return [
     'name' => 'master-data', 'workspace' => 'hrd',
     'permissions' => ['hrd.master.view', 'hrd.master.manage', 'hrd.assignment.view', 'hrd.assignment.manage'],
     'routes' => [
-        'HRD-MasterData-Index' => ['class' => MasterDataController::class, '@' => 'index', 'methods' => ['GET'], 'permission' => 'hrd.master.view'],
-        'HRD-MasterData-Department' => ['class' => MasterDataController::class, '@' => 'department', 'methods' => ['POST'], 'permission' => 'hrd.master.manage'],
-        'HRD-MasterData-Assignment' => ['class' => MasterDataController::class, '@' => 'assignment', 'methods' => ['POST'], 'permission' => 'hrd.assignment.manage'],
-        'HRD-MasterData-Archive' => ['class' => MasterDataController::class, '@' => 'archive', 'methods' => ['POST'], 'permission' => 'hrd.master.manage'],
+        'HRD-MasterData-Index' => ['class' => MasterDataController::class, '@' => 'Index', 'methods' => ['GET'], 'permission' => 'hrd.master.view', 'response' => 'html'],
+        'HRD-MasterData-Index-Api' => ['class' => MasterDataController::class, '@' => 'IndexApi', 'methods' => ['GET'], 'permission' => 'hrd.master.view', 'response' => 'json'],
+        'HRD-MasterData-Department' => ['class' => MasterDataController::class, '@' => 'department', 'methods' => ['POST'], 'permission' => 'hrd.master.manage', 'response' => 'json'],
+        'HRD-MasterData-Assignment' => ['class' => MasterDataController::class, '@' => 'assignment', 'methods' => ['POST'], 'permission' => 'hrd.assignment.manage', 'response' => 'json'],
+        'HRD-MasterData-Archive' => ['class' => MasterDataController::class, '@' => 'archive', 'methods' => ['POST'], 'permission' => 'hrd.master.manage', 'response' => 'json'],
     ],
-    'navigation' => [
-        ['label' => 'Data Karyawan', 'route' => 'HRD-MasterData-Index', 'icon' => 'fa fa-id-badge', 'permission' => 'hrd.master.view', 'order' => 20],
-        ['label' => 'Organisasi', 'route' => 'HRD-MasterData-Index', 'icon' => 'fa fa-sitemap', 'permission' => 'hrd.master.view', 'order' => 21],
-    ],
+    // Tahap 04C akan mempublikasikan menu Organisasi. Route lama tetap
+    // tersedia sebagai alias tersembunyi agar bookmark demo tidak rusak.
+    'navigation' => [],
 ];
