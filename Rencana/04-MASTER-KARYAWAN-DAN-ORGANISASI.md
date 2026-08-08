@@ -6,6 +6,10 @@
 
 HR dapat mengelola profil pekerjaan, departemen, jabatan, grade, lokasi, struktur atasan, dan pola kerja tanpa menduplikasi data identitas akun.
 
+## Status aktual: belum selesai
+
+Schema, query lookup, dan service awal tersedia, tetapi halaman masih read-only. CRUD master, detail, assignment efektif, archive/restore lengkap, validasi cycle/overlap, serta test endpoint belum selesai. Sisa pekerjaan dipindahkan ke `04C-LENGKAPI-MASTER-ORGANISASI.md`; menu Organisasi disembunyikan sampai tahap tersebut lulus.
+
 ## Graphify dan konteks
 
 ```powershell

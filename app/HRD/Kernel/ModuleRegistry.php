@@ -111,7 +111,7 @@ final class ModuleRegistry
             if (!is_array($route)) {
                 throw new HrManifestException("Route {$routeName} harus berupa array pada {$manifestPath}");
             }
-            foreach (['class', '@', 'methods', 'permission'] as $key) {
+            foreach (['class', '@', 'methods', 'permission', 'response'] as $key) {
                 if (!array_key_exists($key, $route)) {
                     throw new HrManifestException("Route {$routeName} tidak memiliki key '{$key}' pada {$manifestPath}");
                 }
@@ -130,6 +130,10 @@ final class ModuleRegistry
             $permission = $route['permission'];
             if (!is_string($permission) || $permission === '' || !isset($permissions[$permission])) {
                 throw new HrManifestException("Permission route {$routeName} tidak terdaftar pada {$manifestPath}");
+            }
+            $response = $route['response'];
+            if (!is_string($response) || !in_array($response, ['html', 'json', 'redirect'], true)) {
+                throw new HrManifestException("Tipe response route {$routeName} tidak valid pada {$manifestPath}");
             }
             $route['methods'] = $methods;
             $routes[$routeName] = $route;
@@ -150,6 +154,10 @@ final class ModuleRegistry
             }
             if (!is_string($item['permission']) || !isset($permissions[$item['permission']])) {
                 throw new HrManifestException("Permission navigation #{$index} tidak terdaftar pada {$manifestPath}");
+            }
+            $navigationRoute = $routes[$item['route']];
+            if ($navigationRoute['response'] !== 'html' || $navigationRoute['methods'] !== ['GET']) {
+                throw new HrManifestException("Navigation #{$index} wajib menunjuk route GET HTML pada {$manifestPath}");
             }
             if (!is_int($item['order']) && !is_numeric($item['order'])) {
                 throw new HrManifestException("Order navigation #{$index} tidak valid pada {$manifestPath}");

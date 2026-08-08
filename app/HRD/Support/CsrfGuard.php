@@ -40,7 +40,7 @@ final class CsrfGuard
     public function assertValid(?string $provided): void
     {
         if (!$this->valid($provided)) {
-            throw new \app\HRD\Contracts\HrAuthorizationException('Token keamanan tidak valid atau sudah kedaluwarsa.');
+            throw new \app\HRD\Contracts\HrCsrfException('Token keamanan tidak valid atau sudah kedaluwarsa. Muat ulang halaman lalu coba lagi.');
         }
     }
 

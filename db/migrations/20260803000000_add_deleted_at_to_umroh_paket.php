@@ -8,6 +8,10 @@ final class AddDeletedAtToUmrohPaket extends AbstractMigration
 {
     public function up(): void
     {
+        if (!$this->hasTable('umroh_paket')) {
+            return;
+        }
+
         $table = $this->table('umroh_paket');
 
         if (!$table->hasColumn('deleted_at')) {
@@ -25,6 +29,10 @@ final class AddDeletedAtToUmrohPaket extends AbstractMigration
 
     public function down(): void
     {
+        if (!$this->hasTable('umroh_paket')) {
+            return;
+        }
+
         $table = $this->table('umroh_paket');
 
         if ($table->hasColumn('deleted_at')) {

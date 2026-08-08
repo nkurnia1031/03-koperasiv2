@@ -67,7 +67,7 @@
                                     });
                                     localStorage.setItem('jwt', data.data.jwt);
                                     setTimeout(function() {
-                                        location.href = 'Beranda';
+                                        location.href = data.data.redirect || 'Beranda';
                                     }, 2000);
                                 }
 

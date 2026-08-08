@@ -75,7 +75,9 @@ class Master
             'icon' => 'fa fa-lock',
 
         ];
-        $link = 'Profil';
+        $link = isset($Session['admin'])
+            ? (new \app\HRD\Modules\Identity\Services\LoginTargetResolver())->forLevel($Session['admin']->level ?? null)
+            : 'Beranda';
 
         if (isset($Session['admin'])) {
             echo "<script>location.href = '$link';</script>";
@@ -161,9 +163,15 @@ class Master
                     'level'     => $user->level,
                     'nama'      => $user->nama
                 ];
+                $loginTarget = new \app\HRD\Modules\Identity\Services\LoginTargetResolver();
+                $loginTarget->applyWorkspace($user->level ?? null);
 
                 Fungsi::logNormal('Anggota', 'Login', 'Login berhasil dari device dikenal', $Request->username, $user->idAnggota);
-                return json_encode(['status' => true, 'data' => ['msg' => 'Selamat datang kembali :)', 'jwt' => $jwt]]);
+                return json_encode(['status' => true, 'data' => [
+                    'msg' => 'Selamat datang kembali :)',
+                    'jwt' => $jwt,
+                    'redirect' => $loginTarget->forLevel($user->level ?? null),
+                ]]);
             }
         }
 
@@ -175,6 +183,7 @@ class Master
             'status' => true,
             'data'   => [
                 'msg'   => 'Device baru terdeteksi. OTP telah dikirim ke email anda.',
+                'redirect' => 'OTPLogin',
             ]
         ]);
     }
@@ -294,10 +303,15 @@ class Master
                 'level'     => $user->level,
                 'nama'      => $user->nama
             ];
+            $loginTarget = new \app\HRD\Modules\Identity\Services\LoginTargetResolver();
+            $loginTarget->applyWorkspace($user->level ?? null);
             Fungsi::logNormal('Anggota', 'Login', 'Login berhasil setelah verifikasi OTP', $user->nomorPekerja, $user->idAnggota);
-            return json_encode(['status' => true, 'data' => ['msg' => 'Selamat datang kembali :)', 'jwt' => $jwt]]);
-
             unset($_SESSION['temp_login']);
+            return json_encode(['status' => true, 'data' => [
+                'msg' => 'Selamat datang kembali :)',
+                'jwt' => $jwt,
+                'redirect' => $loginTarget->forLevel($user->level ?? null),
+            ]]);
         }
         return $blade->run($data['path'], [
             'data' => $data,

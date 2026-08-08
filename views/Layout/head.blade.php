@@ -7,7 +7,7 @@
     <meta name="author" content="Koperasi Jasa Pekerja Putri Tujuh">
     <link rel="icon" href="upload/logo2.png" />
 
-    <title> {{ $data['judul'] }} | Koperasi Jasa Pekerja Putri Tujuh</title>
+    <title>{{ (($data['workspace'] ?? '') === 'hrd') ? 'HRIS KJPPT — ' : '' }}{{ $data['judul'] }} | Koperasi Jasa Pekerja Putri Tujuh</title>
     <link href="assets/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
     <link
         href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
@@ -50,6 +50,10 @@
             /* Chrome 10-25, Safari 5.1-6 */
             background: linear-gradient(to right, #135058, #F1F2B5);
             /* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */
+        }
+        .bg-3{
+            background: #135058 ;
+          
         }
 
         html {

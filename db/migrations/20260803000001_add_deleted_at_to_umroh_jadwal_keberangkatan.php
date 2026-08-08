@@ -8,6 +8,10 @@ final class AddDeletedAtToUmrohJadwalKeberangkatan extends AbstractMigration
 {
     public function up(): void
     {
+        if (!$this->hasTable('umroh_jadwal_keberangkatan')) {
+            return;
+        }
+
         $table = $this->table('umroh_jadwal_keberangkatan');
 
         if (!$table->hasColumn('deleted_at')) {
@@ -25,6 +29,10 @@ final class AddDeletedAtToUmrohJadwalKeberangkatan extends AbstractMigration
 
     public function down(): void
     {
+        if (!$this->hasTable('umroh_jadwal_keberangkatan')) {
+            return;
+        }
+
         $table = $this->table('umroh_jadwal_keberangkatan');
 
         if ($table->hasColumn('deleted_at')) {
