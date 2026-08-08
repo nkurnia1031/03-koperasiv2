@@ -1,135 +1,80 @@
-# Cara Mulai Pengembangan HRD
+# Cara Memulai dan Menguji Workspace HRD
 
-Dokumen ini untuk mencoba hasil tahap 02–04 secara aman. Tahap 05 dan modul HRD berikutnya belum dijalankan.
+Dokumen ini sesuai kondisi setelah profil Karyawan dan Absensi diselaraskan dengan brief `Super App Karywan KJPPT.pdf`.
 
-## 1. Masuk ke folder proyek
-
-PowerShell:
+## 1. Persiapan
 
 ```powershell
 Set-Location D:\Laragon\www\2024\panel.koperasi-ppt.com
-```
-
-Pastikan PHP, Composer, MySQL, dan dependency tersedia:
-
-```powershell
-php -v
 composer install
+vendor\bin\phinx migrate -e development
 ```
 
-Jangan menjalankan `composer update` di server produksi tanpa meninjau perubahan lock file.
+Pastikan Laragon dan MySQL berjalan serta `.env` menunjuk database development yang benar.
 
-## 2. Siapkan environment
+## 2. Admin melengkapi karyawan
 
-Salin `.example.env` menjadi `.env` bila diperlukan, lalu isi koneksi database aplikasi. `phinx.php` membaca:
+1. Login sebagai Admin, pilih **Kelola HRD**, lalu buka `HRD-Karyawan`.
+2. Klik **Tambah Karyawan** untuk membuat akun non-anggota atau menautkan akun lama.
+3. Isi identitas, hubungan kerja, status, tanggal masuk, kontak darurat, organisasi, jadwal, BPJS, rekening, dan komponen dasar.
+4. Data yang belum diketahui boleh dikosongkan; jangan mengarang departemen, jabatan, lokasi, BPJS, atau rekening.
+5. Gunakan tombol **Edit** untuk melengkapi karyawan lama dan tombol ID Card untuk mencetak kartu.
 
-```dotenv
-DB_NAME=nama_database
-DB_USER=root
-DB_PASS=
-```
+Akun non-anggota dibuat dengan `noAnggota = NULL`, level `Karyawan`, verifikasi, profil employee, assignment jadwal, dan role `employee` dalam satu transaksi.
 
-Untuk pengujian migration, konfigurasi Phinx saat ini memakai database MySQL bernama `testing_db`, user `root`, tanpa password. Buat database tersebut hanya jika memang aman di mesin lokal:
+## 3. Login karyawan
+
+1. Logout dari Admin.
+2. Login memakai nomor pekerja dan password sementara.
+3. Pada perangkat baru, masukkan OTP dari email.
+4. Karyawan diarahkan ke `HRD-Dashboard` dan tidak mendapatkan menu koperasi.
+
+## 4. Absensi
+
+1. Buka `HRD-Absensi`.
+2. Saat halaman dibuka, browser otomatis meminta izin kamera dan lokasi. Izinkan keduanya.
+3. Pastikan video webcam tampil, lalu klik **Ambil Foto**. Foto harus diambil dari webcam; unggah file tidak digunakan.
+4. Jika browser memblokir kamera/lokasi, klik **Coba Lagi Kamera** atau **Coba Lagi** pada panel lokasi. Tanpa foto dan lokasi, tombol absensi tetap tidak aktif.
+5. Jika lokasi kerja memiliki geofence, absensi di luar radius akan ditolak. Jika radius belum dikonfigurasi, koordinat tetap dicatat sebagai audit.
+6. Klik **Absen Masuk** atau **Absen Pulang**.
+7. Waktu resmi diambil dari server; waktu HP hanya metadata.
+
+Jadwal awal adalah Senin–Jumat 08.00–17.00, istirahat 60 menit, toleransi 10 menit. Admin dapat membuka `HRD-Absensi-QR` untuk mencetak QR pintu masuk dan keluar.
+
+## 5. Endpoint utama
+
+- `HRD-Karyawan` — halaman master karyawan.
+- `HRD-Karyawan-Api` — daftar JSON.
+- `HRD-Karyawan-Detail-Api?key={id}` — detail untuk edit.
+- `HRD-Karyawan-CRUD` — POST tambah.
+- `HRD-Karyawan-Update` — POST ubah.
+- `HRD-Karyawan-IDCard?key={id}` — ID Card HTML cetak.
+- `HRD-Absensi` — absensi mandiri.
+- `HRD-Absensi-Api` — status, riwayat, jadwal, dan ringkasan JSON.
+- `HRD-Absensi-CheckIn` / `HRD-Absensi-CheckOut` — POST mutasi.
+- `HRD-Absensi-QR` — lembar QR masuk/pulang untuk Admin.
+
+Mutasi tanpa CSRF menghasilkan 419, tanpa permission 403, method salah 405, konflik 409, dan validasi 422.
+
+## 6. Verifikasi
 
 ```powershell
-mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS testing_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-```
-
-Jika MySQL lokal tidak memakai password, hapus `-p`.
-
-## 3. Siapkan tabel dasar untuk testing
-
-Migration HRD membutuhkan tabel `anggota`. Pada database pengujian kosong, import schema dasar terlebih dahulu:
-
-```powershell
-cmd /c "mysql -u root -p testing_db < 2023_03_koperasi_hartas.sql"
-```
-
-Sesuaikan user/password bila berbeda. Jangan mengarahkan perintah ini ke database produksi.
-
-## 4. Jalankan migration HRD
-
-Lihat status:
-
-```powershell
-vendor\bin\phinx status -e testing
-```
-
-Jalankan seluruh migration:
-
-```powershell
-vendor\bin\phinx migrate -e testing
-```
-
-Migration HRD yang ditambahkan:
-
-- `20260810010000_hr_identity_rbac.php`: akun HRD, karyawan, role, dan permission.
-- `20260810020000_hr_master_data.php`: departemen, jabatan, grade, lokasi, jadwal, hari libur, dan assignment.
-
-Uji rollback dan migrate ulang hanya pada database testing:
-
-```powershell
-vendor\bin\phinx rollback -e testing -t 20260810010000
-vendor\bin\phinx migrate -e testing
-```
-
-## 5. Jalankan test dan lint
-
-```powershell
-vendor\bin\phpunit tests\HRD\Kernel\KernelTest.php tests\HRD\Identity\IdentityContractTest.php tests\HRD\MasterData\MasterDataContractTest.php --testdox
-```
-
-Lint file HRD dan migration:
-
-```powershell
+vendor\bin\phpunit tests\HRD --testdox
 Get-ChildItem app\HRD,tests\HRD,db\migrations -Recurse -File -Filter *.php |
     ForEach-Object { php -l $_.FullName }
-```
-
-## 6. Memahami hasil yang bisa dicoba
-
-Tahap 02–04 sudah menyediakan manifest, contract, repository, service, endpoint handler, dan migration. Namun route HRD belum dipasang ke dispatcher/sidebar global. Karena itu, endpoint berikut belum otomatis menjadi URL publik sebelum tahap workspace/integrasi selesai:
-
-- `HRD-Identity-Employees`
-- `HRD-Identity-Link`
-- `HRD-Identity-Roles`
-- `HRD-Identity-Roles-Revoke`
-- `HRD-MasterData-Index`
-- `HRD-MasterData-Department`
-- `HRD-MasterData-Assignment`
-- `HRD-MasterData-Archive`
-
-Jangan mengedit `Link.php`, `index.php`, `app/PegawaiController.php`, atau sidebar hanya untuk mencoba tahap ini. Pemasangan route dan workspace menjadi tanggung jawab tahap integrasi.
-
-## 7. Pemeriksaan Graphify
-
-Setelah mengubah source code, perbarui graph:
-
-```powershell
+vendor\bin\phinx status -e development
 graphify update .
 ```
 
-Query konteks modul:
+Uji migration `down/up` hanya pada database testing:
 
 ```powershell
-graphify query "modul HRD identity RBAC master data assignment" --budget 2500
+vendor\bin\phinx rollback -e testing -t 20260810050000
+vendor\bin\phinx migrate -e testing
 ```
 
-## 8. Urutan pengembangan selanjutnya
+## 7. Batas implementasi
 
-Urutan yang direkomendasikan:
+Koreksi/approval absensi, status otomatis dari Cuti/Izin/Dinas, kalender libur, QR dinamis bertanda tangan, admin monitor, retention foto, dan integrasi Payroll belum dianggap selesai. Perhitungan dasar 173 jam dan potongan gaji berada di modul Payroll; absensi hanya menyediakan menit yang dapat diaudit.
 
-1. Tahap 05 — approval, audit, dan notifikasi.
-2. Tahap 06 — workspace switch dan navigasi.
-3. Tahap 07 — absensi dan jadwal kerja.
-4. Tahap 08–13 — cuti, lembur, perjalanan dinas, payroll, laporan, dan self-service.
-5. Tahap 90 — integrasi dan regresi koperasi.
-6. Tahap 99 — UAT, rollout, backup, dan handoff operasional.
-
-## Catatan keamanan
-
-- Selalu gunakan database testing untuk rollback migration.
-- Backup database sebelum menjalankan migration pada development atau server.
-- Jangan memasukkan password, token, atau kredensial database ke repository.
-- `anggota.level` masih kompatibilitas akses koperasi; role HRD memakai tabel RBAC baru.
-- Karyawan yang bukan anggota koperasi tetap menggunakan akun `anggota` dengan `noAnggota` kosong; jangan memasukkannya ke transaksi koperasi secara otomatis.
+Insiden lama—array-to-string, CSRF dari bentuk request, menu hilang, halaman menghasilkan JSON, path cache Blade, dan kegagalan berstatus HTTP 200—tetap dicatat pada rencana 04A dan sudah dilindungi oleh runtime test.

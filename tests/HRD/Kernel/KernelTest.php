@@ -106,6 +106,7 @@ PHP
                     '@' => 'all',
                     'methods' => ['GET'],
                     'permission' => 'hrd.sample.view',
+                    'response' => 'html',
                 ],
             ],
         ]];
@@ -115,6 +116,7 @@ PHP
         self::assertArrayHasKey('Legacy', $routes);
         self::assertSame(['GET'], $routes['HRD-Sample']['_hrd']['methods']);
         self::assertSame('hrd.sample.view', $routes['HRD-Sample']['_hrd']['permission']);
+        self::assertSame('html', $routes['HRD-Sample']['_hrd']['response']);
     }
 
     public function testNavigationUsesWorkspaceAndPermission(): void
@@ -230,6 +232,7 @@ PHP
                 '@' => 'all',
                 'methods' => ['GET'],
                 'permission' => $permission,
+                'response' => 'html',
             ]],
             'navigation' => [[
                 'label' => ucfirst($name),

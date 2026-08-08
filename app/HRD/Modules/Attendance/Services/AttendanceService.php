@@ -1,0 +1,234 @@
+<?php
+
+declare(strict_types=1);
+
+namespace app\HRD\Modules\Attendance\Services;
+
+use app\HRD\Contracts\HrConflictException;
+use app\HRD\Contracts\HrValidationException;
+use app\HRD\Contracts\PermissionGate;
+use app\HRD\Modules\Attendance\Repositories\AttendanceRepository;
+use app\HRD\Support\DataUrlImageStorage;
+use app\HRD\Support\TransactionManager;
+use DateTimeImmutable;
+use DateTimeZone;
+
+final class AttendanceService
+{
+    private const ZONE = 'Asia/Jakarta';
+
+    public function __construct(
+        private readonly object $connection,
+        private readonly AttendanceRepository $repository,
+        private readonly TransactionManager $transactions,
+        private readonly PermissionGate $gate,
+        private readonly ?DateTimeImmutable $fixedNow = null,
+        private readonly ?DataUrlImageStorage $images = null
+    ) {}
+
+    /** @return array<string, mixed> */
+    public function status(int $actorId): array
+    {
+        $employee = $this->repository->employeeForAccount($actorId);
+        if (!$employee) return ['employee' => null, 'today' => null, 'history' => []];
+        $now = $this->now();
+        return [
+            'employee' => $employee,
+            'today' => $this->repository->findForDate((int) $employee->id, $now->format('Y-m-d'))
+                ?: $this->repository->findOpen((int) $employee->id, $now->modify('-1 day')->format('Y-m-d')),
+            'schedule' => $this->repository->scheduleContext((int) $employee->id, $now->format('Y-m-d')),
+            'history' => $this->repository->history((int) $employee->id),
+            'monthly' => $this->repository->monthlySummary((int) $employee->id, $now->format('Y-m')),
+            'server_now' => $now->format('Y-m-d H:i:s'),
+        ];
+    }
+
+    public function checkIn(int $actorId, array $metadata = []): object
+    {
+        $this->gate->assertAllowed($actorId, 'hrd.attendance.self');
+        $employee = $this->requireEmployee($actorId);
+        $now = $this->now();
+        $workDate = $now->format('Y-m-d');
+        $schedule = $this->repository->scheduleContext((int) $employee->id, $workDate);
+        $times = $this->scheduleTimes($schedule, $workDate);
+        $geofence = $this->validateGeofence($schedule, $metadata);
+        $photo = $this->storeProof($metadata, $actorId, 'check-in', $now);
+
+        try {
+            return $this->transactions->run(function () use ($employee, $actorId, $metadata, $now, $workDate, $schedule, $times, $geofence, $photo): object {
+                if ($this->repository->findForDate((int) $employee->id, $workDate, true)) {
+                    throw new HrConflictException('Anda sudah melakukan check-in hari ini.');
+                }
+                $late = $times['start']
+                    ? max(0, (int) floor(($now->getTimestamp() - $times['start']->modify('+' . (int) ($schedule->tolerance_minutes ?? 0) . ' minutes')->getTimestamp()) / 60))
+                    : 0;
+                $this->connection->insert('hr_attendances', [
+                    'employee_id' => (int) $employee->id, 'work_date' => $workDate,
+                    'schedule_id' => $schedule ? (int) $schedule->id : null,
+                    'schedule_snapshot' => $schedule ? json_encode($this->scheduleSnapshot($schedule), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null,
+                    'scheduled_start_at' => $times['start']?->format('Y-m-d H:i:s'),
+                    'scheduled_end_at' => $times['end']?->format('Y-m-d H:i:s'),
+                    'break_minutes' => (int) ($schedule->break_minutes ?? 0),
+                    'check_in_at' => $now->format('Y-m-d H:i:s'), 'status' => 'present',
+                    'late_minutes' => $late, 'calculation_version' => 'kjppt-v1',
+                ]);
+                $attendanceId = (int) $this->connection->lastInsertId();
+                $this->appendLog($attendanceId, 'check_in', $actorId, $metadata, $now, $photo, $geofence, $schedule);
+                return $this->repository->findForDate((int) $employee->id, $workDate);
+            });
+        } catch (\Throwable $exception) {
+            $this->imageStorage()->delete($photo);
+            throw $exception;
+        }
+    }
+
+    public function checkOut(int $actorId, array $metadata = []): object
+    {
+        $this->gate->assertAllowed($actorId, 'hrd.attendance.self');
+        $employee = $this->requireEmployee($actorId);
+        $now = $this->now();
+        $attendance = $this->repository->findForDate((int) $employee->id, $now->format('Y-m-d'))
+            ?: $this->repository->findOpen((int) $employee->id, $now->modify('-1 day')->format('Y-m-d'));
+        if (!$attendance) throw new HrValidationException('Lakukan check-in terlebih dahulu.');
+        $schedule = $this->repository->scheduleContext((int) $employee->id, (string) $attendance->work_date);
+        $geofence = $this->validateGeofence($schedule, $metadata);
+        $photo = $this->storeProof($metadata, $actorId, 'check-out', $now);
+
+        try {
+            return $this->transactions->run(function () use ($employee, $actorId, $metadata, $now, $attendance, $schedule, $geofence, $photo): object {
+                $locked = $this->repository->findForDate((int) $employee->id, (string) $attendance->work_date, true);
+                if (!$locked) throw new HrValidationException('Data check-in tidak ditemukan.');
+                if (!empty($locked->check_out_at)) throw new HrConflictException('Anda sudah melakukan check-out.');
+                $checkIn = new DateTimeImmutable((string) $locked->check_in_at, new DateTimeZone(self::ZONE));
+                $gross = max(0, (int) floor(($now->getTimestamp() - $checkIn->getTimestamp()) / 60));
+                $break = min($gross, (int) ($locked->break_minutes ?? 0));
+                $effective = max(0, $gross - $break);
+                $scheduledEnd = !empty($locked->scheduled_end_at) ? new DateTimeImmutable((string) $locked->scheduled_end_at, new DateTimeZone(self::ZONE)) : null;
+                $early = $scheduledEnd ? max(0, (int) floor(($scheduledEnd->getTimestamp() - $now->getTimestamp()) / 60)) : 0;
+                $overtime = $scheduledEnd ? max(0, (int) floor(($now->getTimestamp() - $scheduledEnd->getTimestamp()) / 60)) : 0;
+                $this->connection->update('hr_attendances', [
+                    'check_out_at' => $now->format('Y-m-d H:i:s'), 'work_minutes' => $effective,
+                    'effective_work_minutes' => $effective, 'early_leave_minutes' => $early,
+                    'overtime_evidence_minutes' => $overtime,
+                ], ['id' => (int) $locked->id]);
+                $this->appendLog((int) $locked->id, 'check_out', $actorId, $metadata, $now, $photo, $geofence, $schedule);
+                return $this->repository->findForDate((int) $employee->id, (string) $attendance->work_date);
+            });
+        } catch (\Throwable $exception) {
+            $this->imageStorage()->delete($photo);
+            throw $exception;
+        }
+    }
+
+    private function requireEmployee(int $actorId): object
+    {
+        $employee = $this->repository->employeeForAccount($actorId);
+        if (!$employee) throw new HrValidationException('Akun Anda belum memiliki profil karyawan aktif. Hubungi admin HRD.');
+        return $employee;
+    }
+
+    private function now(): DateTimeImmutable
+    {
+        return ($this->fixedNow ?? new DateTimeImmutable('now'))->setTimezone(new DateTimeZone(self::ZONE));
+    }
+
+    /** @return array{start:?DateTimeImmutable,end:?DateTimeImmutable} */
+    private function scheduleTimes(?object $schedule, string $workDate): array
+    {
+        if (!$schedule) return ['start' => null, 'end' => null];
+        $zone = new DateTimeZone(self::ZONE);
+        $start = new DateTimeImmutable($workDate . ' ' . $schedule->start_time, $zone);
+        $endDate = !empty($schedule->crosses_midnight) ? (new DateTimeImmutable($workDate, $zone))->modify('+1 day')->format('Y-m-d') : $workDate;
+        return ['start' => $start, 'end' => new DateTimeImmutable($endDate . ' ' . $schedule->end_time, $zone)];
+    }
+
+    /** @return array<string, mixed> */
+    private function scheduleSnapshot(object $schedule): array
+    {
+        return [
+            'code' => $schedule->code, 'name' => $schedule->name, 'start_time' => $schedule->start_time,
+            'end_time' => $schedule->end_time, 'break_minutes' => (int) $schedule->break_minutes,
+            'tolerance_minutes' => (int) $schedule->tolerance_minutes, 'crosses_midnight' => (bool) $schedule->crosses_midnight,
+            'location_id' => $schedule->location_id ?? null, 'location_name' => $schedule->location_name ?? null,
+            'geofence_radius_meter' => $schedule->geofence_radius_meter ?? null,
+        ];
+    }
+
+    /** @return array{status:string,distance:?float} */
+    private function validateGeofence(?object $schedule, array $metadata): array
+    {
+        // Koordinat wajib dicatat untuk setiap absensi. Geofence hanya menjadi
+        // pemeriksaan tambahan bila lokasi kerja sudah dikonfigurasi HRD.
+        $lat = $this->coordinate($metadata['latitude'] ?? null, -90, 90);
+        $lng = $this->coordinate($metadata['longitude'] ?? null, -180, 180);
+        if ($lat === null || $lng === null) {
+            throw new HrValidationException('Lokasi wajib diaktifkan untuk absensi.', ['location' => ['Izinkan akses lokasi perangkat lalu coba lagi.']]);
+        }
+
+        $targetLat = isset($schedule->latitude) ? (float) $schedule->latitude : null;
+        $targetLng = isset($schedule->longitude) ? (float) $schedule->longitude : null;
+        $radius = isset($schedule->geofence_radius_meter) ? (float) $schedule->geofence_radius_meter : null;
+        if ($targetLat === null || $targetLng === null || !$radius) return ['status' => 'location_recorded', 'distance' => null];
+        $distance = $this->distanceMeters($targetLat, $targetLng, $lat, $lng);
+        if ($distance > $radius) throw new HrValidationException('Anda berada di luar area absensi.', ['location' => ['Jarak ke lokasi kerja ' . round($distance) . ' meter; batas ' . round($radius) . ' meter.']]);
+        return ['status' => 'inside', 'distance' => round($distance, 2)];
+    }
+
+    private function storeProof(array $metadata, int $actorId, string $event, DateTimeImmutable $now): string
+    {
+        $photo = $this->imageStorage()->store(
+            is_string($metadata['photo_data'] ?? null) ? $metadata['photo_data'] : null,
+            'storage/hrd/attendance/' . $now->format('Y/m'),
+            $event . '-' . $actorId . '-' . $now->format('Ymd-His')
+        );
+        if (!$photo) throw new HrValidationException('Foto selfie wajib diambil sebelum absensi.', ['photo' => ['Ambil foto lalu kirim kembali.']]);
+        return $photo;
+    }
+
+    private function appendLog(int $attendanceId, string $event, int $actorId, array $metadata, DateTimeImmutable $serverAt, string $photo, array $geofence, ?object $schedule): void
+    {
+        $latitude = $this->coordinate($metadata['latitude'] ?? null, -90, 90);
+        $longitude = $this->coordinate($metadata['longitude'] ?? null, -180, 180);
+        $accuracy = isset($metadata['accuracy']) && is_numeric($metadata['accuracy']) ? max(0, (float) $metadata['accuracy']) : null;
+        $qrAction = in_array($metadata['qr_action'] ?? null, ['check_in','check_out'], true) ? $metadata['qr_action'] : null;
+        $this->connection->insert('hr_attendance_logs', [
+            'attendance_id' => $attendanceId, 'event' => $event, 'server_at' => $serverAt->format('Y-m-d H:i:s'),
+            'device_at' => $this->deviceAt($metadata['device_at'] ?? null), 'latitude' => $latitude, 'longitude' => $longitude,
+            'accuracy_meter' => $accuracy, 'photo_path' => $photo, 'geofence_status' => $geofence['status'],
+            'distance_meter' => $geofence['distance'], 'source' => $qrAction ? 'qr_web' : 'web_self', 'actor_id' => $actorId,
+            'ip_address' => substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45) ?: null,
+            'user_agent_hash' => hash('sha256', (string) ($_SERVER['HTTP_USER_AGENT'] ?? 'unknown')),
+            'device_id_hash' => !empty($metadata['device_id']) ? hash('sha256', (string) $metadata['device_id']) : null,
+            'qr_action' => $qrAction,
+            'metadata' => json_encode(['gps_available'=>$latitude!==null&&$longitude!==null,'schedule'=>$schedule->code??null,'location'=>$schedule->location_name??null], JSON_UNESCAPED_SLASHES),
+        ]);
+    }
+
+    private function coordinate(mixed $value, float $min, float $max): ?float
+    {
+        if ($value === null || $value === '' || !is_numeric($value)) return null;
+        $value = (float) $value;
+        if ($value < $min || $value > $max) throw new HrValidationException('Koordinat perangkat tidak valid.');
+        return $value;
+    }
+
+    private function deviceAt(mixed $value): ?string
+    {
+        if (!is_string($value) || trim($value) === '') return null;
+        try { return (new DateTimeImmutable($value))->setTimezone(new DateTimeZone(self::ZONE))->format('Y-m-d H:i:s'); }
+        catch (\Throwable) { return null; }
+    }
+
+    private function distanceMeters(float $lat1, float $lng1, float $lat2, float $lng2): float
+    {
+        $earth = 6371000;
+        $latDelta = deg2rad($lat2 - $lat1); $lngDelta = deg2rad($lng2 - $lng1);
+        $a = sin($latDelta / 2) ** 2 + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($lngDelta / 2) ** 2;
+        return $earth * 2 * atan2(sqrt($a), sqrt(1 - $a));
+    }
+
+    private function imageStorage(): DataUrlImageStorage
+    {
+        return $this->images ?? new DataUrlImageStorage();
+    }
+}

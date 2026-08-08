@@ -32,6 +32,7 @@ final class RouteRegistry
                         'module' => $manifest['name'],
                         'methods' => $definition['methods'],
                         'permission' => $definition['permission'],
+                        'response' => $definition['response'],
                     ],
                 ];
             }

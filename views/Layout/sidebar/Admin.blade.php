@@ -2,8 +2,8 @@
     use app\Model\AnggotaNew;
     // dd(AnggotaNew::getBelumVerif());
 @endphp
-<ul class="navbar-nav bg-1 shadow sidebar rounded-left sidebar-dark accordion "
-    style="background-size: cover;background:no-repeat center center fixed" id="accordionSidebar">
+<ul class="navbar-nav bg-3 shadow sidebar rounded-left sidebar-dark accordion "
+    style="background-size: cover" id="accordionSidebar">
     <!-- Sidebar - Brand -->
     <div class="py-2 px-0 rounded-left" style="background: #F1F2B5">
         <img src="upload/logo.png" alt="..." class=" img-fluid shadow-lg ">

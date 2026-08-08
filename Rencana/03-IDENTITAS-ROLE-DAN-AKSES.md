@@ -6,6 +6,10 @@
 
 Akun lama tetap dapat login, satu akun dapat mempunyai banyak role HRD, karyawan dapat berupa anggota atau nonanggota, dan semua modul memperoleh identitas/permission melalui service yang sama tanpa membaca `anggota.level` langsung.
 
+## Status aktual: belum selesai
+
+Schema RBAC, permission gate, linking service, dan halaman daftar tersedia. Pembuatan akun non-anggota, form tambah karyawan, verifikasi/OTP, redirect login HRD, isolasi route koperasi, serta test transaksi/rollback belum selesai dan dipindahkan ke `04B-DEMO-TAMBAH-KARYAWAN.md`. Acceptance criteria di bawah belum boleh ditandai selesai hanya karena migration sudah `up`.
+
 ## Graphify dan konteks
 
 ```powershell

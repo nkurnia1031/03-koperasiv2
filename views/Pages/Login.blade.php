@@ -56,7 +56,7 @@
                                     });
                                     localStorage.setItem('jwt', data.data.jwt);
                                     setTimeout(function() {
-                                        location.href = 'Beranda';
+                                        location.href = data.data.redirect || 'Beranda';
                                     }, 2000);
                                 } else {
                                     new Toast({
@@ -65,7 +65,7 @@
                                     });
                                     setTimeout(function() {
 
-                                        location.href = 'OTPLogin';
+                                        location.href = data.data.redirect || 'OTPLogin';
                                     }, 3000);
                                 }
 

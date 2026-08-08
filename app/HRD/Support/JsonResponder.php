@@ -6,6 +6,7 @@ namespace app\HRD\Support;
 
 use app\HRD\Contracts\HrAuthorizationException;
 use app\HRD\Contracts\HrConflictException;
+use app\HRD\Contracts\HrCsrfException;
 use app\HRD\Contracts\HrValidationException;
 use Throwable;
 
@@ -25,19 +26,17 @@ final class JsonResponder
     /** @return array{status:bool,message:string,data:null,errors:array<string,mixed>} */
     public function failure(Throwable $exception, ?string $fallback = null): array
     {
-        $status = 500;
         $message = $fallback ?? 'Terjadi kesalahan. Silakan coba lagi atau hubungi administrator.';
         $errors = [];
 
         if ($exception instanceof HrValidationException) {
-            $status = 422;
             $message = $exception->getMessage();
             $errors = $exception->errors();
+        } elseif ($exception instanceof HrCsrfException) {
+            $message = $exception->getMessage();
         } elseif ($exception instanceof HrAuthorizationException) {
-            $status = 403;
             $message = $exception->getMessage();
         } elseif ($exception instanceof HrConflictException) {
-            $status = 409;
             $message = $exception->getMessage();
         }
 
@@ -47,6 +46,17 @@ final class JsonResponder
             'data' => null,
             'errors' => $errors,
         ];
+    }
+
+    public function statusFor(Throwable $exception): int
+    {
+        return match (true) {
+            $exception instanceof HrValidationException => 422,
+            $exception instanceof HrCsrfException => 419,
+            $exception instanceof HrAuthorizationException => 403,
+            $exception instanceof HrConflictException => 409,
+            default => 500,
+        };
     }
 
     public function send(array $payload, int $status = 200): never
