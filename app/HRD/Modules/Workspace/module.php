@@ -10,7 +10,8 @@ return [
     'permissions' => ['hrd.workspace.access', 'hrd.workspace.switch'],
     'routes' => [
         'HRD-Dashboard' => ['class' => WorkspaceController::class, '@' => 'Index', 'methods' => ['GET'], 'permission' => 'hrd.workspace.access', 'response' => 'html'],
-        'Workspace-Switch' => ['class' => WorkspaceController::class, '@' => 'switchWorkspace', 'methods' => ['POST'], 'permission' => 'hrd.workspace.switch', 'response' => 'redirect'],
+        'Workspace-Switch' => ['class' => WorkspaceController::class, '@' => 'switchWorkspace', 'methods' => ['POST'], 'permission' => 'hrd.workspace.access', 'response' => 'redirect'],
+        'HRD-Karyawan-Stop-Impersonation' => ['class' => WorkspaceController::class, '@' => 'stopImpersonation', 'methods' => ['POST'], 'permission' => 'hrd.workspace.access', 'response' => 'redirect'],
     ],
     'navigation' => [[
         'label' => 'Dashboard HRD', 'route' => 'HRD-Dashboard', 'icon' => 'fa fa-th-large',

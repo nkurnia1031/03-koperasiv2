@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Preview Design System KJPPT</title>
+    <link rel="stylesheet" href="../../../../assets/mine/kjppt-design-system.css">
+</head>
+<body style="margin:0;background:#f5f7f6">
+<main class="kj-app kj-page">
+    <header class="kj-page-header">
+        <div class="kj-page-header__content">
+            <p class="kj-eyebrow">HRIS KJPPT</p>
+            <h1 class="kj-page-title">Ringkasan karyawan</h1>
+            <p class="kj-page-description">Preview internal komponen additive. Berkas ini tidak terhubung ke halaman produksi.</p>
+        </div>
+        <div class="kj-action-bar">
+            <button class="kj-btn kj-btn--secondary" type="button">Ekspor</button>
+            <button class="kj-btn kj-btn--primary" type="button">Tambah karyawan</button>
+        </div>
+    </header>
+
+    <section class="kj-metric-grid" aria-label="Ringkasan data">
+        <article class="kj-metric kj-metric--featured">
+            <span class="kj-metric__label">Karyawan aktif</span>
+            <strong class="kj-metric__value">128</strong>
+            <span class="kj-metric__meta">Data per 9 Agustus 2026</span>
+        </article>
+        <article class="kj-metric">
+            <span class="kj-metric__label">Hadir hari ini</span>
+            <strong class="kj-metric__value">114</strong>
+            <span class="kj-metric__meta">89% dari karyawan aktif</span>
+        </article>
+        <article class="kj-metric">
+            <span class="kj-metric__label">Perlu persetujuan</span>
+            <strong class="kj-metric__value">7</strong>
+            <span class="kj-metric__meta">Cuti, lembur, dan dinas</span>
+        </article>
+        <article class="kj-metric">
+            <span class="kj-metric__label">Terlambat</span>
+            <strong class="kj-metric__value">4</strong>
+            <span class="kj-metric__meta">Perlu ditinjau</span>
+        </article>
+    </section>
+
+    <section class="kj-panel">
+        <header class="kj-panel__header">
+            <h2 class="kj-panel__title">Komponen form</h2>
+            <span class="kj-status kj-status--info"><span class="kj-status__mark"></span>Draft</span>
+        </header>
+        <form class="kj-panel__body" action="" method="post">
+            <div class="kj-form-grid">
+                <div class="kj-field">
+                    <label class="kj-label" for="employee-name">Nama karyawan <span class="kj-label__required">*</span></label>
+                    <input class="kj-control" id="employee-name" name="nama" placeholder="Nama sesuai identitas" required>
+                    <p class="kj-help">Gunakan nama lengkap tanpa gelar.</p>
+                </div>
+                <div class="kj-field">
+                    <label class="kj-label" for="employee-number">Nomor karyawan <span class="kj-label__required">*</span></label>
+                    <input class="kj-control kj-is-invalid" id="employee-number" name="nomor" value="KJP-001" aria-invalid="true" aria-describedby="employee-number-error">
+                    <p class="kj-feedback kj-feedback--error" id="employee-number-error">Nomor karyawan sudah digunakan.</p>
+                </div>
+            </div>
+        </form>
+        <footer class="kj-panel__footer">
+            <div class="kj-action-bar">
+                <button class="kj-btn kj-btn--primary" type="button" aria-busy="true">Menyimpan...</button>
+                <button class="kj-btn kj-btn--quiet" type="button">Batal</button>
+            </div>
+        </footer>
+    </section>
+
+    <section class="kj-panel">
+        <header class="kj-panel__header">
+            <h2 class="kj-panel__title">Daftar terbaru</h2>
+            <div class="kj-action-bar" aria-label="Contoh status">
+                <span class="kj-status kj-status--success"><span class="kj-status__mark"></span>Aktif</span>
+                <span class="kj-status kj-status--warning"><span class="kj-status__mark"></span>Menunggu</span>
+                <span class="kj-status kj-status--danger"><span class="kj-status__mark"></span>Ditolak</span>
+            </div>
+        </header>
+        <div class="kj-panel__body">
+            <div class="kj-table-shell">
+                <div class="kj-table-scroll" tabindex="0" aria-label="Tabel karyawan dapat digulir horizontal">
+                    <table class="kj-data-table">
+                        <thead><tr><th>Nomor</th><th>Nama</th><th>Unit</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr><td data-numeric>KJP-001</td><td>Rina Andriani</td><td>Operasional</td><td><span class="kj-status kj-status--success"><span class="kj-status__mark"></span>Aktif</span></td></tr>
+                            <tr><td data-numeric>KJP-002</td><td>Bagus Pratama</td><td>Keuangan</td><td><span class="kj-status kj-status--warning"><span class="kj-status__mark"></span>Cuti</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="kj-panel" aria-label="Contoh keadaan kosong dan memuat">
+        <div class="kj-state kj-state--empty">
+            <span class="kj-state__icon" aria-hidden="true">+</span>
+            <h2 class="kj-state__title">Belum ada pengajuan</h2>
+            <p class="kj-state__message">Pengajuan cuti, lembur, dan perjalanan dinas akan tampil di sini.</p>
+            <button class="kj-btn kj-btn--secondary" type="button">Buat pengajuan</button>
+        </div>
+        <span class="kj-skeleton" aria-hidden="true" style="margin:0 1.5rem 1.5rem"></span>
+    </section>
+</main>
+<script src="../../../../assets/mine/kjppt-ui.js"></script>
+</body>
+</html>

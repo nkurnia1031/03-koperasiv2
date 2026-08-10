@@ -23,7 +23,19 @@ final class RbacPermissionGate implements PermissionGate
             $actorId,
             $permission
         );
-        return !empty($rows);
+        if (!empty($rows)) return true;
+
+        // Akun Admin legacy pada deployment lama memakai idAnggota = 0 dan
+        // belum memiliki baris hr_account_roles. Tetap validasi level dari
+        // database sebelum memberi akses penuh sebagai super admin transisi.
+        if ($actorId === 0) {
+            $legacyAdmin = $this->connection->run(
+                'SELECT 1 FROM anggota WHERE idAnggota = 0 AND LOWER(level) = \'admin\' LIMIT 1'
+            );
+            return !empty($legacyAdmin);
+        }
+
+        return false;
     }
 
     public function assertAllowed(int $actorId, string $permission): void

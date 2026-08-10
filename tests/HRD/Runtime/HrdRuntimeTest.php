@@ -34,6 +34,21 @@ final class HrdRuntimeTest extends TestCase
         self::assertSame('json', $json->format());
     }
 
+    public function testFileRouteRequiresExplicitFileResponse(): void
+    {
+        $response = $this->runtime(true)->dispatch(
+            $this->route('file'),
+            null,
+            $this->session(),
+            'GET',
+            static fn (): \app\HRD\Http\HrdResponse => \app\HRD\Http\HrdResponse::file('xlsx', 'application/test', 'report.xlsx')
+        );
+
+        self::assertSame(200, $response->status());
+        self::assertSame('file', $response->format());
+        self::assertSame('attachment; filename="report.xlsx"', $response->headers()['Content-Disposition']);
+    }
+
     public function testWrongMethodAndPermissionUseRealHttpStatuses(): void
     {
         $session = $this->session();
@@ -74,6 +89,31 @@ final class HrdRuntimeTest extends TestCase
         self::assertSame(500, $response->status());
         self::assertSame('html', $response->format());
         self::assertStringNotContainsString('array', (string) $response->body());
+    }
+
+    public function testLegacyArraySessionIsAcceptedAsAuthenticatedAdmin(): void
+    {
+        $session = ['admin' => ['idAnggota' => 1, 'level' => 'Admin', 'nama' => 'Admin']];
+        $response = $this->runtime(true)->dispatch(
+            $this->route('json'), null, $session, 'GET', fn (): array => $this->success()
+        );
+
+        self::assertSame(200, $response->status());
+        self::assertTrue($response->body()['status']);
+    }
+
+    public function testInvalidSessionRedirectsForWorkspaceSwitch(): void
+    {
+        $response = $this->runtime(true)->dispatch(
+            ['methods' => ['POST'], 'permission' => 'hrd.workspace.switch', 'response' => 'redirect'],
+            null,
+            ['admin' => (object) ['level' => 'Admin', 'nama' => 'Admin']],
+            'POST',
+            static fn (): array => []
+        );
+
+        self::assertSame(302, $response->status());
+        self::assertSame('redirect', $response->format());
     }
 
     private function runtime(bool $allowed, ?CsrfGuard $guard = null): HrdRuntime

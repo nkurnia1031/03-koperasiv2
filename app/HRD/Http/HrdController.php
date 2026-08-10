@@ -7,6 +7,7 @@ namespace app\HRD\Http;
 use app\Controller;
 use app\DB;
 use app\HRD\Modules\Identity\Services\RbacPermissionGate;
+use app\HRD\Support\SessionAdmin;
 use Throwable;
 
 abstract class HrdController extends Controller
@@ -37,9 +38,9 @@ abstract class HrdController extends Controller
 
         $session = is_array($session) ? $session : $_SESSION;
         $definition = $this->pageDefinition();
-        $admin = $session['admin'] ?? null;
-        $actorId = is_object($admin) ? (int) ($admin->idAnggota ?? 0) : 0;
-        $legacyLevel = is_object($admin) ? (string) ($admin->level ?? '') : '';
+        $admin = SessionAdmin::fromSession($session);
+        $actorId = $admin !== null ? (int) ($admin->idAnggota ?? 0) : 0;
+        $legacyLevel = $admin !== null ? (string) ($admin->level ?? '') : '';
         $status = 200;
 
         try {
@@ -90,8 +91,8 @@ abstract class HrdController extends Controller
     final protected function actorId(mixed $session): int
     {
         $session = is_array($session) ? $session : $_SESSION;
-        $admin = $session['admin'] ?? null;
+        $admin = SessionAdmin::fromSession($session);
 
-        return is_object($admin) ? (int) ($admin->idAnggota ?? 0) : 0;
+        return $admin !== null ? (int) ($admin->idAnggota ?? 0) : 0;
     }
 }

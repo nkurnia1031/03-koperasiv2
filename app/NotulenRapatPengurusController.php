@@ -28,11 +28,11 @@ class NotulenRapatPengurusController extends Controller
         $this->SortBy = 'tanggal';
         $this->selectWhere = [];
 
-        $this->tambahan['pengurus'] = $this->getDB()->run("SELECT nama FROM anggota WHERE level NOT IN ('Anggota','Admin','Pengawas','Manajemen')  ORDER BY nama ASC");
+        $this->tambahan['pengurus'] = $this->getDB()->run("SELECT nama FROM anggota WHERE noAnggota IS NOT NULL AND noAnggota <> '' AND level NOT IN ('Anggota','Admin','Pengawas','Manajemen') ORDER BY nama ASC");
         $this->tambahan['pengurus'] = collect($this->tambahan['pengurus'])->map(function ($item) {
             return $item = $item->nama;
         })->toArray();
-        $this->tambahan['jumlah'] = $this->getDB()->run("SELECT count(idAnggota) as jum FROM anggota WHERE level NOT IN ('Admin','Manajemen')")[0]->jum;
+        $this->tambahan['jumlah'] = $this->getDB()->run("SELECT count(idAnggota) as jum FROM anggota WHERE noAnggota IS NOT NULL AND noAnggota <> '' AND level NOT IN ('Admin','Manajemen')")[0]->jum;
         ;
     }
     public function setModelBefore($x)

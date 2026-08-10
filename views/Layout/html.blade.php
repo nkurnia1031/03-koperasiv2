@@ -1,40 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
-@php use app\HRD\Support\CsrfGuard; @endphp
+<html lang="id">
+@php
+    use app\HRD\Support\CsrfGuard;
+    $isHrdWorkspace = (($data['workspace'] ?? '') === 'hrd');
+    $layoutAdmin = \app\HRD\Support\SessionAdmin::fromSession($Session ?? []);
+    $layoutAdminName = (string) ($layoutAdmin->nama ?? 'Pengunjung');
+    $layoutAdminLevel = (string) ($layoutAdmin->level ?? 'Pengunjung');
+@endphp
 @include('Layout.head')
-@yield('css')
 
-<body id="page-top" class="bg-1 {{ (($data['workspace'] ?? '') === 'hrd') ? 'hris-workspace' : ((isset($Session['admin'])) ? 'cooperative-workspace' : '') }}">
-
-    @if (($data['workspace'] ?? '') === 'hrd')
-    <style>
-        .hris-sidebar-brand { background: #F1F2B5; }
-        .hris-sidebar-brand img { display: block; width: 100%; max-height: 104px; object-fit: contain; }
-        .hris-sidebar-title { letter-spacing: .08em; border-bottom: 1px solid rgba(255,255,255,.18); }
-        .hris-sidebar .nav-item .nav-link { transition: background-color .15s ease, padding-left .15s ease; }
-        .hris-sidebar .nav-item.active .nav-link,
-        .hris-sidebar .nav-item .nav-link:hover { background: rgba(255,255,255,.12); padding-left: 1.15rem; }
-        .hris-sidebar .nav-item.active .nav-link i { color: #fff; }
-        .hris-bottom-nav { display: none; }
-        @media (max-width: 991.98px) {
-            .hris-workspace #wrapper { padding: 0 0 74px !important; min-height: 100vh; }
-            .hris-workspace #content-wrapper { width: 100%; min-width: 0; }
-            .hris-workspace .hris-sidebar { position: fixed; z-index: 1050; top: 0; bottom: 0; left: 0; width: 15rem !important; min-height: 100vh; overflow-y: auto; transform: translateX(0); transition: transform .2s ease; }
-            .hris-workspace .hris-sidebar.toggled { width: 15rem !important; transform: translateX(-105%); overflow-y: auto; }
-            .hris-workspace .hris-sidebar .nav-item .nav-link { width: 15rem; text-align: left; padding: .85rem 1rem; }
-            .hris-workspace .hris-sidebar .nav-item .nav-link span { display: inline; font-size: .85rem; }
-            .hris-workspace .hris-sidebar .nav-item .nav-link i { margin-right: .35rem; }
-            .hris-workspace .hris-sidebar .sidebar-divider { margin-left: 1rem; margin-right: 1rem; }
-            .hris-workspace .hris-sidebar-title { padding-top: .8rem !important; padding-bottom: .8rem !important; }
-            .hris-bottom-nav { position: fixed; z-index: 1040; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(4, 1fr); min-height: 64px; padding: .35rem .25rem calc(.35rem + env(safe-area-inset-bottom)); background: rgba(255,255,255,.98); border-top: 1px solid #e3e6f0; box-shadow: 0 -3px 14px rgba(58,59,69,.12); }
-            .hris-bottom-link { display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: center; border: 0; background: transparent; color: #858796; font-size: .7rem; line-height: 1.1; text-decoration: none; }
-            .hris-bottom-link i { margin-bottom: .25rem; color: #36b9cc; font-size: 1rem; }
-            .hris-bottom-link.active, .hris-bottom-link:focus, .hris-bottom-link:hover { color: #224abe; text-decoration: none; }
-            .hris-bottom-link.active i { color: #224abe; }
-        }
-    </style>
+<body id="page-top" class="{{ $isHrdWorkspace ? 'kj-app hris-workspace' : 'bg-1' }} {{ (!$isHrdWorkspace && isset($Session['admin'])) ? 'cooperative-workspace' : '' }}">
+    @if ($isHrdWorkspace)
+    <a class="kj-skip-link" href="#main-content">Lewati ke konten utama</a>
     @endif
-    @if (($data['workspace'] ?? '') !== 'hrd' && isset($Session['admin']))
+
+    {{-- Temporary cooperative mobile rules remain isolated until redesign stages 14F/14G. --}}
+    @if (!$isHrdWorkspace && isset($Session['admin']))
     <style>
         .cooperative-bottom-nav { display: none; }
         @media (max-width: 991.98px) {
@@ -54,15 +35,13 @@
     </style>
     @endif
 
-    <!-- Page Wrapper -->
-    <div id="wrapper" class="bg-1 rounded"
-        style="padding-right: 2vw;padding-left: 2vw;padding-top: 3vh;padding-bottom: 3vh; ">
+    <div id="wrapper" class="{{ $isHrdWorkspace ? 'hris-shell' : 'bg-1 rounded' }}"
+        @if (!$isHrdWorkspace) style="padding-right: 2vw;padding-left: 2vw;padding-top: 3vh;padding-bottom: 3vh;" @endif>
 
-        <!-- Sidebar -->
-        @if (($data['workspace'] ?? '') === 'hrd')
+        @if ($isHrdWorkspace)
             @include('Layout.sidebar.HRD')
         @elseif (isset($Session['admin']))
-            @if ($Session['admin']->level == 'Anggota')
+            @if ($layoutAdminLevel === 'Anggota')
                 @include('Layout.sidebar.Anggota')
             @else
                 @include('Layout.sidebar.Admin')
@@ -71,160 +50,156 @@
         @else
             @include('Layout.sidebar.tamu')
         @endif
-        <!-- End of Sidebar -->
 
-        <!-- Content Wrapper -->
-        <div id="content-wrapper" class="d-flex rounded-right shadow-lg flex-column">
+        @if ($isHrdWorkspace)
+        <button type="button" class="hris-drawer-backdrop" id="hrisDrawerBackdrop" aria-label="Tutup menu" hidden></button>
+        @endif
 
-            <!-- Main Content -->
+        <div id="content-wrapper" class="d-flex flex-column {{ $isHrdWorkspace ? 'hris-content-wrapper' : 'rounded-right shadow-lg' }}">
             <div id="content">
-
-                <!-- Topbar -->
-                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
-                    <!-- Sidebar Toggle (Topbar) -->
-                    <div class="d-flex align-items-center">
-                        <button id="sidebarToggleTop" class="btn btn-link  rounded-circle mr-3">
-                            <i class="fa fa-bars"></i>
+                <nav class="navbar navbar-expand navbar-light bg-white topbar {{ $isHrdWorkspace ? 'hris-topbar' : 'mb-4 static-top shadow' }}" aria-label="Bilah atas">
+                    <div class="d-flex align-items-center min-width-0">
+                        <button id="sidebarToggleTop" class="btn btn-link rounded-circle mr-3" type="button"
+                            aria-label="Buka atau tutup menu" aria-controls="accordionSidebar" aria-expanded="false">
+                            <i class="fa fa-bars" aria-hidden="true"></i>
                         </button>
-                        <h5 class="py-0 my-0">
-                            <i class="fa text-info <?php echo $data['icon']; ?>"></i>
-                            <?php echo $data['judul']; ?>
-                        </h5>
+                        @if ($isHrdWorkspace)
+                        <div class="hris-topbar-heading">
+                            <span class="hris-topbar-eyebrow">HRIS KJPPT</span>
+                            <h1><i class="fa {{ $data['icon'] }}" aria-hidden="true"></i>{{ $data['judul'] }}</h1>
+                        </div>
+                        @else
+                        <h5 class="py-0 my-0"><i class="fa text-info {{ $data['icon'] }}"></i>{{ $data['judul'] }}</h5>
+                        @endif
                     </div>
-                    <!-- Topbar Search -->
-                    <!-- Topbar Navbar -->
-                    <ul class="navbar-nav ml-auto">
-                        @if (($data['workspace'] ?? '') !== 'hrd' && isset($Session['admin']) && in_array($Session['admin']->level, ['Admin', 'Ketua', 'Wakil Ketua', 'Sekretaris', 'Bendahara I', 'Bendahara II', 'Pengawas', 'Manajemen', 'Management'], true))
-                            <li class="nav-item mr-2 d-flex align-items-center">
+
+                    <ul class="navbar-nav ml-auto align-items-center">
+                        @if (!$isHrdWorkspace && !empty($Session['hrdCanAccess']))
+                        <li class="nav-item mr-2 d-flex align-items-center">
+                            <form method="post" action="Workspace-Switch" class="m-0">
+                                <input type="hidden" name="workspace" value="hrd">
+                                <input type="hidden" name="_hrd_csrf" value="{{ (new CsrfGuard())->token() }}">
+                                <button type="submit" class="btn btn-sm btn-outline-info" title="Buka workspace HRD">
+                                    <i class="fas fa-exchange-alt mr-1" aria-hidden="true"></i>Buka HRIS KJPPT
+                                </button>
+                            </form>
+                        </li>
+                        @endif
+
+                        @if ($isHrdWorkspace)
+                            @if (in_array('cooperative', $availableWorkspaces ?? [], true))
+                            <li class="nav-item d-none d-lg-flex mr-3">
                                 <form method="post" action="Workspace-Switch" class="m-0">
-                                    <input type="hidden" name="workspace" value="hrd">
+                                    <input type="hidden" name="workspace" value="cooperative">
                                     <input type="hidden" name="_hrd_csrf" value="{{ (new CsrfGuard())->token() }}">
-                                    <button type="submit" class="btn btn-sm btn-outline-info" title="Buka workspace HRD">
-                                        <i class="fas fa-exchange-alt mr-1"></i> Buka HRIS KJPPT
+                                    <button type="submit" class="btn btn-sm btn-outline-primary hris-workspace-switch">
+                                        <i class="fas fa-exchange-alt mr-1" aria-hidden="true"></i>Kelola Koperasi
                                     </button>
                                 </form>
                             </li>
+                            @endif
+                            <li class="nav-item d-none d-md-flex hris-current-time">
+                                <i class="far fa-clock" aria-hidden="true"></i><time id="datetime">Waktu server</time>
+                            </li>
+                            <li class="nav-item hris-account-summary">
+                                <span class="hris-account-name">{{ $layoutAdminName }}</span>
+                                <span class="hris-account-role">{{ $layoutAdminLevel }}</span>
+                            </li>
+                            <li class="nav-item ml-2">
+                                <button class="btn btn-sm btn-light hris-logout-button" type="button" data-toggle="modal" data-target="#logoutModal" aria-label="Keluar dari aplikasi">
+                                    <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+                                </button>
+                            </li>
+                        @else
+                            <li class="nav-item no-arrow ml-0">
+                                <span class="nav-link"><span class="btn btn-outline-dark d-none d-lg-block" id="datetime">Selamat Datang, <strong>Pengunjung</strong></span></span>
+                            </li>
+                            <div class="topbar-divider d-none d-sm-block mr-0"></div>
+                            <li class="nav-item d-none d-lg-block no-arrow ml-0">
+                                <span class="nav-link">
+                                    <span class="d-flex flex-column">
+                                        <span class="d-none d-lg-inline text-gray-600 small">Selamat Datang, <strong>{{ $layoutAdminLevel }}</strong></span>
+                                        <span class="small text-dark">{{ $layoutAdminName }}</span>
+                                    </span>
+                                </span>
+                            </li>
                         @endif
-                        <!-- Nav Item - Search Dropdown (Visible Only XS) -->
-                        <!-- Nav Item - Alerts -->
-                        <li class="nav-item dropdown no-arrow ml-0">
-                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
-                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <span class="btn btn-outline-dark d-none d-lg-block " id="datetime">Selamat Datang,
-                                    <strong>Pengunjung</strong></span>
-                            </a>
-                            <!-- Dropdown - User Information -->
-                        </li>
-
-                        <div class="topbar-divider d-none d-sm-block mr-0">
-                        </div>
-                        <!-- Nav Item - User Information -->
-                        <li class="nav-item dropdown d-none d-lg-block no-arrow ml-0">
-                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
-                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <?php if (isset($Session['admin'])): ?>
-                                <div class="d-flex flex-column">
-                                    <span class=" d-none d-lg-inline text-gray-600 small">Selamat Datang, <strong>
-                                            <?php echo $Session['admin']->level; ?></strong></span>
-                                    <span class="small text-dark"> <?php echo $Session['admin']->nama; ?></span>
-                                </div>
-                                <?php if ($Session['admin']->level): ?>
-                                <?php else: ?>
-                                <?php endif;?>
-
-                                <?php else: ?>
-                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">Selamat Datang,
-                                    <strong>Pengunjung</strong></span>
-                                <?php endif;?>
-                            </a>
-                            <!-- Dropdown - User Information -->
-                        </li>
                     </ul>
                 </nav>
-                <!-- End of Topbar -->
 
-                <!-- Begin Page Content -->
+                @if ($isHrdWorkspace && !empty($Session['hrd_impersonation']))
+                <div class="alert alert-warning hris-impersonation-banner" role="status">
+                    <div class="mr-3"><i class="fas fa-user-secret mr-1" aria-hidden="true"></i><strong>Mode uji coba:</strong> Anda sedang masuk sebagai karyawan. OTP dilewati dan akun Admin tersimpan sementara.</div>
+                    <form method="post" action="HRD-Karyawan-Stop-Impersonation" class="mt-2 mt-md-0">
+                        <input type="hidden" name="_hrd_csrf" value="{{ (new CsrfGuard())->token() }}">
+                        <button type="submit" class="btn btn-sm btn-warning"><i class="fas fa-undo mr-1" aria-hidden="true"></i>Kembali ke Admin</button>
+                    </form>
+                </div>
+                @endif
+
+                @if ($isHrdWorkspace)
+                <main id="main-content" class="container-fluid hris-main-content" tabindex="-1">
+                    {{ $GLOBALS['msg']->display() }}
+                    @yield('isi')
+                </main>
+                @else
                 <div class="container-fluid">
                     {{ $GLOBALS['msg']->display() }}
                     @yield('isi')
-
                 </div>
-                <!-- /.container-fluid -->
-
+                @endif
             </div>
-            <!-- End of Main Content -->
 
-            <!-- Footer -->
-            <footer class="sticky-footer bg-white">
+            <footer class="sticky-footer bg-white {{ $isHrdWorkspace ? 'hris-footer' : '' }}">
                 <div class="container my-auto">
                     <div class="copyright text-center my-auto">
-                        <span>Copyright &copy; Koperasi Jasa Pekerja Putri Tujuh {{ date('Y') }}</span>
+                        <span>&copy; Koperasi Jasa Pekerja Putri Tujuh {{ date('Y') }}{{ $isHrdWorkspace ? ' · HRIS KJPPT' : '' }}</span>
                     </div>
                 </div>
             </footer>
-            <!-- End of Footer -->
-
         </div>
-        <!-- End of Content Wrapper -->
-
     </div>
-    <!-- End of Page Wrapper -->
 
-    <!-- Scroll to Top Button-->
-    <a class="scroll-to-top rounded" href="#page-top">
-        <i class="fas fa-angle-up"></i>
+    <a class="scroll-to-top rounded" href="#page-top" aria-label="Kembali ke atas">
+        <i class="fas fa-angle-up" aria-hidden="true"></i>
     </a>
 
-    <!-- Logout Modal-->
-    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
-        aria-hidden="true">
+    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="logoutModalLabel" aria-hidden="true">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Ready to Leave?</h5>
-                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">×</span>
+                    <h5 class="modal-title" id="logoutModalLabel">Keluar dari aplikasi?</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Tutup">
+                        <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
-                <div class="modal-body">Select "Logout" below if you are ready to end your current session.</div>
+                <div class="modal-body">Sesi aktif akan diakhiri. Pastikan pekerjaan yang sedang diisi sudah disimpan.</div>
                 <div class="modal-footer">
-                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
-                    <a class="btn btn-primary" href="login.html">Logout</a>
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Batal</button>
+                    <a class="btn btn-primary" href="Logout">Keluar</a>
                 </div>
             </div>
         </div>
     </div>
+
     @yield('modal')
     @include('Layout.js')
     @yield('js')
 
-    @if (($data['workspace'] ?? '') === 'hrd')
-    <script>
-        (function () {
-            var menuButton = document.getElementById('hrisMobileMenuButton');
-            var topToggle = document.getElementById('sidebarToggleTop');
-            if (menuButton && topToggle) {
-                menuButton.addEventListener('click', function () {
-                    topToggle.click();
-                });
-            }
-        })();
-    </script>
+    @if ($isHrdWorkspace)
+    <script src="assets/mine/kjppt-ui.js"></script>
+    <script src="assets/mine/kjppt-hris-shell.js"></script>
     @endif
-    @if (($data['workspace'] ?? '') !== 'hrd' && isset($Session['admin']))
+    @if (!$isHrdWorkspace && isset($Session['admin']))
     <script>
         (function () {
             var menuButton = document.getElementById('cooperativeMobileMenuButton');
             var topToggle = document.getElementById('sidebarToggleTop');
             if (menuButton && topToggle) {
-                menuButton.addEventListener('click', function () {
-                    topToggle.click();
-                });
+                menuButton.addEventListener('click', function () { topToggle.click(); });
             }
         })();
     </script>
     @endif
-
 </body>
-
 </html>

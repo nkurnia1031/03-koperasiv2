@@ -11,6 +11,7 @@ use app\HRD\Contracts\HrValidationException;
 use app\HRD\Contracts\PermissionGate;
 use app\HRD\Support\CsrfGuard;
 use app\HRD\Support\JsonResponder;
+use app\HRD\Support\SessionAdmin;
 use RuntimeException;
 use Throwable;
 
@@ -40,9 +41,9 @@ final class HrdRuntime
         $expected = (string) ($route['response'] ?? '');
 
         try {
-            $admin = $session['admin'] ?? null;
-            if (!is_object($admin) || empty($admin->idAnggota)) {
-                return $expected === 'html'
+            $admin = SessionAdmin::fromSession($session);
+            if (!\app\HRD\Support\SessionAdmin::hasAccountId($admin)) {
+                return in_array($expected, ['html', 'redirect'], true)
                     ? HrdResponse::redirect('Login', 302)
                     : $this->failure(new HrAuthorizationException('Silakan login terlebih dahulu.'), 401, $expected);
             }
@@ -93,6 +94,7 @@ final class HrdRuntime
                 ? HrdResponse::json($result)
                 : throw new RuntimeException('Route JSON harus mengembalikan envelope.'),
             'redirect' => throw new RuntimeException('Route redirect harus mengembalikan HrdResponse redirect.'),
+            'file' => throw new RuntimeException('Route file harus mengembalikan HrdResponse file.'),
             default => throw new RuntimeException('Tipe respons route HRD tidak dikenal.'),
         };
     }

@@ -76,7 +76,7 @@ class Master
 
         ];
         $link = isset($Session['admin'])
-            ? (new \app\HRD\Modules\Identity\Services\LoginTargetResolver())->forLevel($Session['admin']->level ?? null)
+            ? $this->establishLoginContext($Session['admin'])
             : 'Beranda';
 
         if (isset($Session['admin'])) {
@@ -158,19 +158,20 @@ class Master
                 ], ['id' =>  $session->id]);
 
                 $jwt = Fungsi::generateJWT($user);
+                session_regenerate_id(true);
                 $_SESSION['admin'] = (object)[
                     'idAnggota' => $user->idAnggota,
                     'level'     => $user->level,
                     'nama'      => $user->nama
                 ];
-                $loginTarget = new \app\HRD\Modules\Identity\Services\LoginTargetResolver();
-                $loginTarget->applyWorkspace($user->level ?? null);
+                (new \app\HRD\Support\CsrfGuard())->rotate();
+                $redirect = $this->establishLoginContext($user);
 
                 Fungsi::logNormal('Anggota', 'Login', 'Login berhasil dari device dikenal', $Request->username, $user->idAnggota);
                 return json_encode(['status' => true, 'data' => [
                     'msg' => 'Selamat datang kembali :)',
                     'jwt' => $jwt,
-                    'redirect' => $loginTarget->forLevel($user->level ?? null),
+                    'redirect' => $redirect,
                 ]]);
             }
         }
@@ -298,19 +299,20 @@ class Master
 
             $user =  $cek;
             $jwt = Fungsi::generateJWT($user);
+            session_regenerate_id(true);
             $_SESSION['admin'] = (object)[
                 'idAnggota' => $user->idAnggota,
                 'level'     => $user->level,
                 'nama'      => $user->nama
             ];
-            $loginTarget = new \app\HRD\Modules\Identity\Services\LoginTargetResolver();
-            $loginTarget->applyWorkspace($user->level ?? null);
+            (new \app\HRD\Support\CsrfGuard())->rotate();
+            $redirect = $this->establishLoginContext($user);
             Fungsi::logNormal('Anggota', 'Login', 'Login berhasil setelah verifikasi OTP', $user->nomorPekerja, $user->idAnggota);
             unset($_SESSION['temp_login']);
             return json_encode(['status' => true, 'data' => [
                 'msg' => 'Selamat datang kembali :)',
                 'jwt' => $jwt,
-                'redirect' => $loginTarget->forLevel($user->level ?? null),
+                'redirect' => $redirect,
             ]]);
         }
         return $blade->run($data['path'], [
@@ -339,6 +341,25 @@ class Master
         Fungsi::kirim($array);
     }
 
+    private function establishLoginContext(object $user): string
+    {
+        try {
+            $connection = DB::con();
+            $workspace = new \app\HRD\Modules\Workspace\Services\WorkspaceContext(
+                new \app\HRD\Modules\Identity\Services\RbacPermissionGate($connection),
+                new \app\HRD\Modules\Workspace\Repositories\WorkspacePreferenceRepository($connection)
+            );
+            $target = $workspace->defaultFor((int) ($user->idAnggota ?? 0), (string) ($user->level ?? ''));
+            $_SESSION['workspace'] = $target;
+            return $workspace->defaultRoute($target);
+        } catch (\Throwable $exception) {
+            error_log('[Auth] Resolusi workspace gagal: ' . $exception->getMessage());
+            $fallback = new \app\HRD\Modules\Identity\Services\LoginTargetResolver();
+            $fallback->applyWorkspace($user->level ?? null);
+            return $fallback->forLevel($user->level ?? null);
+        }
+    }
+
     public static function cekToken($jwt)
     {
         // verifikasi token
@@ -346,7 +367,11 @@ class Master
             try {
                 $decoded = JWT::decode($jwt, new Key($GLOBALS['jwtKey'], 'HS256'));
 
-                $user = $decoded->sub;
+                $user = (object) $decoded->sub;
+                if (!property_exists($user, 'idAnggota') || (!is_numeric($user->idAnggota) && strcasecmp((string) ($user->level ?? ''), 'Admin') !== 0)) {
+                    error_log('[Auth] JWT diabaikan karena idAnggota kosong. Session aktif tidak ditimpa.');
+                    return;
+                }
                 $_SESSION['admin'] = $user;
                 // user berhasil diotentikasi
 

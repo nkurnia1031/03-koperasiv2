@@ -25,9 +25,8 @@ spl_autoload_register(function ($className) {
     }
 });
 
-// Compile manifest HRD setelah autoloader siap, tanpa menghapus route koperasi lama.
-$hrdManifests = (new app\HRD\Kernel\ModuleRegistry())->all();
-$route = (new app\HRD\Kernel\RouteRegistry())->compile($route, $hrdManifests);
+// Kegagalan manifest HRD tidak boleh menghilangkan route koperasi lama.
+$route = (new app\HRD\Kernel\HrdBootstrap())->register($route);
 
 use eftec\bladeone\BladeOne;
 
@@ -36,6 +35,21 @@ $cache = __DIR__ . '/cache';
 $blade = new BladeOne($views, $cache, BladeOne::MODE_DEBUG);
 $blade->addInclude('Komponen.input', 'input');
 $Session = $_SESSION;
+$sessionAdmin = app\HRD\Support\SessionAdmin::fromSession($Session);
+if ($sessionAdmin !== null) {
+    // Session lama/JWT dapat mengembalikan admin sebagai array. Normalisasi
+    // sekali agar controller koperasi dan HRD membaca identitas yang sama.
+    $_SESSION['admin'] = $sessionAdmin;
+    $Session['admin'] = $sessionAdmin;
+
+    try {
+        $Session['hrdCanAccess'] = (new app\HRD\Modules\Identity\Services\RbacPermissionGate(app\DB::con()))
+            ->allows((int) $sessionAdmin->idAnggota, 'hrd.workspace.access');
+    } catch (Throwable $exception) {
+        error_log('[HRD bootstrap] Pemeriksaan akses workspace gagal: ' . $exception->getMessage());
+        $Session['hrdCanAccess'] = false;
+    }
+}
 $Request = json_decode(json_encode($_REQUEST));
 $num = strripos($_SERVER['PHP_SELF'], 'index.php');
 //dd($_SERVER['REQUEST_URI']);
@@ -48,8 +62,10 @@ if ($hal == '') {
 }
 
 if (empty($route[$hal])) {
-    header('Content-Type: image/png');
-    readfile('upload/no-img-placeholder.png');
+    (new app\HRD\Http\NotFoundResponder())->forRequest(
+        $hal,
+        (string) ($_SERVER['HTTP_ACCEPT'] ?? '')
+    )->emit();
     die();
 };
 
@@ -57,7 +73,7 @@ $ctr = $route[$hal]['class'];
 $hal2 = $route[$hal]['@'];
 $akses = $route[$hal]['akses'];
 if (!is_null($akses)) {
-    $headers = apache_request_headers();
+    $headers = function_exists('getallheaders') ? (getallheaders() ?: []) : [];
     if (isset($headers['Authorization'])) {
         $auth_header = $headers['Authorization'];
         $jwt = str_replace("Bearer ", "", $auth_header);

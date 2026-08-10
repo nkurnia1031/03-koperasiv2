@@ -23,7 +23,8 @@ final class AttendanceService
         private readonly TransactionManager $transactions,
         private readonly PermissionGate $gate,
         private readonly ?DateTimeImmutable $fixedNow = null,
-        private readonly ?DataUrlImageStorage $images = null
+        private readonly ?DataUrlImageStorage $images = null,
+        private readonly ?AttendanceCalculator $calculator = null
     ) {}
 
     /** @return array<string, mixed> */
@@ -50,6 +51,13 @@ final class AttendanceService
         $now = $this->now();
         $workDate = $now->format('Y-m-d');
         $schedule = $this->repository->scheduleContext((int) $employee->id, $workDate);
+        if ($schedule && (int) ($schedule->is_workday ?? 1) !== 1) {
+            throw new HrValidationException('Hari ini bukan hari kerja sesuai jadwal Anda.');
+        }
+        $holiday = $this->repository->holiday($workDate, isset($schedule->location_id) ? (int) $schedule->location_id : null);
+        if ($holiday) {
+            throw new HrValidationException('Absensi tidak dibuka karena hari libur: ' . (string) $holiday->name . '.');
+        }
         $times = $this->scheduleTimes($schedule, $workDate);
         $geofence = $this->validateGeofence($schedule, $metadata);
         $photo = $this->storeProof($metadata, $actorId, 'check-in', $now);
@@ -59,9 +67,7 @@ final class AttendanceService
                 if ($this->repository->findForDate((int) $employee->id, $workDate, true)) {
                     throw new HrConflictException('Anda sudah melakukan check-in hari ini.');
                 }
-                $late = $times['start']
-                    ? max(0, (int) floor(($now->getTimestamp() - $times['start']->modify('+' . (int) ($schedule->tolerance_minutes ?? 0) . ' minutes')->getTimestamp()) / 60))
-                    : 0;
+                $late = $this->calculator()->lateMinutes($now, $times['start'], (int) ($schedule->tolerance_minutes ?? 0));
                 $this->connection->insert('hr_attendances', [
                     'employee_id' => (int) $employee->id, 'work_date' => $workDate,
                     'schedule_id' => $schedule ? (int) $schedule->id : null,
@@ -100,16 +106,12 @@ final class AttendanceService
                 if (!$locked) throw new HrValidationException('Data check-in tidak ditemukan.');
                 if (!empty($locked->check_out_at)) throw new HrConflictException('Anda sudah melakukan check-out.');
                 $checkIn = new DateTimeImmutable((string) $locked->check_in_at, new DateTimeZone(self::ZONE));
-                $gross = max(0, (int) floor(($now->getTimestamp() - $checkIn->getTimestamp()) / 60));
-                $break = min($gross, (int) ($locked->break_minutes ?? 0));
-                $effective = max(0, $gross - $break);
                 $scheduledEnd = !empty($locked->scheduled_end_at) ? new DateTimeImmutable((string) $locked->scheduled_end_at, new DateTimeZone(self::ZONE)) : null;
-                $early = $scheduledEnd ? max(0, (int) floor(($scheduledEnd->getTimestamp() - $now->getTimestamp()) / 60)) : 0;
-                $overtime = $scheduledEnd ? max(0, (int) floor(($now->getTimestamp() - $scheduledEnd->getTimestamp()) / 60)) : 0;
+                $calculation = $this->calculator()->checkout($checkIn, $now, $scheduledEnd, (int) ($locked->break_minutes ?? 0));
                 $this->connection->update('hr_attendances', [
-                    'check_out_at' => $now->format('Y-m-d H:i:s'), 'work_minutes' => $effective,
-                    'effective_work_minutes' => $effective, 'early_leave_minutes' => $early,
-                    'overtime_evidence_minutes' => $overtime,
+                    'check_out_at' => $now->format('Y-m-d H:i:s'), 'work_minutes' => $calculation['effective'],
+                    'effective_work_minutes' => $calculation['effective'], 'early_leave_minutes' => $calculation['early'],
+                    'overtime_evidence_minutes' => $calculation['overtime'],
                 ], ['id' => (int) $locked->id]);
                 $this->appendLog((int) $locked->id, 'check_out', $actorId, $metadata, $now, $photo, $geofence, $schedule);
                 return $this->repository->findForDate((int) $employee->id, (string) $attendance->work_date);
@@ -190,6 +192,10 @@ final class AttendanceService
         $latitude = $this->coordinate($metadata['latitude'] ?? null, -90, 90);
         $longitude = $this->coordinate($metadata['longitude'] ?? null, -180, 180);
         $accuracy = isset($metadata['accuracy']) && is_numeric($metadata['accuracy']) ? max(0, (float) $metadata['accuracy']) : null;
+        $maxAccuracy = (float) ($_ENV['HRD_MAX_GPS_ACCURACY'] ?? getenv('HRD_MAX_GPS_ACCURACY') ?: 100);
+        if ($accuracy !== null && $accuracy > $maxAccuracy) {
+            throw new HrValidationException('Akurasi lokasi terlalu rendah untuk absensi.', ['location' => ['Akurasi saat ini ' . round($accuracy) . ' meter; maksimum ' . round($maxAccuracy) . ' meter.']]);
+        }
         $qrAction = in_array($metadata['qr_action'] ?? null, ['check_in','check_out'], true) ? $metadata['qr_action'] : null;
         $this->connection->insert('hr_attendance_logs', [
             'attendance_id' => $attendanceId, 'event' => $event, 'server_at' => $serverAt->format('Y-m-d H:i:s'),
@@ -230,5 +236,10 @@ final class AttendanceService
     private function imageStorage(): DataUrlImageStorage
     {
         return $this->images ?? new DataUrlImageStorage();
+    }
+
+    private function calculator(): AttendanceCalculator
+    {
+        return $this->calculator ?? new AttendanceCalculator();
     }
 }

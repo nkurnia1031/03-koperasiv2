@@ -29,6 +29,12 @@ Akun non-anggota dibuat dengan `noAnggota = NULL`, level `Karyawan`, verifikasi,
 3. Pada perangkat baru, masukkan OTP dari email.
 4. Karyawan diarahkan ke `HRD-Dashboard` dan tidak mendapatkan menu koperasi.
 
+### Login-as untuk uji coba Admin
+
+Pada mode development, Admin dapat menekan tombol **Login as** pada baris karyawan aktif. Alur ini hanya mengganti session sementara, tidak mengubah password, OTP, JWT, role, atau data akun. Gunakan tombol **Kembali ke Admin** pada banner kuning untuk mengakhiri sesi uji coba.
+
+Untuk mengaktifkan sementara pada production/demo, tambahkan `HRD_IMPERSONATION_ENABLED=true` pada environment. Setelah pengujian selesai, kembalikan ke `false` atau hapus variabel tersebut.
+
 ## 4. Absensi
 
 1. Buka `HRD-Absensi`.
@@ -77,4 +83,70 @@ vendor\bin\phinx migrate -e testing
 
 Koreksi/approval absensi, status otomatis dari Cuti/Izin/Dinas, kalender libur, QR dinamis bertanda tangan, admin monitor, retention foto, dan integrasi Payroll belum dianggap selesai. Perhitungan dasar 173 jam dan potongan gaji berada di modul Payroll; absensi hanya menyediakan menit yang dapat diaudit.
 
+## 8. Migration production tanpa terminal
+
+Jika hosting tidak menyediakan terminal, gunakan runner web hanya sementara:
+
+1. Atur `MIGRATION_WEB_ENABLED=true` dan `MIGRATION_WEB_SECRET` minimal 32 karakter acak pada environment production.
+2. Login sebagai `Admin`, buka `Migration-Web`, masukkan secret, lalu jalankan setelah backup database.
+3. Runner memakai database aktif dari `.env`, mengunci proses agar tidak berjalan bersamaan, dan hanya menjalankan migration pending Phinx.
+4. Setelah selesai, segera ubah `MIGRATION_WEB_ENABLED=false` atau hapus secret. Jangan menaruh secret pada URL, commit, screenshot, atau log.
+
 Insiden lama—array-to-string, CSRF dari bentuk request, menu hilang, halaman menghasilkan JSON, path cache Blade, dan kegagalan berstatus HTTP 200—tetap dicatat pada rencana 04A dan sudah dilindungi oleh runtime test.
+
+Jika setelah membuka runner migration atau melakukan switch workspace muncul pesan **Silakan login terlebih dahulu** padahal akun Admin masih aktif, muat ulang halaman dan login ulang pada domain production yang sama. Runtime sekarang menormalisasi session Admin berbentuk object maupun array; jangan mencampur host/domain login dan host/domain aplikasi karena cookie session dapat berbeda.
+
+Jika switch menampilkan pesan generik **Terjadi kesalahan pada layanan HRD**, periksa status
+`HrWorkspacePreferences` atau tabel `hr_account_preferences`. Insiden development 9 Agustus
+2026 terjadi karena migration tersebut masih `down` meskipun migration HRD yang lebih baru sudah
+`up`. Jalankan kembali seluruh migration pending dan pastikan status akhirnya `up`. Session kini
+tetap dapat berpindah workspace ketika penyimpanan preferensi opsional gagal; kegagalan database
+dicatat sebagai `[HRD workspace preference]` pada log PHP.
+
+## 9. Pengujian integrasi opsional
+
+Test penuh dapat dijalankan tanpa kredensial dan akan melewati smoke login eksternal secara aman.
+Untuk mengaktifkan test tersebut pada database/host pengujian, isi environment berikut dengan
+akun fixture khusus—jangan memakai atau menulis kredensial production ke repository:
+
+```text
+LOGIN_UNIT_ACCOUNT_ID=
+LOGIN_SMOKE_BASE_URL=
+LOGIN_SMOKE_TURNSTILE_TOKEN=
+LOGIN_SMOKE_USERNAME=
+LOGIN_SMOKE_PASSWORD=
+```
+
+Laporan XLSX dapat diuji dari menu **Laporan HRD**, pilih periode maksimal 93 hari, lalu klik
+**Download Excel**. Payroll masih berstatus draft; tombol slip gaji final belum boleh dianggap
+tersedia sampai finalisasi payroll dan endpoint slip terotorisasi selesai.
+
+## 10. Menjalankan rangkaian redesign
+
+Redesign dijalankan setelah tahap `90` dan sebelum UAT `99`. Kerjakan satu file rencana per
+agent dan berhenti setelah handoff:
+
+```text
+14A -> 14B -> 14C -> 14D -> 14E -> 14F -> 14G -> 14H -> 99
+```
+
+Skill `redesign-existing-projects` sudah dipasang untuk user Codex saat audit `14A`. Pada mesin
+atau user lain, instal revisi terpin memakai skill `skill-installer` sesuai
+`Rencana/REDESIGN/UPSTREAM-LOCK.md`, lalu mulai sesi agent baru.
+
+Sebelum menjalankan tahap:
+
+```powershell
+graphify query "tahap redesign yang akan dijalankan dan area UI terkait" --budget 4000
+$skill = "$env:USERPROFILE\.codex\skills\redesign-existing-projects\SKILL.md"
+Get-FileHash -Algorithm SHA256 -LiteralPath $skill
+```
+
+Hash wajib sama dengan nilai pada lock. Mulai tahap berikutnya dengan:
+
+```text
+Jalankan Rencana/14C-SHELL-NAVIGASI-HRIS.md saja, lalu berhenti dan berikan rekomendasi tahap selanjutnya.
+```
+
+Jangan langsung menjalankan beberapa tahap karena ownership, baseline, dan regresinya sengaja
+dipisahkan. Tahap `14A` dan `14B` sudah selesai; tahap aman berikut adalah `14C`.
