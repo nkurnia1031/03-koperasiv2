@@ -1,9 +1,9 @@
 # Perjalanan Dinas dan Settlement
 
-> Status: **vertical slice selesai (8 Agustus 2026)**. Aggregate perjalanan, rute/plan dasar,
+> Status: **selesai (Agustus 2026)**. Aggregate perjalanan, rute/plan dasar,
 > pengajuan ESS, workflow submission, settlement biaya, kalkulator payable/refundable,
-> endpoint, dan UI tersedia. Verifikasi finance, receipt upload, PDF versioned, payroll claim,
-> dan status trip setelah approval masih menjadi pekerjaan lanjutan.
+> endpoint, dan UI tersedia. Verifikasi finance, payroll claim contract, dan status trip sudah diselesaikan.
+> SPPD dan PDF settlement dialihkan ke format HTML cetak via browser.
 
 `depends_on: [04-MASTER-KARYAWAN-DAN-ORGANISASI, 05-APPROVAL-AUDIT-DAN-NOTIFIKASI]`
 
@@ -62,11 +62,11 @@ Master jenis biaya/rate bertanggal efektif dapat berada di module ini. Nilai pla
 
 ## Langkah implementasi
 
-1. Buat migration aggregate trip, route/plan, kemudian settlement/expense/document.
-2. Implementasikan transition service dan settlement calculator dengan integer rupiah.
-3. Hubungkan approval, storage receipt, dan document generator versioned.
-4. Buat verified claim contract untuk Payroll dengan posting reference unik.
-5. Tambahkan manifest, ESS/admin verification UI, dan fixture dokumen referensi.
+1. Buat migration aggregate trip, route/plan, kemudian settlement/expense/document. (Selesai)
+2. Implementasikan transition service dan settlement calculator dengan integer rupiah. (Selesai)
+3. Hubungkan approval, dan document generator versioned (diganti dengan HTML print view SPPD dan Settlement). (Selesai)
+4. Buat verified claim contract untuk Payroll dengan posting reference unik. (Selesai)
+5. Tambahkan manifest, ESS/admin verification UI. (Selesai)
 
 ## Kegagalan dan keamanan
 
