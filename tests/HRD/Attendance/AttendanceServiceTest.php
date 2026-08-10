@@ -32,16 +32,16 @@ final class AttendanceServiceTest extends TestCase
     public function testCheckInAndCheckOutUseServerClockAndAppendLogs(): void
     {
         $connection = new AttendanceFakeConnection();
-        $morning = $this->service($connection, '2026-08-08 08:00:00');
+        $morning = $this->service($connection, '2026-08-10 08:00:00');
         $attendance = $morning->checkIn(7, ['device_at' => '2030-01-01T00:00:00Z', 'photo_data' => $this->photo(), 'latitude' => 0, 'longitude' => 0]);
 
-        self::assertSame('2026-08-08 08:00:00', $attendance->check_in_at);
+        self::assertSame('2026-08-10 08:00:00', $attendance->check_in_at);
         self::assertCount(1, $connection->logs);
         self::assertSame('check_in', $connection->logs[0]['event']);
 
-        $evening = $this->service($connection, '2026-08-08 17:00:00');
+        $evening = $this->service($connection, '2026-08-10 17:00:00');
         $attendance = $evening->checkOut(7, ['photo_data' => $this->photo(), 'latitude' => 0, 'longitude' => 0]);
-        self::assertSame('2026-08-08 17:00:00', $attendance->check_out_at);
+        self::assertSame('2026-08-10 17:00:00', $attendance->check_out_at);
         self::assertSame(480, $attendance->work_minutes);
         self::assertCount(2, $connection->logs);
     }
@@ -49,7 +49,7 @@ final class AttendanceServiceTest extends TestCase
     public function testDuplicateCheckInIsRejected(): void
     {
         $connection = new AttendanceFakeConnection();
-        $service = $this->service($connection, '2026-08-08 08:00:00');
+        $service = $this->service($connection, '2026-08-10 08:00:00');
         $service->checkIn(7, ['photo_data' => $this->photo(), 'latitude' => 0, 'longitude' => 0]);
 
         $this->expectException(HrConflictException::class);
@@ -59,8 +59,8 @@ final class AttendanceServiceTest extends TestCase
     public function testScheduleCalculatesLateEarlyLeaveAndEffectiveMinutes(): void
     {
         $connection = new AttendanceFakeConnection();
-        $this->service($connection, '2026-08-08 08:13:00')->checkIn(7, ['photo_data' => $this->photo(), 'latitude' => 0, 'longitude' => 0]);
-        $attendance = $this->service($connection, '2026-08-08 16:50:00')->checkOut(7, ['photo_data' => $this->photo(), 'latitude' => 0, 'longitude' => 0]);
+        $this->service($connection, '2026-08-10 08:13:00')->checkIn(7, ['photo_data' => $this->photo(), 'latitude' => 0, 'longitude' => 0]);
+        $attendance = $this->service($connection, '2026-08-10 16:50:00')->checkOut(7, ['photo_data' => $this->photo(), 'latitude' => 0, 'longitude' => 0]);
 
         self::assertSame(3, $attendance->late_minutes);
         self::assertSame(10, $attendance->early_leave_minutes);
@@ -77,7 +77,7 @@ final class AttendanceServiceTest extends TestCase
         ];
         $this->expectException(HrValidationException::class);
         $this->expectExceptionMessage('di luar area absensi');
-        $this->service($connection, '2026-08-08 08:00:00')->checkIn(7, [
+        $this->service($connection, '2026-08-10 08:00:00')->checkIn(7, [
             'photo_data'=>$this->photo(), 'latitude'=>0.01, 'longitude'=>0.01,
         ]);
     }
@@ -86,7 +86,7 @@ final class AttendanceServiceTest extends TestCase
     {
         $this->expectException(HrValidationException::class);
         $this->expectExceptionMessage('Lokasi wajib diaktifkan');
-        $this->service(new AttendanceFakeConnection(), '2026-08-08 08:00:00')->checkIn(7, ['photo_data' => $this->photo()]);
+        $this->service(new AttendanceFakeConnection(), '2026-08-10 08:00:00')->checkIn(7, ['photo_data' => $this->photo()]);
     }
 
     private function service(AttendanceFakeConnection $connection, string $now): AttendanceService

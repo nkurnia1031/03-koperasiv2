@@ -1,0 +1,386 @@
+/* HRIS shell. Scoped so the cooperative workspace remains unchanged. */
+.hris-workspace {
+    background: var(--kj-color-canvas, #f5f7f6);
+    color: var(--kj-color-text, #1f2933);
+    min-height: 100dvh;
+}
+
+.hris-workspace .hris-shell {
+    display: flex;
+    min-height: 100dvh;
+    width: 100%;
+}
+
+.hris-workspace .hris-content-wrapper {
+    background: var(--kj-color-canvas, #f5f7f6);
+    min-height: 100dvh;
+    min-width: 0;
+    width: calc(100% - 17rem);
+}
+
+.hris-workspace #content { flex: 1 0 auto; }
+
+.hris-workspace .hris-sidebar {
+    background: var(--kj-color-primary, #135058);
+    flex: 0 0 17rem;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    position: sticky;
+    top: 0;
+    width: 17rem !important;
+    z-index: 1035;
+}
+
+.hris-workspace .hris-sidebar-brand {
+    background: var(--kj-color-brand-cream, #f1f2b5);
+    border-bottom: 1px solid rgba(31, 41, 51, .12);
+    margin: .75rem;
+    overflow: hidden;
+}
+
+.hris-workspace .hris-sidebar-brand img {
+    display: block;
+    height: 7rem;
+    object-fit: contain;
+    padding: .45rem;
+    width: 100%;
+}
+
+.hris-workspace .hris-sidebar-title {
+    border-bottom: 1px solid rgba(255, 255, 255, .18);
+    color: rgba(255, 255, 255, .76);
+    font-size: .72rem;
+    letter-spacing: .12em;
+    margin: 0 1rem .5rem;
+    text-transform: uppercase;
+}
+
+.hris-workspace .hris-sidebar .nav-item { padding: 0 .75rem; }
+
+.hris-workspace .hris-sidebar .nav-item .nav-link {
+    align-items: center;
+    border-radius: .6rem;
+    display: flex;
+    gap: .65rem;
+    margin: .12rem 0;
+    padding: .72rem .8rem;
+    transition: background-color 180ms ease, color 180ms ease;
+    width: 100%;
+}
+
+.hris-workspace .hris-sidebar .nav-item .nav-link i {
+    color: rgba(255, 255, 255, .62);
+    font-size: .9rem;
+    margin: 0;
+    text-align: center;
+    width: 1.2rem;
+}
+
+.hris-workspace .hris-sidebar .nav-item.active .nav-link,
+.hris-workspace .hris-sidebar .nav-item .nav-link:hover {
+    background: rgba(255, 255, 255, .13);
+    color: #fff;
+}
+
+.hris-workspace .hris-sidebar .nav-item.active .nav-link {
+    box-shadow: inset 3px 0 0 var(--kj-color-brand-cream, #f1f2b5);
+    font-weight: 700;
+}
+
+.hris-workspace .hris-sidebar .nav-item.active .nav-link i,
+.hris-workspace .hris-sidebar .nav-item .nav-link:hover i { color: #fff; }
+
+.hris-workspace .hris-sidebar .sidebar-divider {
+    border-color: rgba(255, 255, 255, .16);
+    margin-left: 1rem;
+    margin-right: 1rem;
+}
+
+.hris-workspace .hris-sidebar-switch {
+    border-radius: .55rem;
+    font-weight: 600;
+    min-height: 2.5rem;
+}
+
+.hris-workspace .hris-topbar {
+    border-bottom: 1px solid var(--kj-color-border, #d9e2e1);
+    box-shadow: 0 2px 10px rgba(31, 41, 51, .04);
+    min-height: 4.75rem;
+    padding: .65rem clamp(1rem, 2vw, 2rem);
+    position: sticky;
+    top: 0;
+    z-index: 1025;
+}
+
+.hris-workspace #sidebarToggleTop {
+    color: var(--kj-color-primary, #135058);
+    height: 2.6rem;
+    width: 2.6rem;
+}
+
+.hris-workspace .hris-topbar-heading { min-width: 0; }
+
+.hris-workspace .hris-topbar-eyebrow {
+    color: var(--kj-color-text-muted, #66737f);
+    display: block;
+    font-size: .66rem;
+    font-weight: 700;
+    letter-spacing: .09em;
+    line-height: 1;
+    margin-bottom: .28rem;
+    text-transform: uppercase;
+}
+
+.hris-workspace .hris-topbar-heading h1 {
+    color: var(--kj-color-text, #1f2933);
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hris-workspace .hris-topbar-heading h1 i {
+    color: var(--kj-color-accent, #2d8f9c);
+    margin-right: .55rem;
+}
+
+.hris-workspace .hris-current-time {
+    align-items: center;
+    border-right: 1px solid var(--kj-color-border, #d9e2e1);
+    color: var(--kj-color-text-muted, #66737f);
+    font-size: .76rem;
+    gap: .4rem;
+    margin-right: 1rem;
+    padding-right: 1rem;
+}
+
+.hris-workspace .hris-account-summary {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    max-width: 12rem;
+}
+
+.hris-workspace .hris-account-name {
+    color: var(--kj-color-text, #1f2933);
+    font-size: .8rem;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hris-workspace .hris-account-role {
+    color: var(--kj-color-text-muted, #66737f);
+    font-size: .68rem;
+    margin-top: .18rem;
+}
+
+.hris-workspace .hris-workspace-switch,
+.hris-workspace .hris-logout-button {
+    border-radius: .55rem;
+    min-height: 2.35rem;
+}
+
+.hris-workspace .hris-main-content {
+    margin: 0 auto;
+    max-width: 92rem;
+    padding: clamp(1rem, 2.2vw, 2rem);
+    width: 100%;
+}
+
+.hris-workspace .hris-main-content:focus { outline: 0; }
+
+.hris-workspace .hris-impersonation-banner {
+    align-items: center;
+    border: 0;
+    border-radius: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin: 0;
+    padding: .75rem clamp(1rem, 2vw, 2rem);
+}
+
+.hris-workspace .hris-footer {
+    border-top: 1px solid var(--kj-color-border, #d9e2e1);
+    color: var(--kj-color-text-muted, #66737f);
+    padding: 1.25rem 1rem;
+}
+
+.hris-bottom-nav,
+.hris-drawer-backdrop { display: none; }
+
+.hris-error-page {
+    align-items: center;
+    background: var(--kj-color-canvas, #f5f7f6);
+    display: flex;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: 1.25rem;
+}
+
+.hris-error-card {
+    background: #fff;
+    border: 1px solid var(--kj-color-border, #d9e2e1);
+    border-radius: .9rem;
+    box-shadow: 0 18px 45px rgba(31, 41, 51, .09);
+    max-width: 40rem;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    width: 100%;
+}
+
+.hris-error-card .hris-error-brand {
+    color: var(--kj-color-primary, #135058);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.hris-error-card h1 {
+    color: var(--kj-color-text, #1f2933);
+    font-size: clamp(1.45rem, 4vw, 2rem);
+    margin: .7rem 0 .8rem;
+}
+
+.hris-error-card p {
+    color: var(--kj-color-text-muted, #66737f);
+    line-height: 1.7;
+}
+
+@media (min-width: 992px) {
+    .hris-workspace .hris-sidebar.toggled {
+        flex-basis: 6.5rem;
+        width: 6.5rem !important;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .hris-workspace #wrapper {
+        min-height: 100dvh;
+        padding: 0 0 calc(4.25rem + env(safe-area-inset-bottom));
+    }
+
+    .hris-workspace .hris-content-wrapper { width: 100%; }
+
+    .hris-workspace .hris-sidebar,
+    .hris-workspace .hris-sidebar.toggled {
+        box-shadow: 16px 0 36px rgba(15, 65, 71, .2);
+        height: 100dvh;
+        left: 0;
+        max-width: min(19rem, 86vw);
+        position: fixed;
+        top: 0;
+        transform: translateX(-105%);
+        transition: transform 210ms ease;
+        width: min(19rem, 86vw) !important;
+        z-index: 1060;
+    }
+
+    .hris-workspace.hris-drawer-open .hris-sidebar,
+    .hris-workspace.hris-drawer-open .hris-sidebar.toggled { transform: translateX(0); }
+
+    .hris-workspace.hris-drawer-open { overflow: hidden; }
+
+    .hris-workspace .hris-sidebar .nav-item .nav-link {
+        text-align: left;
+        width: 100%;
+    }
+
+    .hris-workspace .hris-sidebar .nav-item .nav-link span {
+        display: inline;
+        font-size: .84rem;
+    }
+
+    .hris-workspace .hris-drawer-backdrop {
+        background: rgba(17, 34, 38, .48);
+        border: 0;
+        display: block;
+        inset: 0;
+        opacity: 0;
+        pointer-events: none;
+        position: fixed;
+        transition: opacity 210ms ease;
+        width: 100%;
+        z-index: 1050;
+    }
+
+    .hris-workspace.hris-drawer-open .hris-drawer-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .hris-workspace .hris-bottom-nav {
+        align-items: stretch;
+        background: rgba(255, 255, 255, .98);
+        border-top: 1px solid var(--kj-color-border, #d9e2e1);
+        bottom: 0;
+        box-shadow: 0 -8px 24px rgba(31, 41, 51, .08);
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+        left: 0;
+        min-height: calc(4.25rem + env(safe-area-inset-bottom));
+        padding: .34rem .25rem calc(.34rem + env(safe-area-inset-bottom));
+        position: fixed;
+        right: 0;
+        z-index: 1040;
+    }
+
+    .hris-workspace .hris-bottom-link {
+        align-items: center;
+        background: transparent;
+        border: 0;
+        border-radius: .5rem;
+        color: var(--kj-color-text-muted, #66737f);
+        display: flex;
+        flex-direction: column;
+        font-size: .66rem;
+        font-weight: 600;
+        gap: .25rem;
+        justify-content: center;
+        min-width: 0;
+        padding: .25rem .15rem;
+        text-decoration: none;
+    }
+
+    .hris-workspace .hris-bottom-link i {
+        color: var(--kj-color-accent, #2d8f9c);
+        font-size: 1rem;
+    }
+
+    .hris-workspace .hris-bottom-link.active,
+    .hris-workspace .hris-bottom-link:hover {
+        background: rgba(19, 80, 88, .08);
+        color: var(--kj-color-primary, #135058);
+        text-decoration: none;
+    }
+
+    .hris-workspace .hris-bottom-link.active i { color: var(--kj-color-primary, #135058); }
+
+    .hris-workspace .hris-topbar {
+        min-height: 4.25rem;
+        padding: .55rem .75rem;
+    }
+
+    .hris-workspace .hris-account-summary { max-width: 7.5rem; }
+    .hris-workspace .hris-main-content { padding: 1rem; }
+    .hris-workspace .scroll-to-top { bottom: calc(4.8rem + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 575.98px) {
+    .hris-workspace .hris-topbar-eyebrow,
+    .hris-workspace .hris-account-role { display: none; }
+    .hris-workspace .hris-account-name { font-size: .72rem; }
+    .hris-workspace .hris-topbar-heading h1 i { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hris-workspace .hris-sidebar,
+    .hris-workspace .hris-drawer-backdrop,
+    .hris-workspace .hris-sidebar .nav-link { transition: none !important; }
+}

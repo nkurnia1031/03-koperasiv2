@@ -132,7 +132,7 @@ final class ModuleRegistry
                 throw new HrManifestException("Permission route {$routeName} tidak terdaftar pada {$manifestPath}");
             }
             $response = $route['response'];
-            if (!is_string($response) || !in_array($response, ['html', 'json', 'redirect'], true)) {
+            if (!is_string($response) || !in_array($response, ['html', 'json', 'redirect', 'file'], true)) {
                 throw new HrManifestException("Tipe response route {$routeName} tidak valid pada {$manifestPath}");
             }
             $route['methods'] = $methods;

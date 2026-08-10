@@ -8,6 +8,17 @@ Graphify is mandatory for every task concerning this repository, for both the ma
 4. Delegation prompts must explicitly require the delegated agent to consult Graphify first. Never assume an experienced or previously initialized agent remembers this policy.
 5. Report briefly when Graphify is unavailable or stale; do not silently bypass it.
 
+## Redesign stages 14A-14H
+
+Tasks from `Rencana/14A-AUDIT-UI-DAN-BASELINE.md` through
+`Rencana/14H-AKSESIBILITAS-REGRESI-DAN-HANDOFF.md` must run Graphify first and then load the
+installed skill `redesign-existing-projects`. The approved upstream commit and SHA-256 are
+locked in `Rencana/REDESIGN/UPSTREAM-LOCK.md`.
+
+If that skill is missing or its hash differs, stop before editing UI files. Install the pinned
+revision with the built-in `skill-installer`, restart the agent session, and verify the hash.
+Do not silently substitute another TasteSkill variant or an unpinned upstream `main`.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

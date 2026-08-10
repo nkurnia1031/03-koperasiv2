@@ -274,7 +274,8 @@ class Anggota
         $sql = "SELECT DATE(a.created_at) as tgl, COUNT(DISTINCT a.idAnggota) as jum
         FROM anggota a
         JOIN verifikasi v ON v.idAnggota = a.idAnggota
-        WHERE a.level != 'Admin' and  a.level!='Management'
+        WHERE a.noAnggota IS NOT NULL AND a.noAnggota <> ''
+        AND a.level != 'Admin' and  a.level!='Management'
         AND DATE(a.created_at) >= '$tgl'
         AND DATE(a.created_at) <= CURDATE()
         GROUP BY DATE(a.created_at)
@@ -339,7 +340,8 @@ class Anggota
 
         $data['key'] = $data['data']->data->first();
         $anggota     = $db->run("SELECT idAnggota, simpananPokok, modalPenyertaan, saldoAwal
-                     FROM anggota WHERE  level != 'Admin' and  level!='Management' and status='Aktif'");
+                     FROM anggota WHERE noAnggota IS NOT NULL AND noAnggota <> ''
+                     and level != 'Admin' and level!='Management' and status='Aktif'");
 
         $totalSim        = 0;
         $totalWajib      = 0;

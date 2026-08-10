@@ -16,5 +16,8 @@ final class MasterDataContractTest extends TestCase
         self::assertNotNull($module);
         self::assertContains('hrd.assignment.manage', $module['permissions']);
         self::assertArrayHasKey('HRD-MasterData-Assignment', $module['routes']);
+        self::assertArrayHasKey('HRD-Organisasi', $module['routes']);
+        self::assertArrayHasKey('HRD-Organisasi-Restore', $module['routes']);
+        self::assertSame('HRD-Organisasi', $module['navigation'][0]['route']);
     }
 }

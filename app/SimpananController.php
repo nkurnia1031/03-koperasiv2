@@ -95,7 +95,7 @@ class SimpananController
         }
 
         $data['anggota']->setSelect('idAnggota,nama,nomorPekerja,saldoAwal,simpananPokok,modalPenyertaan');
-        $data['anggota']->setStatement($data['anggota']->getStatement()->with("status='Aktif' and level!='Admin' and  level!='Management' "));
+        $data['anggota']->setStatement($data['anggota']->getStatement()->with("noAnggota IS NOT NULL and noAnggota <> '' and status='Aktif' and level!='Admin' and level!='Management' "));
         $data['anggota']->all();
         $data['settings'] = new Settings;
         $data['request']['nominal'] = $data['settings']->GetVal('nominal_simpanan_wajib');

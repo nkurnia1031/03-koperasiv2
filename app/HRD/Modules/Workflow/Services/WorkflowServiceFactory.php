@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace app\HRD\Modules\Workflow\Services;
+
+use app\HRD\Modules\BusinessTrip\Services\BusinessTripApprovalDecisionHandler;
+use app\HRD\Modules\Leave\Services\LeaveApprovalDecisionHandler;
+use app\HRD\Modules\Overtime\Services\OvertimeApprovalDecisionHandler;
+use app\HRD\Modules\Workflow\Repositories\WorkflowRepository;
+use app\HRD\Support\TransactionManager;
+
+final class WorkflowServiceFactory
+{
+    public static function make(object $connection): WorkflowService
+    {
+        $synchronizer = new ApprovalDecisionSynchronizer([
+            new LeaveApprovalDecisionHandler($connection),
+            new OvertimeApprovalDecisionHandler($connection),
+            new BusinessTripApprovalDecisionHandler($connection),
+        ]);
+
+        return new WorkflowService(
+            $connection,
+            new WorkflowRepository($connection),
+            new TransactionManager($connection),
+            $synchronizer
+        );
+    }
+}

@@ -143,7 +143,7 @@ class AnggotaNew extends ModelNew
     {
         $db = new self;
         $db->setSelect('*');
-        $db->setStatement($db->getStatement()->with("idAnggota not IN (SELECT idAnggota FROM verifikasi) and level!='admin'"));
+        $db->setStatement($db->getStatement()->with("noAnggota IS NOT NULL and noAnggota <> '' and idAnggota not IN (SELECT idAnggota FROM verifikasi) and level!='admin'"));
         $db->all();
 
         return $db->data;

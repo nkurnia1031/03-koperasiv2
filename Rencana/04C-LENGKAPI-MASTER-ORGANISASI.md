@@ -2,11 +2,13 @@
 
 `depends_on: [04B-DEMO-TAMBAH-KARYAWAN]`
 
-`status: belum dikerjakan`
+`status: selesai — 8 Agustus 2026`
 
 ## Hasil akhir dan acceptance criteria
 
-Admin HRD dapat mengelola departemen, jabatan, grade, lokasi, jadwal, hari libur, detail karyawan, dan assignment bertanggal efektif. Archive/restore aman, histori tetap utuh, dan menu Organisasi baru dipublikasikan setelah seluruh endpoint siap.
+Admin HRD dapat mengelola departemen, jabatan, grade, lokasi, jadwal, hari libur, detail karyawan, dan assignment bertanggal efektif. Archive/restore aman, histori tetap utuh, dan menu Organisasi sudah dipublikasikan.
+
+Implementasi selesai pada modul MasterData. Migration `20260810021000_hr_master_data_hardening` menambahkan status archive/restore pada hari libur.
 
 ## Graphify dan konteks
 

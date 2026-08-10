@@ -1,5 +1,10 @@
 # Lembur
 
+> Status: **vertical slice selesai (8 Agustus 2026)**. Rule versioned, evidence dari absensi,
+> pengajuan ESS, kalkulator immutable preview, workflow submission, pembatalan pending,
+> endpoint, dan UI tersedia. Sinkronisasi keputusan approval ke amount final/payroll lock,
+> admin rule UI, PDF, serta DTO Payroll masih menjadi pekerjaan lanjutan.
+
 `depends_on: [05-APPROVAL-AUDIT-DAN-NOTIFIKASI, 07-ABSENSI-DAN-JADWAL-KERJA]`
 
 ## Hasil akhir
@@ -76,3 +81,10 @@ Status: `draft`, `submitted`, `in_approval`, `approved`, `rejected`, `returned`,
 ## Verifikasi dan handoff
 
 Jalankan migration `up/down/up`, unit test calculation dengan fixture policy, transition/endpoint test, lint, dan `graphify update .`. Handoff memberikan DTO `ApprovedOvertimeForPayroll` dan daftar detail visual yang masih perlu konfirmasi UAT dari `lembur.pdf`.
+
+## Implementasi sinkronisasi approval
+
+Sejak hardening 9 Agustus 2026, langkah workflow terakhir mengubah lembur menjadi
+`approved`, `rejected`, atau `returned` secara transaksional dan mengisi `approved_at` hanya
+untuk approval final. Perhitungan nominal final, snapshot gaji, payroll lock, dan DTO payroll
+belum selesai dan tidak boleh dianggap aktif hanya karena status sudah approved.

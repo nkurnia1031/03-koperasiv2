@@ -74,7 +74,7 @@ final class EmployeeAttendanceDatabaseTest extends TestCase
             'password_confirmation' => $password,
             'employee_number' => 'EMP-' . $suffix,
             'employment_status' => 'active',
-            'join_date' => '2026-08-08',
+            'join_date' => '2026-08-10',
         ];
         $this->workerNumber = $input['worker_number'];
         $gate = new class implements PermissionGate {
@@ -112,8 +112,8 @@ final class EmployeeAttendanceDatabaseTest extends TestCase
         self::assertNotEmpty($this->connection->run('SELECT id FROM hr_employee_assignments WHERE employee_id=? AND schedule_id IS NOT NULL', $employeeId));
 
         $images = new DataUrlImageStorage($this->imageRoot);
-        $morning = new AttendanceService($this->connection, new AttendanceRepository($this->connection), new TransactionManager($this->connection), $gate, new DateTimeImmutable('2026-08-08 08:00:00', new DateTimeZone('Asia/Jakarta')), $images);
-        $evening = new AttendanceService($this->connection, new AttendanceRepository($this->connection), new TransactionManager($this->connection), $gate, new DateTimeImmutable('2026-08-08 17:00:00', new DateTimeZone('Asia/Jakarta')), $images);
+        $morning = new AttendanceService($this->connection, new AttendanceRepository($this->connection), new TransactionManager($this->connection), $gate, new DateTimeImmutable('2026-08-10 08:00:00', new DateTimeZone('Asia/Jakarta')), $images);
+        $evening = new AttendanceService($this->connection, new AttendanceRepository($this->connection), new TransactionManager($this->connection), $gate, new DateTimeImmutable('2026-08-10 17:00:00', new DateTimeZone('Asia/Jakarta')), $images);
         $photo = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
         $morning->checkIn($this->accountId, ['photo_data' => $photo, 'latitude' => 0, 'longitude' => 0]);
         $attendance = $evening->checkOut($this->accountId, ['photo_data' => $photo, 'latitude' => 0, 'longitude' => 0]);

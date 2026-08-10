@@ -61,6 +61,17 @@ final class AttendanceRepository
         return $schedule;
     }
 
+    public function holiday(string $workDate, ?int $locationId = null): ?object
+    {
+        return $this->first($this->connection->run(
+            'SELECT id, holiday_date, name, location_id, is_collective_leave FROM hr_holidays
+             WHERE holiday_date = ? AND active = 1 AND deleted_at IS NULL
+             AND (location_id IS NULL OR location_id = ?) ORDER BY location_id IS NOT NULL DESC LIMIT 1',
+            $workDate,
+            $locationId
+        ));
+    }
+
     /** @return list<object> */
     public function history(int $employeeId, int $limit = 31): array
     {

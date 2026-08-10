@@ -1,5 +1,10 @@
 # Dashboard, Laporan, dan Export HRD
 
+> Status: **vertical slice dan integrasi XLSX selesai (8 Agustus 2026)**. Dashboard operasional,
+> laporan absensi dengan batas periode, permission reporting, dan builder XLSX aman dari
+> formula injection tersedia. Dispatcher mendukung respons file dan route download XLSX
+> absensi telah aktif. PDF, reporting domain lain, dan scope organisasi terperinci belum selesai.
+
 `depends_on: [06-WORKSPACE-SWITCH-DAN-NAVIGASI, 07-ABSENSI-DAN-JADWAL-KERJA, 08-CUTI-DAN-IZIN, 09-LEMBUR, 10-PERJALANAN-DINAS-DAN-SETTLEMENT, 11-PAYROLL-DAN-SLIP-GAJI]`
 
 ## Hasil akhir

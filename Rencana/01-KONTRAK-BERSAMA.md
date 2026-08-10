@@ -79,9 +79,20 @@ Controller halaman HRD mewarisi `app\HRD\Http\HrdController`, yang sendiri mewar
 ## UI dan aksesibilitas
 
 - Pertahankan BladeOne, Bootstrap, dan pola JavaScript yang sudah tersedia; jangan menambah framework frontend.
+- Gunakan design token terpusat dengan arah profesional-tenang: teal `#135058`, hover
+  `#0F4147`, aksen `#2D8F9C`, krem `#F1F2B5`, canvas `#F5F7F6`, teks `#1F2933`, muted
+  `#66737F`, dan border `#D9E2E1`.
+- Tipografi aplikasi memakai Plus Jakarta Sans dengan fallback sistem. Angka finansial dan
+  statistik memakai tabular figures. Jangan membuat dark mode pada rangkaian redesign ini.
+- Perubahan visual bersifat additive dan scoped. Jangan override Bootstrap secara global atau
+  membuat abstraksi Blade/CSS sebelum pola benar-benar dipakai minimal tiga tempat.
 - Desktop dan mobile harus memiliki urutan fokus, label form, error dekat input, empty/loading/error state, serta tombol submit yang mencegah double submit.
 - Tabel besar memiliki filter periode/status, pagination, sticky action seperlunya, dan tampilan kartu/scroll yang tetap terbaca di mobile.
 - Nilai sensitif seperti gaji, NPWP, rekening, dan dokumen hanya ditampilkan berdasarkan permission khusus.
+- Semua kontrol memiliki focus ring terlihat dan kontras WCAG AA. Motion dibatasi 150-250 ms
+  dan harus menghormati `prefers-reduced-motion`.
+- Redesign tidak boleh mengubah route, response type, payload, formula, permission, kamera,
+  GPS, atau aturan bisnis. HTML tetap HTML dan route `-Api` tetap JSON.
 
 ## Pengujian minimum
 
