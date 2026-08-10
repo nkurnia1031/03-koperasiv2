@@ -10,7 +10,7 @@ use app\HRD\Modules\Workflow\Contracts\ApprovalDecisionHandler;
 
 final class OvertimeApprovalDecisionHandler implements ApprovalDecisionHandler
 {
-    public function __construct(private readonly object $connection)
+    public function __construct(private readonly object $connection, private readonly ?OvertimeCalculator $calculator = null)
     {
     }
 
@@ -41,6 +41,50 @@ final class OvertimeApprovalDecisionHandler implements ApprovalDecisionHandler
             'status' => $decision->status,
             'approved_at' => $decision->status === 'approved' ? $decision->occurredAt : null,
         ], ['id' => $decision->entityId, 'approval_request_id' => $decision->requestId]);
+
+        if ($decision->status === 'approved') {
+            $calculation = $this->first($this->connection->run(
+                'SELECT * FROM hr_overtime_calculations WHERE overtime_id = ? LIMIT 1 FOR UPDATE',
+                $decision->entityId
+            ));
+            $employee = $this->first($this->connection->run(
+                'SELECT * FROM hr_employees WHERE id = ? LIMIT 1',
+                $request->employee_id
+            ));
+
+            if ($calculation && $employee) {
+                // Fetch employee salary for accurate overtime amount calculation
+                $salary = $this->first($this->connection->run(
+                    'SELECT * FROM hr_salaries WHERE employee_id = ? AND active = 1 LIMIT 1',
+                    $request->employee_id
+                ));
+
+                $baseSalary = (float)($salary->base_amount ?? 0);
+                $fixedAllowance = (float)($salary->fixed_allowance_amount ?? 0);
+
+                $rule = json_decode((string)$calculation->rule_snapshot, true);
+                if ($rule) {
+                    $calc = $this->calculator ?? new OvertimeCalculator();
+                    $result = $calc->calculate(
+                        (int)$request->actual_minutes,
+                        $baseSalary,
+                        $fixedAllowance,
+                        (float)($rule['divisor'] ?? 173),
+                        (float)($rule['multiplier'] ?? 1.5),
+                        (int)($rule['rounding_minutes'] ?? 1),
+                        isset($rule['minimum_minutes']) ? (int)$rule['minimum_minutes'] : null,
+                        isset($rule['maximum_minutes']) ? (int)$rule['maximum_minutes'] : null
+                    );
+
+                    $this->connection->update('hr_overtime_calculations', [
+                        'eligible_minutes' => $result['minutes'],
+                        'base_amount' => $result['base_amount'],
+                        'amount' => $result['amount'],
+                        'calculated_at' => date('Y-m-d H:i:s')
+                    ], ['id' => $calculation->id]);
+                }
+            }
+        }
     }
 
     private function first(mixed $rows): ?object
