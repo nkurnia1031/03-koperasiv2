@@ -1,5 +1,12 @@
 # Employee Self-Service (ESS)
 
+> Status: **vertical slice beranda pribadi selesai (8 Agustus 2026)**. Route HTML/API,
+> guard actor-ke-karyawan, ringkasan absensi/cuti/pengajuan, approval, notifikasi, dan status
+> payroll pribadi tersedia. ESS tidak membuat mutasi bisnis atau schema transaksi baru; form,
+> kamera/GPS, dan pembatalan tetap milik modul domain. Attachment terotorisasi, koreksi
+> absensi dan slip payroll final tetap menjadi pekerjaan hardening/UAT. Integrasi keputusan
+> approval final ke Cuti, Lembur, dan Perjalanan Dinas selesai pada 9 Agustus 2026.
+
 `depends_on: [06-WORKSPACE-SWITCH-DAN-NAVIGASI, 07-ABSENSI-DAN-JADWAL-KERJA, 08-CUTI-DAN-IZIN, 09-LEMBUR, 10-PERJALANAN-DINAS-DAN-SETTLEMENT, 11-PAYROLL-DAN-SLIP-GAJI]`
 
 ## Hasil akhir
@@ -74,3 +81,23 @@ Route memakai prefix `HRD-ESS-*`. ESS tidak membuat event bisnis sendiri; seluru
 ## Verifikasi dan handoff
 
 Jalankan lint, facade/authorization/IDOR test, render responsive smoke test pada desktop dan mobile, lalu `graphify update .`. Handoff menyertakan route map user journey dan daftar endpoint domain yang digunakan; tidak boleh ada schema baru tanpa persetujuan integrator.
+
+## Implementasi aktual
+
+- `HRD-ESS` adalah halaman HTML dan `HRD-ESS-Api` khusus JSON; keduanya memakai
+  permission `hrd.ess.self` yang diberikan kepada `employee`, `manager`, dan `super_admin`.
+- Facade hanya membaca data milik actor melalui mapping `anggota.idAnggota → hr_employees`.
+  Parameter `employee_id` dari browser tidak diterima, sehingga halaman tidak membuka jalur IDOR.
+- Beranda menautkan ke endpoint pemilik: `HRD-Absensi`, `HRD-Leave`, `HRD-Overtime`,
+  `HRD-BusinessTrip`, dan `HRD-Notifikasi`. Tidak ada form besar atau perhitungan domain
+  yang disalin ke ESS.
+- Status payroll ditampilkan tanpa nominal dan tanpa file karena payroll masih draft. Dispatcher
+  sudah mendukung response file, tetapi generator slip final dan endpoint terotorisasi belum
+  tersedia. Jangan menambahkan download slip semu.
+
+## Handoff ESS
+
+- Migration: `20260810110000_hr_employee_self_service.php` (hanya seed permission; tidak membuat tabel).
+- Route: `HRD-ESS` (GET HTML), `HRD-ESS-Api` (GET JSON).
+- UAT tersisa: dua employee berbeda, actor tanpa profil/nonaktif, role approver ganda, viewport
+  360–430 px, serta akses slip/attachment setelah endpoint file yang terotorisasi tersedia.

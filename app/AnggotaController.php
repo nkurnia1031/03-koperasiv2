@@ -52,7 +52,7 @@ class AnggotaController extends Controller
         $data['filter'] = unserialize($data['filter']);
         foreach ($data['select'] as $k) {
             $data['filter'][$k]->type = 'select';
-            $data['filter'][$k]->isi = $db->run("SELECT DISTINCT $k FROM  $tb where level!='Admin' and  level!='Management' ORDER BY $k ASC");
+            $data['filter'][$k]->isi = $db->run("SELECT DISTINCT $k FROM $tb WHERE noAnggota IS NOT NULL AND noAnggota <> '' AND level!='Admin' AND level!='Management' ORDER BY $k ASC");
             // $data['filter'][$k]->isi = $db->run("SELECT DISTINCT $k FROM  $tb  ORDER BY $k ASC");
             $data['filter'][$k]->isi = collect($data['filter'][$k]->isi)->pluck($k)->toArray();
         }
@@ -125,7 +125,7 @@ class AnggotaController extends Controller
                 }
             }
         }
-        $where->with(" level!='Admin' and  level!='Management' ");
+        $where->with(" noAnggota IS NOT NULL and noAnggota <> '' and level!='Admin' and level!='Management' ");
         $AfterWhere->with("ORDER BY {$data['data']->getDB()->escapeIdentifier($data['request']['SortBy'])} {$data['request']['SortWith']} limit ?", $data['request']['limit']);
         $idNot = AnggotaNew::getBelumVerif()->pluck('idAnggota')->toArray();
         if ($data['request']['verif'] === 'false') {

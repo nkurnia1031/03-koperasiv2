@@ -1,5 +1,10 @@
 # Payroll dan Slip Gaji
 
+> Status: **fondasi payroll draft selesai (8 Agustus 2026)**. Komponen, policy versioned,
+> periode, payroll/detail/snapshot, kalkulator draft, endpoint, dan UI review tersedia.
+> Finalisasi, BPJS/PPh21, input lembur/cuti/dinas yang sudah disetujui, slip PDF, dan transfer
+> tetap dinonaktifkan sampai kebijakan produksi disetujui pada UAT.
+
 `depends_on: [07-ABSENSI-DAN-JADWAL-KERJA, 08-CUTI-DAN-IZIN, 09-LEMBUR, 10-PERJALANAN-DINAS-DAN-SETTLEMENT]`
 
 ## Hasil akhir

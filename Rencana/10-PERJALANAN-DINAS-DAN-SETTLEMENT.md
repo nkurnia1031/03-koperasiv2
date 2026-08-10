@@ -1,5 +1,10 @@
 # Perjalanan Dinas dan Settlement
 
+> Status: **vertical slice selesai (8 Agustus 2026)**. Aggregate perjalanan, rute/plan dasar,
+> pengajuan ESS, workflow submission, settlement biaya, kalkulator payable/refundable,
+> endpoint, dan UI tersedia. Verifikasi finance, receipt upload, PDF versioned, payroll claim,
+> dan status trip setelah approval masih menjadi pekerjaan lanjutan.
+
 `depends_on: [04-MASTER-KARYAWAN-DAN-ORGANISASI, 05-APPROVAL-AUDIT-DAN-NOTIFIKASI]`
 
 ## Hasil akhir
@@ -81,3 +86,10 @@ Master jenis biaya/rate bertanggal efektif dapat berada di module ini. Nilai pla
 ## Verifikasi dan handoff
 
 Jalankan migration `up/down/up`, calculator/transition/upload/document test, lint, dan `graphify update .`. Handoff menyertakan DTO `VerifiedTripClaimForPayroll`, sample PDF nonproduksi, serta daftar rate/approval yang perlu UAT.
+
+## Implementasi sinkronisasi approval
+
+Sejak hardening 9 Agustus 2026, langkah workflow terakhir mengubah perjalanan menjadi
+`approved`, `rejected`, atau `returned` secara transaksional dan mengisi `approved_at` hanya
+untuk approval final. Pembuatan SPPD, receipt/PDF, verifikasi settlement, dan claim payroll
+tetap merupakan pekerjaan lanjutan domain perjalanan.

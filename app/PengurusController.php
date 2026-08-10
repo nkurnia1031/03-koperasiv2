@@ -54,7 +54,7 @@ class PengurusController
         $data['filter'] = unserialize($data['filter']);
         foreach ($data['select'] as $k) {
             $data['filter'][$k]->type = 'select';
-            $data['filter'][$k]->isi = $db->run("SELECT DISTINCT $k FROM  $tb where level!='Anggota' and level!='Pengawas' and level!='Admin' and level!='Management' ORDER BY $k ASC");
+            $data['filter'][$k]->isi = $db->run("SELECT DISTINCT $k FROM $tb WHERE noAnggota IS NOT NULL AND noAnggota <> '' AND level!='Anggota' and level!='Pengawas' and level!='Admin' and level!='Management' ORDER BY $k ASC");
             $data['filter'][$k]->isi = collect($data['filter'][$k]->isi)->pluck($k)->toArray();
         }
         return $data['filter'];
@@ -102,7 +102,7 @@ class PengurusController
                 }
             }
         }
-        $where->with(" level!='Anggota' and level!='Pengawas' and level!='Admin' and level!='Management' ");
+        $where->with(" noAnggota IS NOT NULL and noAnggota <> '' and level!='Anggota' and level!='Pengawas' and level!='Admin' and level!='Management' ");
         $AfterWhere->with("ORDER BY {$data['data']->getDB()->escapeIdentifier($data['request']['SortBy'])} {$data['request']['SortWith']} limit ?", $data['request']['limit']);
         $data['data']->setStatement($where);
         $data['data']->setStatementAfter($AfterWhere);

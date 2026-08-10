@@ -6,9 +6,9 @@
 
 User yang berhak dapat berpindah antara **Kelola Koperasi** dan **Kelola HRD** tanpa login ulang. Workspace hanya mengubah konteks UI/default route; permission tetap menentukan akses sebenarnya.
 
-## Status aktual: partial demo
+## Status aktual: fondasi selesai (8 Agustus 2026)
 
-Dashboard, switch session, manifest navigation, dan sidebar HRD sudah dapat diuji setelah koreksi `04A`. Audit switch, fallback role revoked, preferensi workspace/login non-anggota, dan integrasi final belum selesai karena tahap `05` belum tersedia. Jangan menyatakan tahap `06` selesai dan jangan menambahkan menu fitur yang belum siap.
+Dashboard, switch session, manifest navigation, dan sidebar HRD sudah dapat diuji setelah koreksi `04A`. Fondasi tahap ini sekarang juga memiliki preferensi workspace tervalidasi, audit event `hr.workspace.switched`, fallback ketika role/preferensi dicabut, dan smoke render dashboard. Pemasangan final pada layout/login pusat serta pengujian browser production tetap menjadi tanggung jawab tahap `90`.
 
 ## Graphify dan konteks
 
@@ -77,3 +77,10 @@ Manifest mendaftarkan permission `hrd.workspace.access`, route dashboard dan swi
 ## Verifikasi dan handoff
 
 Jalankan lint, test Workspace, render test partial, dan `graphify update .`. Handoff menyertakan tiga titik pemasangan layout/login yang harus dikerjakan `90`, beserta screenshot atau HTML fixture switcher desktop/mobile.
+
+## Handoff aktual
+
+- Migration `20260810041000_hr_workspace_preferences` membuat preferensi terakhir per akun.
+- `WorkspaceContext::defaultFor()` hanya memakai preferensi bila workspace masih diizinkan.
+- Controller mencatat perpindahan ke `hr_audit_logs` tanpa menyimpan isi session.
+- Integrator `90` tetap perlu memeriksa bootstrap login, layout koperasi, dan browser production.

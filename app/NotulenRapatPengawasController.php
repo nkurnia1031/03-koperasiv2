@@ -28,7 +28,7 @@ class NotulenRapatPengawasController extends Controller
         $this->SortBy = 'tanggal';
         $this->selectWhere = [];
 
-        $this->tambahan['pengawas'] = $this->getDB()->run("SELECT nama FROM anggota WHERE level IN ('Pengawas')  ORDER BY nama ASC");
+        $this->tambahan['pengawas'] = $this->getDB()->run("SELECT nama FROM anggota WHERE noAnggota IS NOT NULL AND noAnggota <> '' AND level IN ('Pengawas') ORDER BY nama ASC");
         $this->tambahan['pengawas'] = collect($this->tambahan['pengawas'])->map(function ($item) {
             return $item = $item->nama;
         })->toArray();

@@ -4,8 +4,11 @@ use PHPUnit\Framework\TestCase;
 use app\Master;
 use eftec\bladeone\BladeOne;
 use app\Crud as Crud;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
-
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
 class MasterControllerTest extends TestCase
 {
     protected $controller;
@@ -99,10 +102,10 @@ class MasterControllerTest extends TestCase
         // Setup ulang controller (karena mock sebelumnya ditutup)
         $this->controller = new \app\Master();
 
-        // Session dummy
-        $_SESSION['temp_login'] = (object)['idAnggota' => 398, 'username' => 'tesuser'];
-        $Session = $_SESSION;
-        $Request = (object)['otp' => '123456', 'token' => 'validtoken'];
+        $accountId = getenv('LOGIN_UNIT_ACCOUNT_ID');
+        if (!is_string($accountId) || !ctype_digit($accountId)) {
+            self::markTestSkipped('Set LOGIN_UNIT_ACCOUNT_ID ke akun database testing untuk menguji OTP valid.');
+        }
 
         // Mock Fungsi (boleh karena bukan DB)
         $fungsiMock = Mockery::mock('alias:app\Fungsi')->shouldIgnoreMissing();
@@ -114,25 +117,25 @@ class MasterControllerTest extends TestCase
         // Ambil EasyDB & PDO
         $db = \app\DB::con();
 
+        $account = $db->run('SELECT idAnggota, nomorPekerja FROM anggota WHERE idAnggota = ? LIMIT 1', (int) $accountId)[0] ?? null;
+        if (!$account) self::markTestSkipped('LOGIN_UNIT_ACCOUNT_ID tidak ditemukan pada database testing.');
+        $cookie = 'phpunit-' . bin2hex(random_bytes(8));
+        $db->insert('user_session', [
+            'idAnggota' => (int) $account->idAnggota,
+            'token_otp' => '123456',
+            'cookie' => $cookie,
+            'batas_otp' => date('Y-m-d H:i:s', strtotime('+5 minutes')),
+            'tgl_pertama' => date('Y-m-d H:i:s'),
+            'tgl_terakhir' => date('Y-m-d H:i:s'),
+            'agent' => 'phpunit',
+            'ip' => '127.0.0.1',
+            'kota' => 'Testing',
+        ]);
+        $_SESSION['temp_login'] = (object) ['idAnggota' => (int) $account->idAnggota, 'username' => $account->nomorPekerja];
+        $Session = $_SESSION;
+        $Request = (object) ['otp' => '123456', 'token' => 'validtoken'];
+
         try {
-
-
-            // Insert dummy data
-            // $id = $db->insertReturnId('anggota', [
-            //     'level' => 'user',
-            //     'nama' => 'Tester Dummy',
-            //     'nomorPekerja' => 'P000'
-            // ]);
-
-            // $db->insert('user_session', [
-            //     'idAnggota' =>  $id,
-            //     'token_otp' => '123456',
-            //     'cookie' => '123456',
-            //     'batas_otp' => date('Y-m-d H:i:s', strtotime('+5 minutes')),
-            //     'tgl_pertama' => date('Y-m-d H:i:s'),
-            //     'tgl_terakhir' => date('Y-m-d H:i:s')
-            // ]);
-
             // Jalankan fungsi yang diuji
             $result = json_decode($this->controller->OTPLogin($Request, $Session, $this->mockBlade), true);
 
@@ -140,13 +143,8 @@ class MasterControllerTest extends TestCase
             $this->assertTrue($result['status']);
             $this->assertEquals('fake_jwt_token', $result['data']['jwt']);
             $this->assertStringContainsString('Selamat datang kembali', $result['data']['msg']);
-        } catch (\Throwable $e) {
-            // $r =  $db->delete('anggota', ['idAnggota' =>  $id]);
-
-            // $r2 = $db->delete('user_session', ['idAnggota' =>  $id]);
-            // dd($r2, $id);
-
-            throw $e;
+        } finally {
+            $db->delete('user_session', ['cookie' => $cookie]);
         }
     }
 }

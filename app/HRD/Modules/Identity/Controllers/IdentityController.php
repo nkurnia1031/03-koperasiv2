@@ -9,8 +9,10 @@ use app\HRD\Http\HrdController;
 use app\HRD\Http\HrdResponse;
 use app\HRD\Modules\Identity\Repositories\IdentityRepository;
 use app\HRD\Modules\Identity\Services\EmployeeIdentityService;
+use app\HRD\Modules\Identity\Services\EmployeeImpersonationService;
 use app\HRD\Modules\Identity\Services\RbacPermissionGate;
 use app\HRD\Support\JsonResponder;
+use app\HRD\Support\SessionAdmin;
 use app\HRD\Support\TransactionManager;
 
 final class IdentityController extends HrdController
@@ -29,10 +31,13 @@ final class IdentityController extends HrdController
     {
         $db = DB::con();
         $repository = new IdentityRepository($db);
+        $admin = SessionAdmin::fromSession($session);
+        $canManageEmployees = (new RbacPermissionGate($db))->allows($this->actorId($session), 'hrd.employee.manage');
         return [
             'employees' => $repository->listEmployees(),
             'lookups' => $repository->organizationLookups(),
-            'canManageEmployees' => (new RbacPermissionGate($db))->allows($this->actorId($session), 'hrd.employee.manage'),
+            'canManageEmployees' => $canManageEmployees,
+            'canLoginAsEmployee' => $canManageEmployees && $admin !== null && strcasecmp((string) ($admin->level ?? ''), 'Admin') === 0,
         ];
     }
 
@@ -66,6 +71,28 @@ final class IdentityController extends HrdController
         if ($blade === null) throw new \RuntimeException('Renderer ID Card tidak tersedia.');
         return HrdResponse::html($blade->run('Pages.HRD.Identity.IdCard', ['employee' => $employee]));
     }
+
+    public function loginAs(mixed $request = null, mixed $session = null, mixed $blade = null): HrdResponse
+    {
+        $session = is_array($session) ? $session : $_SESSION;
+        $admin = SessionAdmin::fromSession($session);
+        if ($admin === null) {
+            throw new \app\HRD\Contracts\HrAuthorizationException('Sesi Admin tidak ditemukan.');
+        }
+
+        $service = new EmployeeImpersonationService(new IdentityRepository(DB::con()));
+        $context = $service->begin(
+            (int) ($this->value($request, 'employee_id') ?? 0),
+            $admin,
+            (string) ($_ENV['ENV'] ?? getenv('ENV') ?: '')
+        );
+        $_SESSION['admin'] = $context['admin'];
+        $_SESSION['workspace'] = $context['workspace'];
+        $_SESSION['hrd_impersonation'] = $context['hrd_impersonation'];
+
+        return HrdResponse::redirect('HRD-Dashboard');
+    }
+
 
     public function create(mixed $request = null, mixed $session = null, mixed $blade = null): array
     {

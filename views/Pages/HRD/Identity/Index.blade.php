@@ -10,20 +10,21 @@
 <div class="card shadow-sm border-0">
     <div class="card-header bg-white d-flex justify-content-between align-items-center"><strong>Daftar Karyawan</strong><span class="badge badge-info">{{ count($employees ?? []) }} data</span></div>
     <div class="table-responsive"><table class="table table-hover mb-0">
-        <thead class="thead-light"><tr><th>NIK</th><th>Nama</th><th>Organisasi</th><th>Hubungan Kerja</th><th>Status</th><th>Jadwal</th><th></th></tr></thead>
+        <thead class="thead-light"><tr><th>No. Pekerja / Login</th><th>No. Karyawan</th><th>Nama</th><th>Organisasi</th><th>Hubungan Kerja</th><th>Status</th><th>Jadwal</th><th>Aksi</th></tr></thead>
         <tbody>
         @forelse (($employees ?? []) as $employee)
             <tr>
-                <td class="font-weight-bold">{{ $employee->employee_number ?? '-' }}</td>
+                <td class="font-weight-bold">{{ $employee->nomorPekerja ?? '-' }}</td>
+                <td>{{ $employee->employee_number ?? '-' }}</td>
                 <td>{{ $employee->nama ?? '-' }}<div class="small text-muted">{{ $employee->email ?? '-' }}</div></td>
                 <td>{{ $employee->position_name ?? 'Belum ada jabatan' }}<div class="small text-muted">{{ $employee->department_name ?? 'Belum ada departemen' }}{{ !empty($employee->grade_name) ? ' · '.$employee->grade_name : '' }}</div></td>
                 <td class="text-capitalize">{{ ['permanent'=>'Tetap','contract'=>'Kontrak','intern'=>'Magang'][$employee->employment_type ?? 'permanent'] ?? ($employee->employment_type ?? '-') }}</td>
                 <td><span class="badge {{ ($employee->employment_status ?? '') === 'active' ? 'badge-success' : 'badge-secondary' }} text-capitalize">{{ str_replace('_', ' ', $employee->employment_status ?? '-') }}</span></td>
                 <td>{{ $employee->schedule_name ?? 'Jadwal belum ditetapkan' }}</td>
-                <td class="text-nowrap"><a class="btn btn-sm btn-outline-secondary" target="_blank" href="HRD-Karyawan-IDCard?key={{ (int) $employee->id }}"><i class="fas fa-id-card"></i></a>@if ($canManageEmployees ?? false)<button type="button" class="btn btn-sm btn-outline-info edit-employee ml-1" data-id="{{ (int) $employee->id }}"><i class="fas fa-edit mr-1"></i>Edit</button>@endif</td>
+                <td class="text-nowrap"><a class="btn btn-sm btn-outline-secondary" target="_blank" href="HRD-Karyawan-IDCard?key={{ (int) $employee->id }}" title="Cetak ID card"><i class="fas fa-id-card"></i></a>@if ($canManageEmployees ?? false)<button type="button" class="btn btn-sm btn-outline-info edit-employee ml-1" data-id="{{ (int) $employee->id }}"><i class="fas fa-edit mr-1"></i>Edit</button>@endif @if (($canLoginAsEmployee ?? false) && (($employee->employment_status ?? '') === 'active'))<form method="post" action="HRD-Karyawan-Login-As" class="d-inline ml-1" onsubmit="return confirm('Masuk sebagai karyawan untuk uji coba? OTP akan dilewati dan akun Admin disimpan sementara.');"><input type="hidden" name="employee_id" value="{{ (int) $employee->id }}"><input type="hidden" name="_hrd_csrf" value="{{ (new CsrfGuard())->token() }}"><button type="submit" class="btn btn-sm btn-outline-warning" title="Login sebagai karyawan untuk uji coba"><i class="fas fa-user-secret mr-1"></i>Login as</button></form>@endif</td>
             </tr>
         @empty
-            <tr><td colspan="7" class="text-center py-5 text-muted"><i class="fas fa-users fa-2x mb-3 d-block"></i>Belum ada karyawan.</td></tr>
+            <tr><td colspan="8" class="text-center py-5 text-muted"><i class="fas fa-users fa-2x mb-3 d-block"></i>Belum ada karyawan.</td></tr>
         @endforelse
         </tbody>
     </table></div>

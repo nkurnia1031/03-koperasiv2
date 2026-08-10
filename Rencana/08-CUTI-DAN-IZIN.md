@@ -1,5 +1,10 @@
 # Cuti dan Izin
 
+> Status: **vertical slice selesai (8 Agustus 2026)**. Jenis cuti, policy, saldo/reservasi,
+> kalkulasi hari kerja, pengajuan, pembatalan pending, endpoint, dan UI ESS tersedia.
+> Sinkronisasi keputusan approval ke saldo `used`, izin terlambat/pulang cepat/tidak masuk,
+> lampiran, scope admin, dan kalender tim masih menjadi pekerjaan lanjutan.
+
 `depends_on: [04-MASTER-KARYAWAN-DAN-ORGANISASI, 05-APPROVAL-AUDIT-DAN-NOTIFIKASI]`
 
 ## Hasil akhir
@@ -78,3 +83,10 @@ Baca view Cuti lama hanya sebagai referensi, contract employee/assignment, workf
 ## Verifikasi dan handoff
 
 Jalankan migration `up/down/up`, calculator/concurrency/endpoint test, lint, dan `graphify update .`. Handoff mencantumkan status event untuk Attendance/Payroll serta data kebijakan yang harus dikonfirmasi pada UAT.
+
+## Implementasi sinkronisasi approval
+
+Sejak hardening 9 Agustus 2026, keputusan final workflow memperbarui status cuti dalam transaksi
+yang sama. Approved memindahkan saldo dari `reserved` ke `used`; rejected/returned melepaskan
+reservasi. Jenis yang tidak memotong saldo tidak lagi membuat reservasi. Izin khusus,
+attachment, koreksi/resubmit setelah returned, dan integrasi kalender Attendance masih tersisa.

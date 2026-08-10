@@ -1,5 +1,11 @@
 # Workflow Approval, Audit, dan Notifikasi
 
+> Status: **fondasi dan sinkronisasi domain selesai (9 Agustus 2026)**. Migration, state machine approval,
+> audit append-only, notifikasi in-app, outbox, endpoint, dan inbox UI tersedia.
+> Keputusan final telah disinkronkan secara transaksional ke Cuti, Lembur, dan Perjalanan
+> Dinas melalui handler milik domain. Konfigurasi workflow melalui UI dan scope organisasi
+> approver belum selesai.
+
 `depends_on: [03-IDENTITAS-ROLE-DAN-AKSES]`
 
 ## Hasil akhir
@@ -46,7 +52,7 @@ Service publik:
 
 Event envelope: `event_id`, `event_name`, `occurred_at`, `actor_id`, `aggregate_type`, `aggregate_id`, `correlation_id`, `payload`. Jangan memasukkan data gaji/rekening penuh.
 
-Event yang diterbitkan: `hr.approval.submitted`, `hr.approval.approved`, `hr.approval.rejected`, `hr.approval.returned`, dan `hr.notification.created`. Domain consumer mencocokkan `aggregate_type/id`; Workflow tidak mengubah tabel domain.
+Event yang diterbitkan: `hr.approval.submitted`, `hr.approval.approved`, `hr.approval.rejected`, `hr.approval.returned`, dan `hr.notification.created`. Domain mendaftarkan `ApprovalDecisionHandler`; core workflow tidak mengetahui tabel atau aturan saldo domain. Handler dijalankan dalam transaksi keputusan yang sama sebelum audit/outbox dikomit.
 
 ## Workflow awal
 
@@ -75,7 +81,7 @@ Definition dipilih berdasarkan entity type dan tanggal submit. Definition yang s
 
 - Gunakan transaction + lock/optimistic version agar dua approver tidak menyelesaikan step yang sama.
 - Retry tidak membuat keputusan/notifikasi ganda.
-- Rejection menutup request; returned mengembalikan domain ke draft melalui event, bukan mengubah tabel domain langsung.
+- Rejection menutup request; returned mengubah domain ke status `returned` dan melepaskan reservasi yang relevan. Perbaikan/resubmit menjadi operasi domain terpisah.
 - Outbox gagal tidak menggagalkan keputusan; ia dapat diproses ulang. Jangan implementasi WhatsApp/provider nyata.
 
 ## Acceptance criteria
@@ -89,3 +95,17 @@ Definition dipilih berdasarkan entity type dan tanggal submit. Definition yang s
 ## Verifikasi dan handoff
 
 Jalankan migration `up/down/up`, lint, test state machine/concurrency/policy, dan `graphify update .`. Handoff harus menyertakan cara domain mendaftarkan entity, daftar event, serta fake notifier untuk test modul konsumen.
+
+## Hardening sinkronisasi keputusan (9 Agustus 2026)
+
+- `WorkflowServiceFactory` menjadi composition root tunggal untuk handler Cuti, Lembur, dan
+  Perjalanan Dinas; controller tidak merakit dependency workflow secara berbeda-beda.
+- Keputusan final mengunci approval dan record sumber. Tautan `approval_request_id` wajib cocok;
+  jika tidak, keputusan, audit, notifikasi, dan outbox di-rollback bersama.
+- Cuti approved memindahkan saldo `reserved` ke `used`; rejected/returned melepaskan reservasi.
+  Jenis cuti yang tidak memotong saldo tidak membuat atau mengubah reservasi.
+- Lembur dan perjalanan dinas memperoleh status final dan `approved_at` hanya setelah langkah
+  workflow terakhir selesai.
+- Test database meliputi approval seluruh domain, rejected/returned cuti, dan rollback ketika
+  tautan sumber hilang. Finalisasi nominal lembur, payroll lock, dan dokumen perjalanan tetap
+  menjadi pekerjaan modul masing-masing.

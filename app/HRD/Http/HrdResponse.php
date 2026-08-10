@@ -31,6 +31,18 @@ final class HrdResponse
         return new self('redirect', '', $status, ['Location' => $location]);
     }
 
+    public static function file(string $content, string $contentType, string $filename, int $status = 200): self
+    {
+        $filename = preg_replace('/[^A-Za-z0-9._-]/', '-', basename($filename)) ?: 'download.bin';
+        return new self('file', $content, $status, [
+            'Content-Type' => $contentType,
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Content-Length' => (string) strlen($content),
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store, max-age=0',
+        ]);
+    }
+
     public function format(): string
     {
         return $this->format;

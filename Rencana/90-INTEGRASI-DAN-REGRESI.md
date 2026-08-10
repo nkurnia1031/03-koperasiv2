@@ -1,5 +1,10 @@
 # Integrasi Seluruh Modul dan Regresi Koperasi
 
+> Status: **baseline integrasi selesai (8 Agustus 2026)**. Router HRD sekarang fail-safe,
+> tipe respons HTML/JSON/file terpisah, login/workspace terintegrasi, batas anggota eksplisit,
+> dan export XLSX absensi dapat diunduh. Hardening 9 Agustus 2026 menambahkan sinkronisasi
+> keputusan approval transaksional ke Cuti, Lembur, dan Perjalanan Dinas.
+
 `depends_on: [02-FONDASI-MODUL-HRD, 03-IDENTITAS-ROLE-DAN-AKSES, 04-MASTER-KARYAWAN-DAN-ORGANISASI, 05-APPROVAL-AUDIT-DAN-NOTIFIKASI, 06-WORKSPACE-SWITCH-DAN-NAVIGASI, 07-ABSENSI-DAN-JADWAL-KERJA, 08-CUTI-DAN-IZIN, 09-LEMBUR, 10-PERJALANAN-DINAS-DAN-SETTLEMENT, 11-PAYROLL-DAN-SLIP-GAJI, 12-DASHBOARD-LAPORAN-DAN-EXPORT, 13-EMPLOYEE-SELF-SERVICE]`
 
 ## Hasil akhir
@@ -89,4 +94,36 @@ Uji paling sedikit:
 
 ## Verifikasi dan handoff
 
-Jalankan `composer dump-autoload` bila diperlukan, `php -l` seluruh PHP berubah, PHPUnit penuh, migration fresh dan `up/down/up`, smoke endpoint, lalu `graphify update .`. Handoff ke `99` berisi commit integrasi, migration order final, seed command, hasil regresi, known issues, dan rollback teknis. Jangan deploy dari tugas ini.
+Jalankan `composer dump-autoload` bila diperlukan, `php -l` seluruh PHP berubah, PHPUnit penuh, migration fresh dan `up/down/up`, smoke endpoint, lalu `graphify update .`. Handoff ke `14A` berisi commit integrasi, migration order final, seed command, hasil regresi, known issues, dan rollback teknis. Jangan deploy dari tugas ini.
+
+## Implementasi aktual dan handoff ke Tahap 14A
+
+- `HrdBootstrap` mengompilasi manifest secara fail-safe. Manifest HRD yang rusak dicatat ke
+  server log tanpa menghilangkan route koperasi.
+- Route tidak dikenal menghasilkan halaman HTML 404 atau envelope JSON 404 sesuai kontrak,
+  bukan placeholder gambar. Runtime juga membedakan respons HTML, JSON, redirect, dan file.
+- Login/OTP merotasi session ID dan CSRF, lalu memilih workspace berdasarkan permission dan
+  preferensi akun. Switch memakai permission akses workspace serta tetap memvalidasi target.
+- Daftar dan transaksi anggota utama memakai `noAnggota IS NOT NULL AND noAnggota <> ''`;
+  akun karyawan non-anggota tidak dianggap anggota hanya karena mempunyai akun login.
+- Laporan absensi memiliki download XLSX melalui `HRD-Reporting-Attendance-XLSX`, dibatasi
+  maksimal 93 hari dan permission `hrd.report.export`.
+- Migration HRD berhasil diuji rollback/migrate ulang pada database `testing`. Seluruh test
+  aplikasi lulus; test login OTP/cURL yang memerlukan fixture atau kredensial eksternal hanya
+  berjalan bila environment pengujian disediakan.
+
+### Batas yang tidak boleh disembunyikan
+
+- Keputusan final kini menyinkronkan `hr_leave_requests`, `hr_overtime_requests`, dan
+  `hr_business_trips` melalui handler domain dalam transaksi yang sama. Ketidakcocokan source
+  link menggagalkan seluruh keputusan agar workflow dan data sumber tidak berbeda.
+- Payroll masih draft. Finalisasi, sumber approved, slip PDF, dan endpoint download slip belum
+  boleh diaktifkan atau ditampilkan sebagai fitur selesai.
+- Smoke HTTP lokal telah memverifikasi redirect login, HTML/JSON 404, dan JSON 401. Pemeriksaan
+  visual desktop/mobile tetap perlu dilakukan manual karena kontrol browser otomatis tidak
+  tersedia pada sesi integrasi ini.
+
+Rekomendasi setelah hardening ini diperbarui: jalankan rangkaian redesign mulai
+`14A-AUDIT-UI-DAN-BASELINE.md` sampai `14H`, lalu `99-UAT-ROLLOUT-DAN-HANDOFF.md`. Jangan
+memulai rollout production sebelum regresi visual lulus dan batas payroll, scope approver,
+serta fitur domain yang belum lengkap diputuskan secara eksplisit dalam UAT.

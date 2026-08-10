@@ -1,6 +1,6 @@
 # UAT, Rollout, dan Handoff Operasional
 
-`depends_on: [90-INTEGRASI-DAN-REGRESI]`
+`depends_on: [90-INTEGRASI-DAN-REGRESI, 14H-AKSESIBILITAS-REGRESI-DAN-HANDOFF]`
 
 ## Hasil akhir
 
@@ -13,7 +13,7 @@ graphify query "upload import anggota migration seed backup audit konfigurasi pr
 graphify path "Upload" "Anggota"
 ```
 
-Baca handoff `90`, `phinx.php`, environment/config tanpa mencetak secret, pola Upload lama, dan scripts deployment yang benar-benar ada. Jangan mengarang CI/CD atau akses server.
+Baca handoff `90` dan `14H`, `phinx.php`, environment/config tanpa mencetak secret, pola Upload lama, dan scripts deployment yang benar-benar ada. Jangan mengarang CI/CD atau akses server.
 
 ## Ownership
 
@@ -63,7 +63,7 @@ Payroll produksi tetap feature-disabled sampai HR, Bendahara, dan Ketua menandat
 
 ## Langkah implementasi
 
-1. Turunkan handoff `90` menjadi matrix UAT dan daftar keputusan konfigurasi.
+1. Turunkan handoff `90` dan `14H` menjadi matrix UAT dan daftar keputusan konfigurasi.
 2. Buat fixture anonim, template import, dry-run validator, dan seed idempotent.
 3. Dokumentasikan backup/restore drill serta feature flag per tahap.
 4. Jalankan UAT role-by-role, catat defect dan retest evidence.

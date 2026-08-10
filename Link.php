@@ -1,5 +1,20 @@
 <?php
 $route = [
+    'Migration-Web' => [
+        'class' => "app\\MigrationWebController",
+        '@' => 'Index',
+        'akses' => ['Admin']
+    ],
+    'Migration-Web-Run' => [
+        'class' => "app\\MigrationWebController",
+        '@' => 'Run',
+        'akses' => ['Admin']
+    ],
+    'Migration-Web-Debug' => [
+        'class' => "app\\MigrationWebController",
+        '@' => 'Debug',
+        'akses' => ['Admin']
+    ],
     'Sessions' => [
         'class' => "app\SessionsController",
         '@' => 'index',
