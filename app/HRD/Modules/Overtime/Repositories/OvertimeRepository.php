@@ -13,5 +13,19 @@ final class OvertimeRepository
     public function overlap(int $employeeId,string $date):bool{return !empty($this->connection->run("SELECT id FROM hr_overtime_requests WHERE employee_id=? AND work_date=? AND status IN ('submitted','in_approval','approved','payroll_locked') LIMIT 1",$employeeId,$date));}
     public function requests(int $employeeId):array{return $this->connection->run('SELECT r.*,c.eligible_minutes,c.amount FROM hr_overtime_requests r LEFT JOIN hr_overtime_calculations c ON c.overtime_id=r.id WHERE r.employee_id=? ORDER BY r.work_date DESC,r.id DESC LIMIT 50',$employeeId)?:[];}
     public function request(int $id,int $employeeId,bool $lock=false):?object{$sql='SELECT * FROM hr_overtime_requests WHERE id=? AND employee_id=? LIMIT 1';if($lock)$sql.=' FOR UPDATE';return $this->first($this->connection->run($sql,$id,$employeeId));}
+    public function monthlyMinutes(int $employeeId, string $date): int
+    {
+        $yearMonth = substr($date, 0, 7) . '%';
+        $result = $this->connection->run(
+            "SELECT SUM(c.eligible_minutes) AS total
+             FROM hr_overtime_requests r
+             JOIN hr_overtime_calculations c ON c.overtime_id=r.id
+             WHERE r.employee_id=? AND r.work_date LIKE ? AND r.status IN ('submitted','in_approval','approved','payroll_locked')",
+            $employeeId,
+            $yearMonth
+        );
+        $total = $this->first($result)?->total;
+        return (int) $total;
+    }
     private function first(mixed $rows):?object{$row=is_array($rows)?($rows[0]??null):null;return is_object($row)?$row:(is_array($row)?(object)$row:null);}
 }

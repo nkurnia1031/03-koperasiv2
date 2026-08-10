@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS hr_overtime_rules (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, code VARCHAR(60) NOT NULL, name VARCHAR(120) NOT NULL,
     base_component VARCHAR(40) NOT NULL DEFAULT 'base_plus_fixed', divisor DECIMAL(8,2) NOT NULL DEFAULT 173,
     multiplier DECIMAL(6,3) NOT NULL DEFAULT 1.500, rounding_minutes SMALLINT UNSIGNED NOT NULL DEFAULT 1,
-    minimum_minutes SMALLINT UNSIGNED NULL, maximum_minutes SMALLINT UNSIGNED NULL,
+    minimum_minutes SMALLINT UNSIGNED NULL, maximum_minutes SMALLINT UNSIGNED NULL, maximum_minutes_per_month SMALLINT UNSIGNED NULL DEFAULT 3600,
     effective_from DATE NOT NULL, effective_until DATE NULL, active TINYINT(1) NOT NULL DEFAULT 1,
     PRIMARY KEY (id), UNIQUE KEY uq_hr_overtime_rule_code (code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS hr_overtime_calculations (
     CONSTRAINT fk_hr_overtime_calculation_request FOREIGN KEY (overtime_id) REFERENCES hr_overtime_requests(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 SQL);
-        $this->execute("INSERT IGNORE INTO hr_overtime_rules (code, name, base_component, divisor, multiplier, effective_from) VALUES ('default-173', 'Lembur standar', 'base_plus_fixed', 173, 1.5, '2026-01-01')");
+        $this->execute("INSERT IGNORE INTO hr_overtime_rules (code, name, base_component, divisor, multiplier, maximum_minutes_per_month, effective_from) VALUES ('default-173', 'Lembur standar', 'base_plus_fixed', 173, 1.5, 3600, '2026-01-01')");
         $permissions=[['hrd.overtime.self','Pengajuan lembur'],['hrd.overtime.view','Lihat lembur'],['hrd.overtime.manage','Kelola lembur'],['hrd.overtime.rule.manage','Kelola aturan lembur'],['hrd.overtime.payroll','Lembur untuk payroll']];
         foreach($permissions as [$code,$name])$this->execute('INSERT IGNORE INTO hr_permissions (code,name) VALUES (?,?)',[$code,$name]);
         foreach(['employee'=>['hrd.overtime.self'],'manager'=>['hrd.overtime.self','hrd.overtime.view'],'bendahara'=>['hrd.overtime.view'],'payroll_admin'=>['hrd.overtime.view','hrd.overtime.payroll'],'super_admin'=>array_column($permissions,0)] as $role=>$codes)foreach($codes as $code)$this->execute('INSERT IGNORE INTO hr_role_permissions (role_id,permission_id) SELECT r.id,p.id FROM hr_roles r CROSS JOIN hr_permissions p WHERE r.code=? AND p.code=?',[$role,$code]);
