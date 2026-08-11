@@ -2,6 +2,8 @@
 
 `depends_on: [14F-REDESIGN-KOPERASI-ANGGOTA]`
 
+`status: belum dijalankan; menunggu penutupan acceptance 14F`
+
 ## Hasil akhir
 
 Halaman operasional koperasi yang paling sering dipakai Admin memiliki pola tabel, filter,

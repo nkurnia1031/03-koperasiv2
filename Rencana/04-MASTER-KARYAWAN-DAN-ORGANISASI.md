@@ -6,9 +6,12 @@
 
 HR dapat mengelola profil pekerjaan, departemen, jabatan, grade, lokasi, struktur atasan, dan pola kerja tanpa menduplikasi data identitas akun.
 
-## Status aktual: belum selesai
+## Status aktual: dokumen induk; implementasi dilengkapi oleh 04C
 
-Schema, query lookup, dan service awal tersedia, tetapi halaman masih read-only. CRUD master, detail, assignment efektif, archive/restore lengkap, validasi cycle/overlap, serta test endpoint belum selesai. Sisa pekerjaan dipindahkan ke `04C-LENGKAPI-MASTER-ORGANISASI.md`; menu Organisasi disembunyikan sampai tahap tersebut lulus.
+Schema dan service awal dari tahap ini telah dilengkapi oleh
+`04C-LENGKAPI-MASTER-ORGANISASI.md`: CRUD master, detail, assignment bertanggal efektif,
+histori, archive/restore, validasi overlap, endpoint, dan menu Organisasi tersedia. Gap data
+sensitif dan UAT mengikuti `07A` serta `PDF-CROSSCHECK-2026-08-11.md`.
 
 ## Graphify dan konteks
 

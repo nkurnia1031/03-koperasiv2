@@ -1,6 +1,13 @@
 # Payroll dan Slip Gaji
 
-> Status 11 Agustus 2026: draft payroll sudah memiliki adapter read-only untuk lembur approved
+> **Status kanonis 12 Agustus 2026:** payroll masih draft. Adapter lembur approved dan
+> settlement verified sudah idempotent. Admin dapat membuat policy versioned yang diaudit;
+> BPJS, TER PPh21 Januari-November, dan potongan kekurangan jam dapat dihitung pada draft.
+> Rekonsiliasi PPh21 Desember, finalisasi, slip PDF, pinjaman/kasbon, transfer bank, dan
+> aktivasi produksi belum tersedia. Paragraf status bertanggal lebih lama di bawah adalah
+> riwayat implementasi, bukan status terbaru.
+
+> Riwayat status 11 Agustus 2026: draft payroll sudah memiliki adapter read-only untuk lembur approved
 > dan settlement dinas verified. Snapshot memakai source id/hash dan kalkulasi ulang bersifat
 > idempotent. Finalisasi produksi, BPJS/PPh21, dan slip PDF belum diaktifkan sebelum UAT.
 > Contract test adapter periode payroll juga lulus pada 12 Agustus 2026; fixture database nominal
@@ -120,7 +127,9 @@ Basis aturan yang dipakai untuk konfigurasi awal:
 
 - JKN PPU: 5% dari upah, 4% pemberi kerja dan 1% pekerja; batas upah Rp12.000.000 sesuai informasi resmi BPJS Kesehatan.
 - BPJS Ketenagakerjaan: JHT 5,7% (3,7% pemberi kerja, 2% pekerja), JP 3% (2% pemberi kerja, 1% pekerja), JKM 0,3% pemberi kerja. JKK bergantung tingkat risiko dan harus diatur sesuai klasifikasi perusahaan.
-- PPh21 memakai TER bulanan kategori A/B/C pada masa Januari–November dan penghitungan tahunan Pasal 17 pada masa pajak terakhir sesuai PP 58/2023 dan PMK 168/2023. Tabel TER belum diaktifkan otomatis sampai data wajib pajak/PTKP dan review Bendahara tersedia.
+- PPh21 memakai tabel TER bulanan kategori A/B/C pada Januari-November sesuai PP 58/2023 dan
+  PMK 168/2023. Kategori dibaca dari `hr_employees.tax_status` dengan fallback policy. Payroll
+  Desember ditolak sampai rekonsiliasi tahunan Pasal 17 tersedia dan direview Bendahara.
 
 Potongan kekurangan jam memakai target menit, pembagi upah per jam, dan basis gaji pokok+tunjangan tetap yang dapat diubah Admin. Attendance tidak dibulatkan diam-diam; detail potongan disimpan sebagai `attendance_shortage` pada payroll draft. Policy hanya berlaku untuk periode baru berdasarkan `effective_from`.
 

@@ -32,7 +32,12 @@ Sumber dev: database `2023_03_koperasi_hartas` dari `.env`.
 
 ## Pakai Cepat
 
-1. Login sebagai Admin.
-2. Masuk `Workspace HRD`.
-3. Gunakan `Login as` untuk simulasi akun lain.
+1. Untuk tes browser, muat session tersimpan dengan
+   `scripts/browser/Use-AdminSession.ps1`; jangan login ulang bila session masih valid.
+2. Jika session hilang/kedaluwarsa, gunakan akun Admin di atas untuk menjalankan
+   `npm run browser:auth`, lalu muat kembali session tersebut dengan `agent-browser`.
+3. Masuk `Workspace HRD` dan gunakan `Login as` untuk simulasi akun lain.
 4. Jika butuh login HRD asli, seed akun karyawan dulu.
+
+File `tests/browser/.auth/admin.json` mengandung cookie/token lokal. File tersebut tidak boleh
+di-commit, dibagikan, ditampilkan dalam log, atau dilampirkan ke handoff.

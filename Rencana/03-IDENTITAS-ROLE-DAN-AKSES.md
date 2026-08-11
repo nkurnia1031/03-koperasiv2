@@ -6,9 +6,12 @@
 
 Akun lama tetap dapat login, satu akun dapat mempunyai banyak role HRD, karyawan dapat berupa anggota atau nonanggota, dan semua modul memperoleh identitas/permission melalui service yang sama tanpa membaca `anggota.level` langsung.
 
-## Status aktual: belum selesai
+## Status aktual: diteruskan dan dipenuhi oleh 04B/04C
 
-Schema RBAC, permission gate, linking service, dan halaman daftar tersedia. Pembuatan akun non-anggota, form tambah karyawan, verifikasi/OTP, redirect login HRD, isolasi route koperasi, serta test transaksi/rollback belum selesai dan dipindahkan ke `04B-DEMO-TAMBAH-KARYAWAN.md`. Acceptance criteria di bawah belum boleh ditandai selesai hanya karena migration sudah `up`.
+Schema RBAC, permission gate, linking service, akun non-anggota, form tambah karyawan,
+verifikasi/login HRD, dan isolasi akses koperasi sudah diteruskan melalui `04B`. Detail profil,
+data ketenagakerjaan, dan assignment organisasi diteruskan melalui `04C`. Dokumen ini tetap
+menjadi kontrak induk; status eksekusi terbaru mengikuti `04B`, `04C`, dan crosscheck PDF.
 
 ## Graphify dan konteks
 

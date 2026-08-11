@@ -117,13 +117,14 @@ Jalankan `composer dump-autoload` bila diperlukan, `php -l` seluruh PHP berubah,
 - Keputusan final kini menyinkronkan `hr_leave_requests`, `hr_overtime_requests`, dan
   `hr_business_trips` melalui handler domain dalam transaksi yang sama. Ketidakcocokan source
   link menggagalkan seluruh keputusan agar workflow dan data sumber tidak berbeda.
-- Payroll masih draft. Finalisasi, sumber approved, slip PDF, dan endpoint download slip belum
-  boleh diaktifkan atau ditampilkan sebagai fitur selesai.
-- Smoke HTTP lokal telah memverifikasi redirect login, HTML/JSON 404, dan JSON 401. Pemeriksaan
-  visual desktop/mobile tetap perlu dilakukan manual karena kontrol browser otomatis tidak
-  tersedia pada sesi integrasi ini.
+- Payroll masih draft. Sumber lembur approved dan settlement verified sudah masuk secara
+  idempotent; BPJS, TER PPh21 Januari-November, dan potongan kekurangan jam tersedia melalui
+  policy versioned. Finalisasi, rekonsiliasi Desember, slip PDF, dan endpoint download slip
+  belum boleh ditampilkan sebagai fitur selesai.
+- Smoke HTTP dan browser automation sudah tersedia sebagai bukti tambahan. Cakupannya belum
+  penuh; regresi visual desktop/mobile final tetap menjadi tanggung jawab `14H`.
 
-Rekomendasi setelah hardening ini diperbarui: jalankan rangkaian redesign mulai
-`14A-AUDIT-UI-DAN-BASELINE.md` sampai `14H`, lalu `99-UAT-ROLLOUT-DAN-HANDOFF.md`. Jangan
-memulai rollout production sebelum regresi visual lulus dan batas payroll, scope approver,
-serta fitur domain yang belum lengkap diputuskan secara eksplisit dalam UAT.
+Rekomendasi setelah sinkronisasi 12 Agustus 2026: `14A`-`14D` sudah tersedia, sedangkan
+`14E/14F` masih parsial. Tutup keduanya, lalu jalankan `14G`, `14H`, dan
+`99-UAT-ROLLOUT-DAN-HANDOFF.md`. Jangan memulai rollout production sebelum regresi visual
+lulus dan batas payroll, scope approver, serta fitur domain yang belum lengkap diputuskan.

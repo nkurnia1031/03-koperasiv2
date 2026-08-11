@@ -920,8 +920,8 @@
     "semantic_hash": "9773dc5a01630b434658259f66ae3de5"
   },
   "AGENTS.md": {
-    "mtime": 1786210619.9027514,
-    "ast_hash": "2164b12f3013752599bb62b0273b9111",
+    "mtime": 1786475323.55723,
+    "ast_hash": "4b87f4848514e49c036ce85eca3a1da4",
     "semantic_hash": ""
   },
   "LICENSE.txt": {
@@ -975,8 +975,8 @@
     "semantic_hash": ""
   },
   "Rencana/00-README-ORKESTRASI.md": {
-    "mtime": 1786426446.3308046,
-    "ast_hash": "c6f79b891671813837f688906819ffd4",
+    "mtime": 1786475323.5595982,
+    "ast_hash": "f3d50af4af09e4f08094f5a6b17d193f",
     "semantic_hash": ""
   },
   "Rencana/01-KONTRAK-BERSAMA.md": {
@@ -990,13 +990,13 @@
     "semantic_hash": ""
   },
   "Rencana/03-IDENTITAS-ROLE-DAN-AKSES.md": {
-    "mtime": 1786183190.1104248,
-    "ast_hash": "ec8972cd3fe8dd79ae1e700ad25d8bab",
+    "mtime": 1786474339.7207317,
+    "ast_hash": "dd3b54272978b7e653b5eb8dcbf53771",
     "semantic_hash": ""
   },
   "Rencana/04-MASTER-KARYAWAN-DAN-ORGANISASI.md": {
-    "mtime": 1786183190.1126578,
-    "ast_hash": "ffebc73cf90c16dda5cd00f252225d75",
+    "mtime": 1786474339.7237303,
+    "ast_hash": "e8c052c75d7576286d33b8d884c04293",
     "semantic_hash": ""
   },
   "Rencana/05-APPROVAL-AUDIT-DAN-NOTIFIKASI.md": {
@@ -1025,13 +1025,13 @@
     "semantic_hash": ""
   },
   "Rencana/10-PERJALANAN-DINAS-DAN-SETTLEMENT.md": {
-    "mtime": 1786462845.1010842,
-    "ast_hash": "fa16be3fcc0a316d9a8d7a4c62694619",
+    "mtime": 1786474383.246402,
+    "ast_hash": "ad0052d6e57dc1946e94a9b57356580c",
     "semantic_hash": ""
   },
   "Rencana/11-PAYROLL-DAN-SLIP-GAJI.md": {
-    "mtime": 1786473776.7881148,
-    "ast_hash": "24c6c7cafb57c17f0bbfe14df80c52e3",
+    "mtime": 1786474430.4135332,
+    "ast_hash": "a3fe9281e79211f2d8cd6d2ced295b93",
     "semantic_hash": ""
   },
   "Rencana/12-DASHBOARD-LAPORAN-DAN-EXPORT.md": {
@@ -1045,13 +1045,13 @@
     "semantic_hash": ""
   },
   "Rencana/90-INTEGRASI-DAN-REGRESI.md": {
-    "mtime": 1786210665.3904283,
-    "ast_hash": "603b915f8bb774b3f3f52e1b17b24c75",
+    "mtime": 1786474403.7479372,
+    "ast_hash": "a0e099ab8f1191c9debf93fdb0460f4e",
     "semantic_hash": ""
   },
   "Rencana/99-UAT-ROLLOUT-DAN-HANDOFF.md": {
-    "mtime": 1786210665.392954,
-    "ast_hash": "fe3f5f187f5e3958bb87adc800e8512c",
+    "mtime": 1786474383.2538328,
+    "ast_hash": "164fbfa348a30663d58739d900ed5088",
     "semantic_hash": ""
   },
   "ref/Super App Karywan KJPPT.pdf": {
@@ -1205,8 +1205,8 @@
     "semantic_hash": ""
   },
   "Cara_Mulai.md": {
-    "mtime": 1786213315.2841253,
-    "ast_hash": "1771da8a91778fdf5abcdda909efb8e6",
+    "mtime": 1786475365.0318105,
+    "ast_hash": "5563f63ef1164dda04f84fad4ca0b4bb",
     "semantic_hash": ""
   },
   "app/HRD/Modules/Workspace/Controllers/WorkspaceController.php": {
@@ -1235,8 +1235,8 @@
     "semantic_hash": ""
   },
   "views/Pages/HRD/Workspace/Dashboard.blade.php": {
-    "mtime": 1786454484.3351629,
-    "ast_hash": "a9c6d91616e1405032ab15ee04e8ed1d",
+    "mtime": 1786474998.9093258,
+    "ast_hash": "897ea2f4d87385d5095eb7421b3f5aa9",
     "semantic_hash": ""
   },
   "views/Layout/sidebar/HRD.blade.php": {
@@ -1500,8 +1500,8 @@
     "semantic_hash": ""
   },
   "tests/HRD/Workspace/WorkspaceRenderTest.php": {
-    "mtime": 1786201339.274204,
-    "ast_hash": "ba77a4b6d45cfd21baf24c7dc67da2e5",
+    "mtime": 1786475033.558803,
+    "ast_hash": "c4c3a9858334428c8a568adb861df75a",
     "semantic_hash": ""
   },
   "app/HRD/Modules/Attendance/Services/AttendanceCalculator.php": {
@@ -1840,8 +1840,8 @@
     "semantic_hash": ""
   },
   "Rencana/14-README-ORKESTRASI-REDESIGN.md": {
-    "mtime": 1786454697.869101,
-    "ast_hash": "7363e0b75a1d38c8c4b77df80e7a1ebe",
+    "mtime": 1786475323.5617547,
+    "ast_hash": "a6a5398c8835f4374e6fea47ce518a80",
     "semantic_hash": ""
   },
   "Rencana/14A-AUDIT-UI-DAN-BASELINE.md": {
@@ -1865,8 +1865,8 @@
     "semantic_hash": ""
   },
   "Rencana/14E-REDESIGN-HRIS-ADMIN.md": {
-    "mtime": 1786454603.4019692,
-    "ast_hash": "d9c4fe9c471520e93c1cd081a65c61f3",
+    "mtime": 1786475402.0072932,
+    "ast_hash": "a76574283ebb541f32c75e3b88d90e87",
     "semantic_hash": ""
   },
   "Rencana/14F-REDESIGN-KOPERASI-ANGGOTA.md": {
@@ -1875,13 +1875,13 @@
     "semantic_hash": ""
   },
   "Rencana/14G-REDESIGN-KOPERASI-ADMIN.md": {
-    "mtime": 1786210833.794828,
-    "ast_hash": "ded3d4c5d99190ed9d0cb3800fe1a560",
+    "mtime": 1786474383.250362,
+    "ast_hash": "31a91b7a3bab6178917bd2cc03e7e88e",
     "semantic_hash": ""
   },
   "Rencana/14H-AKSESIBILITAS-REGRESI-DAN-HANDOFF.md": {
-    "mtime": 1786210507.3911655,
-    "ast_hash": "2d20cee152d877178c2ad003f8d2e320",
+    "mtime": 1786474383.2523928,
+    "ast_hash": "0c75172d9e82c59d6b833ce47f9cf4ab",
     "semantic_hash": ""
   },
   "Rencana/REDESIGN/AUDIT-BASELINE-14A.md": {
@@ -2005,13 +2005,13 @@
     "semantic_hash": ""
   },
   "AkunDemo.md": {
-    "mtime": 1786430817.0950308,
-    "ast_hash": "dc6dc266b622053b7753184b2f856076",
+    "mtime": 1786475323.563123,
+    "ast_hash": "013b2e788e428803ea298ba61455c60f",
     "semantic_hash": ""
   },
   "Rencana/15-BROWSER-TEST-PER-MODUL.md": {
-    "mtime": 1786462387.4258986,
-    "ast_hash": "689e4ee0f8d4d3cc0257018d81b34c91",
+    "mtime": 1786475415.4293668,
+    "ast_hash": "5a07ccd0e9e5af01f02c70e6abf56bb8",
     "semantic_hash": ""
   },
   "package.json": {
@@ -2050,13 +2050,13 @@
     "semantic_hash": ""
   },
   "tests/browser/README.md": {
-    "mtime": 1786436018.0153105,
-    "ast_hash": "cd91079fa3be115cd7159fcfce097b83",
+    "mtime": 1786475365.0282822,
+    "ast_hash": "4f51ae5105be46e793cd7c4623274d3f",
     "semantic_hash": ""
   },
   "Rencana/PDF-CROSSCHECK-2026-08-11.md": {
-    "mtime": 1786452918.8093772,
-    "ast_hash": "501fb53ac413a8fb7998dd8bb0852315",
+    "mtime": 1786474430.4104657,
+    "ast_hash": "36ce36e9d3664f22e84f90a25ecf5cc4",
     "semantic_hash": ""
   },
   "Rencana/REDESIGN/HANDOFF-14C.md": {

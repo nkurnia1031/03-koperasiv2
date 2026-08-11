@@ -8,40 +8,32 @@ Menambahkan workspace **Kelola HRD** ke aplikasi koperasi yang sudah berjalan. S
 
 Implementasi adalah modular monolith pada aplikasi PHP 8.2/MVC kustom/BladeOne/MySQL/Phinx yang ada. Jangan mengganti framework, membuat SPA baru, atau memindahkan modul koperasi.
 
-## Status implementasi aktual (9 Agustus 2026)
+## Status implementasi aktual (12 Agustus 2026)
 
-- Tahap `02` dan sebagian `03`/`04` sudah menghasilkan kernel, schema, repository, dan service.
-- Koreksi runtime `04A` selesai: halaman/API/redirect dipisahkan, dispatcher menangani permission/method/CSRF, dan menu publik hanya Dashboard HRD serta Karyawan.
-- Vertical slice `04B` selesai: pembuatan akun non-anggota, linking akun lama, dan redirect login/OTP HRD sudah tersedia.
-- Profil/detail/edit karyawan, assignment jadwal awal, BPJS, rekening, komponen dasar, dan ID Card sudah tersedia. Tahap `04` masih belum selesai untuk CRUD organisasi lengkap, histori assignment, archive, dan restore.
-- Tahap `05` fondasi dan hardening sinkronisasi selesai: migration workflow/audit/notifikasi/outbox,
-  state machine, endpoint, serta handler transaksional Cuti/Lembur/Perjalanan Dinas tersedia.
-  Konfigurasi workflow melalui UI dan scope organisasi approver masih tersisa. Tahap `06` fondasi selesai: switch,
-  fallback permission, preferensi workspace, audit perpindahan, dan dashboard shell tersedia;
-  pemasangan final pada layout/login pusat tetap milik integrator `90`. Tahap `07` kini memiliki
-  kalkulator absensi murni, validasi hari kerja/libur, dan batas akurasi GPS; QR signed, koreksi,
-  monitor admin, dan integrasi Cuti/Lembur masih tersisa.
-- `04C` selesai: CRUD master organisasi, archive/restore, assignment bertanggal efektif, histori assignment, dan menu Organisasi sudah tersedia. Modul `07` memiliki vertical slice PDF KJPPT yang diperkuat: QR statis, selfie webcam, GPS wajib, geofence terkonfigurasi, kalkulasi murni, validasi hari kerja/libur, terlambat/pulang cepat, dan ringkasan. QR signed, koreksi/approval, admin monitor, dan integrasi modul lain belum selesai.
-- Tahap `08` vertical slice selesai: jenis cuti, policy, saldo dengan reservasi, kalkulasi hari kerja, pengajuan/pembatalan pending, workflow submission, endpoint, UI ESS, dan sinkronisasi keputusan/saldo tersedia. Izin khusus, lampiran, dan scope admin masih tersisa.
-- Tahap `09` vertical slice selesai: rule lembur bertanggal efektif, bukti actual dari absensi, kalkulator configurable, pengajuan/pembatalan pending, workflow submission, endpoint, dan UI ESS tersedia. Finalisasi amount setelah approval, payroll lock, PDF, dan DTO Payroll masih tersisa.
-- Tahap `10` vertical slice selesai: aggregate perjalanan, pengajuan ESS, workflow submission, settlement expense, kalkulator payable/refundable, endpoint, UI, dan status pasca-approval tersedia. Verifikasi finance, receipt/PDF, dan payroll claim masih tersisa.
-- Tahap `11` fondasi payroll draft selesai: component/policy/period/payroll/detail/snapshot, kalkulator traceable, endpoint, dan UI tersedia. Finalisasi, BPJS/PPh21, input sumber yang approved, slip PDF, dan transfer tetap feature-flag off hingga UAT.
-- Tahap `12` vertical slice selesai dan telah diintegrasikan pada `90`: dashboard operasional,
-  laporan absensi bounded, permission reporting, generator XLSX aman, serta download file XLSX
-  tersedia. PDF dan scope organisasi detail masih tersisa.
-- Tahap `13` vertical slice selesai: beranda pribadi mobile-first, guard actor→employee,
-  ringkasan absensi/cuti/pengajuan, approval, notifikasi, dan status payroll tanpa nominal
-  tersedia. Form/mutasi tetap dimiliki modul domain; slip/attachment terotorisasi dan
-  integrasi keputusan approval final tersedia; slip dan attachment terotorisasi masih tersisa.
-- Tahap `90` baseline integrasi selesai: bootstrap HRD fail-safe, respons HTML/JSON/file,
-  workspace-aware login, navigasi berbasis permission, batas member eksplisit, dan regresi
-  aplikasi telah diuji. Hardening sinkronisasi approval selesai pada 9 Agustus 2026. Payroll
-  draft tetap tidak boleh diperlakukan sebagai payroll final.
-- Tahap `14A` audit redesign selesai pada 9 Agustus 2026: skill
-  `redesign-existing-projects` dipin, baseline UI dan ownership `14B-14H` tersedia, dan UI
-  produksi belum diubah. Tahap `14B` juga selesai: token visual, komponen additive, helper
-  state form/loading, preview internal, dan contract test tersedia tetapi belum dihubungkan
-  ke layout produksi. Tahap `99` ditunda sampai handoff visual `14H` lulus.
+Status kanonis kebutuhan dan gap terhadap PDF berada di
+`PDF-CROSSCHECK-2026-08-11.md`. Istilah **selesai** hanya berarti acceptance criteria tahap
+tersebut lulus; **vertical slice** berarti alur dasar tersedia tetapi belum production-ready.
+
+- Fondasi `02`, koreksi `04A`, demo karyawan `04B`, master organisasi `04C`, workspace `06`,
+  dan baseline integrasi `90` sudah selesai pada scope masing-masing.
+- Dokumen `03` dan `04` adalah kontrak induk historis yang diteruskan oleh `04B`/`04C`; agent
+  tidak boleh mengulang implementasinya hanya karena status lama di bagian riwayat.
+- `05` tersedia untuk workflow, audit, notifikasi, dan sinkronisasi keputusan domain. UI
+  konfigurasi workflow dan scope organisasi approver masih parsial.
+- `07` masih parsial. Webcam dan GPS wajib, geofence, waktu server, jam efektif,
+  keterlambatan, dan pulang cepat tersedia; QR signed/expiry, koreksi+approval, monitor admin,
+  retention foto, serta sinkronisasi semua status non-hadir belum selesai.
+- `08`, `09`, `10`, `12`, dan `13` mempunyai vertical slice fungsional. Gap production/UAT
+  tetap mengikuti dokumen modul dan crosscheck PDF.
+- `11` masih payroll draft. BPJS, TER PPh21 Januari-November, dan potongan kekurangan jam
+  sudah configurable serta diaudit. Rekonsiliasi PPh21 Desember, finalisasi, slip PDF,
+  pinjaman/kasbon, dan transfer bank belum tersedia.
+- Redesign `14A`-`14C` selesai pada scope-nya; `14D` mempunyai vertical slice; `14E` dan
+  `14F` masih parsial. Urutan berikutnya: tutup acceptance `14E/14F`, lalu `14G`, `14H`, `99`.
+- Browser test adalah bukti tambahan, bukan pengganti unit/integration/UAT. Cakupannya masih
+  terbatas dan dilanjutkan per modul sesuai `15-BROWSER-TEST-PER-MODUL.md`. Pemeriksaan browser
+  dan visual wajib memakai `agent-browser`, memuat session login yang sudah tersimpan, dan hanya
+  login ulang dengan akun pada `AkunDemo.md` ketika session tersebut kedaluwarsa.
 
 ## Sumber brief
 
