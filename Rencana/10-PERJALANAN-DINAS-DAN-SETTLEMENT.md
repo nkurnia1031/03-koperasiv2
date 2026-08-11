@@ -4,6 +4,12 @@
 > pengajuan ESS, workflow submission, settlement biaya, kalkulator payable/refundable,
 > endpoint, dan UI tersedia. Verifikasi finance, payroll claim contract, dan status trip sudah diselesaikan.
 > SPPD dan PDF settlement dialihkan ke format HTML cetak via browser.
+>
+> Revisi client 10 Agustus 2026 terdokumentasi di `Rencana/Revisi-Dinas-Lembur.md`.
+> Dinas harus diperlakukan sebagai reimbursement manual sederhana: tidak ada booking
+> hotel/tiket/vendor otomatis. Karyawan mengajukan nama dinas, periode, tujuan,
+> kendaraan darat/laut/udara, hotel, dan multi dokumen perintah dinas; Admin mengisi
+> komponen klaim manual sebelum data masuk tagihan klaim dinas.
 
 `depends_on: [04-MASTER-KARYAWAN-DAN-ORGANISASI, 05-APPROVAL-AUDIT-DAN-NOTIFIKASI]`
 
@@ -86,6 +92,12 @@ Master jenis biaya/rate bertanggal efektif dapat berada di module ini. Nilai pla
 ## Verifikasi dan handoff
 
 Jalankan migration `up/down/up`, calculator/transition/upload/document test, lint, dan `graphify update .`. Handoff menyertakan DTO `VerifiedTripClaimForPayroll`, sample PDF nonproduksi, serta daftar rate/approval yang perlu UAT.
+
+## Status revisi client
+
+DL-02 vertical slice reimbursement manual sudah tersedia: nama dinas, transport manual,
+multi-dokumen, biaya klaim admin, status claim, dan route cetak berpermission. Uji browser
+upload/approval/posting tetap wajib sebelum modul dianggap production-ready.
 
 ## Implementasi sinkronisasi approval
 

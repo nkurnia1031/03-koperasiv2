@@ -22,7 +22,8 @@ final class BusinessTripVerificationController extends HrdController
         $repo = new BusinessTripRepository($db);
         // We will load all settlements pending verification
         $pending = $db->run("SELECT t.*, s.id as settlement_id, s.status as settlement_status, s.total_expense, e.nama as employee_name FROM hr_business_trips t JOIN hr_business_trip_settlements s ON s.trip_id = t.id JOIN hr_employees e ON e.id = t.employee_id WHERE s.status = 'submitted' ORDER BY s.submitted_at DESC");
-        return ['pending' => $pending ?: []];
+        $trips = $db->run("SELECT t.*, e.nama as employee_name, COALESCE(c.manual_claim_total,0) as manual_claim_total FROM hr_business_trips t JOIN hr_employees e ON e.id = t.employee_id LEFT JOIN (SELECT trip_id, SUM(planned_amount) manual_claim_total FROM hr_business_trip_cost_plans GROUP BY trip_id) c ON c.trip_id = t.id WHERE t.status IN ('in_approval','approved','ongoing','awaiting_settlement','settled') ORDER BY t.start_date DESC, t.id DESC LIMIT 50");
+        return ['pending' => $pending ?: [], 'trips' => $trips ?: []];
     }
 
     public function Verify(mixed $request=null,mixed $session=null,mixed $blade=null):array{
@@ -33,6 +34,12 @@ final class BusinessTripVerificationController extends HrdController
 
         $this->service()->verifySettlement($this->actorId($session), $tripId, $status, $note);
         return (new JsonResponder())->success(null,'Verifikasi settlement berhasil disimpan.');
+    }
+
+    public function SaveClaimCosts(mixed $request=null,mixed $session=null,mixed $blade=null):array{
+        $input = $this->input($request);
+        $this->service()->saveManualClaimCosts($this->actorId($session), (int)($input['trip_id'] ?? 0), $input);
+        return (new JsonResponder())->success(null,'Komponen klaim dinas berhasil disimpan.');
     }
 
     private function service():BusinessTripService{$db=DB::con();return new BusinessTripService($db,new BusinessTripRepository($db),new TransactionManager($db),WorkflowServiceFactory::make($db),new SettlementCalculator());}

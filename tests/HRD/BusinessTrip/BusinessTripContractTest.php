@@ -16,6 +16,9 @@ final class BusinessTripContractTest extends TestCase
         self::assertIsArray($module);
         self::assertSame('html', $module['routes']['HRD-BusinessTrip']['response']);
         self::assertSame(['POST'], $module['routes']['HRD-BusinessTrip-Settlement']['methods']);
+        self::assertSame(['POST'], $module['routes']['HRD-BusinessTrip-ClaimCosts']['methods']);
         self::assertSame('hrd.trip.self', $module['navigation'][0]['permission']);
+        self::assertSame('hrd.trip.verify', $module['routes']['HRD-BusinessTrip-Verification-PrintSettlement']['permission']);
+        self::assertSame('hrd.trip.verify', $module['routes']['HRD-BusinessTrip-Verification-PrintSppd']['permission']);
     }
 }

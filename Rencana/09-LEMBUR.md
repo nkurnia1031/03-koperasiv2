@@ -1,9 +1,16 @@
 # Lembur
 
-> Status: **vertical slice selesai (8 Agustus 2026)**. Rule versioned, evidence dari absensi,
+> Status: **vertical slice revisi client selesai (11 Agustus 2026)**. Rule versioned, evidence dari absensi,
 > pengajuan ESS, kalkulator immutable preview, workflow submission, pembatalan pending,
 > endpoint, dan UI tersedia. Sinkronisasi keputusan approval ke amount final/payroll lock,
 > admin rule UI, PDF, serta DTO Payroll masih menjadi pekerjaan lanjutan.
+>
+> Revisi client 10 Agustus 2026 terdokumentasi di `Rencana/Revisi-Dinas-Lembur.md`.
+> Prioritas berikutnya: lembur hanya bisa diajukan jika ada perintah lembur resmi
+> dari manajemen, workflow final mengikuti Manajemen/Manager -> Bendahara -> Ketua KJPPT,
+> Rekap Lembur menghasilkan SPKL, Monitoring menampilkan posisi approval, dan limit
+> 60 jam/bulan harus bisa diubah Admin. Smoke test Admin desktop/mobile juga sudah lulus;
+> pengujian karyawan dan approval end-to-end menunggu fixture order/karyawan.
 
 `depends_on: [05-APPROVAL-AUDIT-DAN-NOTIFIKASI, 07-ABSENSI-DAN-JADWAL-KERJA]`
 
@@ -81,6 +88,12 @@ Status: `draft`, `submitted`, `in_approval`, `approved`, `rejected`, `returned`,
 ## Verifikasi dan handoff
 
 Jalankan migration `up/down/up`, unit test calculation dengan fixture policy, transition/endpoint test, lint, dan `graphify update .`. Handoff memberikan DTO `ApprovedOvertimeForPayroll` dan daftar detail visual yang masih perlu konfirmasi UAT dari `lembur.pdf`.
+
+Catatan verifikasi 11 Agustus 2026: migration development untuk workflow limit, perintah lembur,
+dokumen perjalanan, dan reimbursement manual telah diterapkan. Smoke test browser Admin pada
+`HRD-Overtime-Recap` menghasilkan HTML lengkap dengan navigasi; mobile 390px memiliki `scrollWidth`
+390px. Test terfokus HRD lulus 20 test/269 assertion. Pengajuan karyawan, approval aktual, dan
+payroll adapter tetap pending karena belum ada fixture transaksi yang aman untuk test.
 
 ## Implementasi sinkronisasi approval
 

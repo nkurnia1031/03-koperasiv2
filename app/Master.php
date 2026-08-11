@@ -98,17 +98,20 @@ class Master
         if (!is_object($Request)) {
             $Request = (object) $Request;
         }
+        $bypassChallenges = $this->shouldBypassLoginChallenges();
 
-        // ✅ Validasi token Cloudflare
-        if (empty($Request->token)) {
-            return json_encode(['status' => false, 'data' => ['msg' => 'Token cloudflare tidak ditemukan']]);
-        }
+        if (!$bypassChallenges) {
+            // ✅ Validasi token Cloudflare
+            if (empty($Request->token)) {
+                return json_encode(['status' => false, 'data' => ['msg' => 'Token cloudflare tidak ditemukan']]);
+            }
 
-        $cek = Fungsi::turnstileVerify($Request->token);
-        $cek = json_decode($cek);
-        if (!$cek->success) {
-            Fungsi::logError('Anggota', 'Login', 'Token cloudflare tidak valid, kemungkinan brute force', $Request->username);
-            return json_encode(['status' => false, 'data' => ['msg' => 'Token cloudflare tidak valid']]);
+            $cek = Fungsi::turnstileVerify($Request->token);
+            $cek = json_decode($cek);
+            if (!$cek->success) {
+                Fungsi::logError('Anggota', 'Login', 'Token cloudflare tidak valid, kemungkinan brute force', $Request->username);
+                return json_encode(['status' => false, 'data' => ['msg' => 'Token cloudflare tidak valid']]);
+            }
         }
 
         // ✅ Cari user berdasarkan username
@@ -129,6 +132,24 @@ class Master
         if (empty($verif)) {
             Fungsi::logError('Anggota', 'Login', 'Akun belum diverifikasi', $Request->username, $user->idAnggota);
             return json_encode(['status' => false, 'data' => ['msg' => 'Akun belum diverifikasi, silakan hubungi admin']]);
+        }
+
+        if ($bypassChallenges) {
+            session_regenerate_id(true);
+            $_SESSION['admin'] = (object)[
+                'idAnggota' => $user->idAnggota,
+                'level'     => $user->level,
+                'nama'      => $user->nama
+            ];
+            (new \app\HRD\Support\CsrfGuard())->rotate();
+            $redirect = $this->establishLoginContext($user);
+
+            Fungsi::logNormal('Anggota', 'Login', 'Login berhasil (tantangan anti-bot dan OTP dilewati di development)', $Request->username, $user->idAnggota);
+            return json_encode(['status' => true, 'data' => [
+                'msg' => 'Selamat datang kembali :)',
+                'jwt' => Fungsi::generateJWT($user),
+                'redirect' => $redirect,
+            ]]);
         }
 
         // ✅ Identifikasi device dari cookie
@@ -190,6 +211,15 @@ class Master
     }
     public function ReSentOpt($Request, $Session, $blade)
     {
+        if ($this->shouldBypassLoginChallenges()) {
+            return json_encode([
+                'status' => true,
+                'data'   => [
+                    'msg'   => 'OTP perangkat dimatikan di development.',
+                    'btsOtp' => null,
+                ]
+            ]);
+        }
 
         $agent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
         $ip    = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
@@ -254,6 +284,29 @@ class Master
         if (empty($Session['temp_login'])) {
             return  "<script>location.href = 'Login';</script>";
         }
+        if ($this->shouldBypassLoginChallenges()) {
+            $user = (object) [
+                'idAnggota' => $Session['temp_login']->idAnggota,
+                'level' => 'Karyawan',
+                'nama' => $Session['temp_login']->nama ?? $Session['temp_login']->username ?? 'Pengguna',
+                'nomorPekerja' => $Session['temp_login']->username ?? ($Session['temp_login']->nomorPekerja ?? ''),
+            ];
+            session_regenerate_id(true);
+            $_SESSION['admin'] = (object)[
+                'idAnggota' => $user->idAnggota,
+                'level'     => $user->level,
+                'nama'      => $user->nama
+            ];
+            (new \app\HRD\Support\CsrfGuard())->rotate();
+            $redirect = $this->establishLoginContext($user);
+            Fungsi::logNormal('Anggota', 'Login', 'Login berhasil setelah verifikasi OTP (dilewati di development)', $user->nomorPekerja, $user->idAnggota);
+            unset($_SESSION['temp_login']);
+            return json_encode(['status' => true, 'data' => [
+                'msg' => 'Selamat datang kembali :)',
+                'jwt' => Fungsi::generateJWT($user),
+                'redirect' => $redirect,
+            ]]);
+        }
         $data = [
             'judul' => 'Verifikasi OTP',
             'path' => 'Pages.OTPLogin',
@@ -266,16 +319,18 @@ class Master
         }
         if (!empty($Request->otp)) {
 
-            // ✅ Validasi token Cloudflare
-            if (empty($Request->token)) {
-                return json_encode(['status' => false, 'data' => ['msg' => 'Token cloudflare tidak ditemukan']]);
-            }
+            if (!$this->shouldBypassLoginChallenges()) {
+                // ✅ Validasi token Cloudflare
+                if (empty($Request->token)) {
+                    return json_encode(['status' => false, 'data' => ['msg' => 'Token cloudflare tidak ditemukan']]);
+                }
 
-            $cek = Fungsi::turnstileVerify($Request->token);
-            $cek = json_decode($cek);
-            if (!$cek->success) {
-                Fungsi::logError('Anggota', 'Login', 'Token cloudflare tidak valid, kemungkinan brute force', $_SESSION['temp_login']->username, $_SESSION['temp_login']->idAnggota);
-                return json_encode(['status' => false, 'data' => ['msg' => 'Token cloudflare tidak valid']]);
+                $cek = Fungsi::turnstileVerify($Request->token);
+                $cek = json_decode($cek);
+                if (!$cek->success) {
+                    Fungsi::logError('Anggota', 'Login', 'Token cloudflare tidak valid, kemungkinan brute force', $_SESSION['temp_login']->username, $_SESSION['temp_login']->idAnggota);
+                    return json_encode(['status' => false, 'data' => ['msg' => 'Token cloudflare tidak valid']]);
+                }
             }
             $otp = preg_replace('/\D/', '', (string) $Request->otp);
             if (strlen($otp) > 0 && strlen($otp) < 6) {
@@ -358,6 +413,17 @@ class Master
             $fallback->applyWorkspace($user->level ?? null);
             return $fallback->forLevel($user->level ?? null);
         }
+    }
+
+    private function shouldBypassLoginChallenges(): bool
+    {
+        $flag = $_ENV['AUTH_BYPASS_LOGIN_CHALLENGES'] ?? getenv('AUTH_BYPASS_LOGIN_CHALLENGES');
+        if ($flag !== false && $flag !== null && $flag !== '') {
+            return filter_var($flag, FILTER_VALIDATE_BOOLEAN);
+        }
+
+        $env = $_ENV['ENV'] ?? getenv('ENV') ?? '';
+        return in_array(strtolower(trim((string) $env, " \t\n\r\0\x0B'\"")), ['dev', 'development'], true) && PHP_SAPI !== 'cli';
     }
 
     public static function cekToken($jwt)

@@ -2,36 +2,36 @@
     style="background-size: cover;" id="accordionSidebar">
     <!-- Sidebar - Brand -->
     <div class="py-2 px-0 rounded-left" style="background: #F1F2B5">
-        <img src="upload/logo.png" alt="..." class=" img-fluid shadow-lg ">
+        <img src="upload/logo.png" alt="Logo Koperasi Pekerja Putri Tujuh" class="img-fluid shadow-lg">
     </div>
     <!-- Divider -->
     <hr class="sidebar-divider my-0">
     <!-- Nav Item - Dashboard -->
 
     <li class="nav-item <?php if ($data['link'] == 'Profil'): ?> active <?php endif;?> ">
-        <a class="nav-link text-white" href="Profil">
+        <a class="nav-link text-white" href="Profil" <?php if ($data['link'] == 'Profil'): ?> aria-current="page" <?php endif;?> >
             <i class="fas fa-fw fa-user"></i>
             <span>Profil</span></a>
     </li>
 
 
     <li class="nav-item <?php if ($data['link'] == 'Simpanan'): ?> active <?php endif;?> ">
-        <a class="nav-link text-white" href="Simpanan">
+        <a class="nav-link text-white" href="Simpanan" <?php if ($data['link'] == 'Simpanan'): ?> aria-current="page" <?php endif;?> >
             <i class="fas fa-fw fa-handshake"></i>
             <span>Simpanan</span></a>
     </li>
     <li class="nav-item <?php if ($data['link'] == 'TabunganUmroh'): ?> active <?php endif;?> ">
-        <a class="nav-link text-white" href="TabunganUmroh">
+        <a class="nav-link text-white" href="TabunganUmroh" <?php if ($data['link'] == 'TabunganUmroh'): ?> aria-current="page" <?php endif;?> >
             <i class="fas fa-fw fa-kaaba"></i>
             <span>Tabungan Umroh</span></a>
     </li>
     <li class="nav-item <?php if ($data['link'] == 'SaranAnggota'): ?> active <?php endif;?> ">
-        <a class="nav-link text-white" href="SaranAnggota">
+        <a class="nav-link text-white" href="SaranAnggota" <?php if ($data['link'] == 'SaranAnggota'): ?> aria-current="page" <?php endif;?> >
             <i class="fas fa-fw fa-comments"></i>
             <span>Saran Anggota</span></a>
     </li>
     <li class="nav-item <?php if ($data['link'] == 'SuratKuasaOnline'): ?> active <?php endif;?> ">
-        <a class="nav-link text-white" href="SuratKuasaOnline">
+        <a class="nav-link text-white" href="SuratKuasaOnline" <?php if ($data['link'] == 'SuratKuasaOnline'): ?> aria-current="page" <?php endif;?> >
             <i class="fas fa-fw fa-file-alt"></i>
             <span>Surat Kuasa Online</span></a>
     </li>

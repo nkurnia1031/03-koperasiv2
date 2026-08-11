@@ -56,5 +56,27 @@
             border-color: #36b9cc;
         }
     </style>
+    @php($turnstileBypassed = \app\Fungsi::bypassAuthChallenges())
+    <script>
+        window.KJPPT_TURNSTILE_BYPASSED = @json($turnstileBypassed);
+        if (window.KJPPT_TURNSTILE_BYPASSED && !window.turnstile) {
+            window.turnstile = {
+                ready(callback) {
+                    if (typeof callback === 'function') {
+                        callback();
+                    }
+                },
+                render(target, options) {
+                    if (options && typeof options.callback === 'function') {
+                        options.callback('dev_bypass');
+                    }
+                    return target;
+                },
+                reset() {}
+            };
+        }
+    </script>
+    @unless ($turnstileBypassed)
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
+    @endunless
 </head>

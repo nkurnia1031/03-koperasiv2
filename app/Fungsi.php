@@ -175,15 +175,27 @@ class Fungsi
     public static $pendidikan = ['SMA/MA/SMK/MAK', 'D3/Diploma', 'Sarjana', 'Magister', 'Doktor'];
     public static $statusPerkawinan = ['Belum Menikah', 'Menikah', 'Duda/Janda'];
     public static $hubunganAhliWaris = ['Istri / Suami', 'Anak', 'Orang Tua', 'Lainnya'];
+
+    public static function isDevelopment(): bool
+    {
+        $env = $_ENV['ENV'] ?? getenv('ENV') ?? '';
+        return in_array(strtolower(trim((string) $env, " \t\n\r\0\x0B'\"")), ['dev', 'development'], true);
+    }
+
+    public static function bypassAuthChallenges(): bool
+    {
+        $flag = $_ENV['AUTH_BYPASS_LOGIN_CHALLENGES'] ?? getenv('AUTH_BYPASS_LOGIN_CHALLENGES');
+        if ($flag !== false && $flag !== null && $flag !== '') {
+            return filter_var($flag, FILTER_VALIDATE_BOOLEAN);
+        }
+
+        return self::isDevelopment() && PHP_SAPI !== 'cli';
+    }
+
     public static function turnstileVerify($response)
     {
-        if ($_ENV['ENV'] == 'development') {
-            if ($response == 'invalid_token') {
-                return json_encode(['success' => false]);
-            }
-            if ($response == 'token_valid_dari_cloudflare') {
-                return json_encode(['success' => true]);
-            }
+        if (self::bypassAuthChallenges()) {
+            return json_encode(['success' => true]);
         }
         $url = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
         $data = array(

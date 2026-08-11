@@ -28,4 +28,14 @@ final class PayrollCalculatorTest extends TestCase
         self::assertSame(0.0, $result['gross']);
         self::assertSame(0.0, $result['net']);
     }
+
+    public function testDynamicBpjsAndShortageAreItemized(): void
+    {
+        $result = (new PayrollCalculator())->calculate(
+            ['base_salary' => 1730000, 'fixed_allowance' => 0, 'other_allowance' => 0, 'attendance_minutes' => 10260],
+            ['bpjs' => ['enabled' => true, 'health_wage_cap' => 12000000, 'health_employee_rate' => 1, 'jht_employee_rate' => 2, 'jp_employee_rate' => 1], 'shortage_deduction' => ['enabled' => true, 'target_minutes' => 10380, 'hourly_divisor' => 173]]
+        );
+        self::assertSame(89200.0, $result['deductions']);
+        self::assertCount(5, $result['details']);
+    }
 }

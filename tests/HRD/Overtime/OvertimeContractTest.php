@@ -16,6 +16,8 @@ final class OvertimeContractTest extends TestCase
         self::assertIsArray($module);
         self::assertSame('html', $module['routes']['HRD-Overtime']['response']);
         self::assertSame(['POST'], $module['routes']['HRD-Overtime-Submit']['methods']);
+        self::assertSame(['POST'], $module['routes']['HRD-Overtime-Order']['methods']);
+        self::assertSame('hrd.overtime.rule.manage', $module['routes']['HRD-Overtime-Limit']['permission']);
         self::assertSame('hrd.overtime.self', $module['navigation'][0]['permission']);
     }
 }

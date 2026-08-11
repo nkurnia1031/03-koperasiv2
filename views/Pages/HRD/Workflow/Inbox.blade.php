@@ -2,10 +2,12 @@
 @extends('Layout.html')
 
 @section('isi')
+<div class="kj-page hrd-admin-page">
 @php $csrf = (new CsrfGuard())->token(); @endphp
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4"><div><span class="text-uppercase text-info small font-weight-bold">Workflow HRD</span><h2 class="mb-1">Inbox Approval</h2><p class="text-muted mb-0">Keputusan dilakukan berurutan sesuai role dan tidak dapat diubah setelah tersimpan.</p></div><a href="HRD-Notifikasi" class="btn btn-outline-info mt-3 mt-md-0"><i class="fas fa-bell mr-1"></i>Notifikasi <span class="badge badge-info">{{ count($notifications ?? []) }}</span></a></div>
 <div id="workflowMessage" class="alert d-none" role="alert"></div>
 <div class="card shadow-sm border-0"><div class="card-header bg-white d-flex justify-content-between align-items-center"><strong>Menunggu tindakan saya</strong><span class="badge badge-info">{{ count($inbox ?? []) }} pengajuan</span></div><div class="table-responsive"><table class="table table-hover mb-0"><thead class="thead-light"><tr><th>Pengajuan</th><th>Pemohon</th><th>Langkah</th><th>Dikirim</th><th>Aksi</th></tr></thead><tbody>@forelse (($inbox ?? []) as $item)<tr><td><strong>{{ $item->entity_type ?? '-' }}</strong><div class="small text-muted">#{{ $item->entity_id ?? '-' }}</div></td><td>{{ $item->requester_name ?? ('Akun #'.($item->requester_id ?? '-')) }}</td><td>{{ $item->action_label ?? '-' }}<div class="small text-muted">{{ $item->approver_role_code ?? '-' }}</div></td><td>{{ $item->submitted_at ?? '-' }}</td><td class="text-nowrap"><button type="button" class="btn btn-sm btn-outline-secondary detail-approval" data-id="{{ (int) ($item->id ?? 0) }}"><i class="fas fa-eye"></i></button><button type="button" class="btn btn-sm btn-outline-success decide-approval ml-1" data-id="{{ (int) ($item->id ?? 0) }}" data-decision="approved"><i class="fas fa-check mr-1"></i>Setujui</button><button type="button" class="btn btn-sm btn-outline-warning decide-approval ml-1" data-id="{{ (int) ($item->id ?? 0) }}" data-decision="returned"><i class="fas fa-undo mr-1"></i>Kembalikan</button><button type="button" class="btn btn-sm btn-outline-danger decide-approval ml-1" data-id="{{ (int) ($item->id ?? 0) }}" data-decision="rejected"><i class="fas fa-times mr-1"></i>Tolak</button></td></tr>@empty<tr><td colspan="5" class="text-center text-muted py-5"><i class="fas fa-check-circle fa-2x mb-3 d-block"></i>Tidak ada approval yang menunggu tindakan.</td></tr>@endforelse</tbody></table></div></div>
+</div>
 @endsection
 
 @section('modal')

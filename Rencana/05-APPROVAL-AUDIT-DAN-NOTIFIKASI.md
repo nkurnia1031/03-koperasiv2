@@ -56,8 +56,10 @@ Event yang diterbitkan: `hr.approval.submitted`, `hr.approval.approved`, `hr.app
 
 ## Workflow awal
 
-- Overtime: Manager → Bendahara → Admin Payroll.
-- Business trip: Manager → Bendahara.
+- Overtime baseline lama: Manager -> Bendahara -> Admin Payroll.
+- Overtime revisi client 10 Agustus 2026: Manajemen/Manager -> Bendahara -> Ketua KJPPT. Revisi ini dicatat di `Rencana/Revisi-Dinas-Lembur.md` dan harus dipakai untuk pekerjaan lanjutan.
+- Business trip baseline lama: Manager -> Bendahara.
+- Business trip berdasarkan PDF/revisi SPD: Manager -> Bendahara -> Ketua KJPPT, kecuali UAT menetapkan threshold nominal yang berbeda.
 - Leave/permission: Manager.
 
 Definition dipilih berdasarkan entity type dan tanggal submit. Definition yang sudah dipakai tidak diedit; buat version baru.

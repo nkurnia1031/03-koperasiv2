@@ -11,16 +11,22 @@
                     user: '',
                     email: '',
                     pass: '',
-                    token: '',
+                    token: window.KJPPT_TURNSTILE_BYPASSED ? 'dev_bypass' : '',
                     reset: false,
                     proses: false
                 }
             },
             mounted() {
-                this.renderCF();
+                if (!window.KJPPT_TURNSTILE_BYPASSED) {
+                    this.renderCF();
+                }
             },
             methods: {
                 renderCF() {
+                    if (window.KJPPT_TURNSTILE_BYPASSED) {
+                        app.token = 'dev_bypass';
+                        return;
+                    }
                     app.token = '';
                     turnstile.ready(function() {
                         turnstile.render('#example-container', {
@@ -41,7 +47,7 @@
                     axiosInstance.post('/ProsesLogin', {
                             username: this.user,
                             password: this.pass,
-                            token: this.token
+                            token: this.token || 'dev_bypass'
                         })
                         .then(function(response) {
                             app.proses = false;
@@ -76,15 +82,18 @@
                                     type: 'danger'
                                 });
                             }
-                            app.token = '';
-                            turnstile.reset('#example-container');
+                            app.token = window.KJPPT_TURNSTILE_BYPASSED ? 'dev_bypass' : '';
+                            if (!window.KJPPT_TURNSTILE_BYPASSED && window.turnstile) {
+                                turnstile.reset('#example-container');
+                            }
 
                         })
                         .catch(function(error) {
                             app.proses = false;
-                            app.token = '';
-
-                            turnstile.reset('#example-container');
+                            app.token = window.KJPPT_TURNSTILE_BYPASSED ? 'dev_bypass' : '';
+                            if (!window.KJPPT_TURNSTILE_BYPASSED && window.turnstile) {
+                                turnstile.reset('#example-container');
+                            }
                             new Toast({
                                 message: error,
                                 type: 'danger'
@@ -103,7 +112,7 @@
                     this.proses = true;
                     axiosInstance.post('/ResetPass', {
                             email: this.email,
-                            token: this.token
+                            token: this.token || 'dev_bypass'
                         })
                         .then(function(response) {
                             app.proses = false;
@@ -114,9 +123,11 @@
                                     message: data.data.msg,
                                     type: 'success'
                                 });
-                                app.token = '';
+                                app.token = window.KJPPT_TURNSTILE_BYPASSED ? 'dev_bypass' : '';
 
-                                turnstile.reset('#example-container');
+                                if (!window.KJPPT_TURNSTILE_BYPASSED && window.turnstile) {
+                                    turnstile.reset('#example-container');
+                                }
                                 setTimeout(function() {
                                     location.href = 'TokenReset';
                                 }, 2000);
@@ -131,9 +142,11 @@
                         })
                         .catch(function(error) {
                             app.proses = false;
-                            app.token = '';
+                            app.token = window.KJPPT_TURNSTILE_BYPASSED ? 'dev_bypass' : '';
 
-                            turnstile.reset('#example-container');
+                            if (!window.KJPPT_TURNSTILE_BYPASSED && window.turnstile) {
+                                turnstile.reset('#example-container');
+                            }
                             new Toast({
                                 message: error,
                                 type: 'danger'

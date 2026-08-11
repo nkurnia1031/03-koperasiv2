@@ -22,7 +22,7 @@
             $active = $cooperativeActiveRoute === $item['route']
                 || ($item['route'] === 'Master-Anggota' && in_array($cooperativeActiveRoute, ['Anggota', 'Master-Anggota'], true));
         @endphp
-        <a href="{{ $item['route'] }}" class="cooperative-bottom-link {{ $active ? 'active' : '' }}">
+        <a href="{{ $item['route'] }}" class="cooperative-bottom-link {{ $active ? 'active' : '' }}" @if ($active) aria-current="page" @endif>
             <i class="{{ $item['icon'] }}"></i><span>{{ $item['label'] }}</span>
         </a>
     @endforeach

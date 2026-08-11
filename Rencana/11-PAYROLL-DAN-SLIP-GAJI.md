@@ -1,9 +1,27 @@
 # Payroll dan Slip Gaji
 
+> Status 11 Agustus 2026: draft payroll sudah memiliki adapter read-only untuk lembur approved
+> dan settlement dinas verified. Snapshot memakai source id/hash dan kalkulasi ulang bersifat
+> idempotent. Finalisasi produksi, BPJS/PPh21, dan slip PDF belum diaktifkan sebelum UAT.
+> Contract test adapter periode payroll juga lulus pada 12 Agustus 2026; fixture database nominal
+> masih perlu disiapkan khusus untuk UAT.
+> Fixture database UAT kini sudah ditambahkan dan menguji kalkulasi dua kali tanpa duplikasi.
+> Browser UAT juga berhasil memproses fixture lembur dan klaim dinas; record sementara dibersihkan
+> setelah pengujian.
+> UAT policy read-only 12 Agustus 2026 menampilkan 3 komponen, BPJS/PPh21 nonaktif, dan finalisasi
+> terkunci pada desktop/mobile. Tidak ada endpoint finalisasi yang dipublikasikan.
+> Hak akses Payroll 12 Agustus 2026: Bendahara mendapat `hrd.payroll.prepare` untuk draft/review,
+> tetapi tidak mendapat `hrd.payroll.finalize` atau `hrd.payroll.policy.manage`. Aksi pembuatan periode
+> dicatat sebagai `hr.payroll.period.created` pada `hr_audit_logs`.
+
 > Status: **fondasi payroll draft selesai (8 Agustus 2026)**. Komponen, policy versioned,
 > periode, payroll/detail/snapshot, kalkulator draft, endpoint, dan UI review tersedia.
 > Finalisasi, BPJS/PPh21, input lembur/cuti/dinas yang sudah disetujui, slip PDF, dan transfer
 > tetap dinonaktifkan sampai kebijakan produksi disetujui pada UAT.
+>
+> Revisi client 10 Agustus 2026 terdokumentasi di `Rencana/Revisi-Dinas-Lembur.md`.
+> Approved overtime dan verified claim dinas harus menjadi input payroll/tagihan secara
+> idempotent, tetapi payroll final tetap tidak diaktifkan sebelum UAT kebijakan.
 
 `depends_on: [07-ABSENSI-DAN-JADWAL-KERJA, 08-CUTI-DAN-IZIN, 09-LEMBUR, 10-PERJALANAN-DINAS-DAN-SETTLEMENT]`
 
@@ -94,3 +112,18 @@ Recalculation draft boleh mengganti hasil draft secara idempotent. Payroll final
 ## Verifikasi dan handoff
 
 Jalankan migration `up/down/up`, unit/golden calculation test, endpoint/authorization/finalization test, validasi PDF, lint, dan `graphify update .`. Handoff menyertakan formula trace, policy fixture yang jelas bukan kebijakan produksi, serta checklist data/kebijakan yang memblokir aktivasi payroll nyata.
+## Kebijakan Pajak, BPJS, dan Kekurangan Jam (tahap UAT)
+
+Payroll kini menyimpan konfigurasi sebagai policy versioned melalui halaman Payroll Admin. Setiap simpan membuat versi baru dan dicatat ke `hr_audit_logs`; policy lama tidak ditimpa. BPJS dan potongan kekurangan jam default nonaktif.
+
+Basis aturan yang dipakai untuk konfigurasi awal:
+
+- JKN PPU: 5% dari upah, 4% pemberi kerja dan 1% pekerja; batas upah Rp12.000.000 sesuai informasi resmi BPJS Kesehatan.
+- BPJS Ketenagakerjaan: JHT 5,7% (3,7% pemberi kerja, 2% pekerja), JP 3% (2% pemberi kerja, 1% pekerja), JKM 0,3% pemberi kerja. JKK bergantung tingkat risiko dan harus diatur sesuai klasifikasi perusahaan.
+- PPh21 memakai TER bulanan kategori A/B/C pada masa Januari–November dan penghitungan tahunan Pasal 17 pada masa pajak terakhir sesuai PP 58/2023 dan PMK 168/2023. Tabel TER belum diaktifkan otomatis sampai data wajib pajak/PTKP dan review Bendahara tersedia.
+
+Potongan kekurangan jam memakai target menit, pembagi upah per jam, dan basis gaji pokok+tunjangan tetap yang dapat diubah Admin. Attendance tidak dibulatkan diam-diam; detail potongan disimpan sebagai `attendance_shortage` pada payroll draft. Policy hanya berlaku untuk periode baru berdasarkan `effective_from`.
+
+Implementasi sekarang memuat tabel TER bulanan kategori A/B/C dari lampiran resmi dan membaca `hr_employees.tax_status` (`TK/0`, `K/0`, dan seterusnya). Masa pajak terakhir/desember yang memerlukan rekonsiliasi tahunan Pasal 17 belum difinalisasi dan tetap harus melalui review Bendahara. Status `annual_article17` tidak boleh dipakai untuk produksi sebelum rekonsiliasi setahun dan bukti potong tersedia.
+
+Rujukan resmi: [DJP—PMK 168/2023](https://www.pajak.go.id/sites/default/files/2024-02/PMK%20168%20Tahun%202023%20Tentang%20PPh%20Pasal%2021%20TER.pdf), [DJP—ketentuan TER](https://pajak.go.id/id/siaran-pers/perhitungan-pph-21-lebih-mudah-berikut-ketentuannya), [BPJS Kesehatan—JKN](https://web.bpjs-kesehatan.go.id/uploads/information/4bd28c6ea8f0220406f6eb93cfcd6e723.pdf), dan [BPJS Ketenagakerjaan—PU](https://www.bpjsketenagakerjaan.go.id/en/penerima-upah.html).

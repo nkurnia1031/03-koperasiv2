@@ -76,6 +76,35 @@ abstract class HrdController extends Controller
         return HrdResponse::html($html, $status);
     }
 
+    /** @param array<string, mixed> $definition @param array<string, mixed> $payload */
+    protected function renderCustomPage(mixed $blade, array $session, array $definition, array $payload = []): HrdResponse
+    {
+        if ($blade === null) {
+            throw new \RuntimeException('Renderer halaman HRD tidak tersedia.');
+        }
+
+        $admin = SessionAdmin::fromSession($session);
+        $actorId = $admin !== null ? (int)($admin->idAnggota ?? 0) : 0;
+        $legacyLevel = $admin !== null ? (string)($admin->level ?? '') : '';
+        $context = ($this->pageContext ?? new HrdPageContext(new RbacPermissionGate(DB::con())))
+            ->forActor($actorId, $legacyLevel, (string)$definition['route']);
+
+        $html = $blade->run((string)$definition['view'], array_merge($payload, $context, [
+            'data' => [
+                'judul' => (string)$definition['title'],
+                'path' => (string)$definition['view'],
+                'link' => (string)$definition['route'],
+                'icon' => (string)$definition['icon'],
+                'induk' => 'HRD',
+                'workspace' => 'hrd',
+            ],
+            'Request' => null,
+            'Session' => $session,
+        ]));
+
+        return HrdResponse::html($html);
+    }
+
     /** @return array<string, mixed> */
     final protected function input(mixed $request): array
     {

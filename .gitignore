@@ -2,6 +2,13 @@
 .env
 /cache
 
+# Browser test runtime state (cookies, local/session storage, traces, screenshots)
+/tests/browser/.auth/
+/test-results/
+/playwright-report/
+/.env.browser.local
+/node_modules/
+
 # Graphify local-only state
 graphify-out/cost.json
 graphify-out/20*/

@@ -38,12 +38,25 @@
         <table class="info-table">
             <tr><td>1.</td><td>Nama</td><td>: {{ $employee->nama??'-' }}</td></tr>
             <tr><td>2.</td><td>NIK</td><td>: {{ $employee->nik??'-' }}</td></tr>
-            <tr><td>3.</td><td>Maksud Perjalanan Dinas</td><td>: {{ $trip->purpose }}</td></tr>
-            <tr><td>4.</td><td>Alat Angkutan yang Dipergunakan</td><td>: {{ $trip->transport_mode ?? 'Disesuaikan' }}</td></tr>
-            <tr><td>5.</td><td>Tempat Berangkat</td><td>: {{ $trip->origin }}</td></tr>
-            <tr><td>6.</td><td>Tempat Tujuan</td><td>: {{ $trip->destination }}</td></tr>
-            <tr><td>7.</td><td>Lama Perjalanan Dinas</td><td>: {{ date('d M Y', strtotime($trip->start_date)) }} s/d {{ date('d M Y', strtotime($trip->end_date)) }}</td></tr>
+            <tr><td>3.</td><td>Nama Dinas</td><td>: {{ $trip->trip_name ?? '-' }}</td></tr>
+            <tr><td>4.</td><td>Maksud Perjalanan Dinas</td><td>: {{ $trip->purpose }}</td></tr>
+            <tr><td>5.</td><td>Kendaraan Darat</td><td>: {{ $trip->transport_land ?? '-' }}</td></tr>
+            <tr><td>6.</td><td>Kendaraan Laut</td><td>: {{ $trip->transport_sea ?? '-' }}</td></tr>
+            <tr><td>7.</td><td>Kendaraan Udara</td><td>: {{ $trip->transport_air ?? '-' }}</td></tr>
+            <tr><td>8.</td><td>Hotel</td><td>: {{ $trip->hotel_plan ?? '-' }}</td></tr>
+            <tr><td>9.</td><td>Tempat Berangkat</td><td>: {{ $trip->origin }}</td></tr>
+            <tr><td>10.</td><td>Tempat Tujuan</td><td>: {{ $trip->destination }}</td></tr>
+            <tr><td>11.</td><td>Lama Perjalanan Dinas</td><td>: {{ date('d M Y', strtotime($trip->start_date)) }} s/d {{ date('d M Y', strtotime($trip->end_date)) }}</td></tr>
         </table>
+
+        @if(!empty($documents))
+        <p><strong>Dokumen Perintah Dinas</strong></p>
+        <ul>
+            @foreach($documents as $document)
+                <li>{{ basename($document->path) }}</li>
+            @endforeach
+        </ul>
+        @endif
 
         <p>Demikian Surat Perintah Perjalanan Dinas ini dibuat untuk dilaksanakan dengan penuh tanggung jawab.</p>
     </div>

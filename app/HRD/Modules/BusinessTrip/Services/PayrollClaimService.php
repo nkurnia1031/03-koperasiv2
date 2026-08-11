@@ -15,14 +15,20 @@ final class PayrollClaimService
     /**
      * @return VerifiedTripClaimForPayroll[]
      */
-    public function getPendingClaims(): array
+    public function getPendingClaims(?string $from = null, ?string $to = null): array
     {
-        $rows = $this->connection->run("
+        $sql = "
             SELECT t.employee_id, t.id as trip_id, t.trip_number, s.payable_to_employee, s.verified_at, s.status
             FROM hr_business_trip_settlements s
             JOIN hr_business_trips t ON t.id = s.trip_id
-            WHERE s.status = 'verified' AND s.payable_to_employee > 0
-        ") ?: [];
+            WHERE s.status = 'verified' AND s.payable_to_employee > 0";
+        $params = [];
+        if ($from !== null && $to !== null) {
+            $sql .= ' AND t.start_date <= ? AND t.end_date >= ?';
+            $params = [$to, $from];
+        }
+        $sql .= ' ORDER BY t.start_date ASC, t.id ASC';
+        $rows = $this->connection->run($sql, ...$params) ?: [];
 
         $claims = [];
         foreach ($rows as $row) {
@@ -32,7 +38,7 @@ final class PayrollClaimService
                 $row->trip_number,
                 (float)$row->payable_to_employee,
                 'TRIP-SETTLEMENT-' . $row->trip_id,
-                $row->verified_at
+                (string)$row->verified_at
             );
         }
 
@@ -42,5 +48,6 @@ final class PayrollClaimService
     public function markAsPosted(int $tripId): void
     {
         $this->connection->update('hr_business_trip_settlements', ['status' => 'posted'], ['trip_id' => $tripId]);
+        $this->connection->update('hr_business_trips', ['claim_status' => 'posted'], ['id' => $tripId]);
     }
 }
