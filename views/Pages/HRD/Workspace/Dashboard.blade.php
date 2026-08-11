@@ -2,6 +2,7 @@
 @extends('Layout.html')
 
 @section('isi')
+<div class="kj-page hrd-admin-page">
     <div class="row mb-4">
         <div class="col-12">
             <div class="card shadow-sm border-left-info">
@@ -33,4 +34,5 @@
             <div class="col-12"><div class="alert alert-info">Modul HRD lain akan muncul sesuai izin akun Anda.</div></div>
         @endforelse
     </div>
+</div>
 @endsection

@@ -2,6 +2,8 @@
 
 `depends_on: [14B-DESIGN-SYSTEM-DAN-KOMPONEN]`
 
+`status: implementasi shell tersedia pada worktree aktif; dokumentasi disinkronkan 11 Agustus 2026`
+
 ## Hasil akhir
 
 HRIS KJPPT memiliki shell konsisten: topbar, sidebar desktop, drawer mobile, bottom navigation,
@@ -42,3 +44,15 @@ dan aturan workspace/permission.
 Uji Admin, employee nonanggota, dual-role, impersonation banner, switch dua arah, HTML/JSON
 error, keyboard, serta empat viewport. Tidak boleh ada menu hilang atau route halaman menjadi JSON.
 
+## Implementasi aktual yang sudah tersedia
+
+- `kjppt-design-system.css` dan `kjppt-hris-shell.css` sudah dimuat khusus workspace HRIS.
+- `HRD.blade.php` memakai navigation registry, active state, workspace switch ber-CSRF, drawer,
+  bottom navigation, dan menu logout.
+- `html.blade.php` mempertahankan pemisahan layout koperasi dan HRIS, skip link, main landmark,
+  drawer backdrop, metadata akun, dan error-shell hooks.
+- `kjppt-hris-shell.js` mengelola drawer mobile, Escape, backdrop, focus return, dan perubahan
+  viewport tanpa menyentuh business logic.
+
+Status berikutnya adalah `14D-REDESIGN-HRIS-KARYAWAN.md`. Browser regression ditunda sementara;
+hasil pemeriksaan browser terakhir tetap dicatat pada `Rencana/15-BROWSER-TEST-PER-MODUL.md`.

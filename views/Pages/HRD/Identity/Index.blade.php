@@ -1,7 +1,19 @@
 @php use app\HRD\Support\CsrfGuard; @endphp
 @extends('Layout.html')
 
+@section('css')
+<style>
+    .hrd-admin-page .employee-table-wrap { position: relative; }
+    .hrd-admin-page .employee-table-wrap table { min-width: 900px; }
+    .hrd-admin-page .employee-table-hint { display: none; }
+    @media (max-width: 767.98px) {
+        .hrd-admin-page .employee-table-hint { color: var(--kj-color-text-muted, #66737f); display: block; font-size: .75rem; padding: .55rem 1rem; }
+    }
+</style>
+@endsection
+
 @section('isi')
+<div class="kj-page hrd-admin-page">
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
     <div><span class="text-uppercase text-info small font-weight-bold">Master HRD</span><h2 class="mb-1">Data Karyawan</h2><p class="text-muted mb-0">Identitas bersama, data kerja, organisasi, BPJS, dan rekening dalam satu profil.</p></div>
     @if ($canManageEmployees ?? false)<button class="btn btn-info mt-3 mt-md-0" id="addEmployeeButton" type="button"><i class="fas fa-user-plus mr-1"></i> Tambah Karyawan</button>@endif
@@ -9,7 +21,8 @@
 @if (!empty($error))<div class="alert alert-danger">{{ $error }}</div>@endif
 <div class="card shadow-sm border-0">
     <div class="card-header bg-white d-flex justify-content-between align-items-center"><strong>Daftar Karyawan</strong><span class="badge badge-info">{{ count($employees ?? []) }} data</span></div>
-    <div class="table-responsive"><table class="table table-hover mb-0">
+    <div class="employee-table-hint"><i class="fas fa-arrows-alt-h mr-1" aria-hidden="true"></i>Geser tabel ke samping untuk melihat kolom lainnya.</div>
+    <div class="table-responsive employee-table-wrap"><table class="table table-hover mb-0">
         <thead class="thead-light"><tr><th>No. Pekerja / Login</th><th>No. Karyawan</th><th>Nama</th><th>Organisasi</th><th>Hubungan Kerja</th><th>Status</th><th>Jadwal</th><th>Aksi</th></tr></thead>
         <tbody>
         @forelse (($employees ?? []) as $employee)
@@ -29,12 +42,13 @@
         </tbody>
     </table></div>
 </div>
+</div>
 @endsection
 
 @section('modal')
 @if ($canManageEmployees ?? false)
 <div class="modal fade" id="employeeModal" tabindex="-1" role="dialog" aria-labelledby="employeeModalTitle" aria-hidden="true">
-<div class="modal-dialog modal-xl" role="document"><form class="modal-content" id="employeeForm" novalidate>
+<div class="modal-dialog modal-xl modal-dialog-scrollable" role="document"><form class="modal-content employee-modal-content" id="employeeForm" novalidate>
     <div class="modal-header"><div><h5 class="modal-title" id="employeeModalTitle">Tambah Karyawan</h5><small class="text-muted">Kolom bertanda * wajib diisi. Data gaji hanya terlihat oleh pengelola berizin.</small></div><button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span>&times;</span></button></div>
     <div class="modal-body">
         <div id="employeeFormMessage" class="alert d-none" role="alert"></div>
@@ -86,6 +100,22 @@
 
 @section('js')
 @if ($canManageEmployees ?? false)
+<style>
+    .employee-modal-content {
+        max-height: calc(100vh - 2rem);
+        overflow: hidden;
+    }
+
+    .employee-modal-content .modal-body {
+        overflow-y: auto;
+    }
+
+    @media (max-width: 575.98px) {
+        .employee-modal-content {
+            max-height: calc(100vh - 1rem);
+        }
+    }
+</style>
 <script>
 (function () {
     const form=document.getElementById('employeeForm'), modal=$('#employeeModal'), source=document.getElementById('accountSource'), existingFields=document.getElementById('existingAccountFields'), identityFields=document.getElementById('identityFields'), account=document.getElementById('employeeAccount'), message=document.getElementById('employeeFormMessage'), submit=document.getElementById('employeeSubmit');

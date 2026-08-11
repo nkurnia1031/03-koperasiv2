@@ -34,11 +34,34 @@
 
     <table class="info-table">
         <tr><td>Nama Karyawan</td><td>: {{ $employee->nama??'-' }} ({{ $employee->nik??'-' }})</td></tr>
+        <tr><td>Nama Dinas</td><td>: {{ $trip->trip_name ?? '-' }}</td></tr>
         <tr><td>Tanggal Perjalanan</td><td>: {{ date('d M Y', strtotime($trip->start_date)) }} - {{ date('d M Y', strtotime($trip->end_date)) }}</td></tr>
         <tr><td>Tujuan</td><td>: {{ $trip->purpose }}</td></tr>
         <tr><td>Rute</td><td>: {{ $trip->origin }} &rarr; {{ $trip->destination }}</td></tr>
         <tr><td>Status Verifikasi</td><td>: <span class="status-badge {{ $settlement->status === 'verified' ? 'status-verified' : '' }}">{{ strtoupper($settlement->status) }}</span></td></tr>
     </table>
+
+    @if(!empty($costPlans))
+    <h3>Komponen Klaim Manual Admin</h3>
+    <table class="expense-table">
+        <thead>
+            <tr>
+                <th>Komponen</th>
+                <th>Keterangan</th>
+                <th class="text-right">Nominal (IDR)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach($costPlans as $cost)
+            <tr>
+                <td>{{ $cost->expense_type }}</td>
+                <td>{{ $cost->description ?? '-' }}</td>
+                <td class="text-right">{{ number_format($cost->planned_amount, 0, ',', '.') }}</td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
+    @endif
 
     <table class="expense-table">
         <thead>

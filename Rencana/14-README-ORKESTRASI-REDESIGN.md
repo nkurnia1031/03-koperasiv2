@@ -38,8 +38,11 @@ Tidak ada tahap yang boleh dilewati. `14D` dan `14E` tidak paralel karena keduan
 pada keputusan visual shell. `14F` baru dimulai setelah HRIS stabil agar komponen bersama
 tidak berubah saat diadopsi koperasi.
 
-Status saat ini: `14A` dan `14B` selesai pada 9 Agustus 2026. Tahap aman berikutnya adalah
-`14C-SHELL-NAVIGASI-HRIS.md`; aset 14B masih opt-in dan belum dimuat layout produksi.
+Status saat ini: `14A` dan `14B` selesai pada 9 Agustus 2026. Shell `14C` sudah tersedia pada
+worktree aktif dan handoff-nya disinkronkan pada 11 Agustus 2026. Aset 14B sudah dimuat khusus
+layout HRIS. `14D` sudah memiliki vertical slice dan browser smoke check; `14E` kini berjalan
+dengan wrapper visual admin dan browser smoke check awal. Tahap berikutnya setelah handoff ini
+adalah penyempurnaan 14E, lalu `14F-REDESIGN-KOPERASI-ANGGOTA.md`.
 
 ## Kontrak visual
 

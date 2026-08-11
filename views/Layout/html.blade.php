@@ -14,15 +14,17 @@
     <a class="kj-skip-link" href="#main-content">Lewati ke konten utama</a>
     @endif
 
-    {{-- Temporary cooperative mobile rules remain isolated until redesign stages 14F/14G. --}}
+    {{-- Mobile koperasi memakai bottom navigation; sidebar dibuka hanya saat diminta. --}}
     @if (!$isHrdWorkspace && isset($Session['admin']))
     <style>
         .cooperative-bottom-nav { display: none; }
         @media (max-width: 991.98px) {
             .cooperative-workspace #wrapper { padding: 0 0 74px !important; min-height: 100vh; }
             .cooperative-workspace #content-wrapper { width: 100%; min-width: 0; }
-            .cooperative-workspace #wrapper > .sidebar { position: fixed; z-index: 1050; top: 0; bottom: 0; left: 0; width: 15rem !important; min-height: 100vh; overflow-y: auto; transform: translateX(0); transition: transform .2s ease; }
-            .cooperative-workspace #wrapper > .sidebar.toggled { width: 15rem !important; transform: translateX(-105%); overflow-y: auto; }
+            .cooperative-workspace #wrapper > .sidebar { position: fixed; z-index: 1050; top: 0; bottom: 0; left: 0; width: 15rem !important; min-height: 100vh; overflow-y: auto; transform: translateX(-105%); transition: transform .2s ease; }
+            .cooperative-workspace #wrapper > .sidebar.toggled { width: 15rem !important; transform: translateX(0); overflow-y: auto; }
+            .cooperative-workspace #wrapper > .sidebar:not(.mobile-open), .cooperative-workspace #wrapper > .sidebar.toggled:not(.mobile-open) { transform: translateX(-105%); }
+            .cooperative-workspace #wrapper > .sidebar.mobile-open { transform: translateX(0); }
             .cooperative-workspace #wrapper > .sidebar .nav-item .nav-link { width: 15rem; text-align: left; padding: .85rem 1rem; }
             .cooperative-workspace #wrapper > .sidebar .nav-item .nav-link span { display: inline; font-size: .85rem; }
             .cooperative-workspace #wrapper > .sidebar .nav-item .nav-link i { margin-right: .35rem; }
@@ -193,8 +195,20 @@
     @if (!$isHrdWorkspace && isset($Session['admin']))
     <script>
         (function () {
+            var sidebar = document.getElementById('accordionSidebar');
             var menuButton = document.getElementById('cooperativeMobileMenuButton');
             var topToggle = document.getElementById('sidebarToggleTop');
+            var mobileQuery = window.matchMedia('(max-width: 991.98px)');
+            function resetMobileSidebar() {
+                if (sidebar && mobileQuery.matches) sidebar.classList.remove('toggled', 'mobile-open');
+            }
+            resetMobileSidebar();
+            if (mobileQuery.addEventListener) mobileQuery.addEventListener('change', resetMobileSidebar);
+            if (topToggle && sidebar) {
+                topToggle.addEventListener('click', function () {
+                    if (mobileQuery.matches) sidebar.classList.toggle('mobile-open');
+                });
+            }
             if (menuButton && topToggle) {
                 menuButton.addEventListener('click', function () { topToggle.click(); });
             }

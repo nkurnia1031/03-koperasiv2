@@ -6,6 +6,7 @@ namespace app\HRD\Modules\Overtime\Controllers;
 
 use app\DB;
 use app\HRD\Http\HrdController;
+use app\HRD\Http\HrdResponse;
 use app\HRD\Modules\Overtime\Repositories\OvertimeRepository;
 use app\HRD\Modules\Overtime\Services\OvertimeService;
 use app\HRD\Modules\Workflow\Services\WorkflowServiceFactory;
@@ -20,8 +21,20 @@ final class OvertimeController extends HrdController
     public function StatusApi(mixed $request=null,mixed $session=null,mixed $blade=null):array{return (new JsonResponder())->success($this->service()->status($this->actorId($session)),'Data lembur berhasil dimuat.');}
     public function Submit(mixed $request=null,mixed $session=null,mixed $blade=null):array{$id=$this->service()->submit($this->actorId($session),$this->input($request));return (new JsonResponder())->success(['id'=>$id],'Pengajuan lembur dikirim untuk approval.');}
     public function Cancel(mixed $request=null,mixed $session=null,mixed $blade=null):array{$this->service()->cancel($this->actorId($session),(int)$this->value($request,'id'));return (new JsonResponder())->success(null,'Pengajuan lembur dibatalkan.');}
+    public function Order(mixed $request=null,mixed $session=null,mixed $blade=null):array{$id=$this->service()->createOrder($this->actorId($session),$this->input($request));return (new JsonResponder())->success(['id'=>$id],'Perintah lembur berhasil dibuat.');}
 
-    public function Recap(mixed $request=null,mixed $session=null,mixed $blade=null):array
+    public function UpdateLimit(mixed $request=null,mixed $session=null,mixed $blade=null):array
+    {
+        $this->requirePermission($session, 'hrd.overtime.rule.manage');
+        $hours = (int)($this->value($request, 'maximum_hours') ?? 0);
+        if ($hours < 1 || $hours > 200) {
+            throw new \app\HRD\Contracts\HrValidationException('Batas lembur harus antara 1 sampai 200 jam per bulan.');
+        }
+        DB::con()->update('hr_overtime_rules', ['maximum_minutes_per_month' => $hours * 60], ['active' => 1]);
+        return (new JsonResponder())->success(['maximum_hours' => $hours], 'Batas lembur bulanan berhasil diperbarui.');
+    }
+
+    public function Recap(mixed $request=null,mixed $session=null,mixed $blade=null):HrdResponse
     {
         $this->requirePermission($session, 'hrd.overtime.manage');
         $month = $this->value($request, 'month') ?: date('Y-m');
@@ -34,18 +47,26 @@ final class OvertimeController extends HrdController
                   WHERE r.work_date LIKE ? AND r.status IN ('submitted','in_approval','approved','payroll_locked')
                   ORDER BY r.work_date DESC, r.id DESC";
         $records = $db->run($query, $month . '%');
-        return [
+        $employees = $db->run("SELECT e.id, e.idAnggota, a.nama FROM hr_employees e JOIN anggota a ON a.idAnggota = e.idAnggota WHERE e.deleted_at IS NULL AND e.employment_status='active' ORDER BY a.nama ASC");
+        $orders = $db->run("SELECT o.*, a.nama FROM hr_overtime_orders o JOIN hr_employees e ON e.id = o.employee_id JOIN anggota a ON a.idAnggota = e.idAnggota WHERE o.status='active' ORDER BY o.work_date DESC, o.id DESC LIMIT 100");
+        $rule = $db->run("SELECT maximum_minutes_per_month FROM hr_overtime_rules WHERE active=1 ORDER BY effective_from DESC LIMIT 1");
+        $rule = is_array($rule) ? ($rule[0] ?? null) : null;
+        return $this->renderCustomPage($blade, is_array($session) ? $session : [], [
             'view' => 'Pages.HRD.Overtime.Recap',
-            'layout' => 'Layout.html',
-            'data' => [
+            'title' => 'Rekapan Lembur',
+            'route' => 'HRD-Overtime-Recap',
+            'icon' => 'fa fa-clipboard-list',
+        ], [
                 'title' => 'Rekapan Lembur',
                 'month' => $month,
-                'records' => $records ?: []
-            ]
-        ];
+                'records' => $records ?: [],
+                'employees' => $employees ?: [],
+                'orders' => $orders ?: [],
+                'maximum_hours' => (int)round((float)($rule->maximum_minutes_per_month ?? 3600) / 60)
+        ]);
     }
 
-    public function Pdf(mixed $request=null,mixed $session=null,mixed $blade=null):array
+    public function Pdf(mixed $request=null,mixed $session=null,mixed $blade=null):HrdResponse
     {
         $this->requirePermission($session, 'hrd.overtime.view');
         $id = (int)$this->value($request, 'id');
@@ -69,14 +90,15 @@ final class OvertimeController extends HrdController
             exit('Data lembur tidak ditemukan.');
         }
 
-        return [
+        return $this->renderCustomPage($blade, is_array($session) ? $session : [], [
             'view' => 'Pages.HRD.Overtime.Pdf',
-            'layout' => 'Layout.html',
-            'data' => [
+            'title' => 'Surat Perintah Kerja Lembur (SPKL)',
+            'route' => 'HRD-Overtime-Pdf',
+            'icon' => 'fa fa-file-pdf',
+        ], [
                 'title' => 'Surat Perintah Kerja Lembur (SPKL)',
                 'record' => is_array($record) ? $record[0] : $record
-            ]
-        ];
+        ]);
     }
 
     private function requirePermission($session, string $permission): void

@@ -2,20 +2,28 @@
 
 @section('css')
 <style>
-    .ess-action { min-height: 128px; transition: transform .15s ease, box-shadow .15s ease; }
+    .hrd-employee-page .ess-action { border-color: var(--kj-color-border, #d9e2e1) !important; min-height: 128px; transition: transform .15s ease, box-shadow .15s ease; }
     .ess-action:hover, .ess-action:focus-within { transform: translateY(-2px); box-shadow: 0 .5rem 1rem rgba(32, 52, 81, .12) !important; }
-    .ess-icon { width: 2.5rem; height: 2.5rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: #eafafd; color: #25b5c9; }
-    @media (max-width: 575.98px) { .ess-action { min-height: 112px; } .ess-quick-action { font-size: .92rem; } }
+    .hrd-employee-page .ess-icon { width: 2.5rem; height: 2.5rem; display: inline-flex; align-items: center; justify-content: center; border-radius: .75rem; background: var(--kj-color-info-soft, #e7f4f6); color: var(--kj-color-info, #2d8f9c); }
+    .hrd-employee-page .ess-status-card { border-left: 3px solid var(--kj-color-info, #2d8f9c) !important; }
+    @media (max-width: 575.98px) { .hrd-employee-page .ess-action { min-height: 112px; } .ess-quick-action { font-size: .92rem; } }
 </style>
 @endsection
 
 @section('isi')
+<div class="kj-page hrd-employee-page">
 @php
     $employee = $ess['employee'] ?? null;
     $today = $ess['today'] ?? null;
     $requests = $ess['requestCounts'] ?? ['leave' => 0, 'overtime' => 0, 'trip' => 0];
     $notifications = $ess['notifications'] ?? [];
     $approvals = $ess['approvals'] ?? [];
+    $quickActions = [
+        ['route' => 'HRD-Absensi', 'icon' => 'fa fa-clock', 'label' => 'Absensi', 'description' => 'Check-in atau check-out dengan webcam dan lokasi perangkat.'],
+        ['route' => 'HRD-Leave', 'icon' => 'fa fa-calendar-minus', 'label' => 'Cuti & Izin', 'description' => 'Ajukan dan lihat status cuti atau izin Anda.'],
+        ['route' => 'HRD-Overtime', 'icon' => 'fa fa-business-time', 'label' => 'Lembur', 'description' => 'Ajukan lembur berdasarkan bukti absensi.'],
+        ['route' => 'HRD-BusinessTrip', 'icon' => 'fa fa-route', 'label' => 'Perjalanan Dinas', 'description' => 'Ajukan perjalanan dan settlement pribadi.'],
+    ];
 @endphp
 <div class="d-flex flex-wrap justify-content-between align-items-start mb-4">
     <div><span class="text-uppercase text-info small font-weight-bold">Employee Self Service</span><h2 class="mb-1">Beranda Saya</h2><p class="text-muted mb-0">Akses cepat data dan pengajuan pribadi Anda.</p></div>
@@ -36,12 +44,8 @@
 
 <h5 class="mb-3">Aksi cepat</h5>
 <div class="row">
-@foreach ([
-    ['HRD-Absensi', 'fa fa-clock', 'Absensi', 'Check-in atau check-out dengan webcam dan lokasi perangkat.'],
-    ['HRD-Leave', 'fa fa-calendar-minus', 'Cuti & Izin', 'Ajukan dan lihat status cuti atau izin Anda.'],
-    ['HRD-Overtime', 'fa fa-business-time', 'Lembur', 'Ajukan lembur berdasarkan bukti absensi.'],
-    ['HRD-BusinessTrip', 'fa fa-route', 'Perjalanan Dinas', 'Ajukan perjalanan dan settlement pribadi.'],
-] as [$route, $icon, $label, $description])
+@foreach ($quickActions as $action)
+@php $route = $action['route']; $icon = $action['icon']; $label = $action['label']; $description = $action['description']; @endphp
 <div class="col-6 col-lg-3 mb-3"><a class="card border-0 shadow-sm ess-action text-decoration-none text-dark" href="{{ $route }}"><div class="card-body"><span class="ess-icon mb-3"><i class="{{ $icon }}"></i></span><strong class="d-block ess-quick-action">{{ $label }}</strong><small class="text-muted d-none d-sm-block mt-1">{{ $description }}</small></div></a></div>
 @endforeach
 </div>
@@ -53,4 +57,5 @@
 
 <div class="card border-0 shadow-sm"><div class="card-body d-flex flex-wrap justify-content-between align-items-center"><div><strong>Slip gaji pribadi</strong><div class="small text-muted">{{ !empty($ess['payroll']) ? 'Periode '.$ess['payroll']->period_code.' berstatus '.str_replace('_', ' ', $ess['payroll']->status).'.' : 'Belum ada payroll yang dapat ditampilkan.' }}</div></div><span class="badge badge-light border mt-2 mt-sm-0">Download slip akan tersedia setelah payroll difinalkan</span></div></div>
 @endif
+</div>
 @endsection

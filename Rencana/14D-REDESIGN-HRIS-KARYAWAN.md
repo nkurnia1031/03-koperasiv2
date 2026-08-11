@@ -2,6 +2,8 @@
 
 `depends_on: [14C-SHELL-NAVIGASI-HRIS]`
 
+`status: vertical slice UI selesai pada 11 Agustus 2026; browser visual regression lanjutan tetap pending`
+
 ## Hasil akhir
 
 Alur harian karyawan mudah dipahami pada ponsel: ESS, Absensi, Cuti, Lembur, dan Perjalanan
@@ -40,3 +42,18 @@ shell pusat, seluruh view Workflow, halaman admin HRIS, dan workspace koperasi.
 Uji check-in/out, izin kamera/lokasi ditolak, geofence, checkout hilang, saldo cuti, lembur,
 dinas, ringkasan approval/notifikasi di ESS, keyboard, dan empat viewport. Kamera/GPS tidak
 boleh menjadi opsional.
+
+## Implementasi aktual
+
+- Skip link shell yang sebelumnya tampil permanen sudah diperbaiki agar hanya muncul saat fokus.
+- ESS memakai wrapper design-system scoped, hierarchy status pribadi, dan action card yang lebih
+  konsisten tanpa menyalin business logic.
+- Absensi memakai kamera dengan lebar maksimum 360px agar proporsional pada mobile dan tetap
+  mempertahankan kamera/GPS wajib, payload, endpoint, dan validasi server.
+- Leave, Overtime, dan BusinessTrip sudah memiliki wrapper page scoped untuk adopsi komponen
+  berikutnya; modal, approval, dan form domain tidak diubah.
+- Tidak ada perubahan schema, route, permission, service, repository, formula, atau kamera/GPS.
+
+## Handoff
+
+Lihat `Rencana/REDESIGN/HANDOFF-14D.md`. Tahap berikutnya adalah `14E-REDESIGN-HRIS-ADMIN.md`.

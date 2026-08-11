@@ -48,6 +48,7 @@ Implementasi adalah modular monolith pada aplikasi PHP 8.2/MVC kustom/BladeOne/M
 - `ref/Super App Karywan KJPPT.pdf`: sumber kebutuhan utama.
 - `ref/lembur.pdf`: referensi visual lembur; karena berbasis gambar, jangan menebak field yang tidak terbaca.
 - `ref/Trip_Settlement_REQ202604150130_0000038541.pdf`: referensi informasi dan rekap settlement perjalanan dinas.
+- `Rencana/Revisi-Dinas-Lembur.md`: revisi client 10 Agustus 2026 untuk Dinas reimbursement manual, SPKL Lembur, approval terbaru, limit lembur 60 jam/bulan configurable, dan integrasi payroll/tagihan.
 
 Jika brief bertentangan dengan kontrak pada `01-KONTRAK-BERSAMA.md`, kontrak bersama menang. Catat konflik di handoff untuk UAT.
 

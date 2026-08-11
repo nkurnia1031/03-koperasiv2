@@ -318,7 +318,7 @@
 @endsection
 @endsection
 @section('isi')
-<div class="row" id="app">
+<div class="row cooperative-member-page" id="app">
     <Transition name="slide-fade" @after-enter="onAfterEnter">
         <div v-if="form" class="col-lg-12 mb-3 col-md-12" id="atas">
             <div class="card o-hidden  border-bottom-info shadow  ">

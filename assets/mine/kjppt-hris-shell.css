@@ -1,4 +1,30 @@
 /* HRIS shell. Scoped so the cooperative workspace remains unchanged. */
+.kj-skip-link {
+    background: var(--kj-color-brand, #135058);
+    border-radius: 0 0 .5rem .5rem;
+    box-shadow: 0 6px 16px rgba(31, 41, 51, .18);
+    color: #fff;
+    font-size: .875rem;
+    font-weight: 700;
+    left: 1rem;
+    padding: .7rem 1rem;
+    position: fixed;
+    top: 0;
+    transform: translateY(-130%);
+    transition: transform 180ms ease;
+    z-index: 1200;
+}
+
+.kj-skip-link:hover,
+.kj-skip-link:focus {
+    color: #fff;
+    text-decoration: none;
+    transform: translateY(0);
+}
+
+.kj-skip-link:focus-visible {
+    box-shadow: var(--kj-focus-ring, 0 0 0 3px rgba(45, 143, 156, .3)), 0 6px 16px rgba(31, 41, 51, .18);
+}
 .hris-workspace {
     background: var(--kj-color-canvas, #f5f7f6);
     color: var(--kj-color-text, #1f2933);
@@ -380,6 +406,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .kj-skip-link,
     .hris-workspace .hris-sidebar,
     .hris-workspace .hris-drawer-backdrop,
     .hris-workspace .hris-sidebar .nav-link { transition: none !important; }

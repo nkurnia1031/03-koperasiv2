@@ -8,9 +8,11 @@ $qrAction = in_array(($Request->action ?? ''), ['check_in','check_out'], true) ?
 <style>
     .attendance-camera-frame {
         width: 100%;
-        max-width: 460px;
+        max-width: 360px;
         margin: 0 auto;
         aspect-ratio: 4 / 3;
+        border-color: var(--kj-color-border, #d9e2e1) !important;
+        box-shadow: var(--kj-shadow-sm, 0 1px 2px rgba(31, 41, 51, .06));
     }
 
     .attendance-camera-frame video,
@@ -25,6 +27,7 @@ $qrAction = in_array(($Request->action ?? ''), ['check_in','check_out'], true) ?
 @endsection
 
 @section('isi')
+<div class="kj-page hrd-employee-page">
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
     <div><span class="text-uppercase text-info small font-weight-bold">Employee Self Service</span><h2 class="mb-1">Absensi Saya</h2><p class="text-muted mb-0">Waktu server Asia/Jakarta adalah waktu resmi; waktu HP hanya metadata.</p></div>
     <div class="mt-2">@if ($canManageAttendance ?? false)<a href="HRD-Absensi-QR" target="_blank" class="btn btn-sm btn-outline-info mr-2"><i class="fas fa-qrcode mr-1"></i>Cetak QR</a>@endif<span class="badge badge-light border px-3 py-2"><i class="fas fa-server text-info mr-1"></i>{{ $attendance['server_now'] ?? date('Y-m-d H:i:s') }}</span></div>
@@ -81,6 +84,7 @@ $qrAction = in_array(($Request->action ?? ''), ['check_in','check_out'], true) ?
 @empty<tr><td colspan="7" class="text-center text-muted py-4">Belum ada riwayat absensi.</td></tr>@endforelse
 </tbody></table></div></div>
 @endif
+</div>
 @endsection
 
 @section('js')

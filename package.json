@@ -1,0 +1,15 @@
+{
+  "name": "kjppt-browser-tests",
+  "private": true,
+  "description": "Pengujian browser modular untuk Koperasi KJPPT dan HRIS KJPPT.",
+  "scripts": {
+    "browser:auth": "playwright test tests/browser/auth.setup.spec.js --project=auth",
+    "browser:karyawan": "playwright test tests/browser/karyawan.spec.js",
+    "browser:karyawan:desktop": "playwright test tests/browser/karyawan.spec.js --project=desktop-chrome",
+    "browser:karyawan:mobile": "playwright test tests/browser/karyawan.spec.js --project=mobile-chrome",
+    "browser:report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0"
+  }
+}

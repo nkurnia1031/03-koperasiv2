@@ -9,6 +9,8 @@ return ['name'=>'overtime','workspace'=>'hrd','permissions'=>['hrd.overtime.self
     'HRD-Overtime-Api'=>['class'=>OvertimeController::class,'@'=>'StatusApi','methods'=>['GET'],'permission'=>'hrd.overtime.self','response'=>'json'],
     'HRD-Overtime-Submit'=>['class'=>OvertimeController::class,'@'=>'Submit','methods'=>['POST'],'permission'=>'hrd.overtime.self','response'=>'json'],
     'HRD-Overtime-Cancel'=>['class'=>OvertimeController::class,'@'=>'Cancel','methods'=>['POST'],'permission'=>'hrd.overtime.self','response'=>'json'],
+    'HRD-Overtime-Order'=>['class'=>OvertimeController::class,'@'=>'Order','methods'=>['POST'],'permission'=>'hrd.overtime.manage','response'=>'json'],
+    'HRD-Overtime-Limit'=>['class'=>OvertimeController::class,'@'=>'UpdateLimit','methods'=>['POST'],'permission'=>'hrd.overtime.rule.manage','response'=>'json'],
     'HRD-Overtime-Recap'=>['class'=>OvertimeController::class,'@'=>'Recap','methods'=>['GET'],'permission'=>'hrd.overtime.manage','response'=>'html'],
     'HRD-Overtime-Pdf'=>['class'=>OvertimeController::class,'@'=>'Pdf','methods'=>['GET'],'permission'=>'hrd.overtime.view','response'=>'html'],
 ],'navigation'=>[

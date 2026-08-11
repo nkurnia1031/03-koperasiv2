@@ -25,14 +25,8 @@ final class BusinessTripController extends HrdController
     public function PrintSettlement(mixed $request=null,mixed $session=null,mixed $blade=null)
     {
         $tripId = (int)$this->value($request, 'id');
-        // If route ends with -Verification, it's called from admin context
-        $isAdmin = str_contains((string)($_SERVER['REQUEST_URI'] ?? ''), 'Verification');
-
-        // Alternatively we check permission in DB for the more proper way.
-        // For simplicity we will fetch permissions from the session (or hardcode true if accessed via admin verify button)
-        $isAdmin = true; // In real app, check permission 'hrd.trip.verify'
-        // Let's pass true if accessed by a verifier. We'll simply let getPrintData check if it has access.
-        $data = $this->service()->getPrintData($this->actorId($session), $tripId, true);
+        $isAdmin = str_contains((string)($_SERVER['REQUEST_URI'] ?? ''), 'Verification-Print');
+        $data = $this->service()->getPrintData($this->actorId($session), $tripId, $isAdmin);
 
         if (!$data) {
             return \app\HRD\Http\HrdResponse::html('Data settlement tidak ditemukan.', 404);
@@ -44,7 +38,8 @@ final class BusinessTripController extends HrdController
     public function PrintSppd(mixed $request=null,mixed $session=null,mixed $blade=null)
     {
         $tripId = (int)$this->value($request, 'id');
-        $data = $this->service()->getPrintData($this->actorId($session), $tripId, true);
+        $isAdmin = str_contains((string)($_SERVER['REQUEST_URI'] ?? ''), 'Verification-Print');
+        $data = $this->service()->getPrintData($this->actorId($session), $tripId, $isAdmin);
 
         if (!$data) {
              return \app\HRD\Http\HrdResponse::html('Data perjalanan tidak ditemukan.', 404);

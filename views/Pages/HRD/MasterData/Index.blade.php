@@ -2,6 +2,7 @@
 @extends('Layout.html')
 
 @section('isi')
+<div class="kj-page hrd-admin-page">
 @php
     $csrf = (new CsrfGuard())->token();
     $masterDefinitions = [
@@ -83,6 +84,7 @@
         @endif
         <div class="table-responsive"><table class="table table-hover mb-0"><thead class="thead-light"><tr><th>Karyawan</th><th>Departemen/Jabatan</th><th>Lokasi/Jadwal</th><th>Berlaku mulai</th><th></th></tr></thead><tbody>@forelse (($employees ?? []) as $employee)<tr><td><strong>{{ $employee->nama }}</strong><div class="small text-muted">{{ $employee->employee_number }}</div></td><td>{{ $employee->department_name ?? '-' }}<div class="small text-muted">{{ $employee->position_name ?? '-' }}</div></td><td>{{ $employee->location_name ?? '-' }}<div class="small text-muted">{{ $employee->schedule_name ?? '-' }}</div></td><td>{{ $employee->effective_from ?? '-' }}</td><td class="text-right"><button type="button" class="btn btn-sm btn-outline-secondary view-assignment" data-id="{{ (int) $employee->id }}"><i class="fas fa-history mr-1"></i>Histori</button></td></tr>@empty<tr><td colspan="5" class="text-center text-muted py-4">Belum ada karyawan.</td></tr>@endforelse</tbody></table></div>
     </div>
+</div>
 </div>
 @endsection
 
