@@ -38,11 +38,16 @@ Tidak ada tahap yang boleh dilewati. `14D` dan `14E` tidak paralel karena keduan
 pada keputusan visual shell. `14F` baru dimulai setelah HRIS stabil agar komponen bersama
 tidak berubah saat diadopsi koperasi.
 
-Status saat ini: `14A` dan `14B` selesai pada 9 Agustus 2026. Shell `14C` sudah tersedia pada
-worktree aktif dan handoff-nya disinkronkan pada 11 Agustus 2026. Aset 14B sudah dimuat khusus
-layout HRIS. `14D` sudah memiliki vertical slice dan browser smoke check; `14E` kini berjalan
-dengan wrapper visual admin dan browser smoke check awal. Tahap berikutnya setelah handoff ini
-adalah penyempurnaan 14E, lalu `14F-REDESIGN-KOPERASI-ANGGOTA.md`.
+Status 12 Agustus 2026: `14A`-`14C` selesai pada scope masing-masing. `14D` memiliki vertical
+slice dan browser smoke check. `14E` dan `14F` sudah berjalan, tetapi detail tabel/form,
+regresi role, dan interaksi bisnis penuh masih parsial. Tutup acceptance `14E/14F` terlebih
+dahulu, lalu jalankan `14G`, `14H`, dan terakhir `99`. Tidak ada tahap yang boleh menyatakan
+fitur domain seperti payroll final selesai hanya karena tampilannya sudah tersedia.
+
+Semua acceptance browser/visual tahap `14A`-`14H` wajib dijalankan dengan `agent-browser`.
+Agent memuat `tests/browser/.auth/admin.json` melalui `scripts/browser/Use-AdminSession.ps1`;
+login ulang hanya dilakukan bila state tidak ada/kedaluwarsa memakai akun demo di `AkunDemo.md`.
+Playwright adalah regresi otomatis tambahan dan tidak menggantikan bukti visual `agent-browser`.
 
 ## Kontrak visual
 

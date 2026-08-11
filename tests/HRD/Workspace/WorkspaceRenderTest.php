@@ -53,6 +53,9 @@ final class WorkspaceRenderTest extends TestCase
         self::assertStringContainsString('HRIS KJPPT', $html);
         self::assertStringContainsString('Kembali ke Kelola Koperasi', $html);
         self::assertStringContainsString('HRD-Karyawan', $html);
+        self::assertStringContainsString('hrd-admin-hero', $html);
+        self::assertStringContainsString('Modul kerja Anda', $html);
+        self::assertStringContainsString('hrd-module-card', $html);
         self::assertStringNotContainsString($this->cacheDirectory, $html);
     }
 

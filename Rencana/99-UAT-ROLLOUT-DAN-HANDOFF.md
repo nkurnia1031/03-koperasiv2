@@ -2,6 +2,8 @@
 
 `depends_on: [90-INTEGRASI-DAN-REGRESI, 14H-AKSESIBILITAS-REGRESI-DAN-HANDOFF]`
 
+`status: belum dijalankan; blocked oleh 14G/14H dan keputusan blocker fungsional UAT`
+
 ## Hasil akhir
 
 Tersedia paket UAT dan rollout bertahap yang dapat dijalankan tanpa data produksi terhapus, termasuk template import, konfigurasi yang harus disetujui, backup/rollback, pelatihan per role, dan keputusan aktivasi payroll.

@@ -4,8 +4,9 @@
 
 ## Status
 
-`14E` berjalan: wrapper visual admin dan pemeriksaan browser awal selesai pada 11 Agustus 2026.
-Penyempurnaan detail tabel/form dan regresi role lengkap tetap menjadi pekerjaan lanjutan tahap ini.
+`14E` masih parsial per 12 Agustus 2026. Dashboard admin sudah diperbaiki dengan hierarki
+workspace/modul, status jumlah modul, affordance kartu, dan empty state berbasis design system.
+Penyempurnaan detail tabel/form, regresi role lengkap, dan verifikasi browser ulang tetap pending.
 
 ## Hasil akhir
 
@@ -44,6 +45,8 @@ view karyawan tahap `14D`, dan workspace koperasi.
 
 - Halaman Dashboard, Karyawan, Master Data, Workflow, Payroll, dan Reporting memakai wrapper
   `kj-page hrd-admin-page` agar spacing dan shell konsisten.
+- Dashboard memakai komponen `kj-panel`, `kj-eyebrow`, `kj-status`, dan `kj-state`; test render
+  kini memverifikasi hero, daftar modul, dan empty-state contract.
 - Tidak ada perubahan endpoint, payload, permission, tabel database, atau business logic.
 - Browser smoke check berhasil pada Dashboard dan Karyawan desktop `1440x900` serta mobile
   `390x844`; tabel Karyawan tetap memakai horizontal scroll terkontrol.
@@ -54,3 +57,15 @@ view karyawan tahap `14D`, dan workspace koperasi.
 
 Uji Super Admin/Manager/Payroll/Auditor, tambah-edit karyawan, master organisasi, workflow,
 filter/export, permission denial, masking, dan empat viewport. Semua endpoint tetap sama.
+
+Verifikasi terfokus yang sudah dijalankan:
+
+- `vendor/bin/phpunit tests/HRD/Workspace/WorkspaceRenderTest.php tests/HRD/MasterData/MasterDataRenderTest.php tests/HRD/Workflow/WorkflowRenderTest.php tests/HRD/Reporting/ReportingContractTest.php tests/HRD/Payroll/PayrollContractTest.php` — lulus 5/5.
+- `git diff --check` — lulus.
+- Verifikasi browser ulang masih pending. Agent berikutnya wajib memakai `agent-browser` melalui
+  `scripts/browser/Use-AdminSession.ps1` dan session `tests/browser/.auth/admin.json`; ketiadaan
+  konektor browser in-app bukan alasan untuk melewati prosedur repository tersebut.
+
+Handoff: tahap berikutnya dapat menutup 14E dengan verifikasi browser empat viewport dan role
+matrix; setelah acceptance 14E lulus, lanjutkan 14F. Jangan mengubah endpoint atau business logic
+sebagai bagian dari redesign.

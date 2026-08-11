@@ -1,6 +1,8 @@
 # Rencana Tes Browser Per Modul
 
-> Status implementasi: fondasi Playwright dan sesi Agent Browser tersedia. Modul Karyawan sudah diuji pada desktop, tablet, dan mobile. Test mutasi CRUD penuh dibuat setelah endpoint dan strategi cleanup modul disepakati.
+> Status 12 Agustus 2026: fondasi `agent-browser`, Playwright, dan sesi persisten tersedia. Smoke
+> test Karyawan, shell HRIS, dan sebagian koperasi anggota sudah dijalankan. CRUD penuh,
+> role matrix, visual empat viewport, serta modul Absensi sampai Payroll belum lengkap.
 
 ## Tujuan
 
@@ -13,16 +15,22 @@ Menguji aplikasi lewat browser secara bertahap, satu sesi hanya untuk satu modul
 - Urutan uji dalam tiap sesi: tampil data -> cari/filter -> detail -> tambah -> edit -> hapus/arsip -> restore bila ada.
 - Jika modul read-only, berhenti pada langkah terakhir yang memang tersedia.
 - Pakai akun dari `AkunDemo.md` sesuai kebutuhan role.
+- Pemeriksaan browser dan visual selalu memakai `agent-browser`; satu session hanya untuk satu
+  modul. Jangan menggantinya dengan klaim berdasarkan render test atau screenshot lama.
 
 ## Model Pengujian Yang Dipakai
 
-Pengujian dibagi menjadi tiga lapisan agar cepat sekaligus tetap menemukan masalah nyata:
+Pengujian dibagi menjadi empat lapisan agar cepat sekaligus tetap menemukan masalah nyata:
 
 1. PHPUnit dan integration test untuk service, permission, transaksi, dan database.
 2. Contract test HTTP untuk membedakan halaman HTML, API JSON, redirect, CSRF, dan status HTTP.
-3. Playwright untuk alur pengguna dan pemeriksaan visual pada viewport desktop, tablet, dan mobile.
+3. `agent-browser` sebagai alat wajib untuk alur pengguna, debugging, dan pemeriksaan visual
+   pada viewport desktop, tablet, dan mobile.
+4. Playwright untuk assertion otomatis yang stabil, screenshot/trace kegagalan, dan regresi
+   berulang per modul.
 
-`agent-browser` digunakan untuk eksplorasi interaktif, debugging, dan UAT. Alur yang sudah stabil dipindahkan ke Playwright agar dapat diulang tanpa klik manual.
+Alur yang sudah stabil boleh ditambahkan ke Playwright, tetapi acceptance browser tetap belum
+lulus sebelum alur tersebut diperiksa melalui `agent-browser`.
 
 Setiap test file hanya memiliki satu modul. Satu command test tidak boleh menjalankan modul lain.
 
@@ -38,7 +46,7 @@ $env:E2E_ADMIN_PASSWORD='admin'
 npm run browser:auth
 ```
 
-Setelah sesi tersedia, test modul tidak login ulang. Playwright memuat `storageState` dari file tersebut. Untuk eksplorasi dengan `agent-browser`:
+Setelah sesi tersedia, agent wajib memuat state tersebut dan tidak login ulang. Gunakan helper:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/browser/Use-AdminSession.ps1 -Route HRD-Karyawan
@@ -51,7 +59,10 @@ agent-browser --session kjppt-admin state load tests/browser/.auth/admin.json
 agent-browser --session kjppt-admin open http://localhost/2024/panel.koperasi-ppt.com/HRD-Karyawan
 ```
 
-Jika test gagal karena halaman kembali ke `Login`, perbarui state dengan `npm run browser:auth`. Kredensial hanya dibaca dari environment dan tidak ditulis ke source test.
+Jika halaman kembali ke `Login`, state dianggap kedaluwarsa. Perbarui dengan `npm run browser:auth`
+memakai akun Admin dari `AkunDemo.md`, lalu ulangi helper `agent-browser`. Bootstrap auth bukan
+pengganti tes modul. Kredensial hanya boleh dibaca dari environment dan tidak ditulis ke source,
+log, screenshot, atau handoff.
 
 ## Command Yang Tersedia
 
@@ -72,21 +83,22 @@ Base URL dapat diganti tanpa mengubah test:
 $env:E2E_BASE_URL='http://localhost/2024/panel.koperasi-ppt.com'
 ```
 
-## Pemeriksaan Otomatis Minimum
+## Pemeriksaan Browser Minimum
 
-Setiap modul Playwright wajib memeriksa:
+Setiap sesi modul dengan `agent-browser` wajib memeriksa:
 
 - response navigasi berstatus di bawah 400 dan `content-type: text/html`;
 - URL tidak terlempar ke login tanpa alasan;
 - tidak ada warning PHP, exception SQL, path cache Blade, atau envelope JSON di halaman HTML;
-- tidak ada `pageerror` maupun `console.error`;
+- tidak ada error console yang relevan;
 - navigasi utama dan kontrol inti terlihat;
 - tidak ada horizontal overflow pada viewport target;
 - modal/form berada dalam viewport, termasuk footer dan tombol submit;
 - validasi client-side muncul dekat input sebelum request dikirim;
 - screenshot state index dan state penting disimpan sebagai artefak saat test.
 
-Pemeriksaan ini tidak menggantikan assertion bisnis di PHPUnit atau endpoint test.
+Playwright spec modul, jika tersedia, menjalankan assertion yang sama secara otomatis. Kedua
+pemeriksaan browser ini tidak menggantikan assertion bisnis di PHPUnit atau endpoint test.
 
 ## Urutan Sesi
 
@@ -105,16 +117,17 @@ Pemeriksaan ini tidak menggantikan assertion bisnis di PHPUnit atau endpoint tes
 
 ## Checklist Tiap Sesi
 
-1. Buka halaman index modul.
-2. Pastikan data tampil.
-3. Coba search, filter, dan paging bila ada.
-4. Buka detail atau lihat item.
-5. Tambah data baru bila modul mendukung.
-6. Edit data yang baru dibuat atau data demo.
-7. Hapus, arsip, atau nonaktifkan sesuai aturan modul.
-8. Cek pesan sukses, validasi, dan error.
-9. Refresh halaman untuk memastikan data tetap konsisten.
-10. Catat screenshot dan defect sebelum pindah modul.
+1. Muat session tersimpan dengan `Use-AdminSession.ps1`; login ulang hanya bila state kedaluwarsa.
+2. Buka halaman index modul melalui `agent-browser`.
+3. Pastikan data tampil.
+4. Coba search, filter, dan paging bila ada.
+5. Buka detail atau lihat item.
+6. Tambah data baru bila modul mendukung.
+7. Edit data yang baru dibuat atau data demo.
+8. Hapus, arsip, atau nonaktifkan sesuai aturan modul.
+9. Cek pesan sukses, validasi, dan error.
+10. Refresh halaman untuk memastikan data tetap konsisten.
+11. Catat screenshot dan defect sebelum pindah modul.
 
 ## Status Sesi Yang Sudah Dijalankan
 
@@ -163,6 +176,9 @@ Mutation test wajib memakai data bertanda `E2E-<timestamp>` dan cleanup eksplisi
 - Sesi berikutnya yang disarankan.
 
 ## Insiden Lingkungan Browser — 11 Agustus 2026
+
+Catatan ini adalah histori insiden dan bukan status capability saat ini. Agent baru tetap wajib
+memeriksa command `agent-browser`, helper, dan session tersimpan sebelum menyatakan browser blocked.
 
 - `agent-browser` gagal menulis socket pada `C:\Users\Admin\.agent-browser` dengan pesan
   `Access is denied`.

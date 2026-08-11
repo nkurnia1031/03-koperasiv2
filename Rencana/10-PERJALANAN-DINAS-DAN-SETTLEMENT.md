@@ -1,6 +1,6 @@
 # Perjalanan Dinas dan Settlement
 
-> Status: **selesai (Agustus 2026)**. Aggregate perjalanan, rute/plan dasar,
+> Status: **vertical slice fungsional selesai (Agustus 2026), production UAT masih pending**. Aggregate perjalanan, rute/plan dasar,
 > pengajuan ESS, workflow submission, settlement biaya, kalkulator payable/refundable,
 > endpoint, dan UI tersedia. Verifikasi finance, payroll claim contract, dan status trip sudah diselesaikan.
 > SPPD dan PDF settlement dialihkan ke format HTML cetak via browser.

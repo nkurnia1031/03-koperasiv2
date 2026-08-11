@@ -121,6 +121,29 @@ Laporan XLSX dapat diuji dari menu **Laporan HRD**, pilih periode maksimal 93 ha
 **Download Excel**. Payroll masih berstatus draft; tombol slip gaji final belum boleh dianggap
 tersedia sampai finalisasi payroll dan endpoint slip terotorisasi selesai.
 
+### Tes browser dan visual
+
+Setiap agent yang menjalankan pemeriksaan browser, visual, responsif, atau alur pengguna wajib
+memakai `agent-browser`. Gunakan session Admin yang sudah tersimpan agar tidak login berulang:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/browser/Use-AdminSession.ps1 -Route HRD-Karyawan
+```
+
+Ganti `HRD-Karyawan` dengan route modul yang sedang diuji. Satu sesi hanya menguji satu modul.
+Jika halaman kembali ke Login, perbarui session menggunakan akun demo pada `AkunDemo.md`:
+
+```powershell
+$env:E2E_ADMIN_USERNAME='000000'
+$env:E2E_ADMIN_PASSWORD='admin'
+npm run browser:auth
+```
+
+Setelah state diperbarui, jalankan kembali helper `agent-browser`. Jangan commit atau tampilkan isi
+`tests/browser/.auth/admin.json`. Playwright boleh dijalankan sesudahnya sebagai regresi otomatis,
+tetapi tidak menggantikan pemeriksaan visual `agent-browser`. Prosedur lengkap dan urutan modul
+ada di `Rencana/15-BROWSER-TEST-PER-MODUL.md`.
+
 ## 10. Menjalankan rangkaian redesign
 
 Redesign dijalankan setelah tahap `90` dan sebelum UAT `99`. Kerjakan satu file rencana per

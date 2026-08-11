@@ -19,6 +19,26 @@ If that skill is missing or its hash differs, stop before editing UI files. Inst
 revision with the built-in `skill-installer`, restart the agent session, and verify the hash.
 Do not silently substitute another TasteSkill variant or an unpinned upstream `main`.
 
+## Browser testing
+
+Every task that requires browser, visual, UI, responsive, or end-to-end verification must use
+the repository's `agent-browser` workflow. Do not declare browser verification unavailable
+before checking the installed `agent-browser` command and the helper in
+`scripts/browser/Use-AdminSession.ps1`.
+
+1. Reuse the persistent Admin session in `tests/browser/.auth/admin.json` through
+   `scripts/browser/Use-AdminSession.ps1`. Do not log in again while that session is valid.
+2. If the state is missing or expired, bootstrap it with the demo login documented in
+   `AkunDemo.md`, then save/reuse the refreshed state. Never copy credentials into test source,
+   logs, screenshots, or handoff documents.
+3. One browser session tests one module only, following
+   `Rencana/15-BROWSER-TEST-PER-MODUL.md` from index through the last supported mutation.
+4. Playwright may provide repeatable assertions and artifacts, but it does not replace the
+   mandatory `agent-browser` visual and interaction check.
+5. Never commit `tests/browser/.auth/*.json`. If `agent-browser` cannot run, record the exact
+   environment failure and leave browser acceptance pending; do not silently mark it passed or
+   substitute another browser as the final visual evidence.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
