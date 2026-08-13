@@ -371,6 +371,7 @@
     </script>
 @endsection
 @section('css')
+    <link rel="stylesheet" href="assets/mine/kjppt-cooperative-admin.css">
     <style>
         .slide-fade-enter-active {
             transition: all 0.3s ease-out;
@@ -404,7 +405,7 @@
     </div>
 @endsection
 @section('isi')
-    <div class="row" id="app">
+    <div class="row cooperative-admin-page" id="app">
         <div class="modal fade" id="modal-status" data-backdrop="static" data-keyboard="false" tabindex="-1"
             aria-labelledby="staticBackdropLabel" aria-hidden="true">
             <div class="modal-dialog modal-sm modal-dialog-centered">

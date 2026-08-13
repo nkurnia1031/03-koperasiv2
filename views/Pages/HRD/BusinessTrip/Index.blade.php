@@ -12,7 +12,7 @@
         <h2 class="mb-1">Perjalanan Dinas</h2>
         <p class="text-muted mb-0">Ajukan dinas reimbursement manual. Booking hotel, tiket, dan transport dilakukan di luar sistem.</p>
     </div>
-    <button class="btn btn-info mt-2" data-toggle="modal" data-target="#tripModal">
+    <button data-tour-action="create" class="btn btn-info mt-2" data-toggle="modal" data-target="#tripModal">
         <i class="fas fa-plus mr-1"></i>Ajukan Dinas
     </button>
 </div>
@@ -24,20 +24,23 @@
 @else
     <div class="card shadow-sm border-0">
         <div class="card-header bg-white d-flex justify-content-between align-items-center">
-            <strong>Riwayat Dinas</strong>
+            <div>
+                <strong class="d-block">Riwayat Dinas</strong>
+                <span class="small text-muted d-md-none">Geser tabel ke samping untuk melihat kolom lengkap.</span>
+            </div>
             <span class="badge badge-light">Reimburse manual</span>
         </div>
-        <div class="table-responsive">
-            <table class="table table-hover mb-0">
+        <div class="table-responsive" role="region" aria-label="Riwayat perjalanan dinas" tabindex="0">
+            <table class="table table-hover table-sm mb-0 text-nowrap">
                 <thead class="thead-light">
                     <tr>
-                        <th>Nomor</th>
-                        <th>Nama Dinas</th>
-                        <th>Periode</th>
-                        <th>Tujuan</th>
-                        <th>Status</th>
-                        <th>Klaim</th>
-                        <th>Aksi</th>
+                        <th scope="col">Nomor</th>
+                        <th scope="col">Nama Dinas</th>
+                        <th scope="col">Periode</th>
+                        <th scope="col">Tujuan</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Klaim</th>
+                        <th scope="col">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -52,14 +55,14 @@
                         <td>
                             @if(in_array($item->status, ['draft', 'submitted', 'in_approval'], true))
                                 <button class="btn btn-sm btn-outline-danger cancel-trip" data-id="{{ $item->id }}">Batalkan</button>
-                            @elseif(in_array($item->status, ['approved', 'ongoing', 'awaiting_settlement'], true) && empty($item->settlement_status))
-                                <button class="btn btn-sm btn-outline-info settlement-trip" data-id="{{ $item->id }}">Klaim Biaya</button>
-                                <a href="{{ route('HRD-BusinessTrip-PrintSppd', ['id' => $item->id]) }}" class="btn btn-sm btn-outline-secondary ml-1" target="_blank">SPPD</a>
+                            @elseif(in_array($item->status, ['approved', 'ongoing', 'awaiting_settlement'], true) && in_array((string)($item->settlement_status ?? ''), ['', 'returned'], true))
+                                <button class="btn btn-sm btn-outline-info settlement-trip" data-id="{{ $item->id }}">{{ ($item->settlement_status ?? '') === 'returned' ? 'Perbaiki Settlement' : 'Klaim Biaya' }}</button>
+                                <a href="HRD-BusinessTrip-PrintSppd?id={{ (int) $item->id }}" class="btn btn-sm btn-outline-secondary ml-1" target="_blank">SPPD</a>
                             @else
                                 @if(!empty($item->settlement_status))
-                                    <a href="{{ route('HRD-BusinessTrip-PrintSettlement', ['id' => $item->id]) }}" class="btn btn-sm btn-outline-secondary" target="_blank">Cetak Klaim</a>
+                                    <a href="HRD-BusinessTrip-PrintSettlement?id={{ (int) $item->id }}" class="btn btn-sm btn-outline-secondary" target="_blank">Cetak Klaim</a>
                                 @endif
-                                <a href="{{ route('HRD-BusinessTrip-PrintSppd', ['id' => $item->id]) }}" class="btn btn-sm btn-outline-secondary ml-1" target="_blank">SPPD</a>
+                                <a href="HRD-BusinessTrip-PrintSppd?id={{ (int) $item->id }}" class="btn btn-sm btn-outline-secondary ml-1" target="_blank">SPPD</a>
                             @endif
                         </td>
                     </tr>

@@ -1,0 +1,6 @@
+[data-tour-container] { position: relative; }
+[data-tour-menu] { min-width: 13rem; }
+.driver-popover { border-radius: .75rem; font-family: 'Plus Jakarta Sans', Arial, sans-serif; }
+.driver-popover-title { color: #135058; font-weight: 700; }
+.driver-popover-description { color: #66737f; line-height: 1.55; }
+@media (prefers-reduced-motion: reduce) { .driver-overlay, .driver-popover { transition: none !important; } }

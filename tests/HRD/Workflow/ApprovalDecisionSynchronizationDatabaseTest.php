@@ -220,6 +220,15 @@ final class ApprovalDecisionSynchronizationDatabaseTest extends TestCase
             'status' => 'submitted', 'submitted_at' => date('Y-m-d H:i:s'),
         ]);
         $id = (int) $this->connection->lastInsertId();
+        $this->connection->insert('hr_overtime_calculations', [
+            'overtime_id' => $id,
+            'rule_snapshot' => json_encode(['divisor' => 173, 'multiplier' => 1.5, 'rounding_minutes' => 1]),
+            'eligible_minutes' => 120,
+            'base_amount' => 0,
+            'amount' => 0,
+            'calculated_at' => date('Y-m-d H:i:s'),
+            'calculation_version' => 'test-v1',
+        ]);
         $this->entityIds['overtime'][] = $id;
         return $id;
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\HRD\Modules\Workspace\Controllers;
 
 use app\DB;
+use app\DemoReadinessCatalog;
 use app\HRD\Http\HrdController;
 use app\HRD\Http\HrdResponse;
 use app\HRD\Modules\Identity\Repositories\IdentityRepository;
@@ -23,6 +24,15 @@ final class WorkspaceController extends HrdController
             'view' => 'Pages.HRD.Workspace.Dashboard',
             'route' => 'HRD-Dashboard',
             'icon' => 'fa fa-th-large',
+        ];
+    }
+
+    protected function pagePayload(mixed $request, array $session): array
+    {
+        $admin = SessionAdmin::fromSession($session);
+
+        return [
+            'demoReadiness' => DemoReadinessCatalog::summary((string) ($admin->level ?? '')),
         ];
     }
 

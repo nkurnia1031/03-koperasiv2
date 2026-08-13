@@ -4,7 +4,9 @@
 
 ## Hasil akhir
 
-Akun lama tetap dapat login, satu akun dapat mempunyai banyak role HRD, karyawan dapat berupa anggota atau nonanggota, dan semua modul memperoleh identitas/permission melalui service yang sama tanpa membaca `anggota.level` langsung.
+Akun lama tetap dapat login, satu akun dapat mempunyai banyak role HRD, tetapi karyawan HRIS wajib
+berupa akun nonanggota karena konflik kepentingan. Semua modul memperoleh identitas/permission
+melalui service yang sama tanpa membaca `anggota.level` langsung.
 
 ## Status aktual: diteruskan dan dipenuhi oleh 04B/04C
 
@@ -44,14 +46,18 @@ Buat tabel:
 - `hr_account_roles`: `idAnggota`, `role_id`, `effective_from`, `effective_until`, `assigned_by`, timestamps; pasangan aktif tidak boleh ganda.
 - `hr_employees`: `id`, `idAnggota` unik/FK, `employee_number` unik, `employment_status`, `join_date`, `end_date`, `emergency_name`, `emergency_phone`, `tax_status`, `deleted_at`, timestamps.
 
-`anggota` tetap menyimpan identitas/login. Untuk karyawan nonanggota, buat akun dengan `noAnggota = NULL`; jangan membuat nomor anggota atau saldo koperasi. `hr_employees` hanya menyimpan atribut hubungan kerja. Nama, kontak, KTP, NPWP, foto, rekening, dan tanda tangan dibaca dari account identity/rekening.
+`anggota` tetap menyimpan identitas/login. HRIS hanya boleh memakai akun dengan `noAnggota = NULL`;
+akun anggota koperasi (`noAnggota IS NOT NULL`) harus ditolak karena konflik kepentingan. Jangan
+membuat nomor anggota atau saldo koperasi untuk akun HRIS. `hr_employees` hanya menyimpan atribut
+hubungan kerja. Nama, kontak, KTP, NPWP, foto, rekening, dan tanda tangan dibaca dari account identity/rekening.
 
 Seed role: `super_admin`, `ketua`, `bendahara`, `manager`, `employee`, `auditor`, `payroll_admin`. `LegacyLevelAdapter` harus menangani variasi data lama `Admin`, `Management`, dan `Manajemen` secara eksplisit. Seed permission hanya yang sudah didefinisikan manifest yang terpasang; seeder harus idempotent.
 
 ## Service dan permission
 
 - `IdentityRepository`: membaca akun aman berdasarkan actor/employee, dengan DTO yang menyensor data sensitif.
-- `EmployeeIdentityService`: membuat akun nonanggota + employee dalam satu transaction atau menghubungkan anggota yang sudah ada setelah pencocokan eksplisit.
+- `EmployeeIdentityService`: membuat akun nonanggota + employee dalam satu transaction atau
+  menghubungkan akun lama yang tetap berstatus nonanggota setelah pencocokan eksplisit.
 - Pencocokan tidak boleh otomatis hanya berdasarkan nama. Gunakan `idAnggota` pilihan admin atau identifier terverifikasi seperti nomor pekerja/KTP dengan konfirmasi konflik.
 - `RbacPermissionGate` mengimplementasikan contract kernel, memeriksa role aktif dan tanggal efektif.
 - `LegacyLevelAdapter` hanya memetakan level lama ke role awal pada migrasi/seed; setelah itu authorization HRD membaca RBAC.
@@ -63,7 +69,8 @@ Seed role: `super_admin`, `ketua`, `bendahara`, `manager`, `employee`, `auditor`
 - `GET HRD-Identity-Employees` dan detail berdasarkan permission.
 - `POST HRD-Identity-Link` menghubungkan employee/account.
 - `POST HRD-Identity-Roles` dan `DELETE HRD-Identity-Roles` hanya mengubah assignment, bukan menghapus role sistem.
-- Form menandai jelas “anggota koperasi” atau “bukan anggota”, menampilkan konflik identifier, dan tidak mengekspos password.
+- Form menampilkan status keanggotaan akun lama. Akun anggota tidak dapat dipilih dan mendapat
+  penjelasan konflik kepentingan; password tidak pernah diekspos.
 - Seluruh route modul memakai prefix `HRD-Identity-*`.
 
 ## Langkah implementasi
@@ -83,7 +90,7 @@ Seed role: `super_admin`, `ketua`, `bendahara`, `manager`, `employee`, `auditor`
 
 ## Acceptance criteria
 
-- Anggota dapat menjadi employee tanpa duplikasi data pribadi.
+- Akun anggota ditolak ketika dibuat atau ditautkan sebagai employee.
 - Employee nonanggota dapat login HRD tetapi tidak muncul sebagai anggota koperasi setelah adapter filter `90` dipasang.
 - Satu akun dapat memiliki beberapa role aktif; role expired tidak memberi akses.
 - Auditor read-only tidak dapat melakukan mutasi.

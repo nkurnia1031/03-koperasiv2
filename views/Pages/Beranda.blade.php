@@ -1,4 +1,10 @@
 @extends('Layout.html')
+@php
+    use app\Access\AccessPermissionGate;
+    use app\Access\Kernel\NavigationProvider;
+    $cooperativeNav = new NavigationProvider(new AccessPermissionGate(app\DB::con()));
+    $canCooperativeRoute = static fn (string $route): bool => $cooperativeNav->allowsCooperativeRoute($route, (int) (($Session['admin']->idAnggota ?? 0)));
+@endphp
 @section('js')
     <script>
         function setShu() {
@@ -307,9 +313,9 @@
                     </div>
                     @if (file_exists('upload/' . $data['key']->foto))
                         <img class="img-profile rounded-circle" src="upload/{{ $data['key']->foto }}" width="100"
-                            alt="...">
+                            alt="Foto profil {{ $data['key']->nama }}">
                     @else
-                        <img class="img-profile rounded-circle" src="upload/profil.png" width="100" alt="...">
+                        <img class="img-profile rounded-circle" src="upload/profil.png" width="100" alt="Foto profil default">
                     @endif
 
                 </div>
@@ -337,7 +343,7 @@
                         data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                         <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
                     </a>
-                    @if ($Session['admin']->level != 'Anggota')
+                    @if ($Session['admin']->level != 'Anggota' && $canCooperativeRoute('Log'))
                         <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in"
                             aria-labelledby="dropdownMenuLink">
                             <div class="dropdown-header">Menu:</div>
@@ -403,17 +409,22 @@
             </div>
             <!-- Card Body -->
             <div class="card-body">
-                @if ($data['highlights']->isNotEmpty())
-                    <div id="carouselExampleCaptions" class="carousel slide carousel-fade"" data-ride="carousel">
+                @php
+                    $validHighlights = $data['highlights']->filter(function ($highlight) {
+                        return is_file('upload/' . ($highlight->img ?? ''));
+                    });
+                @endphp
+                @if ($validHighlights->isNotEmpty())
+                    <div id="carouselExampleCaptions" class="carousel slide carousel-fade" data-ride="carousel">
                         <ol class="carousel-indicators">
                             <li data-target="#carouselExampleCaptions" data-slide-to="0" class="active"></li>
                             <li data-target="#carouselExampleCaptions" data-slide-to="1"></li>
                             <li data-target="#carouselExampleCaptions" data-slide-to="2"></li>
                         </ol>
                         <div class="carousel-inner">
-                            @foreach ($data['highlights'] as $r => $i)
+                            @foreach ($validHighlights as $r => $i)
                                 <div class="carousel-item {{ $r == 0 ? 'active' : '' }}">
-                                    <img src="upload/{{ $i->img }}" class="d-block w-100" alt="...">
+                                    <img src="upload/{{ $i->img }}" class="d-block w-100" alt="{{ $i->judul ?: 'Highlight koperasi' }}">
                                     <div class="carousel-caption d-none d-md-block">
                                         <h5>{{ $i->judul }}</h5>
                                         <p>{!! str_replace("\n", '<br>', $i->caption) !!}</p>
@@ -433,6 +444,10 @@
                             <span class="carousel-control-next-icon" aria-hidden="true"></span>
                             <span class="sr-only">Next</span>
                         </div>
+                    </div>
+                @else
+                    <div class="alert alert-light border mb-0" role="status">
+                        Belum ada highlight dengan gambar yang tersedia.
                     </div>
                 @endif
 

@@ -2,7 +2,7 @@
 
 `depends_on: [14C-SHELL-NAVIGASI-HRIS]`
 
-`status: vertical slice UI selesai pada 11 Agustus 2026; browser visual regression lanjutan tetap pending`
+`status: browser visual regression selesai 12 Agustus 2026; verifikasi perangkat kamera/GPS nyata masih pending`
 
 ## Hasil akhir
 
@@ -52,8 +52,15 @@ boleh menjadi opsional.
   mempertahankan kamera/GPS wajib, payload, endpoint, dan validasi server.
 - Leave, Overtime, dan BusinessTrip sudah memiliki wrapper page scoped untuk adopsi komponen
   berikutnya; modal, approval, dan form domain tidak diubah.
+- Tabel Perjalanan Dinas pada mobile kini memiliki horizontal scroll terkontrol, label region,
+  dan petunjuk geser sehingga kolom tidak tampak seperti terpotong tanpa affordance.
+- Script inline Cuti diperbaiki karena sebelumnya kurang satu penutup `)` dan menghasilkan
+  `SyntaxError: missing ) after argument list` pada smoke test halaman Cuti.
+- Ditambahkan smoke test Playwright `tests/browser/employee-ess.spec.js` untuk lima route ESS,
+  content type HTML, navigasi utama, dan overflow pada desktop/tablet/mobile.
 - Tidak ada perubahan schema, route, permission, service, repository, formula, atau kamera/GPS.
 
 ## Handoff
 
-Lihat `Rencana/REDESIGN/HANDOFF-14D.md`. Tahap berikutnya adalah `14E-REDESIGN-HRIS-ADMIN.md`.
+Lihat `Rencana/REDESIGN/HANDOFF-14D.md`. Tahap berikutnya adalah `14E-REDESIGN-HRIS-ADMIN.md`;
+jangan menjalankannya pada sesi yang sama.

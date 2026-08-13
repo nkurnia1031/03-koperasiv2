@@ -2,40 +2,46 @@
 
 `depends_on: [14F-REDESIGN-KOPERASI-ANGGOTA]`
 
-`status: belum dijalankan; menunggu penutupan acceptance 14F`
+## Status
+
+`14G` selesai pada 12 Agustus 2026 untuk scope visual admin koperasi dan smoke route desktop,
+tablet, serta mobile. Tahap ini sengaja tidak bergantung pada tahap 15/16.
 
 ## Hasil akhir
 
-Halaman operasional koperasi yang paling sering dipakai Admin memiliki pola tabel, filter,
-form, export, dan aksi berbahaya yang konsisten dengan fondasi visual baru.
-
-## Graphify dan konteks
-
-```powershell
-graphify query "koperasi admin Beranda Daftar Anggota Pegawai Simpanan PaketUmroh JadwalUmroh export tables forms" --budget 5000
-graphify path "sidebar/Admin.blade.php" "Daftar.blade.php"
-```
-
-Baca handoff `14F`, sidebar Admin/mobile, Daftar, Anggota, Pegawai, Simpanan, Paket/Jadwal/Tabungan
-Umroh, dan kontrak archive/restore. Muat skill redesign.
+Halaman operasional koperasi yang sering dipakai Admin memiliki pola tabel, filter, form,
+export, dan aksi yang lebih konsisten dengan fondasi visual baru.
 
 ## Ownership
 
 `owned_paths`: sidebar desktop koperasi Admin, view Daftar, Anggota, Pegawai/Pengurus, Simpanan,
-Paket/Jadwal/Tabungan Umroh Admin, export trigger UI, CSS scoped, dan test render terkait.
+Paket/Jadwal/Tabungan Umroh Admin, export trigger UI, CSS scoped, dan test terkait.
 
-`forbidden_paths`: `MobileCooperative.blade.php` yang sudah dimiliki `14F`, controller/model/query/
-export generator, schema, endpoint, aturan archive, data keuangan, view HRIS, dan dokumen cetak legal.
+`forbidden_paths`: `MobileCooperative.blade.php` milik `14F`, controller/model/query/export
+generator, schema, endpoint, aturan archive, data keuangan, view HRIS, dan dokumen legal.
 
-## Implementasi
+## Implementasi aktual
 
-- Form Daftar dibagi per kelompok informasi, menjaga HTML validation dan pesan per field.
-- Tabel memakai filter/action bar konsisten, prioritas kolom mobile, dan state loading/error/empty.
-- Aksi arsip/restore/hard-delete mengikuti kontrak aman yang ada; exception SQL tidak ditampilkan.
-- Export tetap memakai endpoint saat ini dan menunjukkan filter/format yang akan diunduh.
-- Hilangkan pola inline/duplikasi hanya pada halaman yang disentuh; jangan refactor massal Vue lama.
+- Ditambahkan `assets/mine/kjppt-cooperative-admin.css` dengan token teal, panel, tabel, form,
+  focus ring, status, dan responsive utility yang scoped.
+- View admin koperasi memakai wrapper `cooperative-admin-page` tanpa refactor Vue massal.
+- Sidebar Admin memiliki class scoped dan alt logo bermakna.
+- Daftar, Anggota, Pegawai, Pengurus, Paket, Jadwal, dan Tabungan Umroh memuat stylesheet
+  admin secara konsisten.
+- `Beranda` tidak lagi meminta asset highlight yang sudah hilang; record stale menjadi empty
+  state ramah, sehingga tidak ada 404 dari data gambar lama.
+- Tidak ada perubahan endpoint, payload, formula, archive/restore, export generator, atau
+  data keuangan.
 
 ## Verifikasi
 
-Uji Admin pada pendaftaran, daftar anggota, simpanan/export, paket/jadwal archive/restore,
-Tabungan Umroh, error validation, dan empat viewport. Regresi anggota wajib tetap lulus.
+- `npm run browser:cooperative-admin -- --workers=1`: 3/3 lulus pada desktop, tablet, mobile.
+- `agent-browser` memeriksa route koperasi admin pada 390x844: HTML benar, tidak overflow,
+  sidebar/bottom navigation tetap tersedia.
+- Route yang diuji: Beranda, Anggota, Pegawai, Pengurus, Simpanan, Paket Umroh, Jadwal Umroh,
+  dan Tabungan Umroh Admin.
+- Defect stale highlight image 404 diperbaiki dan test diulang sampai lulus.
+
+## Handoff
+
+Lanjutkan ke `14H-AKSESIBILITAS-REGRESI-DAN-HANDOFF.md` untuk integrasi terakhir.

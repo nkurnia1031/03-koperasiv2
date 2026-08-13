@@ -5,6 +5,7 @@
 @section('js')
 @endsection
 @section('isi')
+    @include('Komponen.DemoReadiness')
     <div class="row">
 
         <!-- Earnings (Monthly) Card Example -->

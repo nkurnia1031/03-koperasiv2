@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title>KJPPT</title>
+  <rect width="64" height="64" rx="14" fill="#135058"/>
+  <circle cx="32" cy="32" r="22" fill="#f1f2b5"/>
+  <path d="M21 42V22h7.5c6.1 0 9.5 2.6 9.5 7.4 0 4.9-3.4 7.6-9.5 7.6H26v5h-5Zm5-9.5h2.3c3 0 4.6-1.2 4.6-3.6 0-2.3-1.6-3.5-4.6-3.5H26v7.1Z" fill="#135058"/>
+  <path d="M40 22h5v20h-5z" fill="#2d8f9c"/>
+</svg>

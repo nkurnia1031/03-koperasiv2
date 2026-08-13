@@ -15,7 +15,87 @@ final class BusinessTripService
     public function __construct(private readonly object $connection,private readonly BusinessTripRepository $repository,private readonly TransactionManager $transactions,private readonly WorkflowService $workflow,private readonly ?SettlementCalculator $calculator=null){}
     public function status(int $actorId):array{$employee=$this->repository->employee($actorId);return ['employee'=>$employee,'trips'=>$employee?$this->repository->trips((int)$employee->id):[]];}
     public function submit(int $actorId,array $input):int{$employee=$this->repository->employee($actorId);if(!$employee)throw new HrValidationException('Profil karyawan aktif belum tersedia.');$start=$this->date((string)($input['start_date']??''));$end=$this->date((string)($input['end_date']??''));if(!$start||!$end||$end<$start)throw new HrValidationException('Periode perjalanan tidak valid.');$tripName=trim((string)($input['trip_name']??''));$purpose=trim((string)($input['purpose']??''));$destination=trim((string)($input['destination']??''));if($tripName===''||$purpose===''||$destination==='')throw new HrValidationException('Nama dinas, tujuan dinas, dan lokasi tujuan wajib diisi.');$origin=trim((string)($input['origin']??''))?:'KJPPT';$transportLand=trim((string)($input['transport_land']??''));$transportSea=trim((string)($input['transport_sea']??''));$transportAir=trim((string)($input['transport_air']??''));$transportMode=implode(', ',array_filter([$transportLand,$transportSea,$transportAir]));$advance=max(0,(float)($input['advance_amount']??0));$files=$this->assignmentDocuments();$id=(int)$this->transactions->run(function()use($employee,$start,$end,$tripName,$purpose,$origin,$destination,$input,$advance,$transportMode,$transportLand,$transportSea,$transportAir):int{$this->connection->insert('hr_business_trips',['trip_number'=>'TRIP-'.date('YmdHis').'-'.random_int(100,999),'trip_name'=>$tripName,'employee_id'=>(int)$employee->id,'purpose'=>$purpose,'trip_type'=>(string)($input['trip_type']??'domestic'),'route_type'=>(string)($input['route_type']??'single'),'start_date'=>$start,'end_date'=>$end,'origin'=>$origin,'destination'=>$destination,'transport_mode'=>$transportMode?:null,'transport_land'=>$transportLand?:null,'transport_sea'=>$transportSea?:null,'transport_air'=>$transportAir?:null,'hotel_plan'=>trim((string)($input['hotel_plan']??''))?:null,'advance_amount'=>$advance,'claim_status'=>'not_ready','status'=>'submitted']);return (int)$this->connection->lastInsertId();});try{$this->storeDocuments($id,$files);$approval=$this->workflow->submit('business_trip',$id,$actorId);$this->connection->update('hr_business_trips',['approval_request_id'=>$approval,'status'=>'in_approval'],['id'=>$id]);}catch(\Throwable $exception){$this->connection->update('hr_business_trips',['status'=>'cancelled'],['id'=>$id]);throw $exception;}return $id;}
-    public function submitSettlement(int $actorId,int $tripId,array $expenses):void{$trip=$this->repository->trip($tripId,$actorId,true);if(!$trip)throw new HrValidationException('Perjalanan dinas tidak ditemukan.');if(!in_array($trip->status,['approved','ongoing','awaiting_settlement'],true))throw new HrConflictException('Settlement hanya dapat dibuat setelah perjalanan disetujui.');if($this->repository->settlement($tripId))throw new HrConflictException('Settlement perjalanan ini sudah ada.');$result=($this->calculator??new SettlementCalculator())->calculate($expenses,(float)$trip->advance_amount);$this->transactions->run(function()use($tripId,$trip,$expenses,$result):void{$this->connection->insert('hr_business_trip_settlements',['trip_id'=>$tripId,'total_expense'=>$result['total'],'advance_amount'=>(float)$trip->advance_amount,'payable_to_employee'=>$result['payable'],'refundable_by_employee'=>$result['refundable'],'status'=>'submitted','submitted_at'=>date('Y-m-d H:i:s')]);$settlementId=(int)$this->connection->lastInsertId();foreach($expenses as $expense)$this->connection->insert('hr_business_trip_expenses',['settlement_id'=>$settlementId,'expense_type'=>trim((string)($expense['expense_type']??'other')),'description'=>trim((string)($expense['description']??''))?:null,'quantity'=>(float)$expense['quantity'],'unit_amount'=>(float)$expense['unit_amount'],'total_amount'=>round((float)$expense['quantity']*(float)$expense['unit_amount'],2),'occurred_on'=>$expense['occurred_on']]);$this->connection->update('hr_business_trips',['status'=>'awaiting_settlement'],['id'=>$tripId]);});}
+    public function submitSettlement(int $actorId, int $tripId, array $expenses): void
+    {
+        $employee = $this->repository->employee($actorId);
+        if (!$employee) {
+            throw new HrValidationException('Profil karyawan aktif belum tersedia.');
+        }
+
+        $trip = $this->repository->trip($tripId, (int) $employee->id, true);
+        if (!$trip) {
+            throw new HrValidationException('Perjalanan dinas tidak ditemukan.');
+        }
+        if (!in_array($trip->status, ['approved', 'ongoing', 'awaiting_settlement'], true)) {
+            throw new HrConflictException('Settlement hanya dapat dibuat setelah perjalanan disetujui.');
+        }
+
+        $settlement = $this->repository->settlement($tripId, true);
+        $previousExpenses = [];
+        if ($settlement) {
+            if ((string) $settlement->status !== 'returned') {
+                throw new HrConflictException('Settlement perjalanan ini sudah ada dan tidak dapat diubah.');
+            }
+            $previousExpenses = $this->repository->expenses((int) $settlement->id);
+        }
+
+        $result = ($this->calculator ?? new SettlementCalculator())
+            ->calculate($expenses, (float) $trip->advance_amount);
+
+        $this->transactions->run(function () use ($actorId, $tripId, $trip, $settlement, $previousExpenses, $expenses, $result): void {
+            if ($settlement) {
+                $this->recordSettlementHistory(
+                    $settlement,
+                    $tripId,
+                    $actorId,
+                    'resubmitted',
+                    'submitted',
+                    (string) ($settlement->note ?? ''),
+                    $previousExpenses
+                );
+                $settlementId = (int) $settlement->id;
+                $this->connection->delete('hr_business_trip_expenses', ['settlement_id' => $settlementId]);
+                $this->connection->update('hr_business_trip_settlements', [
+                    'submitted_at' => date('Y-m-d H:i:s'),
+                    'verified_by' => null,
+                    'verified_at' => null,
+                    'total_expense' => $result['total'],
+                    'advance_amount' => (float) $trip->advance_amount,
+                    'payable_to_employee' => $result['payable'],
+                    'refundable_by_employee' => $result['refundable'],
+                    'status' => 'submitted',
+                    'note' => null,
+                ], ['id' => $settlementId]);
+            } else {
+                $this->connection->insert('hr_business_trip_settlements', [
+                    'trip_id' => $tripId,
+                    'total_expense' => $result['total'],
+                    'advance_amount' => (float) $trip->advance_amount,
+                    'payable_to_employee' => $result['payable'],
+                    'refundable_by_employee' => $result['refundable'],
+                    'status' => 'submitted',
+                    'submitted_at' => date('Y-m-d H:i:s'),
+                ]);
+                $settlementId = (int) $this->connection->lastInsertId();
+            }
+
+            foreach ($expenses as $expense) {
+                $this->connection->insert('hr_business_trip_expenses', [
+                    'settlement_id' => $settlementId,
+                    'expense_type' => trim((string) ($expense['expense_type'] ?? 'other')),
+                    'description' => trim((string) ($expense['description'] ?? '')) ?: null,
+                    'quantity' => (float) $expense['quantity'],
+                    'unit_amount' => (float) $expense['unit_amount'],
+                    'total_amount' => round((float) $expense['quantity'] * (float) $expense['unit_amount'], 2),
+                    'occurred_on' => $expense['occurred_on'],
+                ]);
+            }
+            $this->connection->update('hr_business_trips', [
+                'status' => 'awaiting_settlement',
+                'claim_status' => 'submitted',
+            ], ['id' => $tripId]);
+        });
+    }
     public function cancel(int $actorId,int $tripId):void{$trip=$this->repository->trip($tripId,$actorId);if(!$trip)throw new HrValidationException('Perjalanan dinas tidak ditemukan.');if(!in_array($trip->status,['draft','submitted','in_approval'],true))throw new HrConflictException('Perjalanan sudah diproses dan tidak dapat dibatalkan.');$this->connection->update('hr_business_trips',['status'=>'cancelled'],['id'=>$tripId]);}
 
     public function verifySettlement(int $actorId, int $tripId, string $status, string $note): void
@@ -24,7 +104,7 @@ final class BusinessTripService
             throw new HrValidationException('Status verifikasi tidak valid.');
         }
 
-        $settlement = $this->repository->settlement($tripId);
+        $settlement = $this->repository->settlement($tripId, true);
         if (!$settlement) {
             throw new HrValidationException('Settlement tidak ditemukan.');
         }
@@ -33,7 +113,9 @@ final class BusinessTripService
             throw new HrConflictException('Settlement tidak dalam status menunggu verifikasi.');
         }
 
-        $this->transactions->run(function() use ($tripId, $actorId, $status, $note) {
+        $expenses = $this->repository->expenses((int) $settlement->id);
+        $this->transactions->run(function() use ($tripId, $actorId, $status, $note, $settlement, $expenses): void {
+            $this->recordSettlementHistory($settlement, $tripId, $actorId, $status, $status, $note, $expenses);
             $this->connection->update('hr_business_trip_settlements', [
                 'status' => $status,
                 'verified_by' => $actorId,
@@ -91,6 +173,32 @@ final class BusinessTripService
         });
     }
 
+    private function recordSettlementHistory(
+        object $settlement,
+        int $tripId,
+        int $actorId,
+        string $action,
+        string $statusAfter,
+        string $note,
+        array $expenses
+    ): void {
+        $this->connection->insert('hr_business_trip_settlement_history', [
+            'settlement_id' => (int) $settlement->id,
+            'trip_id' => $tripId,
+            'actor_id' => $actorId,
+            'action' => $action,
+            'status_before' => (string) $settlement->status,
+            'status_after' => $statusAfter,
+            'total_expense' => (float) $settlement->total_expense,
+            'advance_amount' => (float) $settlement->advance_amount,
+            'payable_to_employee' => (float) $settlement->payable_to_employee,
+            'refundable_by_employee' => (float) $settlement->refundable_by_employee,
+            'note' => $note !== '' ? $note : null,
+            'expenses_json' => json_encode($expenses, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'created_at' => date('Y-m-d H:i:s'),
+        ]);
+    }
+
     public function getPrintData(int $actorId, int $tripId, bool $isAdmin = false): ?array
     {
         // Jika isAdmin (verifikator), kita tidak scope $actorId untuk tripnya.
@@ -105,7 +213,7 @@ final class BusinessTripService
             $employee = $this->repository->employeeById((int)$trip->employee_id);
         } else {
             $employee = $this->repository->employee($actorId);
-            $trip = $this->repository->trip($tripId, $actorId);
+            $trip = $this->repository->trip($tripId, (int) $employee->id);
         }
 
         if (!$employee || !$trip) {

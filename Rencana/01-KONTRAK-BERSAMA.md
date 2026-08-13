@@ -60,6 +60,22 @@ Controller halaman HRD mewarisi `app\HRD\Http\HrdController`, yang sendiri mewar
 - Gunakan status nyata: 401 guest API, 403 permission, 405 method, 409 conflict, 419 CSRF, 422 validation, dan 500 unexpected error. Kegagalan tidak boleh dikirim sebagai HTTP 200.
 - Gunakan transaction untuk perubahan lebih dari satu tabel. Aksi retryable harus idempotent atau memakai idempotency key.
 
+## Role dan permission lintas workspace
+
+- Registry route/controller tetap berada di kode; database tidak boleh menentukan class, method,
+  URL, response type, atau memuat kode executable.
+- Role dan assignment adalah data dinamis. Permission code adalah kontrak stabil berbentuk
+  `coop.<domain>.<action>` atau `hrd.<domain>.<action>`.
+- Route terproteksi menyebut permission code, bukan array role. Route publik wajib eksplisit;
+  metadata kosong tidak boleh dianggap public.
+- Otorisasi backend dan navigasi memakai permission gate yang sama. Menu tersembunyi tidak
+  menggantikan pemeriksaan endpoint.
+- Mutasi role/permission memakai CSRF, transaction, optimistic concurrency, audit, serta policy
+  anti self-escalation dan perlindungan super admin terakhir.
+- Akun anggota (`noAnggota IS NOT NULL`) tidak boleh menjadi employee atau memperoleh role HRIS.
+  Akun management nonanggota dapat memperoleh role administratif Koperasi dan/atau HRIS tanpa
+  dianggap sebagai anggota.
+
 ## Identitas, waktu, dan uang
 
 - Actor utama tetap `anggota.idAnggota` selama fase transisi.
@@ -98,7 +114,8 @@ Controller halaman HRD mewarisi `app\HRD\Http\HrdController`, yang sendiri mewar
 
 - Unit test untuk calculation/transition/policy service.
 - Endpoint test untuk guest, tanpa permission, input invalid, sukses, konflik status, dan retry.
-- Migration test `up/down/up` pada database testing.
+- Migration `up/down/up` pada database lokal/development setelah backup tervalidasi. Database
+  testing bersifat opsional dan bukan gate lanjutan.
 - Test manifest untuk route/permission duplikat.
 - `php -l` semua PHP yang berubah dan PHPUnit test terfokus.
 - Tidak mengandalkan tanggal hari ini, jaringan eksternal, atau urutan test.
@@ -106,3 +123,9 @@ Controller halaman HRD mewarisi `app\HRD\Http\HrdController`, yang sendiri mewar
 ## Batas versi pertama
 
 Web responsif mencakup QR, GPS browser, kamera, approval, PDF, dan Excel. WhatsApp, fingerprint, face recognition, Flutter, serta transfer bank langsung hanya diberi interface/adapter; jangan implementasikan provider nyata.
+## Kontrak tambahan production/UX 17
+
+Backup migration adalah full dump terverifikasi di luar web root dan menjadi prasyarat operasi.
+Tour Driver.js lokal bersifat optional terhadap business flow, target hilang tidak boleh membuat
+halaman error, dan status demo dibaca dari satu katalog. Semua agent tetap memakai Graphify,
+`agent-browser` untuk visual, dan prinsip coding pragmatis sesuai `AGENTS.md`.

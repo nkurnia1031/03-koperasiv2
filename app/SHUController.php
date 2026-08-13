@@ -17,9 +17,11 @@ use Box\Spout\Writer\Common\Creator\WriterEntityFactory;
 
 class SHUController extends Controller
 {
+    private ?object $actor = null;
+
     public function __construct()
     {
-        $this->judul = "shu";
+        $this->judul = "SHU";
         $this->allowedWhere = ['idAnggota'];
         $this->selectFilter = [];
         $this->fulltext = '';
@@ -27,7 +29,7 @@ class SHUController extends Controller
         $this->hapusHuruf = [];
         $this->formatUang = ['shu'];
         $this->except = ['idShu'];
-        $this->Link = 'shu';
+        $this->Link = 'SHU';
         $this->files = [];
         $this->SortBy = 'tahun';
         $this->selectWhere = [];
@@ -42,6 +44,22 @@ class SHUController extends Controller
             'icon' => 'fas fa-fw fa-home',
 
         ];
+    }
+
+    public function IndexApi($Request, $Session, $blade)
+    {
+        $this->actor = $Session['admin'] ?? null;
+        return parent::IndexApi($Request, $Session, $blade);
+    }
+
+    public function setModelBefore($model)
+    {
+        $actor = $this->actor ?? null;
+        if (($actor->level ?? '') === 'Anggota') {
+            $model->setStatement(EasyStatement::open()->with('idAnggota = ?', (int) ($actor->idAnggota ?? 0)));
+        }
+
+        return $model;
     }
 }
 /*

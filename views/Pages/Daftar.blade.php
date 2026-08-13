@@ -1,4 +1,5 @@
 @extends('Layout.html')
+@section('css')<link rel="stylesheet" href="assets/mine/kjppt-cooperative-admin.css">@endsection
 @section('js')
     <script>
         var bank = [{

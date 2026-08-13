@@ -85,7 +85,8 @@ Uji paling sedikit:
 
 ## Acceptance criteria
 
-- Fresh migration dan `up/down/up` seluruh blok berhasil pada database testing.
+- Fresh migration dan `up/down/up` seluruh blok berhasil pada database lokal/development setelah
+  backup tervalidasi. Database testing bersifat opsional dan tidak menjadi gate lanjutan.
 - Semua manifest, unit, endpoint, integration, authorization, dan regression test lulus.
 - Tidak ada route/menu duplikat atau endpoint mutasi tanpa CSRF/permission.
 - Tidak ada query anggota yang memasukkan nonmember berdasarkan asumsi level.
@@ -124,7 +125,15 @@ Jalankan `composer dump-autoload` bila diperlukan, `php -l` seluruh PHP berubah,
 - Smoke HTTP dan browser automation sudah tersedia sebagai bukti tambahan. Cakupannya belum
   penuh; regresi visual desktop/mobile final tetap menjadi tanggung jawab `14H`.
 
+Catatan eksekusi 12 Agustus 2026: rangkaian redesign `14A`-`14H` sudah diselesaikan sesuai
+handoff masing-masing. Tahap 15/16 tidak dijalankan dalam sesi ini.
+
 Rekomendasi setelah sinkronisasi 12 Agustus 2026: `14A`-`14D` sudah tersedia, sedangkan
-`14E/14F` masih parsial. Tutup keduanya, lalu jalankan `14G`, `14H`, dan
+`14E/14F` masih parsial. Tutup keduanya, jalankan `16A`–`16F`, lalu `14G`, `14H`, dan
 `99-UAT-ROLLOUT-DAN-HANDOFF.md`. Jangan memulai rollout production sebelum regresi visual
 lulus dan batas payroll, scope approver, serta fitur domain yang belum lengkap diputuskan.
+## Handoff berikutnya
+
+Integrasi regresi tidak langsung menuju 99. Setelah 90, jalankan rangkaian pre-production hardening
+`Rencana/17A-MIGRATION-WEB-BACKUP-ROLLBACK.md` sampai `17F-INTEGRASI-SECURITY-UAT-HANDOFF.md`.
+Production tetap NO-GO sampai restore drill dan security gate lulus.

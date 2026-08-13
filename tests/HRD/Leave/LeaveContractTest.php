@@ -16,6 +16,9 @@ final class LeaveContractTest extends TestCase
         self::assertIsArray($leave);
         self::assertSame('html', $leave['routes']['HRD-Leave']['response']);
         self::assertSame(['POST'], $leave['routes']['HRD-Leave-Submit']['methods']);
+        self::assertSame(['GET'], $leave['routes']['HRD-Leave-Preview-Api']['methods']);
+        self::assertSame('json', $leave['routes']['HRD-Permission-Submit']['response']);
+        self::assertSame('hrd.permission.self', $leave['routes']['HRD-Permission-Submit']['permission']);
         self::assertSame('hrd.leave.self', $leave['navigation'][0]['permission']);
     }
 }

@@ -12,6 +12,27 @@ vendor\bin\phinx migrate -e development
 
 Pastikan Laragon dan MySQL berjalan serta `.env` menunjuk database development yang benar.
 
+### Fixture demo lintas alur HRIS
+
+Fixture demo membutuhkan akun UAT non-anggota yang sudah dibuat oleh provisioning UAT. Setelah
+itu jalankan migration pending:
+
+```powershell
+vendor\bin\phinx migrate -e development
+```
+
+Migration `20260813010000_hr_demo_fixtures` mengisi data berprefix `DEMO-` untuk master
+organisasi, absensi, cuti/izin, lembur, perjalanan dinas, payroll draft, approval, notifikasi,
+audit, dan dashboard. Tidak ada akun anggota koperasi yang dibuat atau diubah. Untuk reseed di
+development, rollback migration tersebut lalu migrate kembali setelah membuat backup:
+
+```powershell
+vendor\bin\phinx rollback -e development -t 20260812100000
+vendor\bin\phinx migrate -e development
+```
+
+Fixture dicatat pada `hr_demo_fixture_registry` dan tidak boleh dihapus dengan SQL manual.
+
 ## 2. Admin melengkapi karyawan
 
 1. Login sebagai Admin, pilih **Kelola HRD**, lalu buka `HRD-Karyawan`.
@@ -72,12 +93,17 @@ vendor\bin\phinx status -e development
 graphify update .
 ```
 
-Uji migration `down/up` hanya pada database testing:
+Uji migration `down/up` pada database lokal/development setelah membuat backup tervalidasi.
+Database `testing` bukan gate untuk eksekusi berikutnya; test yang membutuhkan fixture khusus
+boleh tetap skip bila database tersebut tidak disiapkan.
 
 ```powershell
-vendor\bin\phinx rollback -e testing -t 20260810050000
-vendor\bin\phinx migrate -e testing
+vendor\bin\phinx rollback -e development -t 20260810050000
+vendor\bin\phinx migrate -e development
 ```
+
+Simpan dump dan SHA-256 backup di luar repository. Kosongkan `ACCESS_DYNAMIC_GROUPS` untuk
+rollback runtime ke adapter legacy sebelum memulihkan schema/mapping.
 
 ## 7. Batas implementasi
 
@@ -150,7 +176,7 @@ Redesign dijalankan setelah tahap `90` dan sebelum UAT `99`. Kerjakan satu file 
 agent dan berhenti setelah handoff:
 
 ```text
-14A -> 14B -> 14C -> 14D -> 14E -> 14F -> 14G -> 14H -> 99
+14A -> 14B -> 14C -> 14D -> 14E -> 14F -> 16A -> 16B -> 16C -> 16D -> 16E -> 16F -> 14G -> 14H -> 99
 ```
 
 Skill `redesign-existing-projects` sudah dipasang untuk user Codex saat audit `14A`. Pada mesin
@@ -173,3 +199,61 @@ Jalankan Rencana/14C-SHELL-NAVIGASI-HRIS.md saja, lalu berhenti dan berikan reko
 
 Jangan langsung menjalankan beberapa tahap karena ownership, baseline, dan regresinya sengaja
 dipisahkan. Tahap `14A` dan `14B` sudah selesai; tahap aman berikut adalah `14C`.
+
+## 11. Hardening production tanpa SSH (rencana 17)
+
+Urutan kerja: `17A` migration/backup/rollback → `17B` fondasi Driver.js → `17C` tour HRIS →
+`17D` status demo → `17E` packaging → `17F` security/UAT. Untuk deployment, backup harus berhasil
+dan terverifikasi sebelum migration. Jika binary `mysqldump`/`mysql` atau folder backup privat tidak
+tersedia, hentikan proses.
+
+Migration Web menyediakan **Migrasi Pending**, **Rollback Batch Terakhir**, **Buat Backup Sekarang**,
+**Download Backup**, dan **Pulihkan Backup Terakhir Terverifikasi**. Aktifkan flag dan secret hanya
+selama operasi, lalu matikan kembali. Migration total berarti seluruh pending migration, bukan reset
+database.
+
+## 12. Manifest upload production tanpa Git/SSH
+
+### Wajib di-upload
+
+```text
+app/
+assets/
+db/migrations/
+views/
+vendor/
+Link.php
+index.php
+phinx.php
+composer.json
+composer.lock (bila digunakan)
+.htaccess (bila hosting memakainya)
+```
+
+Asset Driver.js lokal berada di `assets/vendor/driver.js/` dan ikut di-upload.
+
+### Jangan di-upload atau ditimpa
+
+Jangan menimpa `.env` production, `upload/`, folder data user, konfigurasi hosting, permission,
+backup production, dan file konfigurasi server. Jangan upload `.git/`, `.agents/`, `.codex/`,
+`graphify-out/`, `node_modules/`, `tests/`, `test-results/`, `playwright-report/`, `ref/`,
+`Rencana/`, `AkunDemo.md`, dump database, kredensial, cache Blade, atau `tests/browser/.auth/`.
+
+### Urutan praktis
+
+1. Backup dari `Migration-Web`, download dan simpan SHA-256 di tempat aman.
+2. Upload manifest release tanpa mengganti `.env`/data production.
+3. Pastikan binary backup dan `MIGRATION_WEB_BACKUP_DIR` tersedia di luar web root.
+4. Aktifkan `MIGRATION_WEB_ENABLED` dan secret kuat sementara.
+5. Jalankan **Migrasi Pending**, lalu uji login, workspace, halaman HTML, API, dan logout.
+6. Matikan flag/secret dan simpan bukti release di luar repository.
+
+## 13. Tur Driver.js dan status demo
+
+Driver.js versi lokal terpin pada `Rencana/17/UPSTREAM-DRIVERJS.md`; tidak menggunakan CDN. Tombol
+**Bantuan** menawarkan tour sesuai halaman dan action. Tour opsional: jika asset/target hilang,
+halaman tetap berjalan. Dashboard Admin/management menampilkan status fitur partial/belum tersedia;
+anggota dan karyawan ESS tidak melihat gap internal.
+
+Setiap agent tetap menjalankan Graphify sebelum membaca source. Pemeriksaan visual/e2e wajib memakai
+`agent-browser` dengan session scope yang sesuai; Playwright tidak menggantikan pemeriksaan visual.

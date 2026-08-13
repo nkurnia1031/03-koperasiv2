@@ -578,10 +578,12 @@ class Master
 
         ];
 
+        $admin = \app\HRD\Support\SessionAdmin::fromSession($Session);
         return $blade->run($data['path'], [
             'data' => $data,
             'Request' => $Request,
             'Session' => $Session,
+            'demoReadiness' => \app\DemoReadinessCatalog::summary((string) ($admin->level ?? '')),
 
         ]);
     }

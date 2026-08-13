@@ -1,0 +1,3 @@
+external_key,nomor_pekerja,nama,email,no_anggota,status_kerja,tanggal_masuk,kode_departemen,kode_jabatan
+UAT-EMP-001,UAT-0001,Contoh Karyawan Satu,employee1@example.invalid,,active,2026-01-05,DEMO-OPS,DEMO-STAFF
+UAT-EMP-002,UAT-0002,Contoh Karyawan Dua,employee2@example.invalid,,active,2026-02-10,DEMO-FIN,DEMO-STAFF

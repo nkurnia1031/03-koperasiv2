@@ -160,6 +160,17 @@ class SuratKuasaOnlineController extends Controller
 
         $data['data']->data = $data['data']->data->values();
 
+        // Password tidak pernah menjadi bagian dari payload administrasi surat.
+        // `fields` saja tidak cukup karena ModelNew juga mengirim properti row.
+        $data['data']->data = $data['data']->data->map(static function ($item) {
+            if (is_array($item)) {
+                unset($item['password']);
+            } elseif (is_object($item)) {
+                unset($item->password);
+            }
+            return $item;
+        });
+
 
 
         $data['filter'] = array_values($data['filter']);

@@ -57,7 +57,7 @@ cetak boleh dipertahankan bila diperlukan untuk hasil print.
 
 - Pemisahan route HTML/JSON, CSRF, permission, dan session workspace.
 - Kamera webcam, GPS wajib, geofence dan waktu server pada absensi.
-- Login-as Admin, role nonanggota, dual-role, dan switch workspace.
+- Login-as Admin, role nonanggota, penolakan akun anggota sebagai karyawan, dan switch workspace.
 - Perhitungan simpanan/Umroh/payroll serta semua export.
 - Arsip/restore paket dan jadwal; data keuangan tidak boleh terhapus.
 
@@ -68,4 +68,3 @@ browser. Screenshot pengguna menunjukkan perbedaan sidebar dan kamera yang terla
 dipakai sebagai bukti awal. Agent `14B` wajib menangkap baseline empat viewport sebelum mengubah
 CSS; jika autentikasi fixture belum tersedia, gunakan login-as development yang sudah ada dan
 jangan menanam kredensial dalam repository.
-

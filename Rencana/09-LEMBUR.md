@@ -1,6 +1,6 @@
 # Lembur
 
-> Status: **vertical slice revisi client selesai (11 Agustus 2026)**. Rule versioned, evidence dari absensi,
+> Status: **vertical slice revisi client + controlled fixture UAT (13 Agustus 2026)**. Rule versioned, evidence dari absensi,
 > pengajuan ESS, kalkulator immutable preview, workflow submission, pembatalan pending,
 > endpoint, dan UI tersedia. Sinkronisasi keputusan approval ke amount final/payroll lock,
 > admin rule UI, PDF, serta DTO Payroll masih menjadi pekerjaan lanjutan.
@@ -10,7 +10,8 @@
 > dari manajemen, workflow final mengikuti Manajemen/Manager -> Bendahara -> Ketua KJPPT,
 > Rekap Lembur menghasilkan SPKL, Monitoring menampilkan posisi approval, dan limit
 > 60 jam/bulan harus bisa diubah Admin. Smoke test Admin desktop/mobile juga sudah lulus;
-> pengujian karyawan dan approval end-to-end menunggu fixture order/karyawan.
+> pengujian karyawan dan approval end-to-end dengan fixture kini lulus; payroll posting, PDF final,
+> dan UAT operator masih pending.
 
 `depends_on: [05-APPROVAL-AUDIT-DAN-NOTIFIKASI, 07-ABSENSI-DAN-JADWAL-KERJA]`
 
@@ -101,3 +102,14 @@ Sejak hardening 9 Agustus 2026, langkah workflow terakhir mengubah lembur menjad
 `approved`, `rejected`, atau `returned` secara transaksional dan mengisi `approved_at` hanya
 untuk approval final. Perhitungan nominal final, snapshot gaji, payroll lock, dan DTO payroll
 belum selesai dan tidak boleh dianggap aktif hanya karena status sudah approved.
+
+Catatan UAT terkontrol 13 Agustus 2026:
+
+- Fixture lokal `UAT-OT-20260820` menyediakan perintah lembur resmi dan bukti absensi 120 menit.
+- Pengajuan karyawan berhasil masuk `in_approval`, lalu disetujui berurutan oleh Manager,
+  Bendahara, dan Ketua KJPPT hingga status lembur menjadi `approved`.
+- Approval final awal menghasilkan HTTP 500 karena handler membaca tabel legacy `hr_salaries`.
+  Perbaikan memakai `hr_employees.base_salary` dan `hr_employees.fixed_allowance`; jalur final
+  kini lulus dan nominal tetap `0.00` karena fixture belum memiliki kompensasi payroll.
+- Data fixture dipertahankan di development untuk traceability. Payroll posting/lock, PDF final,
+  dan UAT operator masih menjadi pekerjaan lanjutan.

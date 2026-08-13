@@ -1,31 +1,23 @@
-# Handoff 14F — Redesign Koperasi Anggota
+# Handoff 14F - Redesign Koperasi Anggota
 
 ## Status
 
-`14F` berjalan dan berhenti setelah fondasi navigasi anggota serta koreksi sidebar mobile pada
-11 Agustus 2026.
+`14F` selesai pada 12 Agustus 2026 untuk visual anggota dan navigasi mobile.
 
 ## Selesai
 
-- Active state semantik ditambahkan pada sidebar anggota dan bottom navigation koperasi.
-- Alt text logo diperjelas.
-- Wrapper scoped disiapkan pada Simpanan dan Surat Kuasa.
-- Sidebar mobile yang terbuka permanen diperbaiki; state desktop tidak lagi terbawa ke mobile.
-- Smoke check Simpanan `390x844` berhasil: sidebar awal tertutup, tombol Menu membuka sidebar,
-  bottom navigation tampil, dan `scrollWidth` sama dengan viewport.
-- Smoke check Profil, Tabungan Umroh, dan Surat Kuasa `390x844` berhasil merender HTML dengan
-  `scrollWidth` sesuai viewport. Tabungan Umroh selesai memuat tiga paket setelah menunggu API;
-  brosur yang belum tersedia tampil sebagai state nonaktif yang sesuai.
-- Tabungan Umroh juga lolos screenshot desktop `1440x900` tanpa horizontal overflow.
+- Sidebar anggota, active state, bottom navigation, dan drawer mobile diperbaiki.
+- Simpanan, Tabungan Umroh, Beranda, Profil, dan Surat Kuasa memiliki state visual yang lebih
+  konsisten tanpa mengubah API atau dokumen legal.
+- Session anggota biasa `756350` berhasil membuka Profil, Simpanan, Surat Kuasa, dan simulasi
+  Umroh pada mobile; tidak ada overflow.
+- Anggota koperasi tetap eksklusif dan tidak menjadi karyawan HRIS.
 
-## Batasan
+## Known limitations
 
-- Audit interaksi bisnis mendalam (simulasi, download brosur, submit Surat Kuasa) masih belum
-  dijalankan pada sesi ini.
-- Business logic, API, formula simulasi, tanda tangan, dan layout dokumen legal tidak diubah.
+UAT submit transaksi, download brosur, dan aturan domain tetap mengikuti endpoint lama dan harus
+diverifikasi pada acceptance domain.
 
-## Rekomendasi berikutnya
+## Rekomendasi
 
-Pulihkan browser runner, lalu uji anggota biasa dan anggota dual-role pada empat viewport.
-Setelah defect visual kritis ditutup, lanjutkan penyempurnaan 14F atau masuk ke
-`14G-REDESIGN-KOPERASI-ADMIN.md`.
+14F dapat diteruskan ke `14G-REDESIGN-KOPERASI-ADMIN.md`.

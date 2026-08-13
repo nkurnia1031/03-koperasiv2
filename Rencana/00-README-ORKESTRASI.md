@@ -4,7 +4,10 @@ Dokumen ini adalah pintu masuk seluruh agent. Baca file ini, `01-KONTRAK-BERSAMA
 
 ## Tujuan akhir
 
-Menambahkan workspace **Kelola HRD** ke aplikasi koperasi yang sudah berjalan. Satu akun dapat memiliki akses ke workspace koperasi, HRD, atau keduanya. Data identitas yang sama dipakai ulang, sedangkan data keanggotaan koperasi dan hubungan kerja tetap menjadi domain terpisah.
+Menambahkan workspace **Kelola HRD** ke aplikasi koperasi yang sudah berjalan. Akun management
+nonanggota dapat memperoleh akses administratif Koperasi dan/atau HRIS sesuai permission. Akun
+anggota koperasi tidak boleh menjadi karyawan HRIS karena konflik kepentingan. Data identitas
+tetap dipakai melalui satu sumber, sedangkan keanggotaan dan hubungan kerja dipisahkan tegas.
 
 Implementasi adalah modular monolith pada aplikasi PHP 8.2/MVC kustom/BladeOne/MySQL/Phinx yang ada. Jangan mengganti framework, membuat SPA baru, atau memindahkan modul koperasi.
 
@@ -28,12 +31,23 @@ tersebut lulus; **vertical slice** berarti alur dasar tersedia tetapi belum prod
 - `11` masih payroll draft. BPJS, TER PPh21 Januari-November, dan potongan kekurangan jam
   sudah configurable serta diaudit. Rekonsiliasi PPh21 Desember, finalisasi, slip PDF,
   pinjaman/kasbon, dan transfer bank belum tersedia.
-- Redesign `14A`-`14C` selesai pada scope-nya; `14D` mempunyai vertical slice; `14E` dan
-  `14F` masih parsial. Urutan berikutnya: tutup acceptance `14E/14F`, lalu `14G`, `14H`, `99`.
+- Redesign `14A`-`14C` selesai pada scope-nya; `14D` mempunyai vertical slice; acceptance visual
+  utama `14E` sudah diverifikasi dengan `agent-browser`; `14F` sedang berjalan dan masih parsial.
+  Setelah `14F`, jalankan fondasi akses dinamis `16A`–`16F`, lalu `14G`, `14H`, `99`.
 - Browser test adalah bukti tambahan, bukan pengganti unit/integration/UAT. Cakupannya masih
-  terbatas dan dilanjutkan per modul sesuai `15-BROWSER-TEST-PER-MODUL.md`. Pemeriksaan browser
+  terbatas dan dilanjutkan per scope rencana sesuai `15-BROWSER-TEST-PER-MODUL.md`. Pemeriksaan browser
   dan visual wajib memakai `agent-browser`, memuat session login yang sudah tersimpan, dan hanya
   login ulang dengan akun pada `AkunDemo.md` ketika session tersebut kedaluwarsa.
+
+## Catatan eksekusi redesign 12 Agustus 2026
+
+Untuk sesi ini, rangkaian `14A`-`14H` dijalankan berurutan dan seluruhnya sudah selesai pada
+scope visual/regresi masing-masing. Urutan ini sengaja menempatkan `14G` dan `14H` sebelum
+tahap 15/16 sesuai instruksi user. Jangan mengulang tahap 14 hanya karena paragraf riwayat
+  di bawah belum diperbarui; lihat `Rencana/14-README-ORKESTRASI-REDESIGN.md`, handoff 14E-14H,
+  serta `Rencana/UAT/HANDOFF-99.md`. Tahap 99 sudah menyiapkan paket UAT, runbook, dan fixture
+  role lokal, tetapi keputusan production tetap NO-GO sampai restore drill, policy payroll,
+  UAT role-by-role, dan parallel run disetujui.
 
 ## Sumber brief
 
@@ -59,7 +73,9 @@ Jika brief bertentangan dengan kontrak pada `01-KONTRAK-BERSAMA.md`, kontrak ber
 seluruh modul -> 90 Integrasi/Regresi
   -> 14A Audit -> 14B Design System -> 14C Shell HRIS
   -> 14D HRIS Karyawan -> 14E HRIS Admin
-  -> 14F Koperasi Anggota -> 14G Koperasi Admin
+  -> 14F Koperasi Anggota
+  -> 16A Audit Akses -> 16B RBAC -> 16C Runtime -> 16D UI -> 16E Migrasi -> 16F Regresi
+  -> 14G Koperasi Admin
   -> 14H Regresi Visual -> 99 UAT/Rollout
 ```
 
@@ -69,7 +85,7 @@ Urutan terdekat yang aman:
 2. Jalankan `04B`, lalu berhenti dan lakukan demo tambah karyawan.
 3. Jalankan `04C`, kemudian `05` (fondasi selesai; integrasi domain dilakukan pada modul terkait).
 4. Tahap `06` fondasi selesai; lanjutkan modul `07`–`13` sesuai dependency.
-5. Setelah `90`, jalankan `14A` sampai `14H` satu tahap per agent, kemudian `99`.
+5. Setelah `90`, jalankan `14A`–`14F`, lalu `16A`–`16F`, lanjutkan `14G`, `14H`, dan `99`.
 
 ## Protokol agent
 
@@ -100,6 +116,10 @@ Untuk rangkaian redesign, pengecualian file pusat hanya berlaku sesuai ownership
 integrasi visual akhir. Agent tersebut tidak boleh mengubah routing, session, permission, atau
 business logic ketika menyentuh layout.
 
+Untuk rangkaian akses dinamis, `16C` mendapat ownership terbatas atas dispatcher/registry dan
+`16E` atas migrasi metadata `Link.php`/menu. Agent lain pada rangkaian 16 dilarang mengubah file
+pusat kecuali ownership file tahapnya menyebutkan secara eksplisit.
+
 ## Definition of done per agent
 
 - Seluruh acceptance criteria file tugas lulus.
@@ -127,3 +147,9 @@ business logic ketika menyentuh layout.
 ```
 
 Agent integrasi menolak handoff tanpa test result atau dengan perubahan file pusat yang tidak diizinkan.
+## Pre-production hardening 17
+
+Setelah integrasi akses/redesign, jalankan `17A → 17B → 17C → 17D → 17E → 17F` sebelum UAT
+production. Tahap 17A wajib membuktikan backup/restore; tahap Driver.js bersifat optional terhadap
+fungsi bisnis; dashboard readiness harus jujur terhadap gap PDF/UAT. Agent menjalankan Graphify dan
+browser/visual memakai `agent-browser` sesuai `AGENTS.md`.

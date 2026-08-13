@@ -4,6 +4,7 @@
 
 # Browser test runtime state (cookies, local/session storage, traces, screenshots)
 /tests/browser/.auth/
+/tests/browser/artifacts/
 /test-results/
 /playwright-report/
 /.env.browser.local

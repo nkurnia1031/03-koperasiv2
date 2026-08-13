@@ -11,4 +11,22 @@
 <div class="modal fade" id="periodModal" tabindex="-1"><div class="modal-dialog"><form class="modal-content" id="periodForm"><div class="modal-header"><h5 class="modal-title">Periode Payroll Draft</h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div><div class="modal-body"><input type="hidden" name="_hrd_csrf" value="{{ $csrf }}"><div class="form-group"><label>Kode</label><input class="form-control" name="code" placeholder="PAY-2026-08"></div><div class="form-row"><div class="form-group col-6"><label>Mulai</label><input class="form-control" type="date" name="start_date" required></div><div class="form-group col-6"><label>Selesai</label><input class="form-control" type="date" name="end_date" required></div></div><div class="form-row"><div class="form-group col-6"><label>Cutoff absensi</label><input class="form-control" type="date" name="attendance_cutoff" required></div><div class="form-group col-6"><label>Tanggal bayar</label><input class="form-control" type="date" name="payment_date" required></div></div></div><div class="modal-footer"><button type="button" class="btn btn-light" data-dismiss="modal">Batal</button><button class="btn btn-warning" type="submit">Buat Draft</button></div></form></div></div>
 </div>
 @endsection
+@section('css')
+<style>
+    #policyModal .modal-dialog,
+    #periodModal .modal-dialog {
+        display: flex;
+        max-height: calc(100% - 1rem);
+    }
+    #policyModal .modal-content,
+    #periodModal .modal-content {
+        max-height: calc(100vh - 1rem);
+        overflow: hidden;
+    }
+    #policyModal .modal-body,
+    #periodModal .modal-body {
+        overflow-y: auto;
+    }
+</style>
+@endsection
 @section('js')<script>(function(){const csrf=@json($csrf),msg=document.getElementById('payrollMessage');function show(t,x){msg.className='alert alert-'+t;msg.textContent=x;}async function send(url,o){const r=await fetch(url,o),p=await r.json();if(!r.ok||!p.status)throw new Error(p.message||'Permintaan belum dapat diproses.');return p;}const form=document.getElementById('periodForm');if(form)form.addEventListener('submit',async e=>{e.preventDefault();try{const d=new FormData(e.target);d.set('_hrd_csrf',csrf);await send('HRD-Payroll-Period',{method:'POST',body:d,headers:{Accept:'application/json'}});location.reload();}catch(e){show('danger',e.message);}});const policy=document.getElementById('policyForm');if(policy)policy.addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button[type=submit]');b.disabled=true;try{const d=new FormData(e.target);d.set('_hrd_csrf',csrf);const p=await send('HRD-Payroll-Policy',{method:'POST',body:d,headers:{Accept:'application/json'}});show('success',p.message);setTimeout(()=>location.reload(),700);}catch(e){show('danger',e.message);b.disabled=false;}});document.querySelectorAll('.calculate-payroll').forEach(b=>b.addEventListener('click',async()=>{if(!confirm('Hitung ulang payroll draft?'))return;const d=new FormData();d.set('_hrd_csrf',csrf);d.set('id',b.dataset.id);try{const p=await send('HRD-Payroll-Calculate',{method:'POST',body:d,headers:{Accept:'application/json'}});show('success',p.message);setTimeout(()=>location.reload(),700);}catch(e){show('danger',e.message);}}));})();</script>@endsection

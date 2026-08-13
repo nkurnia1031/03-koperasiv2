@@ -65,6 +65,8 @@ class SimpananController
     }
     public function IndexApi($Request, $Session, $blade)
     {
+        header('Content-Type: application/json; charset=utf-8');
+
         // $start = microtime(true);
 
         // $value = 'Rp. 45,000.00';
@@ -147,7 +149,12 @@ class SimpananController
             die();
         }
         echo json_encode(
-            ['status' => true, 'data' => $out]
+            [
+                'status' => true,
+                'message' => 'Data simpanan berhasil dimuat.',
+                'data' => $out,
+                'errors' => [],
+            ]
         );
     }
     public function Cetak($data, $blade)

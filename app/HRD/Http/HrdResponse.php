@@ -66,7 +66,14 @@ final class HrdResponse
 
     public function emit(): void
     {
-        http_response_code($this->status);
+        // Some PHP/SAPI combinations downgrade non-standard 4xx codes such as
+        // 419 to 500 when using http_response_code(). Send an explicit status
+        // line so CSRF failures remain distinguishable to browsers and tests.
+        if ($this->status === 419) {
+            header('HTTP/1.1 419 Page Expired', true, 419);
+        } else {
+            http_response_code($this->status);
+        }
         foreach ($this->headers as $name => $value) {
             header($name . ': ' . $value);
         }

@@ -3,13 +3,35 @@
 > Status: **vertical slice dan integrasi XLSX selesai (8 Agustus 2026)**. Dashboard operasional,
 > laporan absensi dengan batas periode, permission reporting, dan builder XLSX aman dari
 > formula injection tersedia. Dispatcher mendukung respons file dan route download XLSX
-> absensi telah aktif. PDF, reporting domain lain, dan scope organisasi terperinci belum selesai.
+> absensi telah aktif. Fixture demo lintas modul ditambahkan pada 13 Agustus 2026 untuk
+> membuat dashboard dan laporan dapat diverifikasi secara nyata. PDF, reporting domain lain,
+> dan scope organisasi terperinci belum selesai.
 
 `depends_on: [06-WORKSPACE-SWITCH-DAN-NAVIGASI, 07-ABSENSI-DAN-JADWAL-KERJA, 08-CUTI-DAN-IZIN, 09-LEMBUR, 10-PERJALANAN-DINAS-DAN-SETTLEMENT, 11-PAYROLL-DAN-SLIP-GAJI]`
 
 ## Hasil akhir
 
 Ketua, Manager, Bendahara, HR/Payroll, dan Auditor memperoleh dashboard sesuai kewenangan serta laporan PDF/Excel yang konsisten, cepat, dan tidak membocorkan data sensitif.
+
+## Fixture demo development
+
+Migration `20260813010000_hr_demo_fixtures` menyediakan data sintetis untuk demo HRIS:
+
+- master department, grade, jabatan, lokasi, dan jadwal kerja;
+- absensi hadir, terlambat, belum hadir, pulang lebih cepat, serta bukti lembur;
+- cuti yang sudah disetujui, cuti sakit yang menunggu approval, dan izin terlambat;
+- lembur approved dengan kalkulasi 120 menit;
+- perjalanan dinas berjalan dan settlement yang sudah diverifikasi;
+- policy dan payroll draft, approval inbox, notifikasi, audit, serta outbox.
+
+Migration tidak membuat akun dan tidak mengubah anggota koperasi. Prasyaratnya adalah enam akun
+UAT non-anggota dengan nomor pekerja `UAT-EMP-*` dari provisioning UAT. Semua row fixture dicatat
+di `hr_demo_fixture_registry`, sehingga `up/down/up` dapat dilakukan tanpa menyentuh data non-demo.
+
+Pada database development, hasil rekonsiliasi setelah seed adalah: 7 karyawan aktif, 4 hadir,
+2 belum hadir, 3 terlambat, 1 cuti berjalan, 1 dinas berjalan, dan 120 menit bukti lembur.
+Backup sebelum reseed: `D:\Laragon\backups\panel.koperasi-ppt.com\before-demo-fixtures-reseed-20260813.sql`
+(SHA-256 `A7E52F26C1D4C4B90214F7AC47B078A52280219DF2DAF020D1E57B78C97DE4BD`).
 
 ## Graphify dan konteks
 

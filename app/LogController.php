@@ -5,6 +5,11 @@ namespace app;
 
 class LogController extends Controller
 {
+    private const SENSITIVE_KEYS = [
+        'password', 'password2', 'password_confirmation', 'password_hash',
+        'token', 'secret', 'otp', 'csrf', 'authorization', 'cookie',
+    ];
+
     public function __construct()
     {
         $this->judul = "Log";
@@ -74,12 +79,38 @@ class LogController extends Controller
                 // $item->tambahan = "-";
 
             }
-            $item->tambahan = json_encode(json_decode($item->tambahan), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            $decoded = json_decode((string) $item->tambahan, true);
+            if (is_array($decoded)) {
+                $decoded = $this->redactSensitive($decoded);
+                $item->tambahan = json_encode(
+                    $decoded,
+                    JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE
+                );
+            }
 
 
             return $item;
         });
         return $x;
+    }
+
+    /** @param mixed $value @return mixed */
+    private function redactSensitive($value)
+    {
+        if (!is_array($value)) {
+            return $value;
+        }
+
+        $result = [];
+        foreach ($value as $key => $child) {
+            if (in_array(strtolower((string) $key), self::SENSITIVE_KEYS, true)) {
+                $result[$key] = '[REDACTED]';
+                continue;
+            }
+            $result[$key] = is_array($child) ? $this->redactSensitive($child) : $child;
+        }
+
+        return $result;
     }
     public function setModelForExcel($x)
     {

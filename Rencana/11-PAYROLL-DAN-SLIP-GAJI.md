@@ -7,6 +7,13 @@
 > aktivasi produksi belum tersedia. Paragraf status bertanggal lebih lama di bawah adalah
 > riwayat implementasi, bukan status terbaru.
 
+> **UAT 13 Agustus 2026:** draft Payroll lulus controlled browser test pada Admin. Periode
+> berhasil dibuat, tujuh karyawan dihitung menjadi status `review`, snapshot kompensasi,
+> lembur approved, dan settlement verified tersimpan. Hitung ulang dua kali tidak menggandakan
+> detail. Validasi periode bertumpang tindih ditambahkan dan diuji; pesan konflik tampil ramah
+> tanpa exception SQL. Finalisasi, slip PDF, dan kebijakan produksi tetap **blocked** sampai
+> formula, masking, cutoff, dan parallel run disetujui.
+
 > Riwayat status 11 Agustus 2026: draft payroll sudah memiliki adapter read-only untuk lembur approved
 > dan settlement dinas verified. Snapshot memakai source id/hash dan kalkulasi ulang bersifat
 > idempotent. Finalisasi produksi, BPJS/PPh21, dan slip PDF belum diaktifkan sebelum UAT.
@@ -119,6 +126,25 @@ Recalculation draft boleh mengganti hasil draft secara idempotent. Payroll final
 ## Verifikasi dan handoff
 
 Jalankan migration `up/down/up`, unit/golden calculation test, endpoint/authorization/finalization test, validasi PDF, lint, dan `graphify update .`. Handoff menyertakan formula trace, policy fixture yang jelas bukan kebijakan produksi, serta checklist data/kebijakan yang memblokir aktivasi payroll nyata.
+
+### UAT draft 13 Agustus 2026
+
+- `HRD-Payroll` menghasilkan HTML pada `1440x900` dan `390x844`; sidebar/bottom navigation,
+  modal periode, tabel, dan pesan error tidak overflow.
+- Admin membuat periode `PAY-2026-08-UAT` untuk 1--31 Agustus 2026. Periode masuk status
+  `review` setelah kalkulasi dan menghasilkan 7 payroll rows.
+- Snapshot tersedia untuk `employee_compensation`, `overtime_approved`, dan `trip_verified`.
+  Fixture settlement verified Rp150.000 masuk satu kali; lembur approved dengan nominal fixture
+  Rp0 tetap tercatat sebagai detail sumber.
+- Hitung ulang kedua menghasilkan jumlah detail dan payroll rows yang sama; `input_hash` tetap
+  menjadi jejak kalkulasi per karyawan.
+- Periode overlap ditolak melalui UI dengan pesan yang menyebut kode dan rentang periode lama;
+  tidak ada row `PAY-OVERLAP-UAT` yang tersimpan.
+- Artefak: `tests/browser/artifacts/99-payroll-admin-1440.png`,
+  `99-payroll-admin-390.png`, `99-payroll-admin-calculated-1440.png`, dan
+  `99-payroll-policy-modal-390-fixed.png`.
+- Backup development sebelum validasi: `D:\Laragon\backups\panel.koperasi-ppt.com\99-uat-payroll-before-validation-20260813.sql`.
+  Finalisasi dan slip belum diuji karena endpoint memang belum dipublikasikan.
 ## Kebijakan Pajak, BPJS, dan Kekurangan Jam (tahap UAT)
 
 Payroll kini menyimpan konfigurasi sebagai policy versioned melalui halaman Payroll Admin. Setiap simpan membuat versi baru dan dicatat ke `hr_audit_logs`; policy lama tidak ditimpa. BPJS dan potongan kekurangan jam default nonaktif.

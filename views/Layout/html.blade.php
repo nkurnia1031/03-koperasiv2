@@ -9,32 +9,9 @@
 @endphp
 @include('Layout.head')
 
-<body id="page-top" class="{{ $isHrdWorkspace ? 'kj-app hris-workspace' : 'bg-1' }} {{ (!$isHrdWorkspace && isset($Session['admin'])) ? 'cooperative-workspace' : '' }}">
+<body id="page-top" class="{{ $isHrdWorkspace ? 'kj-app hris-workspace' : 'bg-1' }} {{ (!$isHrdWorkspace && isset($Session['admin'])) ? 'cooperative-workspace' : '' }}" @if ($isHrdWorkspace) data-tour-page="{{ $data['link'] ?? '' }}" data-tour-role="{{ $layoutAdminLevel }}" data-tour-workspace="hrd" data-tour-version="1" @endif>
     @if ($isHrdWorkspace)
     <a class="kj-skip-link" href="#main-content">Lewati ke konten utama</a>
-    @endif
-
-    {{-- Mobile koperasi memakai bottom navigation; sidebar dibuka hanya saat diminta. --}}
-    @if (!$isHrdWorkspace && isset($Session['admin']))
-    <style>
-        .cooperative-bottom-nav { display: none; }
-        @media (max-width: 991.98px) {
-            .cooperative-workspace #wrapper { padding: 0 0 74px !important; min-height: 100vh; }
-            .cooperative-workspace #content-wrapper { width: 100%; min-width: 0; }
-            .cooperative-workspace #wrapper > .sidebar { position: fixed; z-index: 1050; top: 0; bottom: 0; left: 0; width: 15rem !important; min-height: 100vh; overflow-y: auto; transform: translateX(-105%); transition: transform .2s ease; }
-            .cooperative-workspace #wrapper > .sidebar.toggled { width: 15rem !important; transform: translateX(0); overflow-y: auto; }
-            .cooperative-workspace #wrapper > .sidebar:not(.mobile-open), .cooperative-workspace #wrapper > .sidebar.toggled:not(.mobile-open) { transform: translateX(-105%); }
-            .cooperative-workspace #wrapper > .sidebar.mobile-open { transform: translateX(0); }
-            .cooperative-workspace #wrapper > .sidebar .nav-item .nav-link { width: 15rem; text-align: left; padding: .85rem 1rem; }
-            .cooperative-workspace #wrapper > .sidebar .nav-item .nav-link span { display: inline; font-size: .85rem; }
-            .cooperative-workspace #wrapper > .sidebar .nav-item .nav-link i { margin-right: .35rem; }
-            .cooperative-bottom-nav { position: fixed; z-index: 1040; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(5, 1fr); min-height: 64px; padding: .35rem .25rem calc(.35rem + env(safe-area-inset-bottom)); background: rgba(255,255,255,.98); border-top: 1px solid #e3e6f0; box-shadow: 0 -3px 14px rgba(58,59,69,.12); }
-            .cooperative-bottom-link { display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: center; border: 0; background: transparent; color: #858796; font-size: .7rem; line-height: 1.1; text-decoration: none; }
-            .cooperative-bottom-link i { margin-bottom: .25rem; color: #36b9cc; font-size: 1rem; }
-            .cooperative-bottom-link.active, .cooperative-bottom-link:focus, .cooperative-bottom-link:hover { color: #224abe; text-decoration: none; }
-            .cooperative-bottom-link.active i { color: #224abe; }
-        }
-    </style>
     @endif
 
     <div id="wrapper" class="{{ $isHrdWorkspace ? 'hris-shell' : 'bg-1 rounded' }}"
@@ -68,7 +45,7 @@
                         @if ($isHrdWorkspace)
                         <div class="hris-topbar-heading">
                             <span class="hris-topbar-eyebrow">HRIS KJPPT</span>
-                            <h1><i class="fa {{ $data['icon'] }}" aria-hidden="true"></i>{{ $data['judul'] }}</h1>
+                            <h1 data-tour-target="workspace-title"><i class="fa {{ $data['icon'] }}" aria-hidden="true"></i>{{ $data['judul'] }}</h1>
                         </div>
                         @else
                         <h5 class="py-0 my-0"><i class="fa text-info {{ $data['icon'] }}"></i>{{ $data['judul'] }}</h5>
@@ -89,6 +66,10 @@
                         @endif
 
                         @if ($isHrdWorkspace)
+                            <li class="nav-item dropdown mr-2" data-tour-container>
+                                <button type="button" class="btn btn-sm btn-outline-info" data-tour-launcher aria-haspopup="true" aria-expanded="false"><i class="fas fa-question-circle mr-1" aria-hidden="true"></i><span class="d-none d-sm-inline">Bantuan</span></button>
+                                <div class="dropdown-menu dropdown-menu-right shadow-sm" data-tour-menu aria-label="Pilihan panduan"></div>
+                            </li>
                             @if (in_array('cooperative', $availableWorkspaces ?? [], true))
                             <li class="nav-item d-none d-lg-flex mr-3">
                                 <form method="post" action="Workspace-Switch" class="m-0">
@@ -140,7 +121,7 @@
                 @endif
 
                 @if ($isHrdWorkspace)
-                <main id="main-content" class="container-fluid hris-main-content" tabindex="-1">
+                <main id="main-content" class="container-fluid hris-main-content" data-tour-target="main" tabindex="-1">
                     {{ $GLOBALS['msg']->display() }}
                     @yield('isi')
                 </main>
@@ -189,6 +170,9 @@
     @yield('js')
 
     @if ($isHrdWorkspace)
+    <script src="assets/vendor/driver.js/driver.js"></script>
+    <script src="assets/mine/kjppt-tour-catalog.js"></script>
+    <script src="assets/mine/kjppt-tour-manager.js"></script>
     <script src="assets/mine/kjppt-ui.js"></script>
     <script src="assets/mine/kjppt-hris-shell.js"></script>
     @endif

@@ -6,6 +6,7 @@ namespace app\HRD\Modules\Workflow\Services;
 
 use app\HRD\Modules\BusinessTrip\Services\BusinessTripApprovalDecisionHandler;
 use app\HRD\Modules\Leave\Services\LeaveApprovalDecisionHandler;
+use app\HRD\Modules\Leave\Services\PermissionApprovalDecisionHandler;
 use app\HRD\Modules\Overtime\Services\OvertimeApprovalDecisionHandler;
 use app\HRD\Modules\Workflow\Repositories\WorkflowRepository;
 use app\HRD\Support\TransactionManager;
@@ -16,6 +17,7 @@ final class WorkflowServiceFactory
     {
         $synchronizer = new ApprovalDecisionSynchronizer([
             new LeaveApprovalDecisionHandler($connection),
+            new PermissionApprovalDecisionHandler($connection),
             new OvertimeApprovalDecisionHandler($connection),
             new BusinessTripApprovalDecisionHandler($connection),
         ]);

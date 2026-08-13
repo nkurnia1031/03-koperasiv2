@@ -45,8 +45,8 @@
     "semantic_hash": ""
   },
   "Link.php": {
-    "mtime": 1786196855.0824995,
-    "ast_hash": "c2dee17c0fe52fed19a6a5f65eb50fc9",
+    "mtime": 1786600991.3067434,
+    "ast_hash": "26c09d498e09b17cd231a7f7f64bf918",
     "semantic_hash": ""
   },
   "app/Anggota.php": {
@@ -115,18 +115,18 @@
     "semantic_hash": "f02876a955176f7112b32271f6b37fae"
   },
   "app/JadwalUmrohController.php": {
-    "mtime": 1785730092.0150733,
-    "ast_hash": "08a8a8c8fb056cef2de29a45fe26b15d",
+    "mtime": 1786527452.6714864,
+    "ast_hash": "5c3401c9ac8d107411ff4f7c2649b923",
     "semantic_hash": ""
   },
   "app/LogController.php": {
-    "mtime": 1759753289.683555,
-    "ast_hash": "1b4515a798c5fe0c14c05241c6fa3946",
-    "semantic_hash": "1b4515a798c5fe0c14c05241c6fa3946"
+    "mtime": 1786533808.3092494,
+    "ast_hash": "0499de09df1c05f12660271fe2c135d2",
+    "semantic_hash": ""
   },
   "app/Master.php": {
-    "mtime": 1786430857.8174493,
-    "ast_hash": "89d3433fbdc6abde0d7e4e6e5bc82be4",
+    "mtime": 1786601696.6444435,
+    "ast_hash": "4a2ade1bd991d8edb59af082d8d3ec1f",
     "semantic_hash": ""
   },
   "app/Model/Anggota.php": {
@@ -295,8 +295,8 @@
     "semantic_hash": ""
   },
   "app/PaketUmrohController.php": {
-    "mtime": 1785910545.4167173,
-    "ast_hash": "9b5e474940243ddcfc77f2a7dbfddbab",
+    "mtime": 1786527452.6691887,
+    "ast_hash": "f6fde856acc47aa22ac44a6dc98cadb4",
     "semantic_hash": ""
   },
   "app/PegawaiController.php": {
@@ -315,9 +315,9 @@
     "semantic_hash": ""
   },
   "app/SHUController.php": {
-    "mtime": 1706603614.0,
-    "ast_hash": "41b196a897e9042a8a98d640317ca661",
-    "semantic_hash": "41b196a897e9042a8a98d640317ca661"
+    "mtime": 1786525894.674112,
+    "ast_hash": "b350da731abde026ad704029d4483b5b",
+    "semantic_hash": ""
   },
   "app/SaranAnggotaController.php": {
     "mtime": 1687443767.0,
@@ -330,8 +330,8 @@
     "semantic_hash": "ca6eb8038b00281fbae5a874806881e3"
   },
   "app/SimpananController.php": {
-    "mtime": 1786207417.217008,
-    "ast_hash": "2aba0bc04bd062d6a32281b72dbf0266",
+    "mtime": 1786517259.3875864,
+    "ast_hash": "47069d9bfce61ee33a176ee821e6652d",
     "semantic_hash": ""
   },
   "app/SuratKeluarController.php": {
@@ -340,8 +340,8 @@
     "semantic_hash": "bef772d06695033a37c31f7da1b0194d"
   },
   "app/SuratKuasaOnlineController.php": {
-    "mtime": 1786207417.219527,
-    "ast_hash": "7ad014baf36c0ce71fe0d3287a164a95",
+    "mtime": 1786529946.6469853,
+    "ast_hash": "116bc22debfca3ad2ac5477789c5615e",
     "semantic_hash": ""
   },
   "app/SuratMasukController.php": {
@@ -360,9 +360,9 @@
     "semantic_hash": ""
   },
   "app/Upload.php": {
-    "mtime": 1759753359.399405,
-    "ast_hash": "e4ec45d1457dced853ee03f1a2f6890d",
-    "semantic_hash": "e4ec45d1457dced853ee03f1a2f6890d"
+    "mtime": 1786534788.2178426,
+    "ast_hash": "3f01240e573cd884c29b1ca40a1fa49f",
+    "semantic_hash": ""
   },
   "assets/js/demo/chart-area-demo.js": {
     "mtime": 1686664224.0,
@@ -420,8 +420,8 @@
     "semantic_hash": "d8841dc2f5a9b7eca46ff92eb52e7655"
   },
   "index.php": {
-    "mtime": 1786207865.306638,
-    "ast_hash": "6d2eb66d5a3c5eabd167a4bbb91f3a9c",
+    "mtime": 1786549499.5514247,
+    "ast_hash": "3947f7cf06f8f8e2f7e4674a81ceb33c",
     "semantic_hash": ""
   },
   "jum.json": {
@@ -475,13 +475,13 @@
     "semantic_hash": "7865217e4304284538e3588077494d42"
   },
   "views/Layout/head.blade.php": {
-    "mtime": 1786430400.70302,
-    "ast_hash": "087d418efa7bf6130cc09063eb975b09",
+    "mtime": 1786601418.7933211,
+    "ast_hash": "1e614b2325a83f3ff2605554152c305e",
     "semantic_hash": ""
   },
   "views/Layout/html.blade.php": {
-    "mtime": 1786462141.7560272,
-    "ast_hash": "711ad770978b3115ec9aa78ed6458bbf",
+    "mtime": 1786602214.4703248,
+    "ast_hash": "6a59bdfccfbdf9e32c73b317c8b45eda",
     "semantic_hash": ""
   },
   "views/Layout/js.blade.php": {
@@ -500,13 +500,13 @@
     "semantic_hash": "18dfb70ceac69a03b416c65687839fb0"
   },
   "views/Layout/sidebar/Admin.blade.php": {
-    "mtime": 1786194021.7892053,
-    "ast_hash": "ed6b75a2568777975ff52202d486a2f2",
+    "mtime": 1786534674.1318684,
+    "ast_hash": "b0f6689a79ced4aef58ec1d7ef29f307",
     "semantic_hash": ""
   },
   "views/Layout/sidebar/Anggota.blade.php": {
-    "mtime": 1786461101.0405986,
-    "ast_hash": "f6b1ce33dec8a46e5119c351f8054465",
+    "mtime": 1786529350.124736,
+    "ast_hash": "10cc61a5606df03b75a7cc4a7b7f6bf3",
     "semantic_hash": ""
   },
   "views/Layout/sidebar/tamu.blade.php": {
@@ -565,9 +565,9 @@
     "semantic_hash": "2a192b14502febeed9e45648ed407928"
   },
   "views/Pages/Anggota/Index.blade.php": {
-    "mtime": 1776174339.7213142,
-    "ast_hash": "6d89057bcab6f206e5add3c9948a5809",
-    "semantic_hash": "6d89057bcab6f206e5add3c9948a5809"
+    "mtime": 1786515852.009267,
+    "ast_hash": "f5635cd15f2978efb183cdf59153f2d7",
+    "semantic_hash": ""
   },
   "views/Pages/Anggota/Index2.blade.php": {
     "mtime": 1739628209.7158122,
@@ -615,9 +615,9 @@
     "semantic_hash": "151d5de83fc9cc28e79d606c6300872f"
   },
   "views/Pages/Beranda.blade.php": {
-    "mtime": 1769785687.114263,
-    "ast_hash": "df167fc14e034583a80240fe8bab0a3b",
-    "semantic_hash": "df167fc14e034583a80240fe8bab0a3b"
+    "mtime": 1786533125.77016,
+    "ast_hash": "4c664b8cb27f24dc138a65e1afb5d653",
+    "semantic_hash": ""
   },
   "views/Pages/BerhasilDaftar.blade.php": {
     "mtime": 1739630278.7181349,
@@ -670,9 +670,9 @@
     "semantic_hash": "ce6aa0a0781937d4c721598a3b802f86"
   },
   "views/Pages/Daftar.blade.php": {
-    "mtime": 1784705737.067279,
-    "ast_hash": "9dce11cfbe8b56139ebbb995d49fd975",
-    "semantic_hash": "9dce11cfbe8b56139ebbb995d49fd975"
+    "mtime": 1786515852.007853,
+    "ast_hash": "b3254f541fc60bbd16d4cf25318f86db",
+    "semantic_hash": ""
   },
   "views/Pages/Dashboard/CetakAll.blade.php": {
     "mtime": 1679736318.0,
@@ -690,9 +690,9 @@
     "semantic_hash": "53172e28c0bd7067e57c184fd3a78cc2"
   },
   "views/Pages/Dashboard/Index.blade.php": {
-    "mtime": 1679811746.0,
-    "ast_hash": "63dd235b78ccb982cf4724b9b828a29e",
-    "semantic_hash": "63dd235b78ccb982cf4724b9b828a29e"
+    "mtime": 1786601696.648388,
+    "ast_hash": "12effaf934846be177ffa1c9aee579fc",
+    "semantic_hash": ""
   },
   "views/Pages/Email/OtpLogin.blade.php": {
     "mtime": 1760777096.447425,
@@ -730,8 +730,8 @@
     "semantic_hash": "36bb87f4a812c12fe21930d5e12e9337"
   },
   "views/Pages/JadwalUmroh/Index.blade.php": {
-    "mtime": 1785729632.2043784,
-    "ast_hash": "80ae61b0e6f79ae7ffa0a122df3ae0da",
+    "mtime": 1786515852.0274098,
+    "ast_hash": "6e50ec0bba00fb57b18f1bf797199daf",
     "semantic_hash": ""
   },
   "views/Pages/Log/Cetak.blade.php": {
@@ -790,8 +790,8 @@
     "semantic_hash": "11da89f9f9b982d4291681e35c2c4f27"
   },
   "views/Pages/PaketUmroh/Index.blade.php": {
-    "mtime": 1785910119.5130816,
-    "ast_hash": "64c765184c2ede5a836d5637d20656a5",
+    "mtime": 1786515852.0254111,
+    "ast_hash": "bc510a4f0778cf1922c2461cfba1568c",
     "semantic_hash": ""
   },
   "views/Pages/Pegawai/Cetak.blade.php": {
@@ -800,9 +800,9 @@
     "semantic_hash": "79423f61ebcea360b5b94b9ea8a3f5e8"
   },
   "views/Pages/Pegawai/Index.blade.php": {
-    "mtime": 1769851370.2409887,
-    "ast_hash": "ded2cef11d87d2ba2efcfb45e7787102",
-    "semantic_hash": "ded2cef11d87d2ba2efcfb45e7787102"
+    "mtime": 1786515852.0141094,
+    "ast_hash": "21df26ac89f24d2c548cbcd850e968f9",
+    "semantic_hash": ""
   },
   "views/Pages/Pengaturan/Index.blade.php": {
     "mtime": 1762921182.8912103,
@@ -825,9 +825,9 @@
     "semantic_hash": "9fab8ab325a7f694589be9a9537adbfc"
   },
   "views/Pages/Pengurus/Index.blade.php": {
-    "mtime": 1767959557.5724325,
-    "ast_hash": "cd57c8f4fe19d2ce076b771b13dfed8f",
-    "semantic_hash": "cd57c8f4fe19d2ce076b771b13dfed8f"
+    "mtime": 1786515852.017115,
+    "ast_hash": "0a123d754eb57c115adf9304e3f9908a",
+    "semantic_hash": ""
   },
   "views/Pages/ResetPass.blade.php": {
     "mtime": 1760551668.7949326,
@@ -860,8 +860,8 @@
     "semantic_hash": "ab6af972cd19d422294614a99d301358"
   },
   "views/Pages/Simpanan/Index.blade.php": {
-    "mtime": 1786461102.1570418,
-    "ast_hash": "c4d352c8e55b12336f52bb2f2f23cc4e",
+    "mtime": 1786515852.0204139,
+    "ast_hash": "72a362aadf0ab041cac8eaeae6851723",
     "semantic_hash": ""
   },
   "views/Pages/SuratKeluar/Cetak.blade.php": {
@@ -905,23 +905,23 @@
     "semantic_hash": "8687a3f579262cabf79d7f593ae64fd0"
   },
   "views/Pages/TabunganUmrohAdmin/Index.blade.php": {
-    "mtime": 1783691233.733704,
-    "ast_hash": "2975c8c412cd673e663affb53fe4b409",
-    "semantic_hash": "2975c8c412cd673e663affb53fe4b409"
+    "mtime": 1786515852.0314064,
+    "ast_hash": "11ae4ceaed4aa6d9dc27f88370b39dcc",
+    "semantic_hash": ""
   },
   "views/Pages/TabunganUmroh/Index.blade.php": {
-    "mtime": 1785910279.1964622,
-    "ast_hash": "a91c5fd0e9c4d2b1938967f4e479def2",
+    "mtime": 1786475823.4632266,
+    "ast_hash": "92dbe29dc1b98ce3deafb0ae7c01da4a",
     "semantic_hash": ""
   },
   "views/Pages/Upload.blade.php": {
-    "mtime": 1705386516.0,
-    "ast_hash": "9773dc5a01630b434658259f66ae3de5",
-    "semantic_hash": "9773dc5a01630b434658259f66ae3de5"
+    "mtime": 1786534788.2149637,
+    "ast_hash": "322b6cba067466e193b305885b74088c",
+    "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1786475323.55723,
-    "ast_hash": "4b87f4848514e49c036ce85eca3a1da4",
+    "mtime": 1786602124.197937,
+    "ast_hash": "b36f26235385d22fe0bb6cce0f6be64c",
     "semantic_hash": ""
   },
   "LICENSE.txt": {
@@ -975,13 +975,13 @@
     "semantic_hash": ""
   },
   "Rencana/00-README-ORKESTRASI.md": {
-    "mtime": 1786475323.5595982,
-    "ast_hash": "f3d50af4af09e4f08094f5a6b17d193f",
+    "mtime": 1786602269.3354428,
+    "ast_hash": "1bad20d7811f25f1d93df9d7b38e1252",
     "semantic_hash": ""
   },
   "Rencana/01-KONTRAK-BERSAMA.md": {
-    "mtime": 1786210619.9074082,
-    "ast_hash": "8647e5095e47bbd8ab8926b2831ddbc4",
+    "mtime": 1786602346.9190545,
+    "ast_hash": "544fd67589ae99ff3e93eb32afb1c904",
     "semantic_hash": ""
   },
   "Rencana/02-FONDASI-MODUL-HRD.md": {
@@ -990,8 +990,8 @@
     "semantic_hash": ""
   },
   "Rencana/03-IDENTITAS-ROLE-DAN-AKSES.md": {
-    "mtime": 1786474339.7207317,
-    "ast_hash": "dd3b54272978b7e653b5eb8dcbf53771",
+    "mtime": 1786482033.3454504,
+    "ast_hash": "0912cb803c01a9ff4656b8ca13217488",
     "semantic_hash": ""
   },
   "Rencana/04-MASTER-KARYAWAN-DAN-ORGANISASI.md": {
@@ -1015,28 +1015,28 @@
     "semantic_hash": ""
   },
   "Rencana/08-CUTI-DAN-IZIN.md": {
-    "mtime": 1786208803.6724038,
-    "ast_hash": "c3e826b3ed97f094328d2d6df0335c68",
+    "mtime": 1786554838.129987,
+    "ast_hash": "80a84d0cb56092bbee343fa37e2f21c7",
     "semantic_hash": ""
   },
   "Rencana/09-LEMBUR.md": {
-    "mtime": 1786466703.3833005,
-    "ast_hash": "c1da0fbe757e50fdbd20f022aa544c76",
+    "mtime": 1786556315.3388457,
+    "ast_hash": "74dc4a192ec6b9c95caa18986d3285c8",
     "semantic_hash": ""
   },
   "Rencana/10-PERJALANAN-DINAS-DAN-SETTLEMENT.md": {
-    "mtime": 1786474383.246402,
-    "ast_hash": "ad0052d6e57dc1946e94a9b57356580c",
+    "mtime": 1786558480.5843122,
+    "ast_hash": "5ab76bafe73d187ebbdb11423c278483",
     "semantic_hash": ""
   },
   "Rencana/11-PAYROLL-DAN-SLIP-GAJI.md": {
-    "mtime": 1786474430.4135332,
-    "ast_hash": "a3fe9281e79211f2d8cd6d2ced295b93",
+    "mtime": 1786560251.7619944,
+    "ast_hash": "b65abe1672755700cb6cee16ca95f0e6",
     "semantic_hash": ""
   },
   "Rencana/12-DASHBOARD-LAPORAN-DAN-EXPORT.md": {
-    "mtime": 1786207880.8997629,
-    "ast_hash": "efd11a964f9e70533c975d0c3933fd69",
+    "mtime": 1786562240.1862712,
+    "ast_hash": "ad2dfe0cb01d0fea25e57abd21c9dbc2",
     "semantic_hash": ""
   },
   "Rencana/13-EMPLOYEE-SELF-SERVICE.md": {
@@ -1045,13 +1045,13 @@
     "semantic_hash": ""
   },
   "Rencana/90-INTEGRASI-DAN-REGRESI.md": {
-    "mtime": 1786474403.7479372,
-    "ast_hash": "a0e099ab8f1191c9debf93fdb0460f4e",
+    "mtime": 1786602269.3376436,
+    "ast_hash": "16edee10c9afad839523235b715de957",
     "semantic_hash": ""
   },
   "Rencana/99-UAT-ROLLOUT-DAN-HANDOFF.md": {
-    "mtime": 1786474383.2538328,
-    "ast_hash": "164fbfa348a30663d58739d900ed5088",
+    "mtime": 1786602269.3386588,
+    "ast_hash": "af651623342fd4fcff285ed4db8d17bc",
     "semantic_hash": ""
   },
   "ref/Super App Karywan KJPPT.pdf": {
@@ -1100,8 +1100,8 @@
     "semantic_hash": ""
   },
   "app/HRD/Kernel/NavigationRegistry.php": {
-    "mtime": 1786073675.3495507,
-    "ast_hash": "874ab222bfd25edd9fa628cabae92ef3",
+    "mtime": 1786520223.0733404,
+    "ast_hash": "64e88d448ff01dd3b617684c40ab421b",
     "semantic_hash": ""
   },
   "app/HRD/Kernel/RouteRegistry.php": {
@@ -1150,8 +1150,8 @@
     "semantic_hash": ""
   },
   "app/HRD/Modules/Identity/Services/RbacPermissionGate.php": {
-    "mtime": 1786197144.1188738,
-    "ast_hash": "b8f8639086099252d1077aa4c5564e9a",
+    "mtime": 1786519267.2875843,
+    "ast_hash": "e0b6521b48774e3d868b16eb5e9496bf",
     "semantic_hash": ""
   },
   "app/HRD/Modules/Identity/module.php": {
@@ -1205,13 +1205,13 @@
     "semantic_hash": ""
   },
   "Cara_Mulai.md": {
-    "mtime": 1786475365.0318105,
-    "ast_hash": "5563f63ef1164dda04f84fad4ca0b4bb",
+    "mtime": 1786601895.1156683,
+    "ast_hash": "d85de944f3df795d8cde63e60d8a6ac3",
     "semantic_hash": ""
   },
   "app/HRD/Modules/Workspace/Controllers/WorkspaceController.php": {
-    "mtime": 1786201288.2311563,
-    "ast_hash": "5342e73d09b262b7470994597b207933",
+    "mtime": 1786601696.6434133,
+    "ast_hash": "21975b8778233757c9d4b178a8669da4",
     "semantic_hash": ""
   },
   "app/HRD/Modules/Workspace/Services/WorkspaceContext.php": {
@@ -1235,8 +1235,8 @@
     "semantic_hash": ""
   },
   "views/Pages/HRD/Workspace/Dashboard.blade.php": {
-    "mtime": 1786474998.9093258,
-    "ast_hash": "897ea2f4d87385d5095eb7421b3f5aa9",
+    "mtime": 1786601696.6472762,
+    "ast_hash": "2d0f2126510b72e65a9a0d7d2148d79a",
     "semantic_hash": ""
   },
   "views/Layout/sidebar/HRD.blade.php": {
@@ -1245,8 +1245,8 @@
     "semantic_hash": ""
   },
   "views/Pages/HRD/Identity/Index.blade.php": {
-    "mtime": 1786458313.529591,
-    "ast_hash": "67f11cabb66ce699ccf2a34ab1f81262",
+    "mtime": 1786601633.5130527,
+    "ast_hash": "d1bb1cb0dd023ce7820b01ce55a50a79",
     "semantic_hash": ""
   },
   "views/Pages/HRD/MasterData/Index.blade.php": {
@@ -1270,8 +1270,8 @@
     "semantic_hash": ""
   },
   "app/HRD/Http/HrdResponse.php": {
-    "mtime": 1786207013.493502,
-    "ast_hash": "26cb65ff4470cd5906f62bfe41f829a6",
+    "mtime": 1786535096.447505,
+    "ast_hash": "278a9ebdb0497c20b5e1883d71499c2b",
     "semantic_hash": ""
   },
   "app/HRD/Http/HrdRuntime.php": {
@@ -1300,8 +1300,8 @@
     "semantic_hash": ""
   },
   "Rencana/04B-DEMO-TAMBAH-KARYAWAN.md": {
-    "mtime": 1786184508.6016724,
-    "ast_hash": "0f0e29544ff74ccf458b6a6e242b12ea",
+    "mtime": 1786480574.2417314,
+    "ast_hash": "7e0404b3df1597acea505d741f354203",
     "semantic_hash": ""
   },
   "Rencana/04C-LENGKAPI-MASTER-ORGANISASI.md": {
@@ -1365,8 +1365,8 @@
     "semantic_hash": ""
   },
   "views/Pages/HRD/Attendance/Index.blade.php": {
-    "mtime": 1786453887.4219475,
-    "ast_hash": "7cf5e375ddeafde03a49b1a4b209a931",
+    "mtime": 1786601633.5150745,
+    "ast_hash": "7bc5c1c80a8b65d78e3a8acc8b9f1b75",
     "semantic_hash": ""
   },
   "app/HRD/Support/DataUrlImageStorage.php": {
@@ -1395,23 +1395,23 @@
     "semantic_hash": ""
   },
   "views/Layout/sidebar/MobileCooperative.blade.php": {
-    "mtime": 1786461101.621678,
-    "ast_hash": "30c0e328e2bc989bd7ff47020b98d75d",
+    "mtime": 1786548746.3139923,
+    "ast_hash": "57fbc55c527b5074a507cfbf1219bc7a",
     "semantic_hash": ""
   },
   "app/MigrationWebController.php": {
-    "mtime": 1786197144.1222,
-    "ast_hash": "acc97db1d50b9ac9e5aae23442165f19",
+    "mtime": 1786607422.8744602,
+    "ast_hash": "888d603489bd07eb51c1957ee7a1b5e8",
     "semantic_hash": ""
   },
   "app/MigrationWebRunner.php": {
-    "mtime": 1786195354.701575,
-    "ast_hash": "56fce80d3e0262c4ea0ff89b3ed6e791",
+    "mtime": 1786605726.8500185,
+    "ast_hash": "0a417036fad5f08c73255ecf96eda9d6",
     "semantic_hash": ""
   },
   "views/Pages/Migration/Web.blade.php": {
-    "mtime": 1786196855.0844958,
-    "ast_hash": "24079a46765ae70d8d0ee8db6eef51ac",
+    "mtime": 1786605726.8521695,
+    "ast_hash": "647a94304db720d0b35acf7990c47d6e",
     "semantic_hash": ""
   },
   "app/HRD/Support/SessionAdmin.php": {
@@ -1515,13 +1515,13 @@
     "semantic_hash": ""
   },
   "app/HRD/Modules/Leave/Controllers/LeaveController.php": {
-    "mtime": 1786208538.4903457,
-    "ast_hash": "9b5aff40c83382908da4f1fada4648c3",
+    "mtime": 1786552534.3542788,
+    "ast_hash": "5582e2be77c7c275221600affcdc426c",
     "semantic_hash": ""
   },
   "app/HRD/Modules/Leave/Repositories/LeaveRepository.php": {
-    "mtime": 1786208595.3763988,
-    "ast_hash": "cf9c8d6e296905da46c8194d11b471f3",
+    "mtime": 1786552534.351022,
+    "ast_hash": "1f2953a2f40b162544dc93da0e0b8970",
     "semantic_hash": ""
   },
   "app/HRD/Modules/Leave/Services/LeaveCalculator.php": {
@@ -1530,13 +1530,13 @@
     "semantic_hash": ""
   },
   "app/HRD/Modules/Leave/Services/LeaveService.php": {
-    "mtime": 1786208613.2140207,
-    "ast_hash": "4f6acc27acc4c72a6d9696ea631e740d",
+    "mtime": 1786553410.6141353,
+    "ast_hash": "dd3e2132dae5509eb3970a64aa7e771d",
     "semantic_hash": ""
   },
   "app/HRD/Modules/Leave/module.php": {
-    "mtime": 1786203184.0506127,
-    "ast_hash": "f287c217e256aee58f55397e8156b82b",
+    "mtime": 1786552534.3553002,
+    "ast_hash": "285ceac4ed95a34cab2b58de976152a8",
     "semantic_hash": ""
   },
   "db/migrations/20260810061000_hr_leave.php": {
@@ -1550,13 +1550,13 @@
     "semantic_hash": ""
   },
   "tests/HRD/Leave/LeaveContractTest.php": {
-    "mtime": 1786203210.9765835,
-    "ast_hash": "3f577759e9fd6f7f1e6e61a68037d931",
+    "mtime": 1786553079.562302,
+    "ast_hash": "5e3eb83abe2b44bf029e2100a5e48174",
     "semantic_hash": ""
   },
   "views/Pages/HRD/Leave/Index.blade.php": {
-    "mtime": 1786453910.5289218,
-    "ast_hash": "f7cf8f71680184546f13ddad1d24b1ba",
+    "mtime": 1786601633.5171194,
+    "ast_hash": "c4de83d00084ea9b843f510efbca10f9",
     "semantic_hash": ""
   },
   "app/HRD/Modules/Overtime/Controllers/OvertimeController.php": {
@@ -1600,8 +1600,8 @@
     "semantic_hash": ""
   },
   "views/Pages/HRD/Overtime/Index.blade.php": {
-    "mtime": 1786453910.5309603,
-    "ast_hash": "686fd558410338029b059c112bc2f405",
+    "mtime": 1786601633.5192256,
+    "ast_hash": "ef25501630dd18892528d174c265fabc",
     "semantic_hash": ""
   },
   "app/HRD/Modules/BusinessTrip/Controllers/BusinessTripController.php": {
@@ -1610,13 +1610,13 @@
     "semantic_hash": ""
   },
   "app/HRD/Modules/BusinessTrip/Repositories/BusinessTripRepository.php": {
-    "mtime": 1786426752.181346,
-    "ast_hash": "719788885e7838a1b96e97d5a528db42",
+    "mtime": 1786557996.60225,
+    "ast_hash": "d7d997055fb2d8dcaef904db789b8808",
     "semantic_hash": ""
   },
   "app/HRD/Modules/BusinessTrip/Services/BusinessTripService.php": {
-    "mtime": 1786462753.8799145,
-    "ast_hash": "3a37feba23fc39b81ea814d3bba5c60a",
+    "mtime": 1786558049.537438,
+    "ast_hash": "27fbb927c6e2d01a9581c1e42550369e",
     "semantic_hash": ""
   },
   "app/HRD/Modules/BusinessTrip/Services/SettlementCalculator.php": {
@@ -1645,8 +1645,8 @@
     "semantic_hash": ""
   },
   "views/Pages/HRD/BusinessTrip/Index.blade.php": {
-    "mtime": 1786453910.5365143,
-    "ast_hash": "1a28daf6c1302be86df29832405926e0",
+    "mtime": 1786601633.5212686,
+    "ast_hash": "23455a654b0c236a6a37c792e5dfceb3",
     "semantic_hash": ""
   },
   "app/HRD/Modules/Payroll/Controllers/PayrollController.php": {
@@ -1655,8 +1655,8 @@
     "semantic_hash": ""
   },
   "app/HRD/Modules/Payroll/Repositories/PayrollRepository.php": {
-    "mtime": 1786473757.1677105,
-    "ast_hash": "b731eee27c260c8d55b5bdd394444e8f",
+    "mtime": 1786559680.7747242,
+    "ast_hash": "aea890cd3f13eed92b704ba13986c907",
     "semantic_hash": ""
   },
   "app/HRD/Modules/Payroll/Services/PayrollCalculator.php": {
@@ -1665,8 +1665,8 @@
     "semantic_hash": ""
   },
   "app/HRD/Modules/Payroll/Services/PayrollService.php": {
-    "mtime": 1786473794.2897298,
-    "ast_hash": "d3b7008b28a4f77658ec7aea389aab97",
+    "mtime": 1786559680.7772298,
+    "ast_hash": "3e6c617137c0eb2a277eae2639fd5bc2",
     "semantic_hash": ""
   },
   "app/HRD/Modules/Payroll/module.php": {
@@ -1690,8 +1690,8 @@
     "semantic_hash": ""
   },
   "views/Pages/HRD/Payroll/Index.blade.php": {
-    "mtime": 1786473362.4776118,
-    "ast_hash": "956c5a31be3b4dab8ae68541312d45e4",
+    "mtime": 1786560170.469636,
+    "ast_hash": "79735fb66268c2bca7ea4f34eb4fc0da",
     "semantic_hash": ""
   },
   "app/HRD/Modules/Reporting/Controllers/ReportingController.php": {
@@ -1795,8 +1795,8 @@
     "semantic_hash": ""
   },
   "tests/HRD/Integration/PermissionManifestDatabaseTest.php": {
-    "mtime": 1786207527.387606,
-    "ast_hash": "2a0e9013f030556b53c3d050816bb42c",
+    "mtime": 1786521895.6443236,
+    "ast_hash": "3e734ab964aa4a835e4675fb52558fca",
     "semantic_hash": ""
   },
   "app/HRD/Modules/BusinessTrip/Services/BusinessTripApprovalDecisionHandler.php": {
@@ -1810,8 +1810,8 @@
     "semantic_hash": ""
   },
   "app/HRD/Modules/Overtime/Services/OvertimeApprovalDecisionHandler.php": {
-    "mtime": 1786362213.4455621,
-    "ast_hash": "979163427d1ede6f46b4cba3bcd95a10",
+    "mtime": 1786556078.1939833,
+    "ast_hash": "55767f798fb3b64bc22cfbd7440762f6",
     "semantic_hash": ""
   },
   "app/HRD/Modules/Workflow/Contracts/ApprovalDecision.php": {
@@ -1830,18 +1830,18 @@
     "semantic_hash": ""
   },
   "app/HRD/Modules/Workflow/Services/WorkflowServiceFactory.php": {
-    "mtime": 1786208538.4833708,
-    "ast_hash": "9ee6e9db03131ab52206a5d77bb4a348",
+    "mtime": 1786552534.3575523,
+    "ast_hash": "46b507b03458e7771d53144e2331ad02",
     "semantic_hash": ""
   },
   "tests/HRD/Workflow/ApprovalDecisionSynchronizationDatabaseTest.php": {
-    "mtime": 1786208749.8718243,
-    "ast_hash": "82ce3eaacfb97da1ca0039ec3cd404e6",
+    "mtime": 1786556078.1960056,
+    "ast_hash": "88214d6067c0540a3a0b33aea3b1056b",
     "semantic_hash": ""
   },
   "Rencana/14-README-ORKESTRASI-REDESIGN.md": {
-    "mtime": 1786475323.5617547,
-    "ast_hash": "a6a5398c8835f4374e6fea47ce518a80",
+    "mtime": 1786518039.1460755,
+    "ast_hash": "6300f7a365d18bae94ab89557028b396",
     "semantic_hash": ""
   },
   "Rencana/14A-AUDIT-UI-DAN-BASELINE.md": {
@@ -1855,38 +1855,38 @@
     "semantic_hash": ""
   },
   "Rencana/14C-SHELL-NAVIGASI-HRIS.md": {
-    "mtime": 1786452918.8156047,
-    "ast_hash": "74cc42d50124dd8801bb6f629c569266",
+    "mtime": 1786482103.7679844,
+    "ast_hash": "cd32f97a0c228392577a8fc165a8bf56",
     "semantic_hash": ""
   },
   "Rencana/14D-REDESIGN-HRIS-KARYAWAN.md": {
-    "mtime": 1786453926.1107495,
-    "ast_hash": "08eb94b94598501e6fe6fd8a39a595ef",
+    "mtime": 1786514807.2415366,
+    "ast_hash": "8b8354fd783e9bc453ff73aad1039d1d",
     "semantic_hash": ""
   },
   "Rencana/14E-REDESIGN-HRIS-ADMIN.md": {
-    "mtime": 1786475402.0072932,
-    "ast_hash": "a76574283ebb541f32c75e3b88d90e87",
+    "mtime": 1786518105.2959,
+    "ast_hash": "8bcc6922930678a18a067179b8db3677",
     "semantic_hash": ""
   },
   "Rencana/14F-REDESIGN-KOPERASI-ANGGOTA.md": {
-    "mtime": 1786462238.6432574,
-    "ast_hash": "68930b22268fd5c03f49ea6f18adb0c2",
+    "mtime": 1786518105.2996361,
+    "ast_hash": "4bc60d357600602a228d283511a19c36",
     "semantic_hash": ""
   },
   "Rencana/14G-REDESIGN-KOPERASI-ADMIN.md": {
-    "mtime": 1786474383.250362,
-    "ast_hash": "31a91b7a3bab6178917bd2cc03e7e88e",
+    "mtime": 1786518105.3017507,
+    "ast_hash": "6ca08ddc46605522415c794f16c8c022",
     "semantic_hash": ""
   },
   "Rencana/14H-AKSESIBILITAS-REGRESI-DAN-HANDOFF.md": {
-    "mtime": 1786474383.2523928,
-    "ast_hash": "0c75172d9e82c59d6b833ce47f9cf4ab",
+    "mtime": 1786544208.9279075,
+    "ast_hash": "b04f9fd0fe2c06930188970868713c5a",
     "semantic_hash": ""
   },
   "Rencana/REDESIGN/AUDIT-BASELINE-14A.md": {
-    "mtime": 1786210562.9902968,
-    "ast_hash": "d9c67ba13f9001ec2aa61cc78633b5d9",
+    "mtime": 1786480574.2498367,
+    "ast_hash": "d9f68c7ccd3ae19eef49b475e4a62b49",
     "semantic_hash": ""
   },
   "Rencana/REDESIGN/HANDOFF-14A.md": {
@@ -1925,8 +1925,8 @@
     "semantic_hash": ""
   },
   "app/HRD/Modules/BusinessTrip/Controllers/BusinessTripVerificationController.php": {
-    "mtime": 1786426856.2211685,
-    "ast_hash": "33477055bfbc8eb840a49369fb458e66",
+    "mtime": 1786557225.7238047,
+    "ast_hash": "5a74332c98e9a75ade67131e50649727",
     "semantic_hash": ""
   },
   "app/HRD/Modules/BusinessTrip/Services/PayrollClaimService.php": {
@@ -1975,8 +1975,8 @@
     "semantic_hash": ""
   },
   "views/Pages/HRD/BusinessTrip/Verification.blade.php": {
-    "mtime": 1786462769.5998144,
-    "ast_hash": "fc3a2c3004ba80a0df4c2594a91593a0",
+    "mtime": 1786557225.721503,
+    "ast_hash": "8beb16204209419522aabacc666f843a",
     "semantic_hash": ""
   },
   "views/Pages/HRD/Overtime/Pdf.blade.php": {
@@ -2005,18 +2005,18 @@
     "semantic_hash": ""
   },
   "AkunDemo.md": {
-    "mtime": 1786475323.563123,
-    "ast_hash": "013b2e788e428803ea298ba61455c60f",
+    "mtime": 1786562273.1856203,
+    "ast_hash": "288c2075935811bfcc7f0f84a88d9cd6",
     "semantic_hash": ""
   },
   "Rencana/15-BROWSER-TEST-PER-MODUL.md": {
-    "mtime": 1786475415.4293668,
-    "ast_hash": "5a07ccd0e9e5af01f02c70e6abf56bb8",
+    "mtime": 1786562320.1083994,
+    "ast_hash": "09d395509a24b7a7a7272b96c2ecf8da",
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1786435173.5334039,
-    "ast_hash": "1159dad9dd60106198b070f6f03bc664",
+    "mtime": 1786536332.7468593,
+    "ast_hash": "76f116c8fd6566f356ba1989e34b18c2",
     "semantic_hash": ""
   },
   "playwright.config.js": {
@@ -2035,8 +2035,8 @@
     "semantic_hash": ""
   },
   "tests/browser/helpers/page-health.js": {
-    "mtime": 1786435173.538621,
-    "ast_hash": "4e26249b38dde9072723d8ed76d9ac6d",
+    "mtime": 1786514195.7885444,
+    "ast_hash": "8dee2989e508d11470a0bf510f78ad99",
     "semantic_hash": ""
   },
   "tests/browser/helpers/session.js": {
@@ -2050,13 +2050,13 @@
     "semantic_hash": ""
   },
   "tests/browser/README.md": {
-    "mtime": 1786475365.0282822,
-    "ast_hash": "4f51ae5105be46e793cd7c4623274d3f",
+    "mtime": 1786479743.809927,
+    "ast_hash": "456457c8067d5a740bcc2f6255e31721",
     "semantic_hash": ""
   },
   "Rencana/PDF-CROSSCHECK-2026-08-11.md": {
-    "mtime": 1786474430.4104657,
-    "ast_hash": "36ce36e9d3664f22e84f90a25ecf5cc4",
+    "mtime": 1786480574.2478015,
+    "ast_hash": "a46e7bb85130dadabc1b4219922f5904",
     "semantic_hash": ""
   },
   "Rencana/REDESIGN/HANDOFF-14C.md": {
@@ -2065,18 +2065,18 @@
     "semantic_hash": ""
   },
   "Rencana/REDESIGN/HANDOFF-14D.md": {
-    "mtime": 1786453926.1117575,
-    "ast_hash": "e119ab7c05ff0869318128f3b913ca53",
+    "mtime": 1786514831.1624193,
+    "ast_hash": "b921e29a2b598be9d4a7ac6c29936388",
     "semantic_hash": ""
   },
   "Rencana/REDESIGN/HANDOFF-14E.md": {
-    "mtime": 1786460725.9890344,
-    "ast_hash": "59dd49fd3fc950fbf8db24b2d5963b11",
+    "mtime": 1786518136.317435,
+    "ast_hash": "af1abca60b87f9fa0873c67b82436632",
     "semantic_hash": ""
   },
   "Rencana/REDESIGN/HANDOFF-14F.md": {
-    "mtime": 1786462387.4236784,
-    "ast_hash": "641b96839d4820082ec9633a3cdb619b",
+    "mtime": 1786518136.3232565,
+    "ast_hash": "2a48659edf56e07b1ec82d1ca6380566",
     "semantic_hash": ""
   },
   "tests/HRD/Payroll/PayrollClaimAdapterTest.php": {
@@ -2107,6 +2107,486 @@
   "tests/HRD/Payroll/Pph21TerCalculatorTest.php": {
     "mtime": 1786473776.7849789,
     "ast_hash": "59d582d9d98217c8faf5a06aaa7182ea",
+    "semantic_hash": ""
+  },
+  "Rencana/16-README-ORKESTRASI-AKSES-DINAMIS.md": {
+    "mtime": 1786536546.6674044,
+    "ast_hash": "56f8445728897d473778525a9c4e78a7",
+    "semantic_hash": ""
+  },
+  "Rencana/16A-AUDIT-KATALOG-PERMISSION.md": {
+    "mtime": 1786512156.837336,
+    "ast_hash": "8905caa379af6f4fc03408d8c80ba9ec",
+    "semantic_hash": ""
+  },
+  "Rencana/16B-FONDASI-RBAC-LINTAS-WORKSPACE.md": {
+    "mtime": 1786519651.9795299,
+    "ast_hash": "8caa942dbd7afcf0e6c778ed0c741f57",
+    "semantic_hash": ""
+  },
+  "Rencana/16C-RUNTIME-ROUTE-DAN-NAVIGASI.md": {
+    "mtime": 1786520354.6533606,
+    "ast_hash": "07813feb4f2240a88a03f6d09ef241b6",
+    "semantic_hash": ""
+  },
+  "Rencana/16D-UI-ROLE-DAN-PERMISSION.md": {
+    "mtime": 1786522139.3647199,
+    "ast_hash": "e3814125420eff8274ceb7b8296fabfe",
+    "semantic_hash": ""
+  },
+  "Rencana/16E-MIGRASI-KOPERASI-DAN-HRIS.md": {
+    "mtime": 1786535358.3038723,
+    "ast_hash": "c0893bd4b35dc1e0aab4ccf85a5d9fc8",
+    "semantic_hash": ""
+  },
+  "Rencana/16F-REGRESI-KEAMANAN-DAN-HANDOFF.md": {
+    "mtime": 1786536546.668403,
+    "ast_hash": "f883be734f6356f313ff880914feab75",
+    "semantic_hash": ""
+  },
+  "Rencana/ACCESS/audit-route-catalog.php": {
+    "mtime": 1786536288.553869,
+    "ast_hash": "5ba6cb5d086abe53d508681f78c3bbdd",
+    "semantic_hash": ""
+  },
+  "Rencana/ACCESS/route-permission-matrix.php": {
+    "mtime": 1786603291.486038,
+    "ast_hash": "59c463a551c5f9ee146999d5578515c1",
+    "semantic_hash": ""
+  },
+  "Rencana/ACCESS/16A-HANDOFF.md": {
+    "mtime": 1786512150.2878053,
+    "ast_hash": "23183069095028dbf4603c1313c9719a",
+    "semantic_hash": ""
+  },
+  "Rencana/ACCESS/ROUTE-PERMISSION-MATRIX.md": {
+    "mtime": 1786603291.4870512,
+    "ast_hash": "538e489130ab5044adfec5aa20fe4a74",
+    "semantic_hash": ""
+  },
+  "tests/browser/employee-ess.spec.js": {
+    "mtime": 1786517537.4578316,
+    "ast_hash": "6b77660a869af5fd51922cd6741a6e71",
+    "semantic_hash": ""
+  },
+  "tests/browser/cooperative-admin.spec.js": {
+    "mtime": 1786516084.3645613,
+    "ast_hash": "87203069c40816d177c3334406e15a42",
+    "semantic_hash": ""
+  },
+  "tests/browser/hrd-admin.spec.js": {
+    "mtime": 1786516288.6851876,
+    "ast_hash": "8d5a92274dc8dcb431bffc2bcb27cb11",
+    "semantic_hash": ""
+  },
+  "tests/browser/redesign-regression.spec.js": {
+    "mtime": 1786516889.661236,
+    "ast_hash": "82eddf60a506a28637a70c2583cd6355",
+    "semantic_hash": ""
+  },
+  "Rencana/REDESIGN/HANDOFF-14G.md": {
+    "mtime": 1786543531.075194,
+    "ast_hash": "efdc372d189d166fc0b94e4cedc43aee",
+    "semantic_hash": ""
+  },
+  "Rencana/REDESIGN/HANDOFF-14H.md": {
+    "mtime": 1786544208.9302342,
+    "ast_hash": "30078c67550259b13d545bdbc93b2b8e",
+    "semantic_hash": ""
+  },
+  "app/Access/AccessAuditLogger.php": {
+    "mtime": 1786519251.2859883,
+    "ast_hash": "47b7ba9fa9df4f4b9ed3eb514b944cda",
+    "semantic_hash": ""
+  },
+  "app/Access/AccessConfig.php": {
+    "mtime": 1786534674.128783,
+    "ast_hash": "a2241f2d206ff4c5af3307987f9f65bb",
+    "semantic_hash": ""
+  },
+  "app/Access/AccessPermissionGate.php": {
+    "mtime": 1786523201.219198,
+    "ast_hash": "bec53b5f2e7c5e9bf6c4dd81545e7259",
+    "semantic_hash": ""
+  },
+  "app/Access/AccessPolicy.php": {
+    "mtime": 1786536066.5005333,
+    "ast_hash": "baf32a92599c22c66d7b1121bd6626ec",
+    "semantic_hash": ""
+  },
+  "app/Access/AccountRoleService.php": {
+    "mtime": 1786536066.501555,
+    "ast_hash": "db53d99d3b9b945053048ac4740e79ce",
+    "semantic_hash": ""
+  },
+  "app/Access/PermissionCatalog.php": {
+    "mtime": 1786519251.292244,
+    "ast_hash": "1ca1fab7860d3773bbef5d6a5765e347",
+    "semantic_hash": ""
+  },
+  "app/Access/RoleService.php": {
+    "mtime": 1786536178.651791,
+    "ast_hash": "709b81a4776b33a724babc5120485e81",
+    "semantic_hash": ""
+  },
+  "db/migrations/20260812011000_access_dynamic_rbac_foundation.php": {
+    "mtime": 1786519373.8066726,
+    "ast_hash": "1adad6a8194b00ad4605badf32383f0b",
+    "semantic_hash": ""
+  },
+  "tests/Access/AccessFoundationTest.php": {
+    "mtime": 1786536546.6634052,
+    "ast_hash": "d0fa6c3208bc5bdfb8f556b6491dcecb",
+    "semantic_hash": ""
+  },
+  "Rencana/ACCESS/16B-HANDOFF.md": {
+    "mtime": 1786519651.9805307,
+    "ast_hash": "db742985be69183871b37336236e6360",
+    "semantic_hash": ""
+  },
+  "app/Access/Http/AccessRouteGuard.php": {
+    "mtime": 1786520287.5509222,
+    "ast_hash": "aff6f0c0cd39c62fc0b7fad871630b96",
+    "semantic_hash": ""
+  },
+  "app/Access/Kernel/AccessRouteCatalog.php": {
+    "mtime": 1786520205.796908,
+    "ast_hash": "4bded3408cb662aefbdec9a383d8a805",
+    "semantic_hash": ""
+  },
+  "app/Access/Kernel/NavigationProvider.php": {
+    "mtime": 1786524122.386962,
+    "ast_hash": "83e9ee6a2c5a059fc6b4e2785ebf395f",
+    "semantic_hash": ""
+  },
+  "tests/Access/AccessRouteGuardTest.php": {
+    "mtime": 1786520250.286307,
+    "ast_hash": "94d3e2d46927b5fa1b881f8f33bcdf80",
+    "semantic_hash": ""
+  },
+  "Rencana/ACCESS/16C-HANDOFF.md": {
+    "mtime": 1786520363.900278,
+    "ast_hash": "1ec4e66f9e353b5d16876d7b8cc58759",
+    "semantic_hash": ""
+  },
+  "app/Access/Repositories/AccessRepository.php": {
+    "mtime": 1786521841.8356795,
+    "ast_hash": "7c90baa3f0cc585a7f733a645714d243",
+    "semantic_hash": ""
+  },
+  "app/HRD/Modules/Access/Controllers/AccessController.php": {
+    "mtime": 1786522076.561723,
+    "ast_hash": "4b86d2cba3ff59d8d0c3de6f540c6b25",
+    "semantic_hash": ""
+  },
+  "app/HRD/Modules/Access/module.php": {
+    "mtime": 1786521036.0881617,
+    "ast_hash": "4e8bebf435b9982e52aab7952487f628",
+    "semantic_hash": ""
+  },
+  "db/migrations/20260812012000_access_ui_permissions.php": {
+    "mtime": 1786520932.9637651,
+    "ast_hash": "78a1e79db59d0fde301c59b71e6cb54f",
+    "semantic_hash": ""
+  },
+  "tests/browser/access-role.spec.js": {
+    "mtime": 1786521460.0762005,
+    "ast_hash": "d1e9bde823fa7f94f4ffad549affd716",
+    "semantic_hash": ""
+  },
+  "views/Pages/Access/Index.blade.php": {
+    "mtime": 1786522484.0384796,
+    "ast_hash": "870dcd383eada7a1d2c4fdf9a444a374",
+    "semantic_hash": ""
+  },
+  "Rencana/ACCESS/16D-HANDOFF.md": {
+    "mtime": 1786522165.200992,
+    "ast_hash": "8492dffc7b32e69096486fe3e712fda2",
+    "semantic_hash": ""
+  },
+  "db/migrations/20260812013000_access_cooperative_role_mapping.php": {
+    "mtime": 1786523257.6651924,
+    "ast_hash": "e834f09ebe9e2db2f7bd1a34cc927bc8",
+    "semantic_hash": ""
+  },
+  "tests/Access/AccessRolloutConfigTest.php": {
+    "mtime": 1786534906.1910017,
+    "ast_hash": "4305e7a393c845e4224db1fc9f15fa76",
+    "semantic_hash": ""
+  },
+  "Rencana/ACCESS/16E-HANDOFF.md": {
+    "mtime": 1786528082.9437292,
+    "ast_hash": "8014ebf9ef17a66ab20d51a3a7a73bb8",
+    "semantic_hash": ""
+  },
+  "Rencana/ACCESS/16E-MIGRATION-FLAGS.md": {
+    "mtime": 1786534890.9890127,
+    "ast_hash": "5eb282875cebc26dd622022298100743",
+    "semantic_hash": ""
+  },
+  "tests/Cooperative/SHUControllerTest.php": {
+    "mtime": 1786525650.5910094,
+    "ast_hash": "3dbfdbf4cd830aad11f1ad4090c88a4a",
+    "semantic_hash": ""
+  },
+  "views/Pages/SHU/Index.blade.php": {
+    "mtime": 1786525394.239726,
+    "ast_hash": "e12c3cf7c74fbd991e4ba299a2cbda45",
+    "semantic_hash": ""
+  },
+  "db/migrations/20260812014000_access_umroh_permission_scopes.php": {
+    "mtime": 1786527071.264187,
+    "ast_hash": "949c4fe99ff97ee895f67e3fb6be3900",
+    "semantic_hash": ""
+  },
+  "tests/Access/UmrohPermissionDatabaseTest.php": {
+    "mtime": 1786527829.6139634,
+    "ast_hash": "864ee344c644792d30b6f60b05f20d2c",
+    "semantic_hash": ""
+  },
+  "db/migrations/20260812015000_access_correspondence_permission_scopes.php": {
+    "mtime": 1786529498.1735866,
+    "ast_hash": "c54bd6786957100628f7d5bdc4c58d9e",
+    "semantic_hash": ""
+  },
+  "tests/Cooperative/SuratKuasaPayloadTest.php": {
+    "mtime": 1786529946.649097,
+    "ast_hash": "378e4cacd122ab377bac14625a905f67",
+    "semantic_hash": ""
+  },
+  "Rencana/ACCESS/16E5-HANDOFF-SURAT.md": {
+    "mtime": 1786530061.862279,
+    "ast_hash": "f7a5ca66c5e418a7f5a2548236fc31c8",
+    "semantic_hash": ""
+  },
+  "Rencana/ACCESS/16E5-HANDOFF-RAPAT.md": {
+    "mtime": 1786532167.849025,
+    "ast_hash": "b97c538f8c28d3bab402097cae3f6bb0",
+    "semantic_hash": ""
+  },
+  "tests/Cooperative/LogControllerTest.php": {
+    "mtime": 1786533842.8256261,
+    "ast_hash": "467489843f22692b21279f33de9fe5e5",
+    "semantic_hash": ""
+  },
+  "Rencana/ACCESS/16E5-HANDOFF-AUDIT-LOG.md": {
+    "mtime": 1786533389.9846573,
+    "ast_hash": "89edcfaf648b42b4402f0190ea885fa8",
+    "semantic_hash": ""
+  },
+  "tests/Cooperative/UploadTest.php": {
+    "mtime": 1786534788.2191658,
+    "ast_hash": "118ea15cf1088ed5fb0cc88bf4c82317",
+    "semantic_hash": ""
+  },
+  "Rencana/ACCESS/16E5-HANDOFF-UPLOAD.md": {
+    "mtime": 1786535234.8454978,
+    "ast_hash": "efbdaef8a84940d184a8da9e75261f80",
+    "semantic_hash": ""
+  },
+  "tests/Access/AccessSecurityRegressionTest.php": {
+    "mtime": 1786536250.0406547,
+    "ast_hash": "828ffb127f81d6de926fe9a9c3dcf8b3",
+    "semantic_hash": ""
+  },
+  "tests/browser/access-security-regression.spec.js": {
+    "mtime": 1786536332.7447023,
+    "ast_hash": "e66f51ba69fafd14e7c281dad018c0ce",
+    "semantic_hash": ""
+  },
+  "Rencana/ACCESS/HANDOFF-16F.md": {
+    "mtime": 1786536766.5889215,
+    "ast_hash": "620e1f7df1ae4ad9cb9bd4998887ab5b",
+    "semantic_hash": ""
+  },
+  "favicon.svg": {
+    "mtime": 1786543996.8778794,
+    "ast_hash": "d0ef77905818b1082202aeda70d37228",
+    "semantic_hash": ""
+  },
+  "tests/HRD/UAT/UatArtifactTest.php": {
+    "mtime": 1786547663.783772,
+    "ast_hash": "1f11ed20e4f7557a81adf7889173fdf1",
+    "semantic_hash": ""
+  },
+  "Rencana/OPERASIONAL/BACKUP-RESTORE-DRILL.md": {
+    "mtime": 1786607739.5223198,
+    "ast_hash": "ce034e3eabfd637c2167310e51afa8c6",
+    "semantic_hash": ""
+  },
+  "Rencana/OPERASIONAL/DECISIONS.md": {
+    "mtime": 1786545141.8184936,
+    "ast_hash": "fb4695d77cbd102124b5945fed95d6aa",
+    "semantic_hash": ""
+  },
+  "Rencana/OPERASIONAL/RUNBOOK-ROLLOUT-ROLLBACK.md": {
+    "mtime": 1786601843.4465747,
+    "ast_hash": "21b436eac9c67f10f59af0e0eb6adcbf",
+    "semantic_hash": ""
+  },
+  "Rencana/UAT/CHECKLIST-ADMIN.md": {
+    "mtime": 1786545141.808922,
+    "ast_hash": "f72abfca010231398075c60947f569ee",
+    "semantic_hash": ""
+  },
+  "Rencana/UAT/CHECKLIST-ESS-DAN-ANGGOTA.md": {
+    "mtime": 1786558280.1553771,
+    "ast_hash": "364a9ed655fdfc8a8e7c01756ad2e7b7",
+    "semantic_hash": ""
+  },
+  "Rencana/UAT/CHECKLIST-FINANCE-AND-GOVERNANCE.md": {
+    "mtime": 1786562273.1795547,
+    "ast_hash": "9ef44783300320f7f010b76ba228340e",
+    "semantic_hash": ""
+  },
+  "Rencana/UAT/DEFECT-LOG.md": {
+    "mtime": 1786562273.1841123,
+    "ast_hash": "e69dbdaf9f7f7d892c292ffb391b8414",
+    "semantic_hash": ""
+  },
+  "Rencana/UAT/HANDOFF-99.md": {
+    "mtime": 1786562320.110404,
+    "ast_hash": "c9bac2cdca3dd45e397e10e3e651296f",
+    "semantic_hash": ""
+  },
+  "Rencana/UAT/MATRIX-ROLE.md": {
+    "mtime": 1786548059.3773496,
+    "ast_hash": "9ed35230f93eed75660631b46a716f91",
+    "semantic_hash": ""
+  },
+  "Rencana/UAT/README.md": {
+    "mtime": 1786547671.4466774,
+    "ast_hash": "ae914c6ccd74f243e01a89ed07bd8fc7",
+    "semantic_hash": ""
+  },
+  "Rencana/UAT/UAT-SIGNOFF.md": {
+    "mtime": 1786548059.3748517,
+    "ast_hash": "953e84bc79531d75a5b75160a6947ea2",
+    "semantic_hash": ""
+  },
+  "scripts/uat/ProvisionUatFixtures.php": {
+    "mtime": 1786547968.5248866,
+    "ast_hash": "3233f9195b33f2d6a2d398fb49d58ff2",
+    "semantic_hash": ""
+  },
+  "tests/Cooperative/NavigationVisualContractTest.php": {
+    "mtime": 1786548746.3150034,
+    "ast_hash": "c00298f217f493e7035b0886ac516557",
+    "semantic_hash": ""
+  },
+  "app/HRD/Modules/Leave/Services/PermissionApprovalDecisionHandler.php": {
+    "mtime": 1786552534.3565297,
+    "ast_hash": "af8210699c5aef1254d1f4f0c9de1c81",
+    "semantic_hash": ""
+  },
+  "db/migrations/20260812100000_hr_permission_workflow.php": {
+    "mtime": 1786552534.3587255,
+    "ast_hash": "d1d3bcef73b21644719a84935e18a3d1",
+    "semantic_hash": ""
+  },
+  "scripts/uat/ProvisionOvertimeFixture.php": {
+    "mtime": 1786555579.7530375,
+    "ast_hash": "673b3ad925584a387aee66ea9a5a6245",
+    "semantic_hash": ""
+  },
+  "db/migrations/20260810083000_hr_business_trip_settlement_history.php": {
+    "mtime": 1786557996.6002495,
+    "ast_hash": "413b7bd6ad30c450a408c519663de4d8",
+    "semantic_hash": ""
+  },
+  "tests/HRD/Payroll/PayrollPeriodValidationTest.php": {
+    "mtime": 1786559680.7832847,
+    "ast_hash": "30f54038367893e1f71f7e9577dfdeae",
+    "semantic_hash": ""
+  },
+  "db/migrations/20260813010000_hr_demo_fixtures.php": {
+    "mtime": 1786562083.0098472,
+    "ast_hash": "f9f4f7cbd2a97cb844831874448c5709",
+    "semantic_hash": ""
+  },
+  "app/DemoReadinessCatalog.php": {
+    "mtime": 1786601696.6406193,
+    "ast_hash": "84ceb938876b73f69fd17c00551f9bbd",
+    "semantic_hash": ""
+  },
+  "app/MigrationDatabaseBackup.php": {
+    "mtime": 1786606316.6795876,
+    "ast_hash": "26f532fe483eafdd525d185442ee0e61",
+    "semantic_hash": ""
+  },
+  "app/MigrationWebException.php": {
+    "mtime": 1786600708.960837,
+    "ast_hash": "ff285618998f00a7be5be37d46dc6c71",
+    "semantic_hash": ""
+  },
+  "tests/DemoReadiness/DemoReadinessCatalogTest.php": {
+    "mtime": 1786602145.7636638,
+    "ast_hash": "66f77396abb996b8565de33e3eaee38a",
+    "semantic_hash": ""
+  },
+  "tests/HRD/Integration/TourContractTest.php": {
+    "mtime": 1786602145.7646692,
+    "ast_hash": "a0dba4ba6dd7df2d104506841b23ac81",
+    "semantic_hash": ""
+  },
+  "tests/Migration/MigrationWebSafetyTest.php": {
+    "mtime": 1786601936.5890546,
+    "ast_hash": "94a34529fbbd0821fa10da0c0d151ecb",
+    "semantic_hash": ""
+  },
+  "views/Komponen/DemoReadiness.blade.php": {
+    "mtime": 1786601696.6406193,
+    "ast_hash": "0a9e347163ffc0a44c45b0e50150b8de",
+    "semantic_hash": ""
+  },
+  "Rencana/17-README-ORKESTRASI-PRODUCTION-UX.md": {
+    "mtime": 1786601822.4282556,
+    "ast_hash": "b51de49c8bc04a4739137485c0363cba",
+    "semantic_hash": ""
+  },
+  "Rencana/17A-MIGRATION-WEB-BACKUP-ROLLBACK.md": {
+    "mtime": 1786607702.9840105,
+    "ast_hash": "28b0edd0653445b00b6a8b366dd1cd92",
+    "semantic_hash": ""
+  },
+  "Rencana/17B-DRIVERJS-FONDASI-TOUR.md": {
+    "mtime": 1786606432.6956127,
+    "ast_hash": "e6f4c196fd625a10a42ba2f6ccffd20d",
+    "semantic_hash": ""
+  },
+  "Rencana/17C-DRIVERJS-TOUR-HRIS.md": {
+    "mtime": 1786606432.6966228,
+    "ast_hash": "76d19048ab63dd90f3c7c3f9498786f1",
+    "semantic_hash": ""
+  },
+  "Rencana/17D-DASHBOARD-STATUS-DEMO.md": {
+    "mtime": 1786606432.6989214,
+    "ast_hash": "9c464b69ea0a09925846c108cb9781c2",
+    "semantic_hash": ""
+  },
+  "Rencana/17E-PACKAGING-PRODUCTION-TANPA-SSH.md": {
+    "mtime": 1786603089.9522262,
+    "ast_hash": "74f0d50c98a0b063cab5e14e35ad4116",
+    "semantic_hash": ""
+  },
+  "Rencana/17F-INTEGRASI-SECURITY-UAT-HANDOFF.md": {
+    "mtime": 1786607713.5656884,
+    "ast_hash": "180d7aee8a07157d147b982cf34bc4bb",
+    "semantic_hash": ""
+  },
+  "Rencana/17/DRIVERJS-LICENSE.md": {
+    "mtime": 1786602434.816227,
+    "ast_hash": "59a4e9d612a681c4ac869b323d58950f",
+    "semantic_hash": ""
+  },
+  "Rencana/17/PRODUCTION-UPLOAD-MANIFEST.md": {
+    "mtime": 1786602464.3789532,
+    "ast_hash": "ff39f468d045b85f0bb734b3288e2726",
+    "semantic_hash": ""
+  },
+  "Rencana/17/UPSTREAM-DRIVERJS.md": {
+    "mtime": 1786601822.4387367,
+    "ast_hash": "332249f38ec295fddd01edff8a4d5d52",
     "semantic_hash": ""
   }
 }
