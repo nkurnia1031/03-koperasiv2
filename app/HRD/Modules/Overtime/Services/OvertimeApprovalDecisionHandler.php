@@ -53,14 +53,11 @@ final class OvertimeApprovalDecisionHandler implements ApprovalDecisionHandler
             ));
 
             if ($calculation && $employee) {
-                // Fetch employee salary for accurate overtime amount calculation
-                $salary = $this->first($this->connection->run(
-                    'SELECT * FROM hr_salaries WHERE employee_id = ? AND active = 1 LIMIT 1',
-                    $request->employee_id
-                ));
-
-                $baseSalary = (float)($salary->base_amount ?? 0);
-                $fixedAllowance = (float)($salary->fixed_allowance_amount ?? 0);
+                // The current HRIS contract stores the effective compensation snapshot
+                // on hr_employees. Do not query the legacy/non-existent hr_salaries table:
+                // final approval must work even when payroll compensation is still zero.
+                $baseSalary = (float)($employee->base_salary ?? 0);
+                $fixedAllowance = (float)($employee->fixed_allowance ?? 0);
 
                 $rule = json_decode((string)$calculation->rule_snapshot, true);
                 if ($rule) {

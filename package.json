@@ -7,6 +7,12 @@
     "browser:karyawan": "playwright test tests/browser/karyawan.spec.js",
     "browser:karyawan:desktop": "playwright test tests/browser/karyawan.spec.js --project=desktop-chrome",
     "browser:karyawan:mobile": "playwright test tests/browser/karyawan.spec.js --project=mobile-chrome",
+    "browser:employee-ess": "playwright test tests/browser/employee-ess.spec.js",
+    "browser:access-role": "playwright test tests/browser/access-role.spec.js",
+    "browser:access-security": "playwright test tests/browser/access-security-regression.spec.js",
+    "browser:hrd-admin": "playwright test tests/browser/hrd-admin.spec.js",
+    "browser:cooperative-admin": "playwright test tests/browser/cooperative-admin.spec.js",
+    "browser:14h-regression": "playwright test tests/browser/redesign-regression.spec.js",
     "browser:report": "playwright show-report"
   },
   "devDependencies": {

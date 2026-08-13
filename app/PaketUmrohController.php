@@ -50,6 +50,14 @@ class PaketUmrohController extends Controller
 
     public function IndexApi($Request, $Session, $blade)
     {
+        header('Content-Type: application/json; charset=utf-8');
+
+        if (is_array($Request)) {
+            $Request = (object) $Request;
+        } elseif (!is_object($Request)) {
+            $Request = (object) [];
+        }
+
         $scope = strtolower((string) ($Request->arsip ?? 'aktif'));
         if (!in_array($scope, ['aktif', 'nonaktif', 'diarsipkan', 'semua'], true)) {
             $scope = 'aktif';

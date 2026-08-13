@@ -1,9 +1,10 @@
 # Cuti dan Izin
 
-> Status: **vertical slice selesai (8 Agustus 2026)**. Jenis cuti, policy, saldo/reservasi,
-> kalkulasi hari kerja, pengajuan, pembatalan pending, endpoint, dan UI ESS tersedia.
-> Sinkronisasi keputusan approval ke saldo `used`, izin terlambat/pulang cepat/tidak masuk,
-> lampiran, scope admin, dan kalender tim masih menjadi pekerjaan lanjutan.
+> Status: **vertical slice ESS diperluas + controlled fixture UAT (13 Agustus 2026)**. Jenis cuti, policy, saldo/reservasi,
+> kalkulasi hari kerja, preview, pengajuan/pembatalan, izin terlambat/pulang cepat/tidak masuk,
+> lampiran, endpoint, dan workflow Manager tersedia. Scope admin, koreksi/resubmit, event kalender,
+> dan submit/approval pada fixture lokal sudah tersedia. Upload nyata, koreksi/resubmit,
+> event kalender, serta UAT operator masih menjadi pekerjaan lanjutan.
 
 `depends_on: [04-MASTER-KARYAWAN-DAN-ORGANISASI, 05-APPROVAL-AUDIT-DAN-NOTIFIKASI]`
 
@@ -88,5 +89,6 @@ Jalankan migration `up/down/up`, calculator/concurrency/endpoint test, lint, dan
 
 Sejak hardening 9 Agustus 2026, keputusan final workflow memperbarui status cuti dalam transaksi
 yang sama. Approved memindahkan saldo dari `reserved` ke `used`; rejected/returned melepaskan
-reservasi. Jenis yang tidak memotong saldo tidak lagi membuat reservasi. Izin khusus,
-attachment, koreksi/resubmit setelah returned, dan integrasi kalender Attendance masih tersisa.
+reservasi. Jenis yang tidak memotong saldo tidak lagi membuat reservasi. Pada 12 Agustus 2026
+flow izin dan attachment sudah tersambung ke `LeaveService`, workflow `permission`, dan UI ESS;
+koreksi/resubmit setelah returned serta integrasi kalender Attendance masih tersisa.

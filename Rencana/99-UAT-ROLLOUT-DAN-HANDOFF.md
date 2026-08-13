@@ -2,7 +2,18 @@
 
 `depends_on: [90-INTEGRASI-DAN-REGRESI, 14H-AKSESIBILITAS-REGRESI-DAN-HANDOFF]`
 
-`status: belum dijalankan; blocked oleh 14G/14H dan keputusan blocker fungsional UAT`
+`status: paket UAT dan runbook selesai; keputusan production: NO-GO sampai sign-off terpenuhi`
+
+## Catatan status eksekusi
+
+Status aktual 12 Agustus 2026: paket UAT, matrix role, template anonim, defect log, runbook
+operasional, dan provisioning fixture role lokal telah dibuat serta diverifikasi pada development.
+Keputusan production tetap **NO-GO** karena restore drill, policy payroll, dan parallel run belum
+lengkap; login dan UAT bisnis per role juga belum ditandatangani.
+
+Per 12 Agustus 2026, `14A`-`14H` dan `16A`-`16F` sudah selesai pada scope masing-masing. Tahap
+99 dijalankan sebagai penyusunan paket UAT, provisioning fixture lokal, dan smoke read-only; UAT
+bisnis role-by-role belum dianggap selesai sebelum checklist dan sign-off tersedia.
 
 ## Hasil akhir
 
@@ -34,7 +45,7 @@ Buat checklist terpisah untuk Super Admin, Ketua, Bendahara, Manager, Karyawan, 
 
 Skenario minimum:
 
-- karyawan anggota dan nonanggota, role ganda, employee transfer/nonaktif;
+- karyawan nonanggota, penolakan akun anggota karena konflik kepentingan, employee transfer/nonaktif;
 - check-in/out normal, GPS/kamera gagal, shift malam, koreksi;
 - cuti 12 hari config awal, half-day, saldo kurang, izin;
 - lembur planned/actual, tiga approval, reject/return;
@@ -58,7 +69,8 @@ Payroll produksi tetap feature-disabled sampai HR, Bendahara, dan Ketua menandat
 
 ## Import dan seed
 
-- Buat template CSV/XLSX terdokumentasi dengan kolom wajib/opsional, contoh nonproduksi, dan stable external key.
+- Gunakan `scripts/uat/ProvisionUatFixtures.php` untuk fixture role lokal; template CSV/XLSX tetap
+  menjadi contoh import anonim dengan kolom wajib/opsional dan stable external key.
 - Import dijalankan dry-run dahulu: validasi duplicate/foreign key/format, tampilkan ringkasan create/update/link/skip/error, lalu minta konfirmasi.
 - Commit import memakai transaction per batch dan dapat dilanjutkan secara idempotent. Jangan membuat anggota koperasi otomatis bila `noAnggota` kosong.
 - Seeder role/permission/workflow/master dasar aman dijalankan ulang dan tidak mengaktifkan kembali record arsip.
@@ -66,7 +78,7 @@ Payroll produksi tetap feature-disabled sampai HR, Bendahara, dan Ketua menandat
 ## Langkah implementasi
 
 1. Turunkan handoff `90` dan `14H` menjadi matrix UAT dan daftar keputusan konfigurasi.
-2. Buat fixture anonim, template import, dry-run validator, dan seed idempotent.
+2. Gunakan provisioning fixture lokal, template import, dry-run validator, dan seed idempotent.
 3. Dokumentasikan backup/restore drill serta feature flag per tahap.
 4. Jalankan UAT role-by-role, catat defect dan retest evidence.
 5. Lakukan parallel payroll, rekonsiliasi, dan siapkan paket go/no-go serta runbook.
@@ -102,4 +114,22 @@ Rollback aplikasi tidak boleh rollback migration yang sudah berisi transaksi. Ma
 
 ## Verifikasi akhir
 
-Jalankan seluruh command verifikasi dari handoff `90`, validasi link/checklist dokumentasi, lalu `graphify update .`. Tugas selesai hanya setelah daftar blocker produksi dan keputusan go/no-go terdokumentasi; jangan menyatakan payroll siap jika kebijakan belum disetujui.
+Verifikasi tahap 99:
+
+- Artefak UAT: `tests/HRD/UAT/UatArtifactTest.php` lulus 4 test/23 assertion.
+- PHPUnit penuh: **138 test, 2.855 assertion, 6 skipped**.
+- `agent-browser` session `kjppt-uat-99`: route inti HRIS/Koperasi pada `1440x900`, `1024x768`,
+  `390x844`, dan `360x800`; seluruh response HTML, tidak diarahkan ke Login, overflow `0`.
+- Route tambahan HRD/admin koperasi pada desktop: HTML dan overflow `0`.
+- Favicon lokal terbaca setelah reload; tidak ada request 404 setelah request log dibersihkan.
+- `php -l` test UAT dan `git diff --check` lulus; Graphify diperbarui setelah perubahan.
+
+Handoff lengkap berada di `Rencana/UAT/README.md`, `Rencana/UAT/UAT-SIGNOFF.md`, dan
+`Rencana/OPERASIONAL/RUNBOOK-ROLLOUT-ROLLBACK.md`. Tugas ini sengaja berhenti pada keputusan
+**NO-GO**; jangan menyatakan payroll siap atau melakukan deploy sebelum blocker pada sign-off
+ditutup.
+## Dependency pre-production
+
+UAT/rollout production bergantung pada `17F-INTEGRASI-SECURITY-UAT-HANDOFF.md`, yang memastikan
+17A–17E telah diverifikasi. Jangan menyatakan GO bila backup restore drill, migration rollback,
+packaging manual, atau security matrix masih pending.

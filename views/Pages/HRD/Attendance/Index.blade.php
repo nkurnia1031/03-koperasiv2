@@ -23,6 +23,14 @@ $qrAction = in_array(($Request->action ?? ''), ['check_in','check_out'], true) ?
         object-fit: contain;
         background: #111;
     }
+
+    #checkInButton:disabled,
+    #checkOutButton:disabled,
+    #capturePhotoButton:disabled {
+        cursor: not-allowed;
+        filter: saturate(.65);
+        opacity: .58;
+    }
 </style>
 @endsection
 
@@ -44,7 +52,7 @@ $qrAction = in_array(($Request->action ?? ''), ['check_in','check_out'], true) ?
         <div class="card-header bg-white d-flex justify-content-between"><strong>Status Hari Ini</strong><span class="text-muted">{{ date('d M Y') }}</span></div>
         <div class="card-body">
             <div class="row text-center mb-4"><div class="col-6 border-right"><div class="text-muted small text-uppercase">Masuk</div><div class="h4 mb-0">{{ !empty($today->check_in_at)?date('H:i:s',strtotime($today->check_in_at)):'--:--:--' }}</div></div><div class="col-6"><div class="text-muted small text-uppercase">Pulang</div><div class="h4 mb-0">{{ !empty($today->check_out_at)?date('H:i:s',strtotime($today->check_out_at)):'--:--:--' }}</div></div></div>
-            <div class="bg-light rounded p-3 mb-3"><div class="d-flex justify-content-between"><span>Jadwal</span><strong>{{ $schedule->name ?? 'Jadwal belum ditetapkan' }}</strong></div><div class="d-flex justify-content-between mt-2"><span>Jam kerja</span><strong>{{ !empty($schedule) ? substr($schedule->start_time,0,5).'–'.substr($schedule->end_time,0,5) : '-' }}</strong></div><div class="d-flex justify-content-between mt-2"><span>Toleransi / istirahat</span><strong>{{ (int)($schedule->tolerance_minutes??0) }} / {{ (int)($schedule->break_minutes??0) }} menit</strong></div></div>
+            <div class="bg-light rounded p-3 mb-3"><div class="d-flex justify-content-between"><span>Nama jadwal</span><strong>{{ $schedule->name ?? 'Jadwal belum ditetapkan' }}</strong></div><div class="d-flex justify-content-between mt-2"><span>Jam kerja</span><strong>{{ !empty($schedule) ? substr($schedule->start_time,0,5).'–'.substr($schedule->end_time,0,5) : '-' }}</strong></div><div class="d-flex justify-content-between mt-2"><span>Toleransi / istirahat</span><strong>{{ (int)($schedule->tolerance_minutes??0) }} / {{ (int)($schedule->break_minutes??0) }} menit</strong></div></div>
 
             <div class="form-group mb-3">
                 <label class="font-weight-bold d-block">Foto webcam bukti absensi <span class="text-danger">*</span></label>
@@ -70,7 +78,7 @@ $qrAction = in_array(($Request->action ?? ''), ['check_in','check_out'], true) ?
                 <small class="text-muted d-block mt-2">GPS wajib untuk mencatat absensi. @if (!empty($schedule->geofence_radius_meter)) Anda harus berada dalam radius {{ (int)$schedule->geofence_radius_meter }} meter dari {{ $schedule->location_name ?? 'lokasi kerja' }}.@else HRD belum menetapkan batas radius; koordinat tetap dicatat untuk audit.@endif</small>
             </div>
 
-            <div class="d-flex flex-column flex-sm-row"><button id="checkInButton" class="btn {{ $qrAction==='check_in'?'btn-info':'btn-success' }} btn-lg flex-fill mr-sm-2 mb-2" {{ !empty($today->check_in_at)?'disabled':'' }}><i class="fas fa-sign-in-alt mr-1"></i>Absen Masuk</button><button id="checkOutButton" class="btn {{ $qrAction==='check_out'?'btn-info':'btn-outline-danger' }} btn-lg flex-fill ml-sm-2 mb-2" {{ empty($today->check_in_at)||!empty($today->check_out_at)?'disabled':'' }}><i class="fas fa-sign-out-alt mr-1"></i>Absen Pulang</button></div>
+            <div class="d-flex flex-column flex-sm-row"><button data-tour-action="checkin" id="checkInButton" class="btn {{ $qrAction==='check_in'?'btn-info':'btn-success' }} btn-lg flex-fill mr-sm-2 mb-2" {{ !empty($today->check_in_at)?'disabled':'' }}><i class="fas fa-sign-in-alt mr-1"></i>Absen Masuk</button><button data-tour-action="checkout" id="checkOutButton" class="btn {{ $qrAction==='check_out'?'btn-info':'btn-outline-danger' }} btn-lg flex-fill ml-sm-2 mb-2" {{ empty($today->check_in_at)||!empty($today->check_out_at)?'disabled':'' }}><i class="fas fa-sign-out-alt mr-1"></i>Absen Pulang</button></div>
             <small class="text-muted d-block text-center">Tombol aktif setelah kamera siap, foto berhasil diambil, dan lokasi berhasil diperoleh.</small>
         </div>
     </div></div>

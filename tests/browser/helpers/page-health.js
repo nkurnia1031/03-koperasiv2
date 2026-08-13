@@ -12,7 +12,7 @@ const fatalTextPatterns = [
 
 function monitorRuntimeErrors(page) {
   const errors = [];
-  page.on('pageerror', error => errors.push(`pageerror: ${error.message}`));
+  page.on('pageerror', error => errors.push(`pageerror: ${error.message}${error.stack ? `\n${error.stack}` : ''}`));
   page.on('console', message => {
     if (message.type() === 'error') errors.push(`console: ${message.text()}`);
   });

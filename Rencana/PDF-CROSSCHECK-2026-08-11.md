@@ -45,7 +45,7 @@ sumber status kanonis bila status pada dokumen modul lama berbeda.
 | Slip gaji dan komponen pendapatan/potongan | Payroll draft; BPJS, TER Januari-November, dan potongan kurang jam configurable | Rekonsiliasi Desember, finalisasi, slip PDF, riwayat, pinjaman/kasbon, dan masking |
 | Dashboard Ketua/Manager/Bendahara/HR | Dashboard vertical slice tersedia | Lengkapi widget per role, scope organisasi, dan laporan domain |
 | Approval, notifikasi, audit | Fondasi dan sinkronisasi tersedia | Lengkapi UI/scope approver dan channel eksternal sebagai extension point |
-| Role Super Admin, Ketua, Bendahara, Manager, Karyawan, Auditor | RBAC terpisah tersedia | Jalankan matriks UAT dan dual-role anggota/karyawan |
+| Role Super Admin, Ketua, Bendahara, Manager, Karyawan, Auditor | RBAC terpisah tersedia | Jalankan matriks UAT dan penolakan akun anggota sebagai karyawan |
 | Transfer bank, fingerprint, face recognition, WhatsApp, mobile native | Extension point saja | Jangan aktifkan tanpa keputusan client dan kontrak vendor |
 
 ## Keputusan bisnis yang belum boleh diasumsikan agent
@@ -76,7 +76,7 @@ sumber status kanonis bila status pada dokumen modul lama berbeda.
 
 1. Tutup acceptance tersisa `14E` dan `14F`.
 2. Jalankan `14G` untuk koperasi Admin.
-3. Jalankan `14H` beserta regresi visual/browser per modul.
+3. Jalankan `14H` beserta regresi visual/browser per scope rencana Markdown.
 4. Hardening gap operasional Absensi, Cuti/Izin, Lembur, dan Dinas menjadi blocker UAT sesuai
    severity, tanpa menyisipkan perubahan bisnis ke tahap visual.
 5. Jalankan `99`; payroll final hanya boleh dibuka setelah policy, rekonsiliasi, dan sumber

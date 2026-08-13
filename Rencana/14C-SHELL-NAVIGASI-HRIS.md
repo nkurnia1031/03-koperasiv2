@@ -2,7 +2,7 @@
 
 `depends_on: [14B-DESIGN-SYSTEM-DAN-KOMPONEN]`
 
-`status: implementasi shell tersedia pada worktree aktif; dokumentasi disinkronkan 11 Agustus 2026`
+`status: implementasi shell tersedia; drawer mobile diperbaiki dan diverifikasi 12 Agustus 2026`
 
 ## Hasil akhir
 
@@ -41,7 +41,7 @@ dan aturan workspace/permission.
 
 ## Verifikasi
 
-Uji Admin, employee nonanggota, dual-role, impersonation banner, switch dua arah, HTML/JSON
+Uji Admin, employee nonanggota, penolakan akun anggota, impersonation banner, switch dua arah, HTML/JSON
 error, keyboard, serta empat viewport. Tidak boleh ada menu hilang atau route halaman menjadi JSON.
 
 ## Implementasi aktual yang sudah tersedia
@@ -53,6 +53,11 @@ error, keyboard, serta empat viewport. Tidak boleh ada menu hilang atau route ha
   drawer backdrop, metadata akun, dan error-shell hooks.
 - `kjppt-hris-shell.js` mengelola drawer mobile, Escape, backdrop, focus return, dan perubahan
   viewport tanpa menyentuh business logic.
+- Drawer mobile menjaga `scrollTop` di posisi awal saat fokus keyboard dipindahkan ke menu pertama;
+  brand logo tidak lagi terpotong pada viewport sempit. Asset shell memakai query versi berbasis
+  `filemtime` agar browser tidak mempertahankan CSS lama setelah deployment.
 
-Status berikutnya adalah `14D-REDESIGN-HRIS-KARYAWAN.md`. Browser regression ditunda sementara;
-hasil pemeriksaan browser terakhir tetap dicatat pada `Rencana/15-BROWSER-TEST-PER-MODUL.md`.
+`agent-browser` pada viewport `381x669` memverifikasi drawer terbuka dengan brand `280x129`,
+sidebar `304x669`, dan `document.body.scrollWidth` tetap `381`; tidak ada horizontal overflow.
+Status berikutnya mengikuti orkestrasi aktif: tutup acceptance `14F`, jalankan `16A`–`16F`,
+lalu `14G`.

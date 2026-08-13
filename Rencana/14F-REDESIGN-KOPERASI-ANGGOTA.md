@@ -4,55 +4,48 @@
 
 ## Status
 
-`14F` berjalan: fondasi navigasi anggota dan state aksesibilitas diperbaiki pada 11 Agustus 2026.
-Browser runner sudah pulih dan smoke check mobile Simpanan dapat dijalankan.
+`14F` selesai pada 12 Agustus 2026 untuk scope visual anggota, navigasi mobile, dan smoke
+test role anggota. Business logic, formula, dan dokumen legal tidak diubah.
 
 ## Hasil akhir
 
-Workspace anggota memakai fondasi visual yang sama tanpa kehilangan identitas koperasi:
-Beranda, Profil, Simpanan, Tabungan Umroh, Surat Kuasa Online, dan navigasi mobile mudah dipakai.
-
-## Graphify dan konteks
-
-```powershell
-graphify query "anggota Beranda Profil Simpanan TabunganUmroh SuratKuasaOnline sidebar mobile Blade Vue" --budget 4500
-graphify path "sidebar/Anggota.blade.php" "MobileCooperative.blade.php"
-```
-
-Baca handoff `14E`, sidebar anggota/mobile, dan maksimal enam view alur anggota. Muat skill redesign.
+Workspace anggota mempertahankan identitas koperasi dengan Beranda, Profil, Simpanan, Tabungan
+Umroh, Surat Kuasa Online, dan navigasi mobile yang lebih mudah dipakai.
 
 ## Ownership
 
-`owned_paths`: sidebar Anggota, seluruh `MobileCooperative.blade.php` untuk kedua role agar file
-shared hanya dimiliki satu agent, view anggota pada Beranda/Profil, Simpanan, TabunganUmroh,
-SuratKuasaOnline, CSS scoped koperasi anggota, dan test terkait.
+`owned_paths`: sidebar Anggota, `MobileCooperative.blade.php`, view anggota Beranda/Profil,
+Simpanan, TabunganUmroh, SuratKuasaOnline, CSS scoped koperasi anggota, dan test terkait.
 
-`forbidden_paths`: controller/model/API/formula, view cetak yang menjadi dokumen legal kecuali
-encoding/aksesibilitas nonvisual, sidebar Admin, dan area HRIS.
+`forbidden_paths`: controller/model/API/formula, view cetak legal kecuali aksesibilitas,
+sidebar Admin, dan area HRIS.
 
-## Implementasi
+## Implementasi aktual
 
-- Bottom navigation memuat empat aksi utama dan tombol menu lengkap dengan active state.
-  Struktur role Admin pada file shared ikut diselaraskan, tetapi halaman Admin belum dipoles.
-- Simpanan menonjolkan saldo, riwayat, filter dan export tanpa mengubah data.
-- Paket Umroh mempertahankan alur pilih paket -> jadwal -> orang -> uang muka -> estimasi,
-  dengan detail/brosur/status yang jelas.
-- Surat Kuasa memakai tanda tangan data yang sudah dinormalisasi; layout cetak tidak dirombak.
-- Form dan profil memakai feedback dekat input, state loading/error, serta CTA yang jelas.
-
-## Implementasi aktual tahap ini
-
-- Sidebar anggota memakai alt logo yang bermakna dan `aria-current="page"` pada menu aktif.
-- Bottom navigation koperasi memberi `aria-current="page"` pada item aktif.
-- Halaman Simpanan dan Surat Kuasa memiliki wrapper `cooperative-member-page` untuk styling
-  scoped berikutnya tanpa mengubah API atau controller.
-- Tidak ada perubahan route, payload, formula, atau data transaksi.
-- Sidebar mobile koperasi yang sebelumnya terbuka permanen karena state desktop kini tertutup
-  saat awal dan dibuka melalui tombol Menu.
-- Smoke check Simpanan mobile `390x844`: sidebar awal tertutup, Menu dapat membuka sidebar,
-  bottom navigation tampil, dan tidak ada horizontal overflow.
+- Sidebar anggota memakai alt logo bermakna dan `aria-current="page"` pada menu aktif.
+- Bottom navigation koperasi memiliki empat aksi utama, tombol Menu, dan active state.
+- Sidebar mobile tertutup saat awal dan dibuka melalui tombol Menu.
+- Simpanan menonjolkan saldo, riwayat, filter, dan export tanpa mengubah data.
+- Paket Umroh mempertahankan alur paket -> jadwal -> jumlah orang -> uang muka -> estimasi.
+- Cover paket, profil, dan logo memiliki alt text yang bermakna.
+- Wrapper scoped disiapkan untuk Simpanan dan Surat Kuasa; API, formula, tanda tangan, dan
+  layout dokumen legal tetap dipertahankan.
 
 ## Verifikasi
 
-Uji anggota biasa dan anggota dual-role, navigasi mobile, simpanan/export, simulasi Umroh,
-brosur, histori, Surat Kuasa, tanda tangan, dan empat viewport.
+- `agent-browser` memeriksa Beranda, Profil, Simpanan, Tabungan Umroh, dan Surat Kuasa pada
+  viewport mobile 390x844 dengan sidebar awal tertutup dan bottom navigation aktif.
+- Session anggota biasa `756350` berhasil membuka Profil, Simpanan, Surat Kuasa, dan simulasi
+  Umroh; tidak ada horizontal overflow.
+- Tombol brosur yang belum tersedia tampil disabled dengan pesan ramah.
+- Anggota koperasi tetap diperlakukan eksklusif dan tidak menjadi karyawan HRIS.
+- Regresi route admin koperasi dijalankan ulang pada tahap `14G`.
+
+## Batasan
+
+Tahap ini bukan UAT transaksi mendalam. Download brosur, submit Surat Kuasa, dan koreksi
+keuangan tetap mengikuti endpoint serta aturan bisnis yang sudah ada.
+
+## Handoff
+
+Lanjutkan ke `14G-REDESIGN-KOPERASI-ADMIN.md`.

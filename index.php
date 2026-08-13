@@ -72,7 +72,27 @@ if (empty($route[$hal])) {
 $ctr = $route[$hal]['class'];
 $hal2 = $route[$hal]['@'];
 $akses = $route[$hal]['akses'];
-if (!is_null($akses)) {
+$dynamicRoute = app\Access\AccessConfig::shouldGuardRoute($hal, $route[$hal] ?? []);
+if ($dynamicRoute) {
+    $headers = function_exists('getallheaders') ? (getallheaders() ?: []) : [];
+    if (isset($_SERVER['HTTP_X_HRD_CSRF']) && !isset($headers['X-HRD-CSRF'])) {
+        $headers['X-HRD-CSRF'] = (string) $_SERVER['HTTP_X_HRD_CSRF'];
+    }
+    $guardResponse = (new app\Access\Http\AccessRouteGuard(
+        new app\Access\AccessPermissionGate(app\DB::con())
+    ))->authorize(
+        $hal,
+        $route[$hal],
+        $Request,
+        is_array($Session) ? $Session : [],
+        (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'),
+        $headers
+    );
+    if ($guardResponse !== null) {
+        $guardResponse->emit();
+        die();
+    }
+} elseif (!is_null($akses)) {
     $headers = function_exists('getallheaders') ? (getallheaders() ?: []) : [];
     if (isset($headers['Authorization'])) {
         $auth_header = $headers['Authorization'];
@@ -87,6 +107,29 @@ if (!is_null($akses)) {
         die();
     }
     if (!in_array($Session['admin']->level, $akses)) {
+        // Akun HRIS (terutama karyawan non-anggota) boleh ditolak dari route
+        // koperasi, tetapi tidak boleh dipaksa Logout. Sesi yang sama masih
+        // dibutuhkan untuk kembali ke workspace HRIS.
+        if (!empty($Session['hrdCanAccess'])) {
+            $message = htmlspecialchars(
+                'Akun HRIS ini tidak memiliki akses ke halaman koperasi.',
+                ENT_QUOTES,
+                'UTF-8'
+            );
+            app\HRD\Http\HrdResponse::html(
+                '<!doctype html><html lang="id"><head><meta charset="utf-8">'
+                . '<meta name="viewport" content="width=device-width, initial-scale=1">'
+                . '<title>Akses koperasi ditolak</title></head>'
+                . '<body style="margin:0;background:#f5f7f6;color:#1f2933;font-family:Arial,sans-serif">'
+                . '<main style="max-width:680px;margin:64px auto;padding:24px;background:#fff;border:1px solid #d9e2e1;border-radius:12px">'
+                . '<p style="color:#135058;font-weight:700;letter-spacing:.08em;text-transform:uppercase">HRIS KJPPT</p>'
+                . '<h1>Akses tidak tersedia</h1><p>' . $message . '</p>'
+                . '<p><a href="HRD-Dashboard" style="color:#135058;font-weight:700">Kembali ke Dashboard HRIS</a></p>'
+                . '</main></body></html>',
+                403
+            )->emit();
+            die();
+        }
         $msg->error('Anda tidak memiliki akses ke halaman tujuan');
         echo "<script>location.href = 'Logout';</script>";
         die();

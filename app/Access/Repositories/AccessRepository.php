@@ -1,0 +1,181 @@
+<?php
+
+declare(strict_types=1);
+
+namespace app\Access\Repositories;
+
+final class AccessRepository
+{
+    public function __construct(private readonly object $connection)
+    {
+    }
+
+    /** @return list<object> */
+    public function listRoles(?string $workspace = null, bool $includeArchived = false): array
+    {
+        $where = [];
+        $parameters = [];
+        if (in_array($workspace, ['cooperative', 'hrd'], true)) {
+            $where[] = '(r.workspace = ? OR r.workspace = \'global\')';
+            $parameters[] = $workspace;
+        }
+        if (!$includeArchived) {
+            $where[] = 'r.is_active = 1 AND r.deleted_at IS NULL';
+        }
+
+        $sql = 'SELECT r.id, r.code, r.name, r.workspace, r.is_system, r.is_active, r.deleted_at,
+                       (SELECT COUNT(*) FROM hr_account_roles ar
+                        WHERE ar.role_id = r.id AND ar.effective_from <= CURRENT_DATE()
+                          AND (ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE())) active_accounts
+                FROM hr_roles r'
+            . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
+            . ' ORDER BY r.is_system DESC, r.name ASC';
+
+        return $this->connection->run($sql, ...$parameters) ?: [];
+    }
+
+    public function findRole(int $roleId): ?object
+    {
+        return $this->first($this->connection->run('SELECT id, code, name, workspace, is_system, is_active, deleted_at FROM hr_roles WHERE id = ? LIMIT 1', $roleId));
+    }
+
+    /** @return list<string> */
+    public function permissionCodesForRole(int $roleId): array
+    {
+        $rows = $this->connection->run(
+            'SELECT p.code FROM hr_role_permissions rp JOIN hr_permissions p ON p.id = rp.permission_id WHERE rp.role_id = ? AND p.is_active = 1 ORDER BY p.sort_order, p.code',
+            $roleId
+        ) ?: [];
+        return array_values(array_map(static fn (mixed $row): string => (string) (is_object($row) ? ($row->code ?? '') : ($row['code'] ?? '')), $rows));
+    }
+
+    /** @return list<object> */
+    public function listPermissions(int $actorId, ?string $workspace = null, string $search = ''): array
+    {
+        $allowed = $this->actorPermissionCodes($actorId);
+        if ($allowed === []) {
+            return [];
+        }
+
+        $where = ['p.is_active = 1'];
+        $parameters = [];
+        if (in_array($workspace, ['cooperative', 'hrd'], true)) {
+            $where[] = '(p.workspace = ? OR p.workspace = \'global\')';
+            $parameters[] = $workspace;
+        }
+        $search = trim($search);
+        if ($search !== '') {
+            $where[] = '(p.code LIKE ? OR p.name LIKE ? OR p.group_label LIKE ?)';
+            $like = '%' . $search . '%';
+            array_push($parameters, $like, $like, $like);
+        }
+
+        $rows = $this->connection->run(
+            'SELECT p.id, p.code, p.name, p.description, p.workspace, p.module, p.group_label, p.risk_level, p.sort_order, p.is_system
+             FROM hr_permissions p WHERE ' . implode(' AND ', $where) . ' ORDER BY p.sort_order, p.group_label, p.name',
+            ...$parameters
+        ) ?: [];
+
+        return array_values(array_filter($rows, function (mixed $row) use ($allowed): bool {
+            $code = (string) (is_object($row) ? ($row->code ?? '') : ($row['code'] ?? ''));
+            return in_array($code, $allowed, true);
+        }));
+    }
+
+    /** @return list<string> */
+    public function actorPermissionCodes(int $actorId): array
+    {
+        $rows = $this->connection->run(
+            'SELECT DISTINCT p.code
+             FROM hr_account_roles ar JOIN hr_roles r ON r.id = ar.role_id
+             JOIN hr_role_permissions rp ON rp.role_id = r.id
+             JOIN hr_permissions p ON p.id = rp.permission_id
+             WHERE ar.idAnggota = ? AND r.is_active = 1 AND r.deleted_at IS NULL AND p.is_active = 1
+               AND ar.effective_from <= CURRENT_DATE()
+               AND (ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE())',
+            $actorId
+        ) ?: [];
+        return array_values(array_unique(array_map(static fn (mixed $row): string => (string) (is_object($row) ? ($row->code ?? '') : ($row['code'] ?? '')), $rows)));
+    }
+
+    /** @return list<object> */
+    public function listAccounts(?string $workspace = null, string $search = ''): array
+    {
+        $where = ['1 = 1'];
+        $parameters = [];
+        if ($workspace === 'hrd') {
+            $where[] = 'e.id IS NOT NULL AND e.deleted_at IS NULL AND (a.noAnggota IS NULL OR a.noAnggota = \'\')';
+        }
+        $search = trim($search);
+        if ($search !== '') {
+            $where[] = '(a.nama LIKE ? OR a.email LIKE ? OR a.nomorPekerja LIKE ?)';
+            $like = '%' . $search . '%';
+            array_push($parameters, $like, $like, $like);
+        }
+
+        return $this->connection->run(
+            'SELECT a.idAnggota, a.nama, a.nomorPekerja, e.employee_number
+             FROM anggota a LEFT JOIN hr_employees e ON e.idAnggota = a.idAnggota
+             WHERE ' . implode(' AND ', $where) . ' ORDER BY a.nama ASC LIMIT 100',
+            ...$parameters
+        ) ?: [];
+    }
+
+    /** @return list<object> */
+    public function listAssignments(?string $workspace = null, ?int $roleId = null): array
+    {
+        $where = [
+            'ar.effective_from <= CURRENT_DATE()',
+            '(ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE())',
+            'r.is_active = 1',
+            'r.deleted_at IS NULL',
+        ];
+        $parameters = [];
+        if (in_array($workspace, ['cooperative', 'hrd'], true)) {
+            $where[] = '(r.workspace = ? OR r.workspace = \'global\')';
+            $parameters[] = $workspace;
+        }
+        if ($roleId !== null && $roleId > 0) {
+            $where[] = 'r.id = ?';
+            $parameters[] = $roleId;
+        }
+
+        return $this->connection->run(
+            'SELECT ar.id, ar.idAnggota, ar.effective_from, ar.effective_until,
+                    r.id role_id, r.code role_code, r.name role_name, r.workspace,
+                    a.nama, a.nomorPekerja,
+                    e.employee_number
+             FROM hr_account_roles ar JOIN hr_roles r ON r.id = ar.role_id
+             JOIN anggota a ON a.idAnggota = ar.idAnggota
+             LEFT JOIN hr_employees e ON e.idAnggota = a.idAnggota
+             WHERE ' . implode(' AND ', $where) . ' ORDER BY a.nama, r.name',
+            ...$parameters
+        ) ?: [];
+    }
+
+    /** @return list<object> */
+    public function listAudit(?string $workspace = null, int $limit = 50): array
+    {
+        $limit = max(1, min($limit, 200));
+        $where = [];
+        $parameters = [];
+        if (in_array($workspace, ['cooperative', 'hrd'], true)) {
+            $where[] = '(l.workspace = ? OR l.workspace = \'global\')';
+            $parameters[] = $workspace;
+        }
+        return $this->connection->run(
+            'SELECT l.id, l.workspace, l.action, l.target_type, l.target_id, l.before_payload, l.after_payload,
+                    l.created_at, a.nama actor_name
+             FROM access_audit_logs l LEFT JOIN anggota a ON a.idAnggota = l.actor_id'
+            . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
+            . ' ORDER BY l.created_at DESC, l.id DESC LIMIT ' . $limit,
+            ...$parameters
+        ) ?: [];
+    }
+
+    private function first(mixed $rows): ?object
+    {
+        $row = is_array($rows) ? ($rows[0] ?? null) : null;
+        return is_object($row) ? $row : (is_array($row) ? (object) $row : null);
+    }
+}

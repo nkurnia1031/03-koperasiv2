@@ -13,7 +13,7 @@
         <h2 class="mb-1">Lembur</h2>
         <p class="text-muted mb-0">Lembur hanya bisa diajukan jika ada perintah resmi dari manajemen untuk tanggal tersebut.</p>
     </div>
-    <button class="btn btn-info mt-2" data-toggle="modal" data-target="#overtimeModal">
+    <button data-tour-action="create" class="btn btn-info mt-2" data-toggle="modal" data-target="#overtimeModal">
         <i class="fas fa-plus mr-1"></i>Ajukan Lembur
     </button>
 </div>

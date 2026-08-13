@@ -650,6 +650,7 @@
 @endsection
 
 @section('css')
+    <link rel="stylesheet" href="assets/mine/kjppt-cooperative-admin.css">
     <style>
         .umroh-admin-stat {
             background: #ffffff;
@@ -802,7 +803,7 @@
 @endsection
 
 @section('isi')
-    <div id="app">
+    <div id="app" class="cooperative-admin-page">
         <div class="row mb-3">
             <div class="col-lg-2 col-md-6 mb-3">
                 <div class="umroh-admin-stat">

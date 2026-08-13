@@ -2,48 +2,53 @@
 
 `depends_on: [14G-REDESIGN-KOPERASI-ADMIN]`
 
-`status: belum dijalankan; 99 tetap blocked sampai handoff 14H lulus`
+## Status
+
+`14H` selesai pada 12 Agustus 2026. Seluruh rangkaian redesign `14A`-`14H` telah diregresikan
+dan tidak ada defect critical/high yang ditemukan pada scope navigasi, render, aksesibilitas,
+dan overflow. Tahap 15/16 belum dijalankan.
 
 ## Hasil akhir
 
-Seluruh redesign terintegrasi, defect visual kritis selesai, fungsi koperasi/HRIS tidak berubah,
-dan tahap `99` menerima bukti UAT visual yang dapat diulang.
+Seluruh redesign terintegrasi tanpa mengubah aturan bisnis, route, permission, kamera, GPS,
+formula, atau kontrak domain yang sudah ada.
 
-## Graphify dan konteks
+## Implementasi aktual
 
-```powershell
-graphify query "redesign integration shared CSS layout HRIS cooperative regression route HTML JSON accessibility" --budget 5000
-graphify path "html.blade.php" "HrdResponse"
-```
+- Menambahkan regresi `tests/browser/redesign-regression.spec.js` untuk HTML, JSON, overflow,
+  reduced motion, dan alt text pada tiga viewport Playwright.
+- Memperbaiki `Simpanan-Api`: content type sekarang `application/json` dan response legacy
+  memakai envelope `status`, `message`, `data`, `errors` tanpa menghapus field payload lama.
+- Memperbaiki assertion ESS mobile agar membuka drawer sebelum memeriksa menu sekunder; bottom
+  navigation tetap ringkas dan menu lengkap tetap dapat diakses.
+- Memperbaiki asset highlight stale pada Beranda dan alt text profil/logo.
+- Menambahkan `favicon.svg` lokal dan fallback icon pada layout untuk menghilangkan request
+  `favicon.ico` 404 yang terdeteksi pada smoke test mobile.
+- Memastikan CSS admin koperasi dan shell HRIS tetap scoped serta tidak memuat framework baru.
 
-Baca semua handoff `14A-14G`, bukan seluruh source. Muat skill redesign dan gunakan checklist
-pre-flight-nya sebagai audit terakhir.
+## Acceptance dan bukti
 
-## Ownership
+- `npm run browser:14h-regression -- --workers=1`: 9/9 lulus pada desktop, tablet, mobile.
+- `npm run browser:employee-ess -- --workers=1`: 6/6 lulus.
+- `npm run browser:hrd-admin -- --workers=1`: 3/3 lulus.
+- `npm run browser:cooperative-admin -- --workers=1`: 3/3 lulus.
+- `npm run browser:karyawan -- --workers=1`: 6/6 lulus.
+- Agent-browser memeriksa HRIS Dashboard mobile, drawer menu, bottom navigation, dan screenshot
+  `test-results/14h-hris-dashboard-mobile-agent-browser.png`.
+- PHPUnit penuh: **131 test, 2.824 assertion, 6 skipped**.
+- Kontrak design system: **6 test, 85 assertion** lulus.
+- Lint `views/Layout/head.blade.php` lulus; favicon lokal merespons HTTP 200.
+- Lint PHP/Blade terhadap file berubah: lulus; syntax check JavaScript dan `git diff --check`:
+  lulus.
 
-`owned_paths`: file integrasi CSS/JS/layout yang sudah dimiliki rangkaian 14, test render dan
-regresi visual, dokumentasi evidence/handoff. Perubahan domain hanya boleh dikembalikan ke
-agent pemilik; jangan memperbaikinya diam-diam di tahap ini.
+## Known limitations
 
-## Integrasi
+- Ini adalah acceptance redesign dan smoke regression, bukan UAT bisnis lengkap.
+- Payroll final, role/permission dinamis, migration production, kamera/GPS perangkat nyata, dan
+  tahap 15/16 tetap pekerjaan terpisah.
+- Enam test PHPUnit tetap skipped sesuai kondisi suite yang sudah ada.
 
-- Konsolidasikan token/selector duplikat dan pastikan stylesheet dimuat sekali.
-- Perbaiki encoding, dead link, metadata, alt, focus, reduced motion, dan overflow tersisa.
-- Verifikasi setiap navigasi menghasilkan HTML dan route `-Api` menghasilkan JSON.
-- Bandingkan role Admin, karyawan nonanggota, anggota, dan dual-role pada empat viewport.
-- Pastikan kamera/GPS, workflow, export, workspace switch, impersonation dan masking tetap bekerja.
-- Jangan menyatakan payroll final atau fitur domain yang belum selesai sebagai tersedia.
+## Handoff
 
-## Acceptance criteria
-
-- Tidak ada defect severity critical/high pada navigasi, aksesibilitas, atau fungsi utama.
-- Kontras teks/kontrol WCAG AA dan seluruh aksi keyboard mempunyai focus terlihat.
-- Tidak ada warning PHP, path cache, SQL mentah, encoding rusak, console error, atau overflow.
-- PHPUnit penuh, render/endpoint tests, migration status, dan smoke browser lulus.
-- Handoff mencatat known limitation dan menyatakan apakah `99` boleh dimulai.
-
-## Verifikasi akhir
-
-Jalankan test penuh aplikasi, lint PHP, smoke HTML/JSON/file, empat viewport, lalu
-`graphify update .`. Jika ada critical/high defect, kembalikan ke tahap pemilik dan jangan
-melepaskan handoff ke `99`.
+Rangkaian 14 selesai. Rekomendasi berikutnya adalah review hasil oleh user lalu tahap UAT/99.
+Jangan memulai 15 atau 16 dalam sesi ini.

@@ -42,7 +42,7 @@
                     <td>Rp {{ number_format((float)$item->manual_claim_total, 0, ',', '.') }}</td>
                     <td>
                         <button class="btn btn-sm btn-outline-info claim-cost-btn" data-id="{{ $item->id }}">Input Klaim</button>
-                        <a href="{{ route('HRD-BusinessTrip-Verification-PrintSppd', ['id' => $item->id]) }}" class="btn btn-sm btn-outline-secondary" target="_blank">SPPD</a>
+                        <a href="HRD-BusinessTrip-Verification-PrintSppd?id={{ (int) $item->id }}" class="btn btn-sm btn-outline-secondary" target="_blank">SPPD</a>
                     </td>
                 </tr>
                 @empty
@@ -74,7 +74,7 @@
                     <td>{{ $item->purpose }}</td>
                     <td>Rp {{ number_format($item->total_expense, 0, ',', '.') }}</td>
                     <td>
-                        <a href="{{ route('HRD-BusinessTrip-Verification-PrintSettlement', ['id' => $item->id]) }}" class="btn btn-sm btn-outline-secondary" target="_blank">Lihat Detail</a>
+                        <a href="HRD-BusinessTrip-Verification-PrintSettlement?id={{ (int) $item->id }}" class="btn btn-sm btn-outline-secondary" target="_blank">Lihat Detail</a>
                         <button class="btn btn-sm btn-success verify-btn" data-id="{{ $item->id }}" data-status="verified">Approve</button>
                         <button class="btn btn-sm btn-danger verify-btn" data-id="{{ $item->id }}" data-status="returned">Return</button>
                     </td>

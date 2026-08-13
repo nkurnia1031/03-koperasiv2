@@ -1117,7 +1117,7 @@
                             <div v-for="item in paket" :key="item.idPaketUmroh"
                                 :class="'umroh-package-card ' + (selectedPackageId == item.idPaketUmroh ? 'active' : '')">
                                 <div class="umroh-package-media">
-                                    <img v-if="item.gambar" :src="gambarUrl(item.gambar)" alt="">
+                                    <img v-if="item.gambar" :src="gambarUrl(item.gambar)" :alt="'Cover ' + item.namaPaket">
                                     <i v-else class="fas fa-kaaba"></i>
                                 </div>
                                 <div class="umroh-package-body">

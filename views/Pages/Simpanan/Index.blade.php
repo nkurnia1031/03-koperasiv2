@@ -635,14 +635,15 @@
     </script>
 @endsection
 @section('css')
+    <link rel="stylesheet" href="assets/mine/kjppt-cooperative-admin.css">
     <style>
         th.sorting_disabled::after,
         th.sorting_disabled::before {
             display: none !important;
         }
 
-        .font-weight-bold {
-            color: black !important
+        .cooperative-member-page .font-weight-bold {
+            color: #1f2933 !important;
         }
 
         .simpanan-card {
@@ -650,21 +651,22 @@
         }
 
         .simpanan-card .card-header {
-            background: linear-gradient(135deg, rgba(54, 185, 204, .12), rgba(29, 78, 216, .06));
+            background: linear-gradient(135deg, rgba(45, 143, 156, .12), rgba(241, 242, 181, .18));
         }
 
         .simpanan-summary-card {
             border: 1px solid #e3edf4;
-            border-left: 4px solid #36b9cc;
+            border-left: 4px solid #2d8f9c;
             border-radius: .6rem;
             background: #fff;
             min-height: 76px;
         }
 
         .simpanan-summary-card .summary-value {
-            color: #123b5d;
+            color: #135058;
             font-size: 1.05rem;
             font-weight: 700;
+            font-variant-numeric: tabular-nums;
         }
 
         .simpanan-table-wrap {
@@ -682,9 +684,9 @@
             position: sticky;
             top: 0;
             z-index: 2;
-            background: #1d4ed8;
+            background: #135058;
             color: #fff;
-            border-color: #1641b5 !important;
+            border-color: #0f4147 !important;
             vertical-align: middle;
         }
 
@@ -718,6 +720,12 @@
             padding: 3rem 1rem;
             color: #6c7a89;
             text-align: center;
+        }
+
+        .cooperative-member-page .simpanan-card .btn:focus-visible,
+        .cooperative-member-page .simpanan-card a:focus-visible {
+            box-shadow: 0 0 0 3px rgba(45, 143, 156, .3);
+            outline: 2px solid transparent;
         }
 
         @media (max-width: 767.98px) {

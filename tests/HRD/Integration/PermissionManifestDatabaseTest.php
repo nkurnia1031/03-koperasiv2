@@ -29,7 +29,7 @@ final class PermissionManifestDatabaseTest extends TestCase
         sort($declared);
         $seeded = array_map(
             static fn (object $row): string => (string) $row->code,
-            $db->run("SELECT code FROM hr_permissions WHERE code LIKE 'hrd.%' ORDER BY code") ?: []
+            $db->run("SELECT code FROM hr_permissions WHERE is_active = 1 ORDER BY code") ?: []
         );
 
         self::assertSame([], array_values(array_diff($declared, $seeded)), 'Ada permission manifest yang belum disediakan migration.');

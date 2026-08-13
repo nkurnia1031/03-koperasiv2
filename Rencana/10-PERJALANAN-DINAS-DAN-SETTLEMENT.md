@@ -1,6 +1,6 @@
 # Perjalanan Dinas dan Settlement
 
-> Status: **vertical slice fungsional selesai (Agustus 2026), production UAT masih pending**. Aggregate perjalanan, rute/plan dasar,
+> Status: **vertical slice fungsional selesai dan controlled browser UAT lulus (13 Agustus 2026), production UAT masih pending**. Aggregate perjalanan, rute/plan dasar,
 > pengajuan ESS, workflow submission, settlement biaya, kalkulator payable/refundable,
 > endpoint, dan UI tersedia. Verifikasi finance, payroll claim contract, dan status trip sudah diselesaikan.
 > SPPD dan PDF settlement dialihkan ke format HTML cetak via browser.
@@ -45,6 +45,7 @@ Baca Workflow/Identity/MasterData contract, pola upload/cetak proyek, dan ekstra
 - `hr_business_trip_cost_plans`: trip_id, expense_type, description, quantity, unit_amount, planned_amount.
 - `hr_business_trip_settlements`: trip_id unik, submitted_at, verified_by/at, total_expense, advance_amount, payable_to_employee, refundable_by_employee, status, note.
 - `hr_business_trip_expenses`: settlement_id, expense_type, description, quantity, unit_amount, total_amount, currency default IDR, receipt_path nullable, occurred_on.
+- `hr_business_trip_settlement_history`: snapshot immutable setiap return, resubmit, atau verifikasi; menyimpan status, nominal, catatan, dan expense JSON.
 - `hr_business_trip_documents`: trip_id, kind (`sppd`,`assignment`,`settlement`,`receipt`), path, version, generated_at, hash.
 
 Master jenis biaya/rate bertanggal efektif dapat berada di module ini. Nilai plan dan settlement menggunakan integer rupiah; mata uang selain IDR disimpan dengan amount asli + rate snapshot bila benar-benar diperlukan, jangan membuat engine forex umum.
@@ -94,6 +95,14 @@ Master jenis biaya/rate bertanggal efektif dapat berada di module ini. Nilai pla
 Jalankan migration `up/down/up`, calculator/transition/upload/document test, lint, dan `graphify update .`. Handoff menyertakan DTO `VerifiedTripClaimForPayroll`, sample PDF nonproduksi, serta daftar rate/approval yang perlu UAT.
 
 ## Status revisi client
+
+### Controlled browser UAT - 13 Agustus 2026
+
+- Alur Karyawan -> Manager -> Bendahara -> settlement -> verifikasi selesai pada fixture lokal.
+- Settlement Rp125.000 dengan advance Rp0 menghasilkan payable Rp125.000 dan status `verified`.
+- Print SPPD dan settlement berhasil dibuka sebagai HTML pada desktop/mobile.
+- Cabang returned -> resubmit sudah lulus dengan histori immutable; upload receipt nyata, refund
+  advance, dan posting ke Payroll tetap pending.
 
 DL-02 vertical slice reimbursement manual sudah tersedia: nama dinas, transport manual,
 multi-dokumen, biaya klaim admin, status claim, dan route cetak berpermission. Uji browser

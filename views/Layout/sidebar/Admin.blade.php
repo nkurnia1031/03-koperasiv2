@@ -1,12 +1,17 @@
 @php
     use app\Model\AnggotaNew;
+    use app\Access\AccessPermissionGate;
+    use app\Access\Kernel\NavigationProvider;
+    $cooperativeNav = new NavigationProvider(new AccessPermissionGate(app\DB::con()));
+    $cooperativeActorId = (int) (($Session['admin']->idAnggota ?? 0));
+    $canCooperativeRoute = static fn (string $route): bool => $cooperativeNav->allowsCooperativeRoute($route, $cooperativeActorId);
     // dd(AnggotaNew::getBelumVerif());
 @endphp
-<ul class="navbar-nav bg-3 shadow sidebar rounded-left sidebar-dark accordion "
+<ul class="navbar-nav bg-3 shadow sidebar rounded-left sidebar-dark accordion cooperative-admin-sidebar"
     style="background-size: cover" id="accordionSidebar">
     <!-- Sidebar - Brand -->
     <div class="py-2 px-0 rounded-left" style="background: #F1F2B5">
-        <img src="upload/logo.png" alt="..." class=" img-fluid shadow-lg ">
+        <img src="upload/logo.png" alt="Logo Koperasi Pekerja Putri Tujuh" class="img-fluid shadow-lg">
     </div>
     <!-- Divider -->
     <hr class="sidebar-divider my-0">
@@ -24,21 +29,28 @@
             <span>Profil</span></a>
     </li>
 
+    @if ($canCooperativeRoute('Pengurus'))
     <li class="nav-item <?php if ($data['link'] == 'Pengurus'): ?> active <?php endif;?> ">
         <a class="nav-link text-white" href="Pengurus">
             <i class="fas fa-fw fa-users-cog"></i>
             <span>Pengurus</span></a>
     </li>
+    @endif
+    @if ($canCooperativeRoute('Pengawas'))
     <li class="nav-item <?php if ($data['link'] == 'Pengawas'): ?> active <?php endif;?> ">
         <a class="nav-link text-white" href="Pengawas">
             <i class="fas fa-fw fa-user-secret"></i>
             <span>Pengawas</span></a>
     </li>
+    @endif
+    @if ($canCooperativeRoute('Pegawai'))
     <li class="nav-item <?php if ($data['link'] == 'Pegawai'): ?> active <?php endif;?> ">
         <a class="nav-link text-white" href="Pegawai">
             <i class="fas fa-fw fa-id-badge"></i>
             <span>Pegawai</span></a>
     </li>
+    @endif
+    @if ($canCooperativeRoute('Master-Anggota'))
     <li class="nav-item <?php if ($data['link'] == 'Anggota'): ?> active <?php endif;?> ">
         <a class="nav-link text-white" href="Master-Anggota">
             <div class="d-flex justify-content-between">
@@ -48,11 +60,15 @@
             </div>
         </a>
     </li>
+    @endif
+    @if ($canCooperativeRoute('Simpanan'))
     <li class="nav-item <?php if ($data['link'] == 'Simpanan'): ?> active <?php endif;?> ">
         <a class="nav-link text-white" href="Simpanan">
             <i class="fas fa-fw fa-handshake"></i>
             <span>Simpanan</span></a>
     </li>
+    @endif
+    @if ($canCooperativeRoute('TabunganUmrohAdmin'))
     <li class="nav-item py-0 <?php if ($data['induk'] == 'TabunganUmroh'): ?> active <?php endif;?>">
         <a class="nav-link text-light py-2 collapsed" href="#" data-toggle="collapse" data-target="#collapseUmroh"
             aria-expanded="true" aria-controls="collapseUmroh">
@@ -63,15 +79,16 @@
             aria-labelledby="headingUmroh" data-parent="#accordionSidebar">
             <div class="bg-white text-wrap py-2 collapse-inner rounded">
                 <h6 class="collapse-header">Umroh :</h6>
-                <a class="collapse-item <?php if ($data['link'] == 'TabunganUmrohAdmin'): ?> text-info active <?php endif;?>"
-                    href="TabunganUmrohAdmin">Tabungan Anggota</a>
-                <a class="collapse-item <?php if ($data['link'] == 'PaketUmroh'): ?> text-info active <?php endif;?>"
-                    href="PaketUmroh">Paket Umroh</a>
-                <a class="collapse-item <?php if ($data['link'] == 'JadwalUmroh'): ?> text-info active <?php endif;?>"
-                    href="JadwalUmroh">Jadwal Keberangkatan</a>
+                @if ($canCooperativeRoute('TabunganUmrohAdmin'))<a class="collapse-item <?php if ($data['link'] == 'TabunganUmrohAdmin'): ?> text-info active <?php endif;?>"
+                    href="TabunganUmrohAdmin">Tabungan Anggota</a>@endif
+                @if ($canCooperativeRoute('PaketUmroh'))<a class="collapse-item <?php if ($data['link'] == 'PaketUmroh'): ?> text-info active <?php endif;?>"
+                    href="PaketUmroh">Paket Umroh</a>@endif
+                @if ($canCooperativeRoute('JadwalUmroh'))<a class="collapse-item <?php if ($data['link'] == 'JadwalUmroh'): ?> text-info active <?php endif;?>"
+                    href="JadwalUmroh">Jadwal Keberangkatan</a>@endif
             </div>
         </div>
     </li>
+    @endif
     <li class="nav-item py-0 <?php if ($data['induk'] == 'Master'): ?> active <?php endif;?>">
         <a class="nav-link text-light py-2 collapsed" href="#" data-toggle="collapse" data-target="#collapseTwo"
             aria-expanded="true" aria-controls="collapseTwo">
@@ -82,22 +99,30 @@
             aria-labelledby="headingTwo" data-parent="#accordionSidebar">
             <div class="bg-white text-wrap py-2 collapse-inner rounded">
                 <h6 class="collapse-header">Buku :</h6>
-                <a class="collapse-item <?php if ($data['link'] == 'Anggota'): ?> text-info active <?php endif;?>"
+                @if ($canCooperativeRoute('Master-Anggota'))<a class="collapse-item <?php if ($data['link'] == 'Anggota'): ?> text-info active <?php endif;?>"
                     href="Master-Anggota">Daftar Anggota</a>
-                <a class="collapse-item <?php if ($data['link'] == 'Pengurus'): ?> text-info active <?php endif;?> "
+                @endif
+                @if ($canCooperativeRoute('Pengurus'))<a class="collapse-item <?php if ($data['link'] == 'Pengurus'): ?> text-info active <?php endif;?> "
                     href="Pengurus">Daftar Pengurus</a>
-                <a class="collapse-item <?php if ($data['link'] == 'Pengawas'): ?> text-info active <?php endif;?> "
+                @endif
+                @if ($canCooperativeRoute('Pengawas'))<a class="collapse-item <?php if ($data['link'] == 'Pengawas'): ?> text-info active <?php endif;?> "
                     href="Pengawas">Daftar Pengawas</a>
-                <a class="collapse-item <?php if ($data['link'] == 'Pegawai'): ?> text-info active <?php endif;?>"
+                @endif
+                @if ($canCooperativeRoute('Pegawai'))<a class="collapse-item <?php if ($data['link'] == 'Pegawai'): ?> text-info active <?php endif;?>"
                     href="Pegawai">Daftar Pegawai</a>
-                <a class="collapse-item <?php if ($data['link'] == 'Simpanan'): ?> text-info active <?php endif;?>"
+                @endif
+                @if ($canCooperativeRoute('Simpanan'))<a class="collapse-item <?php if ($data['link'] == 'Simpanan'): ?> text-info active <?php endif;?>"
                     href="Simpanan">Daftar Simpanan</a>
-                <a class="collapse-item <?php if ($data['link'] == 'NotulenRapatAnggota'): ?> text-info active <?php endif;?>"
+                @endif
+                @if ($canCooperativeRoute('NotulenRapatAnggota'))<a class="collapse-item <?php if ($data['link'] == 'NotulenRapatAnggota'): ?> text-info active <?php endif;?>"
                     href="NotulenRapatAnggota">Notulen Rapat Umum</a>
-                <a class="collapse-item <?php if ($data['link'] == 'NotulenRapatPengurus'): ?> text-info active <?php endif;?>"
+                @endif
+                @if ($canCooperativeRoute('NotulenRapatPengurus'))<a class="collapse-item <?php if ($data['link'] == 'NotulenRapatPengurus'): ?> text-info active <?php endif;?>"
                     href="NotulenRapatPengurus">Notulen Rapat Pengurus</a>
-                <a class="collapse-item <?php if ($data['link'] == 'NotulenRapatPengawas'): ?> text-info active <?php endif;?>"
+                @endif
+                @if ($canCooperativeRoute('NotulenRapatPengawas'))<a class="collapse-item <?php if ($data['link'] == 'NotulenRapatPengawas'): ?> text-info active <?php endif;?>"
                     href="NotulenRapatPengawas">Notulen Rapat Pengawas</a>
+                @endif
                 <a class="collapse-item <?php if ($data['link'] == 'CatatanKejadianPenting'): ?> text-info active <?php endif;?>"
                     href="CatatanKejadianPenting">Catatan Kejadian Penting</a>
                 <a class="collapse-item <?php if ($data['link'] == 'AnjuranPejabatKoperasi'): ?> text-info active <?php endif;?>"
@@ -112,32 +137,40 @@
                     href="Inventaris">Inventaris</a>
                 <a class="collapse-item <?php if ($data['link'] == 'CatatanPengawas'): ?> text-info active <?php endif;?>"
                     href="CatatanPengawas">Catatan Pengawas</a>
-                <a class="collapse-item <?php if ($data['link'] == 'AgendaSuratMasuk'): ?> text-info active <?php endif;?>"
+                @if ($canCooperativeRoute('AgendaSuratMasuk'))<a class="collapse-item <?php if ($data['link'] == 'AgendaSuratMasuk'): ?> text-info active <?php endif;?>"
                     href="AgendaSuratMasuk">Agenda Surat Masuk</a>
-                <a class="collapse-item <?php if ($data['link'] == 'AgendaSuratKeluar'): ?> text-info active <?php endif;?>"
+                @endif
+                @if ($canCooperativeRoute('AgendaSuratKeluar'))<a class="collapse-item <?php if ($data['link'] == 'AgendaSuratKeluar'): ?> text-info active <?php endif;?>"
                     href="AgendaSuratKeluar">Agenda Surat Keluar</a>
+                @endif
 
 
             </div>
         </div>
     </li>
+    @if ($canCooperativeRoute('Upload-data'))
     <li class="nav-item <?php if ($data['link'] == 'Upload-data'): ?> active <?php endif;?> ">
         <a class="nav-link text-white" href="Upload-data">
             <i class="fas fa-fw fa-upload"></i>
             <span>Upload Data</span></a>
     </li>
+    @endif
 
 
+    @if ($canCooperativeRoute('SuratKuasaOnline'))
     <li class="nav-item <?php if ($data['link'] == 'SuratKuasaOnline'): ?> active <?php endif;?> ">
         <a class="nav-link text-white" href="SuratKuasaOnline">
             <i class="fas fa-fw fa-file-alt"></i>
             <span>Surat Kuasa Online</span></a>
     </li>
+    @endif
+    @if ($canCooperativeRoute('Log'))
     <li class="nav-item <?php if ($data['link'] == 'Log'): ?> active <?php endif;?> ">
         <a class="nav-link text-white" href="Log">
             <i class="fas fa-fw fa-calendar-alt"></i>
             <span>Log</span></a>
     </li>
+    @endif
     <li class="nav-item <?php if ($data['link'] == 'Sessions'): ?> active <?php endif;?> ">
         <a class="nav-link text-white" href="Sessions">
             <i class="fas fa-fw fa-desktop"></i>

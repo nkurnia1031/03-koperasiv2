@@ -4,14 +4,13 @@
 
 ## Tujuan dan prinsip
 
-Merapikan HRIS KJPPT terlebih dahulu, lalu workspace koperasi, tanpa mengubah aturan bisnis,
-route, permission, formula, kamera, GPS, atau kontrak API. Gunakan stack yang sudah ada:
-BladeOne, Bootstrap 4/SB Admin 2, DataTables, Select2, CSS dan JavaScript statis. Jangan
-menambah SPA, framework frontend, bundler, atau library animasi.
+Rangkaian ini merapikan HRIS KJPPT terlebih dahulu, lalu workspace koperasi, tanpa mengubah
+aturan bisnis, route, permission, formula, kamera, GPS, atau kontrak API. Stack tetap:
+BladeOne, Bootstrap 4/SB Admin 2, DataTables, Select2, CSS dan JavaScript statis.
 
-Setiap agent membaca `00-README-ORKESTRASI.md`, `01-KONTRAK-BERSAMA.md`, file ini, dan hanya
-satu file tahapnya. Jalankan Graphify lebih dahulu, kemudian gunakan skill
-`redesign-existing-projects`. Berhenti setelah satu tahap dan serahkan handoff.
+Setiap agent membaca `00-README-ORKESTRASI.md`, `01-KONTRAK-BERSAMA.md`, file ini, dan satu
+file tahapnya. Jalankan Graphify lebih dahulu, lalu skill `redesign-existing-projects`.
+Selesaikan satu tahap per sesi dan serahkan handoff.
 
 ## Skill yang dipin
 
@@ -22,10 +21,12 @@ satu file tahapnya. Jalankan Graphify lebih dahulu, kemudian gunakan skill
 - SHA-256 `SKILL.md`: `98AD3E5B051BFB71B2795F7E8A6AA0D32B51EE095606C098A4B2822AC07926C9`
 - license: MIT
 
-Jika skill tidak tersedia atau hash berbeda, jangan mengubah UI. Instal atau pulihkan versi
-terpin sesuai `REDESIGN/UPSTREAM-LOCK.md`, lalu mulai ulang sesi agent agar skill terdeteksi.
+Jika skill tidak tersedia atau hash berbeda, jangan mengubah UI. Pulihkan versi terpin sesuai
+`REDESIGN/UPSTREAM-LOCK.md`, lalu mulai ulang sesi agent.
 
-## Urutan
+## Urutan dan status
+
+Urutan redesign yang dijalankan untuk permintaan ini:
 
 ```text
 90 -> 14A Audit -> 14B Design System -> 14C Shell HRIS
@@ -34,29 +35,23 @@ terpin sesuai `REDESIGN/UPSTREAM-LOCK.md`, lalu mulai ulang sesi agent agar skil
    -> 14H Regresi Visual -> 99 UAT/Rollout
 ```
 
-Tidak ada tahap yang boleh dilewati. `14D` dan `14E` tidak paralel karena keduanya bergantung
-pada keputusan visual shell. `14F` baru dimulai setelah HRIS stabil agar komponen bersama
-tidak berubah saat diadopsi koperasi.
+Per 12 Agustus 2026, `14A` sampai `14H` selesai pada scope visual/regresi masing-masing.
+Tahap `15` dan `16` tidak dijalankan dalam sesi ini dan tetap menjadi pekerjaan terpisah.
+Fitur domain seperti payroll final tidak dianggap selesai hanya karena tampilannya tersedia.
 
-Status 12 Agustus 2026: `14A`-`14C` selesai pada scope masing-masing. `14D` memiliki vertical
-slice dan browser smoke check. `14E` dan `14F` sudah berjalan, tetapi detail tabel/form,
-regresi role, dan interaksi bisnis penuh masih parsial. Tutup acceptance `14E/14F` terlebih
-dahulu, lalu jalankan `14G`, `14H`, dan terakhir `99`. Tidak ada tahap yang boleh menyatakan
-fitur domain seperti payroll final selesai hanya karena tampilannya sudah tersedia.
-
-Semua acceptance browser/visual tahap `14A`-`14H` wajib dijalankan dengan `agent-browser`.
-Agent memuat `tests/browser/.auth/admin.json` melalui `scripts/browser/Use-AdminSession.ps1`;
-login ulang hanya dilakukan bila state tidak ada/kedaluwarsa memakai akun demo di `AkunDemo.md`.
-Playwright adalah regresi otomatis tambahan dan tidak menggantikan bukti visual `agent-browser`.
+Semua acceptance browser/visual tahap `14A`-`14H` wajib memakai `agent-browser`. Gunakan
+`tests/browser/.auth/admin.json` melalui `scripts/browser/Use-AdminSession.ps1`; login ulang
+hanya bila state tidak ada atau kedaluwarsa menggunakan akun demo di `AkunDemo.md`.
+Playwright adalah regresi otomatis tambahan, bukan pengganti bukti visual agent-browser.
 
 ## Kontrak visual
 
 - Arah: profesional, tenang, padat secukupnya untuk aplikasi operasional.
-- Merek: teal `#135058`, hover `#0F4147`, aksen informatif `#2D8F9C`, krem `#F1F2B5`.
+- Merek: teal `#135058`, hover `#0F4147`, aksen `#2D8F9C`, krem `#F1F2B5`.
 - Netral: canvas `#F5F7F6`, teks `#1F2933`, muted `#66737F`, border `#D9E2E1`.
 - Tipografi: Plus Jakarta Sans; angka memakai `font-variant-numeric: tabular-nums`.
 - Transisi 150-250 ms dan wajib nonaktif pada `prefers-reduced-motion: reduce`.
-- Jangan memakai aksen terang sebagai teks bila kontrasnya gagal WCAG AA.
+- Jangan memakai aksen terang sebagai teks bila kontras gagal WCAG AA.
 - Jangan membuat dark mode pada rangkaian ini.
 - Abstraksi Blade/CSS hanya dibuat jika pola dipakai minimal tiga tempat.
 
@@ -65,9 +60,9 @@ Playwright adalah regresi otomatis tambahan dan tidak menggantikan bukti visual 
 - GET halaman tetap HTML; route `-Api` tetap JSON; mutation tetap memeriksa CSRF/permission.
 - Form memiliki label, helper, error dekat input, loading, dan pencegah double submit.
 - Tabel desktop tetap padat; mobile memakai scroll terkontrol atau ringkasan kartu.
-- Kamera webcam dan lokasi GPS absensi tetap wajib dan tidak boleh disimulasikan.
+- Kamera webcam dan GPS absensi tetap wajib dan tidak boleh disimulasikan.
 - Data sensitif tetap mengikuti permission dan masking.
-- Jangan menambahkan migration atau mengubah schema untuk pekerjaan visual.
+- Jangan menambah migration atau mengubah schema untuk pekerjaan visual.
 
 ## Verifikasi per tahap
 

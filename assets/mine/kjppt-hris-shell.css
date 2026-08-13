@@ -61,6 +61,7 @@
 .hris-workspace .hris-sidebar-brand {
     background: var(--kj-color-brand-cream, #f1f2b5);
     border-bottom: 1px solid rgba(31, 41, 51, .12);
+    flex: 0 0 auto;
     margin: .75rem;
     overflow: hidden;
 }

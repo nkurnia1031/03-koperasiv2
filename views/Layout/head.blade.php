@@ -1,11 +1,17 @@
-@php $isHrdHead = (($data['workspace'] ?? '') === 'hrd'); @endphp
+@php
+    $isHrdHead = (($data['workspace'] ?? '') === 'hrd');
+    $isCooperativeHead = !$isHrdHead && isset($Session['admin']);
+    $hrisDesignVersion = is_file('assets/mine/kjppt-design-system.css') ? (string) filemtime('assets/mine/kjppt-design-system.css') : '1';
+    $hrisShellVersion = is_file('assets/mine/kjppt-hris-shell.css') ? (string) filemtime('assets/mine/kjppt-hris-shell.css') : '1';
+@endphp
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="description" content="{{ $isHrdHead ? 'HRIS KJPPT untuk layanan karyawan dan pengelolaan sumber daya manusia.' : 'Sistem informasi Koperasi Jasa Pekerja Putri Tujuh.' }}">
     <meta name="author" content="Koperasi Jasa Pekerja Putri Tujuh">
-    <link rel="icon" href="upload/logo2.png">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="alternate icon" type="image/png" href="upload/logo2.png">
 
     <title>{{ $isHrdHead ? 'HRIS KJPPT - ' : '' }}{{ $data['judul'] }} | Koperasi Jasa Pekerja Putri Tujuh</title>
     <link href="assets/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
@@ -28,8 +34,13 @@
     <link rel="stylesheet" href="assets/mine/summernote-0.8.18-dist/summernote-lite.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/default.min.css">
     @if ($isHrdHead)
-    <link rel="stylesheet" href="assets/mine/kjppt-design-system.css">
-    <link rel="stylesheet" href="assets/mine/kjppt-hris-shell.css">
+    <link rel="stylesheet" href="assets/mine/kjppt-design-system.css?v={{ $hrisDesignVersion }}">
+    <link rel="stylesheet" href="assets/mine/kjppt-hris-shell.css?v={{ $hrisShellVersion }}">
+    <link rel="stylesheet" href="assets/vendor/driver.js/driver.css">
+    <link rel="stylesheet" href="assets/mine/kjppt-tour.css">
+    @elseif ($isCooperativeHead)
+    <link rel="stylesheet" href="assets/mine/kjppt-cooperative-shell.css">
+    <link rel="stylesheet" href="assets/mine/kjppt-cooperative-navigation.css">
     @endif
 
     @yield('css')

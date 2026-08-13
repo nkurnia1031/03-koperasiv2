@@ -1,0 +1,40 @@
+/* Shared cooperative navigation. Loaded once by the layout for admin and member pages. */
+.cooperative-workspace #wrapper > .sidebar .nav-item > .nav-link {
+    border-radius: .55rem;
+    margin: .12rem .55rem;
+    padding: .72rem .75rem;
+    transition: background-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
+    width: auto;
+}
+
+.cooperative-workspace #wrapper > .sidebar .nav-item.active > .nav-link,
+.cooperative-workspace #wrapper > .sidebar .nav-item > .nav-link:hover,
+.cooperative-workspace #wrapper > .sidebar .nav-item > .nav-link:focus-visible {
+    background: rgba(255, 255, 255, .13);
+    box-shadow: inset 3px 0 0 #f1f2b5;
+    color: #fff !important;
+}
+
+.cooperative-workspace #wrapper > .sidebar .nav-item.active > .nav-link i,
+.cooperative-workspace #wrapper > .sidebar .nav-item > .nav-link:hover i,
+.cooperative-workspace #wrapper > .sidebar .nav-item > .nav-link:focus-visible i {
+    color: #fff;
+}
+
+.cooperative-workspace #wrapper > .sidebar .nav-item > .nav-link:focus-visible,
+.cooperative-bottom-link:focus-visible {
+    outline: 3px solid rgba(241, 242, 181, .7);
+    outline-offset: 2px;
+}
+
+@media (max-width: 991.98px) {
+    .cooperative-workspace #wrapper > .sidebar .nav-item > .nav-link {
+        margin-left: .65rem;
+        margin-right: .65rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cooperative-workspace #wrapper > .sidebar .nav-item > .nav-link,
+    .cooperative-bottom-link { transition: none !important; }
+}

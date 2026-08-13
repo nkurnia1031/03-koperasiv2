@@ -1,7 +1,8 @@
 # Browser Test Harness
 
-Pemeriksaan browser/visual wajib menggunakan `agent-browser`, satu sesi untuk satu modul. Playwright
-menjadi assertion regresi otomatis tambahan. Sesi Admin disimpan di `.auth/admin.json` dan tidak
+Pemeriksaan browser/visual wajib menggunakan `agent-browser`, satu sesi untuk satu scope rencana
+Markdown. Satu scope boleh mencakup beberapa route yang berada dalam acceptance criteria yang
+sama. Playwright menjadi assertion regresi otomatis tambahan. Sesi Admin disimpan di `.auth/admin.json` dan tidak
 boleh masuk version control.
 
 Mulai dari root project:

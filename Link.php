@@ -10,6 +10,26 @@ $route = [
         '@' => 'Run',
         'akses' => ['Admin']
     ],
+    'Migration-Web-Backup' => [
+        'class' => "app\\MigrationWebController",
+        '@' => 'Backup',
+        'akses' => ['Admin']
+    ],
+    'Migration-Web-Rollback' => [
+        'class' => "app\\MigrationWebController",
+        '@' => 'Rollback',
+        'akses' => ['Admin']
+    ],
+    'Migration-Web-Backup-Download' => [
+        'class' => "app\\MigrationWebController",
+        '@' => 'Download',
+        'akses' => ['Admin']
+    ],
+    'Migration-Web-Restore' => [
+        'class' => "app\\MigrationWebController",
+        '@' => 'Restore',
+        'akses' => ['Admin']
+    ],
     'Migration-Web-Debug' => [
         'class' => "app\\MigrationWebController",
         '@' => 'Debug',

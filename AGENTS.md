@@ -19,6 +19,12 @@ If that skill is missing or its hash differs, stop before editing UI files. Inst
 revision with the built-in `skill-installer`, restart the agent session, and verify the hash.
 Do not silently substitute another TasteSkill variant or an unpinned upstream `main`.
 
+## Dynamic access UI stage 16D
+
+`Rencana/16D-UI-ROLE-DAN-PERMISSION.md` must also run Graphify first and then load the same
+pinned `redesign-existing-projects` skill from `Rencana/REDESIGN/UPSTREAM-LOCK.md`. If the skill
+is missing or its hash differs, stop before editing access-management view/CSS files.
+
 ## Browser testing
 
 Every task that requires browser, visual, UI, responsive, or end-to-end verification must use
@@ -31,13 +37,25 @@ before checking the installed `agent-browser` command and the helper in
 2. If the state is missing or expired, bootstrap it with the demo login documented in
    `AkunDemo.md`, then save/reuse the refreshed state. Never copy credentials into test source,
    logs, screenshots, or handoff documents.
-3. One browser session tests one module only, following
-   `Rencana/15-BROWSER-TEST-PER-MODUL.md` from index through the last supported mutation.
+3. One browser session follows one explicitly named plan scope, such as
+   `Rencana/14F-REDESIGN-KOPERASI-ANGGOTA.md`, following
+   `Rencana/15-BROWSER-TEST-PER-MODUL.md`. A scope may cover related routes, but do not mix
+   unrelated plan scopes in one session.
 4. Playwright may provide repeatable assertions and artifacts, but it does not replace the
    mandatory `agent-browser` visual and interaction check.
 5. Never commit `tests/browser/.auth/*.json`. If `agent-browser` cannot run, record the exact
    environment failure and leave browser acceptance pending; do not silently mark it passed or
    substitute another browser as the final visual evidence.
+
+## Production hardening 17A–17F
+
+For `Rencana/17-README-ORKESTRASI-PRODUCTION-UX.md` through
+`17F-INTEGRASI-SECURITY-UAT-HANDOFF.md`, run Graphify first and respect the ownership in the
+selected file. Migration Web must fail closed without a verified full backup outside the web root.
+Never expose SQL, paths, secrets, passwords, or dump files. Driver.js is local/optional and must
+not change business logic. Dashboard readiness is a catalog, not duplicated view logic. Production
+packaging preserves `.env`, uploads, and server data. Apply Clean Code, KISS, YAGNI, DRY only for
+meaningful duplication, SOLID pragmatically, low coupling/high cohesion, and separation of concerns.
 
 ## graphify
 

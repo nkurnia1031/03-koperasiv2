@@ -41,7 +41,18 @@
             if (open) {
                 var firstLink = sidebar.querySelector('a[href], button:not([disabled])');
                 if (firstLink) {
-                    window.setTimeout(function () { firstLink.focus(); }, 0);
+                    // Focusing the first link must not scroll the drawer past its brand header.
+                    // This is especially visible on narrow mobile viewports with a long menu.
+                    sidebar.scrollTop = 0;
+                    window.setTimeout(function () {
+                        try {
+                            firstLink.focus({ preventScroll: true });
+                        } catch (error) {
+                            firstLink.focus();
+                            sidebar.scrollTop = 0;
+                        }
+                        sidebar.scrollTop = 0;
+                    }, 0);
                 }
             } else if (restoreFocus && lastTrigger && typeof lastTrigger.focus === 'function') {
                 lastTrigger.focus();

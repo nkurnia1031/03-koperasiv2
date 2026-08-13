@@ -11,7 +11,18 @@ Sumber dev: database `2023_03_koperasi_hartas` dari `.env`.
 - `nomorPekerja`: `000000`
 - `password`: `admin`
 
+## Kredensial Demo Tambahan
+
+- `username`: `756350`
+- `password`: `admin`
+- `kegunaan`: uji browser lokal anggota biasa
+- `catatan`: hanya untuk development dan pengujian; jangan gunakan atau salin ke production.
+
 ## Akun Koperasi yang Bisa Dipakai untuk Uji Alur
+
+> Daftar berikut adalah identitas akun. Password hanya dicatat pada bagian kredensial demo
+> tambahan yang diberikan eksplisit untuk development; jangan menebak atau mengubah password
+> akun lain.
 
 - `idAnggota 4` - `SUHARTAS` - `Sekretaris` - `746109`
 - `idAnggota 5` - `Apiz Wanda` - `Ketua` - `748226`
@@ -30,6 +41,13 @@ Sumber dev: database `2023_03_koperasi_hartas` dari `.env`.
 - Untuk uji HRD, pakai `Login as` dari Admin atau seed karyawan baru dari tahap demo.
 - `HRD_IMPERSONATION_ENABLED=true` diperlukan kalau mau menguji impersonation di production/demo.
 
+## Aturan Konflik Kepentingan
+
+Akun dengan `noAnggota` terisi adalah anggota koperasi dan tidak boleh dibuat atau ditautkan
+sebagai karyawan HRIS. HRIS hanya memakai akun non-anggota dengan `noAnggota = NULL` agar tidak
+terjadi konflik kepentingan. Pengujian wajib memastikan penolakan ini tampil sebagai pesan bisnis
+yang jelas.
+
 ## Pakai Cepat
 
 1. Untuk tes browser, muat session tersimpan dengan
@@ -41,3 +59,10 @@ Sumber dev: database `2023_03_koperasi_hartas` dari `.env`.
 
 File `tests/browser/.auth/admin.json` mengandung cookie/token lokal. File tersebut tidak boleh
 di-commit, dibagikan, ditampilkan dalam log, atau dilampirkan ke handoff.
+
+## Fixture demo HRIS
+
+Setelah akun UAT non-anggota tersedia, jalankan `vendor\bin\phinx migrate -e development`.
+Migration `20260813010000_hr_demo_fixtures` mengisi data sintetis untuk absensi, cuti/izin,
+lembur, perjalanan dinas, payroll draft, approval, notifikasi, audit, dan dashboard. Migration
+tidak membuat akun baru serta tidak boleh dijalankan pada production tanpa backup dan persetujuan.

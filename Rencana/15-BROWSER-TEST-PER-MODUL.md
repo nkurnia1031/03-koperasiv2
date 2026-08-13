@@ -1,4 +1,7 @@
-# Rencana Tes Browser Per Modul
+# Rencana Tes Browser Per Scope Rencana
+
+Nama file lama dipertahankan agar referensi agent tidak rusak; aturan “per modul” di dalamnya
+telah diganti menjadi “per scope rencana Markdown”.
 
 > Status 12 Agustus 2026: fondasi `agent-browser`, Playwright, dan sesi persisten tersedia. Smoke
 > test Karyawan, shell HRIS, dan sebagian koperasi anggota sudah dijalankan. CRUD penuh,
@@ -6,17 +9,20 @@
 
 ## Tujuan
 
-Menguji aplikasi lewat browser secara bertahap, satu sesi hanya untuk satu modul atau satu bagian kecil.
+Menguji aplikasi lewat browser secara bertahap, satu sesi mengikuti satu file scope rencana
+Markdown. Scope boleh mencakup beberapa route yang saling terkait dan tercantum dalam acceptance
+criteria file tersebut.
 
 ## Prinsip
 
-- Satu sesi = satu modul saja.
-- Jangan campur `Karyawan` dengan `Absensi`, atau `Payroll` dengan `Dinas`.
+- Satu sesi = satu scope rencana Markdown.
+- Jangan mencampur scope yang tidak memiliki dependency atau acceptance criteria bersama.
+- Contoh: scope `14F` boleh menguji Profil, Simpanan, Tabungan Umroh, dan Surat Kuasa anggota.
 - Urutan uji dalam tiap sesi: tampil data -> cari/filter -> detail -> tambah -> edit -> hapus/arsip -> restore bila ada.
 - Jika modul read-only, berhenti pada langkah terakhir yang memang tersedia.
 - Pakai akun dari `AkunDemo.md` sesuai kebutuhan role.
 - Pemeriksaan browser dan visual selalu memakai `agent-browser`; satu session hanya untuk satu
-  modul. Jangan menggantinya dengan klaim berdasarkan render test atau screenshot lama.
+  scope rencana. Jangan menggantinya dengan klaim berdasarkan render test atau screenshot lama.
 
 ## Model Pengujian Yang Dipakai
 
@@ -27,12 +33,36 @@ Pengujian dibagi menjadi empat lapisan agar cepat sekaligus tetap menemukan masa
 3. `agent-browser` sebagai alat wajib untuk alur pengguna, debugging, dan pemeriksaan visual
    pada viewport desktop, tablet, dan mobile.
 4. Playwright untuk assertion otomatis yang stabil, screenshot/trace kegagalan, dan regresi
-   berulang per modul.
+   berulang per scope rencana.
 
 Alur yang sudah stabil boleh ditambahkan ke Playwright, tetapi acceptance browser tetap belum
 lulus sebelum alur tersebut diperiksa melalui `agent-browser`.
 
-Setiap test file hanya memiliki satu modul. Satu command test tidak boleh menjalankan modul lain.
+Setiap test file menyatakan scope rencana yang diuji. Satu command boleh menjalankan beberapa
+route dalam scope tersebut, tetapi tidak boleh diam-diam masuk ke scope rencana lain.
+
+### UAT scope 12 - Dashboard, Laporan, dan Export
+
+Scope ini diuji khusus dengan session `kjppt-uat-12-reporting-admin` menggunakan `agent-browser`.
+Fixture migration `20260813010000_hr_demo_fixtures` harus sudah `up` pada development sebelum
+tes dimulai. Pada 13 Agustus 2026, route `HRD-Reporting` menghasilkan HTML pada desktop
+`1440x900` dan mobile `390x844`; ringkasan menampilkan 7 karyawan aktif, 4 hadir, 2 belum
+hadir, 3 terlambat, 1 cuti berjalan, 1 dinas berjalan, dan 120 menit bukti lembur.
+
+Filter absensi valid menampilkan row demo UAT dan API merespons JSON 200. Route
+`HRD-Reporting-Attendance-XLSX` terdeteksi sebagai dokumen 200 melalui network browser dan
+builder XLSX lulus PHPUnit. Filter lebih dari 93 hari menampilkan pesan ramah
+`Periode laporan absensi maksimal 93 hari.` tanpa exception. HTML tidak menampilkan envelope
+JSON, tidak ada error browser, dan tidak ada horizontal overflow pada dua viewport.
+
+Artefak final:
+
+- `tests/browser/artifacts/12-reporting-admin-1440-demo.png`
+- `tests/browser/artifacts/12-reporting-admin-390-demo.png`
+- `tests/browser/artifacts/12-reporting-attendance-390-demo.png`
+
+PDF dan laporan domain selain absensi tetap pending; jangan menandai scope 12 sebagai laporan
+lengkap sebelum route tersebut diimplementasikan dan diuji.
 
 ## Sesi Login Persisten
 
@@ -75,7 +105,8 @@ npm run browser:karyawan:mobile
 npm run browser:report
 ```
 
-`npm run browser:karyawan` menjalankan satu modul pada tiga viewport. Untuk menghemat waktu ketika hanya memeriksa satu ukuran, gunakan command desktop atau mobile.
+`npm run browser:karyawan` menjalankan scope Karyawan pada tiga viewport. Untuk menghemat waktu
+ketika hanya memeriksa satu ukuran, gunakan command desktop atau mobile.
 
 Base URL dapat diganti tanpa mengubah test:
 
@@ -154,6 +185,77 @@ Yang belum diuji pada sesi Karyawan:
 
 Mutation test wajib memakai data bertanda `E2E-<timestamp>` dan cleanup eksplisit agar tidak mengubah data demo.
 
+### UAT role Karyawan non-anggota — 12 Agustus 2026
+
+- Session `agent-browser` `kjppt-uat-99-karyawan` digunakan khusus scope ini; password
+  dibaca dari file backup di luar repository dan tidak ditulis ke artefak.
+- Login, Dashboard HRIS, ESS, Absensi, Cuti & Izin, Lembur, Perjalanan Dinas, dan Notifikasi
+  menghasilkan HTML. Pada `1440x900` route smoke tidak menemukan overflow.
+- Pada `390x844`, ESS dan Absensi tetap terbaca, bottom navigation tampil, dan tidak ada
+  horizontal overflow. Preview kamera/GPS terlihat sebagai kontrol wajib dan tombol submit
+  tetap disabled ketika izin belum tersedia.
+- Direct access karyawan ke `/Beranda` menghasilkan HTTP 403 tanpa logout. Setelah memilih
+  `Kembali ke Dashboard HRIS`, sesi tetap aktif. Ini adalah retest `UAT-002`.
+- Belum mengirim check-in/check-out; izin webcam/GPS dan uji perangkat nyata masih pending.
+
+### UAT scope Absensi Karyawan — 12 Agustus 2026
+
+- `HRD-Absensi` diuji pada `1440x900` dan `390x844` menggunakan session Karyawan yang sama;
+  route HTML, state kontrol, dan overflow lulus smoke test.
+- Webcam dan GPS otomatis diminta. Ketika izin tidak tersedia, pesan dekat kontrol tampil dan
+  tombol foto/Absen Masuk/Absen Pulang tetap disabled. Tidak ada pengiriman foto/lokasi atau
+  check-in palsu.
+- Ditemukan dan diperbaiki UAT-003: label jadwal ganda dan state disabled yang kurang jelas.
+- Bottom navigation fixed dapat melintasi preview kamera pada posisi awal mobile; ini dicatat
+  sebagai catatan visual minor untuk regresi shell, bukan alasan untuk mengirim data absensi
+  tanpa perangkat nyata.
+
+### UAT scope Cuti & Izin Karyawan — 13 Agustus 2026
+
+- `HRD-Leave` lulus smoke HTML desktop/mobile, state kosong, modal, footer, dan overflow.
+- Form memiliki label, required validation, modal scrollable, serta perlindungan double-submit.
+- Validasi tanggal selesai sebelum tanggal mulai menahan form dan menampilkan pesan dekat
+  `end_date`; tidak ada request dikirim.
+- UAT-004 controlled fixture pass: cuti tahunan berhasil disubmit dan disetujui Manager;
+  saldo berubah dari 12,00 menjadi 10,00 hari. Izin terlambat berhasil disubmit dan disetujui
+  Manager. Record sintetis sengaja dipertahankan di development; upload file nyata, koreksi,
+  resubmit, dan operator UAT masih pending.
+- Login UI employee pada subfolder aplikasi lulus. Saat mengulang test, selalu kutip selector
+  `agent-browser` seperti `'@e3'`; tanpa kutip PowerShell menganggap `@e3` sebagai splatting.
+  Jangan menguji endpoint dengan `fetch('/ProsesLogin')` dari subfolder; gunakan base URL aplikasi
+  atau `axiosInstance` yang sudah memuat `http://localhost/2024/panel.koperasi-ppt.com/`.
+- Artefak final browser: `99-leave-employee-390-final.png`,
+  `99-permission-employee-390-final.png`, `99-cuti-functional-after-approval-1440.png`, dan
+  `99-cuti-izin-functional-after-approval-1440.png`; viewport mobile tidak overflow.
+
+### UAT scope Lembur Karyawan — 13 Agustus 2026
+
+- `HRD-Overtime` lulus smoke HTML desktop/mobile, state kosong, perintah resmi, modal input,
+  riwayat, dan overflow `0` pada `1440x900` serta `390x844`.
+- Fixture `UAT-OT-20260820` menyediakan perintah resmi dan attendance check-in/check-out dengan
+  bukti lembur 120 menit. Submit karyawan berhasil masuk `in_approval`.
+- Approval berhasil diuji dalam tiga session terpisah: Manager, Bendahara, dan Ketua KJPPT.
+  Status akhir karyawan `approved`; request payroll belum dibuat/lock.
+- Defect UAT-005: approval Ketua awalnya HTTP 500 karena query legacy `hr_salaries`. Handler
+  diperbaiki menggunakan `hr_employees` dan retest `agent-browser` lulus.
+- Artefak: `99-lembur-employee-final-1440.png`, `99-lembur-employee-final-390.png`,
+  `99-lembur-manager-approved-1440.png`, `99-lembur-bendahara-approved-1440.png`, dan
+  `99-lembur-ketua-approved-1440.png`.
+
+### UAT scope Payroll dan Slip Gaji - 13 Agustus 2026
+
+- Session `kjppt-uat-99-payroll-admin` memakai state Admin tersimpan dan hanya menguji scope
+  Payroll. `HRD-Payroll` menghasilkan HTML, bukan JSON, pada desktop `1440x900` dan mobile
+  `390x844`; tidak ada page error atau console error relevan.
+- Admin membuat periode draft `PAY-2026-08-UAT`, menghitung tujuh karyawan, dan melihat status
+  `review`. Snapshot kompensasi, lembur approved, dan settlement verified tersimpan.
+- Hitung ulang lulus tanpa duplikasi detail atau payroll row. Periode overlap diuji melalui UI,
+  ditolak dengan pesan bisnis yang jelas, dan tidak membuat row baru.
+- FIN-05 pass controlled UAT. FIN-06 (final payroll/slip) dan FIN-07 (persetujuan policy
+  PPh21/BPJS/potongan jam) tetap blocked oleh sign-off kebijakan, bukan defect browser.
+- Artefak: `99-payroll-admin-1440.png`, `99-payroll-admin-390.png`,
+  `99-payroll-admin-calculated-1440.png`, dan `99-payroll-policy-modal-390-fixed.png`.
+
 ## Contoh Scope Per Modul
 
 - Karyawan: daftar, tambah, edit, nonaktif, hapus.
@@ -195,3 +297,42 @@ memeriksa command `agent-browser`, helper, dan session tersimpan sebelum menyata
 - Profil, Tabungan Umroh, dan Surat Kuasa `390x844`: HTML berhasil dirender tanpa overflow.
 - Tabungan Umroh `1440x900`: berhasil dirender tanpa overflow; tiga paket tampil setelah data
   selesai dimuat. Interaksi simulasi dan download brosur belum diuji pada sesi ini.
+
+## Smoke Check Sidebar HRIS — 12 Agustus 2026
+
+- `agent-browser` memuat session Admin tersimpan dan membuka `HRD-Dashboard` pada viewport
+  `381x669`.
+- Drawer menu terbuka melalui bottom navigation; logo tidak terpotong setelah perbaikan focus
+  scroll dan cache-busting asset.
+- Ukuran terukur: sidebar `304x669`, brand `280x129`, `document.body.scrollWidth = 381`.
+- Screenshot: `test-results/hris-sidebar-381x669-fixed.png`.
+
+## Smoke Check Koperasi Anggota — 12 Agustus 2026
+
+- `agent-browser` memeriksa `Beranda`, `Profil`, dan `SuratKuasaOnline` pada `390x844` dengan
+  session Admin sebagai smoke read-only; semuanya tetap HTML dan bottom navigation tampil.
+- Session Admin juga memeriksa Simpanan dan Tabungan Umroh pada mobile; filter, kartu paket, dan
+  CTA utama tidak melebar. Role anggota biasa sudah diuji; akun anggota tidak boleh menjadi role HRIS.
+
+### Blocker matriks role koperasi
+
+Anggota biasa `756350` sudah diuji melalui login UI dan session terpisah. Profil, Simpanan,
+Surat Kuasa, dan simulasi Tabungan Umroh mobile lulus tanpa overflow pada `390x844`.
+Akun anggota koperasi tidak memiliki skenario dual-role. Uji yang wajib dilakukan adalah
+penolakan akun dengan `noAnggota IS NOT NULL` saat pembuatan/penautan karyawan HRIS. Jangan
+mengubah data akun untuk memaksa skenario dual-role; itu bertentangan dengan aturan konflik
+kepentingan.
+
+### UAT scope Perjalanan Dinas dan Settlement - 13 Agustus 2026
+
+- Session terpisah: `kjppt-uat-99-dinas-functional` (Karyawan),
+  `kjppt-uat-99-dinas-manager` (Manager), dan `kjppt-uat-99-dinas-bendahara` (Bendahara).
+- Alur yang diuji: tampil state kosong -> submit trip -> approval Manager -> approval Bendahara
+  -> submit settlement -> input klaim manual -> detail/print -> verifikasi Bendahara.
+- Hasil: PASS controlled fixture. Trip `TRIP-20260813004600-592` menjadi `settled`, claim
+  `verified`; total expense/payable `Rp125.000`, advance `Rp0`.
+- Viewport `1440x900` dan `390x844` diuji; employee page tidak overflow. Route print settlement
+  tetap HTML dan menampilkan status `VERIFIED` serta rincian biaya.
+- UAT-006 dan UAT-007 diperbaiki selama retest. Cabang returned -> Perbaiki Settlement ->
+  Resubmit juga lulus setelah migration histori diterapkan. Upload receipt nyata, refund,
+  posting payroll, dan perangkat operator masih pending.

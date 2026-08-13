@@ -28,7 +28,30 @@ final class PayrollService
             'config'=>$config,
         ];
     }
-    public function createPeriod(array $input):int{$start=$this->date((string)($input['start_date']??''));$end=$this->date((string)($input['end_date']??''));$cutoff=$this->date((string)($input['attendance_cutoff']??''));$payment=$this->date((string)($input['payment_date']??''));if(!$start||!$end||!$cutoff||!$payment||$end<$start)throw new HrValidationException('Data periode payroll tidak valid.');$policy=$this->repository->policy($start);if(!$policy)throw new HrValidationException('Kebijakan payroll belum tersedia.');$code=trim((string)($input['code']??''));if($code==='')$code='PAY-'.str_replace('-','',substr($start,0,7));$this->connection->insert('hr_payroll_periods',['code'=>$code,'start_date'=>$start,'end_date'=>$end,'attendance_cutoff'=>$cutoff,'payment_date'=>$payment,'policy_id'=>(int)$policy->id,'status'=>'draft']);return(int)$this->connection->lastInsertId();}
+    public function createPeriod(array $input):int
+    {
+        $start=$this->date((string)($input['start_date']??''));
+        $end=$this->date((string)($input['end_date']??''));
+        $cutoff=$this->date((string)($input['attendance_cutoff']??''));
+        $payment=$this->date((string)($input['payment_date']??''));
+        if(!$start||!$end||!$cutoff||!$payment||$end<$start||$cutoff<$start||$cutoff>$end||$payment<$end){
+            throw new HrValidationException('Data periode payroll tidak valid. Pastikan tanggal dan cutoff berada pada rentang yang benar.');
+        }
+        $policy=$this->repository->policy($start);
+        if(!$policy)throw new HrValidationException('Kebijakan payroll belum tersedia.');
+        $code=trim((string)($input['code']??''));
+        if($code==='')$code='PAY-'.str_replace('-','',substr($start,0,7));
+
+        return (int)$this->transactions->run(function()use($code,$start,$end,$cutoff,$payment,$policy):int{
+            if($this->repository->periodByCode($code,true))throw new HrConflictException('Kode periode payroll sudah digunakan.');
+            $overlap=$this->repository->overlappingPeriod($start,$end);
+            if($overlap){
+                throw new HrConflictException('Periode payroll bertumpang tindih dengan '.$overlap->code.' ('.$overlap->start_date.' s/d '.$overlap->end_date.').');
+            }
+            $this->connection->insert('hr_payroll_periods',['code'=>$code,'start_date'=>$start,'end_date'=>$end,'attendance_cutoff'=>$cutoff,'payment_date'=>$payment,'policy_id'=>(int)$policy->id,'status'=>'draft']);
+            return(int)$this->connection->lastInsertId();
+        });
+    }
     public function calculate(int $periodId): int
     {
         $period = $this->repository->period($periodId, true);

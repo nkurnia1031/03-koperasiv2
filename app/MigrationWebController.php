@@ -17,52 +17,72 @@ final class MigrationWebController
             throw new \RuntimeException('Renderer migration tidak tersedia.');
         }
 
-        $runner = new MigrationWebRunner(__DIR__ . DIRECTORY_SEPARATOR . '..');
-        $status = ['enabled' => $runner->isEnabled(), 'pending_count' => 0, 'migrations' => []];
-        $error = null;
-        if ($runner->isEnabled()) {
-            try {
-                $status = $runner->status();
-            } catch (Throwable $exception) {
-                error_log('[MigrationWeb] status: ' . $exception::class . ': ' . $exception->getMessage());
-                $error = 'Status migration belum dapat dibaca. Periksa koneksi database dan konfigurasi deployment.';
-            }
-        }
+        $runner = $this->runner();
+        $status = $this->safeStatus($runner);
 
-        return $this->render($blade, $status, null, $error);
+        return $this->render($blade, $status, null, null);
     }
 
     public function Run(mixed $request = null, mixed $session = null, mixed $blade = null): string
     {
-        if ($blade === null) {
-            throw new \RuntimeException('Renderer migration tidak tersedia.');
-        }
+        return $this->mutate($request, $blade, 'migrate', function (MigrationWebRunner $runner, string $secret): array {
+            return $runner->migrate($secret, $this->actorId());
+        });
+    }
 
-        $input = is_object($request) ? get_object_vars($request) : (is_array($request) ? $request : []);
-        $csrf = new CsrfGuard('_migration_web_csrf');
-        $runner = new MigrationWebRunner(__DIR__ . DIRECTORY_SEPARATOR . '..');
-        $result = null;
-        $error = null;
+    public function Backup(mixed $request = null, mixed $session = null, mixed $blade = null): string
+    {
+        return $this->mutate($request, $blade, 'backup', function (MigrationWebRunner $runner, string $secret): array {
+            return $runner->createBackup($secret, $this->actorId());
+        });
+    }
 
+    public function Rollback(mixed $request = null, mixed $session = null, mixed $blade = null): string
+    {
+        return $this->mutate($request, $blade, 'rollback', function (MigrationWebRunner $runner, string $secret) use ($request): array {
+            $input = $this->input($request);
+            if (($input['rollback_confirm'] ?? '') !== 'ROLLBACK BATCH') {
+                throw new MigrationWebException('Ketik ROLLBACK BATCH untuk mengonfirmasi penurunan batch terakhir.', 422);
+            }
+
+            return $runner->rollbackLastBatch($secret, $this->actorId());
+        });
+    }
+
+    public function Restore(mixed $request = null, mixed $session = null, mixed $blade = null): string
+    {
+        return $this->mutate($request, $blade, 'restore', function (MigrationWebRunner $runner, string $secret) use ($request): array {
+            $input = $this->input($request);
+            if (($input['restore_confirm'] ?? '') !== 'RESTORE LAST BACKUP') {
+                throw new MigrationWebException('Ketik RESTORE LAST BACKUP untuk mengonfirmasi pemulihan.', 422);
+            }
+
+            return $runner->restoreLatest($secret, $this->actorId());
+        });
+    }
+
+    public function Download(mixed $request = null, mixed $session = null, mixed $blade = null): string
+    {
+        $input = $this->input($request);
+        $backupId = (string) ($input['key'] ?? $input['backup_id'] ?? '');
         try {
-            $csrf->assertValid(is_string($input['_migration_csrf'] ?? null) ? $input['_migration_csrf'] : null);
-            $runner->assertSecret((string) ($input['migration_secret'] ?? ''));
-            $result = $runner->migrate((string) $input['migration_secret']);
+            $path = $this->runner()->downloadBackup($backupId);
         } catch (Throwable $exception) {
-            error_log('[MigrationWeb] run: ' . $exception::class . ': ' . $exception->getMessage());
-            $error = $exception instanceof \app\HRD\Contracts\HrCsrfException
-                ? 'Token keamanan tidak valid. Muat ulang halaman lalu coba lagi.'
-                : 'Migration belum dijalankan. Periksa secret, koneksi database, dan status server.';
-        }
+            http_response_code($exception instanceof MigrationWebException ? $exception->httpStatus() : 404);
+            error_log('[MigrationWeb] download: ' . $exception::class . ': ' . $exception->getMessage());
+            if ($blade === null) {
+                return 'Backup tidak ditemukan.';
+            }
 
-        $status = ['enabled' => $runner->isEnabled(), 'pending_count' => 0, 'migrations' => []];
-        try {
-            if ($runner->isEnabled()) $status = $runner->status();
-        } catch (Throwable $exception) {
-            error_log('[MigrationWeb] post-status: ' . $exception::class . ': ' . $exception->getMessage());
+            return $this->render($blade, $this->safeStatus($this->runner()), null, 'Backup tidak ditemukan atau checksum tidak valid.');
         }
-
-        return $this->render($blade, $status, $result, $error);
+        $filename = basename($path);
+        header('Content-Type: application/sql; charset=utf-8');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        header('Content-Length: ' . (string) filesize($path));
+        header('X-Content-Type-Options: nosniff');
+        readfile($path);
+        exit;
     }
 
     public function Debug(mixed $request = null, mixed $session = null, mixed $blade = null): string
@@ -71,20 +91,18 @@ final class MigrationWebController
             throw new \RuntimeException('Renderer diagnosis tidak tersedia.');
         }
 
-        $input = is_object($request) ? get_object_vars($request) : (is_array($request) ? $request : []);
-        $runner = new MigrationWebRunner(__DIR__ . DIRECTORY_SEPARATOR . '..');
+        $input = $this->input($request);
         $error = null;
         $snapshot = [];
-
         try {
-            (new CsrfGuard('_migration_web_csrf'))->assertValid(is_string($input['_migration_csrf'] ?? null) ? $input['_migration_csrf'] : null);
+            (new CsrfGuard('_migration_web_csrf'))->assertValid($this->stringInput($input, '_migration_csrf'));
+            $runner = $this->runner();
             $runner->assertSecret((string) ($input['migration_secret'] ?? ''));
             $snapshot = $this->sessionSnapshot();
         } catch (Throwable $exception) {
+            http_response_code($exception instanceof MigrationWebException ? $exception->httpStatus() : 422);
             error_log('[MigrationWeb] debug: ' . $exception::class . ': ' . $exception->getMessage());
-            $error = $exception instanceof \app\HRD\Contracts\HrCsrfException
-                ? 'Token keamanan tidak valid. Muat ulang halaman lalu coba lagi.'
-                : 'Diagnosis tidak dapat dibuka. Periksa migration secret.';
+            $error = $this->friendlyError($exception, 'Diagnosis tidak dapat dibuka. Periksa migration secret.');
         }
 
         return $blade->run('Pages.Migration.Debug', [
@@ -96,16 +114,37 @@ final class MigrationWebController
         ]);
     }
 
+    /** @param callable(MigrationWebRunner, string): array<string, mixed> $action */
+    private function mutate(mixed $request, mixed $blade, string $name, callable $action): string
+    {
+        if ($blade === null) {
+            throw new \RuntimeException('Renderer migration tidak tersedia.');
+        }
+
+        $input = $this->input($request);
+        $runner = $this->runner();
+        $result = null;
+        $error = null;
+        try {
+            (new CsrfGuard('_migration_web_csrf'))->assertValid($this->stringInput($input, '_migration_csrf'));
+            $secret = (string) ($input['migration_secret'] ?? '');
+            $runner->assertSecret($secret);
+            $result = $action($runner, $secret);
+        } catch (Throwable $exception) {
+            $status = $exception instanceof MigrationWebException ? $exception->httpStatus() : 500;
+            http_response_code($status);
+            error_log('[MigrationWeb] ' . $name . ': ' . $exception::class . ': ' . $exception->getMessage());
+            $error = $this->friendlyError($exception, 'Permintaan belum dapat diproses. Periksa konfigurasi server.');
+        }
+
+        return $this->render($blade, $this->safeStatus($runner), $result, $error);
+    }
+
     /** @param array<string, mixed> $status */
     private function render(mixed $blade, array $status, ?array $result, ?string $error): string
     {
         return $blade->run('Pages.Migration.Web', [
-            'data' => [
-                'judul' => 'Migration Deployment',
-                'icon' => 'fa fa-database',
-                'link' => 'Migration-Web',
-                'induk' => 'Migration',
-            ],
+            'data' => ['judul' => 'Migration Deployment', 'icon' => 'fa fa-database', 'link' => 'Migration-Web', 'induk' => 'Migration'],
             'status' => $status,
             'result' => $result,
             'error' => $error,
@@ -113,6 +152,61 @@ final class MigrationWebController
             'Session' => $_SESSION,
             'Request' => null,
         ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function safeStatus(MigrationWebRunner $runner): array
+    {
+        try {
+            return $runner->status();
+        } catch (Throwable $exception) {
+            error_log('[MigrationWeb] status: ' . $exception::class . ': ' . $exception->getMessage());
+
+            return [
+                'enabled' => $runner->isEnabled(),
+                'pending_count' => 0,
+                'migrations' => [],
+                'backup' => ['ready' => false, 'message' => 'Status belum dapat dibaca.'],
+                'rollback_preview' => null,
+                'status_error' => 'Status migration belum dapat dibaca. Periksa koneksi database dan konfigurasi server.',
+            ];
+        }
+    }
+
+    private function runner(): MigrationWebRunner
+    {
+        return new MigrationWebRunner(dirname(__DIR__));
+    }
+
+    /** @return array<string, mixed> */
+    private function input(mixed $request): array
+    {
+        return is_object($request) ? get_object_vars($request) : (is_array($request) ? $request : []);
+    }
+
+    /** @param array<string, mixed> $input */
+    private function stringInput(array $input, string $key): ?string
+    {
+        return is_string($input[$key] ?? null) ? $input[$key] : null;
+    }
+
+    private function actorId(): ?int
+    {
+        $admin = SessionAdmin::fromSession($_SESSION);
+
+        return $admin !== null && is_numeric($admin->idAnggota ?? null) ? (int) $admin->idAnggota : null;
+    }
+
+    private function friendlyError(Throwable $exception, string $fallback): string
+    {
+        if ($exception instanceof MigrationWebException) {
+            return $exception->getMessage();
+        }
+        if ($exception instanceof \app\HRD\Contracts\HrCsrfException) {
+            return 'Token keamanan tidak valid. Muat ulang halaman lalu coba lagi.';
+        }
+
+        return $fallback;
     }
 
     /** @return array<string, mixed> */
@@ -141,14 +235,8 @@ final class MigrationWebController
         if (SessionAdmin::hasAccountId($normalized)) {
             try {
                 $connection = DB::con();
-                $snapshot['hrd_roles'] = array_map(
-                    static fn (object $row): string => (string) $row->code,
-                    $connection->run('SELECT DISTINCT r.code FROM hr_account_roles ar JOIN hr_roles r ON r.id = ar.role_id WHERE ar.idAnggota = ? AND ar.effective_from <= CURRENT_DATE() AND (ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE()) ORDER BY r.code', (int) $normalized->idAnggota)
-                );
-                $snapshot['hrd_permissions'] = array_map(
-                    static fn (object $row): string => (string) $row->code,
-                    $connection->run('SELECT DISTINCT p.code FROM hr_account_roles ar JOIN hr_roles r ON r.id = ar.role_id JOIN hr_role_permissions rp ON rp.role_id = r.id JOIN hr_permissions p ON p.id = rp.permission_id WHERE ar.idAnggota = ? AND ar.effective_from <= CURRENT_DATE() AND (ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE()) ORDER BY p.code', (int) $normalized->idAnggota)
-                );
+                $snapshot['hrd_roles'] = array_map(static fn (object $row): string => (string) $row->code, $connection->run('SELECT DISTINCT r.code FROM hr_account_roles ar JOIN hr_roles r ON r.id = ar.role_id WHERE ar.idAnggota = ? AND ar.effective_from <= CURRENT_DATE() AND (ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE()) ORDER BY r.code', (int) $normalized->idAnggota));
+                $snapshot['hrd_permissions'] = array_map(static fn (object $row): string => (string) $row->code, $connection->run('SELECT DISTINCT p.code FROM hr_account_roles ar JOIN hr_roles r ON r.id = ar.role_id JOIN hr_role_permissions rp ON rp.role_id = r.id JOIN hr_permissions p ON p.id = rp.permission_id WHERE ar.idAnggota = ? AND ar.effective_from <= CURRENT_DATE() AND (ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE()) ORDER BY p.code', (int) $normalized->idAnggota));
             } catch (Throwable $exception) {
                 error_log('[MigrationWeb] debug-db: ' . $exception::class . ': ' . $exception->getMessage());
                 $snapshot['hrd_roles'] = ['DB_CHECK_FAILED'];

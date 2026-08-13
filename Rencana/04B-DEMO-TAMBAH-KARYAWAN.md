@@ -14,7 +14,11 @@
 
 ## Hasil akhir dan acceptance criteria
 
-Admin dapat menautkan anggota lama atau membuat akun non-anggota melalui tombol **Tambah Karyawan**. Seluruh akun, verifikasi, employee, dan role dibuat dalam satu transaksi. Duplikat menghasilkan error per field dan rollback penuh. Akun non-anggota melewati OTP, masuk ke `HRD-Dashboard`, dan tidak dapat mengakses transaksi koperasi.
+Admin dapat menautkan akun lama yang bukan anggota atau membuat akun non-anggota melalui tombol
+**Tambah Karyawan**. Akun anggota koperasi ditolak karena konflik kepentingan. Seluruh akun,
+verifikasi, employee, dan role dibuat dalam satu transaksi. Duplikat menghasilkan error per field
+dan rollback penuh. Akun non-anggota melewati OTP, masuk ke `HRD-Dashboard`, dan tidak dapat
+mengakses transaksi koperasi.
 
 ## Graphify dan konteks
 
@@ -38,7 +42,10 @@ Baca `00`, `01`, file ini, HTTP runtime, Identity module, login/verifikasi/OTP y
 - `GET HRD-Karyawan-Options-Api` — JSON akun/lookup yang tersedia.
 - `POST HRD-Karyawan-CRUD` — JSON tambah karyawan.
 - Parser, CSRF, permission, status, dan envelope memakai fondasi 04A; jangan membuat dispatcher/controller base lain.
-- Mode akun lama tidak mengubah password/level/noAnggota/identitas. Mode non-anggota menyimpan `noAnggota=NULL`, `level=Karyawan`, password hash, verifikasi actor admin, employee, dan role `employee`.
+- Mode akun lama hanya menerima akun dengan `noAnggota=NULL`; mode ini tidak mengubah
+  password/level/identitas. Akun anggota dengan `noAnggota IS NOT NULL` ditolak. Mode non-anggota
+  menyimpan `noAnggota=NULL`, `level=Karyawan`, password hash, verifikasi actor admin, employee,
+  dan role `employee`.
 - Password tidak boleh muncul di response, audit, exception, atau log.
 
 ## Langkah implementasi

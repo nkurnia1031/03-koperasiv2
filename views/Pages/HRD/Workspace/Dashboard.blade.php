@@ -3,6 +3,7 @@
 
 @section('isi')
 <div class="kj-page hrd-admin-page">
+    @include('Komponen.DemoReadiness')
     <section class="kj-panel hrd-admin-hero" aria-labelledby="hrdDashboardTitle">
         <div class="kj-panel__body d-flex flex-wrap justify-content-between align-items-center">
             <div class="kj-page-header__content">
@@ -29,7 +30,7 @@
         @forelse (array_values(array_filter($navigation, fn ($item) => $item['route'] !== 'HRD-Dashboard')) as $item)
             <div class="col-md-6 col-xl-4 mb-3">
                 <a href="{{ $item['route'] }}" class="kj-panel h-100 d-flex text-decoration-none hrd-module-card">
-                    <div class="kj-panel__body"><span class="hrd-module-icon"><i class="{{ $item['icon'] }}" aria-hidden="true"></i></span><h4 class="hrd-module-card__title">{{ $item['label'] }}</h4><p class="kj-help mb-0">Buka modul {{ $item['label'] }}.</p><span class="hrd-module-card__arrow" aria-hidden="true"><i class="fas fa-arrow-right"></i></span></div>
+                    <div class="kj-panel__body"><span class="hrd-module-icon"><i class="{{ $item['icon'] }}" aria-hidden="true"></i></span><h4 class="hrd-module-card__title">{{ $item['label'] }}</h4><p class="kj-help mb-0">Buka modul: {{ $item['label'] }}.</p><span class="hrd-module-card__arrow" aria-hidden="true"><i class="fas fa-arrow-right"></i></span></div>
                 </a>
             </div>
         @empty
