@@ -257,3 +257,46 @@ anggota dan karyawan ESS tidak melihat gap internal.
 
 Setiap agent tetap menjalankan Graphify sebelum membaca source. Pemeriksaan visual/e2e wajib memakai
 `agent-browser` dengan session scope yang sesuai; Playwright tidak menggantikan pemeriksaan visual.
+
+## 14. Upload ZIP release tanpa FTP satu per satu
+
+Untuk mempercepat deployment tanpa SSH/Git, gunakan updater stabil. File berikut wajib tersedia di
+production satu kali dan tidak boleh ikut ditimpa oleh ZIP release:
+
+```text
+deployment/release-updater.php
+deployment/ReleaseUpdaterPolicy.php
+deployment/.htaccess
+```
+
+Buat paket dari development:
+
+```powershell
+php scripts\build-release-zip.php --release-id=20260813-demo-01
+php scripts\verify-release-zip.php ..\kjppt-release-20260813-demo-01.zip
+```
+
+Script menghasilkan `kjppt-release-<id>.zip` di luar direktori project. ZIP sudah memiliki
+`release-manifest.json` dan checksum setiap file. Jangan membuat ZIP manual dengan `.env`,
+`deployment/`, `upload/`, cache, backup, `Rencana/`, test, atau data user.
+
+Pada production, set sementara `MIGRATION_WEB_ENABLED=true`, secret kuat minimal 32 karakter,
+dan `MIGRATION_WEB_RELEASE_DIR` ke folder privat di luar web root. Login sebagai Admin, buka
+`Migration-Web`, pilih ZIP pada panel **Upload ZIP Release**, masukkan secret, lalu klik
+**Validasi & Terapkan**. Form memakai CSRF session dan token HMAC; request diteruskan ke updater
+stabil sehingga tetap dapat selesai ketika file aplikasi sedang diganti.
+
+Upload ZIP hanya mengganti file aplikasi dan tidak menjalankan migration. Setelah smoke test,
+buat backup database terverifikasi dan jalankan **Migrasi Pending** bila release memiliki migration.
+Jika penerapan file gagal, updater memulihkan file terdampak dari backup file otomatis. Rollback
+database tetap dilakukan melalui **Pulihkan Backup Terakhir** pada Migration Web; keduanya adalah
+operasi berbeda.
+
+Manifest, batas ZIP, path terlarang, symbolic link, checksum, folder privat, dan updater dapat
+diuji pada scope `Rencana/17G-UPLOAD-ZIP-STABLE-UPDATER.md`. Matikan kembali flag dan secret
+setelah deployment selesai. Jangan upload `.env` production atau menyimpan secret pada ZIP,
+URL, screenshot, log, atau repository.
+
+Urutan hardening production terbaru adalah `17A -> 17B -> 17C -> 17D -> 17E -> 17G -> 17F`.
+Tahap `17G` memastikan upload ZIP memakai updater stabil; migration database tetap dijalankan
+terpisah setelah file release berhasil diverifikasi.

@@ -36,6 +36,27 @@ final class MigrationWebRunner
         }
     }
 
+    /**
+     * Token pendek untuk form yang langsung dikirim ke updater stabil.
+     * Updater tersebut sengaja tidak memuat class aplikasi karena file aplikasi
+     * dapat sedang diganti saat release diterapkan.
+     *
+     * @return array{timestamp: int, token: string}|null
+     */
+    public function releaseUploadToken(): ?array
+    {
+        if (!$this->isEnabled()) {
+            return null;
+        }
+
+        $timestamp = time();
+
+        return [
+            'timestamp' => $timestamp,
+            'token' => hash_hmac('sha256', 'release-upload|' . $timestamp, $this->secret()),
+        ];
+    }
+
     /** @return array<string, mixed> */
     public function status(): array
     {

@@ -104,6 +104,28 @@
                         </div>
                     </div>
 
+                    <div class="card border-primary mb-3">
+                        <div class="card-header bg-white"><strong><i class="fas fa-file-archive text-primary mr-1" aria-hidden="true"></i>Upload ZIP Release</strong></div>
+                        <div class="card-body">
+                            <p class="small text-muted mb-2">Upload ZIP menerapkan file aplikasi yang telah ditandatangani manifest. Updater stabil berada di <code>deployment/</code> dan sengaja tidak boleh ikut masuk ZIP, sehingga proses tetap berjalan walaupun <code>index.php</code>, controller, atau view sedang diganti.</p>
+                            <div class="alert alert-warning small"><strong>Database tidak disentuh otomatis.</strong> Setelah file berhasil diterapkan, lakukan pemeriksaan halaman lalu gunakan <strong>Migrasi Pending</strong> untuk migration database. Backup database tetap wajib dibuat sebelum migrasi.</div>
+                            @if (is_array($releaseUpload))
+                                <form method="post" action="deployment/release-updater.php" enctype="multipart/form-data" autocomplete="off">
+                                    <input type="hidden" name="_migration_csrf" value="{{ $migrationCsrf }}">
+                                    <input type="hidden" name="_release_timestamp" value="{{ $releaseUpload['timestamp'] ?? '' }}">
+                                    <input type="hidden" name="_release_token" value="{{ $releaseUpload['token'] ?? '' }}">
+                                    <div class="form-row align-items-end">
+                                        <div class="col-md-5 mb-2"><label for="releaseZip">ZIP release</label><input id="releaseZip" name="release_zip" type="file" class="form-control-file" accept=".zip,application/zip" required><small class="form-text text-muted">Wajib berisi <code>release-manifest.json</code> dan checksum setiap file.</small></div>
+                                        <div class="col-md-4 mb-2"><label for="releaseSecret">Migration secret</label><input id="releaseSecret" name="migration_secret" type="password" class="form-control" minlength="32" autocomplete="current-password" required></div>
+                                        <div class="col-md-3 mb-2"><button type="submit" class="btn btn-primary btn-block"><i class="fas fa-upload mr-1" aria-hidden="true"></i>Validasi &amp; Terapkan</button></div>
+                                    </div>
+                                </form>
+                            @else
+                                <div class="alert alert-secondary mb-0">Updater ZIP aktif setelah <code>MIGRATION_WEB_ENABLED=true</code> dan secret minimal 32 karakter. Pastikan folder release privat sudah dikonfigurasi di luar web root.</div>
+                            @endif
+                        </div>
+                    </div>
+
                     <form method="post" action="Migration-Web-Debug" autocomplete="off" class="mb-4">
                         <input type="hidden" name="_migration_csrf" value="{{ $migrationCsrf }}">
                         <div class="form-row align-items-end"><div class="col-md-8"><label for="debugMigrationSecret">Secret untuk diagnosis</label><input id="debugMigrationSecret" name="migration_secret" type="password" class="form-control" required minlength="32" autocomplete="off"></div><div class="col-md-4 mt-2 mt-md-0"><button type="submit" class="btn btn-outline-secondary"><i class="fas fa-stethoscope mr-1" aria-hidden="true"></i>Lihat Diagnosis Session</button></div></div>

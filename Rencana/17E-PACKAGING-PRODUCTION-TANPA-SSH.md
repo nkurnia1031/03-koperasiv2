@@ -17,9 +17,14 @@ Dilarang mengubah `.env`, vendor source, business schema, atau upload.
 
 ## Manifest wajib
 
-Upload `app/`, `assets/`, `db/migrations/`, `views/`, `vendor/`, `Link.php`, `index.php`,
+Upload `deployment/` sekali sebagai updater stabil, lalu upload `app/`, `assets/`, `db/migrations/`, `views/`, `vendor/`, `Link.php`, `index.php`,
 `phinx.php`, `composer.json`, `composer.lock` bila ada, `.htaccess` bila dipakai, dan asset Driver.js
 lokal. Jangan menimpa konfigurasi production.
+
+Untuk release berikutnya, gunakan `php scripts/build-release-zip.php`. ZIP wajib memiliki
+`release-manifest.json`; folder `deployment/` tidak boleh masuk ZIP karena updater harus tetap
+tersedia ketika aplikasi ditimpa. Setelah upload ZIP, migration database tetap dijalankan terpisah
+dengan backup database terverifikasi.
 
 ## Prosedur
 
@@ -31,3 +36,11 @@ folder privat tersedia → aktifkan flag/secret sementara → Migrasi Pending �
 
 Checklist file, permissions, response, backup, migration status, restore drill, dan browser scope
 deployment. Handoff tidak pernah memuat secret.
+
+## Upload ZIP release
+
+Upload ZIP dilakukan melalui updater stabil pada `deployment/release-updater.php`. Folder
+`deployment/` wajib diunggah satu kali dan tidak boleh masuk ZIP. Updater memvalidasi manifest,
+checksum, batas ukuran, path traversal, dan symbolic link; backup file terdampak dibuat di luar
+web root dan kegagalan penerapan memicu pemulihan file otomatis. Upload ZIP tidak menjalankan
+migration database; lakukan backup dan **Migrasi Pending** secara terpisah.
