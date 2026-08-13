@@ -25,6 +25,13 @@ Gunakan session terpisah `kjppt-preprod-17a-migration`, `17b-tour-foundation`, `
 `17d-dashboard-readiness`; visual wajib `agent-browser`. Viewport: 1440×900, 1024×768, 390×844,
 360×800. HTML tetap HTML, API tetap JSON, focus/contrast/reduced-motion diuji.
 
+## Scope 17G
+
+Sebelum production GO, scope `kjppt-preprod-17g-release` wajib membuktikan ZIP valid dapat
+diterapkan, manifest/checksum salah ditolak, path traversal ditolak, dan file yang sempat berubah
+dikembalikan ketika penerapan gagal. Updater stabil pada `deployment/` harus tetap dapat diakses
+setelah file aplikasi ditimpa; upload ZIP tidak menjalankan migration database otomatis.
+
 ## Handoff
 
 Catat Graphify query/update, file, test command/result, checksum backup (bukan dump), defect yang

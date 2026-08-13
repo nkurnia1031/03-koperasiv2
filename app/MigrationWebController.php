@@ -143,12 +143,15 @@ final class MigrationWebController
     /** @param array<string, mixed> $status */
     private function render(mixed $blade, array $status, ?array $result, ?string $error): string
     {
+        $runner = $this->runner();
+
         return $blade->run('Pages.Migration.Web', [
             'data' => ['judul' => 'Migration Deployment', 'icon' => 'fa fa-database', 'link' => 'Migration-Web', 'induk' => 'Migration'],
             'status' => $status,
             'result' => $result,
             'error' => $error,
             'migrationCsrf' => (new CsrfGuard('_migration_web_csrf'))->token(),
+            'releaseUpload' => $runner->releaseUploadToken(),
             'Session' => $_SESSION,
             'Request' => null,
         ]);

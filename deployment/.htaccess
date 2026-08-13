@@ -1,0 +1,9 @@
+Options -Indexes
+
+<FilesMatch "\.(json|zip|log|lock)$">
+    Require all denied
+</FilesMatch>
+
+<Files "ReleaseUpdaterPolicy.php">
+    Require all denied
+</Files>

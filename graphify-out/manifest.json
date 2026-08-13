@@ -425,8 +425,8 @@
     "semantic_hash": ""
   },
   "jum.json": {
-    "mtime": 1786473195.0985503,
-    "ast_hash": "f1d781c05a9f1003e586d483de6569cc",
+    "mtime": 1786610742.7922976,
+    "ast_hash": "9806100e0c173392d697ab6220057851",
     "semantic_hash": ""
   },
   "phinx.php": {
@@ -975,8 +975,8 @@
     "semantic_hash": ""
   },
   "Rencana/00-README-ORKESTRASI.md": {
-    "mtime": 1786602269.3354428,
-    "ast_hash": "1bad20d7811f25f1d93df9d7b38e1252",
+    "mtime": 1786610591.0009065,
+    "ast_hash": "d5a4da09bc70b2d9de3c6b410145eb3e",
     "semantic_hash": ""
   },
   "Rencana/01-KONTRAK-BERSAMA.md": {
@@ -1205,8 +1205,8 @@
     "semantic_hash": ""
   },
   "Cara_Mulai.md": {
-    "mtime": 1786601895.1156683,
-    "ast_hash": "d85de944f3df795d8cde63e60d8a6ac3",
+    "mtime": 1786611494.8257737,
+    "ast_hash": "599d26af8ce9be1697290053d4e2f30b",
     "semantic_hash": ""
   },
   "app/HRD/Modules/Workspace/Controllers/WorkspaceController.php": {
@@ -1400,18 +1400,18 @@
     "semantic_hash": ""
   },
   "app/MigrationWebController.php": {
-    "mtime": 1786607422.8744602,
-    "ast_hash": "888d603489bd07eb51c1957ee7a1b5e8",
+    "mtime": 1786608715.9909923,
+    "ast_hash": "7073c2bb710eca4a51073331f909002d",
     "semantic_hash": ""
   },
   "app/MigrationWebRunner.php": {
-    "mtime": 1786605726.8500185,
-    "ast_hash": "0a417036fad5f08c73255ecf96eda9d6",
+    "mtime": 1786608715.9889932,
+    "ast_hash": "d8ac19ee681bf242b4b6add995456577",
     "semantic_hash": ""
   },
   "views/Pages/Migration/Web.blade.php": {
-    "mtime": 1786605726.8521695,
-    "ast_hash": "647a94304db720d0b35acf7990c47d6e",
+    "mtime": 1786608738.2461941,
+    "ast_hash": "c1d8a07ca093624c8ad1b018f8ca1cd7",
     "semantic_hash": ""
   },
   "app/HRD/Support/SessionAdmin.php": {
@@ -2565,13 +2565,13 @@
     "semantic_hash": ""
   },
   "Rencana/17E-PACKAGING-PRODUCTION-TANPA-SSH.md": {
-    "mtime": 1786603089.9522262,
-    "ast_hash": "74f0d50c98a0b063cab5e14e35ad4116",
+    "mtime": 1786611446.3025944,
+    "ast_hash": "da52b09c966bf8008ef52e8d435d9f79",
     "semantic_hash": ""
   },
   "Rencana/17F-INTEGRASI-SECURITY-UAT-HANDOFF.md": {
-    "mtime": 1786607713.5656884,
-    "ast_hash": "180d7aee8a07157d147b982cf34bc4bb",
+    "mtime": 1786610630.3095427,
+    "ast_hash": "4597c7237e8f244c5c8a093a5f3d954e",
     "semantic_hash": ""
   },
   "Rencana/17/DRIVERJS-LICENSE.md": {
@@ -2587,6 +2587,36 @@
   "Rencana/17/UPSTREAM-DRIVERJS.md": {
     "mtime": 1786601822.4387367,
     "ast_hash": "332249f38ec295fddd01edff8a4d5d52",
+    "semantic_hash": ""
+  },
+  "deployment/ReleaseUpdaterPolicy.php": {
+    "mtime": 1786608507.2968993,
+    "ast_hash": "deaeafc1fe700493cd944e22056e8bd2",
+    "semantic_hash": ""
+  },
+  "deployment/release-updater.php": {
+    "mtime": 1786610267.7890036,
+    "ast_hash": "045a94c2503afd0f0cce3bda1d9769a3",
+    "semantic_hash": ""
+  },
+  "tests/Migration/ReleaseUpdaterPolicyTest.php": {
+    "mtime": 1786609477.5974777,
+    "ast_hash": "992256a0578437cd034ad562a997629a",
+    "semantic_hash": ""
+  },
+  "Rencana/17G-UPLOAD-ZIP-STABLE-UPDATER.md": {
+    "mtime": 1786611494.823692,
+    "ast_hash": "586dc4313b858f8a3c2edc1a3cac7ac9",
+    "semantic_hash": ""
+  },
+  "scripts/build-release-zip.php": {
+    "mtime": 1786611352.556788,
+    "ast_hash": "3820cb19ceddb2a9293e9187934071fa",
+    "semantic_hash": ""
+  },
+  "scripts/verify-release-zip.php": {
+    "mtime": 1786611494.82094,
+    "ast_hash": "152e71502d0512c8c77d4a991a11678b",
     "semantic_hash": ""
   }
 }
