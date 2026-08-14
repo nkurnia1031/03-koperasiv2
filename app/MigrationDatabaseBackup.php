@@ -10,6 +10,8 @@ use Throwable;
 final class MigrationDatabaseBackup
 {
     private const RETENTION = 5;
+    private const DIAGNOSTIC_FILENAME = 'migration-web-diagnostics.jsonl';
+    private const LATEST_DIAGNOSTIC_FILENAME = 'migration-web-diagnostic-latest.json';
 
     public function __construct(private readonly string $rootDirectory)
     {
@@ -41,13 +43,15 @@ final class MigrationDatabaseBackup
                 'message' => 'Backup penuh siap digunakan.',
             ];
         } catch (Throwable $exception) {
-            error_log('[MigrationWeb] backup preflight: ' . $exception::class . ': ' . $exception->getMessage());
+            $diagnostic = $this->recordDiagnostic('backup.preflight', $exception);
+            error_log('[MigrationWeb] backup preflight: ' . $exception::class . ': ' . $this->safeDiagnosticMessage($exception));
 
             return [
                 'ready' => false,
                 'directory_configured' => $this->hasConfiguredDirectory(),
                 'retention' => self::RETENTION,
                 'message' => 'Backup penuh belum siap. Periksa folder privat, koneksi database, dan binary MySQL.',
+                'diagnostic' => $diagnostic,
             ];
         }
     }
@@ -103,9 +107,13 @@ final class MigrationDatabaseBackup
             if (is_file($finalPath) && !is_file($metadataPath)) {
                 @unlink($finalPath);
             }
-            error_log('[MigrationWeb] backup create: ' . $exception::class . ': ' . $exception->getMessage());
+            $diagnostic = $this->recordDiagnostic('backup.create', $exception, $actorId, [
+                'operation' => $operation,
+                'backup_id' => $backupId,
+            ]);
+            error_log('[MigrationWeb] backup create: ' . $exception::class . ': ' . $this->safeDiagnosticMessage($exception));
             throw new MigrationWebException(
-                'Backup database penuh gagal dibuat. Migration tidak dijalankan.',
+                'Backup database penuh gagal dibuat. Migration tidak dijalankan. Kode diagnosis: ' . $diagnostic['diagnostic_id'],
                 503
             );
         }
@@ -157,9 +165,11 @@ final class MigrationDatabaseBackup
     {
         $preflight = $this->preflight();
         $latest = $this->latestVerified();
+        $diagnostic = $preflight['diagnostic'] ?? $this->latestDiagnostic();
 
         return [
             ...$preflight,
+            'last_diagnostic' => is_array($diagnostic) ? $diagnostic : null,
             'latest' => $latest === null ? null : [
                 'backup_id' => $latest['backup_id'] ?? null,
                 'finished_at' => $latest['finished_at'] ?? null,
@@ -169,6 +179,45 @@ final class MigrationDatabaseBackup
                 'actor_id' => $latest['actor_id'] ?? null,
             ],
         ];
+    }
+
+    /** @return array<string, mixed>|null */
+    public function latestDiagnostic(): ?array
+    {
+        try {
+            $directory = $this->backupDirectory();
+        } catch (Throwable) {
+            return null;
+        }
+
+        $path = $directory . DIRECTORY_SEPARATOR . self::DIAGNOSTIC_FILENAME;
+        $latestPath = $directory . DIRECTORY_SEPARATOR . self::LATEST_DIAGNOSTIC_FILENAME;
+        if (is_file($latestPath) && is_readable($latestPath)) {
+            $latest = json_decode((string) file_get_contents($latestPath), true);
+            if (is_array($latest) && isset($latest['diagnostic_id'], $latest['copy_text'])) {
+                return $latest;
+            }
+        }
+
+        if (!is_file($path) || !is_readable($path)) {
+            return null;
+        }
+
+        $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+        for ($index = count($lines) - 1; $index >= 0; $index--) {
+            $diagnostic = json_decode((string) $lines[$index], true);
+            if (is_array($diagnostic) && isset($diagnostic['diagnostic_id'], $diagnostic['copy_text'])) {
+                return $diagnostic;
+            }
+        }
+
+        return null;
+    }
+
+    /** @param array<string, scalar|null> $context @return array<string, mixed> */
+    public function recordFailure(string $stage, Throwable $exception, ?int $actorId = null, array $context = []): array
+    {
+        return $this->recordDiagnostic($stage, $exception, $actorId, $context);
     }
 
     /** @return array<string, mixed> */
@@ -425,7 +474,7 @@ final class MigrationDatabaseBackup
             '--events',
             '--hex-blob',
         ];
-        if (($this->binaryMajorVersion($binary) ?? 0) >= 8) {
+        if ($this->supportsColumnStatisticsOption($binary)) {
             $command[] = '--column-statistics=0';
         }
 
@@ -434,12 +483,12 @@ final class MigrationDatabaseBackup
         return $command;
     }
 
-    private function binaryMajorVersion(string $binary): ?int
+    private function supportsColumnStatisticsOption(string $binary): bool
     {
         $descriptors = [1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
-        $process = @proc_open([$binary, '--version'], $descriptors, $pipes, $this->rootDirectory, null, ['bypass_shell' => true]);
+        $process = @proc_open([$binary, '--help'], $descriptors, $pipes, $this->rootDirectory, null, ['bypass_shell' => true]);
         if (!is_resource($process)) {
-            return null;
+            return false;
         }
 
         $output = '';
@@ -449,9 +498,7 @@ final class MigrationDatabaseBackup
         }
         proc_close($process);
 
-        return preg_match('/(?:Ver|Distrib)\s+(\d+)/i', $output, $matches) === 1
-            ? (int) $matches[1]
-            : null;
+        return stripos($output, 'column-statistics') !== false;
     }
 
     /** @param array{host:string,port:string,name:string,user:string,password:string} $config */
@@ -575,6 +622,84 @@ final class MigrationDatabaseBackup
         }
 
         return substr($name, 0, 1) . '***';
+    }
+
+    /** @param array<string, scalar|null> $context @return array<string, mixed> */
+    private function recordDiagnostic(string $stage, Throwable $exception, ?int $actorId = null, array $context = []): array
+    {
+        $diagnosticId = 'diag-' . gmdate('YmdHis') . '-' . bin2hex(random_bytes(4));
+        $message = $this->safeDiagnosticMessage($exception);
+        $entry = [
+            'diagnostic_id' => $diagnosticId,
+            'occurred_at' => gmdate('c'),
+            'stage' => $stage,
+            'error_class' => $exception::class,
+            'message' => $message,
+            'database' => $this->maskDatabase($this->env('DB_NAME', '')),
+            'directory_configured' => $this->hasConfiguredDirectory(),
+            'actor_id' => $actorId,
+            ...$context,
+        ];
+        $entry['copy_text'] = $this->diagnosticCopyText($entry);
+
+        try {
+            $directory = $this->backupDirectory();
+            $this->ensureDirectory($directory);
+            $path = $directory . DIRECTORY_SEPARATOR . self::DIAGNOSTIC_FILENAME;
+            $entry['log_file'] = self::DIAGNOSTIC_FILENAME;
+            $entry['logged'] = true;
+            $line = json_encode($entry, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            $prefix = '';
+            if (is_file($path) && (int) filesize($path) > 0) {
+                $lastByte = file_get_contents($path, false, null, max(0, (int) filesize($path) - 1), 1);
+                $prefix = $lastByte === "\n" ? '' : PHP_EOL;
+            }
+            if ($line === false || file_put_contents($path, $prefix . $line . PHP_EOL, FILE_APPEND | LOCK_EX) === false) {
+                throw new RuntimeException('File diagnosis tidak dapat ditulis.');
+            }
+            $this->writeJson($directory . DIRECTORY_SEPARATOR . self::LATEST_DIAGNOSTIC_FILENAME, $entry);
+            @chmod($path, 0600);
+        } catch (Throwable $loggingException) {
+            $entry['logged'] = false;
+            $entry['log_error'] = $this->safeDiagnosticMessage($loggingException);
+            error_log('[MigrationWeb] diagnostic log: ' . $loggingException::class . ': ' . $loggingException->getMessage());
+        }
+
+        return $entry;
+    }
+
+    /** @param array<string, mixed> $entry */
+    private function diagnosticCopyText(array $entry): string
+    {
+        $lines = [
+            'KJPPT Migration Web Diagnostic',
+            'diagnostic_id: ' . (string) ($entry['diagnostic_id'] ?? '-'),
+            'occurred_at: ' . (string) ($entry['occurred_at'] ?? '-'),
+            'stage: ' . (string) ($entry['stage'] ?? '-'),
+            'error_class: ' . (string) ($entry['error_class'] ?? '-'),
+            'database: ' . (string) ($entry['database'] ?? '***'),
+            'directory_configured: ' . (($entry['directory_configured'] ?? false) ? 'yes' : 'no'),
+            'message: ' . (string) ($entry['message'] ?? '-'),
+        ];
+
+        foreach (['operation', 'operation_id', 'backup_id'] as $key) {
+            if (isset($entry[$key])) {
+                $lines[] = $key . ': ' . (string) $entry[$key];
+            }
+        }
+
+        $lines[] = 'secret/password: not included';
+
+        return implode(PHP_EOL, $lines);
+    }
+
+    private function safeDiagnosticMessage(Throwable $exception): string
+    {
+        $message = trim($exception->getMessage());
+        $message = preg_replace('/(password|passwd|pwd|secret|token|authorization)\s*[:=]\s*[^\s,;]+/i', '$1=[redacted]', $message) ?? $message;
+        $message = preg_replace('/MYSQL_PWD\s*=\s*[^\s,;]+/i', 'MYSQL_PWD=[redacted]', $message) ?? $message;
+
+        return strlen($message) > 1200 ? substr($message, 0, 1200) . '…' : $message;
     }
 
     private function env(string $key, string $default = ''): string

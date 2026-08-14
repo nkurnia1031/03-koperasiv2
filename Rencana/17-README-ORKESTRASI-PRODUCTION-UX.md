@@ -1,45 +1,65 @@
-# Orkestrasi 17 — Hardening Production, Driver.js, dan Status Demo
+# Orkestrasi 17 - Hardening Production dan Status Demo
 
-Status: **dikerjakan berurutan dalam sesi ini; setiap subfile tetap memiliki ownership terpisah**.
+Status: **backup/migration dan packaging tetap aktif; Driver.js digantikan oleh rangkaian 18**.
 
 ## Tujuan
 
 Menyiapkan deployment tanpa SSH dengan backup database penuh sebelum migration, rollback batch
-terakhir yang aman, pemulihan backup terverifikasi, panduan Driver.js lokal, dan informasi gap
-demo yang jujur untuk Admin/management.
+terakhir yang aman, pemulihan backup terverifikasi, packaging ZIP, dan informasi gap demo yang
+mudah dipahami pengguna.
 
-Urutan: `17A → 17B → 17C → 17D → 17E → 17F`.
+Urutan utama:
+
+```text
+17A -> 18A -> 18B -> 18C -> 18D -> 18E -> 18F -> 17E -> 17G -> 17F
+```
+
+`17B` dan `17C` adalah catatan historis dan tidak dijalankan lagi. `17D` tetap menjadi sumber
+status internal, lalu copy publik dan panduan diteruskan oleh `18C` dan `18D`.
 
 ## Kontrak bersama
 
-- Stack tetap PHP MVC kustom, BladeOne, Bootstrap 4, Phinx, MySQL, dan JavaScript yang sudah ada.
-- Graphify wajib dijalankan sebelum membaca source atau membuat rencana: `graphify query "scope 17..." --budget 4000`.
-- Agent tidak boleh reset/checkout perubahan worktree. Konflik file pusat dicatat, bukan ditimpa.
-- Controller menangani HTTP; service menangani aturan; view hanya menyajikan state.
+- Stack tetap PHP MVC kustom, BladeOne, Bootstrap 4, Phinx, MySQL, dan JavaScript yang tersedia.
+- Graphify wajib dijalankan sebelum membaca source atau merencanakan perubahan.
+- Browser/visual wajib memakai `agent-browser` dengan session scope terpisah.
+- Controller menangani HTTP; service/catalog menangani aturan; view hanya menyajikan state.
 - Clean Code, KISS, YAGNI, DRY secukupnya, SOLID pragmatis, low coupling/high cohesion, dan
-  separation of concerns berlaku sepanjang tahap.
-- Mutasi wajib CSRF, Admin/permission, lock, transaksi/atomic file operation bila relevan, dan
-  pesan ramah. Jangan bocorkan SQL, path, password, secret, stack trace, atau data pribadi.
-- Browser/visual memakai `agent-browser` dan session scope terpisah. Playwright hanya pelengkap.
-- Perubahan business logic, formula, kamera, GPS, workflow, response type, dan permission di luar
-  scope tahap harus ditolak.
+  separation of concerns berlaku.
+- Screenshot panduan memakai data demo/synthetic yang sudah disanitasi.
+- Screenshot mentah tidak boleh langsung dimasukkan ke halaman. `18B` harus menghasilkan asset
+  final dengan panah/kotak/highlight SVG statis dan `viewBox` yang sama.
+- Panduan tidak mengubah endpoint, permission, formula, workflow, kamera, GPS, atau validasi.
 
 ## Dependency dan ownership
 
-| Tahap | Ownership utama | Dependensi |
+| Tahap | Fokus | Depends on |
 |---|---|---|
-| 17A | migration web, backup, rollback, restore | runner Phinx saat ini |
-| 17B | vendor Driver.js, manager, katalog, layout hook | layout HRIS/design token |
-| 17C | deklarasi tour halaman HRIS/ESS | 17B |
-| 17D | katalog readiness, dashboard alert/modal | rencana 07–13, 99, 17B |
-| 17E | manifest upload dan runbook deployment | 17A, 17B, 17D |
-| 17F | integrasi, security, UAT, handoff | 17A–17E |
+| 17A | backup penuh, migration, rollback, restore | runner Phinx |
+| 17B | Driver.js historis | tidak dijalankan |
+| 17C | tour Driver.js historis | tidak dijalankan |
+| 17D | katalog readiness internal | rencana 07-13, 99 |
+| 18A | audit alur dan copy | 17D, PDF crosscheck |
+| 18B | capture, sanitasi, anotasi SVG | 18A, agent-browser |
+| 18C | halaman panduan bergaya ScribeHow | 18A, 18B |
+| 18D | bahasa status demo dan link | 18C, 17D |
+| 18E | penghapusan Driver.js | 18C, 18D |
+| 18F | regresi visual dan handoff | 18A-18E |
+| 17E | packaging deployment | 17A, 18F |
+| 17G | updater ZIP stabil | 17E |
+| 17F | security, UAT, dan gate production | 17A, 17E, 17G, 18F |
 
-Agent hanya mengubah `owned_paths` di file tugasnya. Setiap handoff memuat perubahan, file,
-Graphify query, test, defect, risiko, dan rekomendasi.
+Agent hanya mengubah `owned_paths` pada file tugas. Konflik file pusat dicatat untuk integrator.
 
 ## Gate production
 
 Production **NO-GO** sampai backup penuh dapat dibuat, checksum diverifikasi, restore drill
-disposable berhasil, migration pending diuji, dan secret/flag migration web dimatikan kembali.
+disposable berhasil, migration pending/rollback diuji, screenshot/panduan aman, regresi utama
+lulus, dan flag/secret migration web dimatikan kembali.
+
+## Rujukan
+
+- `Rencana/18-README-ORKESTRASI-PANDUAN-PENGGUNA.md` untuk seluruh panduan pengguna.
+- `Rencana/17A-MIGRATION-WEB-BACKUP-ROLLBACK.md` untuk operasi database.
+- `Rencana/17E-PACKAGING-PRODUCTION-TANPA-SSH.md` untuk upload.
+- `Rencana/17F-INTEGRASI-SECURITY-UAT-HANDOFF.md` untuk gate akhir.
 

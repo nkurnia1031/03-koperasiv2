@@ -59,4 +59,14 @@ final class ReleaseUpdaterPolicyTest extends TestCase
             'delete' => [],
         ], ['app/Example.php']);
     }
+
+    public function testStableUpdaterResetsRuntimeCacheAfterReleaseSwap(): void
+    {
+        $source = file_get_contents(dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'deployment' . DIRECTORY_SEPARATOR . 'release-updater.php');
+
+        self::assertIsString($source);
+        self::assertStringContainsString('kjpptReleaseResetRuntimeCache', $source);
+        self::assertStringContainsString('opcache_reset', $source);
+        self::assertStringContainsString("'runtime_cache_reset'", $source);
+    }
 }

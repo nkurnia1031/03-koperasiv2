@@ -2,9 +2,9 @@
 
 Status: **implementasi kode selesai; smoke test lokal 13 Agustus 2026 lulus untuk backup dan status**.
 
-Catatan kompatibilitas: server lokal memakai MySQL 5.7 sementara `mysqldump` yang tersedia lebih
-baru. Driver menggunakan `--column-statistics=0` agar dump tidak meminta tabel metadata yang tidak
-ada pada MySQL 5.7.
+Catatan kompatibilitas: opsi `--column-statistics=0` hanya dikirim jika binary `mysqldump` mengaku
+menyediakannya melalui `--help`. Ini menjaga kompatibilitas client MySQL 8 terhadap server lama,
+sekaligus mencegah MariaDB/client yang tidak mengenal opsi tersebut gagal dengan `unknown variable`.
 
 ## Hasil akhir dan acceptance criteria
 
@@ -12,6 +12,16 @@ Migration Web menyediakan migrasi pending, rollback batch terakhir, backup manua
 restore backup terakhir terverifikasi. Migration/rollback selalu membuat backup penuh lebih dahulu;
 backup gagal berarti operasi diblokir. Backup mencakup schema, data, view, routines, triggers,
 events, foreign key, dan binary melalui `mysqldump` dengan argumen terpisah.
+
+Migration `20260813010000_hr_demo_fixtures` adalah seed synthetic untuk development/UAT, bukan
+prasyarat production. Tanpa `HRD_DEMO_FIXTURES_ENABLED=true`, migration tersebut selesai sebagai
+no-op sehingga production tidak gagal hanya karena akun UAT belum diprovision. Untuk demo lokal
+atau demo production sementara, set flag menjadi `true`; migration akan membuat atau menggunakan
+enam akun UAT non-anggota, memberi role HRIS, dan membuat assignment demo secara idempotent.
+Password akun dibuat acak dan tidak masuk response/log; gunakan `Login as` Admin. Jika seed sudah
+terlanjur dilewati dan migration tercatat `up`, rollback hanya migration fixture pada database
+demo lalu migrate kembali dengan backup tervalidasi. Jangan melakukan rollback production hanya
+untuk membuat data demo.
 
 Lulus bila Admin dapat menjalankan pending, rollback hanya batch yang dicatat runner, restore
 terakhir dengan konfirmasi dua langkah, non-Admin ditolak, file berada di luar web root, checksum
@@ -32,7 +42,7 @@ Baca maksimal file tersebut dan `Rencana/OPERASIONAL/BACKUP-RESTORE-DRILL.md`.
 
 Boleh: `app/MigrationWeb*.php`, `app/MigrationDatabaseBackup.php`, `views/Pages/Migration/**`,
 entry migration web di `Link.php`, `tests/Migration/**`, dan drill backup. Jangan menyentuh
-business migration, `vendor/`, `.env`, upload, dashboard, atau Driver.js.
+business migration, `vendor/`, `.env`, upload, dashboard, halaman panduan, atau Driver.js.
 
 ## Kontrak
 
@@ -44,7 +54,11 @@ tidak boleh dipakai karena hanya menurunkan satu migration.
 
 Metadata backup: ID, operasi, waktu, database masked, batch, ukuran, SHA-256, status, actor, dan
 correlation ID. Simpan di `MIGRATION_WEB_BACKUP_DIR` di luar web root; development boleh fallback
-ke folder sibling. Retensi lima backup hanya dipangkas setelah backup baru berhasil.
+ke folder sibling. Retensi lima backup hanya dipangkas setelah backup baru berhasil. Kegagalan
+preflight atau dump dicatat sebagai JSONL privat `migration-web-diagnostics.jsonl`; halaman Migration
+Web menampilkan versi teks aman yang dapat disalin tanpa password, secret, atau isi SQL. Kegagalan
+migration/rollback juga dicatat dan `diagnostic_id`-nya ditautkan pada jurnal operasi. Snapshot
+terbaru ditulis atomik ke `migration-web-diagnostic-latest.json`; histori JSONL tidak perlu dihapus.
 
 ## Implementasi dan keamanan
 

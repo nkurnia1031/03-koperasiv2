@@ -54,8 +54,8 @@ SQL);
         $this->execute(<<<'SQL'
 CREATE TABLE IF NOT EXISTS hr_leave_days (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, request_id BIGINT UNSIGNED NOT NULL, leave_date DATE NOT NULL,
-    portion VARCHAR(20) NOT NULL DEFAULT 'full', minutes SMALLINT UNSIGNED NOT NULL DEFAULT 480,
-    PRIMARY KEY (id), UNIQUE KEY uq_hr_leave_day (request_id, leave_date, portion),
+    `portion` VARCHAR(20) NOT NULL DEFAULT 'full', minutes SMALLINT UNSIGNED NOT NULL DEFAULT 480,
+    PRIMARY KEY (id), UNIQUE KEY uq_hr_leave_day (request_id, leave_date, `portion`),
     CONSTRAINT fk_hr_leave_day_request FOREIGN KEY (request_id) REFERENCES hr_leave_requests(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 SQL);

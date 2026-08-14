@@ -7,6 +7,7 @@
     $latestBackup = $backup['latest'] ?? null;
     $rollback = $status['rollback_preview'] ?? null;
     $migrationCount = count($status['migrations'] ?? []);
+    $diagnostic = $backup['last_diagnostic'] ?? $backup['diagnostic'] ?? null;
 @endphp
 <div class="row justify-content-center">
     <div class="col-12 col-xl-10">
@@ -37,6 +38,24 @@
 
                     @if (!($backup['ready'] ?? false))
                         <div class="alert alert-danger"><strong>Migration diblokir.</strong> {{ $backup['message'] ?? 'Backup belum siap.' }}</div>
+                    @endif
+                    @if (is_array($diagnostic) && !empty($diagnostic['copy_text']))
+                        <div class="card border-danger mb-3">
+                            <div class="card-header bg-white d-flex flex-wrap align-items-center justify-content-between">
+                                <strong><i class="fas fa-stethoscope text-danger mr-1" aria-hidden="true"></i>Log diagnosis terakhir</strong>
+                                <span class="small text-muted">Kode: {{ $diagnostic['diagnostic_id'] ?? '-' }}</span>
+                            </div>
+                            <div class="card-body">
+                                <p class="small text-muted mb-2">Salin teks berikut dan kirimkan kepada administrator. Secret, password, dan isi database tidak dicatat.</p>
+                                <textarea id="migrationDiagnostic" class="form-control text-monospace small" rows="8" readonly>{{ $diagnostic['copy_text'] }}</textarea>
+                                <button type="button" class="btn btn-outline-danger btn-sm mt-2" data-copy-target="migrationDiagnostic"><i class="fas fa-copy mr-1" aria-hidden="true"></i>Salin log diagnosis</button>
+                                @if (($diagnostic['logged'] ?? false) === true)
+                                    <span class="small text-muted ml-2">File privat: {{ $diagnostic['log_file'] ?? 'migration-web-diagnostics.jsonl' }}</span>
+                                @else
+                                    <span class="small text-warning ml-2">File log privat belum dapat ditulis; teks di atas tetap dapat disalin.</span>
+                                @endif
+                            </div>
+                        </div>
                     @endif
 
                     <div class="row">
@@ -140,4 +159,32 @@
         </div>
     </div>
 </div>
+@endsection
+@section('js')
+<script>
+(function () {
+    document.querySelectorAll('[data-copy-target]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var target = document.getElementById(button.getAttribute('data-copy-target'));
+            if (!target) return;
+            target.select();
+            target.setSelectionRange(0, target.value.length);
+            var copied = function () {
+                var original = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-check mr-1" aria-hidden="true"></i>Tersalin';
+                setTimeout(function () { button.innerHTML = original; }, 1800);
+            };
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(target.value).then(copied).catch(function () {
+                    document.execCommand('copy');
+                    copied();
+                });
+                return;
+            }
+            document.execCommand('copy');
+            copied();
+        });
+    });
+}());
+</script>
 @endsection

@@ -22,4 +22,19 @@ final class DemoReadinessCatalogTest extends TestCase
     {
         self::assertSame([], DemoReadinessCatalog::forAudience('Karyawan'));
     }
+
+    public function testPublicCopyIsActionableForDemoUsers(): void
+    {
+        $items = DemoReadinessCatalog::forAudience('Admin');
+        $publicCopy = implode(' ', array_map(static fn (array $item): string => implode(' ', [
+            (string) $item['public_ready'],
+            (string) $item['public_gap'],
+            (string) $item['public_recommendation'],
+        ]), $items));
+
+        self::assertStringNotContainsString('partial', strtolower($publicCopy));
+        self::assertStringNotContainsString('retention', strtolower($publicCopy));
+        self::assertStringNotContainsString('fixture', strtolower($publicCopy));
+        self::assertStringContainsString('Anda dapat', $publicCopy);
+    }
 }

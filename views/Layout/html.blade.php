@@ -9,7 +9,7 @@
 @endphp
 @include('Layout.head')
 
-<body id="page-top" class="{{ $isHrdWorkspace ? 'kj-app hris-workspace' : 'bg-1' }} {{ (!$isHrdWorkspace && isset($Session['admin'])) ? 'cooperative-workspace' : '' }}" @if ($isHrdWorkspace) data-tour-page="{{ $data['link'] ?? '' }}" data-tour-role="{{ $layoutAdminLevel }}" data-tour-workspace="hrd" data-tour-version="1" @endif>
+<body id="page-top" class="{{ $isHrdWorkspace ? 'kj-app hris-workspace' : 'bg-1' }} {{ (!$isHrdWorkspace && isset($Session['admin'])) ? 'cooperative-workspace' : '' }}">
     @if ($isHrdWorkspace)
     <a class="kj-skip-link" href="#main-content">Lewati ke konten utama</a>
     @endif
@@ -45,7 +45,7 @@
                         @if ($isHrdWorkspace)
                         <div class="hris-topbar-heading">
                             <span class="hris-topbar-eyebrow">HRIS KJPPT</span>
-                            <h1 data-tour-target="workspace-title"><i class="fa {{ $data['icon'] }}" aria-hidden="true"></i>{{ $data['judul'] }}</h1>
+                            <h1><i class="fa {{ $data['icon'] }}" aria-hidden="true"></i>{{ $data['judul'] }}</h1>
                         </div>
                         @else
                         <h5 class="py-0 my-0"><i class="fa text-info {{ $data['icon'] }}"></i>{{ $data['judul'] }}</h5>
@@ -66,10 +66,6 @@
                         @endif
 
                         @if ($isHrdWorkspace)
-                            <li class="nav-item dropdown mr-2" data-tour-container>
-                                <button type="button" class="btn btn-sm btn-outline-info" data-tour-launcher aria-haspopup="true" aria-expanded="false"><i class="fas fa-question-circle mr-1" aria-hidden="true"></i><span class="d-none d-sm-inline">Bantuan</span></button>
-                                <div class="dropdown-menu dropdown-menu-right shadow-sm" data-tour-menu aria-label="Pilihan panduan"></div>
-                            </li>
                             @if (in_array('cooperative', $availableWorkspaces ?? [], true))
                             <li class="nav-item d-none d-lg-flex mr-3">
                                 <form method="post" action="Workspace-Switch" class="m-0">
@@ -121,7 +117,7 @@
                 @endif
 
                 @if ($isHrdWorkspace)
-                <main id="main-content" class="container-fluid hris-main-content" data-tour-target="main" tabindex="-1">
+                <main id="main-content" class="container-fluid hris-main-content" tabindex="-1">
                     {{ $GLOBALS['msg']->display() }}
                     @yield('isi')
                 </main>
@@ -170,9 +166,6 @@
     @yield('js')
 
     @if ($isHrdWorkspace)
-    <script src="assets/vendor/driver.js/driver.js"></script>
-    <script src="assets/mine/kjppt-tour-catalog.js"></script>
-    <script src="assets/mine/kjppt-tour-manager.js"></script>
     <script src="assets/mine/kjppt-ui.js"></script>
     <script src="assets/mine/kjppt-hris-shell.js"></script>
     @endif

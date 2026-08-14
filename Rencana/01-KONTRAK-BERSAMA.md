@@ -126,6 +126,9 @@ Web responsif mencakup QR, GPS browser, kamera, approval, PDF, dan Excel. WhatsA
 ## Kontrak tambahan production/UX 17
 
 Backup migration adalah full dump terverifikasi di luar web root dan menjadi prasyarat operasi.
-Tour Driver.js lokal bersifat optional terhadap business flow, target hilang tidak boleh membuat
-halaman error, dan status demo dibaca dari satu katalog. Semua agent tetap memakai Graphify,
-`agent-browser` untuk visual, dan prinsip coding pragmatis sesuai `AGENTS.md`.
+Driver.js tidak lagi menjadi requirement UX. Bantuan pengguna menggunakan halaman panduan dengan
+langkah dan screenshot teranotasi SVG. Screenshot mentah harus disanitasi sebelum publikasi,
+SVG tidak boleh memuat script/URL eksternal, dan HTML wajib menyediakan penjelasan tekstual yang
+tetap berguna jika gambar gagal dimuat. Status demo dibaca dari satu katalog lalu diterjemahkan
+ke bahasa non-teknis berdasarkan audience. Semua agent tetap memakai Graphify, `agent-browser`
+untuk visual, dan prinsip coding pragmatis sesuai `AGENTS.md`.

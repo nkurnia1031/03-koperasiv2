@@ -24,9 +24,12 @@ Migration `20260813010000_hr_demo_fixtures` menyediakan data sintetis untuk demo
 - perjalanan dinas berjalan dan settlement yang sudah diverifikasi;
 - policy dan payroll draft, approval inbox, notifikasi, audit, serta outbox.
 
-Migration tidak membuat akun dan tidak mengubah anggota koperasi. Prasyaratnya adalah enam akun
-UAT non-anggota dengan nomor pekerja `UAT-EMP-*` dari provisioning UAT. Semua row fixture dicatat
-di `hr_demo_fixture_registry`, sehingga `up/down/up` dapat dilakukan tanpa menyentuh data non-demo.
+Dengan `HRD_DEMO_FIXTURES_ENABLED=true`, migration membuat atau menggunakan enam akun UAT
+non-anggota dengan nomor pekerja `UAT-EMP-*`, lalu memberi role HRIS dan assignment demo. Akun
+anggota koperasi (`noAnggota` terisi) selalu ditolak. Password akun baru dibuat acak dan tidak
+ditampilkan; gunakan `Login as` Admin untuk demo. Semua row fixture dicatat di
+`hr_demo_fixture_registry`, sehingga `up/down/up` dapat dilakukan tanpa menyentuh data koperasi.
+Tanpa flag tersebut migration menjadi no-op dan aman untuk production biasa.
 
 Pada database development, hasil rekonsiliasi setelah seed adalah: 7 karyawan aktif, 4 hadir,
 2 belum hadir, 3 terlambat, 1 cuti berjalan, 1 dinas berjalan, dan 120 menit bukti lembur.
