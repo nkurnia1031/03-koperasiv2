@@ -36,8 +36,6 @@
     @if ($isHrdHead)
     <link rel="stylesheet" href="assets/mine/kjppt-design-system.css?v={{ $hrisDesignVersion }}">
     <link rel="stylesheet" href="assets/mine/kjppt-hris-shell.css?v={{ $hrisShellVersion }}">
-    <link rel="stylesheet" href="assets/vendor/driver.js/driver.css">
-    <link rel="stylesheet" href="assets/mine/kjppt-tour.css">
     @elseif ($isCooperativeHead)
     <link rel="stylesheet" href="assets/mine/kjppt-cooperative-shell.css">
     <link rel="stylesheet" href="assets/mine/kjppt-cooperative-navigation.css">

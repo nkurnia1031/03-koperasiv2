@@ -149,7 +149,26 @@ pusat kecuali ownership file tahapnya menyebutkan secara eksplisit.
 Agent integrasi menolak handoff tanpa test result atau dengan perubahan file pusat yang tidak diizinkan.
 ## Pre-production hardening 17
 
-Setelah integrasi akses/redesign, jalankan `17A → 17B → 17C → 17D → 17E → 17G → 17F` sebelum UAT
-production. Tahap 17A wajib membuktikan backup/restore; tahap Driver.js bersifat optional terhadap
-fungsi bisnis; 17G memastikan release ZIP memiliki updater stabil dan rollback file; dashboard readiness harus jujur terhadap gap PDF/UAT. Agent menjalankan Graphify dan
-browser/visual memakai `agent-browser` sesuai `AGENTS.md`.
+Setelah integrasi akses/redesign, jalankan `17A → 18A → 18B → 18C → 18D → 18E → 18F → 17E → 17G → 17F`
+sebelum UAT production. Tahap 17A wajib membuktikan backup/restore; rangkaian 18 menggantikan
+Driver.js dengan panduan screenshot teranotasi; 17G memastikan release ZIP memiliki updater stabil
+dan rollback file; dashboard readiness harus jujur terhadap gap PDF/UAT. Agent menjalankan Graphify
+dan browser/visual memakai `agent-browser` sesuai `AGENTS.md`.
+
+## Penggantian Driver.js dan panduan pengguna
+
+Rangkaian 17B-17C tidak lagi menjadi jalur eksekusi. Ikuti `Rencana/18-README-ORKESTRASI-PANDUAN-PENGGUNA.md`:
+
+```text
+18A audit -> 18B screenshot/anotasi SVG -> 18C halaman panduan
+-> 18D copy status demo -> 18E hapus Driver.js -> 18F regresi/handoff
+```
+
+Screenshot mentah tidak boleh langsung dipublikasi. Asset final harus disanitasi, diberi panah atau
+kotak SVG statis, memiliki alt text, dan diuji dengan `agent-browser` pada desktop/mobile.
+
+Status terbaru 14 Agustus 2026: modul Panduan HRIS sudah memiliki daftar, pencarian, detail,
+navigasi sebelumnya/berikutnya, permission `hrd.guide.view`, dan migration `20260814010000`. Browser
+smoke desktop/mobile lulus. Screenshot produksi yang dianotasi masih menjadi pekerjaan `18B`;
+karena itu `18F`, `17E`, `17G`, dan `17F` belum boleh ditandai selesai hanya berdasarkan halaman
+placeholder.

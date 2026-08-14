@@ -1,57 +1,57 @@
-# 17F — Integrasi, Security, UAT, dan Handoff
+# 17F - Integrasi, Security, UAT, dan Handoff
 
-## Hasil akhir dan gate
+Status: **gate akhir; dijalankan setelah 17A, 18A-18F, 17E, dan 17G**.
 
-Integrasikan 17A–17E, jalankan regresi koperasi/HRIS, dan nyatakan production GO hanya bila backup
-restore drill disposable berhasil, migration pending/rollback teruji, Driver.js optional, status
-demo akurat, dan checklist packaging lengkap. Jika salah satu gate gagal, status NO-GO beserta alasan.
+## Hasil akhir dan acceptance criteria
 
-## Depends, query, ownership
+Integrasikan hardening production, halaman panduan, screenshot teranotasi, status demo, dan
+packaging. Production hanya boleh dinyatakan GO jika backup/restore drill, migration, updater,
+regresi visual, dan alur bisnis lulus.
 
-Depends on seluruh tahap 17. Jalankan `graphify query "migration backup driver tour demo readiness production UAT" --budget 5000`.
-Owned paths: dokumen integrasi, test/security/UAT, runbook, dan metadata handoff. Dilarang mengubah
-business logic tanpa defect terisolasi dan persetujuan.
+- Driver.js tidak dimuat dan tidak menjadi dependency production UX.
+- Panduan dapat dibuka sesuai role dan screenshot aman.
+- Status demo memakai bahasa yang dapat dipahami non-teknis.
+- Backup penuh, checksum, restore, migration, dan rollback teruji.
+- HTML tetap HTML, API tetap JSON, dan fungsi koperasi/HRIS tidak berubah.
+
+## Depends, Graphify, dan ownership
+
+`depends_on: [17A, 18A, 18B, 18C, 18D, 18E, 18F, 17E, 17G]`.
+
+Jalankan:
+
+```text
+graphify query "migration backup guide screenshot SVG status demo release UAT" --budget 4500
+```
+
+Owned paths: dokumen integrasi, test/security/UAT, runbook, dan metadata handoff. Perbaikan kode
+dikerjakan oleh owner tahap asal; jangan melakukan refactor besar pada tahap integrasi.
 
 ## Security matrix
 
-Uji Admin vs non-Admin, secret salah, CSRF salah, lock bersamaan, backup checksum rusak/hilang,
-binary tidak tersedia, migration gagal setelah backup, restore hanya latest verified, path traversal,
-dan output tidak membocorkan SQL/path/password. Uji asset Driver hilang dan selector hilang tanpa
-merusak page.
+Uji Admin versus non-Admin, secret salah, CSRF salah, lock bersamaan, checksum backup rusak/hilang,
+binary backup tidak tersedia, migration gagal setelah backup, restore latest verified, path
+traversal pada ZIP, asset SVG berisi script, dan output yang membocorkan SQL/path/password.
 
-## Browser/UAT
+## Browser dan visual
 
-Gunakan session terpisah `kjppt-preprod-17a-migration`, `17b-tour-foundation`, `17c-hris-tours`,
-`17d-dashboard-readiness`; visual wajib `agent-browser`. Viewport: 1440×900, 1024×768, 390×844,
-360×800. HTML tetap HTML, API tetap JSON, focus/contrast/reduced-motion diuji.
+Gunakan session terpisah:
 
-## Scope 17G
+```text
+kjppt-preprod-17a-migration
+kjppt-guide-18b-screenshot
+kjppt-guide-18c-pages
+kjppt-guide-18d-status-demo
+kjppt-guide-18e-driver-removal
+kjppt-guide-18f-regression
+```
 
-Sebelum production GO, scope `kjppt-preprod-17g-release` wajib membuktikan ZIP valid dapat
-diterapkan, manifest/checksum salah ditolak, path traversal ditolak, dan file yang sempat berubah
-dikembalikan ketika penerapan gagal. Updater stabil pada `deployment/` harus tetap dapat diakses
-setelah file aplikasi ditimpa; upload ZIP tidak menjalankan migration database otomatis.
+Gunakan viewport 1440x900, 1024x768, 390x844, dan 360x800. Evidence screenshot publik hanya
+boleh berasal dari asset 18B yang sudah disanitasi; jangan memasukkan credential atau browser
+state ke repository.
 
 ## Handoff
 
-Catat Graphify query/update, file, test command/result, checksum backup (bukan dump), defect yang
-tersisa, rollback plan, operator, dan rekomendasi. Setelah handoff: disable migration web, simpan
-bukti di luar repository, dan lanjut ke UAT/rollout 99 hanya bila NO-GO sudah terangkat.
-
-## Catatan validasi sesi 13 Agustus 2026
-
-Apache dan MySQL development sudah aktif. Smoke test dengan session terpisah berhasil:
-
-- `17a-migration`: halaman Migration Web HTML, status 31 migration/pending 0, backup verified,
-  checksum cocok, dan endpoint download HTTP 200.
-- `17b-tour-foundation`: Driver.js lokal, tour pertama, tombol Bantuan, dan viewport 390x844.
-- `17c-hris-tours`: halaman Karyawan, Absensi, Cuti, Lembur, Dinas, Payroll, dan Reporting tetap
-  HTML; tour Absensi tampil; tidak ada error browser.
-- `17d-dashboard-readiness`: alert dashboard dan modal status demo tampil serta dapat discroll.
-
-Restore disposable dan rollback batch melalui web **lulus** pada database temporary. Restore aktif
-tetap tidak dijalankan karena menimpa database development; production masih memerlukan gate UAT
-operasional lainnya sebelum GO.
-
-Catatan awal sebelum service dinyalakan sudah teratasi. Restore disposable dan rollback batch nyata
-tetap pending sesuai catatan di atas; jangan menganggap smoke test ini sebagai production GO.
+Catat Graphify query/update, file, test command/result, checksum backup (bukan dump), defect,
+rollback plan, operator, dan rekomendasi. Setelah gate lulus, disable migration web, simpan bukti
+di luar repository, lalu lanjutkan UAT/rollout 99.

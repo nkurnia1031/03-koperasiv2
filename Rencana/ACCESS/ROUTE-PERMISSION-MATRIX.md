@@ -4,7 +4,7 @@
 
 ## Ringkasan
 
-- Route aktif: **271** (`182` legacy, `86` HRD migrated, `3` blocked).
+- Route aktif: **273** (`182` legacy, `88` HRD migrated, `3` blocked).
 - Route publik yang diakui: **10**.
 - Route berisiko critical: **12**.
 - Legacy tanpa `akses`/`akses=null`: **12**; legacy dengan `akses=[]`: **1**.
@@ -104,6 +104,8 @@
 | HRD-Dashboard |  | app\HRD\Modules\Workspace\Controllers\WorkspaceController@Index | GET | html | hrd | hrd.workspace.access | view (view) | low | workspace: Dashboard HRD | migrated |
 | HRD-ESS |  | app\HRD\Modules\ESS\Controllers\EssController@Index | GET | html | hrd | hrd.ess.self | view (view) | low | ess: Beranda Saya | migrated |
 | HRD-ESS-Api |  | app\HRD\Modules\ESS\Controllers\EssController@StatusApi | GET | json | hrd | hrd.ess.self | view (view) | low |  | migrated |
+| HRD-Guide |  | app\HRD\Modules\Guide\Controllers\GuideController@Index | GET | html | hrd | hrd.guide.view | view (view) | low | guide: Panduan | migrated |
+| HRD-Guide-Detail |  | app\HRD\Modules\Guide\Controllers\GuideController@detail | GET | html | hrd | hrd.guide.view | view (view) | low |  | migrated |
 | HRD-Identity-Employees |  | app\HRD\Modules\Identity\Controllers\IdentityController@Index | GET | html | hrd | hrd.employee.view | view (view) | low |  | migrated |
 | HRD-Identity-Employees-Api |  | app\HRD\Modules\Identity\Controllers\IdentityController@IndexApi | GET | json | hrd | hrd.employee.view | view (view) | low |  | migrated |
 | HRD-Identity-Link |  | app\HRD\Modules\Identity\Controllers\IdentityController@link | POST | json | hrd | hrd.employee.manage | view (view) | low |  | migrated |
@@ -378,6 +380,8 @@
 - **HRD-Dashboard** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-ESS** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-ESS-Api** — Manifest HRD tervalidasi oleh ModuleRegistry.
+- **HRD-Guide** — Manifest HRD tervalidasi oleh ModuleRegistry.
+- **HRD-Guide-Detail** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Identity-Employees** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Identity-Employees-Api** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Identity-Link** — Manifest HRD tervalidasi oleh ModuleRegistry.

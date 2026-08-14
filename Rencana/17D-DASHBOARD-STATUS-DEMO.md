@@ -1,31 +1,40 @@
-# 17D — Dashboard dan Status Demo
+# 17D - Dashboard dan Status Demo
 
-Status: **katalog, komponen dashboard, dan smoke test modal status lulus pada 13 Agustus 2026**.
+Status: **katalog internal tersedia; copy publik dan halaman panduan dilanjutkan pada 18C-18D**.
 
 ## Hasil akhir
 
-`DemoReadinessCatalog` menjadi sumber tunggal status `ready`, `partial`, `not_ready`. Dashboard
-HRIS dan dashboard koperasi Admin/management menampilkan alert yang terlihat, jumlah gap, modal
-scrollable per modul, link tindakan, dan disclaimer data demo. Anggota biasa/karyawan ESS tidak
-melihat detail internal tanpa permission.
+`DemoReadinessCatalog` tetap menjadi sumber tunggal status internal. Dashboard HRIS dan dashboard
+koperasi Admin/management boleh menampilkan alert dan panel status, tetapi teks untuk pengguna
+umum harus dipresentasikan ulang sebagai:
 
-## Depends, query, ownership
+- `Siap dicoba`;
+- `Sedang disempurnakan`;
+- `Belum siap untuk penggunaan resmi`.
 
-Depends on rencana `07–13`, `99`, `PDF-CROSSCHECK-2026-08-11`, dan `17B`. Jalankan:
-`graphify query "dashboard Master WorkspaceController HRD readiness" --budget 3500`.
-Owned paths: `app/DemoReadinessCatalog.php`, dashboard controllers/views, component status, dan
-test readiness. Dilarang mengubah migration, Driver.js manager, dan workflow bisnis.
+Anggota biasa dan karyawan ESS tidak melihat detail internal tanpa permission.
 
-## Kontrak data
+## Kontrak internal
 
-Item memiliki `module`, `status`, `ready`, `gap`, `risk/recommendation`, `route`, `updated_at`.
-Katalog tidak mengakses data transaksi sensitif. View tidak membuat daftar gap sendiri. Status
-contoh yang wajib direkonsiliasi: QR signed/expiry, koreksi absensi, monitor Admin, retention foto,
-final payroll, slip PDF, pinjaman/kasbon, transfer bank, PPh21 Desember, laporan PDF, UAT perangkat,
-parallel payroll, dan sign-off production.
+Item internal memiliki `module`, status internal, fitur tersedia, gap, rekomendasi, route, dan
+tanggal pembaruan. Detail seperti QR signed/expiry, retention foto, rekonsiliasi pajak, parallel
+payroll, atau sign-off production boleh dipakai untuk checklist internal, tetapi tidak boleh tampil
+mentah kepada pengguna umum.
 
-## Verifikasi
+Presenter publik, copywriting, serta link ke panduan menjadi ownership `18D`. Screenshot panduan
+menjadi ownership `18B`; jangan membuat screenshot langsung dari modal status.
 
-Test audience Admin/management vs anggota/karyawan, modal keyboard/mobile, dead link, encoding,
-dan browser scope `kjppt-preprod-17d-dashboard-readiness`. Katalog wajib mencantumkan tanggal
-pembaruan dan tidak menyatakan production-ready sebelum gate 17F.
+## Depends, Graphify, dan batas
+
+Depends on rencana 07-13, 99, dan crosscheck PDF. Jalankan:
+
+```text
+graphify query "DemoReadinessCatalog dashboard status audience guide link" --budget 3000
+```
+
+Jangan mengubah migration, Driver.js manager, kamera/GPS, atau workflow bisnis pada tahap ini.
+
+## Verifikasi dan handoff
+
+Test audience Admin/management versus anggota/karyawan, modal/panel keyboard/mobile, dead link,
+encoding, dan status yang tidak mengklaim production-ready. Handoff berikutnya adalah `18A`.

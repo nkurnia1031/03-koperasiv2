@@ -37,9 +37,10 @@ Sumber dev: database `2023_03_koperasi_hartas` dari `.env`.
 
 ## Catatan HRD
 
-- Saat ini dev belum punya `hr_employees` demo yang siap login langsung.
-- Untuk uji HRD, pakai `Login as` dari Admin atau seed karyawan baru dari tahap demo.
-- `HRD_IMPERSONATION_ENABLED=true` diperlukan kalau mau menguji impersonation di production/demo.
+- Untuk membuat fixture HRD lintas modul, set `HRD_DEMO_FIXTURES_ENABLED=true` lalu jalankan
+  migration pending. Enam akun UAT non-anggota akan dibuat atau digunakan kembali secara idempotent.
+- Untuk uji HRD, gunakan `Login as` dari Admin; password akun demo dibuat acak dan tidak ditampilkan.
+- `HRD_IMPERSONATION_ENABLED=true` diperlukan untuk menguji `Login as` di production/demo.
 
 ## Aturan Konflik Kepentingan
 

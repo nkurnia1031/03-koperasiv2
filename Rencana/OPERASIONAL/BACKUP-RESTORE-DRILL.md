@@ -19,11 +19,12 @@ Backup development terakhir sebelum regresi akses:
 
 Backup tidak disalin ke repository dan tidak dilampirkan ke UAT.
 
-Backup terbaru sebelum provisioning fixture lokal:
+Backup terbaru sebelum provisioning fixture lokal (status baseline; bukan bukti drill disposable):
 
 - Path: `D:\Laragon\backups\panel.koperasi-ppt.com\99-uat-fixtures-before-20260812-151935.sql`
 - SHA-256: `d23a684a28d5f6f4bf2f50de1518d121b2a5839a21db94ed7c51be97ac52680c`
-- Status restore: belum diuji pada database disposable.
+- Status restore: belum diuji pada database disposable. Bukti drill yang lulus hanya berlaku untuk
+  temporary database dan backup yang disebut pada bagian **Bukti drill disposable** di bawah.
 
 ## Drill yang harus dijalankan oleh operator
 

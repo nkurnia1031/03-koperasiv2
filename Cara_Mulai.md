@@ -14,17 +14,30 @@ Pastikan Laragon dan MySQL berjalan serta `.env` menunjuk database development y
 
 ### Fixture demo lintas alur HRIS
 
-Fixture demo membutuhkan akun UAT non-anggota yang sudah dibuat oleh provisioning UAT. Setelah
-itu jalankan migration pending:
+Fixture demo bersifat synthetic dan hanya boleh diaktifkan pada development, local, atau
+staging yang memang dipakai untuk demo. Migration production tidak membutuhkan akun UAT dan
+akan melewati seed demo secara aman. Untuk production, tambahkan konfigurasi eksplisit berikut
+pada `.env` (jangan menimpa konfigurasi lain):
+
+```dotenv
+HRD_DEMO_FIXTURES_ENABLED='false'
+```
+
+Untuk development/demo, aktifkan seed berikut. Migration akan memastikan enam akun UAT non-anggota
+beserta role HRIS secara idempotent. Password akun dibuat acak dan tidak ditampilkan; gunakan
+**Login as** dari Admin untuk melihat alur sebagai karyawan. Jika akun UAT sudah ada, migration
+akan menggunakannya kembali.
 
 ```powershell
+$env:HRD_DEMO_FIXTURES_ENABLED = 'true'
 vendor\bin\phinx migrate -e development
 ```
 
 Migration `20260813010000_hr_demo_fixtures` mengisi data berprefix `DEMO-` untuk master
-organisasi, absensi, cuti/izin, lembur, perjalanan dinas, payroll draft, approval, notifikasi,
-audit, dan dashboard. Tidak ada akun anggota koperasi yang dibuat atau diubah. Untuk reseed di
-development, rollback migration tersebut lalu migrate kembali setelah membuat backup:
+organisasi, akun non-anggota UAT, absensi, cuti/izin, lembur, perjalanan dinas, payroll draft,
+approval, notifikasi, audit, dan dashboard. Tidak ada akun anggota koperasi yang dibuat atau
+diubah. Untuk reseed di development, rollback migration tersebut lalu migrate kembali setelah
+membuat backup:
 
 ```powershell
 vendor\bin\phinx rollback -e development -t 20260812100000
@@ -32,6 +45,11 @@ vendor\bin\phinx migrate -e development
 ```
 
 Fixture dicatat pada `hr_demo_fixture_registry` dan tidak boleh dihapus dengan SQL manual.
+
+Jika migration fixture sudah sempat tercatat `up` saat seed dinonaktifkan, data demo memang tidak
+dibuat. Untuk mengisi demo, rollback migration fixture ke migration sebelumnya lalu jalankan
+migrate kembali dengan flag `HRD_DEMO_FIXTURES_ENABLED=true`. Pada production, lakukan hanya
+setelah backup tervalidasi dan persetujuan Admin; matikan flag kembali setelah migration selesai.
 
 ## 2. Admin melengkapi karyawan
 
@@ -200,10 +218,12 @@ Jalankan Rencana/14C-SHELL-NAVIGASI-HRIS.md saja, lalu berhenti dan berikan reko
 Jangan langsung menjalankan beberapa tahap karena ownership, baseline, dan regresinya sengaja
 dipisahkan. Tahap `14A` dan `14B` sudah selesai; tahap aman berikut adalah `14C`.
 
-## 11. Hardening production tanpa SSH (rencana 17)
+## 11. Hardening production tanpa SSH
 
-Urutan kerja: `17A` migration/backup/rollback → `17B` fondasi Driver.js → `17C` tour HRIS →
-`17D` status demo → `17E` packaging → `17F` security/UAT. Untuk deployment, backup harus berhasil
+Urutan kerja terbaru: `17A` migration/backup/rollback → `18A` katalog panduan → `18B` screenshot
+dan anotasi → `18C` halaman panduan → `18D` copy status → `18E` penghapusan Driver.js → `18F`
+regresi panduan → `17E` packaging → `17G` updater ZIP → `17F` security/UAT. Untuk deployment,
+backup harus berhasil
 dan terverifikasi sebelum migration. Jika binary `mysqldump`/`mysql` atau folder backup privat tidak
 tersedia, hentikan proses.
 
@@ -230,7 +250,9 @@ composer.lock (bila digunakan)
 .htaccess (bila hosting memakainya)
 ```
 
-Asset Driver.js lokal berada di `assets/vendor/driver.js/` dan ikut di-upload.
+Halaman panduan menggunakan route `HRD-Guide` dan `HRD-Guide-Detail`. Asset screenshot final
+berada di `assets/guides/` setelah tahap 18B selesai. Driver.js sudah dinonaktifkan dari runtime;
+folder asset lama tidak menjadi dependency halaman.
 
 ### Jangan di-upload atau ditimpa
 
@@ -245,14 +267,35 @@ backup production, dan file konfigurasi server. Jangan upload `.git/`, `.agents/
 2. Upload manifest release tanpa mengganti `.env`/data production.
 3. Pastikan binary backup dan `MIGRATION_WEB_BACKUP_DIR` tersedia di luar web root.
 4. Aktifkan `MIGRATION_WEB_ENABLED` dan secret kuat sementara.
-5. Jalankan **Migrasi Pending**, lalu uji login, workspace, halaman HTML, API, dan logout.
-6. Matikan flag/secret dan simpan bukti release di luar repository.
+5. Untuk demo HRIS sementara, set `HRD_DEMO_FIXTURES_ENABLED=true` dan
+   `HRD_IMPERSONATION_ENABLED=true`, lalu jalankan **Migrasi Pending**. Akun demo dibuat sebagai
+   non-anggota; gunakan `Login as` Admin dan jangan membagikan kredensialnya.
+6. Uji login, workspace, halaman HTML, API, dan logout.
+7. Setelah demo selesai, set `HRD_DEMO_FIXTURES_ENABLED=false`,
+   `HRD_IMPERSONATION_ENABLED=false`, dan matikan flag/secret Migration Web.
 
-## 13. Tur Driver.js dan status demo
+Jika backup gagal, Migration Web sekarang membuat `migration-web-diagnostics.jsonl` di folder
+`MIGRATION_WEB_BACKUP_DIR` dan menampilkan blok **Log diagnosis terakhir**. Gunakan tombol
+**Salin log diagnosis**, lalu kirimkan seluruh teksnya. Log tidak berisi password, secret, atau isi SQL.
+Jika file log tidak dapat dibuat, teks diagnosis pada halaman tetap dapat disalin; periksa permission
+folder backup dan pastikan PHP dapat menulis ke folder tersebut.
 
-Driver.js versi lokal terpin pada `Rencana/17/UPSTREAM-DRIVERJS.md`; tidak menggunakan CDN. Tombol
-**Bantuan** menawarkan tour sesuai halaman dan action. Tour opsional: jika asset/target hilang,
-halaman tetap berjalan. Dashboard Admin/management menampilkan status fitur partial/belum tersedia;
+Diagnosis terakhir juga disimpan atomik sebagai `migration-web-diagnostic-latest.json`, sehingga
+diagnosis baru tetap terbaca walaupun file histori JSONL sudah berisi kegagalan sebelumnya. Jangan
+menghapus file JSONL untuk memaksa refresh; cukup muat ulang halaman setelah operasi selesai.
+
+Kegagalan saat menjalankan migration atau rollback juga dicatat pada file yang sama. File operasi
+`migration-web-operations.jsonl` menyimpan `diagnostic_id` agar setiap kegagalan dapat dicocokkan
+dengan detail teknisnya.
+
+## 13. Panduan penggunaan dan status demo
+
+Panduan dibuka saat diperlukan dari menu **Panduan**, bukan muncul sebagai tour otomatis. Daftar
+dan pencarian panduan tersedia di `HRD-Guide`; detail langkah tersedia di `HRD-Guide-Detail`.
+Screenshot produksi hanya boleh dipasang setelah disanitasi dan diberi kotak/panah langsung pada
+PNG menggunakan Python/Pillow di tahap 18B. Setiap langkah yang memiliki gambar harus menyediakan
+varian desktop/mobile dan manifest checksum. Dashboard Admin/management menampilkan status fitur
+dengan bahasa yang mudah dipahami;
 anggota dan karyawan ESS tidak melihat gap internal.
 
 Setiap agent tetap menjalankan Graphify sebelum membaca source. Pemeriksaan visual/e2e wajib memakai
@@ -297,6 +340,7 @@ diuji pada scope `Rencana/17G-UPLOAD-ZIP-STABLE-UPDATER.md`. Matikan kembali fla
 setelah deployment selesai. Jangan upload `.env` production atau menyimpan secret pada ZIP,
 URL, screenshot, log, atau repository.
 
-Urutan hardening production terbaru adalah `17A -> 17B -> 17C -> 17D -> 17E -> 17G -> 17F`.
-Tahap `17G` memastikan upload ZIP memakai updater stabil; migration database tetap dijalankan
+Urutan hardening production terbaru adalah `17A -> 18A -> 18B -> 18C -> 18D -> 18E -> 18F -> 17E -> 17G -> 17F`.
+Tahap `18` memastikan panduan screenshot menggantikan tour Driver.js; tahap `17G` memastikan
+upload ZIP memakai updater stabil; migration database tetap dijalankan
 terpisah setelah file release berhasil diverifikasi.

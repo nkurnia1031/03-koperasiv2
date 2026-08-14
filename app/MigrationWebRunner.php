@@ -136,9 +136,9 @@ final class MigrationWebRunner
                     'output' => $this->safeOutput($output->fetch()),
                 ];
             } catch (Throwable $exception) {
-                $this->recordFailedOperation($operationId, 'migrate', $actorId, $beforeVersions, $backup, $exception);
+                $diagnostic = $this->recordFailedOperation($operationId, 'migrate', $actorId, $beforeVersions, $backup, $exception);
                 throw new MigrationWebException(
-                    'Migration gagal setelah backup dibuat. Periksa status migration sebelum mengulangi operasi.',
+                    'Migration gagal setelah backup dibuat. Kode diagnosis: ' . ($diagnostic['diagnostic_id'] ?? 'tidak tersedia') . '. Periksa status migration sebelum mengulangi operasi.',
                     500
                 );
             }
@@ -212,9 +212,9 @@ final class MigrationWebRunner
                     'output' => $this->safeOutput($output->fetch()),
                 ];
             } catch (Throwable $exception) {
-                $this->recordFailedOperation($operationId, 'rollback', $actorId, $beforeVersions, $backup, $exception);
+                $diagnostic = $this->recordFailedOperation($operationId, 'rollback', $actorId, $beforeVersions, $backup, $exception);
                 throw new MigrationWebException(
-                    'Rollback gagal setelah backup dibuat. Periksa status migration dan gunakan backup terakhir jika diperlukan.',
+                    'Rollback gagal setelah backup dibuat. Kode diagnosis: ' . ($diagnostic['diagnostic_id'] ?? 'tidak tersedia') . '. Periksa status migration dan gunakan backup terakhir jika diperlukan.',
                     500
                 );
             }
@@ -412,9 +412,19 @@ final class MigrationWebRunner
         return strlen($output) > 2000 ? substr($output, -2000) : $output;
     }
 
-    /** @param list<int> $beforeVersions @param array<string, mixed> $backup */
-    private function recordFailedOperation(string $operationId, string $type, ?int $actorId, array $beforeVersions, array $backup, Throwable $exception): void
+    /** @param list<int> $beforeVersions @param array<string, mixed> $backup @return array<string, mixed> */
+    private function recordFailedOperation(string $operationId, string $type, ?int $actorId, array $beforeVersions, array $backup, Throwable $exception): array
     {
+        $diagnostic = [];
+        try {
+            $diagnostic = $this->backup->recordFailure('migration.' . $type, $exception, $actorId, [
+                'operation_id' => $operationId,
+                'backup_id' => $backup['backup_id'] ?? null,
+            ]);
+        } catch (Throwable $loggingException) {
+            error_log('[MigrationWeb] diagnostic failure log: ' . $loggingException->getMessage());
+        }
+
         try {
             $this->backup->appendOperation([
                 'operation_id' => $operationId,
@@ -425,9 +435,12 @@ final class MigrationWebRunner
                 'before_versions' => $beforeVersions,
                 'backup_id' => $backup['backup_id'] ?? null,
                 'error_class' => $exception::class,
+                'diagnostic_id' => $diagnostic['diagnostic_id'] ?? null,
             ]);
         } catch (Throwable $loggingException) {
             error_log('[MigrationWeb] failed operation log: ' . $loggingException->getMessage());
         }
+
+        return $diagnostic;
     }
 }

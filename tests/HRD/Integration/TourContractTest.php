@@ -8,13 +8,16 @@ use PHPUnit\Framework\TestCase;
 
 final class TourContractTest extends TestCase
 {
-    public function testTourAssetsUseLocalVendorAndManager(): void
+    public function testDriverRuntimeIsDisabledFromHrdLayout(): void
     {
         $root = dirname(__DIR__, 3);
-        self::assertFileExists($root . '/assets/vendor/driver.js/driver.js');
-        self::assertFileExists($root . '/assets/vendor/driver.js/driver.css');
-        self::assertFileExists($root . '/assets/mine/kjppt-tour-manager.js');
-        self::assertStringContainsString('localStorage', (string) file_get_contents($root . '/assets/mine/kjppt-tour-manager.js'));
-        self::assertStringNotContainsString('https://cdn', (string) file_get_contents($root . '/assets/mine/kjppt-tour-manager.js'));
+        $layout = (string) file_get_contents($root . '/views/Layout/html.blade.php');
+        $head = (string) file_get_contents($root . '/views/Layout/head.blade.php');
+
+        self::assertStringNotContainsString('assets/vendor/driver.js/', $layout);
+        self::assertStringNotContainsString('assets/mine/kjppt-tour-', $layout);
+        self::assertStringNotContainsString('data-tour-launcher', $layout);
+        self::assertStringNotContainsString('assets/vendor/driver.js/', $head);
+        self::assertStringNotContainsString('assets/mine/kjppt-tour.css', $head);
     }
 }

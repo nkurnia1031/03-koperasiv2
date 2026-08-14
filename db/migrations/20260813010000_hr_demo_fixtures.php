@@ -5,9 +5,16 @@ declare(strict_types=1);
 /**
  * Synthetic HRIS data for local/demo environments.
  *
- * Prerequisite: the UAT accounts from scripts/uat/ProvisionUatFixtures.php must
- * already exist. Every row created here uses a DEMO marker and can be removed
- * safely with `phinx rollback -e development` for this migration.
+ * The seed is deliberately opt-in in every environment. Production must be
+ * able to apply all schema migrations without receiving synthetic UAT accounts
+ * or demo transactions.
+ *
+ * When enabled, missing UAT accounts are created as non-member demo accounts.
+ * Existing non-member UAT accounts are reused; member accounts are rejected to
+ * preserve the conflict-of-interest boundary. Every synthetic row uses a DEMO
+ * marker and can be removed safely with `phinx rollback -e development` for
+ * this migration. Demo accounts are retained on rollback because they may have
+ * been used after provisioning.
  */
 final class HrDemoFixtures extends \Phinx\Migration\AbstractMigration
 {
@@ -15,6 +22,10 @@ final class HrDemoFixtures extends \Phinx\Migration\AbstractMigration
 
     public function up(): void
     {
+        if (!$this->demoFixturesEnabled()) {
+            return;
+        }
+
         $this->assertPrerequisites();
         $this->execute(<<<'SQL'
 CREATE TABLE IF NOT EXISTS hr_demo_fixture_registry (
@@ -30,6 +41,7 @@ SQL);
         $this->execute('START TRANSACTION');
         try {
             $this->seedMasters();
+            $this->seedDemoAccounts();
             $this->seedAttendance();
             $this->seedLeaveAndPermission();
             $this->seedOvertime();
@@ -85,6 +97,11 @@ SQL);
             $this->execute("DELETE FROM hr_outbox_events WHERE event_name='hr.demo.fixture.seeded'");
             $this->execute("DELETE FROM hr_audit_logs WHERE event_name='hr.demo.fixture.seeded'");
 
+            $this->execute("DELETE ar FROM hr_account_roles ar JOIN hr_demo_fixture_registry r ON r.entity_id=ar.id WHERE r.entity_type='account_role'");
+            $this->execute("DELETE ea FROM hr_employee_assignments ea JOIN hr_demo_fixture_registry r ON r.entity_id=ea.id WHERE r.entity_type='assignment'");
+            $this->execute("DELETE FROM hr_employees WHERE id IN (SELECT entity_id FROM hr_demo_fixture_registry WHERE entity_type='employee')");
+            $this->execute("DELETE FROM verifikasi WHERE idVerifikasi IN (SELECT entity_id FROM hr_demo_fixture_registry WHERE entity_type='verification')");
+
             $this->execute("DELETE sd FROM hr_schedule_days sd JOIN hr_demo_fixture_registry r ON r.entity_id=sd.schedule_id WHERE r.entity_type='schedule'");
             $this->execute("DELETE FROM hr_work_schedules WHERE id IN (SELECT entity_id FROM hr_demo_fixture_registry WHERE entity_type='schedule')");
             $this->execute("DELETE FROM hr_work_locations WHERE id IN (SELECT entity_id FROM hr_demo_fixture_registry WHERE entity_type='location')");
@@ -106,10 +123,148 @@ SQL);
                 throw new RuntimeException("Fixture demo membutuhkan tabel {$table}. Jalankan migration HRD terlebih dahulu.");
             }
         }
-        $count = (int) ($this->query("SELECT COUNT(*) FROM hr_employees WHERE employee_number LIKE 'UAT-EMP-%' AND deleted_at IS NULL")->fetchColumn() ?: 0);
-        if ($count < 1) {
-            throw new RuntimeException('Fixture demo membutuhkan akun/karyawan UAT. Jalankan scripts/uat/ProvisionUatFixtures.php terlebih dahulu.');
+        foreach (['anggota', 'verifikasi', 'hr_roles', 'hr_account_roles', 'hr_employee_assignments'] as $table) {
+            if (!$this->tableExists($table)) {
+                throw new RuntimeException("Fixture demo membutuhkan tabel {$table}. Jalankan migration HRD terlebih dahulu.");
+            }
         }
+    }
+
+    private function demoFixturesEnabled(): bool
+    {
+        $configured = $this->environmentValue('HRD_DEMO_FIXTURES_ENABLED');
+        return $configured !== '' && filter_var($configured, FILTER_VALIDATE_BOOLEAN);
+    }
+
+    private function environmentValue(string $key, string $default = ''): string
+    {
+        $value = $_ENV[$key] ?? getenv($key);
+        if (!is_string($value) || trim($value) === '') {
+            return $default;
+        }
+
+        return trim($value, " \t\n\r\0\x0B'\"");
+    }
+
+    private function seedDemoAccounts(): void
+    {
+        $actorId = $this->adminActorId();
+        $scheduleId = $this->idBy("SELECT id FROM hr_work_schedules WHERE code='DEMO-0800' AND deleted_at IS NULL LIMIT 1");
+
+        foreach ($this->demoAccountDefinitions() as $definition) {
+            $accountId = $this->ensureDemoAccount($definition);
+            $this->ensureDemoVerification($accountId, $actorId, $definition['key']);
+            $employeeId = $this->ensureDemoEmployee($accountId, $definition);
+            $this->ensureDemoAssignment($employeeId, $scheduleId, $definition['join_date'], $definition['key']);
+            $this->ensureDemoRole($accountId, 'employee', $actorId, $definition['key']);
+            $this->ensureDemoRole($accountId, $definition['role'], $actorId, $definition['key']);
+        }
+    }
+
+    /** @return list<array{key:string,role:string,name:string,worker_number:string,employee_number:string,email:string,join_date:string}> */
+    private function demoAccountDefinitions(): array
+    {
+        $roles = [
+            ['employee', 'Karyawan'],
+            ['manager', 'Manager'],
+            ['ketua', 'Ketua'],
+            ['bendahara', 'Bendahara'],
+            ['payroll_admin', 'Admin Payroll'],
+            ['auditor', 'Auditor'],
+        ];
+        $definitions = [];
+        foreach ($roles as [$role, $label]) {
+            $key = strtoupper(str_replace('_', '-', $role));
+            $definitions[] = [
+                'key' => $key,
+                'role' => $role,
+                'name' => 'UAT ' . $label,
+                'worker_number' => 'UAT-' . $key,
+                'employee_number' => 'UAT-EMP-' . $key,
+                'email' => 'uat.' . strtolower(str_replace('-', '.', $key)) . '@example.invalid',
+                'join_date' => '2026-01-01',
+            ];
+        }
+        return $definitions;
+    }
+
+    /** @param array{key:string,role:string,name:string,worker_number:string,employee_number:string,email:string,join_date:string} $definition */
+    private function ensureDemoAccount(array $definition): int
+    {
+        $statement = $this->query('SELECT idAnggota, noAnggota FROM anggota WHERE nomorPekerja='.$this->quote($definition['worker_number']).' LIMIT 1');
+        $row = $statement->fetch();
+        if (is_array($row)) {
+            if ($row['noAnggota'] !== null) {
+                throw new RuntimeException('Konflik kepentingan: akun '.$definition['worker_number'].' sudah merupakan anggota koperasi.');
+            }
+            return (int) $row['idAnggota'];
+        }
+
+        $now = date('Y-m-d H:i:s');
+        $password = bin2hex(random_bytes(32));
+        $this->execute(
+            'INSERT INTO anggota (noAnggota,nama,email,nomorPekerja,password,level,created_at,updated_at) VALUES (NULL,?,?,?,?,?,?,?)',
+            [$definition['name'], $definition['email'], $definition['worker_number'], password_hash($password, PASSWORD_DEFAULT), 'Karyawan', $now, $now]
+        );
+        $accountId = (int) $this->getAdapter()->getConnection()->lastInsertId();
+        $this->record('DEMO-ACCOUNT-'.$definition['key'], 'account', $accountId);
+        return $accountId;
+    }
+
+    private function adminActorId(): int
+    {
+        $id = $this->query("SELECT idAnggota FROM anggota WHERE LOWER(level)='admin' ORDER BY idAnggota LIMIT 1")->fetchColumn();
+        if ($id === false) {
+            throw new RuntimeException('Akun Admin diperlukan untuk membuat audit dan role fixture demo.');
+        }
+        return (int) $id;
+    }
+
+    private function ensureDemoVerification(int $accountId, int $actorId, string $key): void
+    {
+        $existing = $this->query("SELECT idVerifikasi FROM verifikasi WHERE idAnggota={$accountId} LIMIT 1")->fetchColumn();
+        if ($existing !== false) return;
+        $now = date('Y-m-d H:i:s');
+        $this->execute('INSERT INTO verifikasi (idAnggota,oleh,created_at,updated_at) VALUES (?,?,?,?)', [$accountId, $actorId, $now, $now]);
+        $id = (int) $this->getAdapter()->getConnection()->lastInsertId();
+        $this->record('DEMO-VERIFICATION-'.$key, 'verification', $id);
+    }
+
+    /** @param array{key:string,role:string,name:string,worker_number:string,employee_number:string,email:string,join_date:string} $definition */
+    private function ensureDemoEmployee(int $accountId, array $definition): int
+    {
+        $statement = $this->query("SELECT id, deleted_at FROM hr_employees WHERE idAnggota={$accountId} LIMIT 1");
+        $row = $statement->fetch();
+        if (is_array($row)) {
+            if ($row['deleted_at'] !== null) {
+                throw new RuntimeException('Employee fixture terarsip, pemulihan manual diperlukan: '.$definition['key']);
+            }
+            return (int) $row['id'];
+        }
+
+        $this->execute('INSERT INTO hr_employees (idAnggota,employee_number,employment_status,join_date) VALUES (?,?,?,?)', [$accountId, $definition['employee_number'], 'active', $definition['join_date']]);
+        $employeeId = (int) $this->getAdapter()->getConnection()->lastInsertId();
+        $this->record('DEMO-EMPLOYEE-'.$definition['key'], 'employee', $employeeId);
+        return $employeeId;
+    }
+
+    private function ensureDemoAssignment(int $employeeId, int $scheduleId, string $effectiveFrom, string $key): void
+    {
+        $existing = $this->query("SELECT id FROM hr_employee_assignments WHERE employee_id={$employeeId} AND effective_until IS NULL LIMIT 1")->fetchColumn();
+        if ($existing !== false) return;
+        $this->execute('INSERT INTO hr_employee_assignments (employee_id,schedule_id,effective_from,employment_type,status) VALUES (?,?,?,\'permanent\',\'active\')', [$employeeId, $scheduleId, $effectiveFrom]);
+        $assignmentId = (int) $this->getAdapter()->getConnection()->lastInsertId();
+        $this->record('DEMO-ASSIGNMENT-'.$key, 'assignment', $assignmentId);
+    }
+
+    private function ensureDemoRole(int $accountId, string $roleCode, int $actorId, string $key): void
+    {
+        $roleId = $this->idBy("SELECT id FROM hr_roles WHERE code=".$this->quote($roleCode)." AND is_active=1 AND deleted_at IS NULL LIMIT 1");
+        $existing = $this->query("SELECT id FROM hr_account_roles WHERE idAnggota={$accountId} AND role_id={$roleId} AND effective_until IS NULL LIMIT 1")->fetchColumn();
+        if ($existing !== false) return;
+        $this->execute('INSERT INTO hr_account_roles (idAnggota,role_id,effective_from,effective_until,assigned_by) VALUES (?,?,CURRENT_DATE(),NULL,?)', [$accountId, $roleId, $actorId]);
+        $assignmentId = (int) $this->getAdapter()->getConnection()->lastInsertId();
+        $this->record('DEMO-ROLE-'.$key.'-'.$roleCode, 'account_role', $assignmentId);
     }
 
     private function seedMasters(): void
@@ -164,7 +319,7 @@ SQL);
             $this->execute('INSERT INTO hr_leave_requests(employee_id,leave_type_id,start_date,end_date,requested_days,reason,status,submitted_at) VALUES (?,?,?,?,?,?,?,?)', [$employee, $annual, $today, date('Y-m-d', strtotime($today.' +1 day')), 2, 'DEMO-LEAVE-APPROVED: cuti demo untuk dashboard', 'approved', date('Y-m-d H:i:s')]);
             $id = (int) $this->query('SELECT id FROM hr_leave_requests WHERE reason LIKE \'DEMO-LEAVE-APPROVED:%\' ORDER BY id DESC LIMIT 1')->fetchColumn();
             $this->record('DEMO-LEAVE-APPROVED', 'leave_request', $id);
-            $this->execute('INSERT INTO hr_leave_days(request_id,leave_date,portion,minutes) VALUES (?,?,?,?),(?,?,?,?)', [$id, $today, 'full', 480, $id, date('Y-m-d', strtotime($today.' +1 day')), 'full', 480]);
+            $this->execute('INSERT INTO hr_leave_days(`request_id`,`leave_date`,`portion`,`minutes`) VALUES (?,?,?,?),(?,?,?,?)', [$id, $today, 'full', 480, $id, date('Y-m-d', strtotime($today.' +1 day')), 'full', 480]);
         }
         if (!$this->registryId('leave_request', 'DEMO-LEAVE-PENDING')) {
             $today = $this->today();

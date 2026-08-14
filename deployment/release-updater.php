@@ -231,7 +231,8 @@ function kjpptReleaseApply(string $root, string $privateRoot, array $env, mixed 
             }
         }
 
-        $result = ['release_id' => $releaseId, 'status' => 'committed', 'message' => 'ZIP release berhasil divalidasi dan diterapkan. Migration database tidak dijalankan otomatis.', 'files' => count($manifest['files']), 'deleted' => count($manifest['delete']), 'finished_at' => gmdate(DATE_ATOM)];
+        $runtimeCacheReset = kjpptReleaseResetRuntimeCache();
+        $result = ['release_id' => $releaseId, 'status' => 'committed', 'message' => 'ZIP release berhasil divalidasi dan diterapkan. Migration database tidak dijalankan otomatis.', 'files' => count($manifest['files']), 'deleted' => count($manifest['delete']), 'runtime_cache_reset' => $runtimeCacheReset, 'finished_at' => gmdate(DATE_ATOM)];
         kjpptReleaseWriteJson($statusPath, $result);
         kjpptReleaseWriteJson($privateRoot . DIRECTORY_SEPARATOR . 'latest.json', $result);
         kjpptReleaseAppendJournal($privateRoot, $result);
@@ -253,6 +254,21 @@ function kjpptReleaseApply(string $root, string $privateRoot, array $env, mixed 
             $zip->close();
         }
     }
+}
+
+/**
+ * Replaced PHP files can remain in a production OPcache with timestamp checks
+ * disabled. Reset it after the atomic release swap so the next request loads
+ * the new migration/controller source without requiring SSH or a PHP-FPM restart.
+ */
+function kjpptReleaseResetRuntimeCache(): bool
+{
+    clearstatcache(true);
+    if (!function_exists('opcache_reset')) {
+        return false;
+    }
+
+    return @opcache_reset();
 }
 
 /** @return list<string> */

@@ -11,15 +11,16 @@ data user, permission hosting, kredensial, browser state, dump, tests, `ref/`, `
 
 ## Depends, query, ownership
 
-Depends on `17A`, `17B`, `17D`. Jalankan `graphify query "production deployment manifest env migration asset" --budget 3500`.
+Depends on `17A`, `18F`, `17D`. Jalankan `graphify query "production deployment manifest env migration guide asset" --budget 3500`.
 Owned paths: `Cara_Mulai.md`, `Rencana/OPERASIONAL/RUNBOOK-ROLLOUT-ROLLBACK.md`, manifest release.
 Dilarang mengubah `.env`, vendor source, business schema, atau upload.
 
 ## Manifest wajib
 
 Upload `deployment/` sekali sebagai updater stabil, lalu upload `app/`, `assets/`, `db/migrations/`, `views/`, `vendor/`, `Link.php`, `index.php`,
-`phinx.php`, `composer.json`, `composer.lock` bila ada, `.htaccess` bila dipakai, dan asset Driver.js
-lokal. Jangan menimpa konfigurasi production.
+`phinx.php`, `composer.json`, `composer.lock` bila ada, `.htaccess` bila dipakai, dan asset panduan
+lokal di `assets/guides/`. Asset Driver.js tidak lagi menjadi bagian release setelah `18E`.
+Jangan menimpa konfigurasi production.
 
 Untuk release berikutnya, gunakan `php scripts/build-release-zip.php`. ZIP wajib memiliki
 `release-manifest.json`; folder `deployment/` tidak boleh masuk ZIP karena updater harus tetap
