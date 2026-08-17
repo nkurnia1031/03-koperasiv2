@@ -27,6 +27,7 @@ final class DesignSystemContractTest extends TestCase
             '--kj-color-brand: #135058',
             '--kj-color-brand-hover: #0f4147',
             '--kj-color-info: #2d8f9c',
+            '--kj-color-info-strong: #1f6f79',
             '--kj-color-cream: #f1f2b5',
             '--kj-color-canvas: #f5f7f6',
             '--kj-color-ink: #1f2933',

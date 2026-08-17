@@ -6,6 +6,9 @@
 
 namespace app;
 
+use app\Cooperative\Membership\MemberRegistrationService;
+use app\Cooperative\Membership\MembershipValidationException;
+use app\Cooperative\Finance\MemberFinanceSummaryService;
 use app\Model\Anggota as Anggotas;
 use app\Model\AnggotaNew;
 use app\Model\Highlights;
@@ -142,9 +145,6 @@ class Anggota
             'icon'  => 'fas fa-fw fa-user',
 
         ];
-        $total = file_get_contents('app/Model/total.php');
-        $total = json_decode($total, true);
-
         $data['data'] = new AnggotaNew;
         $where        = EasyStatement::open()->with(" idAnggota=?", $Session['admin']->idAnggota);
 
@@ -155,22 +155,29 @@ class Anggota
         }
         $data['data']->setStatement($where);
         $data['data']->all();
-        $data['data']->WithTotal();
         $data['data']->WithRek();
         $data['rekening'] = $this->models->Rekening;
         $data['anggota']  = $data['data'];
 
         $data['key']           = $data['data']->data->first();
-        $data['key']->shu      = DB::con()->run('select * from shu where idAnggota=? order by tahun asc', $data['key']->idAnggota);
-        $data['key']->tahunMax = collect($data['key']->shu)->max('tahun');
-        $data['key']->total    = 0;
-        // if (isset($total[$data['key']->nomorPekerja])) {
-        //     $data['key']->total = $total[$data['key']->nomorPekerja]['total'];
-        // }
         if (empty($data['key'])) {
             echo "<script>location.href = '$data[link]';</script>";
             die();
         } else {
+            $data['finance'] = (new MemberFinanceSummaryService())->forMember((int) $data['key']->idAnggota);
+            if ($data['finance'] === null) {
+                echo "<script>location.href = '$data[link]';</script>";
+                die();
+            }
+
+            $data['key']->totalWajib = $data['finance']['totals']['totalWajib'];
+            $data['key']->totalSim = $data['finance']['totals']['totalSim'];
+            $data['key']->simpananPokok = $data['finance']['totals']['simpananPokok'];
+            $data['key']->modalPenyertaan = $data['finance']['totals']['modalPenyertaan'];
+            $data['key']->shu = collect($data['finance']['shu']);
+            $data['key']->tahunMax = $data['finance']['latestShu']->tahun ?? null;
+            $data['key']->total = (int) ($data['key']->saldoAwal ?? 0);
+
             foreach ($data['anggota']->fields as $v => $k) {
                 $x                                = $data['key']->$v;
                 $data['anggota']->fields->$v->val = $x;
@@ -324,8 +331,21 @@ class Anggota
         // die();
 
         if ($Session['admin']->level == 'Anggota') {
-            echo "<script>location.href='Profil'</script>";
-            die();
+            $finance = (new MemberFinanceSummaryService())->forMember((int) $Session['admin']->idAnggota);
+            if ($finance === null) {
+                echo "<script>location.href='Profil'</script>";
+                die();
+            }
+
+            $data['key'] = $finance['member'];
+            $data['finance'] = $finance;
+
+            return $blade->run('Pages.Dashboard.Anggota', [
+                'data' => $data,
+                'Request' => $Request,
+                'Session' => $Session,
+                'id' => 'idAnggota',
+            ]);
         }
         $data['data'] = new AnggotaNew;
         $where        = EasyStatement::open()->with(" idAnggota=?", $Session['admin']->idAnggota);
@@ -508,6 +528,11 @@ class Anggota
                 echo "<script>location.href='Daftar'</script>";
                 die();
             }
+
+            if (strtolower((string) ($Request->aksi ?? 'insert')) === 'insert') {
+                $this->handlePublicRegistration($Request);
+                return;
+            }
         }
 
         $Anggota  = $this->models->Anggota;
@@ -639,6 +664,33 @@ class Anggota
             $GLOBALS['msg']->error("<strong>Gagal</strong>: " . $th->getMessage());
         }
         echo "<script>location.href='$link'</script>";
+    }
+
+    private function handlePublicRegistration($Request): void
+    {
+        $link = ($Request->link ?? '') === 'BerhasilDaftar' ? 'BerhasilDaftar' : 'Daftar';
+        try {
+            $service = new MemberRegistrationService(DB::con());
+            $result = $service->register($Request, $_FILES['input'] ?? []);
+            $GLOBALS['msg']->success(
+                'Pendaftaran diterima. Nomor referensi Anda ' . $result['noAnggota']
+                . '. Tunggu verifikasi Admin sebelum login.'
+            );
+        } catch (MembershipValidationException $exception) {
+            $messages = [];
+            foreach ($exception->errors() as $fieldErrors) {
+                foreach ($fieldErrors as $message) {
+                    $messages[] = $message;
+                }
+            }
+            $GLOBALS['msg']->error('<strong>Periksa kembali data:</strong> ' . implode(' ', $messages));
+            $link = 'Daftar';
+        } catch (\Throwable $exception) {
+            $GLOBALS['msg']->error('<strong>Pendaftaran belum tersimpan.</strong> Silakan coba lagi.');
+            $link = 'Daftar';
+        }
+
+        echo "<script>location.href='" . addslashes($link) . "'</script>";
     }
 
     protected function assertNoUmrohReferences($db, $idAnggota)

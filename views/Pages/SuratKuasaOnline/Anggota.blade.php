@@ -80,7 +80,7 @@
                         })
                         .catch(function(error) {
                             new Toast({
-                                message: error + "<br>",
+                                message: 'Surat kuasa belum dapat dikirim. Periksa koneksi lalu coba lagi.',
                                 type: 'danger'
                             });
 
@@ -162,7 +162,7 @@
             <div class="card o-hidden border-bottom-info shadow surat-kuasa-card">
                 <div class="card-header align-items-center justify-content-between d-flex py-3">
                     <span>
-                        <h6 class="m-0 font-weight-bold text-info">Surat Kuasa Online</h6>
+                        <h6 class="m-0 font-weight-bold text-info">Buat surat kuasa</h6>
                     </span>
                     <span>
                     </span>
@@ -170,6 +170,10 @@
                 <form @submit.prevent="onSubmit" id="form-input" method="POST">
 
                     <div class="card-body surat-kuasa-content px-3 px-md-5">
+                        <div class="alert alert-info small" role="status">
+                            <strong>Periksa data sebelum mengirim.</strong> Surat kuasa memakai tanda tangan yang tersimpan
+                            di profil Anda. Jika data belum sesuai, perbarui profil terlebih dahulu.
+                        </div>
                         <div style="padding-left: 4%;padding-right: 4%;">
                             @include('Komponen.Kop')
                         </div>
@@ -264,14 +268,13 @@
                             <span>
                                 <div class="custom-control custom-radio">
                                     <input type="radio" v-model="setuju" :value="true" id="customRadio1"
-                                        name="customRadio" class="custom-control-input">
+                                        name="customRadio" class="custom-control-input" required>
                                     <label class="custom-control-label" style="color: black" for="customRadio1"><strong>Saya
-                                            Meyetujui Tanpa Paksaan
-                                            Pihak Manapun</strong></label>
+                                            menyetujui tanpa paksaan pihak mana pun</strong></label>
                                 </div>
                             </span>
                             <button type="submit" v-if="setuju"
-                                class="btn  btn-info shadow text-white me-2">Submit</button>
+                                class="btn btn-info shadow text-white me-2">Kirim surat kuasa</button>
                         </div>
                     </div>
                 </form>

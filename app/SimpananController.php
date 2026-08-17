@@ -5,6 +5,7 @@ namespace app;
 use app\Model\Simpanan;
 use app\Model\AnggotaNew;
 use app\Model\Settings;
+use app\Cooperative\Data\CooperativeDataPolicy;
 
 use app\Fungsi;
 use app\DB;
@@ -436,6 +437,9 @@ class SimpananController
     }
     public function MassDelete($Request, $Session, $blade)
     {
+        $this->rejectFinancialDeletion();
+        return;
+
         try {
             $status = true;
             $model = new Simpanan;
@@ -501,6 +505,9 @@ class SimpananController
 
     public function HapusTahun($Request, $Session, $blade)
     {
+        $this->rejectFinancialDeletion();
+        return;
+
         try {
             $status = true;
             $model = new Simpanan;
@@ -561,6 +568,11 @@ class SimpananController
 
     public function CRUD($Request, $Session, $blade)
     {
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? '')) === 'DELETE') {
+            $this->rejectFinancialDeletion();
+            return;
+        }
+
         $status = true;
         $model = new Simpanan;
         foreach (['harga', 'harga2'] as $k) {
@@ -661,6 +673,13 @@ class SimpananController
         echo json_encode(
             ['status' => $status, 'data' => $out]
         );
+    }
+
+    private function rejectFinancialDeletion(): void
+    {
+        http_response_code(409);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(CooperativeDataPolicy::financialDeletionRejection());
     }
 }
 /*

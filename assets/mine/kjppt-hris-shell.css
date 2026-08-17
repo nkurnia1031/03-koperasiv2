@@ -213,6 +213,18 @@
     min-height: 2.35rem;
 }
 
+.hris-workspace .hris-workspace-switch {
+    border-color: var(--kj-color-brand, #135058);
+    color: var(--kj-color-brand, #135058);
+}
+
+.hris-workspace .hris-workspace-switch:hover,
+.hris-workspace .hris-workspace-switch:focus-visible {
+    background-color: var(--kj-color-brand, #135058);
+    border-color: var(--kj-color-brand, #135058);
+    color: #fff;
+}
+
 .hris-workspace .hris-main-content {
     margin: 0 auto;
     max-width: 92rem;
@@ -344,7 +356,7 @@
 
     .hris-workspace .hris-bottom-nav {
         align-items: stretch;
-        background: rgba(255, 255, 255, .98);
+        background: #fff;
         border-top: 1px solid var(--kj-color-border, #d9e2e1);
         bottom: 0;
         box-shadow: 0 -8px 24px rgba(31, 41, 51, .08);
@@ -376,7 +388,7 @@
     }
 
     .hris-workspace .hris-bottom-link i {
-        color: var(--kj-color-accent, #2d8f9c);
+        color: var(--kj-color-info-strong, #1f6f79);
         font-size: 1rem;
     }
 

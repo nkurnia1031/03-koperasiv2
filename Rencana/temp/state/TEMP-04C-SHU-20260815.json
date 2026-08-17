@@ -1,0 +1,35 @@
+{
+  "task": "TEMP-04C-SHU-20260815",
+  "status": "BLOCKED",
+  "attempt": 2,
+  "model": "direct-codex-agent-browser-pillow",
+  "files_changed": [
+    "test-results/temp/18b-koperasi-anggota/shu/raw/01-panel-shu.desktop.raw.png",
+    "test-results/temp/18b-koperasi-anggota/shu/raw/01-panel-shu.mobile.raw.png",
+    "test-results/temp/18b-koperasi-anggota/shu/raw.desktop.png",
+    "test-results/temp/18b-koperasi-anggota/shu/raw.mobile.png",
+    "test-results/temp/18b-koperasi-anggota/shu/annotate_shu.py",
+    "test-results/temp/18b-koperasi-anggota/shu/annotated/01-panel-shu.desktop.png",
+    "test-results/temp/18b-koperasi-anggota/shu/annotated/01-panel-shu.mobile.png"
+  ],
+  "tests": [
+    "agent-browser session kjppt-temp-18b-koperasi-anggota-shu loaded member-756350.json",
+    "agent-browser route SHU rendered HTML on desktop 1440x900 and mobile 390x844",
+    "DOM confirms empty state: Belum ada data SHU",
+    "DOM confirms member view has no Cetak or Excel action",
+    "agent-browser errors: PASS (no page errors reported)",
+    "No public asset generated because required data is unavailable"
+  ],
+  "blockers": [
+    "Data riwayat pembagian SHU untuk akun demo anggota 756350 kosong; tabel riwayat tidak ter-render.",
+    "Tombol Cetak dan Excel tidak tersedia untuk level Anggota.",
+    "Tidak boleh membuat screenshot tabel atau ekspor fiktif."
+  ],
+  "graphify": {
+    "query": "TEMP-04C SHU cooperative member guide route annual surplus distribution screenshot annotation",
+    "update": "graphify update . PASS; no code-graph topology changes detected"
+  },
+  "browser_scope": "kjppt-temp-18b-koperasi-anggota-shu",
+  "agy": "not used - temporary direct-execution policy",
+  "next_task": "TEMP-05A-COOP-ADMIN-UMRAH-20260815"
+}

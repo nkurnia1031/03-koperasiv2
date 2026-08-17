@@ -1,0 +1,43 @@
+{
+  "task": "TEMP-04A-UMRAH-20260815",
+  "status": "DONE",
+  "attempt": 2,
+  "model": "direct-codex-agent-browser-pillow",
+  "files_changed": [
+    "test-results/temp/18b-koperasi-anggota/umrah-simulation/annotate_umrah.py",
+    "test-results/temp/18b-koperasi-anggota/umrah-simulation/raw/01-paket.desktop.raw.png",
+    "test-results/temp/18b-koperasi-anggota/umrah-simulation/raw/01-paket.mobile.raw.png",
+    "test-results/temp/18b-koperasi-anggota/umrah-simulation/raw/02-pilihan-jadwal.desktop.raw.png",
+    "test-results/temp/18b-koperasi-anggota/umrah-simulation/raw/02-pilihan-jadwal.mobile.raw.png",
+    "test-results/temp/18b-koperasi-anggota/umrah-simulation/raw/03-dp.desktop.raw.png",
+    "test-results/temp/18b-koperasi-anggota/umrah-simulation/raw/03-dp.mobile.raw.png",
+    "test-results/temp/18b-koperasi-anggota/umrah-simulation/raw/04-ringkasan.desktop.raw.png",
+    "test-results/temp/18b-koperasi-anggota/umrah-simulation/raw/04-ringkasan.mobile.raw.png",
+    "assets/guides/coop-umrah-simulation/",
+    "test-results/temp/18b-koperasi-anggota/umrah-simulation/canonical-smoke-20260816/"
+  ],
+  "tests": [
+    "agent-browser member session kjppt-temp-18b-koperasi-anggota-umrah: TabunganUmroh rendered",
+    "agent-browser desktop: package, schedule, people, DP, result states captured",
+    "agent-browser mobile: package, schedule, people, DP, result states captured",
+    "agent-browser errors: PASS (no page errors reported)",
+    "python -m py_compile annotate_umrah.py: PASS",
+    "canonical annotate_screenshots.py smoke: PASS",
+    "manifest: PASS (4 steps, 8 images, dimensions and SHA-256 valid)",
+    "vendor/bin/phpunit tests/HRD/Guide --testdox: PASS (6 tests, 361 assertions)",
+    "manual visual review: PASS (desktop/mobile targets and member-name redaction checked)"
+  ],
+  "blockers": [],
+  "notes": [
+    "The current UI calculates duration automatically; no separate tenor input is exposed.",
+    "No interest request or transaction was submitted.",
+    "Member name was redacted from the public desktop asset."
+  ],
+  "graphify": {
+    "query": "TEMP-04A Umroh package simulation member guide capture route browser screenshot annotation assets",
+    "update": "graphify update . PASS (3817 nodes, 5396 edges, 474 communities; warnings limited to zero-node state/settings files)"
+  },
+  "browser_scope": "kjppt-temp-18b-koperasi-anggota-umrah",
+  "agy": "not used - temporary direct-execution policy",
+  "next_task": "TEMP-04B-SURAT-KUASA-20260815"
+}

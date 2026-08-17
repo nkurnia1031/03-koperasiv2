@@ -1,0 +1,99 @@
+{
+  "guide_id": "hrd-employee-create",
+  "method": "pillow-baked",
+  "annotation_version": "2026-08-16.1",
+  "source_viewports": {
+    "mobile": "390x844",
+    "desktop": "1440x900"
+  },
+  "steps": {
+    "01-daftar-karyawan": {
+      "target_label": "Daftar karyawan dan tombol Tambah Karyawan",
+      "instruction": "Buka menu Karyawan, periksa daftar singkat, lalu pilih Tambah Karyawan.",
+      "expected": "Form tambah karyawan terbuka tanpa mengubah data yang sudah ada.",
+      "if_problem": "Jika daftar kosong atau tombol tidak tersedia, periksa hak akses Admin HRD dan jangan membuat data lewat jalur lain.",
+      "variants": {
+        "desktop": {
+          "file": "01-daftar-karyawan.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "44e22a1703e9720224f126e65f365394752e9ac293f387ed9cdce484793f0893",
+          "source_raw": "01-daftar-karyawan.desktop.raw.png"
+        },
+        "mobile": {
+          "file": "01-daftar-karyawan.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "daf836ec58c9e4fa37c743f719b3064a1e65eaf206ef23fbe84a57b2ce32b69f",
+          "source_raw": "01-daftar-karyawan.mobile.raw.png"
+        }
+      }
+    },
+    "02-sumber-akun-dan-identitas": {
+      "target_label": "Sumber akun dan identitas awal",
+      "instruction": "Pilih Buat akun non-anggota atau Tautkan akun lama, lalu isi identitas awal yang diwajibkan.",
+      "expected": "Mode pembuatan akun dan kolom identitas sesuai dengan jenis karyawan yang dipilih.",
+      "if_problem": "Jangan mengisi password atau identitas menggunakan data contoh. Pastikan akun lama belum tertaut sebelum memilih mode tersebut.",
+      "variants": {
+        "desktop": {
+          "file": "02-sumber-akun-dan-identitas.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "bc102fa74854966ce568ead3f2d95f338591d6f3d0a5c33aa372d24f721e266a",
+          "source_raw": "02-tambah-karyawan.desktop.raw.png"
+        },
+        "mobile": {
+          "file": "02-sumber-akun-dan-identitas.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "ab7fc916d0b15c099c9d88c5d2b0755fcdcefa9eda15c54012a63bd49d2de2c0",
+          "source_raw": "02-tambah-karyawan.mobile.raw.png"
+        }
+      }
+    },
+    "03-data-kerja-organisasi-dan-gaji": {
+      "target_label": "Data ketenagakerjaan, organisasi, dan komponen gaji",
+      "instruction": "Lengkapi nomor karyawan, hubungan kerja, status, organisasi, jadwal, dan komponen gaji sesuai data resmi.",
+      "expected": "Bagian kerja dan organisasi terisi konsisten sebelum data disimpan.",
+      "if_problem": "Jika master organisasi belum tersedia, biarkan Belum ditetapkan dan jangan memilih nilai yang tidak sesuai. Data gaji hanya boleh diisi pengelola berwenang.",
+      "variants": {
+        "desktop": {
+          "file": "03-data-kerja-organisasi-dan-gaji.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "37f963b418b778fec22a87f142dbe5b1b91441cee9f72eef08798165cb90333a",
+          "source_raw": "03-form-ketenagakerjaan.desktop.raw.png"
+        },
+        "mobile": {
+          "file": "03-data-kerja-organisasi-dan-gaji.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "cfd9d9e8c2b008cae7e06fd31b4fda8e1fd399493a30249a6611fa73d92ee92c",
+          "source_raw": "03-data-kerja-organisasi.mobile.raw.png"
+        }
+      }
+    },
+    "04-simpan-karyawan": {
+      "target_label": "Simpan Karyawan",
+      "instruction": "Setelah seluruh kolom wajib diperiksa, pilih Simpan Karyawan satu kali.",
+      "expected": "Aplikasi memproses penyimpanan dan menampilkan hasil pada halaman daftar.",
+      "if_problem": "Jika validasi gagal, perbaiki kolom yang ditandai. Jika tersimpan tetapi daftar belum berubah, muat ulang sekali dan hubungi pengelola bila tetap belum terlihat.",
+      "variants": {
+        "desktop": {
+          "file": "04-simpan-karyawan.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "8aa8ae0cf15d0e7a4b4277f0509e1bac63fd2c2459800fa4aa20d0d0538504ea",
+          "source_raw": "03-form-ketenagakerjaan.desktop.raw.png"
+        },
+        "mobile": {
+          "file": "04-simpan-karyawan.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "0389172e16fe94f72fd0797ae3410340026e7666d0c73a4c68021a7eac8d7efc",
+          "source_raw": "03-form-ketenagakerjaan.mobile.raw.png"
+        }
+      }
+    }
+  }
+}

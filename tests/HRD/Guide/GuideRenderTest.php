@@ -46,8 +46,26 @@ final class GuideRenderTest extends TestCase
         self::assertStringContainsString('Izinkan lokasi', (string) $detail->body());
         self::assertStringContainsString('Kalau mengalami kendala', (string) $detail->body());
         self::assertStringContainsString('Panduan', (string) $detail->body());
+        self::assertStringContainsString('<picture', (string) $detail->body());
+        self::assertStringContainsString('assets/guides/hrd-attendance/08-riwayat-absensi.mobile.png', (string) $detail->body());
         self::assertStringNotContainsString('Screenshot panduan sedang disiapkan', (string) $detail->body());
         self::assertStringNotContainsString($this->cacheDirectory, (string) $detail->body());
+
+        $overtimeDetail = $controller->detail((object) ['key' => 'hrd-overtime'], $session, $blade);
+        self::assertSame(200, $overtimeDetail->status());
+        self::assertStringContainsString('Cara mengajukan dan mencatat lembur', (string) $overtimeDetail->body());
+        self::assertStringContainsString('Lengkapi uraian pekerjaan dan alasan lembur', (string) $overtimeDetail->body());
+        self::assertStringContainsString('Kalau mengalami kendala', (string) $overtimeDetail->body());
+        self::assertStringNotContainsString($this->cacheDirectory, (string) $overtimeDetail->body());
+
+        $adminUmrahDetail = $controller->detail((object) ['key' => 'coop-admin-umrah'], $session, $blade);
+        self::assertSame(200, $adminUmrahDetail->status());
+        self::assertStringContainsString('Cara memeriksa tabungan Umroh anggota', (string) $adminUmrahDetail->body());
+        self::assertStringContainsString('Buka detail dan baca tiket/setoran', (string) $adminUmrahDetail->body());
+        self::assertStringContainsString('assets/guides/coop-admin-umrah/04-status-dan-keamanan.mobile.png', (string) $adminUmrahDetail->body());
+        self::assertStringNotContainsString('Setoran anggota berhasil diverifikasi', (string) $adminUmrahDetail->body());
+        self::assertStringContainsString('Kalau mengalami kendala', (string) $adminUmrahDetail->body());
+        self::assertStringNotContainsString($this->cacheDirectory, (string) $adminUmrahDetail->body());
     }
 
     private function removeDirectory(string $directory): void

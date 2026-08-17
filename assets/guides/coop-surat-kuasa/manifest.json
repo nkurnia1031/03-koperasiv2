@@ -1,0 +1,42 @@
+{
+  "guide_id": "coop-surat-kuasa",
+  "status": "partial",
+  "method": "pillow-baked",
+  "annotation_version": "2026-08-16.1",
+  "source_viewports": {
+    "mobile": "390x844",
+    "desktop": "1440x900"
+  },
+  "data_policy": "member name, member number, employee number, and address redacted",
+  "notes": [
+    "The demo member already has a saved power-of-attorney document, so only the preview state was captured.",
+    "The create form and consent step require a member fixture without an existing document and were not fabricated.",
+    "The mobile preview shows the current document overflow; the guide calls out using horizontal scroll or desktop print."
+  ],
+  "steps": {
+    "01-pratinjau-surat": {
+      "target_label": "Pratinjau surat kuasa dan tombol Cetak",
+      "instruction": "Periksa isi pratinjau surat kuasa. Jika isinya benar, pilih Cetak untuk menyimpan atau mencetak dokumen.",
+      "expected": "Pratinjau menampilkan kop koperasi dan isi surat tanpa mengubah data anggota.",
+      "if_problem": "Jika yang dicari adalah formulir baru, gunakan akun demo yang belum memiliki surat kuasa. Pada mobile, geser dokumen secara horizontal atau gunakan desktop untuk mencetak.",
+      "variants": {
+        "desktop": {
+          "file": "01-pratinjau-surat.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "3e0da9a54318c6ac3080104cef3c9b6657b064323e01800eb9767a2fd51d5153",
+          "source_raw": "01-pratinjau.desktop.raw.png",
+          "alt_text": "Pratinjau surat kuasa koperasi dengan area data anggota disamarkan"
+        },
+        "mobile": {
+          "file": "01-pratinjau-surat.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "a129c78a94ac3ccf09d73ef842621183eec6252fc616d61f6a71937e795035e7",
+          "source_raw": "01-pratinjau.mobile.raw.png",
+          "alt_text": "Pratinjau surat kuasa koperasi dengan area data anggota disamarkan"
+        }
+      }
+    }
+  }
+}

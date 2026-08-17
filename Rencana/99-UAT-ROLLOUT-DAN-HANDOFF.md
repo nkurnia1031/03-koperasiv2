@@ -131,5 +131,11 @@ ditutup.
 ## Dependency pre-production
 
 UAT/rollout production bergantung pada `17F-INTEGRASI-SECURITY-UAT-HANDOFF.md`, yang memastikan
-17A–17E telah diverifikasi. Jangan menyatakan GO bila backup restore drill, migration rollback,
-packaging manual, atau security matrix masih pending.
+17A dan 18A–18F telah diverifikasi. Jangan menyatakan GO bila backup restore drill, migration rollback,
+upload manual, atau security matrix masih pending.
+
+## Status eksekusi lokal 2026-08-16
+
+UAT lokal diperbarui pada `Rencana/temp/handoff/TEMP-99-20260816.md`. Artefak UAT dan suite
+PHPUnit lulus, serta smoke browser pada route HRIS dan koperasi menghasilkan HTML tanpa overflow.
+Keputusan production tetap `NO-GO` sampai bukti operasional dan sign-off bisnis tersedia.

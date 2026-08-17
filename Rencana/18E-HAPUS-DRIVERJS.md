@@ -1,9 +1,6 @@
 # 18E - Hapus Driver.js Setelah Panduan Siap
 
-Status: **partial; Driver.js sudah dinonaktifkan dari runtime, asset lama dipertahankan sementara**.
-
-Penghapusan file asset dan pembersihan referensi lanjutan tetap menunggu halaman panduan `18C`
-dan regresi `18F` agar tidak menghilangkan bantuan sebelum penggantinya tersedia.
+Status: **selesai; Driver.js dan script tour dihapus sepenuhnya dari repository, seluruh bantuan digantikan oleh modul panduan internal 18C**.
 
 ## Hasil akhir dan acceptance criteria
 

@@ -1,0 +1,24 @@
+{
+  "task": "TEMP-03",
+  "status": "DONE",
+  "attempt": 2,
+  "model": "direct-codex-agent-browser-pillow",
+  "scopes": [
+    "TEMP-03A-DASHBOARD-20260815",
+    "TEMP-03B-EMPLOYEE-20260815",
+    "TEMP-03C-LOGIN-AS-20260815"
+  ],
+  "artifacts": [
+    "assets/guides/hrd-dashboard/",
+    "assets/guides/hrd-employee-create/",
+    "assets/guides/hrd-login-as/"
+  ],
+  "tests": [
+    "TEMP-03A dashboard capture and visual review PASS",
+    "TEMP-03B employee guide capture, manifest, and PHPUnit PASS",
+    "TEMP-03C Login as desktop/mobile flow and manifest PASS"
+  ],
+  "blockers": [],
+  "agy": "not used - temporary direct-execution policy",
+  "next_task": "TEMP-04A-UMRAH-20260815"
+}

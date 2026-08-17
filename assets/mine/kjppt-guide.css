@@ -2,10 +2,10 @@
 .guide-hero { border-left: 4px solid var(--kj-color-info); }
 .guide-card { transition: border-color var(--kj-motion-fast), box-shadow var(--kj-motion-fast), transform var(--kj-motion-fast); }
 .guide-card:hover { border-color: var(--kj-color-info); box-shadow: var(--kj-shadow-md); transform: translateY(-2px); }
-.guide-card__category { color: var(--kj-color-info); font-size: var(--kj-font-size-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.guide-card__category { color: var(--kj-color-info-strong); font-size: var(--kj-font-size-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .guide-card__title { color: var(--kj-color-ink); font-size: var(--kj-font-size-lg); margin: var(--kj-space-3) 0 var(--kj-space-2); }
 .guide-breadcrumb { align-items: center; display: flex; gap: .6rem; color: var(--kj-color-muted); font-size: var(--kj-font-size-sm); }
-.guide-breadcrumb a { color: var(--kj-color-info); }
+.guide-breadcrumb a { color: var(--kj-color-info-strong); }
 .guide-step .kj-panel__body { display: flex; gap: var(--kj-space-4); }
 .guide-step__number { align-items: center; background: var(--kj-color-info-soft); border-radius: 50%; color: var(--kj-color-brand); display: flex; flex: 0 0 2.5rem; font-weight: 700; height: 2.5rem; justify-content: center; }
 .guide-step__content { min-width: 0; width: 100%; }

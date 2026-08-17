@@ -1,0 +1,24 @@
+{
+  "task": "TEMP-02A-LEAVE-20260815",
+  "status": "DONE",
+  "attempt": 1,
+  "model": "direct-codex-agent-browser-pillow",
+  "files_changed": [
+    "assets/guides/hrd-leave/",
+    "test-results/temp/18b-hris-ess/leave/",
+    "Rencana/temp/work-orders/TEMP-02A-LEAVE-20260815.md",
+    "Rencana/temp/state/TEMP-02A-LEAVE-20260815.json",
+    "Rencana/temp/handoff/TEMP-02A-LEAVE-20260815.md"
+  ],
+  "tests": [
+    "agent-browser employee session kjppt-temp-18b-hris-ess-leave: page, modal, and history states verified",
+    "python annotate_leave.py: 8 PNG + manifest generated",
+    "python -m py_compile annotator: PASS",
+    "canonical annotate_screenshots.py smoke: PASS",
+    "desktop/mobile visual review via view_image: PASS",
+    "manifest SHA-256 and dimensions: PASS"
+  ],
+  "blockers": [],
+  "agy": "not used - temporary direct-execution policy",
+  "next_task": "TEMP-03 Admin capture"
+}

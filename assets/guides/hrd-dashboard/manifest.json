@@ -1,0 +1,62 @@
+{
+  "guide_id": "hrd-dashboard",
+  "method": "pillow-baked",
+  "annotation_version": "2026-08-15.1",
+  "source_viewports": {
+    "mobile": "390x844",
+    "desktop": "1440x900"
+  },
+  "steps": {
+    "01-buka-hris": {
+      "target_label": "Header hero workspace HRIS KJPPT",
+      "variants": {
+        "mobile": {
+          "file": "01-buka-hris.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "f62306e08ea5bbe43f384a385c0963ad21e2a34748d6facd81c1947cdbd9d0ad"
+        },
+        "desktop": {
+          "file": "01-buka-hris.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "62344312ab6cf0d2f9df36ed34d7ecbd46c707b4d357e26d78fc21eb85ae9c9b"
+        }
+      }
+    },
+    "02-berpindah-workspace": {
+      "target_label": "Tombol Kembali ke Kelola Koperasi",
+      "variants": {
+        "mobile": {
+          "file": "02-berpindah-workspace.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "9a85eb4ccc4d4ae96d7039a811c68d9f510853df73a055c1dc6635533c4167c5"
+        },
+        "desktop": {
+          "file": "02-berpindah-workspace.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "b1a9f1db7c9f301e86aba4126b10e16eedf8b4f6e90639ff50327bf8c92bbba9"
+        }
+      }
+    },
+    "03-pilih-modul": {
+      "target_label": "Pilihan kartu modul kerja",
+      "variants": {
+        "mobile": {
+          "file": "03-pilih-modul.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "d2d0e73a531697f2969ec27728ac191b82b3f637d491ed536d22f43f85adbd1d"
+        },
+        "desktop": {
+          "file": "03-pilih-modul.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "e81f43abba9c474e24e25ef73225d4103bce06e99113a0324a25468be8617b28"
+        }
+      }
+    }
+  }
+}

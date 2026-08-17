@@ -151,7 +151,6 @@ final class MigrationWebController
             'result' => $result,
             'error' => $error,
             'migrationCsrf' => (new CsrfGuard('_migration_web_csrf'))->token(),
-            'releaseUpload' => $runner->releaseUploadToken(),
             'Session' => $_SESSION,
             'Request' => null,
         ]);

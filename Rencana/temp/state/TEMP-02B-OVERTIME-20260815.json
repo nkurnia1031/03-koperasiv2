@@ -1,0 +1,20 @@
+{
+  "task": "TEMP-02B-OVERTIME-20260815",
+  "status": "DONE",
+  "attempt": 3,
+  "model": "direct-codex-pillow",
+  "files_changed": [
+    "assets/guides/hrd-overtime/*.png",
+    "assets/guides/hrd-overtime/manifest.json",
+    "test-results/temp/18b-hris-ess/overtime/annotate_overtime.py"
+  ],
+  "tests": [
+    "agent-browser raw capture reused after supervisor visual inspection",
+    "Pillow generated four annotated desktop/mobile pairs",
+    "manifest dimensions and SHA-256 checksums validated",
+    "canonical Absensi annotator smoke check passed in isolated output"
+  ],
+  "agy": "not used - temporary direct-execution policy",
+  "blockers": [],
+  "next_task": "TEMP-02C-BUSINESS-TRIP-20260815"
+}

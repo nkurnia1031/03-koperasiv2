@@ -9,13 +9,12 @@
 @endphp
 @include('Layout.head')
 
-<body id="page-top" class="{{ $isHrdWorkspace ? 'kj-app hris-workspace' : 'bg-1' }} {{ (!$isHrdWorkspace && isset($Session['admin'])) ? 'cooperative-workspace' : '' }}">
+<body id="page-top" class="{{ $isHrdWorkspace ? 'kj-app hris-workspace' : 'cooperative-workspace' }} {{ (($data['link'] ?? '') === 'Migration-Web') ? 'migration-web-page' : '' }}">
     @if ($isHrdWorkspace)
     <a class="kj-skip-link" href="#main-content">Lewati ke konten utama</a>
     @endif
 
-    <div id="wrapper" class="{{ $isHrdWorkspace ? 'hris-shell' : 'bg-1 rounded' }}"
-        @if (!$isHrdWorkspace) style="padding-right: 2vw;padding-left: 2vw;padding-top: 3vh;padding-bottom: 3vh;" @endif>
+    <div id="wrapper" class="{{ $isHrdWorkspace ? 'hris-shell' : 'cooperative-shell' }}">
 
         @if ($isHrdWorkspace)
             @include('Layout.sidebar.HRD')
@@ -28,15 +27,18 @@
             @include('Layout.sidebar.MobileCooperative')
         @else
             @include('Layout.sidebar.tamu')
+            @include('Layout.sidebar.MobileCooperative')
         @endif
 
         @if ($isHrdWorkspace)
         <button type="button" class="hris-drawer-backdrop" id="hrisDrawerBackdrop" aria-label="Tutup menu" hidden></button>
+        @else
+        <button type="button" class="cooperative-drawer-backdrop" id="cooperativeDrawerBackdrop" aria-label="Tutup menu" hidden></button>
         @endif
 
         <div id="content-wrapper" class="d-flex flex-column {{ $isHrdWorkspace ? 'hris-content-wrapper' : 'rounded-right shadow-lg' }}">
             <div id="content">
-                <nav class="navbar navbar-expand navbar-light bg-white topbar {{ $isHrdWorkspace ? 'hris-topbar' : 'mb-4 static-top shadow' }}" aria-label="Bilah atas">
+                <nav class="navbar navbar-expand navbar-light bg-white topbar {{ $isHrdWorkspace ? 'hris-topbar' : 'cooperative-topbar' }}" aria-label="Bilah atas">
                     <div class="d-flex align-items-center min-width-0">
                         <button id="sidebarToggleTop" class="btn btn-link rounded-circle mr-3" type="button"
                             aria-label="Buka atau tutup menu" aria-controls="accordionSidebar" aria-expanded="false">
@@ -93,7 +95,7 @@
                             <li class="nav-item no-arrow ml-0">
                                 <span class="nav-link"><span class="btn btn-outline-dark d-none d-lg-block" id="datetime">Selamat Datang, <strong>Pengunjung</strong></span></span>
                             </li>
-                            <div class="topbar-divider d-none d-sm-block mr-0"></div>
+                            <li class="topbar-divider d-none d-sm-block mr-0" aria-hidden="true"></li>
                             <li class="nav-item d-none d-lg-block no-arrow ml-0">
                                 <span class="nav-link">
                                     <span class="d-flex flex-column">
@@ -122,14 +124,14 @@
                     @yield('isi')
                 </main>
                 @else
-                <div class="container-fluid">
+                <main id="main-content" class="container-fluid cooperative-main-content" tabindex="-1">
                     {{ $GLOBALS['msg']->display() }}
                     @yield('isi')
-                </div>
+                </main>
                 @endif
             </div>
 
-            <footer class="sticky-footer bg-white {{ $isHrdWorkspace ? 'hris-footer' : '' }}">
+            <footer class="sticky-footer bg-white {{ $isHrdWorkspace ? 'hris-footer' : 'cooperative-footer' }}">
                 <div class="container my-auto">
                     <div class="copyright text-center my-auto">
                         <span>&copy; Koperasi Jasa Pekerja Putri Tujuh {{ date('Y') }}{{ $isHrdWorkspace ? ' · HRIS KJPPT' : '' }}</span>
@@ -169,28 +171,8 @@
     <script src="assets/mine/kjppt-ui.js"></script>
     <script src="assets/mine/kjppt-hris-shell.js"></script>
     @endif
-    @if (!$isHrdWorkspace && isset($Session['admin']))
-    <script>
-        (function () {
-            var sidebar = document.getElementById('accordionSidebar');
-            var menuButton = document.getElementById('cooperativeMobileMenuButton');
-            var topToggle = document.getElementById('sidebarToggleTop');
-            var mobileQuery = window.matchMedia('(max-width: 991.98px)');
-            function resetMobileSidebar() {
-                if (sidebar && mobileQuery.matches) sidebar.classList.remove('toggled', 'mobile-open');
-            }
-            resetMobileSidebar();
-            if (mobileQuery.addEventListener) mobileQuery.addEventListener('change', resetMobileSidebar);
-            if (topToggle && sidebar) {
-                topToggle.addEventListener('click', function () {
-                    if (mobileQuery.matches) sidebar.classList.toggle('mobile-open');
-                });
-            }
-            if (menuButton && topToggle) {
-                menuButton.addEventListener('click', function () { topToggle.click(); });
-            }
-        })();
-    </script>
+    @if (!$isHrdWorkspace)
+    <script src="assets/mine/kjppt-cooperative-shell.js"></script>
     @endif
 </body>
 </html>

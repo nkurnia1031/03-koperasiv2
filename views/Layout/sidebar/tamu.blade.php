@@ -1,11 +1,14 @@
-<ul class="navbar-nav bg-3 shadow sidebar rounded-left sidebar-dark accordion"
-    style="background-size: cover;" id="accordionSidebar">
+<nav class="cooperative-sidebar-landmark" aria-label="Navigasi koperasi">
+<ul class="navbar-nav bg-3 shadow sidebar rounded-left sidebar-dark accordion cooperative-sidebar"
+    id="accordionSidebar" role="list" aria-label="Navigasi koperasi">
     <!-- Sidebar - Brand -->
-    <div class="py-2 px-0 rounded-left" style="background: #F1F2B5">
-        <img src="upload/logo.png" alt="..." class=" img-fluid shadow-lg ">
-    </div>
+    <li class="sidebar-static-item p-0">
+        <div class="cooperative-sidebar-brand">
+            <img src="upload/logo.png" alt="Logo Koperasi Pekerja Putri Tujuh" class="cooperative-sidebar-logo">
+        </div>
+    </li>
     <!-- Divider -->
-    <hr class="sidebar-divider my-0">
+    <li class="sidebar-static-item"><hr class="sidebar-divider my-0"></li>
     <!-- Nav Item - Dashboard -->
     <li class="nav-item <?php if ($data['link'] == 'Daftar'): ?> active <?php endif;?> ">
         <a class="nav-link text-white" href="Daftar">
@@ -19,9 +22,10 @@
     </li>
     <!-- Divider -->
     <!-- Divider -->
-    <hr class="sidebar-divider d-none d-md-block">
+    <li class="sidebar-static-item"><hr class="sidebar-divider d-none d-md-block"></li>
     <!-- Sidebar Toggler (Sidebar) -->
-    <div class="text-center d-none d-md-inline">
+    <li class="sidebar-static-item text-center d-none d-md-inline">
         <button style="display: none;" class="rounded-circle border-0" id="sidebarToggle"></button>
-    </div>
+    </li>
 </ul>
+</nav>

@@ -9,11 +9,34 @@
     $migrationCount = count($status['migrations'] ?? []);
     $diagnostic = $backup['last_diagnostic'] ?? $backup['diagnostic'] ?? null;
 @endphp
-<div class="row justify-content-center">
+@section('css')
+<style>
+    body.migration-web-page .topbar h5,
+    body.migration-web-page .topbar .text-gray-600,
+    body.migration-web-page .migration-web-content,
+    body.migration-web-page .migration-web-content h1,
+    body.migration-web-page .migration-web-content h2,
+    body.migration-web-page .migration-web-content label,
+    body.migration-web-page .migration-web-content strong,
+    body.migration-web-page .migration-web-content .text-muted,
+    body.migration-web-page .migration-web-content .text-success { color: #1f2933 !important; }
+    body.migration-web-page .migration-web-content .badge-success,
+    body.migration-web-page .migration-web-content .btn-info,
+    body.migration-web-page .migration-web-content .btn-outline-info,
+    body.migration-web-page .migration-web-content .btn-outline-secondary,
+    body.migration-web-page .migration-web-content table,
+    body.migration-web-page .migration-web-content th,
+    body.migration-web-page .migration-web-content td { color: #1f2933 !important; }
+    body.migration-web-page .copyright { color: #1f2933 !important; }
+    body.migration-web-page .migration-web-content textarea { color: #1f2933 !important; }
+    body.migration-web-page .migration-web-content .btn-outline-danger { color: #a61b1b !important; }
+</style>
+@endsection
+<div class="row justify-content-center migration-web-content">
     <div class="col-12 col-xl-10">
         <div class="card shadow-sm border-0 mb-4">
             <div class="card-header bg-white d-flex flex-wrap align-items-center justify-content-between">
-                <div><h5 class="mb-1"><i class="fas fa-database text-info mr-2" aria-hidden="true"></i>Migration Deployment</h5><small class="text-muted">Operasi schema hanya untuk Admin dan dilakukan pada database aktif.</small></div>
+                <div><h1 class="h5 mb-1"><i class="fas fa-database text-info mr-2" aria-hidden="true"></i>Migration Deployment</h1><small class="text-muted">Operasi schema hanya untuk Admin dan dilakukan pada database aktif.</small></div>
                 <span class="badge badge-{{ ($status['enabled'] ?? false) ? 'success' : 'secondary' }}">{{ ($status['enabled'] ?? false) ? 'Aktif sementara' : 'Nonaktif' }}</span>
             </div>
             <div class="card-body">
@@ -47,6 +70,7 @@
                             </div>
                             <div class="card-body">
                                 <p class="small text-muted mb-2">Salin teks berikut dan kirimkan kepada administrator. Secret, password, dan isi database tidak dicatat.</p>
+                                <label for="migrationDiagnostic" class="sr-only">Log diagnosis yang dapat disalin</label>
                                 <textarea id="migrationDiagnostic" class="form-control text-monospace small" rows="8" readonly>{{ $diagnostic['copy_text'] }}</textarea>
                                 <button type="button" class="btn btn-outline-danger btn-sm mt-2" data-copy-target="migrationDiagnostic"><i class="fas fa-copy mr-1" aria-hidden="true"></i>Salin log diagnosis</button>
                                 @if (($diagnostic['logged'] ?? false) === true)
@@ -97,7 +121,7 @@
 
                     <div class="card bg-light border-0 mb-3">
                         <div class="card-body">
-                            <h6 class="font-weight-bold">Backup dan pemulihan</h6>
+                            <h2 class="h6 font-weight-bold">Backup dan pemulihan</h2>
                             <div class="d-flex flex-wrap align-items-end">
                                 <form method="post" action="Migration-Web-Backup" class="mr-2 mb-2" onsubmit="return confirm('Buat backup database penuh sekarang?');">
                                     <input type="hidden" name="_migration_csrf" value="{{ $migrationCsrf }}">
@@ -123,35 +147,13 @@
                         </div>
                     </div>
 
-                    <div class="card border-primary mb-3">
-                        <div class="card-header bg-white"><strong><i class="fas fa-file-archive text-primary mr-1" aria-hidden="true"></i>Upload ZIP Release</strong></div>
-                        <div class="card-body">
-                            <p class="small text-muted mb-2">Upload ZIP menerapkan file aplikasi yang telah ditandatangani manifest. Updater stabil berada di <code>deployment/</code> dan sengaja tidak boleh ikut masuk ZIP, sehingga proses tetap berjalan walaupun <code>index.php</code>, controller, atau view sedang diganti.</p>
-                            <div class="alert alert-warning small"><strong>Database tidak disentuh otomatis.</strong> Setelah file berhasil diterapkan, lakukan pemeriksaan halaman lalu gunakan <strong>Migrasi Pending</strong> untuk migration database. Backup database tetap wajib dibuat sebelum migrasi.</div>
-                            @if (is_array($releaseUpload))
-                                <form method="post" action="deployment/release-updater.php" enctype="multipart/form-data" autocomplete="off">
-                                    <input type="hidden" name="_migration_csrf" value="{{ $migrationCsrf }}">
-                                    <input type="hidden" name="_release_timestamp" value="{{ $releaseUpload['timestamp'] ?? '' }}">
-                                    <input type="hidden" name="_release_token" value="{{ $releaseUpload['token'] ?? '' }}">
-                                    <div class="form-row align-items-end">
-                                        <div class="col-md-5 mb-2"><label for="releaseZip">ZIP release</label><input id="releaseZip" name="release_zip" type="file" class="form-control-file" accept=".zip,application/zip" required><small class="form-text text-muted">Wajib berisi <code>release-manifest.json</code> dan checksum setiap file.</small></div>
-                                        <div class="col-md-4 mb-2"><label for="releaseSecret">Migration secret</label><input id="releaseSecret" name="migration_secret" type="password" class="form-control" minlength="32" autocomplete="current-password" required></div>
-                                        <div class="col-md-3 mb-2"><button type="submit" class="btn btn-primary btn-block"><i class="fas fa-upload mr-1" aria-hidden="true"></i>Validasi &amp; Terapkan</button></div>
-                                    </div>
-                                </form>
-                            @else
-                                <div class="alert alert-secondary mb-0">Updater ZIP aktif setelah <code>MIGRATION_WEB_ENABLED=true</code> dan secret minimal 32 karakter. Pastikan folder release privat sudah dikonfigurasi di luar web root.</div>
-                            @endif
-                        </div>
-                    </div>
-
                     <form method="post" action="Migration-Web-Debug" autocomplete="off" class="mb-4">
                         <input type="hidden" name="_migration_csrf" value="{{ $migrationCsrf }}">
                         <div class="form-row align-items-end"><div class="col-md-8"><label for="debugMigrationSecret">Secret untuk diagnosis</label><input id="debugMigrationSecret" name="migration_secret" type="password" class="form-control" required minlength="32" autocomplete="off"></div><div class="col-md-4 mt-2 mt-md-0"><button type="submit" class="btn btn-outline-secondary"><i class="fas fa-stethoscope mr-1" aria-hidden="true"></i>Lihat Diagnosis Session</button></div></div>
                     </form>
 
                     @if (!empty($status['migrations']))
-                        <h6>Daftar Migration</h6>
+                        <h2 class="h6">Daftar Migration</h2>
                         <div class="table-responsive"><table class="table table-sm table-striped"><thead><tr><th>Status</th><th>ID</th><th>Nama</th></tr></thead><tbody>@foreach ($status['migrations'] as $migration)<tr><td><span class="badge badge-{{ ($migration['migration_status'] ?? '') === 'down' ? 'warning' : 'success' }}">{{ $migration['migration_status'] ?? '-' }}</span></td><td>{{ trim($migration['migration_id'] ?? '-') }}</td><td>{{ $migration['migration_name'] ?? '-' }}</td></tr>@endforeach</tbody></table></div>
                     @endif
                 @endif

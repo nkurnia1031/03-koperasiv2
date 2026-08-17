@@ -35,13 +35,25 @@ class SuratKuasaOnline extends ModelNew
 
     public function ProsesField($Request)
     {
+        $actor = $_SESSION['admin'] ?? null;
+        $idAnggota = (int) ($actor->idAnggota ?? 0);
+        if ($idAnggota <= 0) {
+            throw new \InvalidArgumentException('Sesi anggota tidak valid. Silakan login kembali.');
+        }
 
-        // $Request->input->AnggotaHadir = implode(';', $Request->input->AnggotaHadir);
-        if (empty($Request->input->ttd)) {
+        $signature = $this->getMemberSignature($idAnggota);
+        if ($signature === '') {
             throw new \InvalidArgumentException('Tanda tangan anggota wajib tersedia sebelum surat kuasa disimpan.');
         }
 
-        $Request->input->idAnggota = $_SESSION['admin']->idAnggota;
+        $isUpdate = !empty($Request->update) || !empty($Request->key);
+        if (!$isUpdate && $this->hasExistingLetter($idAnggota)) {
+            throw new \InvalidArgumentException('Surat kuasa Anda sudah tersimpan. Buka halaman riwayat untuk mencetaknya.');
+        }
+
+        // Ambil tanda tangan dari profil server, bukan dari hidden input browser.
+        $Request->input->ttd = $signature;
+        $Request->input->idAnggota = $idAnggota;
         $Request->input->created_at = date('Y-m-d H:i:s');
 
         $fields = array_keys(get_object_vars($this->fields));
@@ -52,6 +64,24 @@ class SuratKuasaOnline extends ModelNew
         //     $input = $input->except(['idPengurus', 'ttdPengurus', 'tanggapan ']);
         // }
         return $input->toArray();;
+    }
+
+    private function getMemberSignature(int $idAnggota): string
+    {
+        $signature = $this->getDB()->single(
+            'SELECT tandaTangan FROM anggota WHERE idAnggota = ?',
+            [$idAnggota]
+        );
+
+        return trim((string) $signature);
+    }
+
+    private function hasExistingLetter(int $idAnggota): bool
+    {
+        return (bool) $this->getDB()->single(
+            'SELECT idAnggota FROM surat_kuasa WHERE idAnggota = ? LIMIT 1',
+            [$idAnggota]
+        );
     }
     static public function getIds()
     {

@@ -1,0 +1,29 @@
+{
+  "task": "TEMP-07-20260815",
+  "status": "DONE",
+  "attempt": 2,
+  "model": "direct Codex + agent-browser + Playwright",
+  "files_changed": [
+    "test-results/temp/18f-regression/guide-index-*.png",
+    "test-results/temp/18f-regression/guide-detail-dashboard-*.png",
+    "test-results/temp/18f-regression/guide-detail-attendance-*.png",
+    "tests/browser/guide.spec.js"
+  ],
+  "tests": [
+    "agent-browser captured index, hrd-dashboard, and hrd-attendance at 1440x900, 1024x768, 390x844, 360x800",
+    "agent-browser evidence dimensions: PASS (12 screenshots)",
+    "agent-browser route HTML, picture sources, alt text, image load, navigation, and errors: PASS",
+    "Playwright guide.spec.js desktop/tablet/mobile: 3 passed",
+    "visual inspection of desktop/mobile index, dashboard, attendance, and representative detail state: PASS"
+  ],
+  "blockers": [
+    "Mobile topbar truncates very long detail titles such as admin Umroh at 360x800/390x844; main page title remains readable. Defect belongs to shell/navigation owner and was not changed in TEMP-07."
+  ],
+  "gate": {
+    "guide_regression": "GO",
+    "production_17F": "NO-GO from this task alone; retain the shell title follow-up and run the production gate"
+  },
+  "browser_scope": "kjppt-temp-18f-regression",
+  "agy": "not used - temporary direct-execution policy",
+  "next_task": "TEMP-18B-FINAL-REVIEW"
+}

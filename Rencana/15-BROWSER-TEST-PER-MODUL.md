@@ -23,6 +23,12 @@ criteria file tersebut.
 - Pakai akun dari `AkunDemo.md` sesuai kebutuhan role.
 - Pemeriksaan browser dan visual selalu memakai `agent-browser`; satu session hanya untuk satu
   scope rencana. Jangan menggantinya dengan klaim berdasarkan render test atau screenshot lama.
+- AGY bukan default untuk browser test; agent utama mengerjakannya langsung. AGY hanya boleh dipilih
+  bila agent utama menilai delegasi lebih efektif/efisien atau user memintanya. Jika dipilih, gunakan
+  satu AGY per scope; AGY kedua hanya boleh melakukan review read-only dengan session dan artefak
+  berbeda. Jangan memakai session, database, screenshot, atau `test-results` yang sama secara paralel.
+- Aturan pemilihan model, worktree, dan paralelisasi AGY mengikuti
+  `Rencana/AGY-ORKESTRASI-DAN-PARALLEL.md`.
 
 ## Model Pengujian Yang Dipakai
 

@@ -1,6 +1,10 @@
 # 18F - Regresi Visual dan Handoff Panduan
 
-Status: **belum selesai; menunggu asset screenshot 18B dan regresi penuh browser**.
+Status: **selesai; regresi visual, browser, dan aksesibilitas lulus pada 2026-08-16**.
+
+Hasil aktual: 11 detail panduan diverifikasi sebagai HTML pada desktop/mobile; seluruh asset
+yang tersedia termuat tanpa overflow; 12 screenshot final scope tersedia; axe menemukan 0
+violation dan 0 incomplete pada index serta detail absensi di empat viewport.
 
 ## Hasil akhir dan acceptance criteria
 
@@ -52,7 +56,7 @@ final yang dibagikan pada halaman harus berasal dari asset 18B yang sudah disani
    memilikinya.
 6. Periksa status demo dengan Admin, management, anggota, dan karyawan.
 7. Catat defect visual atau instruksi yang membingungkan; perbaiki hanya pada owner tahap terkait.
-8. Jalankan `graphify update .` dan susun handoff ke 17E/17F.
+8. Jalankan `graphify update .` dan susun handoff ke 17F.
 
 ## Kegagalan dan keamanan
 
@@ -71,5 +75,15 @@ status handoff `NO-GO`; jangan menutupi defect dengan screenshot atau copy.
 - Defect tersisa:
 - Alur normal dan kondisi gagal yang diuji:
 - Recovery action dan stop condition yang diverifikasi:
-- Status: GO / NO-GO untuk 17E:
+- Status: GO / NO-GO untuk 17F:
 ```
+
+## Handoff aktual 2026-08-16
+
+- Browser session: `kjppt-temp-18f-regression`.
+- Viewport: `1440x900`, `1024x768`, `390x844`, `360x800`.
+- Playwright: 3 project lulus.
+- PHPUnit kontrak design system/shell: 9 test, 104 assertion lulus.
+- Axe index dan detail absensi: 0 violation, 0 incomplete pada seluruh viewport.
+- Drawer mobile: `aria-hidden` dan `inert` sinkron; tidak ada overflow atau runtime error.
+- Gate 18F: `GO` untuk lanjut ke `17F-INTEGRASI-SECURITY-UAT-HANDOFF.md`.

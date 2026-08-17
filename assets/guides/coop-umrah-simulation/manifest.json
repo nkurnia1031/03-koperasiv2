@@ -1,0 +1,104 @@
+{
+  "guide_id": "coop-umrah-simulation",
+  "method": "pillow-baked",
+  "annotation_version": "2026-08-16.1",
+  "source_viewports": {
+    "mobile": "390x844",
+    "desktop": "1440x900"
+  },
+  "data_policy": "demo data only; member name redacted; monetary values are illustrative UI examples",
+  "notes": [
+    "The current UI calculates duration automatically; it does not expose a separate tenor control.",
+    "The guide does not submit an interest request or create a transaction."
+  ],
+  "steps": {
+    "01-paket-terpilih": {
+      "target_label": "Kartu paket Umroh dan pilihan Simulasikan",
+      "instruction": "Bandingkan paket yang tersedia, baca ringkasan fasilitas, lalu pilih Simulasikan pada paket yang ingin dihitung.",
+      "expected": "Paket terpilih ditandai dan panel simulasi menampilkan pilihan paket tersebut.",
+      "if_problem": "Jika paket tidak muncul, jangan membuat pengajuan. Periksa apakah akun masih aktif dan hubungi pengelola koperasi.",
+      "variants": {
+        "desktop": {
+          "file": "01-paket-terpilih.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "ce362597bbfd457a47e9a0bc2786fc415bcd24b801410e482692cb3ef2777596",
+          "source_raw": "01-paket.desktop.raw.png"
+        },
+        "mobile": {
+          "file": "01-paket-terpilih.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "9c5476621615bc3592a0e38e57ed29862cb9f3a5d5ea552ef6d81ea793692df8",
+          "source_raw": "01-paket.mobile.raw.png"
+        }
+      }
+    },
+    "02-pilih-jadwal-dan-jumlah": {
+      "target_label": "Pilihan paket, jadwal keberangkatan, dan jumlah orang",
+      "instruction": "Pastikan paket benar, pilih jadwal keberangkatan yang tersedia, kemudian isi jumlah orang yang akan dihitung.",
+      "expected": "Deadline pelunasan dan target biaya mengikuti paket, jadwal, serta jumlah orang yang dipilih.",
+      "if_problem": "Jika jadwal kosong, jangan lanjutkan simulasi. Pilih paket lain atau tunggu jadwal dibuka oleh pengelola.",
+      "variants": {
+        "desktop": {
+          "file": "02-pilih-jadwal-dan-jumlah.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "d4bc6c6069ed10e40ffd27479d1e287b2507a33f853156ab25b03a4b427ba0e4",
+          "source_raw": "02-pilihan-jadwal.desktop.raw.png"
+        },
+        "mobile": {
+          "file": "02-pilih-jadwal-dan-jumlah.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "2f2955f56d84da78bc8a4a3ff5595e8b9a14bf3c58da91799327388f6fb4d686",
+          "source_raw": "02-pilihan-jadwal.mobile.raw.png"
+        }
+      }
+    },
+    "03-uang-muka-dan-durasi": {
+      "target_label": "Uang muka dan hasil durasi menabung",
+      "instruction": "Isi uang muka minimal yang ditampilkan. Durasi menabung dihitung otomatis dari sisa target dan hasil simulasi.",
+      "expected": "Nilai sisa target dan durasi menabung berubah mengikuti uang muka yang dimasukkan.",
+      "if_problem": "Jika uang muka di bawah minimum, perbaiki nominalnya. Jangan menganggap hasil simulasi sebagai persetujuan transaksi.",
+      "variants": {
+        "desktop": {
+          "file": "03-uang-muka-dan-durasi.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "65a2a102d821b8a9ae44b62265231d1b34654ce3516fea20816ef99f17b345fb",
+          "source_raw": "03-dp.desktop.raw.png"
+        },
+        "mobile": {
+          "file": "03-uang-muka-dan-durasi.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "605ec173bd02a709f0d4e9e8251c78f7f179f735e2d7eb212510b5d113f5b76b",
+          "source_raw": "03-dp.mobile.raw.png"
+        }
+      }
+    },
+    "04-ringkasan-estimasi": {
+      "target_label": "Ringkasan estimasi setoran dan durasi",
+      "instruction": "Baca kartu estimasi setoran, target biaya, jumlah jamaah, durasi, dan sisa setelah uang muka.",
+      "expected": "Anda memahami perkiraan kebutuhan setoran sebelum memutuskan langkah berikutnya.",
+      "if_problem": "Jika angka tidak sesuai harapan, ubah jumlah orang atau uang muka. Jangan memilih Ajukan Request sebelum memahami ketentuannya.",
+      "variants": {
+        "desktop": {
+          "file": "04-ringkasan-estimasi.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "97e9ecd86859a0be0d8b1e5765a0d7f7de9ecf60b1417f5d353715b744b40336",
+          "source_raw": "04-ringkasan.desktop.raw.png"
+        },
+        "mobile": {
+          "file": "04-ringkasan-estimasi.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "2200eb23365d28be9fb4179b51f5910c928f55831f83994c37c7091e9b543ca5",
+          "source_raw": "04-ringkasan.mobile.raw.png"
+        }
+      }
+    }
+  }
+}

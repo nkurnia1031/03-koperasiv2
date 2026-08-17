@@ -1,0 +1,112 @@
+{
+  "guide_id": "coop-admin-umrah",
+  "method": "pillow-baked",
+  "annotation_version": "2026-08-16.1",
+  "source_viewports": {
+    "mobile": "390x844",
+    "desktop": "1440x900"
+  },
+  "data_policy": "member identity and monetary values redacted as demo examples",
+  "notes": [
+    "No setoran, verification, refund, status change, or other financial mutation was submitted.",
+    "On mobile the table requires horizontal scrolling to reach all columns; the guide explains the fallback."
+  ],
+  "steps": {
+    "01-statistik-dashboard": {
+      "target_label": "Statistik Tabungan Umroh Admin",
+      "instruction": "Mulai dari kartu statistik untuk melihat jumlah anggota, jamaah, tabungan aktif, setoran, target, dan tiket terbuka.",
+      "expected": "Admin memahami ringkasan kondisi sebelum membuka detail anggota.",
+      "if_problem": "Jika angka tampak kosong, gunakan filter atau muat ulang sekali. Jangan menyimpulkan tidak ada data sebelum tabel diperiksa.",
+      "variants": {
+        "desktop": {
+          "file": "01-statistik-dashboard.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "373226ee69df89a1bff4f931f4d19251483800decba0fc1e22e55a1485b207cd",
+          "source_raw": "01-dashboard-tabel.desktop.raw.png",
+          "alt_text": "Statistik Tabungan Umroh Admin"
+        },
+        "mobile": {
+          "file": "01-statistik-dashboard.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "6be7b89408bd6cc65a9b2968cc34695fd87c78c2c6ca53757f66c94624fab115",
+          "source_raw": "01-dashboard-tabel.mobile.raw.png",
+          "alt_text": "Statistik Tabungan Umroh Admin"
+        }
+      }
+    },
+    "02-filter-dan-tabel": {
+      "target_label": "Pencarian, filter status, dan tabel tabungan",
+      "instruction": "Cari anggota atau paket, pilih status bila perlu, lalu tekan Tampilkan untuk menyaring tabel.",
+      "expected": "Baris tabungan yang sesuai terlihat dengan paket, jadwal, target, setoran, progress, dan status.",
+      "if_problem": "Jika tabel terpotong di mobile, geser tabel ke samping. Jika tidak ada hasil, hapus kata pencarian dan kembalikan status ke Semua Status.",
+      "variants": {
+        "desktop": {
+          "file": "02-filter-dan-tabel.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "acaec529e3051520d8c7756bc00267047d660f987a12a3a98d9523b01d755474",
+          "source_raw": "01-dashboard-tabel.desktop.raw.png",
+          "alt_text": "Pencarian, filter status, dan tabel tabungan"
+        },
+        "mobile": {
+          "file": "02-filter-dan-tabel.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "d163a61ae002fb9871d24e871d5262d9065cda8cc230c02a29253f6b56abf26b",
+          "source_raw": "02-filter-tabel.mobile.raw.png",
+          "alt_text": "Pencarian, filter status, dan tabel tabungan"
+        }
+      }
+    },
+    "03-detail-dan-input-setoran": {
+      "target_label": "Modal detail, tiket, dan input setoran",
+      "instruction": "Buka Detail untuk membaca histori dan tiket. Input setoran hanya dilakukan setelah bukti dan nominal diverifikasi.",
+      "expected": "Admin dapat membedakan data histori, tiket request, dan form input setoran.",
+      "if_problem": "Jangan tekan Simpan Setoran bila bukti belum cocok. Tutup modal dan minta konfirmasi bendahara bila nominal meragukan.",
+      "variants": {
+        "desktop": {
+          "file": "03-detail-dan-input-setoran.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "783710b3074adcfb5416edc30bcd327b997a833908a8748e90b701e23dae8dfe",
+          "source_raw": "03-detail-modal.desktop.raw.png",
+          "alt_text": "Modal detail, tiket, dan input setoran"
+        },
+        "mobile": {
+          "file": "03-detail-dan-input-setoran.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "6a7ced2d918a6997b064f8a29bcbbe713d5391383313147461f2ad3be255fa39",
+          "source_raw": "04-modal-input.mobile.raw.png",
+          "alt_text": "Modal detail, tiket, dan input setoran"
+        }
+      }
+    },
+    "04-status-dan-keamanan": {
+      "target_label": "Status tabungan dan tombol Update Status",
+      "instruction": "Periksa status dan catatan tiket. Update Status hanya dilakukan setelah keputusan resmi tercatat.",
+      "expected": "Status berubah sesuai keputusan yang sah dan catatan tetap dapat ditelusuri.",
+      "if_problem": "Jangan mengubah status untuk mencoba-coba. Tutup modal dan gunakan tiket/persetujuan sesuai prosedur koperasi.",
+      "variants": {
+        "desktop": {
+          "file": "04-status-dan-keamanan.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "91d26b3423d7ec686b0c7098ed57ec598290c02af8bc7c7947d072257df164ab",
+          "source_raw": "03-detail-modal.desktop.raw.png",
+          "alt_text": "Status tabungan dan tombol Update Status"
+        },
+        "mobile": {
+          "file": "04-status-dan-keamanan.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "2eeb66098ad33de9e41f9dbd75bf59366452428b714ecdd94729e28aed4539f1",
+          "source_raw": "05-status.mobile.raw.png",
+          "alt_text": "Status tabungan dan tombol Update Status"
+        }
+      }
+    }
+  }
+}

@@ -5,6 +5,12 @@
 
 Status: **partial; seluruh 8 langkah Absensi sudah memiliki gambar final desktop dan mobile**.
 
+Catatan eksekusi 15 Agustus 2026: AGY menjalankan audit dan smoke test scope ini, tetapi tidak
+menerbitkan asset guide baru. Bukti yang diverifikasi hanya 16 PNG Absensi (8 langkah x desktop/
+mobile), manifest, dan render panduan Absensi. Status 18B tetap **partial**; jangan meneruskan
+status ini sebagai capture seluruh katalog 18A sebelum guide lain memiliki source, anotasi,
+manifest, dan verifikasi visual masing-masing.
+
 Audit koreksi `2026-08-14.4`: koordinat setiap langkah kini dihitung terhadap source capture
 masing-masing. Source kamera siap, source tombol aksi, dan source riwayat tidak boleh memakai
 koordinat silang. Setelah membuat asset baru, wajib inspeksi PNG final dan render halaman pada

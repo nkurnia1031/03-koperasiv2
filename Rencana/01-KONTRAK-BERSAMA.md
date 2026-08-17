@@ -4,6 +4,14 @@
 
 Dokumen ini mengikat seluruh modul. Pilih solusi paling kecil yang memenuhi kontrak. Hindari abstraksi yang baru dipakai satu kali, tetapi gunakan service/repository saat aturan bisnis dipakai lintas controller.
 
+## Mode eksekusi sementara
+
+AGY/Antigravity tidak menjadi default untuk task saat ini. Agent utama mengerjakan perubahan,
+pengujian, browser check, dan handoff secara langsung. AGY hanya dipilih jika agent utama menilai
+delegasi tersebut lebih efektif/efisien untuk scope yang jelas, atau user memintanya secara
+eksplisit; alasan pemilihan dicatat pada work order/handoff. Kebijakan ini tidak menghapus
+kewajiban Graphify, `agent-browser`, ownership, lint, test, review diff, atau verifikasi acceptance.
+
 ## Struktur dan ownership
 
 - PHP: `app/HRD/Modules/<Module>/{Controllers,Models,Repositories,Services,Policies,DTO}`.
@@ -109,6 +117,13 @@ Controller halaman HRD mewarisi `app\HRD\Http\HrdController`, yang sendiri mewar
   dan harus menghormati `prefers-reduced-motion`.
 - Redesign tidak boleh mengubah route, response type, payload, formula, permission, kamera,
   GPS, atau aturan bisnis. HTML tetap HTML dan route `-Api` tetap JSON.
+
+Pengecualian terkontrol berlaku untuk rangkaian redesign Koperasi tahap 19. Tahap `19C` dan
+file domain yang memberi ownership eksplisit boleh mengubah schema/kontrak input setelah audit
+`19A` menyatakan kebutuhan tersebut `accepted`. Perubahan wajib additive, kompatibel dengan
+kode lama selama rollout, memiliki migration reversible, backfill deterministik, reconciliation
+test, backup local terverifikasi, dan rollback aplikasi. Izin ini tidak berlaku untuk perubahan
+formula, penghapusan histori, rewrite ledger, atau refactor schema demi kerapian semata.
 
 ## Pengujian minimum
 

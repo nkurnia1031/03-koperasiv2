@@ -38,12 +38,19 @@
             <div class="card o-hidden  border-bottom-info shadow  ">
                 <div class="card-header align-items-center justify-content-between d-flex py-3">
                     <span>
-                        <h6 class="m-0 font-weight-bold text-info">Surat Kuasa Online</h6>
+                        <h6 class="m-0 font-weight-bold text-info">Surat kuasa tersimpan</h6>
                     </span>
                     <span>
                         <a href="javascript:;" onclick="$('#print-surat').print()" class="btn btn-sm mb-1 btn-dark"><i
                                 class="fa fa-print"></i> Cetak</a>
                     </span>
+                </div>
+
+                <div class="px-3 pt-3">
+                    <div class="alert alert-success small mb-0" role="status">
+                        Surat kuasa Anda sudah tersimpan. Tanda tangan pada dokumen diambil dari profil anggota.
+                        Gunakan tombol <strong>Cetak</strong> jika membutuhkan salinannya.
+                    </div>
                 </div>
 
                 <div class="card-body " id="print-surat" style="padding-left: 10%;padding-right: 10%;">
@@ -104,7 +111,7 @@
                                         <td>
                                             <div class="w-100 d-flex  flex-column ">
                                                 <img src="{{ $data['anggota']->surat->ttd }}" data-signature-normalize="twice"
-                                                    style="width:220px;height:78px;object-fit:contain" alt=""
+                                                    style="width:220px;height:78px;object-fit:contain" alt="Tanda tangan {{ $data['anggota']->nama }}"
                                                     srcset="">
 
                                             </div>

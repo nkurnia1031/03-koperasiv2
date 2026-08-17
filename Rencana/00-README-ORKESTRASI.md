@@ -13,8 +13,9 @@ Implementasi adalah modular monolith pada aplikasi PHP 8.2/MVC kustom/BladeOne/M
 
 ## Status implementasi aktual (12 Agustus 2026)
 
-Status kanonis kebutuhan dan gap terhadap PDF berada di
-`PDF-CROSSCHECK-2026-08-11.md`. Istilah **selesai** hanya berarti acceptance criteria tahap
+Status kanonis terbaru kebutuhan dan gap terhadap PDF berada di
+`PDF-AUDIT-FINAL-2026-08-16.md`. `PDF-CROSSCHECK-2026-08-11.md` tetap disimpan sebagai riwayat.
+Istilah **selesai** hanya berarti acceptance criteria tahap
 tersebut lulus; **vertical slice** berarti alur dasar tersedia tetapi belum production-ready.
 
 - Fondasi `02`, koreksi `04A`, demo karyawan `04B`, master organisasi `04C`, workspace `06`,
@@ -89,6 +90,29 @@ Urutan terdekat yang aman:
 
 ## Protokol agent
 
+### Mode eksekusi sementara
+
+AGY saat ini bukan default. Agent utama mengerjakan rencana secara langsung. AGY hanya dipakai bila
+agent utama menilai delegasi tersebut lebih efektif/efisien untuk scope yang jelas, atau user
+memintanya secara eksplisit; alasan pemilihan harus dicatat pada work order/handoff. Aturan detailnya ada di
+`Rencana/AGY-ORKESTRASI-DAN-PARALLEL.md`.
+
+Kebijakan ini hanya mengubah cara delegasi kerja. Graphify, `agent-browser`, ownership file,
+lint, test, review diff, dan verifikasi tetap wajib.
+
+### Orkestrasi AGY
+
+Aturan rinci penggunaan Google Antigravity CLI (`agy`), pemilihan model, paralelisasi aman,
+isolasi worktree, dan format handoff berada di
+`Rencana/AGY-ORKESTRASI-DAN-PARALLEL.md`. Agent wajib membacanya sebelum menjalankan AGY.
+
+Default project: satu AGY implementer dengan `gemini-3.7-flash-high`. AGY kedua dengan
+`gemini-3.1-pro-high` hanya dipakai sebagai reviewer read-only untuk scope berisiko atau kompleks.
+Paralel menghemat waktu tunggu, bukan total token, sehingga scope kecil tetap dikerjakan serial.
+Paralel implementasi hanya boleh pada worktree terpisah dengan `owned_paths` yang tidak tumpang
+tindih. Migration, deployment, integrasi, dan verifikasi akhir selalu serial. Jika ragu, jalankan
+serial.
+
 1. Gunakan satu Git worktree dan branch per file rencana: `feature/hrd-<nama-modul>`.
 2. Sebelum membaca source, jalankan perintah Graphify dari file tugas. Jika graph tidak ada, ikuti `AGENTS.md` untuk membangunnya.
 3. Baca maksimal 8–12 source file yang dikembalikan Graphify. Jangan membaca `GRAPH_REPORT.md` penuh kecuali query tidak cukup.
@@ -149,9 +173,9 @@ pusat kecuali ownership file tahapnya menyebutkan secara eksplisit.
 Agent integrasi menolak handoff tanpa test result atau dengan perubahan file pusat yang tidak diizinkan.
 ## Pre-production hardening 17
 
-Setelah integrasi akses/redesign, jalankan `17A → 18A → 18B → 18C → 18D → 18E → 18F → 17E → 17G → 17F`
+Setelah integrasi akses/redesign, jalankan `17A → 18A → 18B → 18C → 18D → 18E → 18F → 17F`
 sebelum UAT production. Tahap 17A wajib membuktikan backup/restore; rangkaian 18 menggantikan
-Driver.js dengan panduan screenshot teranotasi; 17G memastikan release ZIP memiliki updater stabil
+Driver.js dengan panduan screenshot teranotasi; upload file aplikasi dilakukan manual melalui FTP/File Manager
 dan rollback file; dashboard readiness harus jujur terhadap gap PDF/UAT. Agent menjalankan Graphify
 dan browser/visual memakai `agent-browser` sesuai `AGENTS.md`.
 
@@ -170,5 +194,21 @@ kotak SVG statis, memiliki alt text, dan diuji dengan `agent-browser` pada deskt
 Status terbaru 14 Agustus 2026: modul Panduan HRIS sudah memiliki daftar, pencarian, detail,
 navigasi sebelumnya/berikutnya, permission `hrd.guide.view`, dan migration `20260814010000`. Browser
 smoke desktop/mobile lulus. Screenshot produksi yang dianotasi masih menjadi pekerjaan `18B`;
-karena itu `18F`, `17E`, `17G`, dan `17F` belum boleh ditandai selesai hanya berdasarkan halaman
+karena itu `18F` dan `17F` belum boleh ditandai selesai hanya berdasarkan halaman
 placeholder.
+
+## Redesign Koperasi berbasis alur dan data — tahap 19
+
+Tahap `14F` dan `14G` telah menyelesaikan pemolesan visual dasar, tetapi bukan audit ulang
+alur/data Koperasi. Inisiatif berikutnya memakai
+`Rencana/19-README-ORKESTRASI-REDESIGN-KOPERASI.md`:
+
+```text
+19A audit -> 19B fondasi UX/shell -> 19C schema gate
+-> 19D onboarding/profil -> 19E Simpanan/SHU -> 19F Umroh
+-> 19G dokumen -> 19H operasional Admin -> 19I regresi/UAT
+```
+
+Perubahan schema pada tahap 19 bukan kewajiban redesign. Schema hanya boleh berubah setelah
+19A membuktikan kebutuhan state pengguna dan 19C meluluskan backfill, rekonsiliasi, serta
+rollback. Tahap visual lain tetap dilarang mengubah formula, saldo, histori, atau permission.

@@ -1,0 +1,38 @@
+{
+  "task": "TEMP-04B-SURAT-KUASA-20260815",
+  "status": "PARTIAL",
+  "attempt": 2,
+  "model": "direct-codex-agent-browser-pillow",
+  "files_changed": [
+    "test-results/temp/18b-koperasi-anggota/surat-kuasa/annotate_surat_kuasa.py",
+    "test-results/temp/18b-koperasi-anggota/surat-kuasa/raw/01-pratinjau.desktop.raw.png",
+    "test-results/temp/18b-koperasi-anggota/surat-kuasa/raw/01-pratinjau.mobile.raw.png",
+    "assets/guides/coop-surat-kuasa/",
+    "test-results/temp/18b-koperasi-anggota/surat-kuasa/canonical-smoke-20260816/"
+  ],
+  "tests": [
+    "agent-browser member session kjppt-temp-18b-koperasi-anggota-surat-kuasa: SuratKuasaOnline rendered",
+    "agent-browser desktop/mobile: saved preview and print states",
+    "agent-browser errors: PASS (no page errors reported)",
+    "python -m py_compile annotate_surat_kuasa.py: PASS",
+    "canonical annotate_screenshots.py smoke: PASS",
+    "manifest: PASS (partial preview, 2 images, dimensions and SHA-256 valid)",
+    "vendor/bin/phpunit tests/HRD/Guide --testdox: PASS (6 tests, 361 assertions)",
+    "manual visual review: PASS (member data redaction and mobile overflow documented)"
+  ],
+  "blockers": [
+    "Form penerima kuasa dan persetujuan tidak tersedia karena akun demo sudah memiliki surat kuasa tersimpan.",
+    "Pratinjau dokumen melebar pada mobile; perlu perbaikan UI atau panduan fallback desktop sebelum scope dapat dinyatakan lengkap."
+  ],
+  "notes": [
+    "No letter was submitted and no member/signature data was changed.",
+    "Only the truthful existing preview state was published as a partial guide."
+  ],
+  "graphify": {
+    "query": "TEMP-04B Surat Kuasa Online cooperative member guide capture route form signature preview screenshot annotation",
+    "update": "graphify update . PASS (3851 nodes, 5429 edges, 462 communities; warnings limited to zero-node state/settings files)"
+  },
+  "browser_scope": "kjppt-temp-18b-koperasi-anggota-surat-kuasa",
+  "agy": "not used - temporary direct-execution policy",
+  "next_task": "TEMP-04C-SHU-20260815"
+}

@@ -1,0 +1,52 @@
+{
+  "task": "TEMP-18F-FINAL-20260816",
+  "plan": "18F-REGRESI-VISUAL-DAN-HANDOFF-PANDUAN",
+  "status": "DONE",
+  "gate": "GO",
+  "started_at": "2026-08-16T16:30:00+07:00",
+  "finished_at": "2026-08-16T17:02:00+07:00",
+  "execution": {
+    "agent": "Codex",
+    "agy": "not used - temporary direct-execution policy",
+    "browser": "agent-browser",
+    "browser_session": "kjppt-temp-18f-regression",
+    "database": "none"
+  },
+  "scope": [
+    "Guide index",
+    "HRIS Dashboard guide",
+    "Absensi guide",
+    "Desktop, tablet, and mobile visual regression",
+    "Accessibility smoke audit"
+  ],
+  "files_changed": [
+    "assets/mine/kjppt-design-system.css",
+    "assets/mine/kjppt-guide.css",
+    "assets/mine/kjppt-hris-shell.css",
+    "assets/mine/kjppt-hris-shell.js",
+    "views/Layout/sidebar/HRD.blade.php",
+    "tests/browser/guide.spec.js",
+    "tests/HRD/DesignSystem/DesignSystemContractTest.php",
+    "tests/HRD/Shell/HrisAccessibilityContractTest.php",
+    "test-results/temp/18f-regression/ACCESSIBILITY-DEFECTS.md",
+    "Rencana/temp/state/TEMP-18F-FINAL-20260816.json",
+    "Rencana/temp/handoff/TEMP-18F-FINAL-20260816.md"
+  ],
+  "verification": {
+    "phpunit_guide_design_shell": "PASS: 17 tests, 1227 assertions",
+    "playwright": "PASS: 3 projects",
+    "browser_evidence": "PASS: 12 required screenshots and dimensions",
+    "agent_browser_runtime_errors": "PASS: none",
+    "horizontal_overflow": "PASS: 0",
+    "reduced_motion": "PASS",
+    "axe_all_viewports": "PASS: 0 violations, 0 incomplete on index and attendance detail",
+    "mobile_drawer": "PASS: closed aria-hidden=true/inert=true; open aria-hidden=false/inert=false"
+  },
+  "blockers": [],
+  "known_documentation_issue": "TEMP-07 handoff references TEMP-18B-FINAL-REVIEW, but no plan file with that name exists",
+  "next_task": "17F-INTEGRASI-SECURITY-UAT-HANDOFF.md",
+  "production": {
+    "manual_upload": "FTP/File Manager",
+    "17F": "PENDING"
+  }
+}
