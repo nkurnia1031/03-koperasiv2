@@ -21,7 +21,7 @@ dihapus melalui `18E`.
   -> 18D Bahasa status demo dan integrasi link
   -> 18E Hapus Driver.js
   -> 18F Regresi visual, aksesibilitas, dan handoff
-  -> 17E Packaging -> 17G Updater -> 17F Security/UAT
+  -> 17F Security/UAT
 ```
 
 `17B` dan `17C` tidak dijalankan lagi; keduanya dipertahankan sebagai catatan historis.
@@ -31,6 +31,9 @@ dihapus melalui `18E`.
 
 - Stack tetap PHP MVC kustom, BladeOne, Bootstrap 4, dan JavaScript yang sudah tersedia.
 - Graphify wajib dijalankan sebelum membaca source; browser/visual wajib memakai `agent-browser`.
+- Capture/anotasi dan perubahan manifest publik dijalankan serial. AGY bukan default dan hanya
+  dipakai bila agent utama menilai delegasi lebih efektif/efisien atau user memintanya. Aturan
+  lengkap ada di `Rencana/AGY-ORKESTRASI-DAN-PARALLEL.md`.
 - Panduan tidak mengubah endpoint, permission, formula, workflow, kamera, GPS, atau validasi.
 - Screenshot hanya memakai data demo/synthetic yang tidak mengandung password, token, nomor rekening,
   NPWP, KTP, foto pribadi, atau data produksi.

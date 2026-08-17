@@ -1,0 +1,38 @@
+{
+  "task_id": "TEMP-06-20260815",
+  "status": "DONE",
+  "affected_files": [
+    "app/HRD/Modules/Guide/GuideCatalog.php",
+    "tests/HRD/Guide/GuideCatalogTest.php",
+    "tests/HRD/Guide/GuideRenderTest.php"
+  ],
+  "blocked_guides": [
+    "hrd-my-slip",
+    "coop-shu"
+  ],
+  "ready_guides": [
+    "hrd-attendance",
+    "hrd-dashboard",
+    "hrd-employee-create",
+    "hrd-login-as",
+    "hrd-leave",
+    "hrd-overtime",
+    "hrd-business-trip",
+    "coop-umrah-simulation",
+    "coop-surat-kuasa",
+    "coop-admin-umrah"
+  ],
+  "partial_guides": [
+    "coop-surat-kuasa"
+  ],
+  "risk": "Low; coop-surat-kuasa only has a saved preview capture and no new-form state",
+  "tests": {
+    "passed": true,
+    "test_count": 8,
+    "assertions": 1123,
+    "browser": "HTML guide rendered with agent-browser; picture/source/img/alt checks and browser errors passed",
+    "graphify": "query before scope and update after changes"
+  },
+  "agy": "not used - temporary direct-execution policy",
+  "next_task": "TEMP-07-20260815"
+}

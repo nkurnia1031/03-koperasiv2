@@ -1,0 +1,25 @@
+{
+  "task": "TEMP-02C-BUSINESS-TRIP-20260815",
+  "status": "DONE",
+  "attempt": 3,
+  "model": "direct-codex-agent-browser-pillow",
+  "files_changed": [
+    "assets/guides/hrd-business-trip/",
+    "test-results/temp/18b-hris-ess/business-trip/annotate_business_trip.py",
+    "test-results/temp/18b-hris-ess/business-trip/recovery/",
+    "test-results/temp/18b-hris-ess/business-trip/canonical-smoke-20260816/",
+    "Rencana/temp/state/TEMP-02C-BUSINESS-TRIP-20260815.json",
+    "Rencana/temp/handoff/TEMP-02C-BUSINESS-TRIP-20260815.md"
+  ],
+  "tests": [
+    "agent-browser employee session kjppt-temp-18b-hris-ess-business-trip: page, modal top, modal lower fields, table actions verified",
+    "python annotate_business_trip.py: 10 PNG + manifest generated",
+    "python -m py_compile annotator: PASS",
+    "canonical annotate_screenshots.py smoke: PASS",
+    "desktop/mobile visual review via view_image: PASS",
+    "all final images 1440x900 or 390x844 with manifest SHA-256: PASS"
+  ],
+  "blockers": [],
+  "agy": "not used - temporary direct-execution policy",
+  "next_task": "TEMP-02 Leave recovery"
+}

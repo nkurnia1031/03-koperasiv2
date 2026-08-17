@@ -129,7 +129,6 @@ class TabunganUmrohController
             echo json_encode([
                 'status' => false,
                 'message' => 'Data Tabungan Umroh belum siap. Pastikan SQL import Tabungan Umroh sudah dijalankan.',
-                'error' => $th->getMessage(),
             ]);
         }
     }
@@ -146,10 +145,14 @@ class TabunganUmrohController
             }
 
             $db = DB::con();
+            $db->beginTransaction();
 
-            if (!empty($this->getTabunganAktif($db, $idAnggota))) {
-                $this->json(false, 'Anda masih memiliki tabungan umroh aktif.');
-                return;
+            $existing = $this->firstRow($db->safeQuery(
+                "SELECT idTabunganUmroh FROM umroh_tabungan WHERE idAnggota = ? AND status = 'Aktif' FOR UPDATE",
+                [$idAnggota]
+            ));
+            if (!empty($existing)) {
+                return $this->rejectCommit($db, 'Anda masih memiliki tabungan umroh aktif.');
             }
 
             $idPaketUmroh = (int) ($Request->idPaketUmroh ?? 0);
@@ -158,25 +161,70 @@ class TabunganUmrohController
             $jumlahOrang = max(1, (int) ($Request->jumlahOrang ?? 1));
             $uangMuka = $this->toInt($Request->uangMuka ?? 0);
             $setoranRencanaBulanan = $this->toInt($Request->setoranRencanaBulanan ?? 0);
+            $tenorBulan = max(1, min(60, (int) ($Request->tenorBulan ?? 1)));
 
-            if ($idPaketUmroh <= 0 || $targetDana <= 0 || $setoranRencanaBulanan <= 0) {
-                $this->json(false, 'Pilih paket dan pastikan hasil simulasi tabungan sudah valid.');
-                return;
+            if ($idPaketUmroh <= 0 || $setoranRencanaBulanan <= 0) {
+                return $this->rejectCommit($db, 'Pilih paket dan pastikan hasil simulasi tabungan sudah valid.');
             }
 
             $paket = $this->firstRow($db->safeQuery("
-                SELECT idPaketUmroh
+                SELECT idPaketUmroh, hargaDasar, uangMukaMinimal
                 FROM umroh_paket
                 WHERE idPaketUmroh = ? AND status = 'Aktif' AND deleted_at IS NULL
             ", [$idPaketUmroh]));
 
             if (empty($paket)) {
-                $this->json(false, 'Paket umroh tidak tersedia.');
-                return;
+                return $this->rejectCommit($db, 'Paket umroh tidak tersedia. Silakan pilih paket yang masih aktif.');
             }
 
             if ($idJadwalUmroh <= 0) {
                 $idJadwalUmroh = null;
+            }
+
+            $jadwal = null;
+            if ($idJadwalUmroh !== null) {
+                $jadwal = $this->firstRow($db->safeQuery("
+                    SELECT idJadwalUmroh, hargaPaket, deadlinePelunasan
+                    FROM umroh_jadwal_keberangkatan
+                    WHERE idJadwalUmroh = ?
+                        AND idPaketUmroh = ?
+                        AND status = 'Dibuka'
+                        AND tanggalBerangkat >= CURDATE()
+                        AND (deadlinePelunasan IS NULL OR deadlinePelunasan >= CURDATE())
+                        AND deleted_at IS NULL
+                ", [$idJadwalUmroh, $idPaketUmroh]));
+
+                if (empty($jadwal)) {
+                    return $this->rejectCommit($db, 'Jadwal tidak tersedia untuk paket ini. Pilih jadwal yang masih dibuka.');
+                }
+            }
+
+            $hargaPerOrang = (int) (($jadwal && (int) $jadwal->hargaPaket > 0)
+                ? $jadwal->hargaPaket
+                : $paket->hargaDasar);
+            $targetDanaExpected = $hargaPerOrang * $jumlahOrang;
+            $uangMukaMinimal = (int) $paket->uangMukaMinimal * $jumlahOrang;
+
+            if ($targetDana !== $targetDanaExpected) {
+                return $this->rejectCommit($db, 'Harga paket berubah. Muat ulang simulasi sebelum menyimpan rencana.');
+            }
+            if ($uangMuka < $uangMukaMinimal) {
+                return $this->rejectCommit($db, 'Uang muka minimal untuk jumlah jamaah ini adalah Rp. ' . number_format($uangMukaMinimal, 0, ',', '.') . '.');
+            }
+            if ($uangMuka > $targetDanaExpected) {
+                return $this->rejectCommit($db, 'Uang muka tidak boleh lebih besar dari target biaya paket.');
+            }
+
+            if ($jadwal && $jadwal->deadlinePelunasan) {
+                $today = new \DateTimeImmutable('today');
+                $deadline = new \DateTimeImmutable((string) $jadwal->deadlinePelunasan);
+                $days = max(1, (int) $today->diff($deadline)->format('%r%a'));
+                $tenorBulan = max(1, (int) ceil($days / 30));
+            }
+
+            $setoranExpected = (int) ceil(max(0, $targetDanaExpected - $uangMuka) / $tenorBulan);
+            if ($setoranRencanaBulanan !== $setoranExpected) {
+                return $this->rejectCommit($db, 'Estimasi setoran berubah. Muat ulang simulasi sebelum menyimpan rencana.');
             }
 
             $db->insert('umroh_tabungan', [
@@ -192,12 +240,15 @@ class TabunganUmrohController
                 'catatan' => 'Komitmen dibuat dari dashboard anggota.'
             ]);
 
+            $db->commit();
             $this->json(true, 'Paket tabungan umroh berhasil dipilih.');
         } catch (Throwable $th) {
+            if (isset($db) && $db->inTransaction()) {
+                $db->rollBack();
+            }
             echo json_encode([
                 'status' => false,
                 'message' => 'Komitmen tabungan umroh belum bisa disimpan.',
-                'error' => $th->getMessage(),
             ]);
         }
     }
@@ -268,7 +319,6 @@ class TabunganUmrohController
             echo json_encode([
                 'status' => false,
                 'message' => 'Tiket request belum bisa dikirim.',
-                'error' => $th->getMessage(),
             ]);
         }
     }
@@ -320,7 +370,6 @@ class TabunganUmrohController
             echo json_encode([
                 'status' => false,
                 'message' => 'Detail tiket belum bisa dimuat.',
-                'error' => $th->getMessage(),
             ]);
         }
     }
@@ -367,7 +416,6 @@ class TabunganUmrohController
             echo json_encode([
                 'status' => false,
                 'message' => 'Pesan tiket belum bisa dikirim.',
-                'error' => $th->getMessage(),
             ]);
         }
     }
@@ -446,7 +494,6 @@ class TabunganUmrohController
             echo json_encode([
                 'status' => false,
                 'message' => 'Keputusan tiket belum bisa disimpan.',
-                'error' => $th->getMessage(),
             ]);
         }
     }
@@ -684,5 +731,15 @@ class TabunganUmrohController
             'message' => $message,
             'data' => $data,
         ]);
+    }
+
+    protected function rejectCommit($db, $message)
+    {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+
+        $this->json(false, $message);
+        return null;
     }
 }

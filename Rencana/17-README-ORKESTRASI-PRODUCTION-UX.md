@@ -1,17 +1,16 @@
 # Orkestrasi 17 - Hardening Production dan Status Demo
 
-Status: **backup/migration dan packaging tetap aktif; Driver.js digantikan oleh rangkaian 18**.
+Status: **backup/migration tetap aktif; upload aplikasi dilakukan manual melalui FTP/File Manager**.
 
 ## Tujuan
 
-Menyiapkan deployment tanpa SSH dengan backup database penuh sebelum migration, rollback batch
-terakhir yang aman, pemulihan backup terverifikasi, packaging ZIP, dan informasi gap demo yang
-mudah dipahami pengguna.
+Menyiapkan operasi database yang aman dengan backup penuh sebelum migration, rollback batch
+terakhir, pemulihan backup terverifikasi, dan informasi gap demo yang mudah dipahami pengguna.
 
 Urutan utama:
 
 ```text
-17A -> 18A -> 18B -> 18C -> 18D -> 18E -> 18F -> 17E -> 17G -> 17F
+17A -> 18A -> 18B -> 18C -> 18D -> 18E -> 18F -> 17F
 ```
 
 `17B` dan `17C` adalah catatan historis dan tidak dijalankan lagi. `17D` tetap menjadi sumber
@@ -22,6 +21,10 @@ status internal, lalu copy publik dan panduan diteruskan oleh `18C` dan `18D`.
 - Stack tetap PHP MVC kustom, BladeOne, Bootstrap 4, Phinx, MySQL, dan JavaScript yang tersedia.
 - Graphify wajib dijalankan sebelum membaca source atau merencanakan perubahan.
 - Browser/visual wajib memakai `agent-browser` dengan session scope terpisah.
+- AGY bukan default dan hanya dipakai bila agent utama menilai delegasi lebih efektif/efisien.
+  Jika dipilih, AGY hanya boleh paralel untuk review read-only atau worktree terisolasi; migration,
+  backup, restore, deployment, dan gate production selalu serial. Lihat
+  `Rencana/AGY-ORKESTRASI-DAN-PARALLEL.md`.
 - Controller menangani HTTP; service/catalog menangani aturan; view hanya menyajikan state.
 - Clean Code, KISS, YAGNI, DRY secukupnya, SOLID pragmatis, low coupling/high cohesion, dan
   separation of concerns berlaku.
@@ -44,9 +47,7 @@ status internal, lalu copy publik dan panduan diteruskan oleh `18C` dan `18D`.
 | 18D | bahasa status demo dan link | 18C, 17D |
 | 18E | penghapusan Driver.js | 18C, 18D |
 | 18F | regresi visual dan handoff | 18A-18E |
-| 17E | packaging deployment | 17A, 18F |
-| 17G | updater ZIP stabil | 17E |
-| 17F | security, UAT, dan gate production | 17A, 17E, 17G, 18F |
+| 17F | security, UAT, dan gate production | 17A, 18F |
 
 Agent hanya mengubah `owned_paths` pada file tugas. Konflik file pusat dicatat untuk integrator.
 
@@ -60,6 +61,5 @@ lulus, dan flag/secret migration web dimatikan kembali.
 
 - `Rencana/18-README-ORKESTRASI-PANDUAN-PENGGUNA.md` untuk seluruh panduan pengguna.
 - `Rencana/17A-MIGRATION-WEB-BACKUP-ROLLBACK.md` untuk operasi database.
-- `Rencana/17E-PACKAGING-PRODUCTION-TANPA-SSH.md` untuk upload.
+- `Cara_Mulai.md` bagian upload manual untuk prosedur penggantian file aplikasi.
 - `Rencana/17F-INTEGRASI-SECURITY-UAT-HANDOFF.md` untuk gate akhir.
-

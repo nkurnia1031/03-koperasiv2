@@ -117,6 +117,18 @@
                 canCommitSimulation() {
                     return !!this.selectedPackage && this.targetDanaSimulasi > 0 && this.setoranBulanan > 0 && this.uangMukaValid;
                 },
+                simulationStep() {
+                    if (!this.selectedPackage) {
+                        return 1;
+                    }
+                    if (this.jadwalPaket.length > 0 && !this.selectedSchedule) {
+                        return 2;
+                    }
+                    if (!this.uangMukaValid) {
+                        return 3;
+                    }
+                    return 4;
+                },
                 progressStyle() {
                     const persen = this.tabungan ? parseFloat(this.tabungan.persenProgress || 0) : 0;
                     return {
@@ -163,9 +175,7 @@
 
                     this.selectedPackageId = paket.idPaketUmroh;
                     this.uangMukaManual = parseInt(paket.uangMukaMinimal || 0) * this.jumlahOrangValid;
-
-                    const jadwal = this.jadwal.filter((item) => String(item.idPaketUmroh) == String(paket.idPaketUmroh));
-                    this.selectedScheduleId = jadwal.length > 0 ? jadwal[0].idJadwalUmroh : '';
+                    this.selectedScheduleId = '';
 
                     if (focus) {
                         this.simulationMessage = 'Paket terpilih. Lengkapi data simulasi di panel ini.';
@@ -207,6 +217,7 @@
                     formData.append('jumlahOrang', this.jumlahOrangValid);
                     formData.append('uangMuka', this.uangMuka);
                     formData.append('setoranRencanaBulanan', this.setoranBulanan);
+                    formData.append('tenorBulan', this.bulanSimulasi);
 
                     this.proses = true;
                     axiosInstance.post('TabunganUmroh-Komit', formData)
@@ -723,6 +734,10 @@
             font-weight: 600;
         }
 
+        .umroh-step-list span.current {
+            box-shadow: 0 0 0 2px rgba(25, 169, 116, .18);
+        }
+
         .umroh-step-list b {
             display: inline-flex;
             width: 18px;
@@ -751,6 +766,12 @@
         .umroh-live-summary strong,
         .umroh-live-summary span {
             display: block;
+        }
+
+        .umroh-mini-stat:nth-child(1) strong,
+        .umroh-mini-stat:nth-child(2) strong {
+            white-space: nowrap;
+            font-size: .92rem;
         }
 
         .umroh-live-summary small {
@@ -1191,10 +1212,10 @@
 
                         <template v-else>
                             <div class="umroh-step-list mb-3" aria-label="Tahapan simulasi">
-                                <span class="active"><b>1</b> Paket</span>
-                                <span><b>2</b> Jadwal</span>
-                                <span><b>3</b> Data jamaah</span>
-                                <span><b>4</b> Hasil</span>
+                                <span :class="{active: simulationStep >= 1, current: simulationStep == 1}"><b>1</b> Paket</span>
+                                <span :class="{active: simulationStep >= 2, current: simulationStep == 2}"><b>2</b> Jadwal</span>
+                                <span :class="{active: simulationStep >= 3, current: simulationStep == 3}"><b>3</b> Data jamaah</span>
+                                <span :class="{active: simulationStep >= 4, current: simulationStep == 4}"><b>4</b> Hasil</span>
                             </div>
                             <div class="form-group">
                                 <label class="small text-muted mb-1">Paket</label>
@@ -1243,6 +1264,7 @@
                                 <small>Estimasi setoran per bulan</small>
                                 <strong>@{{ rupiah(setoranBulanan) }}</strong>
                                 <span>untuk @{{ jumlahOrangValid }} orang selama sekitar @{{ bulanSimulasi }} bulan</span>
+                                <em class="d-block small mt-2 text-muted">Ini adalah perkiraan untuk membantu perencanaan, bukan tagihan atau kontrak pembayaran.</em>
                             </div>
 
                             <div v-if="!selectedSchedule" class="form-group">

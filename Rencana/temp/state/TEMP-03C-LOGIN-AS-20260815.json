@@ -1,0 +1,37 @@
+{
+  "task": "TEMP-03C-LOGIN-AS-20260815",
+  "status": "DONE",
+  "attempt": 2,
+  "model": "direct-codex-agent-browser-pillow",
+  "files_changed": [
+    "test-results/temp/18b-hris-admin/login-as/capture_login_as.ps1",
+    "test-results/temp/18b-hris-admin/login-as/capture_and_annotate.py",
+    "test-results/temp/18b-hris-admin/login-as/annotate_login_as.py",
+    "test-results/temp/18b-hris-admin/login-as/raw/01-cari-karyawan-tabel.desktop.raw.png",
+    "test-results/temp/18b-hris-admin/login-as/raw/01-cari-karyawan-tabel.mobile.raw.png",
+    "test-results/temp/18b-hris-admin/login-as/raw/02-banner-mode-uji-coba.desktop.raw.png",
+    "test-results/temp/18b-hris-admin/login-as/raw/02-banner-mode-uji-coba.mobile.raw.png",
+    "test-results/temp/18b-hris-admin/login-as/raw/03-kembali-ke-admin.desktop.raw.png",
+    "test-results/temp/18b-hris-admin/login-as/raw/03-kembali-ke-admin.mobile.raw.png",
+    "assets/guides/hrd-login-as/",
+    "test-results/temp/18b-hris-admin/login-as/canonical-smoke-20260816/"
+  ],
+  "tests": [
+    "agent-browser desktop Admin -> Login as -> mode uji coba -> Kembali ke Admin",
+    "agent-browser mobile Admin -> Login as -> mode uji coba -> Kembali ke Admin",
+    "agent-browser errors: PASS (no page errors reported)",
+    "python -m py_compile test-results/temp/18b-hris-admin/login-as/annotate_login_as.py: PASS",
+    "canonical annotate_screenshots.py smoke: PASS",
+    "manifest: PASS (3 steps, 6 images, dimensions and SHA-256 valid)",
+    "vendor/bin/phpunit tests/HRD/Guide --testdox: PASS (6 tests, 361 assertions)",
+    "manual visual review: PASS (desktop/mobile targets and redaction checked)"
+  ],
+  "blockers": [],
+  "graphify": {
+    "query": "HRIS Admin Login as employee impersonation banner OTP bypass return admin route view controller guide capture",
+    "update": "graphify update . PASS (3769 nodes, 5343 edges, 473 communities; warnings limited to zero-node state/settings files)"
+  },
+  "browser_scope": "kjppt-temp-18b-hris-admin-login-as",
+  "agy": "not used - temporary direct-execution policy",
+  "next_task": "TEMP-04A-UMRAH-20260815"
+}

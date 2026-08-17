@@ -18,10 +18,20 @@
             return;
         }
 
+        function setSidebarAccessibility(expanded) {
+            var isHidden = mobileQuery.matches && !expanded;
+            sidebar.setAttribute('aria-hidden', isHidden ? 'true' : 'false');
+            if (isHidden) {
+                sidebar.setAttribute('inert', '');
+            } else {
+                sidebar.removeAttribute('inert');
+            }
+        }
+
         function setExpanded(expanded) {
             topToggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
             menuButton.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-            sidebar.setAttribute('aria-hidden', mobileQuery.matches && !expanded ? 'true' : 'false');
+            setSidebarAccessibility(expanded);
             backdrop.hidden = !expanded;
         }
 

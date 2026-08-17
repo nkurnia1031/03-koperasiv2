@@ -1,0 +1,32 @@
+{
+  "task": "TEMP-05A-COOP-ADMIN-UMRAH-20260815",
+  "status": "DONE",
+  "attempt": 2,
+  "model": "direct-codex-agent-browser-pillow",
+  "files_changed": [
+    "assets/guides/coop-admin-umrah/manifest.json",
+    "assets/guides/coop-admin-umrah/*.png",
+    "test-results/temp/18b-koperasi-admin/admin-umrah/annotate_admin_umrah.py",
+    "test-results/temp/18b-koperasi-admin/admin-umrah/raw/*.png",
+    "test-results/temp/18b-koperasi-admin/admin-umrah/canonical-smoke-20260816/"
+  ],
+  "tests": [
+    "agent-browser route rendered with session kjppt-temp-18b-koperasi-admin-umrah",
+    "read-only Detail modal inspected; no financial mutation submitted",
+    "desktop 1440x900 and mobile 390x844 captures reviewed",
+    "agent-browser errors: PASS",
+    "python -m py_compile: PASS",
+    "canonical annotation smoke: PASS",
+    "manifest: 4 steps, 8 variants, dimensions/checksums: PASS",
+    "PHPUnit tests/HRD/Guide: 6 tests, 361 assertions: PASS",
+    "git diff --check scoped paths: PASS"
+  ],
+  "blockers": [],
+  "graphify": {
+    "query": "TEMP-05A cooperative admin Umrah savings verification dashboard ticket mutation guide capture route screenshot annotation",
+    "update": "completed after helper and artifact changes"
+  },
+  "browser_scope": "kjppt-temp-18b-koperasi-admin-umrah",
+  "agy": "not used - temporary direct-execution policy",
+  "next_task": "TEMP-06"
+}

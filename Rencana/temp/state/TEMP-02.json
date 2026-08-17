@@ -1,0 +1,25 @@
+{
+  "task": "TEMP-02",
+  "status": "DONE",
+  "attempt": 4,
+  "model": "direct-codex-agent-browser-pillow",
+  "files_changed": [
+    "assets/guides/hrd-overtime/",
+    "assets/guides/hrd-business-trip/",
+    "assets/guides/hrd-leave/",
+    "Rencana/temp/state/TEMP-02A-LEAVE-20260815.json",
+    "Rencana/temp/handoff/TEMP-02A-LEAVE-20260815.md",
+    "Rencana/temp/state/TEMP-02C-BUSINESS-TRIP-20260815.json",
+    "Rencana/temp/handoff/TEMP-02C-BUSINESS-TRIP-20260815.md"
+  ],
+  "tests": [
+    "Lembur guide final and checksum verified",
+    "Business Trip guide final and checksum verified",
+    "Business Trip agent-browser visual evidence verified desktop/mobile",
+    "Leave guide final and checksum verified",
+    "Leave agent-browser visual evidence verified desktop/mobile"
+  ],
+  "blockers": [],
+  "agy": "not used - temporary direct-execution policy",
+  "next_task": "TEMP-03 Admin capture"
+}

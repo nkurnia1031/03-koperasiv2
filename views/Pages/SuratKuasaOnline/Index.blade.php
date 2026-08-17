@@ -158,16 +158,15 @@
 
                             }).catch(function(error) {
                                 new Toast({
-                                    message: error,
+                                    message: 'Surat kuasa belum dapat dihapus. Silakan coba lagi.',
                                     type: 'danger'
                                 });
-                                console.log(error);
                             });
 
                     }
                 },
                 HapusDataAll() {
-                    if (confirm("Apakah Anda yakin?")) {
+                    if (confirm("Hapus semua surat kuasa yang sedang tampil? Dokumen yang dihapus tidak dapat dipulihkan.")) {
                         this.hapusDatatable();
 
                         axiosInstance.delete(`/${this.baseURL}-HapusAll`, {})
@@ -191,10 +190,9 @@
 
                             }).catch(function(error) {
                                 new Toast({
-                                    message: error,
+                                    message: 'Data surat kuasa belum dapat dihapus. Silakan coba lagi.',
                                     type: 'danger'
                                 });
-                                console.log(error);
                             });
 
                     }
@@ -513,15 +511,15 @@
         <div class="card o-hidden  border-bottom-info shadow  ">
             <div class="card-header align-items-center justify-content-between d-flex py-3">
                 <span>
-                    <h6 class="m-0 font-weight-bold text-info">Data</h6>
+                        <h6 class="m-0 font-weight-bold text-info">Surat kuasa anggota</h6>
                 </span>
                 <span class="d-flex flex-wrap justify-content-end">
 
                     <a :href="baseURL + '-Cetak?' + lastQuery" target="_blank"
                         class="btn mr-1 mb-1 btn-sm btn-dark"><i class="fa fa-print"></i> Cetak Semua</a>
                     @if (in_array($Session['admin']->level, ['Ketua', 'Wakil Ketua', 'Sekretaris', 'Bendahara I', 'Bendahara II', 'Admin']))
-                        <a href="javascript:;" @click="HapusDataAll" class="btn mr-1 mb-1 btn-sm btn-danger"><i
-                                class="fa fa-trash"></i> Hapus Semua</a>
+                        <a href="javascript:;" @click="HapusDataAll" class="btn mr-1 mb-1 btn-sm btn-danger"
+                            title="Hapus seluruh surat kuasa yang tersimpan"><i class="fa fa-trash"></i> Hapus semua surat</a>
                         <a :href="baseURL + '-XLSX?' + lastQuery" target="_blank"
                             class="btn mr-1 mb-1 btn-sm btn-success"><i class="fa fa-file-excel"></i> Export XLSX</a>
                     @endif
@@ -537,6 +535,11 @@
                         </tr>
                     </thead>
                     <tbody>
+                        <tr v-if="!data2 || data2.length === 0">
+                            <td :colspan="(fields ? fields.length : 0) + 2" class="text-center text-muted py-4">
+                                Belum ada surat kuasa yang sesuai dengan filter.
+                            </td>
+                        </tr>
                         <tr v-for="(i,index) in data2">
                             <td class="text-center">@{{ index + 1 }}</td>
                             <td class="text-center text-wrap" v-for="a in fields">

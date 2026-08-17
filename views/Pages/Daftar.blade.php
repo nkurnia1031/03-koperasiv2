@@ -809,6 +809,7 @@
     <style>
         .registration-page {
             align-items: flex-start;
+            padding-bottom: 1rem;
         }
 
         .registration-card {
@@ -902,6 +903,10 @@
         }
 
         @media (max-width: 767.98px) {
+            .registration-page {
+                padding-bottom: 4.75rem;
+            }
+
             .registration-fields {
                 grid-template-columns: 1fr;
             }
@@ -960,8 +965,14 @@
                 </div>
                 <div class="card-body ">
                     <div class="registration-intro alert alert-info small mb-4" role="alert">
-                        <strong>Lengkapi data dengan benar.</strong> Kolom wajib diisi.
-                        Pastikan foto dan tanda tangan terlihat jelas sebelum mengirim pendaftaran.
+                        <strong>Siapkan sekitar 5 menit.</strong> Isi data sesuai dokumen resmi, rekening
+                        untuk pembagian SHU, foto profil, dan tanda tangan. Kolom wajib akan diberi tahu
+                        langsung jika belum lengkap.
+                    </div>
+                    <div class="registration-steps d-flex flex-wrap mb-4" aria-label="Urutan pendaftaran">
+                        <span class="badge badge-info mr-2 mb-2"><span class="mr-1">1</span> Data diri</span>
+                        <span class="badge badge-light border mr-2 mb-2"><span class="mr-1">2</span> Rekening</span>
+                        <span class="badge badge-light border mb-2"><span class="mr-1">3</span> Foto &amp; tanda tangan</span>
                     </div>
                     <div class="registration-section-title"><i class="fas fa-id-card text-info"></i> Data Anggota</div>
                     <div class="registration-fields">

@@ -1015,6 +1015,9 @@
                     <span>
                         <h6 class="m-0 font-weight-bold text-info">Data Simpanan @{{ request.thn }}</h6>
                         <small class="text-muted">Ringkasan simpanan anggota pada tahun yang dipilih.</small>
+                        @if (($Session['admin']->level ?? '') === 'Anggota')
+                            <small class="text-muted d-block mt-1"><i class="fas fa-lock mr-1" aria-hidden="true"></i>Halaman ini hanya menampilkan data simpanan Anda.</small>
+                        @endif
                     </span>
                     <span class="d-flex flex-wrap justify-content-end">
                         {{-- <a href="#atas" @click="form=!form"

@@ -12,6 +12,51 @@ vendor\bin\phinx migrate -e development
 
 Pastikan Laragon dan MySQL berjalan serta `.env` menunjuk database development yang benar.
 
+## 1A. Status AGY dan cara kerja saat ini
+
+AGY **bukan default**. Kerjakan task langsung pada agent utama/Codex. Jangan menjalankan `agy`
+otomatis atau menunggu agent lain; ini berlaku terutama untuk debugging, capture browser, anotasi
+screenshot, dan scope kecil. AGY hanya digunakan jika user memintanya atau agent utama menilai
+delegasi tersebut lebih efektif/efisien; alasannya harus dicatat pada work order/handoff.
+
+Graphify, `agent-browser`, lint, test, serta pemeriksaan ownership tetap wajib.
+
+### Jika AGY dipilih
+
+AGY dapat digunakan untuk menjalankan pekerjaan agent, tetapi gunakan satu scope rencana pada
+satu waktu. Aturan lengkap ada di
+`Rencana/AGY-ORKESTRASI-DAN-PARALLEL.md`.
+
+Pola default yang paling hemat dan aman:
+
+1. Satu AGY implementer memakai `gemini-3.7-flash-high`.
+2. Hanya jika scope berisiko atau kompleks, tambahkan AGY kedua memakai `gemini-3.1-pro-high`
+   untuk review read-only.
+3. Jangan menjalankan dua AGY yang mengedit worktree, database, browser session, screenshot,
+   test-results, cache, atau `graphify-out` yang sama.
+4. Paralel implementasi hanya boleh memakai worktree/branch terpisah dan `owned_paths` yang tidak
+   tumpang tindih. Integrasi dilakukan satu per satu.
+5. Migration, rollback, restore, deployment, dan verifikasi akhir tidak boleh paralel.
+
+Contoh prompt awal untuk AGY:
+
+```text
+Kerjakan hanya Rencana/<file-tugas>. Baca AGENTS.md, Rencana/00-README-ORKESTRASI.md,
+Rencana/01-KONTRAK-BERSAMA.md, lalu jalankan Graphify query khusus scope.
+Gunakan owned_paths dari file tugas, pertahankan perubahan dirty, jangan ubah scope lain,
+dan berhenti setelah acceptance serta handoff selesai.
+```
+
+Paralel tidak menghemat total token; manfaat utamanya adalah mengurangi waktu tunggu. Karena itu,
+scope kecil tetap dijalankan serial. Setelah AGY selesai, periksa `git status`, `git diff --stat`,
+file di luar ownership, lint, test, dan `graphify update .`. Jika ada keraguan atau proses gagal
+sebagian, jangan langsung menjalankan worker baru; simpan log dan review hasil yang ada terlebih
+dahulu.
+
+Jika AGY headless menolak command karena tidak ada allow-rule scoped, `--dangerously-skip-permissions`
+hanya boleh dipakai untuk satu implementasi lokal dengan scope dan `owned_paths` yang jelas. Jangan
+gunakan flag tersebut untuk migration, deployment, atau production; catat pengecualian pada handoff.
+
 ### Fixture demo lintas alur HRIS
 
 Fixture demo bersifat synthetic dan hanya boleh diaktifkan pada development, local, atau
@@ -222,7 +267,7 @@ dipisahkan. Tahap `14A` dan `14B` sudah selesai; tahap aman berikut adalah `14C`
 
 Urutan kerja terbaru: `17A` migration/backup/rollback → `18A` katalog panduan → `18B` screenshot
 dan anotasi → `18C` halaman panduan → `18D` copy status → `18E` penghapusan Driver.js → `18F`
-regresi panduan → `17E` packaging → `17G` updater ZIP → `17F` security/UAT. Untuk deployment,
+regresi panduan → upload manual FTP/File Manager → `17F` security/UAT. Untuk deployment,
 backup harus berhasil
 dan terverifikasi sebelum migration. Jika binary `mysqldump`/`mysql` atau folder backup privat tidak
 tersedia, hentikan proses.
@@ -301,46 +346,24 @@ anggota dan karyawan ESS tidak melihat gap internal.
 Setiap agent tetap menjalankan Graphify sebelum membaca source. Pemeriksaan visual/e2e wajib memakai
 `agent-browser` dengan session scope yang sesuai; Playwright tidak menggantikan pemeriksaan visual.
 
-## 14. Upload ZIP release tanpa FTP satu per satu
+## 14. Upload release manual melalui FTP atau File Manager
 
-Untuk mempercepat deployment tanpa SSH/Git, gunakan updater stabil. File berikut wajib tersedia di
-production satu kali dan tidak boleh ikut ditimpa oleh ZIP release:
+Project tidak lagi menyediakan upload ZIP atau updater yang menimpa file melalui web. Upload
+release dilakukan dengan cara biasa memakai FTP atau File Manager hosting.
 
-```text
-deployment/release-updater.php
-deployment/ReleaseUpdaterPolicy.php
-deployment/.htaccess
-```
+Sebelum mengganti file:
 
-Buat paket dari development:
+1. Buka **Migration Web** sebagai Admin dan buat backup database terverifikasi.
+2. Download backup dan simpan checksum di tempat aman di luar repository.
+3. Upload file release ke folder aplikasi production secara bertahap.
+4. Jangan menimpa `.env` production, folder `upload/`, backup, cache Blade, atau data user.
+5. Pastikan `vendor/`, `app/`, `assets/`, `db/migrations/`, `views/`, `Link.php`, `index.php`,
+   `phinx.php`, `composer.json`, dan `composer.lock` (jika digunakan) berasal dari release yang sama.
+6. Setelah file selesai diunggah, buka halaman utama dan lakukan smoke test login, HTML, API,
+   sidebar, dan halaman penting.
+7. Jika release membawa migration, kembali ke **Migration Web** dan pilih **Migrasi Pending**.
+8. Jika hasil tidak sesuai, hentikan proses dan pulihkan file release dari backup hosting/FTP,
+   lalu gunakan **Rollback Batch Terakhir** atau **Pulihkan Backup Terakhir** sesuai jenis masalah.
 
-```powershell
-php scripts\build-release-zip.php --release-id=20260813-demo-01
-php scripts\verify-release-zip.php ..\kjppt-release-20260813-demo-01.zip
-```
-
-Script menghasilkan `kjppt-release-<id>.zip` di luar direktori project. ZIP sudah memiliki
-`release-manifest.json` dan checksum setiap file. Jangan membuat ZIP manual dengan `.env`,
-`deployment/`, `upload/`, cache, backup, `Rencana/`, test, atau data user.
-
-Pada production, set sementara `MIGRATION_WEB_ENABLED=true`, secret kuat minimal 32 karakter,
-dan `MIGRATION_WEB_RELEASE_DIR` ke folder privat di luar web root. Login sebagai Admin, buka
-`Migration-Web`, pilih ZIP pada panel **Upload ZIP Release**, masukkan secret, lalu klik
-**Validasi & Terapkan**. Form memakai CSRF session dan token HMAC; request diteruskan ke updater
-stabil sehingga tetap dapat selesai ketika file aplikasi sedang diganti.
-
-Upload ZIP hanya mengganti file aplikasi dan tidak menjalankan migration. Setelah smoke test,
-buat backup database terverifikasi dan jalankan **Migrasi Pending** bila release memiliki migration.
-Jika penerapan file gagal, updater memulihkan file terdampak dari backup file otomatis. Rollback
-database tetap dilakukan melalui **Pulihkan Backup Terakhir** pada Migration Web; keduanya adalah
-operasi berbeda.
-
-Manifest, batas ZIP, path terlarang, symbolic link, checksum, folder privat, dan updater dapat
-diuji pada scope `Rencana/17G-UPLOAD-ZIP-STABLE-UPDATER.md`. Matikan kembali flag dan secret
-setelah deployment selesai. Jangan upload `.env` production atau menyimpan secret pada ZIP,
-URL, screenshot, log, atau repository.
-
-Urutan hardening production terbaru adalah `17A -> 18A -> 18B -> 18C -> 18D -> 18E -> 18F -> 17E -> 17G -> 17F`.
-Tahap `18` memastikan panduan screenshot menggantikan tour Driver.js; tahap `17G` memastikan
-upload ZIP memakai updater stabil; migration database tetap dijalankan
-terpisah setelah file release berhasil diverifikasi.
+Upload file dan migration database adalah dua langkah terpisah. Jangan mengaktifkan migration web
+lebih lama dari yang diperlukan dan jangan menyimpan secret pada URL, screenshot, log, atau repository.

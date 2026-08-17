@@ -51,3 +51,21 @@ database kerja. Akibatnya `PermissionManifestDatabaseTest` pada suite penuh masi
 database testing belum memiliki permission `hrd.guide.view`; ini adalah kondisi environment,
 bukan alasan untuk menghapus permission atau melemahkan test. Jalankan migration pada database
 testing hanya ketika pemilik environment menyetujui sinkronisasi tersebut.
+
+## 7. Urutan capture versus katalog guide yang dipublikasikan
+
+`Rencana/18/CONTENT-CATALOG.md` memiliki target screenshot untuk beberapa alur HRIS dan Koperasi,
+tetapi `app/HRD/Modules/Guide/GuideCatalog.php` saat ini baru mempublikasikan `hrd-attendance`.
+Akibatnya 18B hanya dapat membuktikan 8 langkah Absensi; route dan state guide lain belum tersedia
+untuk capture yang jujur. AGY menjalankan audit 18B pada 15 Agustus 2026 tanpa menerbitkan asset
+baru, sehingga status 18B tetap partial.
+
+Sebelum menyatakan 18B lengkap, pilih salah satu keputusan UAT:
+
+1. `18C` lebih dahulu memperluas katalog/runtime guide dengan langkah teks tanpa screenshot,
+   kemudian `18B` melakukan capture pada route yang sudah dipublikasikan; atau
+2. Batasi rilis panduan pertama pada `hrd-attendance`, tandai guide lain sebagai belum tersedia,
+   dan lanjutkan 18F hanya untuk scope yang benar-benar dipublikasikan.
+
+Jangan membuat screenshot dari target yang belum memiliki route/state demo dan jangan mengubah
+urutan dependency secara diam-diam.

@@ -1,8 +1,10 @@
 @php
     $isHrdHead = (($data['workspace'] ?? '') === 'hrd');
-    $isCooperativeHead = !$isHrdHead && isset($Session['admin']);
+    $isCooperativeHead = !$isHrdHead;
     $hrisDesignVersion = is_file('assets/mine/kjppt-design-system.css') ? (string) filemtime('assets/mine/kjppt-design-system.css') : '1';
     $hrisShellVersion = is_file('assets/mine/kjppt-hris-shell.css') ? (string) filemtime('assets/mine/kjppt-hris-shell.css') : '1';
+    $cooperativeShellVersion = is_file('assets/mine/kjppt-cooperative-shell.css') ? (string) filemtime('assets/mine/kjppt-cooperative-shell.css') : '1';
+    $cooperativeNavigationVersion = is_file('assets/mine/kjppt-cooperative-navigation.css') ? (string) filemtime('assets/mine/kjppt-cooperative-navigation.css') : '1';
 @endphp
 <head>
     <meta charset="utf-8">
@@ -37,8 +39,8 @@
     <link rel="stylesheet" href="assets/mine/kjppt-design-system.css?v={{ $hrisDesignVersion }}">
     <link rel="stylesheet" href="assets/mine/kjppt-hris-shell.css?v={{ $hrisShellVersion }}">
     @elseif ($isCooperativeHead)
-    <link rel="stylesheet" href="assets/mine/kjppt-cooperative-shell.css">
-    <link rel="stylesheet" href="assets/mine/kjppt-cooperative-navigation.css">
+    <link rel="stylesheet" href="assets/mine/kjppt-cooperative-shell.css?v={{ $cooperativeShellVersion }}">
+    <link rel="stylesheet" href="assets/mine/kjppt-cooperative-navigation.css?v={{ $cooperativeNavigationVersion }}">
     @endif
 
     @yield('css')

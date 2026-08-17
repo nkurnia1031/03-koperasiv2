@@ -1,0 +1,39 @@
+{
+  "task": "TEMP-17F-20260816",
+  "plan": "17F-INTEGRASI-SECURITY-UAT-HANDOFF",
+  "status": "PARTIAL",
+  "production_gate": "NO-GO",
+  "execution": {
+    "agent": "Codex",
+    "agy": "not used - temporary direct-execution policy",
+    "database": "local/dev only",
+    "production_deployment": false,
+    "browser_sessions": [
+      "kjppt-preprod-17f-security",
+      "kjppt-temp-17f-manual-upload"
+    ]
+  },
+  "verification": {
+    "phpunit": "PASS: 74 tests, 3814 assertions, 1 skipped",
+    "playwright": "PASS: 20 tests, desktop-chrome and mobile-chrome",
+    "migration_web_html": "PASS: HTML content type, migration controls present, ZIP/updater panel absent, overflow 0",
+    "browser_visual": "PASS: 1440x900 and 390x844 screenshots captured and reviewed",
+    "browser_errors": "PASS: no page errors reported",
+    "accessibility": "PASS: 0 axe violations; 1 incomplete heuristic on legacy numeric badge",
+    "production_backup_restore": "PENDING: production host is not accessible from this workspace",
+    "manual_ftp_upload": "PENDING: production FTP/File Manager cannot be observed from this workspace",
+    "graphify": "PASS: query before scope and update after documentation"
+  },
+  "known_findings": [
+    "The accessibility audit leaves one incomplete contrast heuristic for a short numeric badge; no violation was reported.",
+    "The local diagnostic currently reports an unavailable private backup directory; this is expected for local configuration and must not be treated as production evidence.",
+    "One Umroh hard-delete member-role test remains skipped by the existing suite."
+  ],
+  "blockers": [
+    "Production backup/restore drill cannot be independently verified without production host access.",
+    "Manual FTP/File Manager release cannot be observed from the repository workspace.",
+    "Production migration must remain blocked until an operator supplies backup checksum, restore drill, and post-upload smoke-test evidence."
+  ],
+  "next_task": "99-UAT-ROLLOUT-DAN-HANDOFF.md after the operator closes the production evidence gate",
+  "updated_at": "2026-08-16"
+}

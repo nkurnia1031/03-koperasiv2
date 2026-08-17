@@ -1,0 +1,19 @@
+{
+  "task": "TEMP-02-AGY-RETRY-20260815",
+  "status": "TIMEOUT_WITH_CHANGES",
+  "attempt": 1,
+  "model": "gemini-3.7-flash-high",
+  "files_changed": [
+    "test-results/temp/18b-hris-ess/agy-retry-20260815/hrd-leave-desktop-1440x900.png",
+    "test-results/temp/18b-hris-ess/agy-retry-20260815/hrd-leave-mobile-390x844.png"
+  ],
+  "tests": [
+    "agent-browser HRD-Leave desktop 1440x900: captured; UI rendered",
+    "agent-browser HRD-Leave mobile 390x844: captured; UI rendered"
+  ],
+  "blockers": [
+    "AGY timed out while waiting for final response after browser capture",
+    "AGY graphify command was blocked by headless command permission; supervisor Graphify result was supplied"
+  ],
+  "next_task": "TEMP-02-full-capture-after-AGY-timeout-review"
+}

@@ -5,6 +5,7 @@ namespace app;
 use app\Model\AnggotaNew;
 use app\Model\Rekening;
 use app\Model\SuratKuasaOnline;
+use app\Cooperative\Data\CooperativeDataPolicy;
 
 use app\Fungsi;
 use app\DB;
@@ -151,6 +152,13 @@ class SuratKuasaOnlineController extends Controller
         $idSurat = SuratKuasaOnline::getIds();
         $where->in('idAnggota IN (?*)', $idSurat);
 
+        $actor = $Session['admin'] ?? null;
+        $actorLevel = is_object($actor) ? (string) ($actor->level ?? '') : '';
+        if (!CooperativeDataPolicy::canViewAllProxyRecords($actorLevel)) {
+            $actorId = is_object($actor) ? (int) ($actor->idAnggota ?? 0) : 0;
+            $where->with('idAnggota = ?', $actorId);
+        }
+
 
         $data['data']->setStatement($where);
         $data['data']->setStatementAfter($AfterWhere);
@@ -190,22 +198,45 @@ class SuratKuasaOnlineController extends Controller
             $this->Cetak($out, $blade);
             die();
         }
-        echo json_encode(
-            ['status' => true, 'data' => $out]
-        );
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'status' => true,
+            'message' => 'Data Surat Kuasa berhasil dimuat.',
+            'data' => $out,
+            'errors' => [],
+        ]);
     }
     public function HapusAll($Request, $Session, $blade)
     {
+        header('Content-Type: application/json; charset=utf-8');
+        $actor = $Session['admin'] ?? null;
+        $actorLevel = is_object($actor) ? (string) ($actor->level ?? '') : '';
+        if (!CooperativeDataPolicy::canDeleteAllProxyRecords($actorLevel)) {
+            http_response_code(403);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'status' => false,
+                'message' => 'Penghapusan seluruh Surat Kuasa hanya dapat dilakukan oleh Admin.',
+                'data' => null,
+                'errors' => ['admin_required'],
+            ]);
+            return;
+        }
+
         $status = true;
         try {
             DB::con()->run('delete from surat_kuasa');
             $pesan = "Data berhasil dihapus";
         } catch (\Throwable $th) {
             $status = false;
-            $pesan = $th->getMessage();
+            http_response_code(500);
+            $pesan = 'Data surat kuasa belum dapat dihapus. Silakan coba lagi atau hubungi administrator.';
         }
-        echo json_encode(
-            ['status' => $status, 'data' => ['msg' => $pesan]]
-        );;
+        echo json_encode([
+            'status' => $status,
+            'message' => $pesan,
+            'data' => ['msg' => $pesan],
+            'errors' => [],
+        ]);
     }
 }

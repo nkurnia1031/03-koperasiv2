@@ -13,13 +13,45 @@ final class GuideCatalogTest extends TestCase
     {
         $guides = GuideCatalog::all();
         self::assertNotEmpty($guides);
+        self::assertCount(11, $guides);
         self::assertCount(count($guides), array_unique(array_column($guides, 'id')));
 
+        $expectedIds = [
+            'hrd-dashboard',
+            'hrd-employee-create',
+            'hrd-login-as',
+            'hrd-attendance',
+            'hrd-leave',
+            'hrd-overtime',
+            'hrd-business-trip',
+            'coop-umrah-simulation',
+            'coop-surat-kuasa',
+            'coop-shu',
+            'coop-admin-umrah',
+        ];
+        self::assertSame($expectedIds, array_column($guides, 'id'));
+
         foreach ($guides as $guide) {
+            self::assertNotEmpty($guide['id']);
             self::assertNotEmpty($guide['title']);
+            self::assertNotEmpty($guide['category']);
+            self::assertNotEmpty($guide['summary']);
             self::assertNotEmpty($guide['route']);
             self::assertNotEmpty($guide['steps']);
+            self::assertIsArray($guide['tips']);
+
+            foreach ($guide['steps'] as $step) {
+                self::assertNotEmpty($step['title']);
+                self::assertNotEmpty($step['description']);
+                self::assertNotEmpty($step['result']);
+            }
         }
+    }
+
+    public function testBlockedPayrollSlipIsNotPublished(): void
+    {
+        self::assertNull(GuideCatalog::find('hrd-my-slip'));
+        self::assertSame([], GuideCatalog::search('slip'));
     }
 
     public function testSearchAndCategoryFilterStayWithinCatalog(): void
@@ -27,30 +59,55 @@ final class GuideCatalogTest extends TestCase
         $attendance = GuideCatalog::search('webcam', 'Absensi');
         self::assertCount(1, $attendance);
         self::assertSame('hrd-attendance', $attendance[0]['id']);
+
+        $overtime = GuideCatalog::search('lembur', 'Pengajuan');
+        self::assertCount(1, $overtime);
+        self::assertSame('hrd-overtime', $overtime[0]['id']);
+
+        $trip = GuideCatalog::search('dinas', 'Pengajuan');
+        self::assertCount(1, $trip);
+        self::assertSame('hrd-business-trip', $trip[0]['id']);
+
+        $suratKuasa = GuideCatalog::search('kuasa', 'Koperasi');
+        self::assertCount(1, $suratKuasa);
+        self::assertSame('coop-surat-kuasa', $suratKuasa[0]['id']);
+
+        $shu = GuideCatalog::search('SHU', 'Koperasi');
+        self::assertCount(1, $shu);
+        self::assertSame('coop-shu', $shu[0]['id']);
+
+        $adminUmrah = GuideCatalog::search('tiket', 'Koperasi');
+        self::assertCount(1, $adminUmrah);
+        self::assertSame('coop-admin-umrah', $adminUmrah[0]['id']);
+
         self::assertSame([], GuideCatalog::search('tidak ada di katalog'));
     }
 
-    public function testAttendanceCaptureUsesBakedDesktopAndMobilePngs(): void
+    public function testAllPublishedCapturesUseBakedDesktopAndMobilePngs(): void
     {
-        $guide = GuideCatalog::find('hrd-attendance');
-        self::assertIsArray($guide);
-        self::assertCount(8, $guide['steps']);
-        $illustratedSteps = array_values(array_filter(
-            $guide['steps'],
-            static fn (array $step): bool => !empty($step['screenshots'])
-        ));
-        self::assertCount(8, $illustratedSteps);
+        $guidesToCheck = ['hrd-attendance', 'hrd-dashboard'];
+        foreach ($guidesToCheck as $guideId) {
+            $guide = GuideCatalog::find($guideId);
+            self::assertIsArray($guide);
 
-        foreach ($illustratedSteps as $step) {
-            self::assertSame(['mobile', 'desktop'], array_keys($step['screenshots']));
-            self::assertNotEmpty($step['alt']);
-            foreach ($step['screenshots'] as $variant => $relativePath) {
-                $path = dirname(__DIR__, 3) . '/' . $relativePath;
-                self::assertFileExists($path, $variant);
-                $dimensions = getimagesize($path);
-                self::assertNotFalse($dimensions, $path);
-                self::assertGreaterThan(0, $dimensions[0]);
-                self::assertGreaterThan(0, $dimensions[1]);
+            $illustratedSteps = array_values(array_filter(
+                $guide['steps'],
+                static fn (array $step): bool => !empty($step['screenshots'])
+            ));
+
+            self::assertNotEmpty($illustratedSteps, "Guide $guideId should have illustrated steps");
+
+            foreach ($illustratedSteps as $step) {
+                self::assertSame(['mobile', 'desktop'], array_keys($step['screenshots']));
+                self::assertNotEmpty($step['alt']);
+                foreach ($step['screenshots'] as $variant => $relativePath) {
+                    $path = dirname(__DIR__, 3) . '/' . $relativePath;
+                    self::assertFileExists($path, $variant);
+                    $dimensions = getimagesize($path);
+                    self::assertNotFalse($dimensions, $path);
+                    self::assertGreaterThan(0, $dimensions[0]);
+                    self::assertGreaterThan(0, $dimensions[1]);
+                }
             }
         }
     }
@@ -58,5 +115,70 @@ final class GuideCatalogTest extends TestCase
     public function testPublishedGuideDoesNotDependOnRuntimeSvgAnnotation(): void
     {
         self::assertFileDoesNotExist(dirname(__DIR__, 3) . '/assets/guides/hrd-attendance/01-izin-kamera-lokasi.svg');
+    }
+
+    public function testEveryPublishedCaptureMatchesItsManifest(): void
+    {
+        $projectRoot = dirname(__DIR__, 3);
+        $manifestFiles = glob($projectRoot . '/assets/guides/*/manifest.json') ?: [];
+        self::assertNotEmpty($manifestFiles);
+
+        foreach ($manifestFiles as $manifestPath) {
+            $guideId = basename(dirname($manifestPath));
+            self::assertNotNull(GuideCatalog::find($guideId), "Manifest $guideId must have a catalog entry.");
+
+            $manifest = json_decode((string) file_get_contents($manifestPath), true);
+            self::assertIsArray($manifest, $manifestPath);
+            self::assertIsArray($manifest['steps'] ?? null, $manifestPath);
+
+            foreach ($manifest['steps'] as $manifestStep) {
+                foreach (($manifestStep['variants'] ?? []) as $variant) {
+                    $relativePath = 'assets/guides/' . $guideId . '/' . ($variant['file'] ?? '');
+                    $assetPath = $projectRoot . '/' . $relativePath;
+                    self::assertFileExists($assetPath, $relativePath);
+                    $dimensions = getimagesize($assetPath);
+                    self::assertNotFalse($dimensions, $relativePath);
+                    self::assertSame((int) ($variant['width'] ?? 0), $dimensions[0], $relativePath);
+                    self::assertSame((int) ($variant['height'] ?? 0), $dimensions[1], $relativePath);
+                    self::assertSame((string) ($variant['sha256'] ?? ''), hash_file('sha256', $assetPath), $relativePath);
+                }
+            }
+        }
+
+        foreach (GuideCatalog::all() as $guide) {
+            foreach ($guide['steps'] as $step) {
+                if (empty($step['screenshots'])) {
+                    continue;
+                }
+
+                self::assertSame(['mobile', 'desktop'], array_keys($step['screenshots']));
+                $guideManifest = json_decode((string) file_get_contents($projectRoot . '/assets/guides/' . $guide['id'] . '/manifest.json'), true);
+                self::assertIsArray($guideManifest);
+                $manifestFilesByName = [];
+                foreach ($guideManifest['steps'] as $manifestStep) {
+                    foreach (($manifestStep['variants'] ?? []) as $variant) {
+                        $manifestFilesByName[$variant['file']] = $variant;
+                    }
+                }
+
+                foreach ($step['screenshots'] as $path) {
+                    $fileName = basename($path);
+                    self::assertArrayHasKey($fileName, $manifestFilesByName, $path);
+                    self::assertSame($path, 'assets/guides/' . $guide['id'] . '/' . $fileName);
+                    self::assertNotEmpty($step['alt']);
+                }
+            }
+        }
+    }
+
+    public function testTextOnlyGuideExplainsUnavailableShuState(): void
+    {
+        $shu = GuideCatalog::find('coop-shu');
+        self::assertIsArray($shu);
+        self::assertSame([], array_values(array_filter($shu['steps'], static fn (array $step): bool => !empty($step['screenshots']))));
+
+        $text = json_encode($shu, JSON_UNESCAPED_UNICODE);
+        self::assertIsString($text);
+        self::assertStringContainsString('belum tersedia', strtolower($text));
     }
 }
