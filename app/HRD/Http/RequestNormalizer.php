@@ -9,14 +9,13 @@ final class RequestNormalizer
     /** @return array<string, mixed> */
     public function input(mixed $request): array
     {
-        $root = is_array($request)
-            ? $request
-            : (is_object($request) ? get_object_vars($request) : []);
+        $root = $this->arrayValue($request);
+        if (!is_array($root)) {
+            $root = [];
+        }
 
         $nested = $root['input'] ?? [];
-        if (is_object($nested)) {
-            $nested = get_object_vars($nested);
-        }
+        $nested = $this->arrayValue($nested);
         if (!is_array($nested)) {
             $nested = [];
         }
@@ -24,6 +23,22 @@ final class RequestNormalizer
         unset($root['input']);
 
         return array_replace($root, $nested);
+    }
+
+    private function arrayValue(mixed $value): mixed
+    {
+        if (is_object($value)) {
+            $value = get_object_vars($value);
+        }
+        if (!is_array($value)) {
+            return $value;
+        }
+
+        foreach ($value as $key => $item) {
+            $value[$key] = $this->arrayValue($item);
+        }
+
+        return $value;
     }
 
     /** @param array<string, string> $headers */

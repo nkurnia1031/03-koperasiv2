@@ -152,7 +152,7 @@ class ComposerStaticInitc3f0883a4da805feb8ce28048c05562f
         ),
         'Tests\\' => 
         array (
-            0 => __DIR__ . '/../..' . '/tests',
+            0 => __DIR__ . '/../..' . '/development/tests',
         ),
         'Symfony\\Polyfill\\Php80\\' => 
         array (

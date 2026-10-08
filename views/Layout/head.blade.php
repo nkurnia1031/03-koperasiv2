@@ -3,8 +3,11 @@
     $isCooperativeHead = !$isHrdHead;
     $hrisDesignVersion = is_file('assets/mine/kjppt-design-system.css') ? (string) filemtime('assets/mine/kjppt-design-system.css') : '1';
     $hrisShellVersion = is_file('assets/mine/kjppt-hris-shell.css') ? (string) filemtime('assets/mine/kjppt-hris-shell.css') : '1';
+    $dataTablesVersion = is_file('assets/mine/kjppt-datatables.css') ? (string) filemtime('assets/mine/kjppt-datatables.css') : '1';
+    $businessTripVersion = is_file('assets/mine/kjppt-business-trip.css') ? (string) filemtime('assets/mine/kjppt-business-trip.css') : '1';
     $cooperativeShellVersion = is_file('assets/mine/kjppt-cooperative-shell.css') ? (string) filemtime('assets/mine/kjppt-cooperative-shell.css') : '1';
     $cooperativeNavigationVersion = is_file('assets/mine/kjppt-cooperative-navigation.css') ? (string) filemtime('assets/mine/kjppt-cooperative-navigation.css') : '1';
+    $toastVersion = is_file('assets/mine/Toast.min.css') ? (string) filemtime('assets/mine/Toast.min.css') : '1';
 @endphp
 <head>
     <meta charset="utf-8">
@@ -12,7 +15,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="description" content="{{ $isHrdHead ? 'HRIS KJPPT untuk layanan karyawan dan pengelolaan sumber daya manusia.' : 'Sistem informasi Koperasi Jasa Pekerja Putri Tujuh.' }}">
     <meta name="author" content="Koperasi Jasa Pekerja Putri Tujuh">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    {{-- <link rel="icon" type="image/svg+xml" href="favicon.svg"> --}}
     <link rel="alternate icon" type="image/png" href="upload/logo2.png">
 
     <title>{{ $isHrdHead ? 'HRIS KJPPT - ' : '' }}{{ $data['judul'] }} | Koperasi Jasa Pekerja Putri Tujuh</title>
@@ -27,9 +30,10 @@
 
     <link href="assets/css/sb-admin-2.min.css" rel="stylesheet">
     <link rel="stylesheet" href="assets/mine/datatables.min.css">
+    <link rel="stylesheet" href="assets/mine/kjppt-datatables.css?v={{ $dataTablesVersion }}">
     <link rel="stylesheet" href="assets/mine/select2.min.css">
     <link rel="stylesheet" href="assets/mine/select2-bootstrap4.min.css">
-    <link rel="stylesheet" href="assets/mine/Toast.min.css">
+    <link rel="stylesheet" href="assets/mine/Toast.min.css?v={{ $toastVersion }}">
     <link rel="stylesheet" href="assets/mine/daterangepicker.css">
     <link rel="stylesheet" href="assets/mine/c3.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
@@ -38,6 +42,7 @@
     @if ($isHrdHead)
     <link rel="stylesheet" href="assets/mine/kjppt-design-system.css?v={{ $hrisDesignVersion }}">
     <link rel="stylesheet" href="assets/mine/kjppt-hris-shell.css?v={{ $hrisShellVersion }}">
+    <link rel="stylesheet" href="assets/mine/kjppt-business-trip.css?v={{ $businessTripVersion }}">
     @elseif ($isCooperativeHead)
     <link rel="stylesheet" href="assets/mine/kjppt-cooperative-shell.css?v={{ $cooperativeShellVersion }}">
     <link rel="stylesheet" href="assets/mine/kjppt-cooperative-navigation.css?v={{ $cooperativeNavigationVersion }}">

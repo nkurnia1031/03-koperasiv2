@@ -12,6 +12,7 @@ use app\HRD\Contracts\PermissionGate;
 use app\HRD\Support\CsrfGuard;
 use app\HRD\Support\JsonResponder;
 use app\HRD\Support\SessionAdmin;
+use app\HRD\Modules\Identity\Services\LoginRedirectIntent;
 use RuntimeException;
 use Throwable;
 
@@ -39,16 +40,24 @@ final class HrdRuntime
         array $headers = []
     ): HrdResponse {
         $expected = (string) ($route['response'] ?? '');
+        $method = strtoupper($method);
 
         try {
             $admin = SessionAdmin::fromSession($session);
             if (!\app\HRD\Support\SessionAdmin::hasAccountId($admin)) {
+                if (isset($_SESSION) && is_array($_SESSION)) {
+                    (new LoginRedirectIntent())->capture(
+                        $_SESSION,
+                        (string) ($route['route'] ?? ''),
+                        $method,
+                        $request
+                    );
+                }
                 return in_array($expected, ['html', 'redirect'], true)
                     ? HrdResponse::redirect('Login', 302)
                     : $this->failure(new HrAuthorizationException('Silakan login terlebih dahulu.'), 401, $expected);
             }
 
-            $method = strtoupper($method);
             if (!in_array($method, $route['methods'] ?? [], true)) {
                 return $this->failure(new RuntimeException('Method request tidak diizinkan.'), 405, $expected);
             }
@@ -80,7 +89,8 @@ final class HrdRuntime
     private function normalize(mixed $result, string $expected): HrdResponse
     {
         if ($result instanceof HrdResponse) {
-            if ($result->format() !== $expected) {
+            $redirectingHtmlPage = $expected === 'html' && $result->format() === 'redirect';
+            if ($result->format() !== $expected && !$redirectingHtmlPage) {
                 throw new RuntimeException('Tipe respons handler tidak sesuai manifest.');
             }
             return $result;

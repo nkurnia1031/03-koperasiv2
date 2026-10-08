@@ -20,6 +20,9 @@ final class PermissionApprovalDecisionHandler implements ApprovalDecisionHandler
         $request=is_array($rows)?($rows[0]??null):null; if(!$request)throw new HrConflictException('Pengajuan izin sumber tidak ditemukan atau tidak terhubung dengan approval ini.');
         if((string)$request->status===$decision->status)return;
         if(!in_array((string)$request->status,['submitted','in_progress'],true))throw new HrConflictException('Status pengajuan izin sudah berubah. Muat ulang inbox approval sebelum melanjutkan.');
-        $this->connection->update('hr_permission_requests',['status'=>$decision->status],['id'=>$decision->entityId,'approval_request_id'=>$decision->requestId]);
+        $this->connection->update('hr_permission_requests',[
+            'status'=>$decision->status,
+            'payroll_status'=>$decision->status === 'approved' ? 'valid' : ($decision->status === 'rejected' ? 'invalid' : 'pending'),
+        ],['id'=>$decision->entityId,'approval_request_id'=>$decision->requestId]);
     }
 }

@@ -7,6 +7,8 @@ namespace app\HRD\Modules\Overtime\Services;
 use app\HRD\Contracts\HrConflictException;
 use app\HRD\Modules\Workflow\Contracts\ApprovalDecision;
 use app\HRD\Modules\Workflow\Contracts\ApprovalDecisionHandler;
+use app\HRD\Modules\Payroll\Repositories\PayrollRepository;
+use app\HRD\Modules\Payroll\Services\EffectiveCompensationResolver;
 
 final class OvertimeApprovalDecisionHandler implements ApprovalDecisionHandler
 {
@@ -53,11 +55,24 @@ final class OvertimeApprovalDecisionHandler implements ApprovalDecisionHandler
             ));
 
             if ($calculation && $employee) {
-                // The current HRIS contract stores the effective compensation snapshot
-                // on hr_employees. Do not query the legacy/non-existent hr_salaries table:
-                // final approval must work even when payroll compensation is still zero.
-                $baseSalary = (float)($employee->base_salary ?? 0);
-                $fixedAllowance = (float)($employee->fixed_allowance ?? 0);
+                $workDate = (string) ($request->work_date ?? date('Y-m-d'));
+                $resolved = (new EffectiveCompensationResolver())->resolve(
+                    $employee,
+                    (new PayrollRepository($this->connection))->effectiveCompensations((int) $request->employee_id, $workDate),
+                    $workDate
+                );
+                $baseSalary = 0.0;
+                $fixedAllowance = 0.0;
+                foreach ($resolved['items'] as $item) {
+                    if ($item['treatment'] !== 'employee_earning' || $item['type'] === 'deduction') {
+                        continue;
+                    }
+                    if ($item['category'] === 'base_salary') {
+                        $baseSalary += (float) $item['amount'];
+                    } elseif ((int) ($item['is_fixed'] ?? 0) === 1) {
+                        $fixedAllowance += (float) $item['amount'];
+                    }
+                }
 
                 $rule = json_decode((string)$calculation->rule_snapshot, true);
                 if ($rule) {

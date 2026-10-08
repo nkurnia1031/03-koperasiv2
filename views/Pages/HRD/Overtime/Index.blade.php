@@ -2,7 +2,7 @@
     use app\HRD\Support\CsrfGuard;
     $csrf = (new CsrfGuard())->token();
     $overtime = $overtime ?? [];
-    $orders = $overtime['orders'] ?? [];
+    $justifications = $overtime['justifications'] ?? [];
 @endphp
 @extends('Layout.html')
 @section('isi')
@@ -11,58 +11,29 @@
     <div>
         <span class="text-uppercase text-info small font-weight-bold">Employee Self Service</span>
         <h2 class="mb-1">Lembur</h2>
-        <p class="text-muted mb-0">Lembur hanya bisa diajukan jika ada perintah resmi dari manajemen untuk tanggal tersebut.</p>
+            <p class="text-muted mb-0">Ajukan lembur berdasarkan tanggal dan interval kerja. Validasi dilakukan oleh manajemen.</p>
     </div>
     <button data-tour-action="create" class="btn btn-info mt-2" data-toggle="modal" data-target="#overtimeModal">
-        <i class="fas fa-plus mr-1"></i>Ajukan Lembur
+        <i class="fas fa-plus mr-1"></i>Ajukan lembur
     </button>
 </div>
 
 <div id="overtimeMessage" class="alert d-none"></div>
 
-@if(empty($overtime['employee']))
+@if(empty($overtime['employee']) && empty($overtime['Employee']))
     <div class="alert alert-warning">Profil karyawan aktif belum tersedia.</div>
 @else
-    <div class="card shadow-sm border-0 mb-4">
-        <div class="card-header bg-white d-flex justify-content-between align-items-center">
-            <strong>Perintah Lembur Aktif</strong>
-            <span class="badge badge-light">{{ count($orders) }} perintah</span>
-        </div>
-        <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead class="thead-light">
-                    <tr>
-                        <th>Nomor</th>
-                        <th>Tanggal</th>
-                        <th>Deskripsi</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                @forelse($orders as $order)
-                    <tr>
-                        <td>{{ $order->order_number }}</td>
-                        <td>{{ date('d M Y', strtotime($order->work_date)) }}</td>
-                        <td>{{ $order->description }}</td>
-                        <td><span class="badge badge-success">{{ $order->status }}</span></td>
-                    </tr>
-                @empty
-                    <tr><td colspan="4" class="text-center text-muted py-4">Belum ada perintah lembur aktif untuk Anda.</td></tr>
-                @endforelse
-                </tbody>
-            </table>
-        </div>
-    </div>
-
     <div class="card shadow-sm border-0">
-        <div class="card-header bg-white"><strong>Riwayat Pengajuan</strong></div>
+        <div class="card-header bg-white"><strong>Riwayat pengajuan</strong></div>
         <div class="table-responsive">
-            <table class="table table-hover mb-0">
+            <table id="overtimeRequestTable" class="table table-hover mb-0 w-100 js-hrd-datatable">
                 <thead class="thead-light">
                     <tr>
                         <th>Nomor</th>
                         <th>Tanggal</th>
-                        <th>Bukti</th>
+                        <th>Total Jam</th>
+                        <th>Jam mulai lembur</th>
+                        <th>Jam selesai lembur</th>
                         <th>Status</th>
                         <th>Aksi</th>
                     </tr>
@@ -72,10 +43,13 @@
                     <tr>
                         <td>{{ $item->request_number }}</td>
                         <td>{{ date('d M Y', strtotime($item->work_date)) }}</td>
-                        <td>{{ (int)($item->actual_minutes ?? 0) }} menit</td>
+                        <td>{{ number_format((float)($item->eligible_minutes ?? $item->actual_minutes ?? 0) / 60, 2, ',', '.') }} Jam</td>
+                        <td>{{ date('H:i', strtotime($item->planned_start)) }}</td>
+                        <td>{{ date('H:i', strtotime($item->planned_end)) }}</td>
                         <td><span class="badge badge-info">{{ $item->status }}</span></td>
                         <td>
-                            @if(in_array($item->status, ['draft', 'submitted', 'in_approval'], true))
+                            @if(!empty($item->can_edit))
+                                <button type="button" class="btn btn-sm btn-outline-info edit-overtime mr-1" data-toggle="modal" data-target="#overtimeModal" data-id="{{ $item->id }}" data-date="{{ $item->work_date }}" data-start="{{ date('H:i', strtotime($item->planned_start)) }}" data-end="{{ date('H:i', strtotime($item->planned_end)) }}" data-project="{{ htmlspecialchars((string) ($item->project ?? ''), ENT_QUOTES, 'UTF-8') }}" data-justifications="{{ htmlspecialchars((string) ($item->justification_codes ?? '[]'), ENT_QUOTES, 'UTF-8') }}">Edit</button>
                                 <button class="btn btn-sm btn-outline-danger cancel-overtime" data-id="{{ $item->id }}">Batalkan</button>
                             @else
                                 -
@@ -83,7 +57,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="text-center text-muted py-4">Belum ada pengajuan lembur.</td></tr>
+                    <tr><td colspan="7" class="text-center text-muted py-4">Belum ada pengajuan lembur.</td></tr>
                 @endforelse
                 </tbody>
             </table>
@@ -95,36 +69,25 @@
     <div class="modal-dialog">
         <form class="modal-content" id="overtimeForm">
             <div class="modal-header">
-                <h5 class="modal-title">Ajukan Lembur</h5>
+                <h5 class="modal-title">Ajukan lembur</h5>
                 <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
             </div>
             <div class="modal-body">
                 <input type="hidden" name="_hrd_csrf" value="{{ $csrf }}">
-                <div class="alert alert-info small">
-                    Pilih perintah lembur resmi terlebih dahulu. Jika tidak ada perintah aktif, hubungi manajemen.
-                </div>
-                <div class="form-group">
-                    <label>Perintah lembur resmi <span class="text-danger">*</span></label>
-                    <select class="form-control" name="order_id" required>
-                        <option value="">Pilih perintah</option>
-                        @foreach($orders as $order)
-                            <option value="{{ $order->id }}">{{ $order->order_number }} - {{ date('d M Y', strtotime($order->work_date)) }} - {{ $order->description }}</option>
-                        @endforeach
-                    </select>
-                </div>
+                <div class="alert alert-info small">Bukti absensi pada tanggal yang dipilih bersifat opsional. Total jam dihitung dari interval lembur yang Anda isi.</div>
                 <div class="form-group">
                     <label>Tanggal kerja <span class="text-danger">*</span></label>
                     <input class="form-control" type="date" name="work_date" required>
-                    <small class="text-muted">Harus memiliki bukti check-in dan check-out pada tanggal yang sama.</small>
+                    <small class="text-muted">Jika tersedia, absensi pada tanggal yang sama akan disimpan sebagai referensi.</small>
                 </div>
                 <div class="form-row">
                     <div class="form-group col-md-6">
-                        <label>Rencana mulai <span class="text-danger">*</span></label>
-                        <input class="form-control" type="datetime-local" name="planned_start" required>
+                        <label>Jam mulai lembur <span class="text-danger">*</span></label>
+                        <input class="form-control" type="time" name="planned_start" required>
                     </div>
                     <div class="form-group col-md-6">
-                        <label>Rencana selesai <span class="text-danger">*</span></label>
-                        <input class="form-control" type="datetime-local" name="planned_end" required>
+                        <label>Jam selesai lembur <span class="text-danger">*</span></label>
+                        <input class="form-control" type="time" name="planned_end" required>
                     </div>
                 </div>
                 <div class="form-group">
@@ -132,18 +95,19 @@
                     <input class="form-control" name="project" maxlength="160" placeholder="Contoh: Penginputan payroll akhir bulan">
                 </div>
                 <div class="form-group">
-                    <label>Justifikasi / alasan <span class="text-danger">*</span></label>
-                    <textarea class="form-control" name="reason" rows="3" required></textarea>
+                    <label>Justifikasi <span class="text-danger">*</span></label>
+                    @forelse($justifications as $justification)
+                        <div class="custom-control custom-checkbox mb-1"><input class="custom-control-input Overtime-justification" type="checkbox" id="justification{{ $justification->id }}" name="justifications[]" value="{{ $justification->code }}"><label class="custom-control-label" for="justification{{ $justification->id }}">{{ $justification->label }}</label></div>
+                    @empty
+                        <div class="text-danger small">Justifikasi belum diatur oleh admin HRD.</div>
+                    @endforelse
+                    <div class="invalid-feedback d-block" id="justificationError"></div>
                 </div>
-                <div class="form-group mb-0">
-                    <label>Catatan bukti / pengawas</label>
-                    <input class="form-control" name="evidence_notes" maxlength="255" placeholder="Opsional">
-                </div>
-                <small class="text-muted d-block mt-2">Actual minutes diverifikasi dari absensi. Rekap lembur menjadi SPKL setelah approval selesai.</small>
+                <small class="text-muted d-block mt-2">Absensi bersifat referensi; total jam mengikuti interval di atas dan aturan lembur aktif.</small>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-light" data-dismiss="modal">Batal</button>
-                <button class="btn btn-info" type="submit">Kirim Pengajuan</button>
+                <button class="btn btn-info" type="submit">Kirim pengajuan</button>
             </div>
         </form>
     </div>
@@ -153,12 +117,15 @@
 
 @section('js')
 <script>
+(function(){document.addEventListener('click',function(event){if(event.target.closest('.edit-overtime')){const button=document.querySelector('#overtimeForm button[type="submit"]');if(button)button.textContent='Simpan perubahan';}});}());
+</script>
+<script>
 (function(){
     const csrf = @json($csrf);
     const message = document.getElementById('overtimeMessage');
     function show(type, text){message.className='alert alert-'+type;message.textContent=text;}
-    async function send(url, options){
-        const response = await fetch(url, options);
+    async function send(URL, options){
+        const response = await fetch(URL, options);
         const payload = await response.json();
         if(!response.ok || !payload.status) throw new Error(payload.message || 'Permintaan belum dapat diproses.');
         return payload;
@@ -167,31 +134,46 @@
     document.getElementById('overtimeForm').addEventListener('submit', async event => {
         event.preventDefault();
         const button = event.target.querySelector('button[type="submit"]');
+        if (!event.target.querySelector('.Overtime-justification:checked')) { document.getElementById('justificationError').textContent = 'Pilih minimal satu Justifikasi.'; return; }
         button.disabled = true;
         try {
             const data = new FormData(event.target);
             data.set('_hrd_csrf', csrf);
             await send('HRD-Overtime-Submit', {method:'POST', body:data, headers:{Accept:'application/json'}});
-            show('success', 'Pengajuan lembur dikirim.');
-            setTimeout(() => location.reload(), 700);
-        } catch(error) {
-            show('danger', error.message);
+            show('success', 'pengajuan lembur dikirim.');
+            await KjHrisUi.refreshTable('#overtimeRequestTable'); $('#overtimeModal').modal('hide'); event.target.reset();
+        } catch(Error) {
+            show('danger', Error.message);
             button.disabled = false;
         }
     });
 
-    document.querySelectorAll('.cancel-overtime').forEach(button => button.addEventListener('click', async () => {
-        if(!confirm('Batalkan pengajuan lembur ini?')) return;
+    document.addEventListener('click', async event => {
+        const button = event.target.closest('.cancel-overtime');
+        if (!button || button.disabled || !confirm('Batalkan pengajuan lembur ini?')) return;
+        button.disabled = true;
         const data = new FormData();
         data.set('_hrd_csrf', csrf);
         data.set('id', button.dataset.id);
         try {
             await send('HRD-Overtime-Cancel', {method:'POST', body:data, headers:{Accept:'application/json'}});
-            location.reload();
-        } catch(error) {
-            show('danger', error.message);
+            await KjHrisUi.refreshTable('#overtimeRequestTable');
+            show('success', 'Pengajuan lembur berhasil dibatalkan.');
+        } catch(Error) {
+            show('danger', Error.message);
+            button.disabled = false;
         }
-    }));
+    });
+    if (window.jQuery && $.fn.dataTable) KjHrisUi.initDataTable('#overtimeRequestTable');
 })();
+</script>
+<script>
+(function(){
+    const csrf=@json($csrf),form=document.getElementById('overtimeForm'),message=document.getElementById('overtimeMessage');
+    function reset(){form.dataset.editId='';form.reset();document.querySelectorAll('.Overtime-justification').forEach(function(input){input.checked=false;});const title=form.querySelector('.modal-title');if(title)title.textContent='Ajukan lembur';}
+    document.addEventListener('click',function(event){const button=event.target.closest('.edit-overtime');if(!button)return;form.dataset.editId=button.dataset.id;form.elements.work_date.value=button.dataset.date;form.elements.planned_start.value=button.dataset.start;form.elements.planned_end.value=button.dataset.end;form.elements.project.value=button.dataset.project;let codes=[];try{codes=JSON.parse(button.dataset.justifications||'[]');}catch(error){}document.querySelectorAll('.Overtime-justification').forEach(function(input){input.checked=codes.includes(input.value);});const title=form.querySelector('.modal-title');if(title)title.textContent='Edit lembur';});
+    document.addEventListener('submit',async function(event){if(event.target!==form||!form.dataset.editId)return;event.preventDefault();event.stopImmediatePropagation();if(!form.checkValidity())return;const data=new FormData(form),button=form.querySelector('[type="submit"]');button.disabled=true;data.set('_hrd_csrf',csrf);data.set('request_id',form.dataset.editId);try{const response=await fetch('HRD-Overtime-Update',{method:'POST',body:data,headers:{Accept:'application/json'}}),payload=await response.json();if(!response.ok||!payload.status)throw new Error(payload.message||'Perubahan belum dapat disimpan.');$('#overtimeModal').modal('hide');await KjHrisUi.refreshTable('#overtimeRequestTable');message.className='alert alert-success';message.textContent=payload.message||'Perubahan lembur berhasil disimpan.';}catch(error){message.className='alert alert-danger';message.textContent=error.message;}finally{button.disabled=false;}},true);
+    if(window.jQuery)$('#overtimeModal').on('hidden.bs.modal',reset);
+}());
 </script>
 @endsection

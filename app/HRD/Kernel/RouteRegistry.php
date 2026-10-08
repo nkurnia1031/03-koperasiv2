@@ -28,6 +28,7 @@ final class RouteRegistry
                     '@' => $definition['@'],
                     'akses' => null,
                     '_hrd' => [
+                        'route' => $name,
                         'workspace' => $manifest['workspace'],
                         'module' => $manifest['name'],
                         'methods' => $definition['methods'],

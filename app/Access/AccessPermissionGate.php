@@ -16,6 +16,16 @@ final class AccessPermissionGate implements PermissionGate
 
     public function allows(int $actorId, string $permission): bool
     {
+        if ($actorId > 0 && $this->isSeparatedEmployeeDeniedFromHris($actorId, $permission)) {
+            return false;
+        }
+
+        // Self-service endpoints are scoped to the signed-in employee and stay
+        // available for legacy employee accounts that predate role seeding.
+        if ($actorId > 0 && $permission === 'hrd.ess.self' && $this->isHrisEmployee($actorId)) {
+            return true;
+        }
+
         $assignment = $this->connection->run(
             "SELECT ar.id, r.code role_code, r.workspace role_workspace, p.workspace permission_workspace
              FROM hr_account_roles ar
@@ -55,6 +65,38 @@ final class AccessPermissionGate implements PermissionGate
         }
 
         return $this->allowsLegacy($actorId, $permission);
+    }
+
+    private function isSeparatedEmployeeDeniedFromHris(int $actorId, string $permission): bool
+    {
+        $blocked = $this->connection->run(
+            "SELECT 1
+             FROM hr_permissions p
+             JOIN hr_employees e ON e.idAnggota = ?
+             WHERE p.code = ? AND p.workspace = 'hrd'
+               AND (e.deleted_at IS NOT NULL OR e.employment_status IN ('resigned', 'retired'))
+             LIMIT 1",
+            $actorId,
+            $permission
+        );
+
+        return !empty($blocked);
+    }
+
+    private function isHrisEmployee(int $actorId): bool
+    {
+        $employee = $this->connection->run(
+            "SELECT 1
+             FROM hr_employees e
+             JOIN anggota a ON a.idAnggota = e.idAnggota
+             WHERE e.idAnggota = ? AND e.deleted_at IS NULL
+               AND e.employment_status NOT IN ('resigned', 'retired')
+               AND COALESCE(TRIM(a.noAnggota), '') = ''
+             LIMIT 1",
+            $actorId
+        );
+
+        return !empty($employee);
     }
 
     public function assertAllowed(int $actorId, string $permission): void

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\HRD\Modules\Identity\Services;
 
 use app\HRD\Contracts\HrValidationException;
+use app\HRD\Modules\Payroll\Services\PtkpStatus;
 use DateTimeImmutable;
 
 final class EmployeeInputValidator
@@ -50,10 +51,18 @@ final class EmployeeInputValidator
         $errors = [];
         $data = $this->employment($input, $errors);
         $data = array_merge($data, $this->personal($input, $errors));
+        $data['worker_number'] = trim((string) ($input['worker_number'] ?? ''));
         $data['name'] = trim((string) ($input['name'] ?? ''));
         $data['email'] = strtolower(trim((string) ($input['email'] ?? '')));
+        $data['password'] = (string) ($input['password'] ?? '');
+        $confirmation = (string) ($input['password_confirmation'] ?? '');
         if ($data['name'] === '') $errors['name'][] = 'Nama wajib diisi.';
+        if ($data['worker_number'] === '') $errors['worker_number'][] = 'Nomor pekerja wajib diisi.';
         if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) $errors['email'][] = 'Gunakan alamat email yang valid.';
+        if ($data['password'] !== '') {
+            if (strlen($data['password']) < 8) $errors['password'][] = 'Password baru minimal 8 karakter.';
+            if ($data['password'] !== $confirmation) $errors['password_confirmation'][] = 'Konfirmasi password tidak sama.';
+        }
         $this->throwWhenInvalid($errors);
         return $data;
     }
@@ -65,7 +74,9 @@ final class EmployeeInputValidator
         $status = (string) ($input['employment_status'] ?? 'active');
         $type = (string) ($input['employment_type'] ?? 'permanent');
         $joinDate = (string) ($input['join_date'] ?? '');
-        $allowedStatus = ['active', 'leave', 'business_trip', 'retired', 'inactive'];
+        // Resign and retirement use the dedicated lifecycle endpoint so access
+        // revocation, assignment closure, end date, and audit stay atomic.
+        $allowedStatus = ['active', 'leave', 'business_trip', 'inactive'];
         $allowedType = ['permanent', 'contract', 'intern'];
         if ($number === '') $errors['employee_number'][] = 'Nomor karyawan wajib diisi.';
         if (!in_array($status, $allowedStatus, true)) $errors['employment_status'][] = 'Status kerja tidak valid.';
@@ -91,15 +102,12 @@ final class EmployeeInputValidator
             'end_date' => $endDate !== '' ? $endDate : null,
             'emergency_name' => trim((string) ($input['emergency_name'] ?? '')) ?: null,
             'emergency_phone' => trim((string) ($input['emergency_phone'] ?? '')) ?: null,
-            'tax_status' => trim((string) ($input['tax_status'] ?? '')) ?: null,
+            'ptkp_status' => $this->ptkpStatus($input['ptkp_status'] ?? PtkpStatus::NONE, $errors),
             'bpjs_health_number' => trim((string) ($input['bpjs_health_number'] ?? '')) ?: null,
             'bpjs_employment_number' => trim((string) ($input['bpjs_employment_number'] ?? '')) ?: null,
             'bank_name' => trim((string) ($input['bank_name'] ?? '')) ?: null,
             'bank_account_number' => trim((string) ($input['bank_account_number'] ?? '')) ?: null,
             'bank_account_holder' => trim((string) ($input['bank_account_holder'] ?? '')) ?: null,
-            'base_salary' => $this->money($input['base_salary'] ?? 0, 'base_salary', $errors),
-            'fixed_allowance' => $this->money($input['fixed_allowance'] ?? 0, 'fixed_allowance', $errors),
-            'other_allowance' => $this->money($input['other_allowance'] ?? 0, 'other_allowance', $errors),
             'department_id' => $this->optionalId($input['department_id'] ?? null),
             'position_id' => $this->optionalId($input['position_id'] ?? null),
             'grade_id' => $this->optionalId($input['grade_id'] ?? null),
@@ -115,10 +123,18 @@ final class EmployeeInputValidator
         if ($phone !== '' && !preg_match('/^[0-9+() .-]{7,30}$/', $phone)) {
             $errors['phone'][] = 'Nomor HP tidak valid.';
         }
+        $birthPlace = trim((string) ($input['birth_place'] ?? ''));
+        $birthDate = trim((string) ($input['birth_date'] ?? ''));
+        if ($birthDate !== '') {
+            $date = DateTimeImmutable::createFromFormat('!Y-m-d', $birthDate);
+            if (!$date || $date->format('Y-m-d') !== $birthDate) $errors['birth_date'][] = 'Tanggal lahir tidak valid.';
+        }
         return [
             'phone' => $phone ?: null,
             'national_id' => trim((string) ($input['national_id'] ?? '')) ?: null,
             'npwp' => trim((string) ($input['npwp'] ?? '')) ?: null,
+            'birth_place' => $birthPlace ?: null,
+            'birth_date' => $birthDate !== '' ? $birthDate : null,
             'profile_photo_data' => is_string($input['profile_photo_data'] ?? null) ? $input['profile_photo_data'] : null,
         ];
     }
@@ -131,6 +147,17 @@ final class EmployeeInputValidator
             return 0.0;
         }
         return round((float) $value, 2);
+    }
+
+    private function ptkpStatus(mixed $value, array &$errors): string
+    {
+        $status = strtoupper(trim((string) $value));
+        if (!in_array($status, PtkpStatus::CODES, true)) {
+            $errors['ptkp_status'][] = 'Pilih status PTKP yang tersedia atau 0 untuk menonaktifkan pajak.';
+            return PtkpStatus::NONE;
+        }
+
+        return $status;
     }
 
     private function optionalId(mixed $value): ?int

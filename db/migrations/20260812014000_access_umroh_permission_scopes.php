@@ -97,7 +97,7 @@ final class AccessUmrohPermissionScopes extends AbstractMigration
 
     private function seedRoutePermissions(): void
     {
-        $matrixPath = dirname(__DIR__, 2) . '/Rencana/ACCESS/route-permission-matrix.php';
+        $matrixPath = dirname(__DIR__, 2) . '/app/Access/route-permission-matrix.php';
         if (!is_file($matrixPath)) {
             throw new RuntimeException('Katalog route-permission Umroh tidak ditemukan.');
         }

@@ -43,6 +43,18 @@ final class HrdResponse
         ]);
     }
 
+    public static function inlineFile(string $content, string $contentType, string $filename, int $status = 200): self
+    {
+        $filename = preg_replace('/[^A-Za-z0-9._-]/', '-', basename($filename)) ?: 'file.bin';
+        return new self('file', $content, $status, [
+            'Content-Type' => $contentType,
+            'Content-Disposition' => 'inline; filename="' . $filename . '"',
+            'Content-Length' => (string) strlen($content),
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store, max-age=0',
+        ]);
+    }
+
     public function format(): string
     {
         return $this->format;

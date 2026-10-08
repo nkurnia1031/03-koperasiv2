@@ -142,7 +142,7 @@ class Master
                 'nama'      => $user->nama
             ];
             (new \app\HRD\Support\CsrfGuard())->rotate();
-            $redirect = $this->establishLoginContext($user);
+            $redirect = $this->postLoginRedirect($user);
 
             Fungsi::logNormal('Anggota', 'Login', 'Login berhasil (tantangan anti-bot dan OTP dilewati di development)', $Request->username, $user->idAnggota);
             return json_encode(['status' => true, 'data' => [
@@ -186,7 +186,7 @@ class Master
                     'nama'      => $user->nama
                 ];
                 (new \app\HRD\Support\CsrfGuard())->rotate();
-                $redirect = $this->establishLoginContext($user);
+                $redirect = $this->postLoginRedirect($user);
 
                 Fungsi::logNormal('Anggota', 'Login', 'Login berhasil dari device dikenal', $Request->username, $user->idAnggota);
                 return json_encode(['status' => true, 'data' => [
@@ -298,7 +298,7 @@ class Master
                 'nama'      => $user->nama
             ];
             (new \app\HRD\Support\CsrfGuard())->rotate();
-            $redirect = $this->establishLoginContext($user);
+            $redirect = $this->postLoginRedirect($user);
             Fungsi::logNormal('Anggota', 'Login', 'Login berhasil setelah verifikasi OTP (dilewati di development)', $user->nomorPekerja, $user->idAnggota);
             unset($_SESSION['temp_login']);
             return json_encode(['status' => true, 'data' => [
@@ -361,7 +361,7 @@ class Master
                 'nama'      => $user->nama
             ];
             (new \app\HRD\Support\CsrfGuard())->rotate();
-            $redirect = $this->establishLoginContext($user);
+            $redirect = $this->postLoginRedirect($user);
             Fungsi::logNormal('Anggota', 'Login', 'Login berhasil setelah verifikasi OTP', $user->nomorPekerja, $user->idAnggota);
             unset($_SESSION['temp_login']);
             return json_encode(['status' => true, 'data' => [
@@ -394,6 +394,27 @@ class Master
         $array['body'];
 
         Fungsi::kirim($array);
+    }
+
+    private function postLoginRedirect(object $user): string
+    {
+        $defaultRoute = $this->establishLoginContext($user);
+        if (!isset($_SESSION) || !is_array($_SESSION)) {
+            $_SESSION = [];
+        }
+
+        try {
+            return (new \app\HRD\Modules\Identity\Services\LoginRedirectIntent())->consume(
+                $_SESSION,
+                (int) ($user->idAnggota ?? 0),
+                new \app\HRD\Modules\Identity\Services\RbacPermissionGate(DB::con()),
+                $defaultRoute
+            );
+        } catch (\Throwable $exception) {
+            unset($_SESSION[\app\HRD\Modules\Identity\Services\LoginRedirectIntent::SESSION_KEY]);
+            error_log('[Auth] Tujuan login absensi gagal: ' . $exception->getMessage());
+            return $defaultRoute;
+        }
     }
 
     private function establishLoginContext(object $user): string

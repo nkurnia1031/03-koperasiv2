@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\HRD\Payroll;
+
+use app\HRD\Kernel\ModuleRegistry;
+use PHPUnit\Framework\TestCase;
+
+final class PayrollAdjustmentReviewContractTest extends TestCase
+{
+    public function testReviewAndFinalizationRoutesUseDedicatedPermissions(): void
+    {
+        $modules = (new ModuleRegistry())->all();
+        $payroll = current(array_filter($modules, static fn(array $module): bool => $module['name'] === 'payroll'));
+        self::assertIsArray($payroll);
+        self::assertSame('hrd.payroll.review', $payroll['routes']['HRD-Payroll-Review']['permission']);
+        self::assertSame(['POST'], $payroll['routes']['HRD-Payroll-Preview']['methods']);
+        self::assertSame('hrd.payroll.adjustment.create', $payroll['routes']['HRD-Payroll-Adjustment-Create']['permission']);
+        self::assertSame('hrd.payroll.adjustment.review', $payroll['routes']['HRD-Payroll-Adjustment-Review']['permission']);
+        self::assertSame('hrd.payroll.approve', $payroll['routes']['HRD-Payroll-Approval-Decision']['permission']);
+        self::assertSame('hrd.payroll.finalize', $payroll['routes']['HRD-Payroll-Finalize']['permission']);
+        self::assertSame(['POST'], $payroll['routes']['HRD-Payroll-Finalize']['methods']);
+        self::assertSame('hrd.payroll.review', $payroll['routes']['HRD-Payroll-Slip']['permission']);
+    }
+
+    public function testFinalizationSchemaIsAdditiveAndLedgerWorkflowIsIdempotent(): void
+    {
+        $workflow = file_get_contents(dirname(__DIR__, 4) . '/db/migrations/20260909010000_hr_payroll_adjustment_workflow.php');
+        $finalization = file_get_contents(dirname(__DIR__, 4) . '/db/migrations/20260909020000_hr_payroll_finalization_snapshots.php');
+        $integrity = file_get_contents(dirname(__DIR__, 4) . '/db/migrations/20260909030000_hr_payroll_finalization_integrity.php');
+        $slipView = file_get_contents(dirname(__DIR__, 4) . '/views/Pages/HRD/Payroll/Slip.blade.php');
+        self::assertIsString($workflow);
+        self::assertIsString($finalization);
+        self::assertIsString($integrity);
+        self::assertIsString($slipView);
+        self::assertStringContainsString('INSERT IGNORE', $workflow);
+        self::assertStringContainsString('CREATE TABLE IF NOT EXISTS hr_payroll_finalizations', $finalization);
+        self::assertStringContainsString('CREATE TABLE IF NOT EXISTS hr_payroll_slips', $finalization);
+        self::assertStringNotContainsString('DROP TABLE hr_payroll_periods', $finalization);
+        self::assertStringNotContainsString('DELETE FROM hr_payroll_adjustments', $finalization);
+        self::assertStringContainsString('policy_snapshot', $integrity);
+        self::assertStringContainsString('source_snapshot_hash', $integrity);
+        self::assertStringContainsString('approval_snapshot', $integrity);
+        self::assertStringContainsString('Rollback finalization integrity dihentikan', $integrity);
+        self::assertStringContainsString('Slip berasal dari snapshot immutable finalisasi', $slipView);
+    }
+}

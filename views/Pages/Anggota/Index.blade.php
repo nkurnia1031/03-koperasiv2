@@ -1,6 +1,5 @@
 @php
     use app\Fungsi;
-    use app\Model\AnggotaNew;
 @endphp
 @extends('Layout.html')
 @section('js')
@@ -26,7 +25,18 @@
                         'SortBy': 'noAnggota',
                         'SortWith': 'DESC',
                         'limit': 100,
-                        'verif': true
+                        'verif': true,
+                        'view': 'active',
+                        'status': ['Aktif']
+                    },
+                    memberView: 'active',
+                    memberViewLabels: {
+                        active: 'Anggota aktif',
+                        retired: 'Anggota pensiun',
+                        stopped: 'Anggota berhenti',
+                        all: 'Semua anggota',
+                        verification: 'Verifikasi anggota baru',
+                        custom: 'Filter anggota'
                     },
                     proses: false,
                     prosesFilter: false,
@@ -81,16 +91,38 @@
             },
             methods: {
                 setNoVerif() {
-                    this.request.verif = false;
-                    this.$nextTick(() => {
-                        app.onFilter();
-                    });
+                    this.setMemberView('verification');
                 },
                 setVerif() {
-                    this.request.verif = true;
-                    this.$nextTick(() => {
-                        app.onFilter();
-                    });
+                    this.setMemberView('active');
+
+                },
+                setMemberView(view) {
+                    const filters = {
+                        active: ['Aktif'],
+                        retired: ['Pensiun'],
+                        stopped: ['Berhenti'],
+                        all: [],
+                        verification: []
+                    };
+                    if (!Object.prototype.hasOwnProperty.call(filters, view)) {
+                        return;
+                    }
+
+                    const params = new URLSearchParams();
+                    if (this.request.q) {
+                        params.set('q', this.request.q);
+                    }
+                    params.set('SortBy', this.request.SortBy || 'noAnggota');
+                    params.set('SortWith', this.request.SortWith || 'DESC');
+                    params.set('limit', this.request.limit || 100);
+                    params.set('verif', view === 'verification' ? 'false' : 'true');
+                    params.set('view', view);
+                    filters[view].forEach(status => params.append('status[]', status));
+
+                    this.memberView = view;
+                    this.lastQuery = params.toString();
+                    this.GetData('?' + this.lastQuery);
 
                 },
 
@@ -189,6 +221,7 @@
                                 app.data = collect(data.data.data);
                                 app.primary = data.data.primary;
                                 app.request = data.data.request;
+                                app.memberView = data.data.request.view || app.memberView;
 
                                 app.inisiasiLagi();
 
@@ -528,40 +561,63 @@
         </div>
         <div class="col-lg-12 col-md-12">
             <div class="card o-hidden  border-bottom-info shadow  ">
-                <div class="card-header align-items-center justify-content-between d-flex py-3">
-                    <span>
-                        <h6 class="m-0 font-weight-bold text-info">Data</h6>
-                    </span>
-                    <span class="d-flex flex-wrap justify-content-end">
+                <div class="card-header member-list-header py-3">
+                    <h6 class="m-0 font-weight-bold text-info">Data anggota</h6>
+                    <div class="member-list-actions">
                         {{-- <a href="#atas" @click="form=!form"
                             class="btn mr-1 mb-1 btn-sm btn-info"><i class="fa fa-plus"></i>
                             Tambah Data</a> --}}
                         @if (in_array($Session['admin']->level, ['Admin', 'Sekretaris' , 'Bendahara I','Bendahara II']))
-                            <a href="Master-Anggota-Form" class="btn mb-1 btn-sm btn-info">Tambah Data</a>
+                            <a href="Master-Anggota-Form" class="btn btn-sm btn-info">
+                                <i class="fas fa-plus mr-1"></i>Tambah data
+                            </a>
 
-                            <a v-if="!request.verif" @click="setVerif" href="javascript:;"
-                                class="btn btn-sm mx-2 mb-1 btn-warning">Kembali</a>
-
-                            <a v-else @click="setNoVerif" href="javascript:;"
-                                class="btn mx-2 mb-1 btn-sm btn-warning">Verifikasi
-                                Anggota Baru <span class="badge badge-danger">
-                                    {{ AnggotaNew::getBelumVerif()->count() }}</span></a>
+                            <div class="dropdown member-view-dropdown">
+                                <button type="button" class="btn btn-sm btn-warning dropdown-toggle"
+                                    id="member-view-menu" data-toggle="dropdown" aria-haspopup="true"
+                                    aria-expanded="false">
+                                    <i class="fas fa-filter mr-1"></i>
+                                    @{{ memberViewLabels[memberView] || 'Tampilan anggota' }}
+                                    <span class="badge badge-danger ml-1">{{ $data['pendingVerificationCount'] ?? 0 }}</span>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="member-view-menu">
+                                    <h6 class="dropdown-header">Tampilkan daftar</h6>
+                                    <a class="dropdown-item" href="javascript:;" @click="setMemberView('active')">
+                                        <i class="fas fa-user-check fa-fw mr-2 text-success"></i>Anggota aktif
+                                    </a>
+                                    <a class="dropdown-item" href="javascript:;" @click="setMemberView('retired')">
+                                        <i class="fas fa-user-clock fa-fw mr-2 text-warning"></i>Anggota pensiun
+                                    </a>
+                                    <a class="dropdown-item" href="javascript:;" @click="setMemberView('stopped')">
+                                        <i class="fas fa-user-slash fa-fw mr-2 text-danger"></i>Anggota berhenti
+                                    </a>
+                                    <a class="dropdown-item" href="javascript:;" @click="setMemberView('all')">
+                                        <i class="fas fa-users fa-fw mr-2 text-info"></i>Semua anggota
+                                    </a>
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item font-weight-bold" href="javascript:;"
+                                        @click="setMemberView('verification')">
+                                        <i class="fas fa-user-plus fa-fw mr-2 text-primary"></i>Verifikasi anggota baru
+                                        <span class="badge badge-danger float-right">{{ $data['pendingVerificationCount'] ?? 0 }}</span>
+                                    </a>
+                                </div>
+                            </div>
                             <a :href="baseURL + '-Cetak?' + lastQuery" target="_blank"
-                                class="btn mr-1 mb-1 btn-sm btn-dark"><i class="fa fa-print"></i> Cetak</a>
-                            <a href="Master-Anggota-Cetak-All" target="_blank" class="btn btn-sm mr-1 mb-1 btn-dark"><i
+                                class="btn btn-sm btn-dark"><i class="fa fa-print mr-1"></i>Cetak</a>
+                            <a href="Master-Anggota-Cetak-All" target="_blank" class="btn btn-sm btn-dark"><i
                                     class="fa fa-print"></i> Cetak Surat Kuasa Potong Gaji Anggota
                                 Kolektif</a>
-                            <a href="Master-Anggota-Kartu-All" target="_blank" class="btn btn-sm mr-1 mb-1 btn-dark"><i
+                            <a href="Master-Anggota-Kartu-All" target="_blank" class="btn btn-sm btn-dark"><i
                                     class="fa fa-print"></i> Cetak
                                 Kartu
                                 Anggota
                                 Kolektif</a>
 
                             <a :href="baseURL + '-XLSX?' + lastQuery" target="_blank"
-                                class="btn mr-1 mb-1 btn-sm btn-success"><i class="fa fa-file-excel"></i> Export XLSX</a>
+                                class="btn btn-sm btn-success"><i class="fa fa-file-excel mr-1"></i>Export XLSX</a>
                         @endif
 
-                    </span>
+                    </div>
                 </div>
                 <div class="table-responsive">
                     <table class="table text-nowrap table-striped  w-100" id="idTable">

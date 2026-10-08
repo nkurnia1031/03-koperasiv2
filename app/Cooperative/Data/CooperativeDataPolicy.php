@@ -30,6 +30,22 @@ final class CooperativeDataPolicy
         return self::normalizeLevel($level) === 'admin';
     }
 
+    public static function canDeleteSimpanan(string $level): bool
+    {
+        return self::normalizeLevel($level) === 'admin';
+    }
+
+    /** @return array{status: false, message: string, data: null, errors: list<string>} */
+    public static function simpananDeletionPermissionDenied(): array
+    {
+        return [
+            'status' => false,
+            'message' => 'Hanya Admin yang dapat menghapus Simpanan. Penghapusan wajib melalui catatan audit.',
+            'data' => null,
+            'errors' => ['admin_required'],
+        ];
+    }
+
     /** @return array{status: false, message: string, data: null, errors: list<string>} */
     public static function financialDeletionRejection(): array
     {

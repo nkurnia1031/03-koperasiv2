@@ -3,12 +3,18 @@
 /cache
 
 # Browser test runtime state (cookies, local/session storage, traces, screenshots)
-/tests/browser/.auth/
-/tests/browser/artifacts/
-/test-results/
-/playwright-report/
-/.env.browser.local
-/node_modules/
+/development/tests/browser/.auth/
+/development/tests/browser/artifacts/
+/development/tests/cookie.txt
+/development/test-results/
+/development/playwright-report/
+/development/.env.browser.local
+/development/node_modules/
+/development/AkunDemo.md
+/development/archive/
+/development/database/2023_03_koperasi_hartas.sql
+/development/scratch/
+**/__pycache__/
 
 # Graphify local-only state
 graphify-out/cost.json

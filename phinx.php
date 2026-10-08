@@ -22,9 +22,9 @@ return
             'development' => [
                 'adapter' => 'mysql',
                 'host' => 'localhost',
-                'name' => $_ENV['DB_NAME'],
-                'user' => $_ENV['DB_USER'],
-                'pass' => $_ENV['DB_PASS'],
+                'name' => getenv('DB_NAME') ?: ($_ENV['DB_NAME'] ?? ''),
+                'user' => getenv('DB_USER') ?: ($_ENV['DB_USER'] ?? ''),
+                'pass' => getenv('DB_PASS') ?: ($_ENV['DB_PASS'] ?? ''),
                 'port' => '3306',
                 'charset' => 'utf8',
             ],

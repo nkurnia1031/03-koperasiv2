@@ -362,17 +362,31 @@ class SimpananController
             $model = new Simpanan;
             $out = [];
             $data['settings'] = new Settings;
-            if (!empty($Request)) {
-                $Request->nominal = substr(Fungsi::HapusHuruf($Request->nominal), 0, -2);
-                $data['settings']->SetVal('nominal_simpanan_wajib', $Request->nominal);
+            if (empty($Request)) {
+                $this->jsonResponse(false, 'Data Simpanan belum lengkap. Pilih anggota terlebih dahulu.', null, ['missing_members'], 422);
+                return;
             }
-            // $statement = EasyStatement::open()->in('idAnggota IN (?*)',  );
-            // $anggota = $model->getDB()->safeQuery("SELECT idAnggota FROM anggota where level!='Admin' and  level!='Management' and $statement", $statement->values());
-            // dd($anggota);
 
-            $anggota = explode(',', $Request->idAnggota);
+            $anggota = $this->requestIds($Request->idAnggota ?? null);
+            $month = (int) ($Request->bln ?? 0);
+            $year = (int) ($Request->thn ?? 0);
+            if ($anggota === []) {
+                $this->jsonResponse(false, 'Pilih minimal satu anggota sebelum menambahkan Simpanan.', null, ['missing_members'], 422);
+                return;
+            }
+            if ($month < 1 || $month > 12 || $year < 2000) {
+                $this->jsonResponse(false, 'Bulan dan tahun Simpanan belum valid.', null, ['invalid_period'], 422);
+                return;
+            }
 
-            $statement = EasyStatement::open()->in('idAnggota IN (?*)',   $anggota)->with(" bln = ? and thn = ?", $Request->bln, $Request->thn);
+            $Request->nominal = substr(Fungsi::HapusHuruf((string) ($Request->nominal ?? '')), 0, -2);
+            if ((int) $Request->nominal <= 0) {
+                $this->jsonResponse(false, 'Nominal Simpanan harus lebih besar dari nol.', null, ['invalid_amount'], 422);
+                return;
+            }
+            $data['settings']->SetVal('nominal_simpanan_wajib', $Request->nominal);
+
+            $statement = EasyStatement::open()->in('idAnggota IN (?*)', $anggota)->with(" bln = ? and thn = ?", $month, $year);
             $model->getDB()->delete('simpanan', $statement);
             $simpanan = [];
             $tgl = date('Y-m-d');
@@ -380,8 +394,8 @@ class SimpananController
             foreach ($anggota as $k) {
                 array_push($simpanan, [
                     'idAnggota' => $k,
-                    'bln' => $Request->bln,
-                    'thn' => $Request->thn,
+                    'bln' => $month,
+                    'thn' => $year,
                     'jumlah' => $nominal,
                     'tanggal' => $tgl,
                 ]);
@@ -409,14 +423,14 @@ class SimpananController
         } catch (\Exception $th) {
             // http_response_code(500);
             $status = false;
-            $out['msg'] = $th->getMessage();
+            $out['msg'] = 'Data Simpanan belum dapat disimpan. Silakan periksa data lalu coba lagi.';
             DB::con()->insert('log', [
                 'tipe' => 'Error',
                 'entitas ' => 'simpanan',
                 'aksi' =>  'Menambahkan Data',
                 'tambahan'   => json_encode([
                     'request' => $Request,
-                    'message' => $th->getMessage(),
+                    'error_class' => get_class($th),
                     'device'  => [
                         'ip'         => $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0',
                         'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown',
@@ -437,139 +451,72 @@ class SimpananController
     }
     public function MassDelete($Request, $Session, $blade)
     {
-        $this->rejectFinancialDeletion();
-        return;
-
-        try {
-            $status = true;
-            $model = new Simpanan;
-            $out = [];
-            $data['settings'] = new Settings;
-            if (!empty($Request)) {
-                $Request->nominal = substr(Fungsi::HapusHuruf($Request->nominal), 0, -2);
-                $data['settings']->SetVal('nominal_simpanan_wajib', $Request->nominal);
-            }
-            $anggota = explode(',', $Request->idAnggota);
-
-            $statement = EasyStatement::open()->in('idAnggota IN (?*)',   $anggota)->with(" bln = ? and thn = ?", $Request->bln, $Request->thn);
-
-            $model->getDB()->delete('simpanan',  $statement);
-            $out['msg'] = "Data Berhasil dihapus";
-
-            DB::con()->insert('log', [
-                'tipe' => 'Normal',
-                'entitas ' => 'simpanan',
-                'aksi' =>  'Menghapus Data',
-                'tambahan'   => json_encode([
-                    'request' => $Request,
-                    'device'  => [
-                        'ip'         => $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0',
-                        'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown',
-                        'method'     => $_SERVER['REQUEST_METHOD'] ?? 'CLI',
-                        'uri'        => $_SERVER['REQUEST_URI'] ?? '-',
-                    ]
-                ]),
-                'idAnggota ' => $_SESSION['admin']->idAnggota,
-                'created_at ' => date('Y-m-d H:i:s'),
-
-            ]);
-        } catch (\Exception $th) {
-            // http_response_code(500);
-            $status = false;
-            $out['msg'] = $th->getMessage();
-            DB::con()->insert('log', [
-                'tipe' => 'Error',
-                'entitas ' => 'simpanan',
-                'aksi' =>  'Menghapus Data',
-                'tambahan'   => json_encode([
-                    'request' => $Request,
-                    'message' => $th->getMessage(),
-                    'device'  => [
-                        'ip'         => $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0',
-                        'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown',
-                        'method'     => $_SERVER['REQUEST_METHOD'] ?? 'CLI',
-                        'uri'        => $_SERVER['REQUEST_URI'] ?? '-',
-                    ]
-                ]),
-                'idAnggota ' => $_SESSION['admin']->idAnggota,
-                'created_at ' => date('Y-m-d H:i:s'),
-
-            ]);
+        if (!$this->assertAdminSimpananDeletion($Session)) {
+            return;
         }
 
+        $ids = $this->requestIds($Request->idAnggota ?? null);
+        $month = (int) ($Request->bln ?? 0);
+        $year = (int) ($Request->thn ?? 0);
+        if ($ids === [] || $month < 1 || $month > 12 || $year < 2000) {
+            $this->jsonResponse(false, 'Pilih anggota, bulan, dan tahun yang valid.', null, ['invalid_filter'], 422);
+            return;
+        }
 
-        echo json_encode(
-            ['status' => $status, 'data' => $out]
-        );
+        $statement = EasyStatement::open()
+            ->in('idAnggota IN (?*)', $ids)
+            ->with('bln = ? AND thn = ?', $month, $year);
+        $this->deleteSimpananWithAudit($Session, $statement, 'Hapus Simpanan Massal', [
+            'idAnggota' => $ids,
+            'bln' => $month,
+            'thn' => $year,
+        ]);
     }
 
     public function HapusTahun($Request, $Session, $blade)
     {
-        $this->rejectFinancialDeletion();
-        return;
-
-        try {
-            $status = true;
-            $model = new Simpanan;
-            $out = [];
-            $data['settings'] = new Settings;
-
-            $statement = EasyStatement::open()->with("thn = ?", $Request->thn);
-
-            $model->getDB()->delete('simpanan',  $statement);
-            $out['msg'] = "Data Berhasil dihapus";
-
-            DB::con()->insert('log', [
-                'tipe' => 'Normal',
-                'entitas ' => 'simpanan',
-                'aksi' =>  'Menghapus Data',
-                'tambahan'   => json_encode([
-                    'request' => $Request,
-                    'device'  => [
-                        'ip'         => $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0',
-                        'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown',
-                        'method'     => $_SERVER['REQUEST_METHOD'] ?? 'CLI',
-                        'uri'        => $_SERVER['REQUEST_URI'] ?? '-',
-                    ]
-                ]),
-                'idAnggota ' => $_SESSION['admin']->idAnggota,
-                'created_at ' => date('Y-m-d H:i:s'),
-
-            ]);
-        } catch (\Exception $th) {
-            // http_response_code(500);
-            $status = false;
-            $out['msg'] = $th->getMessage();
-            DB::con()->insert('log', [
-                'tipe' => 'Error',
-                'entitas ' => 'simpanan',
-                'aksi' =>  'Menghapus Data',
-                'tambahan'   => json_encode([
-                    'request' => $Request,
-                    'message' => $th->getMessage(),
-                    'device'  => [
-                        'ip'         => $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0',
-                        'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown',
-                        'method'     => $_SERVER['REQUEST_METHOD'] ?? 'CLI',
-                        'uri'        => $_SERVER['REQUEST_URI'] ?? '-',
-                    ]
-                ]),
-                'idAnggota ' => $_SESSION['admin']->idAnggota,
-                'created_at ' => date('Y-m-d H:i:s'),
-
-            ]);
+        if (!$this->assertAdminSimpananDeletion($Session)) {
+            return;
         }
 
+        $year = (int) ($Request->thn ?? 0);
+        if ($year < 2000) {
+            $this->jsonResponse(false, 'Tahun Simpanan tidak valid.', null, ['invalid_year'], 422);
+            return;
+        }
 
-        echo json_encode(
-            ['status' => $status, 'data' => $out]
-        );
+        $statement = EasyStatement::open()->with('thn = ?', $year);
+        $this->deleteSimpananWithAudit($Session, $statement, 'Hapus Simpanan Satu Tahun', [
+            'thn' => $year,
+        ]);
     }
 
     public function CRUD($Request, $Session, $blade)
     {
         if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? '')) === 'DELETE') {
-            $this->rejectFinancialDeletion();
+            if (!$this->assertAdminSimpananDeletion($Session)) {
+                return;
+            }
+
+            $idAnggota = (int) ($Request->idAnggota ?? 0);
+            $month = (int) ($Request->bln ?? 0);
+            $year = (int) ($Request->thn ?? 0);
+            if ($idAnggota <= 0 || $month < 1 || $month > 12 || $year < 2000) {
+                $this->jsonResponse(false, 'Anggota, bulan, dan tahun Simpanan tidak valid.', null, ['invalid_filter'], 422);
+                return;
+            }
+
+            $statement = EasyStatement::open()->with(
+                'idAnggota = ? AND bln = ? AND thn = ?',
+                $idAnggota,
+                $month,
+                $year
+            );
+            $this->deleteSimpananWithAudit($Session, $statement, 'Hapus Simpanan', [
+                'idAnggota' => $idAnggota,
+                'bln' => $month,
+                'thn' => $year,
+            ]);
             return;
         }
 
@@ -671,15 +618,103 @@ class SimpananController
         }
 
         echo json_encode(
-            ['status' => $status, 'data' => $out]
+            [
+                'status' => $status,
+                'message' => $status ? ($out['msg'] ?? 'Data Simpanan berhasil ditambahkan.') : $out['msg'],
+                'data' => $out,
+                'errors' => $status ? [] : ['save_failed'],
+            ],
+            JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE
         );
     }
 
-    private function rejectFinancialDeletion(): void
+    private function assertAdminSimpananDeletion($Session): bool
     {
-        http_response_code(409);
+        $actor = is_array($Session) ? ($Session['admin'] ?? null) : null;
+        $level = is_object($actor) ? (string) ($actor->level ?? '') : '';
+        if (CooperativeDataPolicy::canDeleteSimpanan($level)) {
+            return true;
+        }
+
+        $this->jsonResponse(false, CooperativeDataPolicy::simpananDeletionPermissionDenied()['message'], null, ['admin_required'], 403);
+        return false;
+    }
+
+    private function requestIds($value): array
+    {
+        $values = is_array($value) ? $value : explode(',', (string) $value);
+        $values = array_map(static fn($id): int => (int) trim((string) $id), $values);
+        $values = array_values(array_unique(array_filter($values, static fn(int $id): bool => $id > 0)));
+        return $values;
+    }
+
+    private function deleteSimpananWithAudit($Session, EasyStatement $statement, string $action, array $criteria): void
+    {
+        $db = DB::con();
+        try {
+            $db->beginTransaction();
+            $rows = $db->safeQuery(
+                "SELECT * FROM simpanan WHERE {$statement->sql()} FOR UPDATE",
+                $statement->values()
+            ) ?: [];
+            if ($rows === []) {
+                $db->rollBack();
+                $this->jsonResponse(false, 'Data Simpanan yang dipilih tidak ditemukan atau sudah dihapus.', null, ['not_found'], 404);
+                return;
+            }
+
+            $db->delete('simpanan', $statement);
+            $this->writeSimpananDeletionAudit($db, $Session, $action, $criteria, $rows);
+            $db->commit();
+        } catch (\Throwable $exception) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            $this->jsonResponse(false, 'Simpanan belum dapat dihapus. Tidak ada perubahan yang disimpan.', null, ['deletion_failed'], 500);
+            return;
+        }
+
+        $this->jsonResponse(true, count($rows) . ' data Simpanan berhasil dihapus dan dicatat pada log.', [
+            'msg' => count($rows) . ' data Simpanan berhasil dihapus dan dicatat pada log.',
+            'deleted_count' => count($rows),
+        ]);
+    }
+
+    private function writeSimpananDeletionAudit($db, $Session, string $action, array $criteria, array $rows): void
+    {
+        $actor = is_array($Session) ? ($Session['admin'] ?? null) : null;
+        $actorId = is_object($actor) ? (int) ($actor->idAnggota ?? 0) : 0;
+        $payload = [
+            'criteria' => $criteria,
+            'reason' => 'Koreksi salah input oleh Admin',
+            'before' => array_map(static fn($row): array => (array) $row, $rows),
+            'device' => [
+                'ip' => $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0',
+                'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown',
+                'method' => $_SERVER['REQUEST_METHOD'] ?? 'CLI',
+                'uri' => $_SERVER['REQUEST_URI'] ?? '-',
+            ],
+        ];
+        $db->insert('log', [
+            'tipe' => 'Normal',
+            'entitas ' => 'simpanan',
+            'aksi' => $action,
+            'tambahan' => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE),
+            'idAnggota ' => $actorId,
+            'created_at ' => date('Y-m-d H:i:s'),
+        ]);
+    }
+
+    private function jsonResponse(bool $status, string $message, ?array $data, array $errors = [], int $httpStatus = 200): void
+    {
+        http_response_code($httpStatus);
         header('Content-Type: application/json; charset=utf-8');
-        echo json_encode(CooperativeDataPolicy::financialDeletionRejection());
+        echo json_encode([
+            'status' => $status,
+            'message' => $message,
+            'data' => $data,
+            'errors' => $errors,
+        ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
     }
 }
 /*

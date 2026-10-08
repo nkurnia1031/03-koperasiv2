@@ -171,7 +171,7 @@ abstract class ModelNew
             echo $e;
         }
     }
-    public function Addwith($item, $select = "*", $relasi, $model, $add = null)
+    public function Addwith($item, $select, $relasi, $model, $add = null)
     {
         $this->with[$item] = [$select, $relasi, new $model, $add];
         return $this;

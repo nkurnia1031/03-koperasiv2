@@ -14,7 +14,7 @@
     <a class="kj-skip-link" href="#main-content">Lewati ke konten utama</a>
     @endif
 
-    <div id="wrapper" class="{{ $isHrdWorkspace ? 'hris-shell' : 'cooperative-shell' }}">
+    <div id="wrapper" class="{{ $isHrdWorkspace ? 'hris-shell' : 'cooperative-shell bg-1 ' }}">
 
         @if ($isHrdWorkspace)
             @include('Layout.sidebar.HRD')
@@ -55,18 +55,6 @@
                     </div>
 
                     <ul class="navbar-nav ml-auto align-items-center">
-                        @if (!$isHrdWorkspace && !empty($Session['hrdCanAccess']))
-                        <li class="nav-item mr-2 d-flex align-items-center">
-                            <form method="post" action="Workspace-Switch" class="m-0">
-                                <input type="hidden" name="workspace" value="hrd">
-                                <input type="hidden" name="_hrd_csrf" value="{{ (new CsrfGuard())->token() }}">
-                                <button type="submit" class="btn btn-sm btn-outline-info" title="Buka workspace HRD">
-                                    <i class="fas fa-exchange-alt mr-1" aria-hidden="true"></i>Buka HRIS KJPPT
-                                </button>
-                            </form>
-                        </li>
-                        @endif
-
                         @if ($isHrdWorkspace)
                             @if (in_array('cooperative', $availableWorkspaces ?? [], true))
                             <li class="nav-item d-none d-lg-flex mr-3">
@@ -165,11 +153,50 @@
 
     @yield('modal')
     @include('Layout.js')
+    @if ($isHrdWorkspace)
+    <script src="assets/mine/kjppt-hris-ui.js"></script>
+    @endif
     @yield('js')
 
     @if ($isHrdWorkspace)
     <script src="assets/mine/kjppt-ui.js"></script>
     <script src="assets/mine/kjppt-hris-shell.js"></script>
+    <script>
+    (function () {
+        function normalizeQuantities(root) {
+            if (!root || root.nodeType !== 1) return;
+            root.querySelectorAll('table').forEach(function (table) {
+                var headers = Array.prototype.map.call(table.querySelectorAll('thead th'), function (header) {
+                    return header.textContent.trim().toLowerCase();
+                });
+                table.querySelectorAll('tbody tr').forEach(function (row) {
+                    row.querySelectorAll('td').forEach(function (cell, index) {
+                        var value = cell.textContent.trim();
+                        var header = headers[index] || '';
+                        if (/hari|jumlah|kuantitas|qty|menit|durasi|total jam/i.test(header) && /^-?\d+[.,]00$/.test(value)) {
+                            cell.textContent = value.replace(/[.,]00$/, '');
+                        }
+                    });
+                });
+            });
+            var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+            var nodes = [], node;
+            while ((node = walker.nextNode())) nodes.push(node);
+            nodes.forEach(function (textNode) {
+                if (!textNode.nodeValue || textNode.parentElement.closest('script,style,textarea,input,select')) return;
+                textNode.nodeValue = textNode.nodeValue.replace(/(-?\d+)[.,]00(\s+(?:hari|jam|menit|malam|km|orang|pengajuan|data)\b)/gi, '$1$2');
+            });
+        }
+        normalizeQuantities(document.body);
+        new MutationObserver(function (mutations) {
+            mutations.forEach(function (mutation) {
+                mutation.addedNodes.forEach(function (node) {
+                    if (node.nodeType === 1) normalizeQuantities(node);
+                });
+            });
+        }).observe(document.body, { childList: true, subtree: true });
+    }());
+    </script>
     @endif
     @if (!$isHrdWorkspace)
     <script src="assets/mine/kjppt-cooperative-shell.js"></script>

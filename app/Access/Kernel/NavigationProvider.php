@@ -14,14 +14,18 @@ final class NavigationProvider
     }
 
     /** @param list<array<string, mixed>> $manifests @return list<array<string, mixed>> */
-    public function forManifests(array $manifests, string $workspace, int $actorId): array
+    public function forManifests(array $manifests, string $workspace, int $actorId, string $legacyLevel = ''): array
     {
         $items = [];
+        $isAdmin = strtolower(trim($legacyLevel)) === 'admin';
         foreach ($manifests as $manifest) {
             if (($manifest['workspace'] ?? null) !== $workspace) {
                 continue;
             }
             foreach (($manifest['navigation'] ?? []) as $item) {
+                if ($isAdmin && ($item['audience'] ?? 'all') === 'employee') {
+                    continue;
+                }
                 if ($this->permissionGate->allows($actorId, (string) ($item['permission'] ?? ''))) {
                     $item['module'] = $manifest['name'];
                     $item['workspace'] = $workspace;

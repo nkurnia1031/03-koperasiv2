@@ -24,23 +24,58 @@ final class AttendanceService
         private readonly PermissionGate $gate,
         private readonly ?DateTimeImmutable $fixedNow = null,
         private readonly ?DataUrlImageStorage $images = null,
-        private readonly ?AttendanceCalculator $calculator = null
+        private readonly ?AttendanceCalculator $calculator = null,
+        private readonly ?bool $geofenceEnabledOverride = null
     ) {}
 
     /** @return array<string, mixed> */
     public function status(int $actorId): array
     {
         $employee = $this->repository->employeeForAccount($actorId);
-        if (!$employee) return ['employee' => null, 'today' => null, 'history' => []];
+        if (!$employee) return ['employee' => null, 'today' => null, 'history' => [], 'next_action' => null];
         $now = $this->now();
+        $today = $now->format('Y-m-d');
+        $attendance = $this->repository->findForDate((int) $employee->id, $today)
+            ?: $this->repository->findOpen((int) $employee->id, $now->modify('-1 day')->format('Y-m-d'));
+        $scheduleDate = $attendance && !empty($attendance->work_date)
+            ? (string) $attendance->work_date
+            : $today;
         return [
             'employee' => $employee,
-            'today' => $this->repository->findForDate((int) $employee->id, $now->format('Y-m-d'))
-                ?: $this->repository->findOpen((int) $employee->id, $now->modify('-1 day')->format('Y-m-d')),
-            'schedule' => $this->repository->scheduleContext((int) $employee->id, $now->format('Y-m-d')),
+            'today' => $attendance,
+            'next_action' => $this->nextAction($attendance),
+            'schedule' => $this->repository->scheduleContext((int) $employee->id, $scheduleDate),
             'history' => $this->repository->history((int) $employee->id),
             'monthly' => $this->repository->monthlySummary((int) $employee->id, $now->format('Y-m')),
             'server_now' => $now->format('Y-m-d H:i:s'),
+        ];
+    }
+
+    /** @return array{eligible:bool,next_action:string,location_status:string} */
+    public function validateLocation(int $actorId, array $metadata = []): array
+    {
+        $this->gate->assertAllowed($actorId, 'hrd.attendance.self');
+        $employee = $this->requireEmployee($actorId);
+        $now = $this->now();
+        $today = $now->format('Y-m-d');
+        $attendance = $this->repository->findForDate((int) $employee->id, $today)
+            ?: $this->repository->findOpen((int) $employee->id, $now->modify('-1 day')->format('Y-m-d'));
+        $nextAction = $this->nextAction($attendance);
+        if ($nextAction === 'complete') {
+            throw new HrConflictException('Absensi hari ini sudah lengkap.');
+        }
+
+        $workDate = $nextAction === 'check_out' && $attendance
+            ? (string) $attendance->work_date
+            : $today;
+        $schedule = $this->repository->scheduleContext((int) $employee->id, $workDate);
+        $geofence = $this->validateGeofence($schedule, $metadata);
+        $this->validateAccuracy($metadata);
+
+        return [
+            'eligible' => true,
+            'next_action' => $nextAction,
+            'location_status' => $geofence['status'],
         ];
     }
 
@@ -50,6 +85,13 @@ final class AttendanceService
         $employee = $this->requireEmployee($actorId);
         $now = $this->now();
         $workDate = $now->format('Y-m-d');
+        $open = $this->repository->findOpen((int) $employee->id, $now->modify('-1 day')->format('Y-m-d'));
+        if ($open) {
+            $message = (string) ($open->work_date ?? '') === $workDate
+                ? 'Anda sudah melakukan check-in hari ini.'
+                : 'Absensi sebelumnya belum ditutup. Lakukan check-out terlebih dahulu.';
+            throw new HrConflictException($message);
+        }
         $schedule = $this->repository->scheduleContext((int) $employee->id, $workDate);
         if ($schedule && (int) ($schedule->is_workday ?? 1) !== 1) {
             throw new HrValidationException('Hari ini bukan hari kerja sesuai jadwal Anda.');
@@ -64,6 +106,13 @@ final class AttendanceService
 
         try {
             return $this->transactions->run(function () use ($employee, $actorId, $metadata, $now, $workDate, $schedule, $times, $geofence, $photo): object {
+                $open = $this->repository->findOpen((int) $employee->id, $now->modify('-1 day')->format('Y-m-d'), true);
+                if ($open) {
+                    $message = (string) ($open->work_date ?? '') === $workDate
+                        ? 'Anda sudah melakukan check-in hari ini.'
+                        : 'Absensi sebelumnya belum ditutup. Lakukan check-out terlebih dahulu.';
+                    throw new HrConflictException($message);
+                }
                 if ($this->repository->findForDate((int) $employee->id, $workDate, true)) {
                     throw new HrConflictException('Anda sudah melakukan check-in hari ini.');
                 }
@@ -129,6 +178,12 @@ final class AttendanceService
         return $employee;
     }
 
+    private function nextAction(?object $attendance): string
+    {
+        if (!$attendance || empty($attendance->check_in_at)) return 'check_in';
+        return empty($attendance->check_out_at) ? 'check_out' : 'complete';
+    }
+
     private function now(): DateTimeImmutable
     {
         return ($this->fixedNow ?? new DateTimeImmutable('now'))->setTimezone(new DateTimeZone(self::ZONE));
@@ -167,6 +222,10 @@ final class AttendanceService
             throw new HrValidationException('Lokasi wajib diaktifkan untuk absensi.', ['location' => ['Izinkan akses lokasi perangkat lalu coba lagi.']]);
         }
 
+        if (!$this->geofenceEnabled()) {
+            return ['status' => 'distance_check_disabled', 'distance' => null];
+        }
+
         $targetLat = isset($schedule->latitude) ? (float) $schedule->latitude : null;
         $targetLng = isset($schedule->longitude) ? (float) $schedule->longitude : null;
         $radius = isset($schedule->geofence_radius_meter) ? (float) $schedule->geofence_radius_meter : null;
@@ -174,6 +233,18 @@ final class AttendanceService
         $distance = $this->distanceMeters($targetLat, $targetLng, $lat, $lng);
         if ($distance > $radius) throw new HrValidationException('Anda berada di luar area absensi.', ['location' => ['Jarak ke lokasi kerja ' . round($distance) . ' meter; batas ' . round($radius) . ' meter.']]);
         return ['status' => 'inside', 'distance' => round($distance, 2)];
+    }
+
+    private function geofenceEnabled(): bool
+    {
+        if ($this->geofenceEnabledOverride !== null) return $this->geofenceEnabledOverride;
+        try {
+            $rows = $this->connection->run('SELECT geofence_enabled FROM hr_attendance_settings WHERE id=1 LIMIT 1') ?: [];
+            return !isset($rows[0]) || (int) ($rows[0]->geofence_enabled ?? 1) === 1;
+        } catch (\Throwable) {
+            // Missing config must not weaken the current geofence behavior.
+            return true;
+        }
     }
 
     private function storeProof(array $metadata, int $actorId, string $event, DateTimeImmutable $now): string
@@ -192,16 +263,18 @@ final class AttendanceService
         $latitude = $this->coordinate($metadata['latitude'] ?? null, -90, 90);
         $longitude = $this->coordinate($metadata['longitude'] ?? null, -180, 180);
         $accuracy = isset($metadata['accuracy']) && is_numeric($metadata['accuracy']) ? max(0, (float) $metadata['accuracy']) : null;
-        $maxAccuracy = (float) ($_ENV['HRD_MAX_GPS_ACCURACY'] ?? getenv('HRD_MAX_GPS_ACCURACY') ?: 100);
-        if ($accuracy !== null && $accuracy > $maxAccuracy) {
-            throw new HrValidationException('Akurasi lokasi terlalu rendah untuk absensi.', ['location' => ['Akurasi saat ini ' . round($accuracy) . ' meter; maksimum ' . round($maxAccuracy) . ' meter.']]);
-        }
+        $this->validateAccuracy($metadata);
         $qrAction = in_array($metadata['qr_action'] ?? null, ['check_in','check_out'], true) ? $metadata['qr_action'] : null;
+        $qrSource = $qrAction !== null || ($metadata['qr_source'] ?? null) === 'qr';
         $this->connection->insert('hr_attendance_logs', [
             'attendance_id' => $attendanceId, 'event' => $event, 'server_at' => $serverAt->format('Y-m-d H:i:s'),
             'device_at' => $this->deviceAt($metadata['device_at'] ?? null), 'latitude' => $latitude, 'longitude' => $longitude,
             'accuracy_meter' => $accuracy, 'photo_path' => $photo, 'geofence_status' => $geofence['status'],
-            'distance_meter' => $geofence['distance'], 'source' => $qrAction ? 'qr_web' : 'web_self', 'actor_id' => $actorId,
+            'distance_meter' => $geofence['distance'], 'source' => $qrSource ? 'qr_web' : 'web_self', 'actor_id' => $actorId,
+            'location_id' => isset($schedule->location_id) ? (int) $schedule->location_id : null,
+            'target_latitude' => isset($schedule->latitude) ? (float) $schedule->latitude : null,
+            'target_longitude' => isset($schedule->longitude) ? (float) $schedule->longitude : null,
+            'target_radius_meter' => isset($schedule->geofence_radius_meter) ? (int) $schedule->geofence_radius_meter : null,
             'ip_address' => substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45) ?: null,
             'user_agent_hash' => hash('sha256', (string) ($_SERVER['HTTP_USER_AGENT'] ?? 'unknown')),
             'device_id_hash' => !empty($metadata['device_id']) ? hash('sha256', (string) $metadata['device_id']) : null,
@@ -216,6 +289,20 @@ final class AttendanceService
         $value = (float) $value;
         if ($value < $min || $value > $max) throw new HrValidationException('Koordinat perangkat tidak valid.');
         return $value;
+    }
+
+    private function validateAccuracy(array $metadata): void
+    {
+        $accuracy = isset($metadata['accuracy']) && is_numeric($metadata['accuracy'])
+            ? max(0, (float) $metadata['accuracy'])
+            : null;
+        $maxAccuracy = (float) ($_ENV['HRD_MAX_GPS_ACCURACY'] ?? getenv('HRD_MAX_GPS_ACCURACY') ?: 100);
+        if ($accuracy !== null && $accuracy > $maxAccuracy) {
+            throw new HrValidationException(
+                'Akurasi lokasi terlalu rendah untuk absensi.',
+                ['location' => ['Akurasi saat ini ' . round($accuracy) . ' meter; maksimum ' . round($maxAccuracy) . ' meter.']]
+            );
+        }
     }
 
     private function deviceAt(mixed $value): ?string

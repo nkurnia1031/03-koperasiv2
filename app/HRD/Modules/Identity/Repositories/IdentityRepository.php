@@ -16,12 +16,15 @@ final class IdentityRepository
         return $this->first($rows);
     }
 
-    public function findAccountByWorkerNumber(string $workerNumber): ?object
+    public function findAccountByWorkerNumber(string $workerNumber, ?int $excludeAccountId = null): ?object
     {
-        return $this->first($this->connection->run(
-            'SELECT idAnggota FROM anggota WHERE nomorPekerja = ? LIMIT 1',
-            $workerNumber
-        ));
+        $sql = 'SELECT idAnggota FROM anggota WHERE nomorPekerja = ?';
+        $parameters = [$workerNumber];
+        if ($excludeAccountId !== null) {
+            $sql .= ' AND idAnggota <> ?';
+            $parameters[] = $excludeAccountId;
+        }
+        return $this->first($this->connection->run($sql . ' LIMIT 1', ...$parameters));
     }
 
     public function findAccountByEmail(string $email): ?object
@@ -47,7 +50,7 @@ final class IdentityRepository
     public function findEmployeeById(int $employeeId): ?object
     {
         return $this->first($this->connection->run(
-            'SELECT e.*, a.nama, a.email, a.nomorPekerja, a.noAnggota, a.level, a.noKTP, a.noTelepon, a.npwp, a.foto,
+            'SELECT e.*, a.nama, a.email, a.nomorPekerja, a.noAnggota, a.level, a.noKTP, a.noTelepon, a.npwp, a.tempatLahir birth_place, a.tanggalLahir birth_date, a.foto,
                     x.department_id, x.position_id, x.grade_id, x.location_id, x.schedule_id,
                     d.name department_name, p.name position_name, g.name grade_name,
                     l.name location_name, s.name schedule_name
@@ -74,7 +77,7 @@ final class IdentityRepository
     {
         $where = $includeArchived ? '' : ' WHERE e.deleted_at IS NULL';
         return $this->connection->run(
-            'SELECT e.id, e.idAnggota, e.employee_number, e.employment_type, e.employment_status, e.join_date, e.end_date,
+            'SELECT e.id, e.idAnggota, e.employee_number, e.employment_type, e.employment_status, e.ptkp_status, e.join_date, e.end_date,
                     a.nama, a.email, a.nomorPekerja, a.noAnggota, a.noTelepon,
                     d.name department_name, p.name position_name, g.name grade_name, s.name schedule_name
              FROM hr_employees e JOIN anggota a ON a.idAnggota = e.idAnggota

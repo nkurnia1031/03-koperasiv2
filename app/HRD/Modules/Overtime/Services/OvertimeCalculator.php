@@ -4,8 +4,15 @@ declare(strict_types=1);
 
 namespace app\HRD\Modules\Overtime\Services;
 
+use DateTimeImmutable;
+
 final class OvertimeCalculator
 {
+    public function durationMinutes(DateTimeImmutable $start, DateTimeImmutable $end): int
+    {
+        return max(0, (int) floor(($end->getTimestamp() - $start->getTimestamp()) / 60));
+    }
+
     /** @return array{minutes:int,base_amount:float,amount:float} */
     public function calculate(int $evidenceMinutes,float $baseSalary,float $fixedAllowance,float $divisor,float $multiplier,int $rounding=1,?int $minimum=null,?int $maximum=null):array
     {
