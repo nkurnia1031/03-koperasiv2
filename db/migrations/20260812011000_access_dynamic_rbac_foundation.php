@@ -153,9 +153,9 @@ final class AccessDynamicRbacFoundation extends AbstractMigration
 
     private function seedPermissionsFromCatalog(): void
     {
-        $path = dirname(__DIR__, 2) . '/Rencana/ACCESS/route-permission-matrix.php';
+        $path = dirname(__DIR__, 2) . '/app/Access/route-permission-matrix.php';
         if (!is_file($path)) {
-            throw new RuntimeException('Katalog permission tidak ditemukan: Rencana/ACCESS/route-permission-matrix.php');
+            throw new RuntimeException('Katalog permission tidak ditemukan: app/Access/route-permission-matrix.php');
         }
         $matrix = require $path;
         $catalog = [];

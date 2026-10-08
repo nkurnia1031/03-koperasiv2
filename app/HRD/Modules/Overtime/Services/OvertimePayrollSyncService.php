@@ -31,6 +31,26 @@ final class OvertimePayrollSyncService implements OvertimePayrollSync
         return $result;
     }
 
+    public function getApprovedForPeriod(string $from, string $to, string $cutoff): array
+    {
+        $rows = $this->connection->run(
+            "SELECT r.id, r.request_number, r.employee_id, r.work_date, c.eligible_minutes, c.amount
+             FROM hr_overtime_requests r
+             JOIN hr_overtime_calculations c ON c.overtime_id = r.id
+             WHERE r.work_date BETWEEN ? AND ? AND r.status = 'approved'
+               AND COALESCE(r.approved_at, r.submitted_at) <= ?",
+            $from,
+            $to,
+            $cutoff . ' 23:59:59'
+        );
+
+        $result = [];
+        foreach ($rows ?: [] as $row) {
+            $result[] = ApprovedOvertimeForPayroll::fromDatabaseRow(is_array($row) ? (object) $row : $row);
+        }
+        return $result;
+    }
+
     public function lockForPayroll(array $overtimeIds): void
     {
         if (empty($overtimeIds)) return;

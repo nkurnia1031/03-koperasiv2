@@ -14,7 +14,11 @@ final class EssRepository
     {
         return $this->first($this->connection->run(
             'SELECT e.id, e.idAnggota, e.employee_number, e.employment_type, e.employment_status, e.join_date,
-                    a.nama, a.email, a.nomorPekerja, a.noTelepon,
+                    a.nama, a.email, a.nomorPekerja, a.noTelepon, a.tempatLahir birth_place, a.tanggalLahir birth_date, a.foto,
+                    a.alamat, a.kelurahan, a.kecamatan, a.kota, a.kodePos,
+                    a.namaIbuKandung, a.namaAhliWaris, a.hubunganAhliWaris,
+                    a.statusPerkawinan, a.statusTempatTinggal, a.jk, a.agama, a.pendidikan,
+                    e.emergency_name, e.emergency_phone,
                     d.name department_name, p.name position_name, g.name grade_name, s.name schedule_name
              FROM hr_employees e
              JOIN anggota a ON a.idAnggota = e.idAnggota
@@ -28,7 +32,8 @@ final class EssRepository
              LEFT JOIN hr_positions p ON p.id = x.position_id
              LEFT JOIN hr_grades g ON g.id = x.grade_id
              LEFT JOIN hr_work_schedules s ON s.id = x.schedule_id
-             WHERE e.idAnggota = ? AND e.deleted_at IS NULL AND e.employment_status = \'active\' LIMIT 1',
+             WHERE e.idAnggota = ? AND e.deleted_at IS NULL
+               AND e.employment_status NOT IN (\'resigned\', \'retired\') LIMIT 1',
             $actorId
         ));
     }
@@ -68,9 +73,13 @@ final class EssRepository
     public function latestPayroll(int $employeeId): ?object
     {
         return $this->first($this->connection->run(
-            'SELECT p.status, p.finalized_at, period.code period_code, period.payment_date
-             FROM hr_payrolls p JOIN hr_payroll_periods period ON period.id = p.period_id
-             WHERE p.employee_id = ? ORDER BY period.end_date DESC, p.id DESC LIMIT 1',
+            "SELECT p.status, p.finalized_at, period.code period_code, period.payment_date
+             FROM hr_payrolls p
+             JOIN hr_payroll_periods period ON period.id = p.period_id AND period.status = 'finalized'
+             JOIN hr_payroll_slips slip ON slip.payroll_id = p.id AND slip.status = 'final'
+             JOIN hr_payroll_finalizations finalization ON finalization.id = slip.finalization_id
+             WHERE p.employee_id = ? AND p.status = 'final'
+             ORDER BY period.end_date DESC, p.id DESC LIMIT 1",
             $employeeId
         ));
     }

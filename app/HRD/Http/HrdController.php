@@ -24,6 +24,12 @@ abstract class HrdController extends Controller
     /** @return array{title:string,view:string,route:string,icon:string} */
     abstract protected function pageDefinition(): array;
 
+    /** Self-service pages are not a workspace for management-only Admin accounts. */
+    protected function isEmployeeSelfServicePage(): bool
+    {
+        return false;
+    }
+
     /** @return array<string, mixed> */
     protected function pagePayload(mixed $request, array $session): array
     {
@@ -42,6 +48,10 @@ abstract class HrdController extends Controller
         $actorId = $admin !== null ? (int) ($admin->idAnggota ?? 0) : 0;
         $legacyLevel = $admin !== null ? (string) ($admin->level ?? '') : '';
         $status = 200;
+
+        if ($this->isEmployeeSelfServicePage() && strtolower(trim($legacyLevel)) === 'admin') {
+            return HrdResponse::redirect('HRD-Dashboard');
+        }
 
         try {
             $pageContext = $this->pageContext ?? new HrdPageContext(new RbacPermissionGate(DB::con()));
@@ -77,7 +87,7 @@ abstract class HrdController extends Controller
     }
 
     /** @param array<string, mixed> $definition @param array<string, mixed> $payload */
-    protected function renderCustomPage(mixed $blade, array $session, array $definition, array $payload = []): HrdResponse
+    protected function renderCustomPage(mixed $blade, array $session, array $definition, array $payload = [], int $status = 200): HrdResponse
     {
         if ($blade === null) {
             throw new \RuntimeException('Renderer halaman HRD tidak tersedia.');
@@ -102,7 +112,7 @@ abstract class HrdController extends Controller
             'Session' => $session,
         ]));
 
-        return HrdResponse::html($html);
+        return HrdResponse::html($html, $status);
     }
 
     /** @return array<string, mixed> */

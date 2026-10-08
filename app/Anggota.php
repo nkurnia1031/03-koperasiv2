@@ -46,7 +46,9 @@ class Anggota
         if (! isset($Request->verif)) {
             $data['data']->data = $data['data']->all2();
             $idNot              = AnggotaNew::getBelumVerif()->pluck('idAnggota')->toArray();
-            $data['data']->data = $data['data']->data->whereNotIn('idAnggota', $idNot);
+            $data['data']->data = $data['data']->data
+                ->where('status', 'Aktif')
+                ->whereNotIn('idAnggota', $idNot);
         } else {
             $data['data']->data = AnggotaNew::getBelumVerif();
         }
@@ -71,9 +73,9 @@ class Anggota
                 $data['data']->fields->idPegawai->small = "";
             }
         }
-        $exp = [];
-
-        $data['data']->fields = collect($data['data']->fields)->except($exp);
+        // Tanda tangan hanya boleh ditampilkan pada area tanda tangan khusus.
+        // Jangan masukkan payload gambar ke tabel/list generik anggota.
+        $data['data']->fields = collect($data['data']->fields)->except(['tandaTangan']);
 
         return $blade->run($data['path'], [
             'data'    => $data,
@@ -466,7 +468,7 @@ class Anggota
         }
 
         $data['data']->fields2 = collect($data['data']->fields)->only(['unit', 'nomorPekerja', 'pengangkatanKaryawanTetap']);
-        $data['data']->fields  = collect($data['data']->fields)->except(['idAnggota', 'kelurahan', 'kecamatan', 'kota', 'tanggalLahir', 'agama', 'noAnggota', 'foto', 'updated_at', 'created_at', 'kodePos', 'password', 'level', 'unit', 'nomorPekerja', 'pengangkatanKaryawanTetap', 'simpananPokok', 'namaKartu']);
+        $data['data']->fields  = collect($data['data']->fields)->except(['idAnggota', 'kelurahan', 'kecamatan', 'kota', 'tanggalLahir', 'agama', 'noAnggota', 'foto', 'tandaTangan', 'updated_at', 'created_at', 'kodePos', 'password', 'level', 'unit', 'nomorPekerja', 'pengangkatanKaryawanTetap', 'simpananPokok', 'saldoAwal', 'modalPenyertaan', 'namaKartu']);
         $data['rekening']      = $this->models->Rekening;
 
         $data['rekening']->fields = collect($data['rekening']->fields)->except(['idRekening', 'idAnggota', 'updated_at', 'created_at']);

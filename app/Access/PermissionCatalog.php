@@ -18,7 +18,7 @@ final class PermissionCatalog
             }
         }
 
-        $matrixPath = dirname(__DIR__, 2) . '/Rencana/ACCESS/route-permission-matrix.php';
+        $matrixPath = __DIR__ . '/route-permission-matrix.php';
         if (is_file($matrixPath)) {
             $matrix = require $matrixPath;
             foreach (($matrix['routes'] ?? []) as $route) {

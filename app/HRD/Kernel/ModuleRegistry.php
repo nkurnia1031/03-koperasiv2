@@ -61,6 +61,14 @@ final class ModuleRegistry
             $manifests[$normalized['name']] = $normalized;
         }
 
+        foreach ($manifests as $manifest) {
+            foreach (($manifest['shared_permissions'] ?? []) as $permission) {
+                if (!isset($permissions[$permission])) {
+                    throw new HrManifestException("Shared permission HRD tidak ditemukan: {$permission}");
+                }
+            }
+        }
+
         ksort($manifests, SORT_STRING);
 
         return array_values($manifests);
@@ -105,6 +113,17 @@ final class ModuleRegistry
             $permissions[$permission] = true;
         }
 
+        $sharedPermissions = [];
+        foreach (($manifest['shared_permissions'] ?? []) as $permission) {
+            if (!is_string($permission) || $permission === '') {
+                throw new HrManifestException("Shared permission kosong/tidak valid pada {$manifestPath}");
+            }
+            if (isset($sharedPermissions[$permission])) {
+                throw new HrManifestException("Shared permission duplikat dalam manifest {$manifestPath}: {$permission}");
+            }
+            $sharedPermissions[$permission] = true;
+        }
+
         $routes = [];
         foreach ($manifest['routes'] as $routeName => $route) {
             $this->validateRouteName($routeName, $manifestPath);
@@ -128,7 +147,7 @@ final class ModuleRegistry
             }
             $methods = $this->validateMethods($route['methods'], $routeName, $manifestPath);
             $permission = $route['permission'];
-            if (!is_string($permission) || $permission === '' || !isset($permissions[$permission])) {
+            if (!is_string($permission) || $permission === '' || (!isset($permissions[$permission]) && !isset($sharedPermissions[$permission]))) {
                 throw new HrManifestException("Permission route {$routeName} tidak terdaftar pada {$manifestPath}");
             }
             $response = $route['response'];
@@ -152,7 +171,7 @@ final class ModuleRegistry
             if (!is_string($item['label']) || $item['label'] === '' || !is_string($item['route']) || !isset($routes[$item['route']])) {
                 throw new HrManifestException("Navigation #{$index} memiliki label/route tidak valid pada {$manifestPath}");
             }
-            if (!is_string($item['permission']) || !isset($permissions[$item['permission']])) {
+            if (!is_string($item['permission']) || (!isset($permissions[$item['permission']]) && !isset($sharedPermissions[$item['permission']]))) {
                 throw new HrManifestException("Permission navigation #{$index} tidak terdaftar pada {$manifestPath}");
             }
             $navigationRoute = $routes[$item['route']];
@@ -170,6 +189,7 @@ final class ModuleRegistry
             'name' => $name,
             'workspace' => $workspace,
             'permissions' => array_values($permissions ? array_keys($permissions) : []),
+            'shared_permissions' => array_values($sharedPermissions ? array_keys($sharedPermissions) : []),
             'routes' => $routes,
             'navigation' => $navigation,
         ];

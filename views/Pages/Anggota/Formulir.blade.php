@@ -78,6 +78,9 @@
                 <div class="border-1 border border-dark px-3 py-1">
                     <table class="table-borderless w-100">
                         @foreach ($data['data']->fields as $r => $i)
+                            @if ($r === 'tandaTangan')
+                                @continue
+                            @endif
                             @switch($r)
                                 @case('jk')
                                     <tr class="my-1">

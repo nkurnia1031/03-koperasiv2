@@ -46,12 +46,13 @@ final class ReportingController extends HrdController
             (int) $row->late_minutes,
             (int) $row->early_leave_minutes,
             $row->status,
+            $row->validity_status ?? 'accepted',
         ], $this->repository()->attendance($from, $to, 1000));
 
         $content = (new XlsxReportBuilder())->build(
             'Laporan Absensi HRIS KJPPT',
             ['Dari' => $from, 'Sampai' => $to],
-            ['Tanggal', 'Nomor Karyawan', 'Nama', 'Masuk', 'Pulang', 'Terlambat', 'Pulang Cepat', 'Status'],
+            ['Tanggal', 'Nomor Karyawan', 'Nama', 'Masuk', 'Pulang', 'Terlambat', 'Pulang Cepat', 'Status', 'Keabsahan'],
             $rows
         );
 

@@ -17,7 +17,8 @@ final class EmployeeIdentityService
         private readonly IdentityRepository $identities,
         private readonly TransactionManager $transactions,
         private readonly RbacPermissionGate $gate,
-        private readonly ?DataUrlImageStorage $images = null
+        private readonly ?DataUrlImageStorage $images = null,
+        private readonly ?PasswordChangeNotifier $passwordNotifier = null
     ) {
     }
 
@@ -83,6 +84,8 @@ final class EmployeeIdentityService
                 'noTelepon' => $input['phone'],
                 'noKTP' => $input['national_id'],
                 'npwp' => $input['npwp'],
+                'tempatLahir' => $input['birth_place'],
+                'tanggalLahir' => $input['birth_date'],
                 'foto' => $photo,
                 'password' => password_hash((string) $input['password'], PASSWORD_DEFAULT),
                 'level' => 'Karyawan',
@@ -109,12 +112,16 @@ final class EmployeeIdentityService
         }
     }
 
-    public function updateEmployee(int $employeeId, array $input, int $actorId): void
+    public function updateEmployee(int $employeeId, array $input, int $actorId): bool
     {
         $this->gate->assertAllowed($actorId, 'hrd.employee.manage');
         $existing = $this->identities->findEmployeeById($employeeId);
         if (!$existing) throw new HrValidationException('Karyawan tidak ditemukan.', ['employee_id' => ['Data tidak valid.']]);
         $input = (new EmployeeInputValidator())->update($input);
+        $byWorkerNumber = $this->identities->findAccountByWorkerNumber((string) $input['worker_number'], (int) $existing->idAnggota);
+        if ($byWorkerNumber) {
+            throw new HrValidationException('Nomor pekerja sudah digunakan.', ['worker_number' => ['Gunakan nomor pekerja lain.']]);
+        }
         $byNumber = $this->identities->findEmployeeByNumber((string) $input['employee_number']);
         if ($byNumber && (int) $byNumber->id !== $employeeId) {
             throw new HrValidationException('Nomor karyawan sudah digunakan.', ['employee_number' => ['Gunakan nomor lain.']]);
@@ -129,8 +136,12 @@ final class EmployeeIdentityService
             $this->transactions->run(function () use ($existing, $employeeId, $input, $newPhoto): void {
                 $account = [
                     'nama' => $input['name'], 'email' => $input['email'], 'noTelepon' => $input['phone'],
-                    'noKTP' => $input['national_id'], 'npwp' => $input['npwp'], 'updated_at' => date('Y-m-d H:i:s'),
+                    'nomorPekerja' => $input['worker_number'],
+                    'noKTP' => $input['national_id'], 'npwp' => $input['npwp'],
+                    'tempatLahir' => $input['birth_place'], 'tanggalLahir' => $input['birth_date'],
+                    'updated_at' => date('Y-m-d H:i:s'),
                 ];
+                if ($input['password'] !== '') $account['password'] = password_hash($input['password'], PASSWORD_DEFAULT);
                 if ($newPhoto) $account['foto'] = $newPhoto;
                 $this->connection->update('anggota', $account, ['idAnggota' => (int) $existing->idAnggota]);
                 $record = $this->employeeRecord((int) $existing->idAnggota, $input, (string) $input['employee_number']);
@@ -145,6 +156,143 @@ final class EmployeeIdentityService
         if ($newPhoto && !empty($existing->foto) && $existing->foto !== $newPhoto) {
             $this->imageStorage()->delete((string) $existing->foto);
         }
+        if ($input['password'] === '') return false;
+        try {
+            return ($this->passwordNotifier ?? new EmailPasswordChangeNotifier())->notify(
+                (string) $input['email'],
+                (string) $input['name']
+            );
+        } catch (\Throwable $exception) {
+            error_log('[HRD password notification] ' . $exception->getMessage());
+            return false;
+        }
+    }
+
+    public function separateEmployee(int $employeeId, string $status, string $endDate, int $actorId): void
+    {
+        $this->gate->assertAllowed($actorId, 'hrd.employee.manage');
+        if (!in_array($status, ['resigned', 'retired'], true)) {
+            throw new HrValidationException('Pilih status resign atau pensiun.');
+        }
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $endDate);
+        if (!$date || $date->format('Y-m-d') !== $endDate || $endDate > date('Y-m-d')) {
+            throw new HrValidationException('Tanggal akhir kerja harus tanggal yang valid dan tidak boleh di masa depan.', ['end_date' => ['Pilih tanggal hari ini atau tanggal sebelumnya.']]);
+        }
+        $employee = $this->identities->findEmployeeById($employeeId);
+        if (!$employee) throw new HrValidationException('Karyawan tidak ditemukan.');
+        if ((int) $employee->idAnggota === $actorId) throw new HrConflictException('Akun yang sedang digunakan tidak dapat mengakhiri akses HRIS-nya sendiri.');
+        if (!empty($employee->join_date) && $endDate < (string) $employee->join_date) {
+            throw new HrValidationException('Tanggal akhir kerja tidak boleh sebelum tanggal masuk.', ['end_date' => ['Tanggal akhir kerja harus sama atau setelah tanggal masuk.']]);
+        }
+        if (in_array((string) $employee->employment_status, ['resigned', 'retired'], true)) {
+            throw new HrConflictException('Status akhir kerja sudah pernah ditetapkan.');
+        }
+
+        $this->transactions->run(function () use ($employee, $employeeId, $actorId, $status, $endDate): void {
+            $this->connection->update('hr_employees', [
+                'employment_status' => $status,
+                'end_date' => $endDate,
+                'updated_at' => date('Y-m-d H:i:s'),
+            ], ['id' => $employeeId]);
+            $this->closeAssignments($employeeId, $endDate);
+            $this->revokeHrisRoles((int) $employee->idAnggota);
+            $this->auditLifecycle($actorId, $employeeId, 'hr.employee.separated', [
+                'employment_status' => (string) $employee->employment_status,
+                'end_date' => $employee->end_date ?? null,
+            ], [
+                'employment_status' => $status,
+                'end_date' => $endDate,
+                'hris_roles_revoked' => true,
+            ]);
+        });
+    }
+
+    public function archiveEmployee(int $employeeId, int $actorId): void
+    {
+        $this->gate->assertAllowed($actorId, 'hrd.employee.manage');
+        $employee = $this->identities->findEmployeeById($employeeId);
+        if (!$employee) throw new HrValidationException('Karyawan tidak ditemukan atau sudah diarsipkan.');
+        if ((int) $employee->idAnggota === $actorId) throw new HrConflictException('Akun yang sedang digunakan tidak dapat mengarsipkan profilnya sendiri.');
+
+        $this->transactions->run(function () use ($employee, $employeeId, $actorId): void {
+            $now = date('Y-m-d H:i:s');
+            $this->connection->update('hr_employees', ['deleted_at' => $now, 'updated_at' => $now], ['id' => $employeeId]);
+            $this->closeAssignments($employeeId, date('Y-m-d'));
+            $this->revokeHrisRoles((int) $employee->idAnggota);
+            $this->auditLifecycle($actorId, $employeeId, 'hr.employee.archived', [
+                'deleted_at' => $employee->deleted_at ?? null,
+                'employment_status' => (string) $employee->employment_status,
+            ], [
+                'deleted_at' => $now,
+                'account_preserved' => true,
+                'history_preserved' => true,
+                'hris_roles_revoked' => true,
+            ]);
+        });
+    }
+
+    private function closeAssignments(int $employeeId, string $endDate): void
+    {
+        $this->connection->run(
+            'UPDATE hr_employee_assignments SET status = \'inactive\', effective_until = ?
+             WHERE employee_id = ? AND effective_from <= ?
+             AND (effective_until IS NULL OR effective_until >= ?)',
+            $endDate,
+            $employeeId,
+            $endDate,
+            $endDate
+        );
+    }
+
+    private function revokeHrisRoles(int $accountId): void
+    {
+        $revokedThrough = (new \DateTimeImmutable('today'))->modify('-1 day')->format('Y-m-d');
+        $this->connection->run(
+            'UPDATE hr_account_roles ar
+             JOIN hr_roles r ON r.id = ar.role_id
+             SET ar.effective_until = ?
+             WHERE ar.idAnggota = ? AND r.workspace = \'hrd\'
+               AND (ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE())',
+            $revokedThrough,
+            $accountId
+        );
+    }
+
+    private function auditLifecycle(int $actorId, int $employeeId, string $event, array $before, array $after): void
+    {
+        $this->connection->insert('hr_audit_logs', [
+            'actor_id' => $actorId,
+            'event_name' => $event,
+            'aggregate_type' => 'employee',
+            'aggregate_id' => $employeeId,
+            'correlation_id' => null,
+            'before_payload' => json_encode($before, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'after_payload' => json_encode($after, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'created_at' => date('Y-m-d H:i:s'),
+        ]);
+    }
+
+    /** @param list<int> $employeeIds */
+    public function bulkUpdateStatus(array $employeeIds, string $status, int $actorId): int
+    {
+        $this->gate->assertAllowed($actorId, 'hrd.employee.manage');
+        if (!in_array($status, ['active', 'inactive'], true)) throw new HrValidationException('Status karyawan tidak valid.');
+        $ids = array_values(array_unique(array_filter(array_map('intval', $employeeIds), static fn (int $id): bool => $id > 0)));
+        if ($ids === []) throw new HrValidationException('Pilih minimal satu karyawan.');
+        $count = 0;
+        $this->transactions->run(function () use ($ids, $status, $actorId, &$count): void {
+            foreach ($ids as $employeeId) {
+                $employee = $this->identities->findEmployeeById($employeeId);
+                if (!$employee) continue;
+                if ($status === 'inactive' && (int) $employee->idAnggota === $actorId) throw new HrConflictException('Akun Admin yang sedang digunakan tidak dapat dinonaktifkan.');
+                $this->connection->update('hr_employees', ['employment_status' => $status], ['id' => $employeeId]);
+                $this->connection->update('hr_employee_assignments', ['status' => $status], ['employee_id' => $employeeId]);
+                $this->connection->insert('hr_audit_logs', ['actor_id' => $actorId, 'event_name' => 'hr.employee.status_changed', 'aggregate_type' => 'employee', 'aggregate_id' => $employeeId, 'before_payload' => json_encode(['employment_status' => $employee->employment_status]), 'after_payload' => json_encode(['employment_status' => $status]), 'created_at' => date('Y-m-d H:i:s')]);
+                $count++;
+            }
+        });
+        if ($count < 1) throw new HrValidationException('Karyawan yang dipilih tidak ditemukan.');
+        return $count;
     }
 
     public function assignRole(int $idAnggota, string $roleCode, int $actorId, string $effectiveFrom, ?string $effectiveUntil = null): void
@@ -187,11 +335,9 @@ final class EmployeeIdentityService
             'employment_type' => $input['employment_type'], 'employment_status' => $input['employment_status'],
             'join_date' => $input['join_date'], 'end_date' => $input['end_date'],
             'emergency_name' => $input['emergency_name'], 'emergency_phone' => $input['emergency_phone'],
-            'tax_status' => $input['tax_status'], 'bpjs_health_number' => $input['bpjs_health_number'],
+            'ptkp_status' => $input['ptkp_status'], 'bpjs_health_number' => $input['bpjs_health_number'],
             'bpjs_employment_number' => $input['bpjs_employment_number'], 'bank_name' => $input['bank_name'],
             'bank_account_number' => $input['bank_account_number'], 'bank_account_holder' => $input['bank_account_holder'],
-            'base_salary' => $input['base_salary'], 'fixed_allowance' => $input['fixed_allowance'],
-            'other_allowance' => $input['other_allowance'],
         ];
     }
 
@@ -231,8 +377,8 @@ final class EmployeeIdentityService
     private function updateSharedIdentity(int $accountId, array $input, ?string $photo): void
     {
         $record = [];
-        foreach (['phone' => 'noTelepon', 'national_id' => 'noKTP', 'npwp' => 'npwp'] as $source => $target) {
-            if (!empty($input[$source])) $record[$target] = $input[$source];
+        foreach (['worker_number' => 'nomorPekerja', 'phone' => 'noTelepon', 'national_id' => 'noKTP', 'npwp' => 'npwp', 'birth_place' => 'tempatLahir', 'birth_date' => 'tanggalLahir'] as $source => $target) {
+            if (array_key_exists($source, $input)) $record[$target] = $input[$source];
         }
         if ($photo) $record['foto'] = $photo;
         if ($record !== []) $this->connection->update('anggota', $record, ['idAnggota' => $accountId]);

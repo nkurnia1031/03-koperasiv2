@@ -233,6 +233,9 @@
                 @if ($Session['admin']->level == 'Admin')
 
                     HapusData(idAnggota, bln, index) {
+                            if (!window.confirm('Hapus simpanan bulan ini? Data akan dihapus permanen dan dicatat pada log audit.')) {
+                                return;
+                            }
 
                             app.data[index]['proses' + app.tambahan.bulan[bln]] = true;
 
@@ -251,30 +254,27 @@
                                                 item
                                                 .thn == thn;
                                         });
-                                        console.log(bln, idAnggota, thn, index);
-
                                         if (index !== -1) {
                                             // Remove the item from the array
                                             app.tambahan.simpanan.splice(index, 1);
                                         }
                                         new Toast({
-                                            message: data.data.msg,
+                                            message: data.message || (data.data && data.data.msg) || 'Simpanan berhasil dihapus dan dicatat.',
                                             type: 'success'
                                         });
 
                                     } else {
                                         new Toast({
-                                            message: data.data.msg,
+                                            message: data.message || (data.data && data.data.msg) || 'Simpanan belum dapat dihapus.',
                                             type: 'danger'
                                         });
                                     }
 
                                 }).catch(function(error) {
                                     new Toast({
-                                        message: error,
+                                        message: error.response?.data?.message || 'Simpanan belum dapat dihapus. Silakan coba lagi.',
                                         type: 'danger'
                                     });
-                                    console.log(error);
                                 });
 
                         },
@@ -313,17 +313,16 @@
 
                                     } else {
                                         new Toast({
-                                            message: data.data.msg,
+                                            message: data.message || (data.data && data.data.msg) || 'Simpanan belum dapat ditambahkan.',
                                             type: 'danger'
                                         });
                                     }
 
                                 }).catch(function(error) {
                                     new Toast({
-                                        message: error,
+                                        message: error.response?.data?.message || 'Simpanan belum dapat ditambahkan. Silakan coba lagi.',
                                         type: 'danger'
                                     });
-                                    console.log(error);
                                 });
 
                         },
@@ -353,7 +352,7 @@
 
                             } else {
                                 new Toast({
-                                    message: data.data.msg,
+                                    message: data.message || (data.data && data.data.msg) || 'Data Simpanan belum dapat dimuat.',
                                     type: 'danger'
                                 });
                             }
@@ -361,7 +360,7 @@
                         })
                         .catch(function(error) {
                             new Toast({
-                                message: error,
+                                message: error.response?.data?.message || 'Data Simpanan belum dapat dimuat. Silakan coba lagi.',
                                 type: 'danger'
                             });
 
@@ -464,7 +463,7 @@
                                 })
                                 .catch(function(error) {
                                     new Toast({
-                                        message: error + "<br>",
+                                        message: error.response?.data?.message || 'Data Simpanan belum dapat disimpan. Silakan coba lagi.',
                                         type: 'danger'
                                     });
 
@@ -505,7 +504,7 @@
 
                                     } else {
                                         new Toast({
-                                            message: data.data.msg,
+                                            message: data.message || (data.data && data.data.msg) || 'Data Simpanan belum dapat ditambahkan.',
                                             type: 'danger'
                                         });
                                     }
@@ -513,7 +512,7 @@
                                 })
                                 .catch(function(error) {
                                     new Toast({
-                                        message: error + "<br>",
+                                        message: error.response?.data?.message || 'Data Simpanan belum dapat ditambahkan. Silakan coba lagi.',
                                         type: 'danger'
                                     });
 
@@ -525,6 +524,9 @@
 
                         },
                         HapusTahun(event) {
+                            if (!window.confirm('Hapus seluruh Simpanan pada tahun yang dipilih? Tindakan ini permanen dan dicatat pada log audit.')) {
+                                return;
+                            }
                             this.hapusDatatable();
                             this.prosesFilter = true;
                             const form = document.querySelector('#form-filter');
@@ -542,7 +544,7 @@
                                         app.onSetTahun();
 
                                         new Toast({
-                                            message: data.data.msg,
+                                            message: data.message || (data.data && data.data.msg) || 'Simpanan berhasil dihapus dan dicatat.',
                                             type: 'success'
                                         });
 
@@ -559,7 +561,7 @@
                                 })
                                 .catch(function(error) {
                                     new Toast({
-                                        message: error + "<br>",
+                                        message: error.response?.data?.message || 'Simpanan belum dapat dihapus. Silakan coba lagi.',
                                         type: 'danger'
                                     });
 
@@ -569,6 +571,9 @@
 
                         },
                         MassDelete(event) {
+                            if (!window.confirm('Hapus Simpanan anggota yang dipilih pada bulan dan tahun ini? Tindakan ini permanen dan dicatat pada log audit.')) {
+                                return;
+                            }
 
                             this.hapusDatatable();
                             this.prosesFilter = true;
@@ -589,7 +594,7 @@
                                         app.onSetTahun();
 
                                         new Toast({
-                                            message: data.data.msg,
+                                            message: data.message || (data.data && data.data.msg) || 'Simpanan berhasil dihapus dan dicatat.',
                                             type: 'success'
                                         });
 
@@ -606,7 +611,7 @@
                                 })
                                 .catch(function(error) {
                                     new Toast({
-                                        message: error + "<br>",
+                                        message: error.response?.data?.message || 'Simpanan belum dapat dihapus. Silakan coba lagi.',
                                         type: 'danger'
                                     });
 
@@ -637,6 +642,12 @@
 @section('css')
     <link rel="stylesheet" href="assets/mine/kjppt-cooperative-admin.css">
     <style>
+        #form-filter button:disabled {
+            cursor: not-allowed;
+            filter: saturate(.65);
+            opacity: .62;
+        }
+
         th.sorting_disabled::after,
         th.sorting_disabled::before {
             display: none !important;
@@ -912,8 +923,9 @@
                                                 <template v-else>
 
                                                     <button class="btn btn-danger" @click="HapusTahun()" type="button"
+                                                        title="Hapus seluruh Simpanan pada tahun terpilih dan catat perubahan"
                                                         id="button-addon2">
-                                                        Hapus bersih data simpanan @{{ request.thn }}</button>
+                                                        Hapus semua Simpanan @{{ request.thn }}</button>
                                                 </template>
 
                                             </div>
@@ -978,7 +990,7 @@
                                         <button v-if="terpilih.length>0" type="button" @click="MassDelete"
                                             class="btn  btn-danger  shadow text-white mr-2">Hapus Data [
                                             @{{ bln2 }} @{{ request.thn }} ]</button>
-                                        <button data-toggle="tooltip" data-placement="top"
+                                        <button data-toggle="tooltip" data-placement="top" disabled
                                             title="Silahkan Pilih Anggota yang ingin dihapus data simpanannya"
                                             type="button" v-else
                                             class="btn  btn-danger disabled  shadow text-white mr-2">Hapus Data [
@@ -994,7 +1006,7 @@
                                             class="btn  btn-info shadow text-white me-2">Tambah
                                             Data [
                                             @{{ bln2 }} @{{ request.thn }} ]</button>
-                                        <button data-toggle="tooltip" data-placement="top"
+                                        <button data-toggle="tooltip" data-placement="top" disabled
                                             title="Silahkan Pilih Anggota yang ingin ditambahkan data simpanannya"
                                             type="submit" v-else
                                             class="btn  btn-info disabled shadow text-white me-2">Tambah
@@ -1107,7 +1119,7 @@
                                                 <span class="simpanan-amount">Rp @{{ numberFormat(simpanan[i.idAnggota][index2]) }}</span>
                                                 @if ($Session['admin']->level == 'Admin')
 <a @click="HapusData(i.idAnggota,index2,index)"
-                                             title="Data Akan dihapus selamanya"
+                                            title="Data dihapus permanen dan dicatat pada log audit"
                                             href="javascript:;" class="simpanan-action text-danger"><i
                                                 class="fa fa-trash-alt"></i></a>
 @endif

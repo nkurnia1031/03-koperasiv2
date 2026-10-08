@@ -1,143 +1,163 @@
 @php
     use app\HRD\Support\CsrfGuard;
     $csrf = (new CsrfGuard())->token();
-    $employees = $employees ?? [];
-    $orders = $orders ?? [];
+    $records = $records ?? [];
+    $justifications = $justifications ?? [];
+    $justificationLabels = [];
+    foreach ($justifications as $justification) $justificationLabels[(String) $justification->code] = (String) $justification->label;
     $maximumHours = (int)($maximum_hours ?? 60);
+    $employees = $employees ?? [];
+    $employeeIds = array_map('intval', $employee_ids ?? []);
+    $justificationCodes = array_map('strval', $justification_codes ?? []);
+    $recap = $recap ?? ['summary' => [], 'timeline' => [], 'by_employee' => [], 'by_request' => []];
+    $recapSummary = $recap['summary'] ?? [];
+    $recapTimeline = $recap['timeline'] ?? [];
+    $recapRequests = $recap['by_request'] ?? [];
 @endphp
 @extends('Layout.html')
 @section('isi')
+<div class="kj-page hrd-admin-page">
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
     <div>
-        <span class="text-uppercase text-info small font-weight-bold">HRD / Overtime</span>
+        <span class="text-uppercase text-info small font-weight-bold">HRD / Lembur</span>
         <h2 class="mb-1">{{ $title }}</h2>
-        <p class="text-muted mb-0">Buat perintah lembur resmi, lalu pantau rekapan dan SPKL.</p>
+        <p class="text-muted mb-0">Kelola batas, pilihan justifikasi, dan validasi pengajuan lembur.</p>
     </div>
 </div>
 
-<div id="recapMessage" class="alert d-none"></div>
+<div id="recapMessage" class="alert d-none" role="alert" aria-live="polite"></div>
 
 <div class="card shadow-sm border-0 mb-4">
     <div class="card-body d-flex flex-wrap justify-content-between align-items-center">
         <div><strong>Batas lembur bulanan</strong><div class="small text-muted">Batas ini dipakai saat karyawan mengirim pengajuan baru.</div></div>
-        <form id="overtimeLimitForm" class="form-inline mt-3 mt-md-0">
-            <label class="mr-2" for="maximumHours">Jam per bulan</label>
-            <input id="maximumHours" class="form-control mr-2" type="number" name="maximum_hours" min="1" max="200" value="{{ $maximumHours }}" required>
-            <button class="btn btn-outline-info" type="submit">Simpan batas</button>
-        </form>
+        <div class="d-flex flex-wrap align-items-center mt-3 mt-md-0">
+            <form id="overtimeLimitForm" class="form-inline mr-2 mb-2 mb-md-0">
+                <input type="hidden" name="_hrd_csrf" value="{{ $csrf }}">
+                <label class="mr-2" for="maximumHours">Jam per bulan</label>
+                <input id="maximumHours" class="form-control mr-2" type="number" name="maximum_hours" min="1" max="200" value="{{ $maximumHours }}" required>
+                <button class="btn btn-outline-info" type="submit">Simpan batas</button>
+            </form>
+            <button class="btn btn-outline-secondary mb-2 mb-md-0" type="button" data-toggle="collapse" data-target="#justificationPanel" aria-expanded="false" aria-controls="justificationPanel"><i class="fas fa-sliders-h mr-1" aria-hidden="true"></i>Manage justifikasi</button>
+        </div>
     </div>
-</div>
-
-<div class="card shadow-sm border-0 mb-4">
-    <div class="card-header bg-white"><strong>Buat Perintah Lembur</strong></div>
-    <div class="card-body">
-        <form id="overtimeOrderForm" class="row">
-            <input type="hidden" name="_hrd_csrf" value="{{ $csrf }}">
-            <div class="form-group col-md-4">
-                <label>Karyawan</label>
-                <select class="form-control" name="employee_id" required>
-                    <option value="">Pilih karyawan</option>
-                    @foreach($employees as $employee)
-                        <option value="{{ $employee->id }}">{{ $employee->nama }} - {{ $employee->idAnggota }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="form-group col-md-3">
-                <label>Tanggal</label>
-                <input class="form-control" type="date" name="work_date" required>
-            </div>
-            <div class="form-group col-md-5">
-                <label>Deskripsi perintah</label>
-                <input class="form-control" name="description" required placeholder="Contoh: Lembur input data closing akhir bulan">
-            </div>
-            <div class="form-group col-12 mb-0">
-                <button class="btn btn-info" type="submit">Simpan Perintah</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<div class="card shadow-sm border-0 mb-4">
-    <div class="card-header bg-white d-flex justify-content-between align-items-center">
-        <strong>Perintah Lembur Aktif</strong>
-        <span class="badge badge-light">{{ count($orders) }} data</span>
-    </div>
-    <div class="table-responsive">
-        <table class="table table-hover mb-0">
-            <thead class="thead-light">
-                <tr>
-                    <th>Nomor</th>
-                    <th>Karyawan</th>
-                    <th>Tanggal</th>
-                    <th>Deskripsi</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-            @forelse($orders as $order)
-                <tr>
-                    <td>{{ $order->order_number }}</td>
-                    <td>{{ $order->nama }}</td>
-                    <td>{{ date('d M Y', strtotime($order->work_date)) }}</td>
-                    <td>{{ $order->description }}</td>
-                    <td><span class="badge badge-success">{{ $order->status }}</span></td>
-                </tr>
+    <div class="collapse" id="justificationPanel">
+        <div class="card-header bg-light border-top"><strong>Justifikasi lembur</strong><div class="small text-muted">Panel ini dibuka hanya saat master checkbox perlu diperbarui.</div></div>
+        <div class="card-body">
+            <form id="justificationForm" class="form-row align-items-end mb-3">
+                <input type="hidden" name="_hrd_csrf" value="{{ $csrf }}">
+                <input type="hidden" name="id" id="justificationId" value="">
+                <div class="form-group col-md-3"><label for="justificationCode">Kode</label><input id="justificationCode" name="code" class="form-control" pattern="[a-z0-9][a-z0-9_-]{1,59}" required placeholder="Contoh: audit"></div>
+                <div class="form-group col-md-6"><label for="justificationLabel">Nama justifikasi</label><input id="justificationLabel" name="label" class="form-control" maxlength="160" required placeholder="Contoh: Penyelesaian audit bulanan"></div>
+                <div class="form-group col-md-2"><label for="justificationSortOrder">Urutan</label><input id="justificationSortOrder" name="sort_order" type="number" min="0" class="form-control" value="40"></div>
+                <div class="form-group col-md-1 d-flex"><button id="justificationSubmitButton" class="btn btn-info flex-grow-1" type="submit" title="Tambah justifikasi"><i class="fas fa-plus mr-1" aria-hidden="true"></i><span class="justification-submit-label">Tambah</span></button></div>
+                <div class="form-group col-12 mb-0"><button id="justificationCancelEdit" class="btn btn-sm btn-light d-none" type="button">Batalkan edit</button></div>
+            </form>
+            <div class="table-responsive"><table class="table table-hover mb-0 w-100 js-hrd-datatable" id="justificationTable"><thead class="thead-light"><tr><th>Kode</th><th>Justifikasi</th><th>Urutan</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+            @forelse($justifications as $item)
+                <tr><td>{{ $item->code }}</td><td>{{ $item->label }}</td><td>{{ $item->sort_order }}</td><td><span class="badge {{ (int)$item->active === 1 ? 'badge-success' : 'badge-secondary' }}">{{ (int)$item->active === 1 ? 'Aktif' : 'Nonaktif' }}</span></td><td><div class="justification-actions"><button type="button" class="btn btn-sm btn-outline-primary edit-justification" data-id="{{ $item->id }}" data-code="{{ $item->code }}" data-label="{{ $item->label }}" data-sort-order="{{ $item->sort_order }}" data-active="{{ (int)$item->active }}">Edit</button><button type="button" class="btn btn-sm btn-outline-secondary toggle-justification" data-id="{{ $item->id }}" data-active="{{ (int)$item->active === 1 ? '0' : '1' }}">{{ (int)$item->active === 1 ? 'Nonaktifkan' : 'Aktifkan' }}</button><button type="button" class="btn btn-sm btn-outline-danger delete-justification" data-id="{{ $item->id }}" data-label="{{ $item->label }}">Hapus</button></div></td></tr>
             @empty
-                <tr><td colspan="5" class="text-center text-muted py-4">Belum ada perintah lembur aktif.</td></tr>
+                <tr><td colspan="5" class="text-center text-muted py-4">Belum ada justifikasi.</td></tr>
             @endforelse
-            </tbody>
-        </table>
+            </tbody></table></div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center"><div><strong>Rekap lembur</strong><div class="small text-muted">Gunakan rentang cepat atau kombinasi filter untuk membaca beban lembur.</div></div><span id="overtimePeriodContext" class="small text-muted">{{ date('d M Y', strtotime($from)) }} sampai {{ date('d M Y', strtotime($to)) }}</span></div>
+    <div class="card-body">
+        <form id="overtimeFilterForm" method="GET" action="" class="row">
+            <div class="form-group col-6 col-lg-2"><label for="overtimeFrom">Dari</label><input id="overtimeFrom" type="date" name="from" value="{{ $from }}" class="form-control" required></div>
+            <div class="form-group col-6 col-lg-2"><label for="overtimeTo">Sampai</label><input id="overtimeTo" type="date" name="to" value="{{ $to }}" class="form-control" required></div>
+            <div class="form-group col-lg-3"><label for="overtimeEmployeeFilter">Karyawan</label><select id="overtimeEmployeeFilter" name="employee_ids[]" class="form-control js-overtime-select2" multiple data-placeholder="Semua karyawan" aria-describedby="overtimeFilterHelp">@foreach($employees as $employee)<option value="{{ (int) $employee->id }}" {{ in_array((int) $employee->id, $employeeIds, true) ? 'selected' : '' }}>{{ $employee->employee_name }} ({{ $employee->employee_number }})</option>@endforeach</select></div>
+            <div class="form-group col-lg-3"><label for="overtimeJustificationFilter">Justifikasi</label><select id="overtimeJustificationFilter" name="justification_codes[]" class="form-control js-overtime-select2" multiple data-placeholder="Semua justifikasi" aria-describedby="overtimeFilterHelp">@foreach($justifications as $justification)<option value="{{ $justification->code }}" {{ in_array((string) $justification->code, $justificationCodes, true) ? 'selected' : '' }}>{{ $justification->label }}</option>@endforeach</select></div>
+            <div class="form-group col-lg-2 d-flex align-items-end"><button class="btn btn-info btn-block" type="submit"><i class="fas fa-filter mr-1" aria-hidden="true"></i>Terapkan filter</button></div>
+            <div id="overtimeFilterHelp" class="col-12 small text-muted">Pilih beberapa karyawan atau justifikasi dengan Ctrl/Cmd. Preset mengisi tanggal berdasarkan hari ini.</div>
+            <div class="col-12 mt-3"><div class="btn-group btn-group-sm" role="group" aria-label="Preset rentang rekap"><button type="button" class="btn btn-outline-secondary overtime-preset" data-preset="week">1 minggu</button><button type="button" class="btn btn-outline-secondary overtime-preset" data-preset="month">Bulan ini</button><button type="button" class="btn btn-outline-secondary overtime-preset" data-preset="year">Tahun ini</button><button type="button" class="btn btn-light" id="resetOvertimeFilter">Reset</button></div></div>
+        </form>
+        <div class="row mt-4 overtime-summary-grid">
+            <div class="col-6 col-md-3 mb-3"><div class="overtime-summary-stat"><span>Pengajuan</span><strong id="recapTotalRequests">{{ number_format((int) ($recapSummary['total_requests'] ?? 0), 0, ',', '.') }}</strong></div></div>
+            <div class="col-6 col-md-3 mb-3"><div class="overtime-summary-stat"><span>Total jam</span><strong id="recapTotalHours">{{ number_format((float) ($recapSummary['total_hours'] ?? 0), 2, ',', '.') }}</strong></div></div>
+            <div class="col-6 col-md-3 mb-3"><div class="overtime-summary-stat"><span>Disetujui</span><strong id="recapApprovedHours">{{ number_format((float) ($recapSummary['approved_hours'] ?? 0), 2, ',', '.') }} jam</strong></div></div>
+            <div class="col-6 col-md-3 mb-3"><div class="overtime-summary-stat"><span>Menunggu / ditolak</span><strong id="recapPendingRejectedHours">{{ number_format((float) ($recapSummary['pending_hours'] ?? 0), 2, ',', '.') }} / {{ number_format((float) ($recapSummary['rejected_hours'] ?? 0), 2, ',', '.') }}</strong></div></div>
+            <div class="col-6 col-md-3 mb-3"><div class="overtime-summary-stat"><span>Nilai disetujui</span><strong id="recapApprovedAmount">Rp {{ number_format((float) ($recapSummary['approved_amount'] ?? 0), 0, ',', '.') }}</strong></div></div>
+        </div>
+        <div id="overtimeDataState" class="small text-muted d-none mb-2" role="status" aria-live="polite"><span class="spinner-border spinner-border-sm mr-1" aria-hidden="true"></span>Memuat rekap...</div>
+        <div class="overtime-chart-shell" aria-live="polite"><div id="overtimeRecapChart" aria-label="Grafik nilai lembur per tanggal"></div><div id="overtimeChartEmpty" class="text-center text-muted py-4 {{ $recapTimeline ? 'd-none' : '' }}">Belum ada data lembur pada filter ini.</div></div>
     </div>
 </div>
 
 <div class="card shadow-sm border-0">
-    <div class="card-body">
-        <form method="GET" action="" class="form-inline">
-            <label class="mr-2">Bulan:</label>
-            <input type="month" name="month" value="{{ $month }}" class="form-control mr-2" required>
-            <button type="submit" class="btn btn-info">Tampilkan</button>
-        </form>
-    </div>
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center"><strong>Validasi pengajuan lembur</strong><span class="text-muted small">Admin dan Ketua dapat memproses sesuai langkah approval.</span></div>
+    <div class="card-body border-bottom py-2"><div class="form-inline"><div class="custom-control custom-checkbox mr-3"><input class="custom-control-input" type="checkbox" id="selectAllOvertime"><label class="custom-control-label" for="selectAllOvertime">Pilih semua</label></div><select id="bulkDecision" class="form-control form-control-sm mr-2"><option value="approved">Setujui</option><option value="rejected">Tolak</option><option value="returned">Kembalikan</option></select><button id="bulkOvertimeButton" class="btn btn-sm btn-info" type="button">Proses pilihan</button></div></div>
+    <div class="table-responsive"><table class="table table-hover mb-0 w-100 js-hrd-datatable" id="overtimeManagementTable"><thead class="thead-light"><tr><th></th><th>No. pengajuan</th><th>Karyawan</th><th>Tanggal</th><th>Total Jam</th><th>Jam masuk</th><th>Jam keluar</th><th>Justifikasi</th><th>Status</th><th>Langkah</th><th>Aksi</th></tr></thead><tbody>
+    @forelse($records as $item)
+        @php $codes = json_decode((String)($item->justification_codes ?? '[]'), true) ?: []; @endphp
+            <tr><td>@if(!empty($item->approval_request_id) && in_array($item->status, ['submitted','in_approval'], true))<input class="Overtime-select" type="checkbox" data-id="{{ $item->approval_request_id }}" aria-label="Pilih {{ $item->request_number }}">@endif</td><td>{{ $item->request_number }}</td><td><button type="button" class="btn btn-link p-0 text-left font-weight-bold employee-summary-trigger" data-employee-id="{{ (int) $item->employee_id }}" data-from="{{ $from }}" data-to="{{ $to }}" aria-label="Lihat ringkasan {{ $item->employee_name }}">{{ $item->employee_name }}</button><div class="small text-muted">{{ $item->employee_number }}</div></td><td>{{ date('d M Y', strtotime($item->work_date)) }}</td><td class="text-nowrap">{{ number_format((float)($item->eligible_minutes ?? $item->actual_minutes ?? 0) / 60, 2, ',', '.') }} Jam</td><td>{{ date('H:i', strtotime($item->planned_start)) }}</td><td>{{ date('H:i', strtotime($item->planned_end)) }}</td><td>{{ $codes ? implode(', ', array_map(static fn($code) => $justificationLabels[$code] ?? $code, $codes)) : $item->reason }}</td><td><span class="badge badge-info">{{ $item->status }}</span></td><td>{{ $item->action_label ?? 'selesai' }}</td><td><div class="overtime-actions">@if(!empty($item->approval_request_id) && in_array($item->status, ['submitted','in_approval'], true))<button type="button" class="btn btn-sm btn-outline-success decide-overtime" data-id="{{ $item->approval_request_id }}" data-decision="approved" title="Setujui"><i class="fas fa-check" aria-hidden="true"></i><span class="sr-only">Setujui</span></button><button type="button" class="btn btn-sm btn-outline-danger decide-overtime" data-id="{{ $item->approval_request_id }}" data-decision="rejected" title="Tolak"><i class="fas fa-times" aria-hidden="true"></i><span class="sr-only">Tolak</span></button>@endif<a href="HRD-Overtime-Management-Pdf?id={{ $item->id }}" target="_blank" class="btn btn-sm btn-outline-primary" title="Lihat dokumen"><i class="fas fa-file-pdf" aria-hidden="true"></i><span class="sr-only">Lihat dokumen</span></a></div></td></tr>
+    @empty
+        <tr><td colspan="11" class="text-center text-muted py-4">Belum ada data pengajuan lembur.</td></tr>
+    @endforelse
+    </tbody></table></div>
 </div>
-
 <div class="card shadow-sm border-0 mt-4">
-    <div class="table-responsive">
-        <table class="table table-hover mb-0">
-            <thead class="thead-light">
-                <tr>
-                    <th>NO</th>
-                    <th>NOPEK</th>
-                    <th>NAMA</th>
-                    <th>DATE</th>
-                    <th>TIME IN / OUT</th>
-                    <th>TOTAL</th>
-                    <th>STATUS</th>
-                    <th>DOC</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($records as $index => $item)
-                <tr>
-                    <td>{{ $index + 1 }}</td>
-                    <td>{{ $item->nopek }}</td>
-                    <td>{{ $item->nama }}</td>
-                    <td>{{ date('d M Y', strtotime($item->work_date)) }}</td>
-                    <td>{{ date('H:i', strtotime($item->planned_start)) }} - {{ date('H:i', strtotime($item->planned_end)) }}</td>
-                    <td>{{ round((float)($item->eligible_minutes ?? 0) / 60, 2) }} Jam</td>
-                    <td><span class="badge badge-info">{{ $item->status }}</span></td>
-                    <td>
-                        <a href="?route=HRD-Overtime-Pdf&id={{ $item->id }}" target="_blank" class="btn btn-sm btn-outline-primary" title="Cetak SPKL">
-                            <i class="fas fa-file-pdf"></i>
-                        </a>
-                    </td>
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="8" class="text-center text-muted py-4">Belum ada data rekapan lembur.</td>
-                </tr>
-                @endforelse
-            </tbody>
-        </table>
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center"><div><strong>Rekap per pengajuan</strong><div class="small text-muted">Satu baris untuk setiap pengajuan, termasuk waktu diajukan dan riwayat persetujuannya.</div></div><span id="overtimeRecapTableContext" class="text-muted small">{{ number_format(count($recapRequests), 0, ',', '.') }} pengajuan</span></div>
+    <div class="table-responsive"><table class="table table-hover mb-0 w-100 js-hrd-datatable" id="overtimeRecapTable"><thead class="thead-light"><tr><th>No. pengajuan</th><th>No. pekerja</th><th>Nama</th><th>Tanggal</th><th>Diajukan</th><th>Jam masuk</th><th>Jam keluar</th><th>Total</th><th>Dokumen</th><th>Status approval</th><th>Nilai</th></tr></thead><tbody>
+    @forelse($recapRequests as $item)
+        <tr><td>{{ $item['request_number'] }}<div class="small text-muted">#{{ $item['id'] }}</div></td><td>{{ $item['person_number'] ?: $item['employee_number'] }}</td><td>{{ $item['employee_name'] }}<div class="small text-muted">{{ $item['employee_number'] }}</div></td><td>{{ $item['work_date'] ? date('d M Y', strtotime($item['work_date'])) : '-' }}</td><td>{{ $item['submitted_at'] ? date('d M Y H:i', strtotime($item['submitted_at'])) : '-' }}</td><td class="text-nowrap">{{ $item['planned_start'] ? date('H:i', strtotime($item['planned_start'])) : '-' }}</td><td class="text-nowrap">{{ $item['planned_end'] ? date('H:i', strtotime($item['planned_end'])) : '-' }}</td><td class="text-nowrap">{{ number_format((float) $item['minutes'] / 60, 2, ',', '.') }} Jam</td><td><a href="HRD-Overtime-Management-Pdf?id={{ $item['id'] }}" target="_blank" class="btn btn-sm btn-outline-primary" title="Buka surat lembur"><i class="fas fa-file-pdf mr-1" aria-hidden="true"></i>Dokumen</a></td><td class="approval-status-cell"><div><span class="badge badge-info">{{ $item['status'] }}</span><span class="small text-muted d-block">{{ $item['action_label'] }}{{ $item['approver_role_code'] ? ' · '.$item['approver_role_code'] : '' }}</span></div><div class="approval-history-compact">{{ $item['approval_history'] ?: 'Belum ada keputusan' }}</div></td><td class="text-nowrap">Rp {{ number_format((float) $item['amount'], 0, ',', '.') }}</td></tr>
+    @empty
+        <tr><td colspan="11" class="text-center text-muted py-4">Belum ada rekap pada filter ini.</td></tr>
+    @endforelse
+    </tbody></table></div>
+</div>
+</div>
+@endsection
+
+@section('css')
+<style>
+    .employee-summary-trigger { color: #138496; min-width: 0; }
+    .employee-summary-trigger:hover, .employee-summary-trigger:focus { color: #0c5460; text-decoration: underline; }
+    .employee-summary-trigger:focus { box-shadow: 0 0 0 .2rem rgba(23, 162, 184, .25); border-radius: .25rem; }
+    .overtime-summary-stat { height: 100%; padding: .75rem .9rem; border: 1px solid #e3e7ed; border-radius: .5rem; background: #f8f9fb; }
+    .overtime-summary-stat span { display: block; color: #6c757d; font-size: .72rem; text-transform: uppercase; letter-spacing: .03em; }
+    .overtime-summary-stat strong { display: block; color: #26384a; font-size: 1.05rem; margin-top: .2rem; }
+    .js-overtime-select2 + .select2-container { width: 100% !important; }
+    .js-overtime-select2 + .select2-container .select2-selection--multiple { min-height: 38px; border-color: #ced4da; border-radius: .25rem; padding: .2rem .35rem; }
+    .js-overtime-select2 + .select2-container .select2-selection--multiple:focus-within { border-color: #2d9fb0; box-shadow: 0 0 0 .2rem rgba(45, 159, 176, .15); }
+    .overtime-actions, .justification-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+    .overtime-actions > *, .justification-actions > * { margin: 0 !important; }
+    #overtimeManagementTable td:last-child, #justificationTable td:last-child { min-width: 148px; }
+    #overtimeRecapTable td { white-space: nowrap; vertical-align: top; }
+    #overtimeRecapTable .approval-history-compact { white-space: normal; min-width: 260px; max-width: 420px; }
+    #overtimeRecapTable .approval-history-compact ul { margin: 0; padding-left: 1.1rem; }
+    #overtimeRecapTable .approval-history-compact li + li { margin-top: .25rem; }
+    #overtimeRecapTable .approval-status-cell { white-space: normal; min-width: 300px; }
+    .overtime-chart-shell { min-height: 240px; border-top: 1px solid #e3e7ed; padding-top: 1rem; }
+    #overtimeRecapChart { min-height: 220px; }
+    #overtimeRecapChart .c3-axis text, #overtimeRecapChart .c3-legend-item { fill: #64748b; font-size: .75rem; }
+    .employee-summary-profile { border-bottom: 1px solid #e3e7ed; padding-bottom: .75rem; margin-bottom: 1rem; }
+    .employee-summary-profile dt { color: #6c757d; font-size: .75rem; font-weight: 400; margin-bottom: .15rem; }
+    .employee-summary-profile dd { color: #26384a; font-weight: 500; margin-bottom: .5rem; }
+    .employee-summary-stat { height: 100%; padding: .75rem; border: 1px solid #e3e7ed; border-radius: .5rem; background: #f8f9fb; }
+    .employee-summary-stat-label { color: #6c757d; font-size: .72rem; text-transform: uppercase; letter-spacing: .03em; }
+    .employee-summary-stat-value { color: #26384a; font-size: 1.05rem; font-weight: 600; }
+    #overtimeEmployeeSummaryModal .employee-summary-table th, #overtimeEmployeeSummaryModal .employee-summary-table td { padding: .55rem .65rem; vertical-align: middle; }
+    #overtimeEmployeeSummaryModal .employee-summary-table th { white-space: nowrap; }
+    #overtimeEmployeeSummaryModal .modal-body { background: #fff; }
+    @media (max-width: 767.98px) { .overtime-chart-shell { overflow-x: auto; } #overtimeRecapChart { min-width: 560px; } }
+</style>
+@endsection
+
+@section('modal')
+<div class="modal fade" id="overtimeEmployeeSummaryModal" tabindex="-1" role="dialog" aria-labelledby="overtimeEmployeeSummaryModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div><h5 class="modal-title mb-1" id="overtimeEmployeeSummaryModalTitle">Ringkasan karyawan</h5><div class="small text-muted" id="overtimeEmployeeSummaryContext">Memuat periode...</div></div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body" id="overtimeEmployeeSummaryBody"><div class="text-center text-muted py-4" role="status"><span class="spinner-border spinner-border-sm mr-2" aria-hidden="true"></span>Memuat ringkasan...</div></div>
+            <div class="modal-footer"><button type="button" class="btn btn-light" data-dismiss="modal">Tutup</button></div>
+        </div>
     </div>
 </div>
 @endsection
@@ -145,46 +165,61 @@
 @section('js')
 <script>
 (function(){
-    const csrf = @json($csrf);
-    const message = document.getElementById('recapMessage');
-    function show(type, text){message.className='alert alert-'+type;message.textContent=text;}
-    async function send(url, options){
-        const response = await fetch(url, options);
-        const payload = await response.json();
-        if(!response.ok || !payload.status) throw new Error(payload.message || 'Permintaan belum dapat diproses.');
-        return payload;
-    }
-
-    document.getElementById('overtimeOrderForm').addEventListener('submit', async event => {
-        event.preventDefault();
-        const button = event.target.querySelector('button[type="submit"]');
-        button.disabled = true;
-        try {
-            const data = new FormData(event.target);
-            data.set('_hrd_csrf', csrf);
-            await send('HRD-Overtime-Order', {method:'POST', body:data, headers:{Accept:'application/json'}});
-            show('success', 'Perintah lembur berhasil dibuat.');
-            setTimeout(() => location.reload(), 700);
-        } catch(error) {
-            show('danger', error.message);
-            button.disabled = false;
-        }
-    });
-
-    document.getElementById('overtimeLimitForm').addEventListener('submit', async event => {
-        event.preventDefault();
-        const button = event.target.querySelector('button[type="submit"]');
-        button.disabled = true;
-        try {
-            const data = new FormData(event.target);
-            data.set('_hrd_csrf', csrf);
-            await send('HRD-Overtime-Limit', {method:'POST', body:data, headers:{Accept:'application/json'}});
-            show('success', 'Batas lembur berhasil diperbarui.');
-        } catch(error) {
-            show('danger', error.message);
-        } finally {
-            button.disabled = false;
-        }
-    });
+    const csrf=@json($csrf), message=document.getElementById('recapMessage'), loading=document.getElementById('overtimeDataState'), selected=new Set();
+    let justificationLabels=@json($justificationLabels), recapChart=null;
+    let currentTimeline=@json($recapTimeline);
+    const filterForm=document.getElementById('overtimeFilterForm');
+    const monthNames=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    function show(type,text){message.className='alert alert-'+type;message.textContent=text;message.classList.remove('d-none');}
+    async function send(URL, options){const response=await fetch(URL,options),payload=await response.json().catch(()=>({}));if(!response.ok||!payload.status)throw new Error(payload.message||'Permintaan belum dapat diproses.');return payload;}
+    function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));}
+    function formatNumber(value){return new Intl.NumberFormat('id-ID',{maximumFractionDigits:2}).format(Number(value||0));}
+    function formatMoney(value){return 'Rp '+new Intl.NumberFormat('id-ID',{maximumFractionDigits:0}).format(Number(value||0));}
+    function formatDate(value){const match=String(value||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return match?match[3]+' '+monthNames[Number(match[2])-1]+' '+match[1]:'-';}
+     function formatTime(value){const match=String(value||'').match(/T?(\d{2}:\d{2})/);return match?match[1]:'-';}
+     function formatDateTime(value){const text=String(value||'');return text?formatDate(text)+' '+formatTime(text):'-';}
+    function formatHours(minutes){return formatNumber(Number(minutes||0)/60)+' Jam';}
+    function formatStatus(value){const status=String(value||'').toLowerCase(),labels={approved:'Disetujui',payroll_locked:'Payroll terkunci',rejected:'Ditolak',in_approval:'Menunggu',submitted:'Menunggu'};const colors={approved:'success',payroll_locked:'success',rejected:'danger',in_approval:'secondary',submitted:'secondary'};return '<span class="badge badge-'+(colors[status]||'light')+'">'+escapeHtml(labels[status]||value||'Tidak diketahui')+'</span>';}
+    function normalizeInitialRecapStatus(){document.querySelectorAll('#overtimeRecapTable .approval-status-cell .badge').forEach(badge=>{badge.outerHTML=formatStatus(badge.textContent.trim());});}
+    function noteFor(decision){return ['rejected','returned'].includes(decision)?(prompt('Catatan wajib untuk keputusan ini:')||''):null;}
+    function syncSelection(){document.querySelectorAll('.Overtime-select').forEach(input=>input.checked=selected.has(input.dataset.id));const all=[...document.querySelectorAll('.Overtime-select')],checked=all.filter(input=>input.checked),master=document.getElementById('selectAllOvertime');master.checked=all.length>0&&checked.length===all.length;master.indeterminate=checked.length>0&&checked.length<all.length;}
+    function initTable(table){if(!window.jQuery||!$.fn.dataTable||!$(table).length)return null;const dt=KjHrisUi.initDataTable(table,{responsive:true,pageLength:25,order:[],language:{search:'Cari:',lengthMenu:'Tampilkan _MENU_',info:'Menampilkan _START_ sampai _END_ dari _TOTAL_ data',zeroRecords:'Data tidak ditemukan',paginate:{previous:'Sebelumnya',next:'Berikutnya'}}});$(table).off('draw.overtime').on('draw.overtime',syncSelection);return dt;}
+    function replaceTable(table, html){if(window.jQuery&&$.fn.dataTable&&$.fn.dataTable.isDataTable(table))$(table).DataTable().destroy();$(table+' tbody').html(html);initTable(table);}
+    function emptyRow(colspan,text){return '<tr><td colspan="'+colspan+'" class="text-center text-muted py-4">'+escapeHtml(text)+'</td></tr>';}
+    function justificationText(item){let codes=[];try{codes=JSON.parse(item.justification_codes||'[]');}catch(error){}return codes.map(code=>justificationLabels[code]||code).join(', ')||item.reason||'-';}
+     function managementRow(item,from,to){const status=String(item.status||'').toLowerCase(),canDecide=item.approval_request_id&&['submitted','in_approval'].includes(status),id=escapeHtml(item.approval_request_id||'');return '<tr><td>'+(canDecide?'<input class="Overtime-select" type="checkbox" data-id="'+id+'" aria-label="Pilih '+escapeHtml(item.request_number)+'">':'')+'</td><td>'+escapeHtml(item.request_number||'-')+'</td><td><button type="button" class="btn btn-link p-0 text-left font-weight-bold employee-summary-trigger" data-employee-id="'+escapeHtml(item.employee_id)+'" data-from="'+escapeHtml(from)+'" data-to="'+escapeHtml(to)+'" aria-label="Lihat ringkasan '+escapeHtml(item.employee_name)+'">'+escapeHtml(item.employee_name||'-')+'</button><div class="small text-muted">'+escapeHtml(item.employee_number||'-')+'</div></td><td>'+escapeHtml(formatDate(item.work_date))+'</td><td class="text-nowrap">'+escapeHtml(formatHours(item.eligible_minutes??item.actual_minutes??0))+'</td><td>'+escapeHtml(formatTime(item.planned_start))+'</td><td>'+escapeHtml(formatTime(item.planned_end))+'</td><td>'+escapeHtml(justificationText(item))+'</td><td>'+formatStatus(item.status)+'</td><td>'+escapeHtml(item.action_label||'selesai')+'</td><td><div class="overtime-actions">'+(canDecide?'<button type="button" class="btn btn-sm btn-outline-success decide-overtime" data-id="'+id+'" data-decision="approved" title="Setujui"><i class="fas fa-check" aria-hidden="true"></i><span class="sr-only">Setujui</span></button><button type="button" class="btn btn-sm btn-outline-danger decide-overtime" data-id="'+id+'" data-decision="rejected" title="Tolak"><i class="fas fa-times" aria-hidden="true"></i><span class="sr-only">Tolak</span></button>':'')+'<a href="HRD-Overtime-Management-Pdf?id='+encodeURIComponent(item.id||'')+'" target="_blank" class="btn btn-sm btn-outline-primary" title="Lihat surat lembur"><i class="fas fa-file-pdf" aria-hidden="true"></i><span class="sr-only">Lihat surat lembur</span></a></div></td></tr>';}
+    function justificationRow(item){const active=Number(item.active)===1;return '<tr><td>'+escapeHtml(item.code)+'</td><td>'+escapeHtml(item.label)+'</td><td>'+escapeHtml(item.sort_order)+'</td><td><span class="badge '+(active?'badge-success':'badge-secondary')+'">'+(active?'Aktif':'Nonaktif')+'</span></td><td><div class="justification-actions"><button type="button" class="btn btn-sm btn-outline-primary edit-justification" data-id="'+escapeHtml(item.id)+'" data-code="'+escapeHtml(item.code)+'" data-label="'+escapeHtml(item.label)+'" data-sort-order="'+escapeHtml(item.sort_order)+'">Edit</button><button type="button" class="btn btn-sm btn-outline-secondary toggle-justification" data-id="'+escapeHtml(item.id)+'" data-active="'+(active?'0':'1')+'">'+(active?'Nonaktifkan':'Aktifkan')+'</button><button type="button" class="btn btn-sm btn-outline-danger delete-justification" data-id="'+escapeHtml(item.id)+'" data-label="'+escapeHtml(item.label)+'">Hapus</button></div></td></tr>';}
+     function approvalHistoryMarkup(value){const entries=String(value||'').split(' || ').map(item=>item.trim()).filter(Boolean);if(!entries.length)return '<span class="text-muted">Belum ada keputusan</span>';return '<ul>'+entries.map(item=>'<li>'+escapeHtml(item)+'</li>').join('')+'</ul>';}
+     function normalizeInitialRecapApprovalHistory(){document.querySelectorAll('#overtimeRecapTable .approval-history-compact').forEach(node=>{node.innerHTML=approvalHistoryMarkup(node.textContent.trim());});}
+     function recapRequestRow(item){const documentLink='<a href="HRD-Overtime-Management-Pdf?id='+encodeURIComponent(item.id||'')+'" target="_blank" class="btn btn-sm btn-outline-primary" title="Buka surat lembur"><i class="fas fa-file-pdf mr-1" aria-hidden="true"></i>Dokumen</a>';return '<tr><td>'+escapeHtml(item.request_number||'-')+'<div class="small text-muted">#'+escapeHtml(item.id||'-')+'</div></td><td>'+escapeHtml(item.person_number||item.employee_number||'-')+'</td><td>'+escapeHtml(item.employee_name||'-')+'<div class="small text-muted">'+escapeHtml(item.employee_number||'-')+'</div></td><td class="text-nowrap">'+escapeHtml(formatDate(item.work_date))+'</td><td class="text-nowrap">'+escapeHtml(formatDateTime(item.submitted_at))+'</td><td class="text-nowrap">'+escapeHtml(formatTime(item.planned_start))+'</td><td class="text-nowrap">'+escapeHtml(formatTime(item.planned_end))+'</td><td class="text-nowrap">'+escapeHtml(formatHours(item.minutes||0))+'</td><td>'+documentLink+'</td><td class="approval-status-cell"><div>'+formatStatus(item.status)+'<span class="small text-muted d-block">'+escapeHtml(item.action_label||'selesai')+(item.approver_role_code?' · '+escapeHtml(item.approver_role_code):'')+'</span></div><div class="approval-history-compact">'+approvalHistoryMarkup(item.approval_history)+'</div></td><td class="text-nowrap">'+formatMoney(item.amount)+'</td></tr>';}
+    function updateSelects(data){const employees=data.employees||[],justifications=data.justifications||[],employeeSelect=$('#overtimeEmployeeFilter'),justificationSelect=$('#overtimeJustificationFilter');if(!employeeSelect.length)return;employeeSelect.empty();employees.forEach(item=>employeeSelect.append(new Option((item.employee_name||'-')+' ('+(item.employee_number||'-')+')',item.id,(data.employee_ids||[]).includes(Number(item.id)),(data.employee_ids||[]).includes(Number(item.id)))));justificationSelect.empty();justifications.forEach(item=>justificationSelect.append(new Option(item.label,item.code,(data.justification_codes||[]).includes(String(item.code)),(data.justification_codes||[]).includes(String(item.code)))));employeeSelect.trigger('change.select2');justificationSelect.trigger('change.select2');justificationLabels={};justifications.forEach(item=>{justificationLabels[String(item.code)]=String(item.label);});}
+    function updateSummary(summary){document.getElementById('recapTotalRequests').textContent=formatNumber(summary.total_requests);document.getElementById('recapTotalHours').textContent=formatNumber(summary.total_hours);document.getElementById('recapApprovedHours').textContent=formatNumber(summary.approved_hours)+' jam';document.getElementById('recapPendingRejectedHours').textContent=formatNumber(summary.pending_hours)+' / '+formatNumber(summary.rejected_hours);document.getElementById('recapApprovedAmount').textContent=formatMoney(summary.approved_amount);}
+    function renderChart(timeline){currentTimeline=timeline||[];if(recapChart&&typeof recapChart.destroy==='function'){recapChart.destroy();recapChart=null;}const empty=document.getElementById('overtimeChartEmpty');empty.classList.toggle('d-none',currentTimeline.length>0);if(!window.c3||!currentTimeline.length)return;const columns=[['x',...currentTimeline.map(item=>item.date)],['Nilai lembur',...currentTimeline.map(item=>Number(item.amount||0))]];recapChart=window.c3.generate({bindto:'#overtimeRecapChart',data:{x:'x',columns:columns,types:{'Nilai lembur':'area-spline'},colors:{'Nilai lembur':'#2d9fb0'}},axis:{x:{type:'timeseries',tick:{format:'%d %b',count:8}},y:{label:{text:'Rupiah',position:'outer-middle'},min:0,padding:{bottom:0},tick:{format:formatMoney}}},tooltip:{format:{value:formatMoney}},point:{show:currentTimeline.length<16},legend:{show:true},padding:{right:20}});}
+    function renderManagement(data){const records=data.records||[],recap=data.recap||{},summary=recap.summary||{},from=data.from||document.getElementById('overtimeFrom').value,to=data.to||document.getElementById('overtimeTo').value;selected.clear();document.getElementById('overtimeFrom').value=from;document.getElementById('overtimeTo').value=to;document.getElementById('overtimePeriodContext').textContent=formatDate(from)+' sampai '+formatDate(to);updateSummary(summary);document.getElementById('maximumHours').value=data.maximum_hours||document.getElementById('maximumHours').value;updateSelects(data);replaceTable('#overtimeManagementTable',records.length?records.map(item=>managementRow(item,from,to)).join(''):emptyRow(11,'Belum ada data pengajuan lembur.'));const requests=recap.by_request||[];document.getElementById('overtimeRecapTableContext').textContent=formatNumber(requests.length)+' pengajuan';replaceTable('#overtimeRecapTable',requests.length?requests.map(recapRequestRow).join(''):emptyRow(11,'Belum ada rekap pada filter ini.'));const justifications=data.justifications||[];replaceTable('#justificationTable',justifications.length?justifications.map(justificationRow).join(''):emptyRow(5,'Belum ada justifikasi.'));renderChart(recap.timeline||[]);syncSelection();}
+    async function loadManagement(successText){loading.classList.remove('d-none');try{const params=new URLSearchParams(new FormData(filterForm));params.delete('employee_ids[]');params.delete('justification_codes[]');($('#overtimeEmployeeFilter').val()||[]).forEach(value=>params.append('employee_ids[]',value));($('#overtimeJustificationFilter').val()||[]).forEach(value=>params.append('justification_codes[]',value));const payload=await send('HRD-Overtime-Management-Data?'+params.toString(),{headers:{Accept:'application/json'}});renderManagement(payload.data||{});if(successText)show('success',successText);}catch(error){show('danger',error.message);}finally{loading.classList.add('d-none');}}
+    function resetJustificationForm(){const form=document.getElementById('justificationForm');form.reset();document.getElementById('justificationId').value='';document.getElementById('justificationCode').readOnly=false;document.getElementById('justificationSubmitButton').title='Tambah justifikasi';document.querySelector('#justificationSubmitButton .justification-submit-label').textContent='Tambah';document.querySelector('#justificationSubmitButton i').className='fas fa-plus mr-1';document.getElementById('justificationCancelEdit').classList.add('d-none');document.getElementById('justificationSortOrder').value='40';}
+    function dateValue(date){return date.toISOString().slice(0,10);}
+    function initSelect2(){if(!window.jQuery||!$.fn.select2)return;$('.js-overtime-select2').select2({theme:'bootstrap4',width:'100%',closeOnSelect:false,allowClear:true,placeholder:function(){return $(this).data('placeholder');}});}
+    initSelect2();initTable('#justificationTable');initTable('#overtimeManagementTable');initTable('#overtimeRecapTable');normalizeInitialRecapStatus();normalizeInitialRecapApprovalHistory();renderChart(currentTimeline);syncSelection();
+    $('#justificationPanel').on('shown.bs.collapse',function(){if($.fn.dataTable)$.fn.dataTable.tables({visible:true,api:true}).columns.adjust();});
+    filterForm.addEventListener('submit',event=>{event.preventDefault();loadManagement('Rekap lembur berhasil diperbarui.');});
+    document.querySelectorAll('.overtime-preset').forEach(button=>button.addEventListener('click',function(){const today=new Date(),from=new Date(today);if(this.dataset.preset==='week')from.setDate(today.getDate()-6);if(this.dataset.preset==='month')from.setDate(1);if(this.dataset.preset==='year')from.setMonth(0,1);document.getElementById('overtimeFrom').value=dateValue(from);document.getElementById('overtimeTo').value=dateValue(today);document.querySelectorAll('.overtime-preset').forEach(item=>item.classList.toggle('active',item===button));loadManagement('Preset rekap lembur berhasil diterapkan.');}));
+    document.getElementById('resetOvertimeFilter').addEventListener('click',()=>{document.getElementById('overtimeFrom').value=@json($from);document.getElementById('overtimeTo').value=@json($to);$('#overtimeEmployeeFilter,#overtimeJustificationFilter').val([]).trigger('change');document.querySelectorAll('.overtime-preset').forEach(item=>item.classList.remove('active'));loadManagement('Filter rekap lembur dikembalikan.');});
+    document.addEventListener('change',event=>{if(event.target.classList.contains('Overtime-select')){event.target.checked?selected.add(event.target.dataset.id):selected.delete(event.target.dataset.id);syncSelection();}if(event.target.id==='selectAllOvertime'){document.querySelectorAll('.Overtime-select').forEach(input=>{input.checked=event.target.checked;event.target.checked?selected.add(input.dataset.id):selected.delete(input.dataset.id);});syncSelection();}});
+    document.getElementById('overtimeLimitForm').addEventListener('submit',async event=>{event.preventDefault();try{const payload=await send('HRD-Overtime-Limit',{method:'POST',body:new FormData(event.target),headers:{Accept:'application/json'}});await loadManagement();show('success',payload.message||'Batas lembur berhasil diperbarui.');}catch(error){show('danger',error.message);}});
+    document.getElementById('justificationForm').addEventListener('submit',async event=>{event.preventDefault();try{const payload=await send('HRD-Overtime-Justification-Save',{method:'POST',body:new FormData(event.target),headers:{Accept:'application/json'}});resetJustificationForm();await loadManagement();show('success',payload.message||'Justifikasi lembur berhasil disimpan.');}catch(error){show('danger',error.message);}});
+    document.getElementById('justificationCancelEdit').addEventListener('click',resetJustificationForm);
+    async function toggleJustification(button){const data=new FormData();data.set('_hrd_csrf',csrf);data.set('id',button.dataset.id);data.set('active',button.dataset.active);const payload=await send('HRD-Overtime-Justification-Toggle',{method:'POST',body:data,headers:{Accept:'application/json'}});await loadManagement();show('success',payload.message||'Status justifikasi berhasil diperbarui.');}
+    async function deleteJustification(button){if(!confirm('Hapus justifikasi '+(button.dataset.label||'ini')+'? Riwayat yang sudah memakai justifikasi tidak akan dihapus.'))return;const data=new FormData();data.set('_hrd_csrf',csrf);data.set('id',button.dataset.id);const payload=await send('HRD-Overtime-Justification-Delete',{method:'POST',body:data,headers:{Accept:'application/json'}});await loadManagement();show('success',payload.message||'Justifikasi lembur berhasil dihapus.');}
+    function editJustification(button){document.getElementById('justificationId').value=button.dataset.id;document.getElementById('justificationCode').value=button.dataset.code;document.getElementById('justificationCode').readOnly=true;document.getElementById('justificationLabel').value=button.dataset.label;document.getElementById('justificationSortOrder').value=button.dataset.sortOrder;document.getElementById('justificationSubmitButton').title='Simpan perubahan';document.querySelector('#justificationSubmitButton .justification-submit-label').textContent='Simpan';document.querySelector('#justificationSubmitButton i').className='fas fa-save mr-1';document.getElementById('justificationCancelEdit').classList.remove('d-none');document.getElementById('justificationLabel').focus();}
+    async function decide(id,decision){const note=noteFor(decision);if(['rejected','returned'].includes(decision)&&!note)return;const data=new FormData();data.set('_hrd_csrf',csrf);data.set('approval_request_id',id);data.set('decision',decision);if(note!==null)data.set('note',note);const payload=await send('HRD-Overtime-Management-Decide',{method:'POST',body:data,headers:{Accept:'application/json'}});selected.delete(String(id));await loadManagement();show('success',payload.message||'Validasi lembur berhasil disimpan.');}
+    document.getElementById('bulkOvertimeButton').addEventListener('click',async()=>{const ids=[...selected];if(!ids.length){show('warning','Pilih minimal satu pengajuan.');return;}const decision=document.getElementById('bulkDecision').value,note=noteFor(decision);if(['rejected','returned'].includes(decision)&&!note)return;const data=new FormData();data.set('_hrd_csrf',csrf);data.set('decision',decision);if(note!==null)data.set('note',note);ids.forEach(id=>data.append('approval_request_ids[]',id));try{const payload=await send('HRD-Overtime-Management-Bulk-Decide',{method:'POST',body:data,headers:{Accept:'application/json'}});selected.clear();await loadManagement();show('success',payload.message||'Validasi lembur berhasil disimpan.');}catch(error){show('danger',error.message);}});
+    document.addEventListener('click',event=>{const decisionButton=event.target.closest('.decide-overtime');if(decisionButton){decisionButton.disabled=true;decide(decisionButton.dataset.id,decisionButton.dataset.decision).catch(error=>{decisionButton.disabled=false;show('danger',error.message);});return;}const toggleButton=event.target.closest('.toggle-justification');if(toggleButton){toggleButton.disabled=true;toggleJustification(toggleButton).catch(error=>{toggleButton.disabled=false;show('danger',error.message);});return;}const deleteButton=event.target.closest('.delete-justification');if(deleteButton){deleteButton.disabled=true;deleteJustification(deleteButton).catch(error=>{deleteButton.disabled=false;show('danger',error.message);});return;}const editButton=event.target.closest('.edit-justification');if(editButton){editJustification(editButton);return;}const summaryButton=event.target.closest('.employee-summary-trigger');if(summaryButton){event.preventDefault();openSummary(summaryButton);}});
+    const summaryModal=$('#overtimeEmployeeSummaryModal'),summaryBody=document.getElementById('overtimeEmployeeSummaryBody'),summaryTitle=document.getElementById('overtimeEmployeeSummaryModalTitle'),summaryContext=document.getElementById('overtimeEmployeeSummaryContext');
+    function employeeMarkup(employee){const status=employee.employment_status==='active'?'Aktif':(employee.employment_status||'Tidak diketahui');return '<dl class="row employee-summary-profile mb-0"><div class="col-6 col-md-3"><dt>Nomor pegawai</dt><dd>'+escapeHtml(employee.employee_number||'-')+'</dd></div><div class="col-6 col-md-3"><dt>Jabatan</dt><dd>'+escapeHtml(employee.position_name||'-')+'</dd></div><div class="col-6 col-md-3"><dt>Departemen</dt><dd>'+escapeHtml(employee.department_name||'-')+'</dd></div><div class="col-6 col-md-3"><dt>Status kerja</dt><dd>'+escapeHtml(status)+'</dd></div></dl>';}
+    function statsMarkup(summary){const cards=[['Total pengajuan',formatNumber(summary.total_requests)],['Disetujui',formatNumber(summary.approved)],['Menunggu / ditolak',formatNumber(summary.pending)+' / '+formatNumber(summary.rejected)],['Total jam',formatNumber(summary.total_hours)+' Jam']];return '<div class="row employee-summary-stats mb-3">'+cards.map(card=>'<div class="col-6 col-md-3 mb-2"><div class="employee-summary-stat"><div class="employee-summary-stat-label">'+escapeHtml(card[0])+'</div><div class="employee-summary-stat-value">'+escapeHtml(card[1])+'</div></div></div>').join('')+'</div>';}
+    function historyMarkup(rows){if(!rows||!rows.length)return '<div class="alert alert-light border text-muted mb-0">Belum ada histori lembur pada periode ini.</div>';const cells=rows.map(row=>'<tr><td>'+escapeHtml(formatDate(row.work_date))+'</td><td class="text-nowrap">'+escapeHtml(formatTime(row.planned_start))+' - '+escapeHtml(formatTime(row.planned_end))+'</td><td class="text-nowrap">'+escapeHtml(formatHours(row.minutes))+'</td><td>'+escapeHtml(justificationText(row))+'</td><td>'+formatStatus(row.status)+'</td></tr>').join('');return '<div class="table-responsive"><table class="table table-sm table-hover w-100 employee-summary-table"><thead class="thead-light"><tr><th>Tanggal</th><th>Interval</th><th>Durasi</th><th>Justifikasi</th><th>Status</th></tr></thead><tbody>'+cells+'</tbody></table></div>';}
+    async function openSummary(button){summaryTitle.textContent='Ringkasan '+(button.textContent.trim()||'karyawan');summaryContext.textContent='Lembur pada '+formatDate(button.dataset.from)+' sampai '+formatDate(button.dataset.to);summaryBody.innerHTML='<div class="text-center text-muted py-4" role="status"><span class="spinner-border spinner-border-sm mr-2" aria-hidden="true"></span>Memuat ringkasan...</div>';summaryModal.modal('show');button.setAttribute('aria-busy','true');try{const query='HRD-Overtime-Employee-Summary?employee_id='+encodeURIComponent(button.dataset.employeeId)+'&from='+encodeURIComponent(button.dataset.from)+'&to='+encodeURIComponent(button.dataset.to),response=await fetch(query,{headers:{Accept:'application/json'}}),payload=await response.json().catch(()=>({}));if(!response.ok||!payload.status)throw new Error(payload.message||'Ringkasan belum dapat dimuat.');const data=payload.data||{},employee=data.employee||{};summaryTitle.textContent=employee.nama||button.textContent.trim()||'Karyawan';summaryBody.innerHTML=employeeMarkup(employee)+statsMarkup(data.summary||{})+historyMarkup(data.rows||[]);}catch(error){summaryBody.innerHTML='<div class="alert alert-danger mb-0" role="alert">'+escapeHtml(error.message)+'</div>';}finally{button.removeAttribute('aria-busy');}}
+})();
 </script>
 @endsection

@@ -59,6 +59,18 @@ class DataUrlImageStorage
         if (is_file($absolute)) @unlink($absolute);
     }
 
+    public function absolutePath(?string $relativePath): ?string
+    {
+        if (!$relativePath || str_contains($relativePath, '..')) return null;
+        $root = realpath($this->root());
+        if ($root === false) return null;
+        $candidate = $root . DIRECTORY_SEPARATOR . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, ltrim($relativePath, '/\\'));
+        $absolute = realpath($candidate);
+        if ($absolute === false || !is_file($absolute)) return null;
+        $prefix = rtrim($root, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        return str_starts_with(strtolower($absolute), strtolower($prefix)) ? $absolute : null;
+    }
+
     private function root(): string
     {
         return $this->projectRoot ?: dirname(__DIR__, 3);

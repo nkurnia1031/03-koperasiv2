@@ -8,6 +8,7 @@ use app\HRD\Modules\BusinessTrip\Services\BusinessTripApprovalDecisionHandler;
 use app\HRD\Modules\Leave\Services\LeaveApprovalDecisionHandler;
 use app\HRD\Modules\Leave\Services\PermissionApprovalDecisionHandler;
 use app\HRD\Modules\Overtime\Services\OvertimeApprovalDecisionHandler;
+use app\HRD\Modules\Payroll\Services\PayrollApprovalDecisionHandler;
 use app\HRD\Modules\Workflow\Repositories\WorkflowRepository;
 use app\HRD\Support\TransactionManager;
 
@@ -20,6 +21,7 @@ final class WorkflowServiceFactory
             new PermissionApprovalDecisionHandler($connection),
             new OvertimeApprovalDecisionHandler($connection),
             new BusinessTripApprovalDecisionHandler($connection),
+            new PayrollApprovalDecisionHandler($connection),
         ]);
 
         return new WorkflowService(

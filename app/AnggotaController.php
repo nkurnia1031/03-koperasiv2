@@ -30,6 +30,17 @@ class AnggotaController extends Controller
             'icon' => 'fas fa-fw fa-home',
 
         ];
+        $data['pendingVerificationCount'] = (int) DB::con()->cell(
+            "SELECT COUNT(*)
+             FROM anggota AS a
+             WHERE a.noAnggota IS NOT NULL
+               AND a.noAnggota <> ''
+               AND a.level != 'Admin'
+               AND a.level != 'Management'
+               AND NOT EXISTS (
+                   SELECT 1 FROM verifikasi AS v WHERE v.idAnggota = a.idAnggota
+               )"
+        );
         // $data['data'] = new Tahun;
         // $where = EasyStatement::open()->with("ORDER BY `tahun`.`tahun` DESC");
         // $data['data']->setStatement($where);
@@ -50,11 +61,18 @@ class AnggotaController extends Controller
         $data['select'] = ['jk', 'kecamatan', 'kelurahan', 'level', 'kota', 'unit', 'directHire', 'status'];
         $data['filter'] = serialize($data['filter']);
         $data['filter'] = unserialize($data['filter']);
+        $filterRows = collect($db->run(
+            'SELECT ' . implode(', ', $data['select']) . " FROM $tb WHERE noAnggota IS NOT NULL AND noAnggota <> '' AND level!='Admin' AND level!='Management'"
+        ));
         foreach ($data['select'] as $k) {
             $data['filter'][$k]->type = 'select';
-            $data['filter'][$k]->isi = $db->run("SELECT DISTINCT $k FROM $tb WHERE noAnggota IS NOT NULL AND noAnggota <> '' AND level!='Admin' AND level!='Management' ORDER BY $k ASC");
+            $data['filter'][$k]->isi = $filterRows
+                ->pluck($k)
+                ->unique()
+                ->sortBy(static fn ($value) => strtolower((string) $value))
+                ->values()
+                ->toArray();
             // $data['filter'][$k]->isi = $db->run("SELECT DISTINCT $k FROM  $tb  ORDER BY $k ASC");
-            $data['filter'][$k]->isi = collect($data['filter'][$k]->isi)->pluck($k)->toArray();
         }
         return $data['filter'];
     }
@@ -88,13 +106,33 @@ class AnggotaController extends Controller
             'SortBy' => 'noAnggota',
             'SortWith' => 'DESC',
             'limit' => '500',
-            'verif' => true
+            'verif' => true,
+            'view' => 'active',
+            'status' => ['Aktif']
         ];
         $data['data'] = new AnggotaNew;
         $data['data']->fields = collect($data['data']->fields)->except([$data['data']->primary, 'idAnggotaNew']);
 
+        $incomingRequest = (array) $Request;
         if (!empty($Request)) {
-            $data['request'] = (array) $Request;
+            $data['request'] = array_merge($data['request'], $incomingRequest);
+        }
+
+        $viewFilters = [
+            'active' => ['status' => ['Aktif'], 'verif' => true],
+            'retired' => ['status' => ['Pensiun'], 'verif' => true],
+            'stopped' => ['status' => ['Berhenti'], 'verif' => true],
+            'all' => ['status' => [], 'verif' => true],
+            'verification' => ['status' => [], 'verif' => false],
+        ];
+        if (isset($incomingRequest['view']) && isset($viewFilters[$incomingRequest['view']])) {
+            $data['request']['view'] = $incomingRequest['view'];
+            $data['request'] = array_merge($data['request'], $viewFilters[$incomingRequest['view']]);
+        } elseif (array_key_exists('status', $incomingRequest)) {
+            $data['request']['view'] = 'custom';
+        } elseif ($this->isPendingVerificationFilter($data['request']['verif'] ?? true)) {
+            $data['request']['view'] = 'verification';
+            $data['request']['status'] = [];
         }
         $allowedSortOrders = ['ASC', 'DESC'];
         if (!in_array($data['request']['SortWith'], $allowedSortOrders)) {
@@ -127,15 +165,11 @@ class AnggotaController extends Controller
         }
         $where->with(" noAnggota IS NOT NULL and noAnggota <> '' and level!='Admin' and level!='Management' ");
         $AfterWhere->with("ORDER BY {$data['data']->getDB()->escapeIdentifier($data['request']['SortBy'])} {$data['request']['SortWith']} limit ?", $data['request']['limit']);
-        $idNot = AnggotaNew::getBelumVerif()->pluck('idAnggota')->toArray();
-        if ($data['request']['verif'] === 'false') {
-            $where->in('idAnggota  IN (?*)', $idNot);
+        if ($this->isPendingVerificationFilter($data['request']['verif'] ?? true)) {
+            $where->with('NOT EXISTS (SELECT 1 FROM verifikasi AS v_pending WHERE v_pending.idAnggota = anggota.idAnggota)');
             $data['request']['verif'] = false;
         } else {
-            if (!empty($idNot)) {
-
-                $where->in('idAnggota Not IN (?*)', $idNot);
-            }
+            $where->with('EXISTS (SELECT 1 FROM verifikasi AS v_verified WHERE v_verified.idAnggota = anggota.idAnggota)');
         }
         $data['data']->setStatement($where);
         $data['data']->setStatementAfter($AfterWhere);
@@ -144,11 +178,23 @@ class AnggotaController extends Controller
         $data['data']->WithTotal();
 
         $data['data']->data = $data['data']->data->values();
+        $data['data']->data = $data['data']->data->map(static function ($member) {
+            if (is_object($member)) {
+                $member = clone $member;
+                unset($member->tandaTangan);
+            } elseif (is_array($member)) {
+                unset($member['tandaTangan']);
+            }
+
+            return $member;
+        });
 
 
 
         $data['filter'] = array_values($data['filter']);
-        $data['data']->fields = $data['data']->fields->except(['password']);
+        // Signature adalah aset dokumen, bukan field tabel/export anggota.
+        // Render hanya melalui template yang menyediakan area tanda tangan.
+        $data['data']->fields = $data['data']->fields->except(['password', 'tandaTangan']);
         $out = [
             'fields' => $data['data']->fields->values(),
             'data' => $data['data']->data,
@@ -168,6 +214,12 @@ class AnggotaController extends Controller
             ['status' => true, 'data' => $out]
         );
     }
+
+    private function isPendingVerificationFilter($value): bool
+    {
+        return filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) === false;
+    }
+
     public function Cetak($data, $blade)
     {
         $data2 = [

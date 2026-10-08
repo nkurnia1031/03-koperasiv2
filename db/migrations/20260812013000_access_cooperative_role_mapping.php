@@ -75,7 +75,7 @@ final class AccessCooperativeRoleMapping extends AbstractMigration
 
     private function seedRolePermissions(): void
     {
-        $path = dirname(__DIR__, 2) . '/Rencana/ACCESS/route-permission-matrix.php';
+        $path = dirname(__DIR__, 2) . '/app/Access/route-permission-matrix.php';
         if (!is_file($path)) {
             throw new RuntimeException('Katalog route-permission tidak ditemukan.');
         }

@@ -151,6 +151,17 @@
             </div>
         </div>
     </li>
+    @if (!empty($Session['hrdCanAccess']))
+    <li class="nav-item cooperative-workspace-switch-item">
+        <form method="post" action="Workspace-Switch" class="cooperative-workspace-switch-form">
+            <input type="hidden" name="workspace" value="hrd">
+            <input type="hidden" name="_hrd_csrf" value="{{ (new \app\HRD\Support\CsrfGuard())->token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-light btn-block text-left cooperative-sidebar-switch" title="Buka workspace HRIS">
+                <i class="fas fa-exchange-alt mr-1" aria-hidden="true"></i>Buka HRIS KJPPT
+            </button>
+        </form>
+    </li>
+    @endif
     @if ($canCooperativeRoute('Upload-data'))
     <li class="nav-item <?php if ($data['link'] == 'Upload-data'): ?> active <?php endif;?> ">
         <a class="nav-link text-white" href="Upload-data">

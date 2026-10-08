@@ -24,7 +24,7 @@ final class WorkflowService
     public function submit(string $entityType, int $entityId, int $requesterId): int
     {
         $entityType = trim($entityType);
-        if ($entityType === '' || $entityId < 1 || $requesterId < 0) throw new HrValidationException('Data pengajuan approval tidak valid.');
+        if ($entityType === '' || $entityId < 1 || $requesterId <= 0) throw new HrValidationException('Data pengajuan approval tidak valid.');
         if ($this->repository->pendingRequest($entityType, $entityId)) throw new HrConflictException('Pengajuan ini masih memiliki approval yang berjalan.');
         $definition = $this->repository->definition($entityType, date('Y-m-d'));
         if (!$definition) throw new HrValidationException('Workflow untuk jenis pengajuan ini belum tersedia.');
@@ -50,9 +50,12 @@ final class WorkflowService
     {
         $decision = strtolower(trim($decision));
         if (!in_array($decision, ['approved', 'rejected', 'returned'], true)) throw new HrValidationException('Keputusan approval tidak valid.');
+        $note = trim((string) $note);
+        if (in_array($decision, ['rejected', 'returned'], true) && $note === '') throw new HrValidationException('Catatan wajib diisi untuk keputusan ditolak atau dikembalikan.');
         $this->transactions->run(function () use ($requestId, $actorId, $decision, $note): void {
             $request = $this->repository->request($requestId, true);
             if (!$request || !in_array($request->status, ['submitted', 'in_progress'], true)) throw new HrConflictException('Approval sudah selesai atau tidak ditemukan.');
+            if ((int) $request->requester_id === $actorId) throw new HrAuthorizationException('Pembuat pengajuan tidak boleh menyetujui pengajuannya sendiri.');
             $roles = $this->repository->rolesForActor($actorId);
             if ($actorId === 0 && strcasecmp($this->repository->actorLevel($actorId), 'Admin') === 0) $roles[] = 'super_admin';
             if (!in_array((string) $request->approver_role_code, $roles, true) && !in_array('super_admin', $roles, true)) throw new HrAuthorizationException('Anda tidak memiliki role untuk memutuskan langkah approval ini.');

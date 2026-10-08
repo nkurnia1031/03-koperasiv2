@@ -119,8 +119,48 @@ final class IdentityController extends HrdController
         $service = new EmployeeIdentityService(
             $db, new IdentityRepository($db), new TransactionManager($db), new RbacPermissionGate($db)
         );
-        $service->updateEmployee((int) ($input['employee_id'] ?? 0), $input, $this->actorId($session));
-        return (new JsonResponder())->success(null, 'Data karyawan berhasil diperbarui.');
+        $passwordNotificationSent = $service->updateEmployee((int) ($input['employee_id'] ?? 0), $input, $this->actorId($session));
+        $message = $passwordNotificationSent
+            ? 'Data karyawan dan password berhasil diperbarui. Notifikasi telah dikirim ke email karyawan.'
+            : 'Data karyawan berhasil diperbarui.';
+        if ((string) ($input['password'] ?? '') !== '' && !$passwordNotificationSent) {
+            $message .= ' Password sudah berubah, tetapi email notifikasi belum dapat dikirim.';
+        }
+        return (new JsonResponder())->success(['password_notification_sent' => $passwordNotificationSent], $message);
+    }
+
+    public function bulkStatus(mixed $request = null, mixed $session = null, mixed $blade = null): array
+    {
+        $input = $this->input($request);
+        $ids = $input['employee_ids'] ?? [];
+        $ids = is_array($ids) ? $ids : [$ids];
+        $db = DB::con();
+        $service = new EmployeeIdentityService($db, new IdentityRepository($db), new TransactionManager($db), new RbacPermissionGate($db));
+        $count = $service->bulkUpdateStatus($ids, (string) ($input['status'] ?? ''), $this->actorId($session));
+        return (new JsonResponder())->success(['count' => $count], $count . ' status karyawan berhasil diperbarui.');
+    }
+
+    public function separate(mixed $request = null, mixed $session = null, mixed $blade = null): array
+    {
+        $input = $this->input($request);
+        $db = DB::con();
+        $service = new EmployeeIdentityService($db, new IdentityRepository($db), new TransactionManager($db), new RbacPermissionGate($db));
+        $service->separateEmployee(
+            (int) ($input['employee_id'] ?? 0),
+            (string) ($input['status'] ?? ''),
+            (string) ($input['end_date'] ?? ''),
+            $this->actorId($session)
+        );
+        return (new JsonResponder())->success(null, 'Status akhir kerja tersimpan. Akses HRIS dicabut; akun dan data Koperasi tetap aktif.');
+    }
+
+    public function archive(mixed $request = null, mixed $session = null, mixed $blade = null): array
+    {
+        $db = DB::con();
+        $input = $this->input($request);
+        $service = new EmployeeIdentityService($db, new IdentityRepository($db), new TransactionManager($db), new RbacPermissionGate($db));
+        $service->archiveEmployee((int) ($input['employee_id'] ?? 0), $this->actorId($session));
+        return (new JsonResponder())->success(null, 'Profil HRIS diarsipkan. Akun Koperasi dan seluruh histori tetap disimpan.');
     }
 
     public function link(mixed $request = null, mixed $session = null, mixed $blade = null): array

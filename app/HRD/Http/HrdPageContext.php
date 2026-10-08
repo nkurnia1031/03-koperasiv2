@@ -22,7 +22,7 @@ final class HrdPageContext
     {
         $manifests = ($this->modules ?? new ModuleRegistry())->all();
         $navigation = (new NavigationRegistry($this->permissionGate))
-            ->forActor($manifests, WorkspaceContext::HRD, $actorId);
+            ->forActor($manifests, WorkspaceContext::HRD, $actorId, $legacyLevel);
         $workspace = new WorkspaceContext($this->permissionGate);
 
         return [

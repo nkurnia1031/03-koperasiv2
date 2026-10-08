@@ -32,9 +32,10 @@ final class AccessRouteCatalog
                 'workspace' => (string) ($entry['workspace'] ?? 'unknown'),
                 'permission' => (string) ($entry['permission'] ?? ''),
                 'status' => (string) ($entry['status'] ?? 'legacy'),
+                'rollout_group' => $entry['rollout_group'] ?? null,
                 'capability' => (string) ($entry['capability'] ?? 'view'),
                 'risk' => (string) ($entry['risk'] ?? 'medium'),
-                'source' => (string) ($entry['source'] ?? 'Rencana/ACCESS'),
+                'source' => (string) ($entry['source'] ?? 'app/Access'),
             ];
         }
 
@@ -46,6 +47,7 @@ final class AccessRouteCatalog
             'workspace' => (string) ($hrd['workspace'] ?? 'unknown'),
             'permission' => (string) ($hrd['permission'] ?? ''),
             'status' => 'unclassified',
+            'rollout_group' => null,
             'capability' => 'view',
             'risk' => 'critical',
             'source' => 'runtime-fallback',
@@ -59,7 +61,7 @@ final class AccessRouteCatalog
             return self::$routes;
         }
 
-        $path = dirname(__DIR__, 3) . '/Rencana/ACCESS/route-permission-matrix.php';
+        $path = dirname(__DIR__) . '/route-permission-matrix.php';
         if (!is_file($path)) {
             return self::$routes = [];
         }
@@ -73,6 +75,31 @@ final class AccessRouteCatalog
         }
 
         return self::$routes = $routes;
+    }
+
+    /** @return array<string, list<string>> */
+    public function rolloutGroups(): array
+    {
+        $groups = [];
+        foreach ($this->routes() as $entry) {
+            $group = $entry['rollout_group'] ?? null;
+            if (!is_string($group) || $group === ''
+                || ($entry['workspace'] ?? null) !== 'cooperative'
+                || ($entry['status'] ?? null) === 'blocked'
+            ) {
+                continue;
+            }
+            $groups[$group][] = (string) ($entry['route'] ?? '');
+        }
+
+        foreach ($groups as &$routes) {
+            $routes = array_values(array_unique(array_filter($routes)));
+            sort($routes, SORT_STRING);
+        }
+        unset($routes);
+        ksort($groups, SORT_STRING);
+
+        return $groups;
     }
 
     /** @return list<string> */

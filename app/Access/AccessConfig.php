@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace app\Access;
 
+use app\Access\Kernel\AccessRouteCatalog;
+
 final class AccessConfig
 {
     /** @var array<string, list<string>> */
@@ -193,7 +195,7 @@ final class AccessConfig
             return true;
         }
 
-        foreach (self::ROUTE_GROUPS as $group => $routes) {
+        foreach (self::rolloutRouteGroups() as $group => $routes) {
             if (in_array($routeName, $routes, true) && in_array($group, $groups, true)) {
                 return true;
             }
@@ -205,6 +207,7 @@ final class AccessConfig
     /** @return array<string, list<string>> */
     public static function rolloutRouteGroups(): array
     {
-        return self::ROUTE_GROUPS;
+        $catalogGroups = (new AccessRouteCatalog())->rolloutGroups();
+        return $catalogGroups !== [] ? $catalogGroups : self::ROUTE_GROUPS;
     }
 }

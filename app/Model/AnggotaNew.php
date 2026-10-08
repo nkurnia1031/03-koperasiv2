@@ -4,8 +4,7 @@ namespace app\Model;
 
 use app\Crud;
 use app\Fungsi;
-use app\Model\Rekening;
-use app\Model\Verifikasi;
+use ParagonIE\EasyDB\EasyStatement;
 
 class AnggotaNew extends ModelNew
 {
@@ -80,33 +79,64 @@ class AnggotaNew extends ModelNew
     }
     public function WithRek()
     {
-        $Rekening = new Rekening;
-        $Rekening->all();
-        $Verifikasi = new Verifikasi;
-        $Verifikasi = $Verifikasi->all();
-        $this->data = $this->data->map(function ($item) use ($Rekening, $Verifikasi) {
+        $memberIds = $this->memberIds();
+        $rekeningRows = collect();
+        $verificationRows = collect();
+
+        if ($memberIds !== []) {
+            $rekeningWhere = $this->memberScope($memberIds);
+            $rekeningRows = collect($this->getDB()->safeQuery(
+                "SELECT * FROM `rekening` WHERE {$rekeningWhere}",
+                $rekeningWhere->values()
+            ));
+
+            $verificationWhere = $this->memberScope($memberIds);
+            $verificationRows = collect($this->getDB()->safeQuery(
+                "SELECT * FROM `verifikasi` WHERE {$verificationWhere}",
+                $verificationWhere->values()
+            ));
+        }
+
+        $rekeningByMember = $rekeningRows->keyBy('idAnggota');
+        $verificationByMember = $verificationRows->keyBy('idAnggota');
+
+        $this->data = $this->data->map(function ($item) use ($rekeningByMember, $verificationByMember) {
             $item->lahir2 = [];
             $tgl = date_create($item->tanggalLahir);
             $item->lahir2['tgl'] = str_split($tgl->format('d'));
             $item->lahir2['bln'] = str_split($tgl->format('m'));
             $item->lahir2['thn'] = str_split($tgl->format('Y'));
-            $item->rek = $Rekening->data->where('idAnggota', $item->idAnggota)->first();
-            $item->ver = $Verifikasi->where('idAnggota', $item->idAnggota)->first();
+            $item->rek = $rekeningByMember->get($item->idAnggota);
+            $item->ver = $verificationByMember->get($item->idAnggota);
 
             return $item;
         });
     }
     public function WithTotal()
     {
+        $memberIds = $this->memberIds();
+        $totals = collect();
+        $shu = collect();
 
-        $data['total'] = $this->getDB()->run('SELECT idAnggota,sum(jumlah) as jumlah FROM `simpanan` GROUP by idAnggota;');
-        $data['shu'] = $this->getDB()->run('SELECT * FROM `shu`');;
-        $data['total'] = collect($data['total']);
-        $data['shu'] = collect($data['shu']);
-        $this->data = $this->data->map(function ($item) use ($data) {
+        if ($memberIds !== []) {
+            $totalWhere = $this->memberScope($memberIds);
+            $totals = collect($this->getDB()->safeQuery(
+                "SELECT idAnggota, SUM(jumlah) AS jumlah FROM `simpanan` WHERE {$totalWhere} GROUP BY idAnggota",
+                $totalWhere->values()
+            ));
 
+            $shuWhere = $this->memberScope($memberIds);
+            $shu = collect($this->getDB()->safeQuery(
+                "SELECT * FROM `shu` WHERE {$shuWhere}",
+                $shuWhere->values()
+            ));
+        }
 
-            $item->totalWajib = $data['total']->where('idAnggota', $item->idAnggota)->sum('jumlah');
+        $totalsByMember = $totals->keyBy('idAnggota');
+        $shuByMember = $shu->groupBy('idAnggota');
+        $this->data = $this->data->map(function ($item) use ($totalsByMember, $shuByMember) {
+            $total = $totalsByMember->get($item->idAnggota);
+            $item->totalWajib = $total->jumlah ?? 0;
             $item->totalSim = $item->totalWajib + $item->saldoAwal + $item->modalPenyertaan;
             if (!($item->saldoAwal > 0)) {
                 $item->totalSim = $item->totalSim + $item->simpananPokok;
@@ -115,11 +145,29 @@ class AnggotaNew extends ModelNew
             }
 
             // $item->totalSim = $item->totalSim;
-            $item->shu = $data['shu']->where('idAnggota', $item->idAnggota);
+            $item->shu = $shuByMember->get($item->idAnggota, collect());
             $item->check = false;
 
             return $item;
         });
+    }
+
+    private function memberIds(): array
+    {
+        return $this->data
+            ->pluck('idAnggota')
+            ->filter(static fn ($id) => $id !== null && $id !== '')
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    private function memberScope(array $memberIds): EasyStatement
+    {
+        $statement = EasyStatement::open();
+        $statement->in('idAnggota IN (?*)', $memberIds);
+
+        return $statement;
     }
     public function WithSurat()
     {

@@ -15,6 +15,17 @@ assets/mine/
 assets/img/
 assets/kartu/
 
-# Local scratch files
-Untitled-1.js
-form.html
+# Local private data, archives, generated artifacts, and scratch files
+development/archive/
+development/database/
+development/scratch/
+development/node_modules/
+development/test-results/
+development/playwright-report/
+development/tests/browser/.auth/
+development/tests/browser/artifacts/
+development/tests/cookie.txt
+development/AkunDemo.md
+development/.env*
+development/Rencana/temp/
+**/__pycache__/

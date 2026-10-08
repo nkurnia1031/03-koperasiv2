@@ -459,7 +459,8 @@ mermaid.initialize({ startOnLoad: true });
 
     function AktifDataTable2(id) {
 
-        return $(id).DataTable({
+        const tables = $(id);
+        const options = {
 
             responsive: {
 
@@ -517,6 +518,8 @@ mermaid.initialize({ startOnLoad: true });
 
             "language": {
 
+                "emptyTable": "Belum ada data.",
+
                 "paginate": {
 
                     "previous": "<",
@@ -531,7 +534,25 @@ mermaid.initialize({ startOnLoad: true });
 
             }
 
+        };
+
+        tables.each(function() {
+            const actionTargets = window.KjHrisUi && window.KjHrisUi.getActionColumnTargets
+                ? window.KjHrisUi.getActionColumnTargets(this)
+                : [];
+            const isHrisTable = this.closest('.hrd-admin-page, .hrd-employee-page, .hrd-page');
+            const emptyMessage = isHrisTable && window.KjHrisUi
+                ? window.KjHrisUi.prepareDataTable(this)
+                : null;
+            const tableOptions = $.extend(true, {}, options);
+            if (actionTargets.length) {
+                tableOptions.columnDefs = (tableOptions.columnDefs || []).concat([{targets: actionTargets, responsivePriority: 1}]);
+            }
+            if (emptyMessage) tableOptions.language.emptyTable = emptyMessage;
+            $(this).DataTable(tableOptions);
         });
+
+        return tables.DataTable();
 
     }
 

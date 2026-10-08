@@ -2,6 +2,146 @@
 
 Graphify is mandatory for every task concerning this repository, for both the main agent and all delegated/subagents.
 
+## Latest session entry point - 2026-09-24
+
+Before continuing work, read `development/Rencana/HANDOFF-20260924-SPKL-REKAP-LEMBUR.md`.
+It supersedes the older conversational context for the latest overtime document and recap
+work. The current status is `PARTIAL`: SPKL page-3 structure, Cooperative letterhead,
+struck-through unselected justifications, and page-4-style per-request recap are implemented
+and verified, but cross-role HRIS UAT is not complete.
+
+Current evidence: HRD PHPUnit `178 tests, 2421 assertions, 2 skipped`; overtime contract
+tests `8 tests, 63 assertions`; Graphify `9549 nodes, 16327 edges, 733 communities`.
+The latest browser scope is `kjppt-verify-doc`. It verified the PDF route with HTTP 200,
+the Cooperative letterhead, the selected/unselected justification styling, the 11-column
+management recap, two retained requests, document links, and approval history.
+
+The page-4 reference has been applied to the HRIS management recap table. It has not yet
+been embedded as an additional PDF page. Treat that as an explicit product decision to
+confirm before changing the PDF again. Do not claim production payroll, final tax/BPJS,
+bank transfer, or complete multi-role UAT from these results.
+
+The next session should start with the handoff file, then run `git status --short` and a
+task-specific Graphify query before reading source. Continue with role-valid browser UAT
+and the remaining negative/persistence paths; do not repeat already verified SPKL work.
+
+## Folder boundary — 2026-09-07
+
+- Baca `README.md` untuk batas file production, data server, dan kebutuhan lokal.
+- Seluruh rencana, referensi, test, script bantu, dan bahan lokal berada di `development/`.
+  Path lama `Rencana/`, `tests/`, `scripts/`, dan `ref/` kini memakai prefix `development/`.
+  Jalankan perintah dokumentasi dari root repository, kecuali dinyatakan lain.
+- Katalog permission runtime berada di `app/Access/route-permission-matrix.php`;
+  aplikasi dan migration tidak boleh bergantung pada `development/`.
+- `.git/`, `.agents/`, `.codex/`, `.vscode/`, `graphify-out/`, `AGENTS.md`, dan
+  konfigurasi Git/Graphify tetap di root agar discovery tool berjalan. Semuanya hanya lokal.
+- Jangan membuat paket production, updater, atau deployment otomatis untuk tugas perapian ini.
+- Simpan pekerjaan baru khusus development/AI di `development/`, kecuali tool mewajibkan
+  lokasi konvensional di root. Jangan menaruh dump, arsip ZIP, atau percobaan di root.
+
+## Durable session handoff — 2026-09-07
+
+Bagian ini adalah titik masuk untuk sesi baru. Baca sebelum memilih pekerjaan, lalu tetap
+ikuti aturan Graphify, ownership, keamanan, dan pengujian di bawah ini.
+
+### Kondisi proyek yang perlu diketahui
+
+- Aplikasi adalah custom MVC PHP 8.2 dengan BladeOne, MySQL/EasyDB, dan Phinx. Jangan
+  memigrasikan ke Laravel, SPA, React, Vue, Tailwind, bundler, atau framework baru.
+- Aplikasi koperasi yang sudah berjalan tetap menjadi baseline. `Link.php`/`index.php`
+  adalah dispatcher legacy terpusat; HTML, API, dan redirect tidak boleh tertukar.
+- HRIS adalah modular monolith yang berbagi identitas dengan koperasi. Konflik kepentingan
+  sudah diputuskan: anggota koperasi tidak menjadi karyawan HRIS/management koperasi.
+- Worktree sengaja dirty dan berisi perubahan pengguna/pekerjaan sebelumnya. Jangan
+  menjalankan `git reset`, `git checkout`, `git clean`, atau menghapus file yang tidak
+  dimiliki task. Periksa `git status --short` sebelum bekerja.
+- Jangan menyalin kredensial, secret, cookie, token, isi `.env`, dump database, atau data
+  pribadi ke Markdown, source, log, screenshot, atau handoff. Kredensial demo hanya dibaca
+  dari `development/AkunDemo.md` bila browser memang diperlukan.
+
+### Historical baseline and planning context
+
+The 2026-09-24 entry point above takes precedence for the current session. The plan-22
+notes below remain useful historical payroll context, but they are not the immediate next
+task unless the user explicitly asks to resume that payroll plan.
+
+- Rencana 21 (payroll berbasis jam dan kalender kerja) sudah memiliki implementasi parsial
+  yang relevan: kalender lokal `hr_holidays`, provider default
+  `https://api-hari-libur.vercel.app/api?year={year}`, cache lokal, sinkronisasi/override
+  Admin, paid-minutes resolver, payroll cycle, policy snapshot, dan panduan pengguna.
+  API hanya mengisi cache; payroll tidak boleh bergantung langsung pada internet. Cuti
+  Bersama tetap tidak otomatis dihitung sebagai libur berbayar pada policy saat ini.
+- Payroll masih aman dalam mode draft; `finalization_enabled=false`. Jangan menganggap
+  finalisasi, slip produksi, transfer bank, pajak/BPJS final, atau UAT production sudah
+  selesai hanya karena route/view tersedia.
+- Rencana 22 baru dibuat dan belum diimplementasikan. Titik masuknya adalah
+  `development/Rencana/22-README-ORKESTRASI-REVIEW-DAN-PENYESUAIAN-PAYROLL.md`; rangkaiannya berakhir
+  di `development/Rencana/22G-REGRESI-UAT-DAN-HANDOFF-REVIEW-PAYROLL.md`. Jika sesi berikutnya diminta
+  “lanjutkan”, mulai dari `development/Rencana/22A-AUDIT-KASUS-DAN-KEPUTUSAN-BISNIS-PAYROLL.md`, bukan
+  langsung mengubah source atau migration. Tahap 22A adalah
+  audit/keputusan bisnis; berhenti setelah satu tahap kecuali pengguna secara eksplisit
+  meminta beberapa tahap sekaligus.
+- Urutan Rencana 22: `22A → 22B → 22C → 22D → 22E → 22F → 22G`. Jangan melompati tahap
+  hanya karena file rencana sudah ada.
+- Keputusan payroll yang sudah dikunci: penyesuaian memakai ledger terpisah; absensi,
+  lembur, cuti, dinas, transaksi sumber, audit, dan payroll final tidak diedit/dihapus.
+  Alur maker-checker adalah Admin menyiapkan, Bendahara memeriksa/menyesuaikan, lalu
+  Pimpinan menyetujui atau mengembalikan. Pembuat tidak boleh menyetujui adjustment-nya
+  sendiri. Net negatif boleh terlihat pada draft, tetapi memblokir finalisasi.
+
+### Protokol memulai sesi baru
+
+1. Jalankan `git status --short`, lalu jalankan query Graphify yang spesifik terhadap task.
+   Contoh untuk titik mulai saat ini:
+   `graphify query "status implementasi payroll 21 dan rencana 22 adjustment sebelum finalisasi" --budget 1800`.
+2. Baca `development/Rencana/00-README-ORKESTRASI.md`, `development/Rencana/01-KONTRAK-BERSAMA.md`,
+   `development/Rencana/21-README-ORKESTRASI-PENYESUAIAN-PAYROLL.md`, README Rencana 22, dan hanya
+   file task yang sedang dikerjakan. Setelah Graphify memberi scope, baca maksimal 8–12
+   file source yang relevan; jangan memuat seluruh repository.
+3. Ikuti `depends_on`, `owned_paths`, dan forbidden paths pada file task. Perubahan
+   migration, permission, payroll, backup, auth, atau production config wajib direview
+   lebih dalam daripada perubahan dokumentasi/view biasa.
+4. Kebijakan sementara adalah eksekusi langsung oleh agent utama: `agy` tidak dijalankan
+   otomatis. Jika AGY sengaja dipilih karena benar-benar lebih efektif atau diminta user,
+   ikuti kontrak AGY di bawah dan catat model, scope, timeout, serta alasannya.
+5. Untuk task browser/visual/UX, gunakan `agent-browser`, session yang tersimpan di
+   `development/tests/browser/.auth/admin.json`, dan scope session yang sesuai. Screenshot bukan bukti
+   tunggal: jalankan action nyata, cek method/status/content-type, feedback, perubahan DOM
+   atau data, persistence setelah refresh, dan minimal satu jalur invalid/denied. Untuk
+   Rencana 22 gunakan scope `kjppt-22-payroll-adjustment`.
+6. Sebelum handoff, verifikasi sesuai task. Jika source berubah, jalankan `graphify update .`.
+   Bila hanya Markdown yang berubah, tetap lakukan `git diff --check` dan sebutkan bahwa
+   tidak ada test aplikasi yang relevan.
+
+### Bukti historis, bukan klaim penerimaan otomatis
+
+- Verifikasi terakhir yang diketahui: full PHPUnit `216 tests, 4849 assertions, 8 skipped`;
+  ini adalah bukti historis dan harus diulang bila perubahan menyentuh area terkait.
+- `graphify update .` terakhir berhasil dengan peringatan bahwa sejumlah file dokumentasi/
+  setting menghasilkan zero graph nodes. Peringatan tersebut normal, tetapi jangan
+  menganggap update berhasil bila perintah benar-benar exit non-zero.
+- Jangan mengklaim browser, migration, restore, production, atau UAT “lulus” tanpa bukti
+  scoped yang sesuai.
+
+### Format handoff minimum
+
+Gunakan ringkasan berikut agar sesi berikutnya tidak perlu membaca transkrip lama:
+
+```text
+task: 22X atau ID task aktual
+status: DONE|PARTIAL|BLOCKED
+scope: tujuan singkat dan database/browser scope
+files_changed: [path saja]
+diff_stat: hasil ringkas
+tests: pass/fail + nama gagal
+graphify: query + update/status
+browser: precondition, action, response, feedback, state, persistence, negative path, screenshot
+risiko: nominal/pajak/BPJS, permission, data, production, atau visual
+keputusan: hal yang dikunci atau masih perlu UAT
+next: tahap berikutnya dan prerequisite
+agy: not used — temporary direct-execution policy
+```
+
 1. Before planning, searching, or reading source files, run `graphify query "<the user's request in repository terms>"` when `graphify-out/graph.json` exists.
 2. Use `graphify path` for dependency/data-flow questions and `graphify explain` for a focused symbol or concept. Raw `rg`/file reads may follow only to verify the scoped files returned by Graphify or when the graph has no relevant result.
 3. If the graph is missing, build it first with `graphify extract . --code-only`. If code changed, run `graphify update .` before completing the task.
@@ -22,12 +162,12 @@ browser capture, anotasi, dan debugging dapat diselesaikan tanpa overhead handof
   mengulang eksplorasi. Catat pada handoff: `agy: not used — temporary direct-execution policy`.
 - Aturan Graphify, ownership, keamanan, test, dan `agent-browser` tetap berlaku penuh.
 - Jika AGY dipilih, seluruh aturan pada bagian `AGY orchestration` dan
-  `Rencana/AGY-ORKESTRASI-DAN-PARALLEL.md` berlaku penuh.
+  `development/Rencana/AGY-ORKESTRASI-DAN-PARALLEL.md` berlaku penuh.
 
 ## AGY orchestration
 
 Jika diaktifkan kembali secara eksplisit, Google Antigravity CLI (`agy`) hanya boleh digunakan
-menurut workflow pada `Rencana/AGY-ORKESTRASI-DAN-PARALLEL.md`. Bagian ini bukan kewajiban selama
+menurut workflow pada `development/Rencana/AGY-ORKESTRASI-DAN-PARALLEL.md`. Bagian ini bukan kewajiban selama
 kebijakan sementara di atas masih aktif.
 
 - Parallel AGY is allowed for read-only planning/review, or for implementation in separate
@@ -63,7 +203,7 @@ is mandatory for auth, permission, migration, backup, deployment, database, and 
 
 If AGY times out, do not immediately rerun it. Classify the result after checking process state and
 files, validate any persisted changes, and allow at most one corrective pass. Use a per-task state
-file under `Rencana/temp/state/<TASK-ID>.json`; do not use one shared state file. Maximum iteration
+file under `development/Rencana/temp/state/<TASK-ID>.json`; do not use one shared state file. Maximum iteration
 is one initial implementation plus two corrective passes. Unresolved ambiguity or scope drift is a
 blocker for human review, not permission to continue automatically.
 
@@ -72,10 +212,10 @@ Graphify rule below.
 
 ## Redesign stages 14A-14H
 
-Tasks from `Rencana/14A-AUDIT-UI-DAN-BASELINE.md` through
-`Rencana/14H-AKSESIBILITAS-REGRESI-DAN-HANDOFF.md` must run Graphify first and then load the
+Tasks from `development/Rencana/14A-AUDIT-UI-DAN-BASELINE.md` through
+`development/Rencana/14H-AKSESIBILITAS-REGRESI-DAN-HANDOFF.md` must run Graphify first and then load the
 installed skill `redesign-existing-projects`. The approved upstream commit and SHA-256 are
-locked in `Rencana/REDESIGN/UPSTREAM-LOCK.md`.
+locked in `development/Rencana/REDESIGN/UPSTREAM-LOCK.md`.
 
 If that skill is missing or its hash differs, stop before editing UI files. Install the pinned
 revision with the built-in `skill-installer`, restart the agent session, and verify the hash.
@@ -83,8 +223,8 @@ Do not silently substitute another TasteSkill variant or an unpinned upstream `m
 
 ## Dynamic access UI stage 16D
 
-`Rencana/16D-UI-ROLE-DAN-PERMISSION.md` must also run Graphify first and then load the same
-pinned `redesign-existing-projects` skill from `Rencana/REDESIGN/UPSTREAM-LOCK.md`. If the skill
+`development/Rencana/16D-UI-ROLE-DAN-PERMISSION.md` must also run Graphify first and then load the same
+pinned `redesign-existing-projects` skill from `development/Rencana/REDESIGN/UPSTREAM-LOCK.md`. If the skill
 is missing or its hash differs, stop before editing access-management view/CSS files.
 
 ## Browser testing
@@ -92,26 +232,74 @@ is missing or its hash differs, stop before editing access-management view/CSS f
 Every task that requires browser, visual, UI, responsive, or end-to-end verification must use
 the repository's `agent-browser` workflow. Do not declare browser verification unavailable
 before checking the installed `agent-browser` command and the helper in
-`scripts/browser/Use-AdminSession.ps1`.
+`development/scripts/browser/Use-AdminSession.ps1`.
 
-1. Reuse the persistent Admin session in `tests/browser/.auth/admin.json` through
-   `scripts/browser/Use-AdminSession.ps1`. Do not log in again while that session is valid.
+1. Reuse the persistent Admin session in `development/tests/browser/.auth/admin.json` through
+   `development/scripts/browser/Use-AdminSession.ps1`. Do not log in again while that session is valid.
 2. If the state is missing or expired, bootstrap it with the demo login documented in
-   `AkunDemo.md`, then save/reuse the refreshed state. Never copy credentials into test source,
+   `development/AkunDemo.md`, then save/reuse the refreshed state. Never copy credentials into test source,
    logs, screenshots, or handoff documents.
 3. One browser session follows one explicitly named plan scope, such as
-   `Rencana/14F-REDESIGN-KOPERASI-ANGGOTA.md`, following
-   `Rencana/15-BROWSER-TEST-PER-MODUL.md`. A scope may cover related routes, but do not mix
+   `development/Rencana/14F-REDESIGN-KOPERASI-ANGGOTA.md`, following
+   `development/Rencana/15-BROWSER-TEST-PER-MODUL.md`. A scope may cover related routes, but do not mix
    unrelated plan scopes in one session.
 4. Playwright may provide repeatable assertions and artifacts, but it does not replace the
    mandatory `agent-browser` visual and interaction check.
-5. Never commit `tests/browser/.auth/*.json`. If `agent-browser` cannot run, record the exact
+5. Screenshot is only visual evidence, not proof that a feature works. Browser acceptance must
+   execute the real user action through `agent-browser`, then verify request method/status/content
+   type, loading and validation feedback, resulting DOM/data state, persistence after refresh,
+   and at least one invalid/denied path. A visible button with no completed state change is not a pass.
+6. Record `precondition`, `interaction`, `response`, `feedback`, `state result`, `persistence`,
+   `negative path`, and screenshot separately. For CRUD use marked test data and cleanup; never
+   delete production, financial, audit, or final payroll data just to obtain a green screenshot.
+7. Never commit `development/tests/browser/.auth/*.json`. If `agent-browser` cannot run, record the exact
    environment failure and leave browser acceptance pending; do not silently mark it passed or
    substitute another browser as the final visual evidence.
 
+## Prinsip UI/UX wajib untuk perubahan baru
+
+Setiap fitur UI/UX baru wajib dimulai dengan membaca konteks pengguna, bukan langsung menambah
+komponen. Gunakan skill lokal `design-taste-frontend` sebagai checklist desain dan interaksi,
+terutama untuk redesign atau halaman baru. Skill ini dipasang dari Taste Skill resmi:
+https://www.tasteskill.dev/ dan https://github.com/Leonxlnx/taste-skill.
+
+Sebelum mengubah UI:
+
+1. Nyatakan design read singkat: siapa penggunanya, pekerjaan utama yang ingin diselesaikan,
+   tingkat kepadatan informasi, dan batasan aksesibilitas/brand yang harus dipertahankan.
+2. Audit alur yang ada: informasi arsitektur, token brand, pola yang membantu, dead link,
+   duplikasi, serta titik pengguna dapat bingung atau kehilangan pekerjaan.
+3. Pertahankan design system dan pola visual proyek. Jangan menambah framework atau library
+   visual baru tanpa verifikasi dependency dan alasan yang jelas.
+
+Saat membangun UI:
+
+1. Satu halaman harus punya tujuan utama dan satu aksi utama yang jelas. Letakkan filter dekat
+   tabelnya, bedakan aksi baca dan aksi yang mengubah data, dan pakai progressive disclosure
+   untuk detail atau form lanjutan.
+2. Label selalu berada di atas input. Helper text menjelaskan format atau konsekuensi. Error
+   tampil dekat field dan feedback sukses/error menyebut hasil yang benar-benar terjadi.
+3. Selalu sediakan state loading, empty, error, success, disabled, dan denied yang relevan.
+   Tampilkan status, siapa yang dapat bertindak, langkah berikutnya, dan konsekuensi sebelum
+   aksi sensitif seperti approval, penolakan, pengarsipan, atau perubahan payroll.
+4. Desain responsif dimulai dari mobile: tidak ada overflow horizontal yang tidak disengaja,
+   target sentuh nyaman, fokus keyboard terlihat, kontras memenuhi WCAG AA, dan urutan tab
+   mengikuti urutan kerja pengguna.
+5. Motion harus singkat, punya alasan interaksi, dan menghormati `prefers-reduced-motion`.
+   Hindari dekorasi yang bersaing dengan informasi, gradient/glow generik, ikon tanpa label
+   untuk aksi penting, dan modal untuk alur yang lebih mudah dipahami sebagai halaman.
+6. Jangan mengubah nama field, route, label navigasi, atau kontrak bisnis yang sudah dipakai
+   tanpa keputusan eksplisit. Jangan menduplikasi aturan bisnis di JavaScript dan service.
+
+Sebelum handoff, lakukan pre-flight copy dan visual, uji viewport desktop/mobile, keyboard/fokus,
+jalur valid dan invalid/denied, request method/status/content-type, feedback, perubahan DOM/data,
+dan persistence setelah refresh. Untuk halaman operasional, Taste Skill bersifat kontekstual:
+gunakan prinsip audit, hierarchy, accessibility, interaction state, dan responsive saja; gunakan
+komponen tabel/form yang sudah menjadi design system aplikasi, bukan meniru pola landing page.
+
 ## Production hardening 17A–17F
 
-For `Rencana/17-README-ORKESTRASI-PRODUCTION-UX.md` through
+For `development/Rencana/17-README-ORKESTRASI-PRODUCTION-UX.md` through
 `17F-INTEGRASI-SECURITY-UAT-HANDOFF.md`, run Graphify first and respect the ownership in the
 selected file. Migration Web must fail closed without a verified full backup outside the web root.
 Never expose SQL, paths, secrets, passwords, or dump files. Driver.js is local/optional and must
