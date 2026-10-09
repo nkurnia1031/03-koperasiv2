@@ -16,6 +16,10 @@ final class AccessPermissionGate implements PermissionGate
 
     public function allows(int $actorId, string $permission): bool
     {
+        if ($actorId > 0 && $this->isSuperAdmin($actorId)) {
+            return true;
+        }
+
         if ($actorId > 0 && $this->isSeparatedEmployeeDeniedFromHris($actorId, $permission)) {
             return false;
         }
@@ -65,6 +69,11 @@ final class AccessPermissionGate implements PermissionGate
         }
 
         return $this->allowsLegacy($actorId, $permission);
+    }
+
+    public function isSuperAdmin(int $actorId): bool
+    {
+        return (new SuperAdminResolver($this->connection))->isSuperAdmin($actorId);
     }
 
     private function isSeparatedEmployeeDeniedFromHris(int $actorId, string $permission): bool

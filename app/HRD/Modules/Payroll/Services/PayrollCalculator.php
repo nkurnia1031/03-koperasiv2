@@ -10,13 +10,15 @@ final class PayrollCalculator
     {
     }
 
-    /** @return array{gross:float,deductions:float,net:float,employer_contributions:float,details:list<array<string,mixed>>,warnings:list<string>,can_finalize:bool} */
+    /** @return array{gross:float,deductions:float,net:float,employer_contributions:float,gross_up:float,details:list<array<string,mixed>>,warnings:list<string>,can_finalize:bool} */
     public function calculate(array $input, array $policy): array
     {
         $details = [];
         $gross = 0.0;
         $deductions = 0.0;
         $employerContributions = 0.0;
+        $grossUpAmount = 0.0;
+        $grossUpBreakdown = [];
         $taxSnapshot = null;
         $items = $input['compensation_items'] ?? null;
 
@@ -65,6 +67,7 @@ final class PayrollCalculator
                     'metadata' => [
                         'category' => (string) ($item['category'] ?? 'other'),
                         'taxable' => (int) ($item['taxable'] ?? 0),
+                        'include_in_gross_up' => (int) ($item['include_in_gross_up'] ?? 0),
                         'treatment' => $treatment,
                         'effective_from' => $item['effective_from'] ?? null,
                         'effective_until' => $item['effective_until'] ?? null,
@@ -85,6 +88,17 @@ final class PayrollCalculator
 
                 if ($type === 'deduction' || $treatment === 'employee_deduction') {
                     $deductions += $amount;
+                    if (!empty($item['include_in_gross_up'])) {
+                        $this->includeInGrossUp(
+                            $grossUpAmount,
+                            $grossUpBreakdown,
+                            (string) ($item['source_type'] ?? 'salary_compensation'),
+                            isset($item['component_id']) ? (int) $item['component_id'] : null,
+                            $description,
+                            $amount
+                        );
+                        $detail['metadata']['included_in_gross_up'] = true;
+                    }
                     $detail['amount'] = -$amount;
                     $detail['metadata']['classification'] = 'employee_deduction';
                     $details[] = $detail;
@@ -108,6 +122,7 @@ final class PayrollCalculator
                 $healthBase = min($gross, (float) ($policy['bpjs']['health_wage_cap'] ?? $gross));
                 $amount = round($healthBase * (float) ($policy['bpjs']['health_employee_rate'] ?? 0) / 100, 2);
                 $deductions += $amount;
+                $this->includeInGrossUp($grossUpAmount, $grossUpBreakdown, 'bpjs_health_employee_rate', null, 'BPJS Kesehatan', $amount);
                 if ($amount > 0) {
                     $details[] = ['source' => 'bpjs_health_employee_rate', 'description' => 'BPJS Kesehatan', 'amount' => -$amount];
                 }
@@ -116,6 +131,7 @@ final class PayrollCalculator
                 foreach ([['jht_employee_rate', 'BPJS JHT'], ['jp_employee_rate', 'BPJS JP']] as [$key, $label]) {
                     $amount = round($gross * (float) ($policy['bpjs'][$key] ?? 0) / 100, 2);
                     $deductions += $amount;
+                    $this->includeInGrossUp($grossUpAmount, $grossUpBreakdown, 'bpjs_' . $key, null, $label, $amount);
                     if ($amount > 0) {
                         $details[] = ['source' => 'bpjs_' . $key, 'description' => $label, 'amount' => -$amount];
                     }
@@ -130,6 +146,7 @@ final class PayrollCalculator
             );
             $taxSnapshot = $tax;
             $deductions += (float) $tax['amount'];
+            $this->includeInGrossUp($grossUpAmount, $grossUpBreakdown, 'pph21_ter', null, 'PPh21 TER ' . $tax['category'] . ' (' . $tax['rate'] . '%)', (float) $tax['amount']);
             if ($tax['amount'] > 0) {
                 $details[] = ['source' => 'pph21_ter', 'description' => 'PPh21 TER ' . $tax['category'] . ' (' . $tax['rate'] . '%)', 'amount' => -$tax['amount'], 'metadata' => ['tax_bracket_id' => $tax['bracket_id'], 'ptkp_status' => $tax['category'], 'rate_percent' => $tax['rate'], 'effective_from' => $tax['effective_from'] ?? null, 'effective_until' => $tax['effective_until'] ?? null]];
             }
@@ -157,12 +174,30 @@ final class PayrollCalculator
             $details[] = ['source' => 'deduction', 'description' => (string) ($item['description'] ?? 'Potongan'), 'amount' => -$amount];
         }
 
+        if ($grossUpAmount > 0) {
+            // Apply the reimbursement after existing deductions and TER. This keeps
+            // marked deductions and automatic PPh21 from reducing employee take-home.
+            $grossUpAmount = round($grossUpAmount, 2);
+            $gross += $grossUpAmount;
+            $details[] = [
+                'source' => 'payroll_gross_up',
+                'description' => 'Penggantian potongan (gross-up)',
+                'amount' => $grossUpAmount,
+                'metadata' => [
+                    'classification' => 'gross_up',
+                    'affects_net' => true,
+                    'included_deductions' => $grossUpBreakdown,
+                ],
+            ];
+        }
+
         $net = round($gross - $deductions, 2);
         return [
             'gross' => round($gross, 2),
             'deductions' => round($deductions, 2),
             'net' => $net,
             'employer_contributions' => round($employerContributions, 2),
+            'gross_up' => round($grossUpAmount, 2),
             'details' => $details,
             'warnings' => $net < 0 ? ['Net payroll negatif. Draft perlu dikoreksi sebelum finalisasi.'] : [],
             'can_finalize' => $net >= 0,
@@ -187,5 +222,20 @@ final class PayrollCalculator
         }
 
         return $base;
+    }
+
+    /** @param list<array{source:string,component_id:?int,description:string,amount:float}> $breakdown */
+    private function includeInGrossUp(float &$grossUpAmount, array &$breakdown, string $source, ?int $componentId, string $description, float $amount): void
+    {
+        if ($amount <= 0) {
+            return;
+        }
+        $grossUpAmount += $amount;
+        $breakdown[] = [
+            'source' => $source,
+            'component_id' => $componentId,
+            'description' => $description,
+            'amount' => round($amount, 2),
+        ];
     }
 }

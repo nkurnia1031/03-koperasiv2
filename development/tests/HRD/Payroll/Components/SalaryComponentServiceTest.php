@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\HRD\Payroll\Components;
 
 use app\HRD\Contracts\HrConflictException;
+use app\HRD\Contracts\HrValidationException;
 use app\HRD\Modules\Payroll\Components\Repositories\SalaryComponentRepository;
 use app\HRD\Modules\Payroll\Components\Services\SalaryComponentService;
 use app\HRD\Support\TransactionManager;
@@ -38,6 +39,38 @@ final class SalaryComponentServiceTest extends TestCase
 
         $this->expectException(HrConflictException::class);
         $service->saveComponent(['code' => 'bpjs', 'name' => 'BPJS', 'category' => 'bpjs'], 1);
+    }
+
+    public function testDeductionCanBeMarkedForGrossUpAndIsAudited(): void
+    {
+        $connection = new SalaryComponentFakeConnection();
+        $service = new SalaryComponentService($connection, new SalaryComponentRepository($connection), new TransactionManager($connection));
+
+        $service->saveComponent([
+            'code' => 'bpjs_test',
+            'name' => 'BPJS Test',
+            'category' => 'bpjs',
+            'include_in_gross_up' => '1',
+        ], 1);
+
+        self::assertSame('deduction', $connection->inserts[0]['data']['type']);
+        self::assertSame(1, $connection->inserts[0]['data']['include_in_gross_up']);
+        self::assertStringContainsString('"include_in_gross_up":1', $connection->inserts[1]['data']['after_payload']);
+    }
+
+    public function testGrossUpCannotBeEnabledForAnEarningComponent(): void
+    {
+        $connection = new SalaryComponentFakeConnection();
+        $service = new SalaryComponentService($connection, new SalaryComponentRepository($connection), new TransactionManager($connection));
+
+        $this->expectException(HrValidationException::class);
+        $service->saveComponent([
+            'code' => 'meal_allowance_test',
+            'name' => 'Tunjangan Makan Test',
+            'category' => 'other',
+            'type' => 'earning',
+            'include_in_gross_up' => '1',
+        ], 1);
     }
 
     public function testLevelIsSavedWithExactDecimalAndSeparateAuditAggregate(): void

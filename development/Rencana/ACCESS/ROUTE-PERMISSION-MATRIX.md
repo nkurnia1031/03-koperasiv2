@@ -4,7 +4,7 @@
 
 ## Ringkasan
 
-- Route aktif: **367** (`182` legacy, `182` HRD migrated, `3` blocked).
+- Route aktif: **369** (`182` legacy, `184` HRD migrated, `3` blocked).
 - Route publik yang diakui: **10**.
 - Route berisiko critical: **12**.
 - Legacy tanpa `akses`/`akses=null`: **12**; legacy dengan `akses=[]`: **1**.
@@ -162,6 +162,7 @@
 | HRD-Karyawan-Salary-Archive |  | app\HRD\Modules\Payroll\Components\Assignment\Controllers\SalaryAssignmentController@ArchiveEmployeeCompensation | POST | json | hrd |  | hrd.employee.manage | view (view) | low |  | migrated |
 | HRD-Karyawan-Salary-CRUD |  | app\HRD\Modules\Payroll\Components\Assignment\Controllers\SalaryAssignmentController@SaveEmployeeCompensation | POST | json | hrd |  | hrd.employee.manage | update (create, update, delete) | low |  | migrated |
 | HRD-Karyawan-Salary-Options-Api |  | app\HRD\Modules\Payroll\Components\Assignment\Controllers\SalaryAssignmentController@EmployeeOptionsApi | GET | json | hrd |  | hrd.employee.manage | view (view) | low |  | migrated |
+| HRD-Karyawan-Salary-Overview-Api |  | app\HRD\Modules\Payroll\Components\Assignment\Controllers\SalaryAssignmentController@EmployeeOverviewApi | GET | json | hrd |  | hrd.employee.manage | view (view) | low |  | migrated |
 | HRD-Karyawan-Separate |  | app\HRD\Modules\Identity\Controllers\IdentityController@separate | POST | json | hrd |  | hrd.employee.manage | view (view) | low |  | migrated |
 | HRD-Karyawan-Stop-Impersonation |  | app\HRD\Modules\Workspace\Controllers\WorkspaceController@stopImpersonation | POST | redirect | hrd |  | hrd.workspace.access | view (view) | low |  | migrated |
 | HRD-Karyawan-Update |  | app\HRD\Modules\Identity\Controllers\IdentityController@update | POST | json | hrd |  | hrd.employee.manage | update (update) | low |  | migrated |
@@ -229,6 +230,7 @@
 | HRD-Payroll-Employee-Compensation-Archive |  | app\HRD\Modules\Payroll\Components\Assignment\Controllers\SalaryAssignmentController@ArchiveEmployeeCompensation | POST | json | hrd |  | hrd.payroll.component.assign | view (view) | low |  | migrated |
 | HRD-Payroll-Employee-Compensation-CRUD |  | app\HRD\Modules\Payroll\Components\Assignment\Controllers\SalaryAssignmentController@SaveEmployeeCompensation | POST | json | hrd |  | hrd.payroll.component.assign | update (create, update, delete) | low |  | migrated |
 | HRD-Payroll-Employee-Options-Api |  | app\HRD\Modules\Payroll\Components\Assignment\Controllers\SalaryAssignmentController@EmployeeOptionsApi | GET | json | hrd |  | hrd.payroll.component.assign | view (view) | low |  | migrated |
+| HRD-Payroll-Employee-Overview-Api |  | app\HRD\Modules\Payroll\Components\Assignment\Controllers\SalaryAssignmentController@EmployeeOverviewApi | GET | json | hrd |  | hrd.payroll.component.assign | view (view) | low |  | migrated |
 | HRD-Payroll-Finalize |  | app\HRD\Modules\Payroll\Controllers\PayrollController@Finalize | POST | json | hrd |  | hrd.payroll.finalize | view (view) | low |  | migrated |
 | HRD-Payroll-Level-Archive |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@ArchiveLevel | POST | json | hrd |  | hrd.payroll.component.manage | view (view) | low |  | migrated |
 | HRD-Payroll-Level-CRUD |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@SaveLevel | POST | json | hrd |  | hrd.payroll.component.manage | update (create, update, delete) | low |  | migrated |
@@ -532,6 +534,7 @@
 - **HRD-Karyawan-Salary-Archive** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Karyawan-Salary-CRUD** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Karyawan-Salary-Options-Api** — Manifest HRD tervalidasi oleh ModuleRegistry.
+- **HRD-Karyawan-Salary-Overview-Api** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Karyawan-Separate** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Karyawan-Stop-Impersonation** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Karyawan-Update** — Manifest HRD tervalidasi oleh ModuleRegistry.
@@ -599,6 +602,7 @@
 - **HRD-Payroll-Employee-Compensation-Archive** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Employee-Compensation-CRUD** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Employee-Options-Api** — Manifest HRD tervalidasi oleh ModuleRegistry.
+- **HRD-Payroll-Employee-Overview-Api** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Finalize** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Level-Archive** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Level-CRUD** — Manifest HRD tervalidasi oleh ModuleRegistry.

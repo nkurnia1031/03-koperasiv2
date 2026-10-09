@@ -34,6 +34,8 @@ final class SalaryComponentController extends HrdController
         $gate = new RbacPermissionGate($db);
         $catalog['canManageTax'] = $gate->allows($this->actorId($session), 'hrd.employee.manage');
         $catalog['canManageComponents'] = $gate->allows($this->actorId($session), 'hrd.payroll.component.manage');
+        $catalog['canManageAssignments'] = $gate->allows($this->actorId($session), 'hrd.employee.manage')
+            || $gate->allows($this->actorId($session), 'hrd.payroll.component.assign');
 
         return $catalog;
     }

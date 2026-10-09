@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\HRD\Payroll;
 
 use app\HRD\Modules\Payroll\Services\PayrollCalculator;
+use app\HRD\Modules\Payroll\Services\Pph21TerCalculator;
+use app\HRD\Modules\Payroll\Tax\Contracts\TaxBracketProvider;
 use PHPUnit\Framework\TestCase;
 
 final class PayrollCalculatorTest extends TestCase
@@ -104,7 +106,51 @@ final class PayrollCalculatorTest extends TestCase
         ]);
 
         self::assertSame(89200.0, $result['deductions']);
-        self::assertCount(5, $result['details']);
+        self::assertSame(69200.0, $result['gross_up']);
+        self::assertSame(1799200.0, $result['gross']);
+        self::assertSame(1710000.0, $result['net']);
+        self::assertCount(6, $result['details']);
+    }
+
+    public function testMarkedEmployeeDeductionAndAutomaticTaxAreAddedBackAsOneGrossUpIncome(): void
+    {
+        $tax = new Pph21TerCalculator(new class implements TaxBracketProvider {
+            public function effective(string $status, float $gross, string $date): ?object
+            {
+                return (object) [
+                    'id' => 17,
+                    'rate_percent' => 10,
+                    'gross_min' => 0,
+                    'gross_max' => null,
+                    'effective_from' => '2026-01-01',
+                    'effective_until' => null,
+                ];
+            }
+        });
+
+        $result = (new PayrollCalculator($tax))->calculate([
+            'compensation_items' => [
+                $this->item('base_salary', 'Gaji Pokok', 'base_salary', 1000000),
+                array_merge($this->item('bpjs_employee', 'BPJS Karyawan', 'bpjs', 50000), [
+                    'type' => 'deduction',
+                    'treatment' => 'employee_deduction',
+                    'include_in_gross_up' => 1,
+                ]),
+                array_merge($this->item('loan', 'Angsuran', 'other', 25000), [
+                    'type' => 'deduction',
+                    'treatment' => 'employee_deduction',
+                ]),
+            ],
+            'ptkp_status' => 'TK/0',
+            'payroll_date' => '2026-10-01',
+        ], ['pph21' => ['enabled' => true, 'method' => 'ter_monthly']]);
+
+        self::assertSame(1150000.0, $result['gross']);
+        self::assertSame(175000.0, $result['deductions']);
+        self::assertSame(975000.0, $result['net']);
+        self::assertSame(150000.0, $result['gross_up']);
+        self::assertSame('payroll_gross_up', $result['details'][count($result['details']) - 1]['source']);
+        self::assertSame(2, count($result['details'][count($result['details']) - 1]['metadata']['included_deductions']));
     }
 
     /** @return array<string,mixed> */

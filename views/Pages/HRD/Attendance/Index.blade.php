@@ -131,7 +131,7 @@ $csrf = (new CsrfGuard())->token();
                                         <i class="fas fa-location-arrow mr-1" aria-hidden="true"></i>Coba lagi lokasi
                                     </button>
                                     <small class="text-muted d-block mt-2">
-                                        GPS selalu dicatat. Lokasi diperiksa sesuai pengaturan radius HRD.
+                                        GPS selalu dicatat; lokasi dengan akurasi kasar tetap digunakan. Pemeriksaan radius mengikuti pengaturan HRD.
                                         @if (!empty($schedule->geofence_radius_meter))
                                             Titik kerja: {{ $schedule->location_name ?? 'lokasi kerja' }} ({{ (int) $schedule->geofence_radius_meter }} meter).
                                         @endif
@@ -336,7 +336,7 @@ $csrf = (new CsrfGuard())->token();
         form.append('_hrd_csrf', csrf);
         form.append('latitude', position.coords.latitude);
         form.append('longitude', position.coords.longitude);
-        form.append('accuracy', position.coords.accuracy || '');
+        form.append('accuracy', Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : '');
 
         const response = await fetch('HRD-Absensi-Location-Check', {
             method: 'POST',
@@ -354,15 +354,19 @@ $csrf = (new CsrfGuard())->token();
         locationData = {
             latitude: position.coords.latitude,
             longitude: position.coords.longitude,
-            accuracy: position.coords.accuracy || ''
+            accuracy: Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : ''
         };
         locationVerified = true;
         applyNextAction(payload.data.next_action);
         locationBadge.className = 'badge badge-success';
         locationBadge.textContent = 'Valid';
-        locationStatus.textContent = payload.data.location_status === 'distance_check_disabled'
+        const accuracyText = locationData.accuracy !== ''
+            ? ` Akurasi perkiraan ±${Math.round(locationData.accuracy)} meter tetap digunakan.`
+            : ' Akurasi tidak tersedia; koordinat lokasi tetap digunakan.';
+        const locationMessage = payload.data.location_status === 'distance_check_disabled'
             ? 'GPS terbaca. Pemeriksaan jarak nonaktif; koordinat tetap dicatat.'
-            : 'GPS terbaca dan lolos pemeriksaan lokasi HRD.';
+            : 'Lokasi terbaca dan lolos pemeriksaan lokasi HRD.';
+        locationStatus.textContent = locationMessage + accuracyText;
         locationRetry.classList.add('d-none');
     }
 
@@ -378,7 +382,7 @@ $csrf = (new CsrfGuard())->token();
         if (!navigator.geolocation) {
             locationBadge.className = 'badge badge-danger';
             locationBadge.textContent = 'Tidak didukung';
-            locationStatus.textContent = 'Browser ini tidak mendukung lokasi. Absensi belum dapat dilanjutkan.';
+            locationStatus.textContent = 'Perangkat atau browser ini tidak mendukung GPS/lokasi, sehingga lokasi tidak dapat terdeteksi. Absensi belum dapat dilanjutkan.';
             locationRetry.classList.remove('d-none');
             return;
         }
@@ -408,13 +412,21 @@ $csrf = (new CsrfGuard())->token();
                 setMessage('danger', locationStatus.textContent);
             }
             updateCaptureState();
-        }, () => {
+        }, error => {
             locationBadge.className = 'badge badge-danger';
-            locationBadge.textContent = 'Wajib diizinkan';
-            locationStatus.textContent = 'Izinkan akses lokasi perangkat lalu coba lagi.';
+            if (error?.code === 1) {
+                locationBadge.textContent = 'Perlu izin';
+                locationStatus.textContent = 'Izin lokasi ditolak. Izinkan lokasi untuk situs ini di pengaturan browser, lalu coba lagi.';
+            } else if (error?.code === 2) {
+                locationBadge.textContent = 'GPS tidak terdeteksi';
+                locationStatus.textContent = 'Perangkat tidak mendukung atau tidak dapat mendeteksi GPS/lokasi. Aktifkan layanan lokasi lalu coba lagi.';
+            } else {
+                locationBadge.textContent = 'Lokasi belum terbaca';
+                locationStatus.textContent = 'Lokasi belum terdeteksi. Pastikan layanan lokasi perangkat aktif, lalu coba lagi.';
+            }
             locationRetry.classList.remove('d-none');
             updateCaptureState();
-        }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+        }, { enableHighAccuracy: false, timeout: 20000, maximumAge: 0 });
     }
 
     function blobToDataUrl(blob) {

@@ -31,7 +31,9 @@ final class EmployeePrivacyServiceTest extends TestCase
             'gender' => 'Perempuan', 'religion' => 'Islam', 'education' => 'S1',
             'emergency_name' => 'Kontak Darurat', 'emergency_phone' => '081222222222',
             'employee_number' => 'MALICIOUS-1', 'worker_number' => 'MALICIOUS-2',
-            'national_id' => '000', 'bank_account_number' => '000',
+            'national_id' => '3273010201900001', 'npwp' => '12.345.678.9-012.345',
+            'bank_name' => 'Bank UAT', 'bank_account_number' => '9876543210', 'bank_account_holder' => 'Nama UAT',
+            'heir_relationship' => 'Nilai ini diabaikan oleh profil mandiri',
         ]);
 
         self::assertSame(7, $permissions->lastActor);
@@ -41,14 +43,49 @@ final class EmployeePrivacyServiceTest extends TestCase
         self::assertSame('baru@example.test', $accountUpdate['email']);
         self::assertSame('Jalan Merdeka 1', $accountUpdate['alamat']);
         self::assertSame('40111', $accountUpdate['kodePos']);
-        self::assertSame('Saudara', $accountUpdate['hubunganAhliWaris']);
+        self::assertSame('3273010201900001', $accountUpdate['noKTP']);
+        self::assertSame('12.345.678.9-012.345', $accountUpdate['npwp']);
         self::assertSame('S1', $accountUpdate['pendidikan']);
-        self::assertArrayNotHasKey('noKTP', $accountUpdate);
+        self::assertArrayNotHasKey('hubunganAhliWaris', $accountUpdate);
         self::assertArrayNotHasKey('nomorPekerja', $accountUpdate);
         self::assertArrayNotHasKey('employee_number', $accountUpdate);
-        self::assertArrayNotHasKey('bank_account_number', $accountUpdate);
         self::assertSame(['idAnggota' => 7], $this->whereFor($connection, 'anggota'));
+        $employeeUpdate = $this->updateFor($connection, 'hr_employees');
+        self::assertSame('Bank UAT', $employeeUpdate['bank_name']);
+        self::assertSame('9876543210', $employeeUpdate['bank_account_number']);
+        self::assertSame('Nama UAT', $employeeUpdate['bank_account_holder']);
+        self::assertSame(['id' => 10], $this->whereFor($connection, 'hr_employees'));
         self::assertSame('hr.employee.profile_updated', $connection->inserts[0]['data']['event_name']);
+        $auditPayload = $connection->inserts[0]['data']['after_payload'];
+        self::assertStringContainsString('national_id', $auditPayload);
+        self::assertStringContainsString('bank_account_number', $auditPayload);
+        self::assertStringNotContainsString('3273010201900001', $auditPayload);
+        self::assertStringNotContainsString('9876543210', $auditPayload);
+    }
+
+    public function testProfileLoadsSensitiveValuesOnlyFromActorScopedProfileQuery(): void
+    {
+        $connection = new EmployeePrivacyFakeConnection();
+        $permissions = new EmployeePrivacyFakePermissionGate();
+        $profile = new EmployeeProfileService($connection, new EssRepository($connection), new TransactionManager($connection), $permissions);
+
+        $profile->profile(7);
+
+        self::assertSame(7, $permissions->lastActor);
+        self::assertSame('hrd.ess.self', $permissions->lastPermission);
+        self::assertSame([7], $connection->queries[0]['parameters']);
+        self::assertStringContainsString('a.noKTP', $connection->queries[0]['sql']);
+        self::assertStringContainsString('e.bank_account_number', $connection->queries[0]['sql']);
+        self::assertStringNotContainsString('a.hubunganAhliWaris', $connection->queries[0]['sql']);
+    }
+
+    public function testProfileCannotBeReadWithoutSelfServicePermission(): void
+    {
+        $connection = new EmployeePrivacyFakeConnection();
+        $profile = new EmployeeProfileService($connection, new EssRepository($connection), new TransactionManager($connection), new EmployeePrivacyFakePermissionGate(false));
+
+        $this->expectException(HrAuthorizationException::class);
+        $profile->profile(7);
     }
 
     public function testProfileCannotBeUpdatedThroughAnotherActorId(): void

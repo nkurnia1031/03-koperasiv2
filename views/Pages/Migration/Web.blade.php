@@ -8,6 +8,15 @@
     $rollback = $status['rollback_preview'] ?? null;
     $migrationCount = count($status['migrations'] ?? []);
     $diagnostic = $backup['last_diagnostic'] ?? $backup['diagnostic'] ?? null;
+    $whitelist = is_array($whitelist ?? null) ? $whitelist : ['ready' => false, 'entries' => [], 'active_entries' => [], 'effective_active_count' => 0];
+    $activeSuperadminCount = (int) ($whitelist['effective_active_count'] ?? 0);
+    $canRevokeAnySuperadmin = false;
+    foreach (($whitelist['active_entries'] ?? []) as $activeEntry) {
+        if (!($activeEntry['account_linked'] ?? false) || $activeSuperadminCount > 1) {
+            $canRevokeAnySuperadmin = true;
+            break;
+        }
+    }
 @endphp
 @section('css')
 <style>
@@ -36,17 +45,109 @@
     <div class="col-12 col-xl-10">
         <div class="card shadow-sm border-0 mb-4">
             <div class="card-header bg-white d-flex flex-wrap align-items-center justify-content-between">
-                <div><h1 class="h5 mb-1"><i class="fas fa-database text-info mr-2" aria-hidden="true"></i>Migration Deployment</h1><small class="text-muted">Operasi schema hanya untuk Admin dan dilakukan pada database aktif.</small></div>
+                <div><h1 class="h5 mb-1"><i class="fas fa-database text-info mr-2" aria-hidden="true"></i>Migration Deployment</h1><small class="text-muted">Operasi schema hanya untuk superadmin dan dijalankan pada database aktif.</small></div>
                 <span class="badge badge-{{ ($status['enabled'] ?? false) ? 'success' : 'secondary' }}">{{ ($status['enabled'] ?? false) ? 'Aktif sementara' : 'Nonaktif' }}</span>
             </div>
             <div class="card-body">
                 <div class="alert alert-warning"><strong>Operasi sensitif.</strong> Setiap migrasi atau rollback wajib membuat backup penuh terverifikasi terlebih dahulu. Backup disimpan di luar web root.</div>
+                @if ($error)<div class="alert alert-danger" role="alert">{{ $error }}</div>@endif
+                @if ($result && in_array(($result['action'] ?? ''), ['superadmin_whitelist_added', 'superadmin_whitelist_revoked'], true))
+                    <div class="alert alert-success" role="status">{{ $result['message'] ?? 'Whitelist superadmin berhasil diperbarui.' }}</div>
+                @endif
+
+                <section class="card border-primary mb-4" aria-labelledby="superadminWhitelistTitle">
+                    <div class="card-header bg-white">
+                        <h2 id="superadminWhitelistTitle" class="h6 mb-0"><i class="fas fa-user-shield text-primary mr-1" aria-hidden="true"></i>Whitelist Superadmin</h2>
+                    </div>
+                    <div class="card-body">
+                        <p class="small text-muted">Akses penuh ditentukan dari <strong>nomorPekerja</strong> akun yang sedang login. Setiap perubahan memerlukan sesi superadmin, CSRF, dan migration secret; hasilnya masuk audit.</p>
+                        @if (!($whitelist['ready'] ?? false))
+                            <div class="alert alert-info" role="status">
+                                Daftar permanen belum tersedia. Migration awal akan memasukkan nomor <code>000000</code> dan <code>111111</code>. Setelah migration diterapkan, pengelolaan nomor berikutnya dilakukan dari card ini.
+                            </div>
+                            <div class="table-responsive" aria-label="Nomor bootstrap superadmin">
+                                <table class="table table-sm table-bordered mb-0">
+                                    <thead><tr><th scope="col">Nomor pekerja</th><th scope="col">Sumber akses</th></tr></thead>
+                                    <tbody>
+                                        @foreach (($whitelist['entries'] ?? []) as $entry)
+                                            <tr><td>{{ $entry['nomorPekerja'] ?? '' }}</td><td>Bootstrap sementara sampai migration awal diterapkan</td></tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @else
+                            @if (!empty($whitelist['entries']))
+                                <div class="table-responsive mb-3" aria-label="Daftar nomor superadmin">
+                                    <table class="table table-sm table-striped table-bordered mb-0">
+                                        <thead><tr><th scope="col">Nomor pekerja</th><th scope="col">Status</th><th scope="col">Akun</th><th scope="col">Tanggal perubahan</th></tr></thead>
+                                        <tbody>
+                                            @foreach ($whitelist['entries'] as $entry)
+                                                <tr>
+                                                    <td>{{ $entry['nomorPekerja'] ?? '' }}</td>
+                                                    <td>{{ ($entry['is_active'] ?? false) ? 'Aktif' : 'Dicabut' }}</td>
+                                                    <td>{{ ($entry['account_linked'] ?? false) ? 'Terhubung' : 'Belum terhubung ke akun dengan nomor yang sama' }}</td>
+                                                    <td>{{ ($entry['is_active'] ?? false) ? ($entry['created_at'] ?? '-') : ($entry['revoked_at'] ?? '-') }}</td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            @else
+                                <div class="alert alert-secondary" role="status">Belum ada nomor superadmin pada daftar.</div>
+                            @endif
+
+                            <div class="row">
+                                <div class="col-lg-6 mb-3">
+                                    <div class="border rounded p-3 h-100">
+                                        <h3 class="h6">Tambah atau aktifkan kembali</h3>
+                                        <p class="small text-muted">Nomor harus cocok dengan tepat satu akun pada `anggota.nomorPekerja`.</p>
+                                        <form method="post" action="Migration-Web" autocomplete="off">
+                                            <input type="hidden" name="_migration_csrf" value="{{ $migrationCsrf }}">
+                                            <input type="hidden" name="_hrd_csrf" value="{{ $hrdCsrf }}">
+                                            <input type="hidden" name="whitelist_action" value="add">
+                                            <label for="superadminWorkerNumber">No. Pekerja</label>
+                                            <input id="superadminWorkerNumber" name="whitelist_worker_number" type="text" class="form-control mb-2" maxlength="64" required autocomplete="off">
+                                            <label for="superadminAddSecret">Migration secret untuk aksi ini</label>
+                                            <input id="superadminAddSecret" name="migration_secret" type="password" class="form-control mb-2" required minlength="32" autocomplete="new-password">
+                                            <button type="submit" class="btn btn-primary" {{ !($status['enabled'] ?? false) ? 'disabled' : '' }}>Tambah ke whitelist</button>
+                                        </form>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 mb-3">
+                                    <div class="border rounded p-3 h-100">
+                                        <h3 class="h6">Cabut akses superadmin</h3>
+                                        <p class="small text-muted">Akun dan histori tetap disimpan; akses penuh berakhir pada permintaan berikutnya.</p>
+                                        <form method="post" action="Migration-Web" autocomplete="off" onsubmit="return confirm('Cabut akses superadmin untuk nomor pekerja yang dipilih?');">
+                                            <input type="hidden" name="_migration_csrf" value="{{ $migrationCsrf }}">
+                                            <input type="hidden" name="_hrd_csrf" value="{{ $hrdCsrf }}">
+                                            <input type="hidden" name="whitelist_action" value="revoke">
+                                            <label for="superadminRevokeNumber">Pilih No. Pekerja</label>
+                                            <select id="superadminRevokeNumber" name="whitelist_worker_number" class="form-control mb-2" required {{ empty($whitelist['active_entries']) || !$canRevokeAnySuperadmin ? 'disabled' : '' }}>
+                                                <option value="">Pilih nomor pekerja</option>
+                                                @foreach (($whitelist['active_entries'] ?? []) as $entry)
+                                                    <option value="{{ $entry['nomorPekerja'] ?? '' }}" {{ ($activeSuperadminCount <= 1 && ($entry['account_linked'] ?? false)) ? 'disabled' : '' }}>{{ $entry['nomorPekerja'] ?? '' }}{{ !($entry['account_linked'] ?? false) ? ' (akun belum terhubung)' : '' }}</option>
+                                                @endforeach
+                                            </select>
+                                            <label for="superadminRevokeSecret">Migration secret untuk aksi ini</label>
+                                            <input id="superadminRevokeSecret" name="migration_secret" type="password" class="form-control mb-2" required minlength="32" autocomplete="new-password" {{ empty($whitelist['active_entries']) || !$canRevokeAnySuperadmin ? 'disabled' : '' }}>
+                                            <button type="submit" class="btn btn-outline-danger" {{ !($status['enabled'] ?? false) || empty($whitelist['active_entries']) || !$canRevokeAnySuperadmin ? 'disabled' : '' }}>Cabut akses</button>
+                                            @if (!$canRevokeAnySuperadmin)<small class="form-text text-muted">Akses superadmin aktif terakhir tidak dapat dicabut.</small>@endif
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            @if (!($status['enabled'] ?? false))
+                                <div class="alert alert-secondary mb-0" role="status">Aksi whitelist terkunci sampai runner web-migration diaktifkan. Migration secret tetap harus dimasukkan setiap kali melakukan perubahan.</div>
+                            @endif
+                        @endif
+                    </div>
+                </section>
+
                 @if (!($status['enabled'] ?? false))
                     <div class="alert alert-secondary mb-0">Runner web belum diaktifkan. Set <code>MIGRATION_WEB_ENABLED=true</code>, secret minimal 32 karakter, dan folder backup privat pada environment server.</div>
                 @else
-                    @if ($error)<div class="alert alert-danger" role="alert">{{ $error }}</div>@endif
                     @if (!empty($status['status_error']))<div class="alert alert-danger" role="alert">{{ $status['status_error'] }}</div>@endif
-                    @if ($result && empty($error))
+                    @if ($result && empty($error) && !in_array(($result['action'] ?? ''), ['superadmin_whitelist_added', 'superadmin_whitelist_revoked'], true))
                         @if (($result['status'] ?? '') === 'no_pending')
                             <div class="alert alert-info" role="status">{{ $result['message'] ?? 'Tidak ada migration pending.' }}</div>
                         @else
@@ -90,6 +191,7 @@
                                     <p class="small text-muted">Membuat backup penuh, lalu menjalankan seluruh migration pending Phinx. Tidak menghapus database.</p>
                                     <form method="post" action="Migration-Web-Run" autocomplete="off" onsubmit="return confirm('Buat backup penuh lalu jalankan seluruh migration pending?');">
                                         <input type="hidden" name="_migration_csrf" value="{{ $migrationCsrf }}">
+                                        <input type="hidden" name="_hrd_csrf" value="{{ $hrdCsrf }}">
                                         <label for="migrationSecret">Migration secret</label>
                                         <input id="migrationSecret" name="migration_secret" type="password" class="form-control mb-2" required minlength="32" autocomplete="current-password">
                                         <button type="submit" class="btn btn-info" {{ !($backup['ready'] ?? false) ? 'disabled' : '' }}><i class="fas fa-play mr-1" aria-hidden="true"></i>Jalankan Pending</button>
@@ -105,6 +207,7 @@
                                         <p class="small text-muted">Migration yang diturunkan: <strong>{{ implode(', ', $rollback['applied_versions'] ?? []) }}</strong>. Target: {{ $rollback['target_version'] ?? 0 }}.</p>
                                         <form method="post" action="Migration-Web-Rollback" autocomplete="off" onsubmit="return confirm('Backup penuh dibuat lebih dulu. Lanjutkan rollback batch terakhir?');">
                                             <input type="hidden" name="_migration_csrf" value="{{ $migrationCsrf }}">
+                                            <input type="hidden" name="_hrd_csrf" value="{{ $hrdCsrf }}">
                                             <label for="rollbackConfirm" class="small">Ketik <code>ROLLBACK BATCH</code></label>
                                             <input id="rollbackConfirm" name="rollback_confirm" type="text" class="form-control mb-2" required pattern="ROLLBACK BATCH" autocomplete="off">
                                             <label for="rollbackSecret">Migration secret</label>
@@ -125,6 +228,7 @@
                             <div class="d-flex flex-wrap align-items-end">
                                 <form method="post" action="Migration-Web-Backup" class="mr-2 mb-2" onsubmit="return confirm('Buat backup database penuh sekarang?');">
                                     <input type="hidden" name="_migration_csrf" value="{{ $migrationCsrf }}">
+                                    <input type="hidden" name="_hrd_csrf" value="{{ $hrdCsrf }}">
                                     <label for="backupSecret" class="small mb-1">Secret</label>
                                     <input id="backupSecret" name="migration_secret" type="password" class="form-control form-control-sm mb-2" required minlength="32" autocomplete="current-password">
                                     <button class="btn btn-outline-info btn-sm" type="submit" {{ !($backup['ready'] ?? false) ? 'disabled' : '' }}><i class="fas fa-save mr-1" aria-hidden="true"></i>Buat Backup Sekarang</button>
@@ -134,6 +238,7 @@
                                     <a class="btn btn-outline-secondary btn-sm mb-2 mr-2" href="Migration-Web-Backup-Download?key={{ urlencode((string)($latestBackup['backup_id'] ?? '')) }}"><i class="fas fa-download mr-1" aria-hidden="true"></i>Download Backup</a>
                                     <form method="post" action="Migration-Web-Restore" class="mb-2" onsubmit="return confirm('Database aktif akan dikembalikan ke backup terverifikasi terakhir. Lanjutkan?');">
                                         <input type="hidden" name="_migration_csrf" value="{{ $migrationCsrf }}">
+                                        <input type="hidden" name="_hrd_csrf" value="{{ $hrdCsrf }}">
                                         <label for="restoreConfirm" class="small">Ketik <code>RESTORE LAST BACKUP</code></label>
                                         <input id="restoreConfirm" name="restore_confirm" type="text" class="form-control form-control-sm mb-2" required pattern="RESTORE LAST BACKUP" autocomplete="off">
                                         <label for="restoreSecret" class="small mb-1">Secret pemulihan</label>
@@ -149,6 +254,7 @@
 
                     <form method="post" action="Migration-Web-Debug" autocomplete="off" class="mb-4">
                         <input type="hidden" name="_migration_csrf" value="{{ $migrationCsrf }}">
+                        <input type="hidden" name="_hrd_csrf" value="{{ $hrdCsrf }}">
                         <div class="form-row align-items-end"><div class="col-md-8"><label for="debugMigrationSecret">Secret untuk diagnosis</label><input id="debugMigrationSecret" name="migration_secret" type="password" class="form-control" required minlength="32" autocomplete="off"></div><div class="col-md-4 mt-2 mt-md-0"><button type="submit" class="btn btn-outline-secondary"><i class="fas fa-stethoscope mr-1" aria-hidden="true"></i>Lihat Diagnosis Session</button></div></div>
                     </form>
 

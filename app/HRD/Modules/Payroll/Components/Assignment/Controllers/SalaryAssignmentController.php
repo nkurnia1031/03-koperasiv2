@@ -42,6 +42,14 @@ final class SalaryAssignmentController extends HrdController
         );
     }
 
+    public function EmployeeOverviewApi(mixed $request = null, mixed $session = null, mixed $blade = null): array
+    {
+        return (new JsonResponder())->success(
+            $this->service()->overview($this->input($request)),
+            'Ringkasan komponen karyawan berhasil dimuat.'
+        );
+    }
+
     public function SaveEmployeeCompensation(mixed $request = null, mixed $session = null, mixed $blade = null): array
     {
         $result = $this->service()->save($this->input($request), $this->actorId($session));

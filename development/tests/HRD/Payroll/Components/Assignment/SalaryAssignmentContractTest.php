@@ -20,6 +20,7 @@ final class SalaryAssignmentContractTest extends TestCase
         foreach ([
             'HRD-Payroll-Employee-Compensation-Api',
             'HRD-Payroll-Employee-Options-Api',
+            'HRD-Payroll-Employee-Overview-Api',
             'HRD-Payroll-Employee-Compensation-CRUD',
             'HRD-Payroll-Employee-Compensation-Archive',
         ] as $route) {
@@ -36,9 +37,28 @@ final class SalaryAssignmentContractTest extends TestCase
         $modules = (new ModuleRegistry())->all();
         $payroll = current(array_filter($modules, static fn (array $module): bool => $module['name'] === 'payroll'));
 
-        foreach (['HRD-Karyawan-Salary-Api', 'HRD-Karyawan-Salary-Options-Api', 'HRD-Karyawan-Salary-CRUD', 'HRD-Karyawan-Salary-Archive'] as $route) {
+        foreach (['HRD-Karyawan-Salary-Api', 'HRD-Karyawan-Salary-Options-Api', 'HRD-Karyawan-Salary-Overview-Api', 'HRD-Karyawan-Salary-CRUD', 'HRD-Karyawan-Salary-Archive'] as $route) {
             self::assertSame('hrd.employee.manage', $payroll['routes'][$route]['permission']);
             self::assertSame('json', $payroll['routes'][$route]['response']);
+        }
+    }
+
+    public function testOverviewAliasesAreRegisteredInTheRuntimePermissionCatalog(): void
+    {
+        $matrix = require dirname(__DIR__, 6) . '/app/Access/route-permission-matrix.php';
+        $rows = $matrix['routes'] ?? [];
+        $expected = [
+            'HRD-Payroll-Employee-Overview-Api' => 'hrd.payroll.component.assign',
+            'HRD-Karyawan-Salary-Overview-Api' => 'hrd.employee.manage',
+        ];
+
+        foreach ($expected as $route => $permission) {
+            $matches = array_values(array_filter($rows, static fn (array $item): bool => ($item['route'] ?? '') === $route));
+            $row = $matches[0] ?? null;
+            self::assertIsArray($row, $route . ' must exist in the runtime permission catalog.');
+            self::assertSame($permission, $row['permission']);
+            self::assertSame('GET', $row['methods'][0]);
+            self::assertSame('json', $row['response']);
         }
     }
 }

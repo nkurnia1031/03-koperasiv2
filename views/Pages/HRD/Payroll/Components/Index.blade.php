@@ -11,22 +11,64 @@
 @endsection
 
 @section('isi')
-<div class="kj-page kj-payroll-components" data-payroll-components data-csrf="{{ $csrf }}" data-can-manage-components="{{ ($canManageComponents ?? false) ? '1' : '0' }}" data-can-manage-tax="{{ ($canManageTax ?? false) ? '1' : '0' }}" data-employee-options-api="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-Options-Api' : 'HRD-Payroll-Employee-Options-Api' }}" data-assignment-api="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-Api' : 'HRD-Payroll-Employee-Compensation-Api' }}" data-assignment-crud="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-CRUD' : 'HRD-Payroll-Employee-Compensation-CRUD' }}" data-assignment-archive="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-Archive' : 'HRD-Payroll-Employee-Compensation-Archive' }}">
-    <section class="kj-payroll-hero p-4 p-lg-5 mb-4" aria-labelledby="payrollComponentsTitle">
+<div class="kj-page kj-payroll-components" data-payroll-components data-csrf="{{ $csrf }}" data-can-manage-components="{{ ($canManageComponents ?? false) ? '1' : '0' }}" data-can-manage-tax="{{ ($canManageTax ?? false) ? '1' : '0' }}" data-can-manage-assignments="{{ ($canManageAssignments ?? false) ? '1' : '0' }}" data-overview-api="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-Overview-Api' : 'HRD-Payroll-Employee-Overview-Api' }}" data-employee-options-api="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-Options-Api' : 'HRD-Payroll-Employee-Options-Api' }}" data-assignment-api="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-Api' : 'HRD-Payroll-Employee-Compensation-Api' }}" data-assignment-crud="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-CRUD' : 'HRD-Payroll-Employee-Compensation-CRUD' }}" data-assignment-archive="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-Archive' : 'HRD-Payroll-Employee-Compensation-Archive' }}">
+    <section class="kj-payroll-hero p-3 mb-3" aria-labelledby="payrollComponentsTitle">
         <div class="kj-payroll-hero-content">
             <span class="eyebrow">Payroll · pengaturan karyawan</span>
-            <h1 id="payrollComponentsTitle" class="h2 mt-2 mb-2">Atur komponen gaji karyawan</h1>
-            <p class="mb-0 text-white-50">Pilih karyawan, siapkan perubahan, lalu simpan dengan tanggal mulai yang jelas. Perubahan ini berlaku untuk payroll pada periode baru.</p>
+            <h1 id="payrollComponentsTitle" class="h3 mt-1 mb-1">Komponen gaji karyawan</h1>
+            <p class="mb-0 text-white-50">Lihat komponen efektif per karyawan. Pilih Atur komponen untuk memperbarui assignment.</p>
         </div>
     </section>
 
     <div id="payrollComponentsMessage" class="alert" role="alert" hidden></div>
 
+    <ul class="nav nav-tabs kj-payroll-tabs mb-4" id="payrollComponentsTabs" role="tablist" aria-label="Bagian komponen gaji">
+        <li class="nav-item" role="presentation"><a class="nav-link active" id="payrollOverviewTabLink" href="#payrollOverviewPane" role="tab" aria-label="Komponen per karyawan" aria-controls="payrollOverviewPane" aria-selected="true" data-toggle="tab"><span class="kj-tab-label-long">Komponen per karyawan</span><span class="kj-tab-label-short" aria-hidden="true">Komponen</span></a></li>
+        <li class="nav-item" role="presentation"><a class="nav-link" id="salaryCatalogTabLink" href="#salaryCatalogPane" role="tab" aria-label="Katalog komponen" aria-controls="salaryCatalogPane" aria-selected="false" data-toggle="tab"><span class="kj-tab-label-long">Katalog komponen</span><span class="kj-tab-label-short" aria-hidden="true">Katalog</span></a></li>
+        <li class="nav-item" role="presentation"><a class="nav-link" id="salaryTaxTabLink" href="#salaryTaxPane" role="tab" aria-label="Tabel TER" aria-controls="salaryTaxPane" aria-selected="false" data-toggle="tab"><span class="kj-tab-label-long">Tabel TER</span><span class="kj-tab-label-short" aria-hidden="true">TER</span></a></li>
+    </ul>
+
+    <div class="tab-content">
+    <section class="tab-pane fade show active" id="payrollOverviewPane" role="tabpanel" aria-labelledby="payrollOverviewTabLink" tabindex="0">
+        <div id="payrollOverviewContent">
+        <section class="kj-panel mb-4" aria-labelledby="payrollOverviewTitle">
+            <div class="kj-panel-header kj-overview-panel-header">
+                <div>
+                    <h2 id="payrollOverviewTitle" class="kj-panel-title" tabindex="-1">Ringkasan komponen efektif</h2>
+                    <p class="kj-panel-help">Data efektif hari ini. Gross-up menambahkan kembali potongan saat payroll dihitung.</p>
+                </div>
+                <span class="badge badge-light border px-3 py-2"><i class="fas fa-users text-info mr-1" aria-hidden="true"></i>Karyawan aktif</span>
+            </div>
+            <div class="kj-panel-body">
+                <div class="kj-overview-filter">
+                    <div><label for="payrollOverviewSearch">Cari karyawan</label><input id="payrollOverviewSearch" class="form-control" type="search" placeholder="Nama, No. Karyawan, atau No. Pekerja" autocomplete="off"></div>
+                    <button id="payrollOverviewSearchButton" class="btn btn-outline-info" type="button"><i class="fas fa-search mr-1" aria-hidden="true"></i>Cari</button>
+                </div>
+                <div id="payrollOverviewStatus" class="small text-muted mt-3" role="status" aria-live="polite">Memuat ringkasan karyawan...</div>
+                <div class="kj-overview-table-wrap mt-3">
+                    <table class="table table-hover mb-0 kj-overview-table">
+                        <thead class="thead-light"><tr><th>Karyawan</th><th>Pendapatan</th><th>Potongan</th><th>Gross-up</th><th>Kontribusi</th><th>Aksi</th></tr></thead>
+                        <tbody id="payrollOverviewTableBody"><tr><td colspan="6" class="kj-empty">Memuat data...</td></tr></tbody>
+                    </table>
+                </div>
+                <div id="payrollOverviewCards" class="kj-overview-cards mt-3" aria-label="Ringkasan komponen per karyawan"></div>
+                <nav class="kj-overview-pagination mt-3" aria-label="Halaman daftar karyawan">
+                    <button id="payrollOverviewPrevious" class="btn btn-sm btn-outline-secondary" type="button" disabled><i class="fas fa-chevron-left mr-1" aria-hidden="true"></i>Sebelumnya</button>
+                    <span id="payrollOverviewPage" class="small text-muted" aria-live="polite">Halaman 1</span>
+                    <button id="payrollOverviewNext" class="btn btn-sm btn-outline-secondary" type="button" disabled>Berikutnya<i class="fas fa-chevron-right ml-1" aria-hidden="true"></i></button>
+                </nav>
+            </div>
+        </section>
+        </div>
+
+    <div id="payrollEmployeeEditor" hidden>
+        <button id="payrollBackToOverview" class="btn btn-sm btn-outline-secondary mb-3" type="button"><i class="fas fa-arrow-left mr-1" aria-hidden="true"></i>Kembali ke daftar</button>
+
     <section class="kj-panel mb-4" aria-labelledby="employeePickerTitle">
         <div class="kj-panel-header">
             <div>
-                <h2 id="employeePickerTitle" class="kj-panel-title">1. Pilih karyawan</h2>
-                <p class="kj-panel-help">Cari berdasarkan nama, nomor karyawan, atau nomor login. Nominal gaji tidak ditampilkan dalam hasil pencarian.</p>
+                <h2 id="employeePickerTitle" class="kj-panel-title">Ganti karyawan untuk diedit</h2>
+                <p class="kj-panel-help">Cari berdasarkan nama, No. Karyawan, atau No. Pekerja.</p>
             </div>
             <span class="badge badge-light border px-3 py-2"><i class="fas fa-user-check text-info mr-1" aria-hidden="true"></i>Karyawan aktif</span>
         </div>
@@ -39,12 +81,12 @@
                 <div>
                     <label for="payrollEmployeeSelect">Karyawan terpilih <span class="text-danger">*</span></label>
                     <select id="payrollEmployeeSelect" class="custom-select" required disabled>
-                        <option value="">Memuat karyawan...</option>
+                        <option value="">Cari karyawan...</option>
                     </select>
                 </div>
                 <button class="btn btn-outline-info" id="payrollEmployeeSearchButton" type="button"><i class="fas fa-search mr-1" aria-hidden="true"></i>Cari</button>
             </div>
-            <div id="payrollEmployeeResults" class="small text-muted mt-2" role="status">Memuat karyawan aktif...</div>
+            <div id="payrollEmployeeResults" class="small text-muted mt-2" role="status">Cari karyawan untuk mengganti pilihan.</div>
         </div>
     </section>
 
@@ -55,7 +97,7 @@
     <div id="payrollEmployeeWorkspace" hidden>
         <section class="kj-employee-chip mb-4" aria-live="polite">
             <span class="kj-employee-avatar" aria-hidden="true"><i class="fas fa-user"></i></span>
-            <div><strong id="payrollEmployeeName">Karyawan terpilih</strong><span id="payrollEmployeeMeta" class="d-block small text-muted"></span></div>
+            <div><strong id="payrollEmployeeName" tabindex="-1">Karyawan terpilih</strong><span id="payrollEmployeeMeta" class="d-block small text-muted"></span></div>
         </section>
 
         <div class="row">
@@ -63,7 +105,7 @@
                 <section class="kj-summary-grid" aria-label="Ringkasan komponen karyawan">
                     <article class="kj-summary-card"><h3><i class="fas fa-wallet mr-2" aria-hidden="true"></i>Pendapatan tetap</h3><ul id="payrollFixedSummary" class="kj-summary-list"></ul></article>
                     <article class="kj-summary-card"><h3><i class="fas fa-shield-alt mr-2" aria-hidden="true"></i>BPJS &amp; Jamsostek</h3><ul id="payrollContributionSummary" class="kj-summary-list"></ul></article>
-                    <article class="kj-summary-card"><h3><i class="fas fa-calculator mr-2" aria-hidden="true"></i>Persiapan gross up</h3><ul id="payrollPreparationSummary" class="kj-summary-list"></ul><p class="small text-muted mt-2 mb-0">Belum ikut perhitungan payroll.</p></article>
+                    <article class="kj-summary-card"><h3><i class="fas fa-calculator mr-2" aria-hidden="true"></i>Potongan gross-up</h3><ul id="payrollGrossUpSummary" class="kj-summary-list"></ul><p class="small text-muted mt-2 mb-0">Potongan bertanda, BPJS/Jamsostek dari policy, dan PPh21 TER otomatis ditambahkan kembali di akhir payroll.</p></article>
                     <article class="kj-summary-card"><h3><i class="fas fa-plus-circle mr-2" aria-hidden="true"></i>Komponen lainnya</h3><ul id="payrollOtherSummary" class="kj-summary-list"></ul></article>
                     <article class="kj-summary-card"><h3><i class="fas fa-history mr-2" aria-hidden="true"></i>Riwayat perubahan</h3><ul id="payrollHistorySummary" class="kj-history-list"></ul><p class="small text-muted mt-2 mb-0">Aktor dan waktu pencatatan tersimpan di log audit.</p></article>
                 </section>
@@ -72,7 +114,7 @@
             <div class="col-xl-7 mb-4">
                 <section class="kj-panel" aria-labelledby="assignmentEditorTitle">
                     <div class="kj-panel-header">
-                        <div><h2 id="assignmentEditorTitle" class="kj-panel-title">2. Siapkan perubahan</h2><p class="kj-panel-help">Untuk membuat versi baru, gunakan tanggal mulai yang belum masuk payroll terkunci.</p></div>
+                    <div><h2 id="assignmentEditorTitle" class="kj-panel-title" tabindex="-1">Siapkan perubahan</h2><p class="kj-panel-help">Untuk membuat versi baru, gunakan tanggal mulai yang belum masuk payroll terkunci.</p></div>
                         <span class="badge badge-light border px-3 py-2">Satu kali simpan</span>
                     </div>
                     <div class="kj-panel-body">
@@ -95,7 +137,10 @@
             </div>
         </div>
     </div>
+    </div>
+    </section>
 
+    <section class="tab-pane fade" id="salaryCatalogPane" role="tabpanel" aria-labelledby="salaryCatalogTabLink" tabindex="0">
     <section class="kj-catalog-card mb-4" aria-labelledby="catalogTitle">
         <div class="kj-panel-header">
             <div><h2 id="catalogTitle" class="kj-panel-title">Katalog komponen dan level</h2><p class="kj-panel-help">Kelola pilihan yang dapat dipakai pada pengaturan karyawan. Data assignment dan histori tidak dihapus saat komponen diarsipkan.</p></div>
@@ -103,24 +148,27 @@
         </div>
         <div class="kj-table-wrap">
             <table id="salaryCatalogTable" class="table table-hover mb-0 w-100 kj-catalog-table">
-                <thead class="thead-light"><tr><th>Komponen</th><th>Kategori</th><th>Pengaturan</th><th>Status</th><th>Aksi</th></tr></thead>
+                <thead class="thead-light"><tr><th>Komponen</th><th>Kategori</th><th>Pengaturan</th><th>Gross-up</th><th>Status</th><th>Aksi</th></tr></thead>
                 <tbody>
                 @forelse ($components as $component)
                     <tr>
                         <td><strong>{{ $component->name }}</strong><small class="d-block text-muted">{{ $component->code }}</small></td>
-                        <td>{{ ['base_salary'=>'Gaji pokok','position_allowance'=>'Tunjangan jabatan','transport_allowance'=>'Tunjangan transport','bpjs'=>'BPJS','jamsostek'=>'Jamsostek','regular_income_gross_up'=>'Regular income gross up','other'=>'Tunjangan lainnya'][$component->category] ?? $component->category }}</td>
+                        <td>{{ ['base_salary'=>'Gaji pokok','position_allowance'=>'Tunjangan jabatan','transport_allowance'=>'Tunjangan transport','bpjs'=>'BPJS','jamsostek'=>'Jamsostek','regular_income_gross_up'=>'Penghasilan gross-up','other'=>'Tunjangan lainnya'][$component->category] ?? $component->category }}</td>
                         <td>{{ $component->assignment_mode === 'level' ? ($component->level_count . ' level') : 'Per karyawan' }}</td>
+                        <td>{{ (int) ($component->include_in_gross_up ?? 0) === 1 ? 'Ya' : 'Tidak' }}</td>
                         <td><span class="kj-status {{ (int) $component->active === 1 ? 'kj-status-active' : 'kj-status-archived' }}">{{ (int) $component->active === 1 ? 'Aktif' : 'Diarsipkan' }}</span></td>
                         <td class="text-nowrap">{{ $component->assignment_mode === 'level' ? 'Gunakan tombol tambah level setelah data dimuat.' : 'Nominal diatur pada karyawan.' }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="kj-empty">Belum ada komponen gaji. Tambahkan komponen pertama untuk memulai.</td></tr>
+                    <tr><td colspan="6" class="kj-empty">Belum ada komponen gaji. Tambahkan komponen pertama untuk memulai.</td></tr>
                 @endforelse
                 </tbody>
             </table>
         </div>
     </section>
+    </section>
 
+    <section class="tab-pane fade" id="salaryTaxPane" role="tabpanel" aria-labelledby="salaryTaxTabLink" tabindex="0">
     <section class="kj-catalog-card mb-4" aria-labelledby="taxBracketTitle">
         <div class="kj-panel-header">
             <div><h2 id="taxBracketTitle" class="kj-panel-title">Acuan pajak TER bulanan</h2><p class="kj-panel-help">Acuan berdasarkan status PTKP dan rentang penghasilan bruto. PTKP 0 tidak dikenakan pajak.</p></div>
@@ -128,6 +176,8 @@
         </div>
         <div class="kj-table-wrap"><table id="taxBracketTable" class="table table-hover mb-0 w-100"><thead class="thead-light"><tr><th>PTKP</th><th>Bruto minimum</th><th>Bruto maksimum</th><th>Tarif</th><th>Berlaku</th><th>Status</th>@if ($canManageTax ?? false)<th>Aksi</th>@endif</tr></thead><tbody>@forelse (($tax_brackets ?? []) as $bracket)<tr><td>{{ $bracket->ptkp_status }}</td><td>Rp {{ number_format((float) $bracket->gross_min, 0, ',', '.') }}</td><td>{{ $bracket->gross_max === null ? 'Tanpa batas' : 'Rp '.number_format((float) $bracket->gross_max, 0, ',', '.') }}</td><td>{{ rtrim(rtrim(number_format((float) $bracket->rate_percent, 4, ',', '.'), '0'), ',') }}%</td><td>{{ $bracket->effective_from }} s/d {{ $bracket->effective_until ?: 'selanjutnya' }}</td><td><span class="kj-status {{ (int) $bracket->active === 1 ? 'kj-status-active' : 'kj-status-archived' }}">{{ (int) $bracket->active === 1 ? 'Aktif' : 'Diarsipkan' }}</span></td>@if ($canManageTax ?? false)<td><button type="button" class="btn btn-sm btn-outline-info edit-tax-bracket" data-id="{{ (int) $bracket->id }}">Edit</button> <button type="button" class="btn btn-sm btn-outline-danger archive-tax-bracket" data-id="{{ (int) $bracket->id }}">Arsipkan</button></td>@endif</tr>@empty<tr><td colspan="7" class="kj-empty">Belum ada acuan pajak.</td></tr>@endforelse</tbody></table></div>
     </section>
+    </section>
+    </div>
 </div>
 @endsection
 
@@ -135,11 +185,12 @@
 @if ($canManageComponents ?? false)
 <div class="modal fade" id="salaryComponentModal" tabindex="-1" role="dialog" aria-labelledby="salaryComponentModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document"><form class="modal-content" id="salaryComponentForm" novalidate>
-        <div class="modal-header"><div><h2 class="modal-title h5" id="salaryComponentModalTitle">Tambah komponen gaji</h2><small class="text-muted">Gunakan nama yang mudah dipahami oleh pengelola payroll.</small></div><button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button></div>
+        <div class="modal-header"><div><h2 class="modal-title h5" id="salaryComponentModalTitle">Tambah komponen gaji</h2><small class="text-muted">Tentukan apakah potongan karyawan akan diganti melalui gross-up.</small></div><button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button></div>
         <div class="modal-body"><input type="hidden" name="_hrd_csrf" value="{{ $csrf }}"><input type="hidden" name="id">
             <div class="form-row"><div class="form-group col-md-4"><label for="salaryComponentCode">Kode *</label><input id="salaryComponentCode" class="form-control" name="code" required pattern="[a-z][a-z0-9_]{2,59}"><div class="invalid-feedback" data-field-error>Gunakan huruf kecil, angka, dan garis bawah.</div></div><div class="form-group col-md-8"><label for="salaryComponentName">Nama komponen *</label><input id="salaryComponentName" class="form-control" name="name" required maxlength="120"><div class="invalid-feedback" data-field-error>Isi nama komponen.</div></div></div>
-            <div class="form-row"><div class="form-group col-md-6"><label for="salaryComponentCategory">Kategori *</label><select id="salaryComponentCategory" class="custom-select" name="category" required><option value="other">Tunjangan lainnya</option><option value="base_salary">Gaji pokok</option><option value="position_allowance">Tunjangan jabatan</option><option value="transport_allowance">Tunjangan transport</option><option value="bpjs">BPJS</option><option value="jamsostek">Jamsostek</option><option value="regular_income_gross_up">Regular income gross up (persiapan)</option></select></div><div class="form-group col-md-6"><label for="salaryComponentType">Jenis</label><select id="salaryComponentType" class="custom-select" name="type"><option value="earning">Tambahan penghasilan</option><option value="deduction">Potongan</option></select></div></div>
+            <div class="form-row"><div class="form-group col-md-6"><label for="salaryComponentCategory">Kategori *</label><select id="salaryComponentCategory" class="custom-select" name="category" required><option value="other">Tunjangan lainnya</option><option value="base_salary">Gaji pokok</option><option value="position_allowance">Tunjangan jabatan</option><option value="transport_allowance">Tunjangan transport</option><option value="bpjs">BPJS</option><option value="jamsostek">Jamsostek</option></select></div><div class="form-group col-md-6"><label for="salaryComponentType">Jenis</label><select id="salaryComponentType" class="custom-select" name="type"><option value="earning">Tambahan penghasilan</option><option value="deduction">Potongan</option></select></div></div>
             <div class="form-row"><div class="form-group col-md-6"><label for="salaryComponentDefaultAmount">Nominal default</label><input id="salaryComponentDefaultAmount" class="form-control" type="number" min="0" step="0.01" name="default_amount" value="0"><small class="form-text text-muted">Dipakai sebagai saran awal untuk komponen nominal per karyawan.</small></div><div class="form-group col-md-6 d-flex align-items-center pt-3"><div class="custom-control custom-checkbox"><input id="salaryComponentTaxable" class="custom-control-input" type="checkbox" name="taxable" value="1"><label class="custom-control-label" for="salaryComponentTaxable">Masuk dasar pajak</label></div><input type="hidden" name="is_fixed" value="1"></div></div>
+            <div class="form-group mb-0"><input type="hidden" name="include_in_gross_up" value="0"><div class="custom-control custom-checkbox"><input id="salaryComponentGrossUp" class="custom-control-input" type="checkbox" name="include_in_gross_up" value="1"><label class="custom-control-label" for="salaryComponentGrossUp">Masukkan potongan ini ke gross-up</label></div><small class="form-text text-muted">Nilai potongan karyawan ditambahkan kembali sebagai satu baris penghasilan gross-up. Kontribusi perusahaan tidak menambah gross-up.</small></div>
         </div>
         <div class="modal-footer"><button type="button" class="btn btn-light" data-dismiss="modal">Batal</button><button class="btn btn-info" type="submit">Simpan komponen</button></div>
     </form></div>

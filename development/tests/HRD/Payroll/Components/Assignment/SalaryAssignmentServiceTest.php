@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\HRD\Payroll\Components\Assignment;
 
 use app\HRD\Contracts\HrConflictException;
+use app\HRD\Contracts\HrValidationException;
 use app\HRD\Modules\Payroll\Components\Assignment\Repositories\SalaryAssignmentRepository;
 use app\HRD\Modules\Payroll\Components\Assignment\Services\SalaryAssignmentService;
 use app\HRD\Modules\Payroll\Components\Repositories\SalaryComponentRepository;
@@ -98,6 +99,135 @@ final class SalaryAssignmentServiceTest extends TestCase
         }
     }
 
+    public function testOverviewGroupsEffectiveAssignmentsAndIncludesEmployeesWithoutComponents(): void
+    {
+        $connection = new SalaryAssignmentFakeConnection();
+        $connection->overviewEmployees = [
+            (object) ['id' => 21, 'nama' => 'Ayu UAT', 'employee_number' => 'EMP-21', 'nomorPekerja' => 'WK-21'],
+            (object) ['id' => 22, 'nama' => 'Bima UAT', 'employee_number' => 'EMP-22', 'nomorPekerja' => 'WK-22'],
+        ];
+        $connection->overviewTotal = 2;
+        $connection->overviewAssignments = [
+            $this->overviewAssignment(21, 'base_salary', 'Gaji pokok', 'earning', 'employee_earning', 0, '1200000', '2020-01-01', null, 'Staff 1'),
+            $this->overviewAssignment(21, 'loan', 'Angsuran', 'deduction', 'employee_deduction', 0, '25000', '2020-01-01'),
+            $this->overviewAssignment(21, 'bpjs_employee', 'BPJS Karyawan', 'deduction', 'employee_deduction', 1, '50000', '2020-01-01'),
+            $this->overviewAssignment(21, 'bpjs_company', 'BPJS Perusahaan', 'deduction', 'employer_contribution', 1, '75000', '2020-01-01'),
+            $this->overviewAssignment(21, 'expired', 'Komponen lama', 'earning', 'employee_earning', 0, '90000', '2020-01-01', '2020-01-31'),
+            $this->overviewAssignment(21, 'future', 'Komponen mendatang', 'earning', 'employee_earning', 0, '95000', '2099-01-01'),
+        ];
+
+        $overview = $this->service($connection)->overview(['q' => '', 'limit' => 25, 'offset' => 0]);
+
+        self::assertSame(2, $overview['total']);
+        self::assertCount(2, $overview['items']);
+        self::assertCount(1, $overview['items'][0]['groups']['income']);
+        self::assertSame('Staff 1', $overview['items'][0]['groups']['income'][0]->level_name);
+        self::assertCount(1, $overview['items'][0]['groups']['deductions']);
+        self::assertSame('loan', $overview['items'][0]['groups']['deductions'][0]->component_code);
+        self::assertCount(1, $overview['items'][0]['groups']['gross_up']);
+        self::assertSame('bpjs_employee', $overview['items'][0]['groups']['gross_up'][0]->component_code);
+        self::assertCount(1, $overview['items'][0]['groups']['contributions']);
+        self::assertSame('bpjs_company', $overview['items'][0]['groups']['contributions'][0]->component_code);
+        self::assertSame([], $overview['items'][1]['groups']['income']);
+        self::assertSame([], $overview['items'][1]['groups']['deductions']);
+        self::assertSame([], $overview['items'][1]['groups']['gross_up']);
+        self::assertSame([], $overview['items'][1]['groups']['contributions']);
+
+        $assignmentSql = implode("\n", array_filter($connection->queries, static fn (string $query): bool => str_contains($query, 'FROM hr_employee_compensations ec') && str_contains($query, ' IN (')));
+        self::assertStringContainsString('ec.status = ?', $assignmentSql);
+        self::assertStringContainsString('ec.effective_from <= ?', $assignmentSql);
+        self::assertStringContainsString('COALESCE(ec.effective_until, ?) >= ?', $assignmentSql);
+    }
+
+    public function testOverviewUsesTwentyFiveRowsAndAppliesSearchAndOffset(): void
+    {
+        $connection = new SalaryAssignmentFakeConnection();
+        $connection->overviewEmployees = [
+            (object) ['id' => 46, 'nama' => 'Karyawan 26 UAT', 'employee_number' => 'EMP-26', 'nomorPekerja' => 'WK-26'],
+        ];
+        $connection->overviewTotal = 26;
+
+        $overview = $this->service($connection)->overview([
+            'q' => 'UAT',
+            'limit' => 25,
+            'offset' => 25,
+        ]);
+
+        self::assertSame(26, $overview['total']);
+        self::assertSame(25, $overview['limit']);
+        self::assertSame(25, $overview['offset']);
+        self::assertSame('UAT', $overview['q']);
+        self::assertCount(1, $overview['items']);
+        self::assertSame(46, $overview['items'][0]['id']);
+        self::assertStringContainsString('LIMIT 25 OFFSET 25', $connection->queries[0]);
+        self::assertSame('UAT', $connection->parameters[0][1]);
+        self::assertSame('%UAT%', $connection->parameters[0][2]);
+    }
+
+    public function testOverviewRejectsPageSizeAboveTwentyFive(): void
+    {
+        $connection = new SalaryAssignmentFakeConnection();
+
+        try {
+            $this->service($connection)->overview(['limit' => 26, 'offset' => 0]);
+            self::fail('Page size above 25 must be rejected.');
+        } catch (HrValidationException $exception) {
+            self::assertSame('Parameter halaman tidak valid.', $exception->getMessage());
+        }
+
+        self::assertSame([], $connection->queries);
+    }
+
+    public function testOverviewReturnsEmptyPageWithoutFetchingAssignments(): void
+    {
+        $connection = new SalaryAssignmentFakeConnection();
+        $connection->overviewTotal = 0;
+
+        $overview = $this->service($connection)->overview([
+            'q' => 'NO-MATCH',
+            'limit' => 25,
+            'offset' => 25,
+        ]);
+
+        self::assertSame([], $overview['items']);
+        self::assertSame(0, $overview['total']);
+        self::assertSame('NO-MATCH', $overview['q']);
+        self::assertSame(25, $overview['offset']);
+        self::assertSame([], array_filter(
+            $connection->queries,
+            static fn (string $query): bool => str_contains($query, 'FROM hr_employee_compensations ec') && str_contains($query, ' IN (')
+        ));
+    }
+
+    private function overviewAssignment(
+        int $employeeId,
+        string $code,
+        string $name,
+        string $type,
+        string $treatment,
+        int $grossUp,
+        string $amount,
+        string $from,
+        ?string $until = null,
+        ?string $levelName = null
+    ): object {
+        return (object) [
+            'id' => 1,
+            'employee_id' => $employeeId,
+            'component_code' => $code,
+            'component_name' => $name,
+            'category' => $code === 'base_salary' ? 'base_salary' : 'other',
+            'type' => $type,
+            'treatment' => $treatment,
+            'include_in_gross_up' => $grossUp,
+            'amount' => $amount,
+            'effective_from' => $from,
+            'effective_until' => $until,
+            'status' => 'active',
+            'level_name' => $levelName,
+        ];
+    }
+
     private function service(SalaryAssignmentFakeConnection $connection): SalaryAssignmentService
     {
         return new SalaryAssignmentService(
@@ -132,10 +262,37 @@ final class SalaryAssignmentFakeConnection
     /** @var list<object> */
     public array $overlaps = [];
     public ?object $idempotent = null;
+    /** @var list<object> */
+    public array $overviewEmployees = [];
+    /** @var list<object> */
+    public array $overviewAssignments = [];
+    public int $overviewTotal = 0;
+    /** @var list<string> */
+    public array $queries = [];
+    /** @var list<list<mixed>> */
+    public array $parameters = [];
     private bool $transaction = false;
 
     public function run(string $sql, mixed ...$params): array
     {
+        $this->queries[] = $sql;
+        $this->parameters[] = $params;
+        if (str_contains($sql, 'COUNT(*) total') && str_contains($sql, 'FROM hr_employees e')) {
+            return [(object) ['total' => $this->overviewTotal]];
+        }
+        if (str_contains($sql, 'FROM hr_employees e') && str_contains($sql, ' OFFSET ')) {
+            return $this->overviewEmployees;
+        }
+        if (str_contains($sql, 'FROM hr_employee_compensations ec') && str_contains($sql, ' IN (')) {
+            $ids = array_map('intval', array_slice($params, 0, max(0, count($params) - 4)));
+            $asOf = (string) ($params[count($ids) + 1] ?? date('Y-m-d'));
+            return array_values(array_filter($this->overviewAssignments, static function (object $assignment) use ($ids, $asOf): bool {
+                return in_array((int) $assignment->employee_id, $ids, true)
+                    && (string) $assignment->status === 'active'
+                    && (string) $assignment->effective_from <= $asOf
+                    && ($assignment->effective_until === null || (string) $assignment->effective_until >= $asOf);
+            }));
+        }
         if (str_contains($sql, 'FROM hr_employees e')) {
             return [(object) ['id' => 21, 'idAnggota' => 1, 'employee_number' => 'EMP-21', 'employment_status' => 'active', 'join_date' => '2026-01-01', 'nama' => 'Demo', 'email' => 'demo@example.test', 'nomorPekerja' => 'EMP-21', 'noAnggota' => null]];
         }
