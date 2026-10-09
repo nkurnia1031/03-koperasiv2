@@ -56,6 +56,60 @@ final class SalaryAssignmentService
         ];
     }
 
+    /** @return array{items:list<array<string,mixed>>,total:int,limit:int,offset:int,q:string,as_of:string} */
+    public function overview(array $input): array
+    {
+        $query = trim((string) ($input['q'] ?? $input['search'] ?? ''));
+        $limit = $this->boundedInt($input['limit'] ?? 25, 1, 25, 'limit');
+        $offset = $this->boundedInt($input['offset'] ?? 0, 0, 1000000, 'offset');
+        $asOf = date('Y-m-d');
+        $employees = $this->assignments->overviewEmployees($query, $limit, $offset);
+        $employeeIds = array_map(static fn (object $employee): int => (int) $employee->id, $employees);
+        $items = [];
+        foreach ($employees as $employee) {
+            $id = (int) $employee->id;
+            $items[$id] = [
+                'id' => $id,
+                'nama' => (string) ($employee->nama ?? ''),
+                'employee_number' => (string) ($employee->employee_number ?? ''),
+                'nomorPekerja' => (string) ($employee->nomorPekerja ?? ''),
+                'groups' => [
+                    'income' => [],
+                    'deductions' => [],
+                    'gross_up' => [],
+                    'contributions' => [],
+                ],
+            ];
+        }
+
+        foreach ($this->assignments->effectiveAssignmentsForEmployees($employeeIds, $asOf) as $assignment) {
+            $employeeId = (int) ($assignment->employee_id ?? 0);
+            if (!isset($items[$employeeId])) {
+                continue;
+            }
+
+            $treatment = (string) ($assignment->treatment ?? 'employee_earning');
+            if ($treatment === 'employer_contribution') {
+                $group = 'contributions';
+            } elseif ($treatment === 'employee_deduction' || (string) ($assignment->type ?? '') === 'deduction') {
+                $group = (int) ($assignment->include_in_gross_up ?? 0) === 1 ? 'gross_up' : 'deductions';
+            } else {
+                $group = 'income';
+            }
+
+            $items[$employeeId]['groups'][$group][] = $assignment;
+        }
+
+        return [
+            'items' => array_values($items),
+            'total' => $this->assignments->overviewEmployeeCount($query),
+            'limit' => $limit,
+            'offset' => $offset,
+            'q' => $query,
+            'as_of' => $asOf,
+        ];
+    }
+
     /** @return array{employee_id:int,ids:list<int>,assignments:list<object>} */
     public function save(array $input, int $actorId): array
     {

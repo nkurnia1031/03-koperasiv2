@@ -16,7 +16,7 @@ final class SalaryComponentRepository
         $where = $includeArchived ? '' : 'WHERE c.deleted_at IS NULL';
 
         return $this->connection->run(
-            "SELECT c.id, c.code, c.name, c.type, c.taxable, c.is_fixed, c.default_amount,
+            "SELECT c.id, c.code, c.name, c.type, c.taxable, c.include_in_gross_up, c.is_fixed, c.default_amount,
                     c.category, c.assignment_mode, c.calculation_basis, c.active, c.deleted_at,
                     (SELECT COUNT(*) FROM hr_salary_component_levels l
                      WHERE l.component_id = c.id AND l.deleted_at IS NULL) level_count
@@ -51,7 +51,7 @@ final class SalaryComponentRepository
     public function component(int $id): ?object
     {
         return $this->first($this->connection->run(
-            'SELECT id, code, name, type, taxable, is_fixed, default_amount, category, assignment_mode, calculation_basis, active, deleted_at
+            'SELECT id, code, name, type, taxable, include_in_gross_up, is_fixed, default_amount, category, assignment_mode, calculation_basis, active, deleted_at
              FROM hr_salary_components WHERE id = ? LIMIT 1',
             $id
         ));

@@ -25,14 +25,14 @@ final class EmployeeProfileService
     public function profile(int $actorId): ?object
     {
         $this->permissions->assertAllowed($actorId, 'hrd.ess.self');
-        return $this->employees->employeeForActor($actorId);
+        return $this->employees->profileForActor($actorId);
     }
 
     /** @param array<string, mixed> $input */
     public function updateOwnProfile(int $actorId, array $input): object
     {
         $this->permissions->assertAllowed($actorId, 'hrd.ess.self');
-        $employee = $this->employees->employeeForActor($actorId);
+        $employee = $this->employees->profileForActor($actorId);
         if (!$employee) {
             throw new HrValidationException('Profil HRIS tidak ditemukan atau status hubungan kerjanya sudah berakhir. Hubungi HRD.');
         }
@@ -53,6 +53,8 @@ final class EmployeeProfileService
                     'nama' => $data['name'],
                     'email' => $data['email'],
                     'noTelepon' => $data['phone'],
+                    'noKTP' => $data['national_id'],
+                    'npwp' => $data['npwp'],
                     'tempatLahir' => $data['birth_place'],
                     'tanggalLahir' => $data['birth_date'],
                     'alamat' => $data['address'],
@@ -62,7 +64,6 @@ final class EmployeeProfileService
                     'kodePos' => $data['postal_code'],
                     'namaIbuKandung' => $data['mother_name'],
                     'namaAhliWaris' => $data['heir_name'],
-                    'hubunganAhliWaris' => $data['heir_relationship'],
                     'statusPerkawinan' => $data['marital_status'],
                     'statusTempatTinggal' => $data['residence_status'],
                     'jk' => $data['gender'],
@@ -75,6 +76,9 @@ final class EmployeeProfileService
                 $this->connection->update('hr_employees', [
                     'emergency_name' => $data['emergency_name'],
                     'emergency_phone' => $data['emergency_phone'],
+                    'bank_name' => $data['bank_name'],
+                    'bank_account_number' => $data['bank_account_number'],
+                    'bank_account_holder' => $data['bank_account_holder'],
                     'updated_at' => date('Y-m-d H:i:s'),
                 ], ['id' => (int) $employee->id]);
                 $this->connection->insert('hr_audit_logs', [
@@ -87,8 +91,9 @@ final class EmployeeProfileService
                     'after_payload' => json_encode([
                         'fields' => [
                             'name', 'email', 'phone', 'birth_place', 'birth_date', 'photo',
+                            'national_id', 'npwp', 'bank_name', 'bank_account_number', 'bank_account_holder',
                             'address', 'village', 'district', 'city', 'postal_code',
-                            'mother_name', 'heir_name', 'heir_relationship', 'marital_status',
+                            'mother_name', 'heir_name', 'marital_status',
                             'residence_status', 'gender', 'religion', 'education',
                             'emergency_name', 'emergency_phone',
                         ],
@@ -104,7 +109,7 @@ final class EmployeeProfileService
         if ($photo !== null && !empty($employee->foto) && $employee->foto !== $photo) {
             $this->imageStorage()->delete((string) $employee->foto);
         }
-        return $this->employees->employeeForActor($actorId)
+        return $this->employees->profileForActor($actorId)
             ?? throw new HrValidationException('Profil belum dapat dimuat kembali.');
     }
 
@@ -115,6 +120,8 @@ final class EmployeeProfileService
         $name = trim((string) ($input['name'] ?? ''));
         $email = strtolower(trim((string) ($input['email'] ?? '')));
         $phone = trim((string) ($input['phone'] ?? ''));
+        $nationalId = trim((string) ($input['national_id'] ?? ''));
+        $npwp = trim((string) ($input['npwp'] ?? ''));
         $birthPlace = trim((string) ($input['birth_place'] ?? ''));
         $birthDate = trim((string) ($input['birth_date'] ?? ''));
         $address = trim((string) ($input['address'] ?? ''));
@@ -124,7 +131,6 @@ final class EmployeeProfileService
         $postalCode = trim((string) ($input['postal_code'] ?? ''));
         $motherName = trim((string) ($input['mother_name'] ?? ''));
         $heirName = trim((string) ($input['heir_name'] ?? ''));
-        $heirRelationship = trim((string) ($input['heir_relationship'] ?? ''));
         $maritalStatus = trim((string) ($input['marital_status'] ?? ''));
         $residenceStatus = trim((string) ($input['residence_status'] ?? ''));
         $gender = trim((string) ($input['gender'] ?? ''));
@@ -132,6 +138,9 @@ final class EmployeeProfileService
         $education = trim((string) ($input['education'] ?? ''));
         $emergencyName = trim((string) ($input['emergency_name'] ?? ''));
         $emergencyPhone = trim((string) ($input['emergency_phone'] ?? ''));
+        $bankName = trim((string) ($input['bank_name'] ?? ''));
+        $bankAccountNumber = trim((string) ($input['bank_account_number'] ?? ''));
+        $bankAccountHolder = trim((string) ($input['bank_account_holder'] ?? ''));
         if ($name === '' || mb_strlen($name) > 160) $errors['name'][] = 'Nama wajib diisi dan maksimal 160 karakter.';
         if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 190) $errors['email'][] = 'Gunakan alamat email yang valid.';
         foreach ([
@@ -140,9 +149,13 @@ final class EmployeeProfileService
             'district' => [$district, 255, 'Kecamatan'],
             'city' => [$city, 255, 'Kota/kabupaten'],
             'postal_code' => [$postalCode, 32, 'Kode pos'],
+            'national_id' => [$nationalId, 32, 'No. KTP'],
+            'npwp' => [$npwp, 32, 'NPWP'],
+            'bank_name' => [$bankName, 255, 'Nama bank'],
+            'bank_account_number' => [$bankAccountNumber, 255, 'Nomor rekening'],
+            'bank_account_holder' => [$bankAccountHolder, 255, 'Nama pemilik rekening'],
             'mother_name' => [$motherName, 255, 'Nama ibu kandung'],
             'heir_name' => [$heirName, 255, 'Nama ahli waris'],
-            'heir_relationship' => [$heirRelationship, 255, 'Hubungan ahli waris'],
             'marital_status' => [$maritalStatus, 255, 'Status perkawinan'],
             'residence_status' => [$residenceStatus, 255, 'Status tempat tinggal'],
             'gender' => [$gender, 255, 'Jenis kelamin'],
@@ -166,6 +179,8 @@ final class EmployeeProfileService
             'name' => $name,
             'email' => $email,
             'phone' => $phone !== '' ? $phone : null,
+            'national_id' => $nationalId !== '' ? $nationalId : null,
+            'npwp' => $npwp !== '' ? $npwp : null,
             'birth_place' => $birthPlace !== '' ? $birthPlace : null,
             'birth_date' => $birthDate !== '' ? $birthDate : null,
             'address' => $address !== '' ? $address : null,
@@ -175,7 +190,6 @@ final class EmployeeProfileService
             'postal_code' => $postalCode !== '' ? $postalCode : null,
             'mother_name' => $motherName !== '' ? $motherName : null,
             'heir_name' => $heirName !== '' ? $heirName : null,
-            'heir_relationship' => $heirRelationship !== '' ? $heirRelationship : null,
             'marital_status' => $maritalStatus !== '' ? $maritalStatus : null,
             'residence_status' => $residenceStatus !== '' ? $residenceStatus : null,
             'gender' => $gender !== '' ? $gender : null,
@@ -183,6 +197,9 @@ final class EmployeeProfileService
             'education' => $education !== '' ? $education : null,
             'emergency_name' => $emergencyName !== '' ? $emergencyName : null,
             'emergency_phone' => $emergencyPhone !== '' ? $emergencyPhone : null,
+            'bank_name' => $bankName !== '' ? $bankName : null,
+            'bank_account_number' => $bankAccountNumber !== '' ? $bankAccountNumber : null,
+            'bank_account_holder' => $bankAccountHolder !== '' ? $bankAccountHolder : null,
             'profile_photo_data' => $photoData,
         ];
     }

@@ -70,7 +70,6 @@ final class AttendanceService
             : $today;
         $schedule = $this->repository->scheduleContext((int) $employee->id, $workDate);
         $geofence = $this->validateGeofence($schedule, $metadata);
-        $this->validateAccuracy($metadata);
 
         return [
             'eligible' => true,
@@ -263,7 +262,6 @@ final class AttendanceService
         $latitude = $this->coordinate($metadata['latitude'] ?? null, -90, 90);
         $longitude = $this->coordinate($metadata['longitude'] ?? null, -180, 180);
         $accuracy = isset($metadata['accuracy']) && is_numeric($metadata['accuracy']) ? max(0, (float) $metadata['accuracy']) : null;
-        $this->validateAccuracy($metadata);
         $qrAction = in_array($metadata['qr_action'] ?? null, ['check_in','check_out'], true) ? $metadata['qr_action'] : null;
         $qrSource = $qrAction !== null || ($metadata['qr_source'] ?? null) === 'qr';
         $this->connection->insert('hr_attendance_logs', [
@@ -289,20 +287,6 @@ final class AttendanceService
         $value = (float) $value;
         if ($value < $min || $value > $max) throw new HrValidationException('Koordinat perangkat tidak valid.');
         return $value;
-    }
-
-    private function validateAccuracy(array $metadata): void
-    {
-        $accuracy = isset($metadata['accuracy']) && is_numeric($metadata['accuracy'])
-            ? max(0, (float) $metadata['accuracy'])
-            : null;
-        $maxAccuracy = (float) ($_ENV['HRD_MAX_GPS_ACCURACY'] ?? getenv('HRD_MAX_GPS_ACCURACY') ?: 100);
-        if ($accuracy !== null && $accuracy > $maxAccuracy) {
-            throw new HrValidationException(
-                'Akurasi lokasi terlalu rendah untuk absensi.',
-                ['location' => ['Akurasi saat ini ' . round($accuracy) . ' meter; maksimum ' . round($maxAccuracy) . ' meter.']]
-            );
-        }
     }
 
     private function deviceAt(mixed $value): ?string

@@ -62,11 +62,15 @@ final class SalaryComponentService
         }
         $calculationBasis = $category === 'overtime' ? 'hourly' : 'monthly';
         $taxable = $this->boolean($input['taxable'] ?? false);
+        $includeInGrossUp = $this->boolean($input['include_in_gross_up'] ?? false);
+        if ($includeInGrossUp && $type !== 'deduction') {
+            throw new HrValidationException('Hanya komponen potongan yang dapat dimasukkan ke gross-up.', ['include_in_gross_up' => ['Pilih jenis Potongan untuk menggunakan gross-up.']]);
+        }
         $isFixed = $this->boolean($input['is_fixed'] ?? true);
         $defaultAmount = $this->amount($input['default_amount'] ?? 0, 'default_amount');
         $active = $category === 'regular_income_gross_up' ? 0 : 1;
 
-        return (int) $this->transactions->run(function () use ($id, $code, $name, $category, $assignmentMode, $calculationBasis, $type, $taxable, $isFixed, $defaultAmount, $active, $actorId): int {
+        return (int) $this->transactions->run(function () use ($id, $code, $name, $category, $assignmentMode, $calculationBasis, $type, $taxable, $includeInGrossUp, $isFixed, $defaultAmount, $active, $actorId): int {
             $existing = $id !== null ? $this->repository->component($id) : null;
             if ($id !== null && $existing === null) {
                 throw new HrValidationException('Komponen gaji tidak ditemukan.');
@@ -90,6 +94,7 @@ final class SalaryComponentService
                 'name' => $name,
                 'type' => $type,
                 'taxable' => $taxable ? 1 : 0,
+                'include_in_gross_up' => $includeInGrossUp ? 1 : 0,
                 'is_fixed' => $isFixed ? 1 : 0,
                 'default_amount' => $defaultAmount,
                 'category' => $category,

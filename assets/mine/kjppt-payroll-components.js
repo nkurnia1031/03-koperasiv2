@@ -6,21 +6,36 @@
 
     const csrf = page.dataset.csrf || '';
     const catalog = window.KJPPT_SALARY_CATALOG || { components: [], levels: [] };
+    const overviewApi = page.dataset.overviewApi || 'HRD-Payroll-Employee-Overview-Api';
     const employeeOptionsApi = page.dataset.employeeOptionsApi || 'HRD-Payroll-Employee-Options-Api';
     const assignmentApi = page.dataset.assignmentApi || 'HRD-Payroll-Employee-Compensation-Api';
     const assignmentCrud = page.dataset.assignmentCrud || 'HRD-Payroll-Employee-Compensation-CRUD';
     const assignmentArchive = page.dataset.assignmentArchive || 'HRD-Payroll-Employee-Compensation-Archive';
     const canManageComponents = page.dataset.canManageComponents === '1';
     const canManageTax = page.dataset.canManageTax === '1';
+    const canManageAssignments = page.dataset.canManageAssignments === '1';
     const state = {
         employeeId: null,
         summary: null,
+        overview: { query: '', limit: 25, offset: 0, total: 0, loading: false, request: 0 },
+        overviewItems: [],
         rowSequence: 0,
         requestSequence: 0,
         employeeLoading: false,
         summaryLoading: false
     };
 
+    const overviewContent = page.querySelector('#payrollOverviewContent');
+    const employeeEditor = page.querySelector('#payrollEmployeeEditor');
+    const overviewSearch = page.querySelector('#payrollOverviewSearch');
+    const overviewSearchButton = page.querySelector('#payrollOverviewSearchButton');
+    const overviewStatus = page.querySelector('#payrollOverviewStatus');
+    const overviewTableBody = page.querySelector('#payrollOverviewTableBody');
+    const overviewCards = page.querySelector('#payrollOverviewCards');
+    const overviewPage = page.querySelector('#payrollOverviewPage');
+    const overviewPrevious = page.querySelector('#payrollOverviewPrevious');
+    const overviewNext = page.querySelector('#payrollOverviewNext');
+    const backToOverview = page.querySelector('#payrollBackToOverview');
     const employeeSearch = page.querySelector('#payrollEmployeeSearch');
     const employeeSelect = page.querySelector('#payrollEmployeeSelect');
     const employeeSearchButton = page.querySelector('#payrollEmployeeSearchButton');
@@ -40,8 +55,9 @@
         transport_allowance: 'Tunjangan transport',
         bpjs: 'BPJS',
         jamsostek: 'Jamsostek',
+        overtime: 'Lembur',
         other: 'Komponen lainnya',
-        regular_income_gross_up: 'Regular income gross up'
+        regular_income_gross_up: 'Penghasilan gross-up'
     };
 
     function categoryFor(item) {
@@ -200,6 +216,140 @@
         return [employee.nama, employee.employee_number, employee.nomorPekerja].filter(Boolean).join(' — ');
     }
 
+    function overviewComponents(items) {
+        if (!items || !items.length) return '<span class="kj-overview-empty">Belum ada</span>';
+        return '<ul class="kj-overview-components-list">' + items.map(function (item) {
+            const level = item.level_name || item.level_code;
+            return '<li><span><strong>' + escapeHtml(item.component_name || item.component_code || 'Komponen gaji') + '</strong>'
+                + (level ? '<small>Level ' + escapeHtml(level) + '</small>' : '')
+                + '</span><b>' + money(item.amount) + '</b></li>';
+        }).join('') + '</ul>';
+    }
+
+    function overviewIdentity(employee) {
+        const details = [];
+        if (employee.employee_number) details.push('No. Karyawan: ' + employee.employee_number);
+        if (employee.nomorPekerja) details.push('No. Pekerja: ' + employee.nomorPekerja);
+        return '<strong>' + escapeHtml(employee.nama || 'Karyawan') + '</strong>'
+            + (details.length ? '<small>' + details.map(escapeHtml).join(' / ') + '</small>' : '');
+    }
+
+    function overviewGroup(title, items) {
+        return '<section class="kj-overview-mobile-group"><h4>' + escapeHtml(title) + '</h4>' + overviewComponents(items) + '</section>';
+    }
+
+    function renderOverview(data) {
+        const items = Array.isArray(data.items) ? data.items : [];
+        state.overviewItems = items;
+        state.overview.total = Number(data.total || 0);
+        state.overview.offset = Number(data.offset || 0);
+        state.overview.limit = Number(data.limit || state.overview.limit);
+
+        if (overviewTableBody) {
+            overviewTableBody.innerHTML = items.length ? items.map(function (employee) {
+                const groups = employee.groups || {};
+                const action = canManageAssignments
+                    ? '<button type="button" class="btn btn-sm btn-outline-info edit-employee-components" data-employee-id="' + Number(employee.id) + '" aria-label="Atur komponen untuk ' + escapeHtml(employee.nama) + '">Atur komponen</button>'
+                    : '<span class="text-muted small">Lihat saja</span>';
+                return '<tr><td class="kj-overview-employee">' + overviewIdentity(employee) + '</td>'
+                    + '<td>' + overviewComponents(groups.income) + '</td>'
+                    + '<td>' + overviewComponents(groups.deductions) + '</td>'
+                    + '<td>' + overviewComponents(groups.gross_up) + '</td>'
+                    + '<td>' + overviewComponents(groups.contributions) + '</td>'
+                    + '<td class="kj-overview-action">' + action + '</td></tr>';
+            }).join('') : '<tr><td colspan="6" class="kj-empty">' + (state.overview.query ? 'Tidak ada karyawan yang cocok dengan pencarian.' : 'Belum ada karyawan aktif.') + '</td></tr>';
+        }
+
+        if (overviewCards) {
+            overviewCards.innerHTML = items.length ? items.map(function (employee) {
+                const groups = employee.groups || {};
+                const action = canManageAssignments
+                    ? '<button type="button" class="btn btn-sm btn-outline-info edit-employee-components" data-employee-id="' + Number(employee.id) + '" aria-label="Atur komponen untuk ' + escapeHtml(employee.nama) + '">Atur komponen</button>'
+                    : '';
+                return '<article class="kj-overview-card"><header>' + overviewIdentity(employee) + '</header>'
+                    + overviewGroup('Pendapatan', groups.income)
+                    + overviewGroup('Potongan', groups.deductions)
+                    + overviewGroup('Gross-up', groups.gross_up)
+                    + overviewGroup('Kontribusi perusahaan', groups.contributions)
+                    + (action ? '<footer>' + action + '</footer>' : '')
+                    + '</article>';
+            }).join('') : '<div class="kj-empty">' + (state.overview.query ? 'Tidak ada karyawan yang cocok dengan pencarian.' : 'Belum ada karyawan aktif.') + '</div>';
+        }
+
+        const start = state.overview.total === 0 ? 0 : state.overview.offset + 1;
+        const end = Math.min(state.overview.offset + items.length, state.overview.total);
+        if (overviewStatus) {
+            overviewStatus.textContent = window.matchMedia('(max-width: 767.98px)').matches
+                ? start + '-' + end + ' / ' + state.overview.total + ' karyawan aktif · efektif hari ini'
+                : 'Menampilkan ' + start + '-' + end + ' dari ' + state.overview.total
+                    + ' karyawan aktif. Komponen efektif per ' + dateLabel(data.as_of || '');
+        }
+        const pageNumber = Math.floor(state.overview.offset / state.overview.limit) + 1;
+        const pageCount = Math.max(1, Math.ceil(state.overview.total / state.overview.limit));
+        if (overviewPage) overviewPage.textContent = 'Halaman ' + pageNumber + ' dari ' + pageCount;
+        if (overviewPrevious) overviewPrevious.disabled = state.overview.offset <= 0;
+        if (overviewNext) overviewNext.disabled = state.overview.offset + state.overview.limit >= state.overview.total;
+    }
+
+    function renderOverviewError(message) {
+        state.overviewItems = [];
+        if (overviewTableBody) overviewTableBody.innerHTML = '<tr><td colspan="6" class="kj-empty text-danger">' + escapeHtml(message) + '</td></tr>';
+        if (overviewCards) overviewCards.innerHTML = '<div class="kj-empty text-danger">' + escapeHtml(message) + '</div>';
+        if (overviewStatus) overviewStatus.textContent = 'Ringkasan karyawan tidak dapat dimuat.';
+    }
+
+    async function loadOverview() {
+        if (state.overview.loading) return false;
+        state.overview.loading = true;
+        const request = ++state.overview.request;
+        const params = new URLSearchParams({ q: state.overview.query, limit: String(state.overview.limit), offset: String(state.overview.offset) });
+        if (overviewStatus) overviewStatus.textContent = 'Memuat ringkasan karyawan...';
+        if (overviewSearchButton) overviewSearchButton.disabled = true;
+        if (overviewPrevious) overviewPrevious.disabled = true;
+        if (overviewNext) overviewNext.disabled = true;
+        try {
+            const payload = await requestJson(overviewApi + '?' + params.toString(), { headers: { Accept: 'application/json' } });
+            if (request !== state.overview.request) return false;
+            renderOverview(payload.data || {});
+            return true;
+        } catch (error) {
+            if (request === state.overview.request) {
+                renderOverviewError(error.message);
+                showMessage(error.status === 403 ? 'warning' : 'danger', error.message);
+            }
+            return false;
+        } finally {
+            state.overview.loading = false;
+            if (overviewSearchButton) overviewSearchButton.disabled = false;
+        }
+    }
+
+    function ensureEmployeeOption(employee) {
+        if (!employeeSelect || !employee) return;
+        const id = String(employee.id);
+        if (!Array.from(employeeSelect.options).some(function (option) { return option.value === id; })) {
+            employeeSelect.add(new Option(employeeText(employee), id));
+        }
+        employeeSelect.value = id;
+        employeeSelect.disabled = false;
+    }
+
+    async function openEmployeeEditor(employee) {
+        if (!canManageAssignments || !employee) return;
+        hideMessage();
+        ensureEmployeeOption(employee);
+        if (overviewContent) overviewContent.hidden = true;
+        if (employeeEditor) employeeEditor.hidden = false;
+        const loaded = await loadSummary(employee.id);
+        if (loaded) page.querySelector('#assignmentEditorTitle')?.focus();
+    }
+
+    function closeEmployeeEditor() {
+        if (employeeEditor) employeeEditor.hidden = true;
+        if (overviewContent) overviewContent.hidden = false;
+        page.querySelector('#payrollOverviewTitle')?.focus();
+    }
+
     function renderEmployeeOptions(items) {
         if (!employeeSelect) return;
         employeeSelect.innerHTML = '<option value="">Pilih karyawan aktif...</option>' + items.map(function (employee) {
@@ -254,7 +404,11 @@
         const groups = {
             fixed: active.filter(function (item) { return ['base_salary', 'position_allowance', 'transport_allowance'].indexOf(categoryFor(item)) !== -1; }),
             contributions: active.filter(function (item) { return ['bpjs', 'jamsostek'].indexOf(categoryFor(item)) !== -1; }),
-            preparation: active.filter(function (item) { return categoryFor(item) === 'regular_income_gross_up'; }),
+            grossUp: active.filter(function (item) {
+                return Number(item.include_in_gross_up) === 1
+                    && (item.type === 'deduction' || item.treatment === 'employee_deduction')
+                    && item.treatment !== 'employer_contribution';
+            }),
             other: active.filter(function (item) { return categoryFor(item) === 'other' || ['base_salary', 'position_allowance', 'transport_allowance', 'bpjs', 'jamsostek', 'regular_income_gross_up'].indexOf(categoryFor(item)) === -1; }),
             history: (summary.assignments || []).slice(0, 8)
         };
@@ -266,7 +420,7 @@
         ].filter(Boolean).join(' · ');
         renderSummaryList('payrollFixedSummary', groups.fixed, 'Belum ada pendapatan tetap.');
         renderSummaryList('payrollContributionSummary', groups.contributions, 'Belum ada BPJS atau Jamsostek khusus.');
-        renderSummaryList('payrollPreparationSummary', groups.preparation, 'Komponen gross up masih dicadangkan.');
+        renderSummaryList('payrollGrossUpSummary', groups.grossUp, 'Belum ada potongan karyawan yang dipilih untuk gross-up.');
         renderSummaryList('payrollOtherSummary', groups.other, 'Belum ada komponen tambahan.');
         renderHistory(groups.history);
         workspace.hidden = false;
@@ -386,10 +540,9 @@
             + (presets.length ? '<div class="kj-presets" aria-label="Nominal yang sering digunakan">' + presets.map(function (preset) {
                 return '<button type="button" class="kj-preset-button" data-amount="' + escapeHtml(preset.amount) + '">' + money(preset.amount) + '</button>';
             }).join('') + '</div>' : '')
-            + '<select class="custom-select mt-2 assignment-treatment" name="treatment" aria-label="Perlakuan payroll"><option value="employee_deduction">Potongan dari karyawan</option><option value="employee_earning">Tambahan penghasilan</option><option value="employer_contribution">Kontribusi perusahaan</option></select>';
-        if (['bpjs', 'jamsostek'].indexOf(categoryFor(component)) === -1) {
-            area.querySelector('.assignment-treatment').querySelector('option[value="employer_contribution"]').remove();
-        }
+            + '<label class="mt-2">Perlakuan payroll</label><select class="custom-select assignment-treatment" name="treatment" aria-label="Perlakuan payroll">'
+            + treatmentOptions(component, selected && selected.treatment)
+            + '</select>';
         area.querySelectorAll('.kj-preset-button').forEach(function (button) {
             button.addEventListener('click', function () {
                 area.querySelector('.assignment-amount').value = button.dataset.amount;
@@ -398,6 +551,25 @@
                 updatePreview();
             });
         });
+    }
+
+    function treatmentOptions(component, selectedTreatment) {
+        const category = categoryFor(component);
+        const allowed = ['bpjs', 'jamsostek'].indexOf(category) !== -1
+            ? [
+                ['employee_deduction', 'Potongan dari karyawan'],
+                ['employer_contribution', 'Kontribusi perusahaan']
+            ]
+            : category === 'overtime'
+                ? [['employee_earning', 'Tambahan penghasilan']]
+                : [
+                    ['employee_deduction', 'Potongan dari karyawan'],
+                    ['employee_earning', 'Tambahan penghasilan']
+                ];
+        const defaultTreatment = selectedTreatment || (component.type === 'deduction' ? 'employee_deduction' : 'employee_earning');
+        return allowed.map(function (option) {
+            return '<option value="' + option[0] + '"' + (option[0] === defaultTreatment ? ' selected' : '') + '>' + escapeHtml(option[1]) + '</option>';
+        }).join('');
     }
 
     function renumberRows() {
@@ -518,9 +690,10 @@
                 headers: { Accept: 'application/json' }
             });
             const refreshed = await loadSummary(state.employeeId, { preserveMessage: true });
-            if (refreshed) {
-                showMessage('success', payload.message || 'Perubahan komponen gaji berhasil disimpan.');
-            }
+            const overviewRefreshed = await loadOverview();
+            closeEmployeeEditor();
+            if (refreshed && overviewRefreshed) showMessage('success', payload.message || 'Perubahan komponen gaji berhasil disimpan.');
+            else showMessage('warning', 'Perubahan sudah disimpan, tetapi ringkasan belum berhasil diperbarui. Muat ulang halaman untuk melihat data terbaru.');
         } catch (error) {
             showMessage('danger', error.message);
             showServerErrors(error.fields);
@@ -537,17 +710,27 @@
         const levels = catalog.levels || [];
         const body = catalogTable.querySelector('tbody');
         if (!body) return;
+        if (window.jQuery && window.jQuery.fn.dataTable && window.jQuery.fn.dataTable.isDataTable(catalogTable)) {
+            window.jQuery(catalogTable).DataTable().destroy();
+        }
         body.innerHTML = components.length ? components.map(function (component) {
             const levelCount = levels.filter(function (level) { return Number(level.component_id) === Number(component.id); }).length;
             const levelAction = canManageComponents && component.assignment_mode === 'level'
                 ? '<button type="button" class="btn btn-sm btn-outline-info add-level" data-component-id="' + Number(component.id) + '">Tambah level</button>'
                 : '<span class="text-muted small">Nominal karyawan</span>';
+            const editAction = canManageComponents && Number(component.active) === 1
+                ? '<button type="button" class="btn btn-sm btn-outline-secondary edit-component" data-id="' + Number(component.id) + '">Ubah</button>'
+                : '';
             const archiveAction = canManageComponents && Number(component.active) === 1
                 ? '<button type="button" class="btn btn-sm btn-link text-danger archive-component" data-id="' + Number(component.id) + '">Arsipkan</button>'
                 : canManageComponents ? '<button type="button" class="btn btn-sm btn-link text-success restore-component" data-id="' + Number(component.id) + '">Pulihkan</button>' : '';
             const category = categoryFor(component);
-            return '<tr><td><strong>' + escapeHtml(component.name) + '</strong><small class="d-block text-muted">' + escapeHtml(component.code) + '</small></td><td>' + escapeHtml(componentLabels[category] || category) + '</td><td>' + (component.assignment_mode === 'level' ? levelCount + ' level' : 'Per karyawan') + '</td><td><span class="kj-status ' + (Number(component.active) === 1 ? 'kj-status-active' : 'kj-status-archived') + '">' + (Number(component.active) === 1 ? 'Aktif' : 'Diarsipkan') + '</span></td><td class="text-nowrap">' + levelAction + ' ' + archiveAction + '</td></tr>';
-        }).join('') : '<tr><td colspan="5" class="kj-empty">Belum ada komponen gaji aktif.</td></tr>';
+            const grossUpStatus = Number(component.include_in_gross_up) === 1
+                ? '<span class="badge badge-success">Ya</span>'
+                : '<span class="text-muted">Tidak</span>';
+            return '<tr><td><strong>' + escapeHtml(component.name) + '</strong><small class="d-block text-muted">' + escapeHtml(component.code) + '</small></td><td>' + escapeHtml(componentLabels[category] || category) + '</td><td>' + (component.assignment_mode === 'level' ? levelCount + ' level' : 'Per karyawan') + '</td><td>' + grossUpStatus + '</td><td><span class="kj-status ' + (Number(component.active) === 1 ? 'kj-status-active' : 'kj-status-archived') + '">' + (Number(component.active) === 1 ? 'Aktif' : 'Diarsipkan') + '</span></td><td class="text-nowrap">' + editAction + ' ' + levelAction + ' ' + archiveAction + '</td></tr>';
+        }).join('') : '<tr><td colspan="6" class="kj-empty">Belum ada komponen gaji aktif.</td></tr>';
+        initializeCatalogTable();
     }
 
     function initializeCatalogTable() {
@@ -569,6 +752,19 @@
         });
     }
 
+    if (window.jQuery) {
+        window.jQuery('#payrollComponentsTabs a[data-toggle="tab"]').on('shown.bs.tab', function (event) {
+            const pane = page.querySelector(event.target.getAttribute('href'));
+            if (!pane || !window.jQuery.fn.DataTable) return;
+            pane.querySelectorAll('table').forEach(function (table) {
+                if (!window.jQuery.fn.dataTable.isDataTable(table)) return;
+                const instance = window.jQuery(table).DataTable();
+                instance.columns.adjust();
+                if (instance.responsive) instance.responsive.recalc();
+            });
+        });
+    }
+
     async function saveMasterForm(form, endpoint) {
         if (!validateMasterForm(form)) return;
         const button = form.querySelector('[type="submit"]');
@@ -578,13 +774,96 @@
             data.set('_hrd_csrf', csrf);
             const payload = await requestJson(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
             showMessage('success', payload.message || 'Data master berhasil disimpan.');
-            window.setTimeout(function () { window.location.reload(); }, 500);
+            if (form.id === 'salaryComponentForm') {
+                updateComponentCatalog(form, Number(payload.data && payload.data.id));
+                if (window.jQuery) window.jQuery('#salaryComponentModal').modal('hide');
+                if (state.employeeId) loadSummary(state.employeeId);
+            } else {
+                window.setTimeout(function () { window.location.reload(); }, 500);
+            }
         } catch (error) {
             showMessage('danger', error.message);
             showServerErrors(error.fields, form);
         } finally {
             button.disabled = false;
         }
+    }
+
+    function updateComponentCatalog(form, savedId) {
+        if (!savedId) return;
+        const category = form.elements.category.value;
+        let type = form.elements.type.value;
+        if (['bpjs', 'jamsostek'].indexOf(category) !== -1) type = 'deduction';
+        if (['base_salary', 'position_allowance', 'transport_allowance'].indexOf(category) !== -1) type = 'earning';
+        const existing = (catalog.components || []).find(function (item) { return Number(item.id) === savedId; });
+        const component = Object.assign({}, existing || { id: savedId, active: 1, deleted_at: null, level_count: 0 }, {
+            id: savedId,
+            code: form.elements.code.value.trim(),
+            name: form.elements.name.value.trim(),
+            category: category,
+            type: type,
+            taxable: form.querySelector('[name="taxable"]').checked ? 1 : 0,
+            include_in_gross_up: type === 'deduction' && form.querySelector('[name="include_in_gross_up"][type="checkbox"]').checked ? 1 : 0,
+            is_fixed: 1,
+            default_amount: form.elements.default_amount.value || '0',
+            assignment_mode: ['base_salary', 'position_allowance', 'transport_allowance'].indexOf(category) !== -1 ? 'level' : 'employee_amount',
+            calculation_basis: category === 'overtime' ? 'hourly' : 'monthly'
+        });
+        const index = (catalog.components || []).findIndex(function (item) { return Number(item.id) === savedId; });
+        if (index === -1) catalog.components.push(component);
+        else catalog.components[index] = component;
+        renderCatalog();
+        syncLevelComponentOptions();
+    }
+
+    function syncLevelComponentOptions() {
+        const select = document.querySelector('#salaryLevelComponent');
+        if (!select) return;
+        const selected = select.value;
+        const options = activeComponents().filter(function (component) {
+            return component.assignment_mode === 'level';
+        });
+        select.innerHTML = '<option value="">Pilih komponen...</option>' + options.map(function (component) {
+            return '<option value="' + Number(component.id) + '">' + escapeHtml(component.name) + '</option>';
+        }).join('');
+        if (options.some(function (component) { return Number(component.id) === Number(selected); })) {
+            select.value = selected;
+        }
+    }
+
+    function syncGrossUpInput(form) {
+        const category = form.elements.category.value;
+        if (['bpjs', 'jamsostek'].indexOf(category) !== -1) form.elements.type.value = 'deduction';
+        if (['base_salary', 'position_allowance', 'transport_allowance'].indexOf(category) !== -1) form.elements.type.value = 'earning';
+        const type = form.elements.type.value;
+        const checkbox = form.querySelector('[name="include_in_gross_up"][type="checkbox"]');
+        if (!checkbox) return;
+        if (type !== 'deduction') checkbox.checked = false;
+        checkbox.disabled = type !== 'deduction';
+    }
+
+    function openComponentModal(componentId) {
+        const form = document.querySelector('#salaryComponentForm');
+        if (!form) return;
+        form.reset();
+        form.elements.id.value = '';
+        form.elements.default_amount.value = '0';
+        const component = (catalog.components || []).find(function (item) { return Number(item.id) === Number(componentId); });
+        if (component) {
+            Object.keys(component).forEach(function (key) {
+                if (form.elements[key] && !['taxable', 'include_in_gross_up'].includes(key)) {
+                    form.elements[key].value = component[key] == null ? '' : component[key];
+                }
+            });
+            form.elements.id.value = component.id;
+            form.querySelector('[name="taxable"]').checked = Number(component.taxable) === 1;
+            form.querySelector('[name="include_in_gross_up"][type="checkbox"]').checked = Number(component.include_in_gross_up) === 1;
+            form.querySelector('#salaryComponentModalTitle').textContent = 'Ubah komponen gaji';
+        } else {
+            form.querySelector('#salaryComponentModalTitle').textContent = 'Tambah komponen gaji';
+        }
+        syncGrossUpInput(form);
+        if (window.jQuery) window.jQuery('#salaryComponentModal').modal('show');
     }
 
     function openLevelModal(componentId) {
@@ -601,11 +880,38 @@
         if (event.key === 'Enter') { event.preventDefault(); loadEmployees(); }
     });
     employeeSelect && employeeSelect.addEventListener('change', function () { loadSummary(employeeSelect.value); });
+    overviewSearchButton && overviewSearchButton.addEventListener('click', function () {
+        state.overview.query = (overviewSearch && overviewSearch.value || '').trim();
+        state.overview.offset = 0;
+        loadOverview();
+    });
+    overviewSearch && overviewSearch.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            overviewSearchButton?.click();
+        }
+    });
+    overviewPrevious && overviewPrevious.addEventListener('click', function () {
+        state.overview.offset = Math.max(0, state.overview.offset - state.overview.limit);
+        loadOverview();
+    });
+    overviewNext && overviewNext.addEventListener('click', function () {
+        if (state.overview.offset + state.overview.limit >= state.overview.total) return;
+        state.overview.offset += state.overview.limit;
+        loadOverview();
+    });
+    backToOverview && backToOverview.addEventListener('click', closeEmployeeEditor);
     addAssignmentButton && addAssignmentButton.addEventListener('click', function () { createRow(); updatePreview(); });
     assignmentForm && assignmentForm.addEventListener('submit', saveAssignments);
     document.querySelector('#salaryComponentForm')?.addEventListener('submit', function (event) {
         event.preventDefault();
         saveMasterForm(event.target, 'HRD-Payroll-Component-CRUD');
+    });
+    document.querySelector('#salaryComponentForm')?.elements.type.addEventListener('change', function () {
+        syncGrossUpInput(document.querySelector('#salaryComponentForm'));
+    });
+    document.querySelector('#salaryComponentForm')?.elements.category.addEventListener('change', function () {
+        syncGrossUpInput(document.querySelector('#salaryComponentForm'));
     });
     document.querySelector('#salaryLevelForm')?.addEventListener('submit', function (event) {
         event.preventDefault();
@@ -623,12 +929,17 @@
         if (window.jQuery) window.jQuery('#taxBracketModal').modal('show');
     });
     page.querySelector('#addSalaryComponentButton')?.addEventListener('click', function () {
-        const form = document.querySelector('#salaryComponentForm');
-        form.reset();
-        form.elements.default_amount.value = '0';
-        if (window.jQuery) window.jQuery('#salaryComponentModal').modal('show');
+        openComponentModal(null);
     });
     page.addEventListener('click', async function (event) {
+        const editEmployee = event.target.closest('.edit-employee-components');
+        if (editEmployee) {
+            const employee = state.overviewItems.find(function (item) { return Number(item.id) === Number(editEmployee.dataset.employeeId); });
+            if (employee) openEmployeeEditor(employee);
+            return;
+        }
+        const componentEdit = canManageComponents && event.target.closest('.edit-component');
+        if (componentEdit) { openComponentModal(componentEdit.dataset.id); return; }
         const levelButton = event.target.closest('.add-level');
         if (levelButton) { openLevelModal(levelButton.dataset.componentId); return; }
         const taxEdit = canManageTax && event.target.closest('.edit-tax-bracket');
@@ -673,6 +984,6 @@
 
     renderCatalog();
     initializeCatalogTable();
-    loadEmployees();
+    loadOverview();
     if (state.employeeId) loadSummary(state.employeeId);
 })();

@@ -50,7 +50,7 @@ final class PayrollRepository
             return $this->connection->run(
                 "SELECT ec.id assignment_id,ec.employee_id,ec.component_id,ec.level_id,ec.amount,
                         ec.formula_key,ec.treatment,ec.effective_from,ec.effective_until,ec.status,
-                        c.code component_code,c.name component_name,c.category,c.type,c.taxable,c.is_fixed,c.calculation_basis,
+                        c.code component_code,c.name component_name,c.category,c.type,c.taxable,c.include_in_gross_up,c.is_fixed,c.calculation_basis,
                         l.level_code,l.level_name
                  FROM hr_employee_compensations ec
                  JOIN hr_salary_components c ON c.id=ec.component_id

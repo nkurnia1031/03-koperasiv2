@@ -90,6 +90,7 @@
                         <input class="form-control" type="time" name="planned_end" required>
                     </div>
                 </div>
+                <div id="overtimeDuration" class="small text-muted mb-3" role="status" aria-live="polite">Isi jam mulai dan selesai untuk melihat durasi.</div>
                 <div class="form-group">
                     <label>Jenis pekerjaan</label>
                     <input class="form-control" name="project" maxlength="160" placeholder="Contoh: Penginputan payroll akhir bulan">
@@ -133,6 +134,7 @@
 
     document.getElementById('overtimeForm').addEventListener('submit', async event => {
         event.preventDefault();
+        if (!event.target.checkValidity()) { event.target.reportValidity(); return; }
         const button = event.target.querySelector('button[type="submit"]');
         if (!event.target.querySelector('.Overtime-justification:checked')) { document.getElementById('justificationError').textContent = 'Pilih minimal satu Justifikasi.'; return; }
         button.disabled = true;
@@ -170,8 +172,22 @@
 <script>
 (function(){
     const csrf=@json($csrf),form=document.getElementById('overtimeForm'),message=document.getElementById('overtimeMessage');
-    function reset(){form.dataset.editId='';form.reset();document.querySelectorAll('.Overtime-justification').forEach(function(input){input.checked=false;});const title=form.querySelector('.modal-title');if(title)title.textContent='Ajukan lembur';}
-    document.addEventListener('click',function(event){const button=event.target.closest('.edit-overtime');if(!button)return;form.dataset.editId=button.dataset.id;form.elements.work_date.value=button.dataset.date;form.elements.planned_start.value=button.dataset.start;form.elements.planned_end.value=button.dataset.end;form.elements.project.value=button.dataset.project;let codes=[];try{codes=JSON.parse(button.dataset.justifications||'[]');}catch(error){}document.querySelectorAll('.Overtime-justification').forEach(function(input){input.checked=codes.includes(input.value);});const title=form.querySelector('.modal-title');if(title)title.textContent='Edit lembur';});
+    const duration=document.getElementById('overtimeDuration');
+    function updateDuration(){
+        const startValue=form.elements.planned_start.value,endValue=form.elements.planned_end.value;
+        const parseTime=value=>{const match=/^(\d{2}):(\d{2})$/.exec(value);return match?Number(match[1])*60+Number(match[2]):null;};
+        const start=parseTime(startValue),end=parseTime(endValue);
+        form.elements.planned_end.setCustomValidity('');
+        form.elements.planned_end.removeAttribute('aria-invalid');
+        if(start===null||end===null){duration.className='small text-muted mb-3';duration.textContent=startValue||endValue?'Lengkapi jam mulai dan selesai untuk melihat durasi.':'Isi jam mulai dan selesai untuk melihat durasi.';return;}
+        if(end<=start){duration.className='small text-danger mb-3';duration.textContent='Jam selesai harus setelah jam mulai.';form.elements.planned_end.setAttribute('aria-invalid','true');form.elements.planned_end.setCustomValidity('Jam selesai harus setelah jam mulai.');return;}
+        const minutes=end-start,hours=Math.floor(minutes/60),remaining=minutes%60,parts=[];
+        if(hours>0)parts.push(hours+' jam');if(remaining>0)parts.push(remaining+' menit');
+        duration.className='small text-info font-weight-bold mb-3';duration.textContent='Anda lembur selama '+parts.join(' ')+'.';
+    }
+    form.addEventListener('input',updateDuration);form.addEventListener('change',updateDuration);updateDuration();
+    function reset(){form.dataset.editId='';form.reset();document.querySelectorAll('.Overtime-justification').forEach(function(input){input.checked=false;});const title=form.querySelector('.modal-title');if(title)title.textContent='Ajukan lembur';updateDuration();}
+    document.addEventListener('click',function(event){const button=event.target.closest('.edit-overtime');if(!button)return;form.dataset.editId=button.dataset.id;form.elements.work_date.value=button.dataset.date;form.elements.planned_start.value=button.dataset.start;form.elements.planned_end.value=button.dataset.end;form.elements.project.value=button.dataset.project;let codes=[];try{codes=JSON.parse(button.dataset.justifications||'[]');}catch(error){}document.querySelectorAll('.Overtime-justification').forEach(function(input){input.checked=codes.includes(input.value);});const title=form.querySelector('.modal-title');if(title)title.textContent='Edit lembur';updateDuration();});
     document.addEventListener('submit',async function(event){if(event.target!==form||!form.dataset.editId)return;event.preventDefault();event.stopImmediatePropagation();if(!form.checkValidity())return;const data=new FormData(form),button=form.querySelector('[type="submit"]');button.disabled=true;data.set('_hrd_csrf',csrf);data.set('request_id',form.dataset.editId);try{const response=await fetch('HRD-Overtime-Update',{method:'POST',body:data,headers:{Accept:'application/json'}}),payload=await response.json();if(!response.ok||!payload.status)throw new Error(payload.message||'Perubahan belum dapat disimpan.');$('#overtimeModal').modal('hide');await KjHrisUi.refreshTable('#overtimeRequestTable');message.className='alert alert-success';message.textContent=payload.message||'Perubahan lembur berhasil disimpan.';}catch(error){message.className='alert alert-danger';message.textContent=error.message;}finally{button.disabled=false;}},true);
     if(window.jQuery)$('#overtimeModal').on('hidden.bs.modal',reset);
 }());

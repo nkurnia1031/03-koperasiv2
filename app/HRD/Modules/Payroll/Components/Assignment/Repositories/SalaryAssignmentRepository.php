@@ -64,13 +64,79 @@ final class SalaryAssignmentRepository
     }
 
     /** @return list<object> */
+    public function overviewEmployees(string $query, int $limit, int $offset): array
+    {
+        $like = '%' . trim($query) . '%';
+        return $this->connection->run(
+            "SELECT e.id, e.employee_number, e.employment_status, a.nama, a.nomorPekerja
+             FROM hr_employees e
+             JOIN anggota a ON a.idAnggota = e.idAnggota
+             WHERE e.deleted_at IS NULL AND e.employment_status = ?
+               AND (? = '' OR a.nama LIKE ? OR e.employee_number LIKE ? OR a.nomorPekerja LIKE ?)
+             ORDER BY a.nama ASC, e.id ASC
+             LIMIT {$limit} OFFSET {$offset}",
+            'active',
+            trim($query),
+            $like,
+            $like,
+            $like
+        ) ?: [];
+    }
+
+    public function overviewEmployeeCount(string $query): int
+    {
+        $like = '%' . trim($query) . '%';
+        $rows = $this->connection->run(
+            "SELECT COUNT(*) total
+             FROM hr_employees e
+             JOIN anggota a ON a.idAnggota = e.idAnggota
+             WHERE e.deleted_at IS NULL AND e.employment_status = ?
+               AND (? = '' OR a.nama LIKE ? OR e.employee_number LIKE ? OR a.nomorPekerja LIKE ?)",
+            'active',
+            trim($query),
+            $like,
+            $like,
+            $like
+        );
+
+        return (int) ($rows[0]->total ?? 0);
+    }
+
+    /** @param list<int> $employeeIds @return list<object> */
+    public function effectiveAssignmentsForEmployees(array $employeeIds, string $asOf): array
+    {
+        $employeeIds = array_values(array_unique(array_filter(array_map('intval', $employeeIds), static fn (int $id): bool => $id > 0)));
+        if ($employeeIds === []) {
+            return [];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($employeeIds), '?'));
+        return $this->connection->run(
+            'SELECT ec.id, ec.employee_id, ec.component_id, ec.level_id, ec.amount,
+                    ec.treatment, ec.effective_from, ec.effective_until, ec.status,
+                    c.code component_code, c.name component_name, c.category, c.type,
+                    c.include_in_gross_up, c.assignment_mode, c.calculation_basis,
+                    l.level_code, l.level_name
+             FROM hr_employee_compensations ec
+             JOIN hr_salary_components c ON c.id = ec.component_id
+             LEFT JOIN hr_salary_component_levels l ON l.id = ec.level_id
+             WHERE ec.employee_id IN (' . $placeholders . ')
+               AND ec.status = ? AND ec.effective_from <= ?
+               AND COALESCE(ec.effective_until, ?) >= ?
+             ORDER BY ec.employee_id ASC, c.name ASC, ec.id ASC',
+            ...array_merge($employeeIds, ['active', $asOf, '9999-12-31', $asOf])
+        ) ?: [];
+    }
+
+    /** @return list<object> */
     public function assignments(int $employeeId): array
     {
         return $this->connection->run(
             'SELECT ec.id, ec.employee_id, ec.component_id, ec.level_id, ec.amount,
                     ec.formula_key, ec.treatment, ec.effective_from, ec.effective_until,
                     ec.status, ec.idempotency_hash,
-                    c.code component_code, c.name component_name, c.category, c.assignment_mode, c.calculation_basis,
+                    c.code component_code, c.name component_name, c.category, c.type, c.taxable, c.include_in_gross_up,
+                    c.assignment_mode, c.calculation_basis,
                     l.level_code, l.level_name
              FROM hr_employee_compensations ec
              JOIN hr_salary_components c ON c.id = ec.component_id

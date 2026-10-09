@@ -108,6 +108,16 @@ final class PayrollService
                     'paid_time_sources' => $paidTime['sources'],
                 ];
                 $result = $calculator->calculate($input, $policy);
+                $grossUpDetails = array_values(array_filter(
+                    $result['details'],
+                    static fn (array $detail): bool => ($detail['source'] ?? '') === 'payroll_gross_up'
+                ));
+                if ($grossUpDetails !== []) {
+                    $result['details'] = array_values(array_filter(
+                        $result['details'],
+                        static fn (array $detail): bool => ($detail['source'] ?? '') !== 'payroll_gross_up'
+                    ));
+                }
                 $existing = $this->repository->payroll((int) $period->id, (int) $employee->id);
                 $tripClaimsForEmployee = array_values(array_filter($tripClaimsForPeriod, static fn($item): bool => (int) $item->employeeId === (int) $employee->id));
                 $claimEarnings = 0.0;
@@ -192,6 +202,20 @@ final class PayrollService
                         ? (int)($detail['snapshot']['id'] ?? 0)
                         : (int)($detail['snapshot']['tripId'] ?? 0);
                     $this->connection->insert('hr_payroll_details', ['payroll_id' => $payrollId, 'source_type' => $detail['source'], 'source_id' => $sourceId ?: null, 'description' => $detail['description'], 'quantity' => $detail['quantity'] ?? null, 'rate' => $detail['rate'] ?? null, 'amount' => $detail['amount'], 'metadata' => json_encode(['draft_policy' => (int) $period->policy_id, 'snapshot' => $detail['snapshot']], JSON_UNESCAPED_UNICODE)]);
+                }
+                foreach ($grossUpDetails as $detail) {
+                    $metadata = array_merge(['draft_policy' => (int) $period->policy_id], is_array($detail['metadata'] ?? null) ? $detail['metadata'] : []);
+                    $this->connection->insert('hr_payroll_details', [
+                        'payroll_id' => $payrollId,
+                        'component_id' => null,
+                        'source_type' => $detail['source'],
+                        'source_id' => null,
+                        'description' => $detail['description'],
+                        'quantity' => null,
+                        'rate' => null,
+                        'amount' => $detail['amount'],
+                        'metadata' => json_encode($metadata, JSON_UNESCAPED_UNICODE),
+                    ]);
                 }
                 $this->connection->insert('hr_payroll_input_snapshots', ['payroll_id' => $payrollId, 'source' => 'overtime_approved', 'payload' => json_encode(['items' => $employeeOvertime, 'hourly_rate' => $overtimeRate], JSON_UNESCAPED_UNICODE), 'source_hash' => hash('sha256', json_encode(['items' => $employeeOvertime, 'hourly_rate' => $overtimeRate], JSON_UNESCAPED_UNICODE)), 'captured_at' => date('Y-m-d H:i:s')]);
                 $this->connection->insert('hr_payroll_input_snapshots', ['payroll_id' => $payrollId, 'source' => 'paid_time', 'payload' => json_encode($paidTime, JSON_UNESCAPED_UNICODE), 'source_hash' => hash('sha256', json_encode($paidTime, JSON_UNESCAPED_UNICODE)), 'captured_at' => date('Y-m-d H:i:s')]);

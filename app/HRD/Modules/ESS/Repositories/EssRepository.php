@@ -38,6 +38,40 @@ final class EssRepository
         ));
     }
 
+    /**
+     * Return the actor's own profile, including fields that should not be
+     * included in the general ESS home/document employee summary.
+     */
+    public function profileForActor(int $actorId): ?object
+    {
+        return $this->first($this->connection->run(
+            'SELECT e.id, e.idAnggota, e.employee_number, e.employment_type, e.employment_status, e.join_date,
+                    e.bank_name, e.bank_account_number, e.bank_account_holder,
+                    a.nama, a.email, a.nomorPekerja, a.noKTP, a.npwp, a.noTelepon,
+                    a.tempatLahir birth_place, a.tanggalLahir birth_date, a.foto,
+                    a.alamat, a.kelurahan, a.kecamatan, a.kota, a.kodePos,
+                    a.namaIbuKandung, a.namaAhliWaris,
+                    a.statusPerkawinan, a.statusTempatTinggal, a.jk, a.agama, a.pendidikan,
+                    e.emergency_name, e.emergency_phone,
+                    d.name department_name, p.name position_name, g.name grade_name, s.name schedule_name
+             FROM hr_employees e
+             JOIN anggota a ON a.idAnggota = e.idAnggota
+             LEFT JOIN hr_employee_assignments x ON x.id = (
+                SELECT ax.id FROM hr_employee_assignments ax WHERE ax.employee_id = e.id
+                AND ax.effective_from <= CURRENT_DATE()
+                AND (ax.effective_until IS NULL OR ax.effective_until >= CURRENT_DATE())
+                ORDER BY ax.effective_from DESC, ax.id DESC LIMIT 1
+             )
+             LEFT JOIN hr_departments d ON d.id = x.department_id
+             LEFT JOIN hr_positions p ON p.id = x.position_id
+             LEFT JOIN hr_grades g ON g.id = x.grade_id
+             LEFT JOIN hr_work_schedules s ON s.id = x.schedule_id
+             WHERE e.idAnggota = ? AND e.deleted_at IS NULL
+               AND e.employment_status NOT IN (\'resigned\', \'retired\') LIMIT 1',
+            $actorId
+        ));
+    }
+
     public function today(int $employeeId, string $date): ?object
     {
         return $this->first($this->connection->run(

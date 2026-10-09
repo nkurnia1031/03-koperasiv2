@@ -33,10 +33,11 @@ final class ComponentPayrollIntegrationTest extends TestCase
             ],
         ]);
 
-        self::assertSame(2000000.0, $result['gross']);
+        self::assertSame(2100000.0, $result['gross']);
         self::assertSame(100000.0, $result['deductions']);
-        self::assertSame(1900000.0, $result['net']);
+        self::assertSame(2000000.0, $result['net']);
         self::assertSame(50000.0, $result['employer_contributions']);
+        self::assertSame(100000.0, $result['gross_up']);
         self::assertSame(4, count(array_filter($result['details'], static fn (array $detail): bool => $detail['source'] === 'salary_compensation')));
         self::assertSame(0, count(array_filter($result['details'], static fn (array $detail): bool => $detail['source'] === 'legacy_compensation')));
         self::assertSame(1, count(array_filter($result['details'], static fn (array $detail): bool => ($detail['metadata']['classification'] ?? '') === 'employer_contribution')));
@@ -53,19 +54,21 @@ final class ComponentPayrollIntegrationTest extends TestCase
         self::assertSame(1, $service->calculate(4));
 
         self::assertSame($firstHash, $connection->payroll['input_hash']);
-        self::assertCount(4, $connection->details);
+        self::assertCount(5, $connection->details);
         self::assertCount(4, $connection->snapshots);
-        self::assertSame(4, count(array_filter($connection->details, static fn (array $detail): bool => $detail['source_type'] === 'salary_compensation')));
+        self::assertSame(5, count(array_filter($connection->details, static fn (array $detail): bool => $detail['source_type'] === 'salary_compensation' || $detail['source_type'] === 'payroll_gross_up')));
         self::assertSame(0, count(array_filter($connection->details, static fn (array $detail): bool => $detail['source_type'] === 'legacy_compensation')));
         self::assertSame(1, $connection->details[0]['component_id']);
         self::assertSame(101, $connection->details[0]['source_id']);
-        self::assertSame(2000000.0, (float) $connection->payroll['gross']);
-        self::assertSame(1900000.0, (float) $connection->payroll['net']);
+        self::assertSame(2100000.0, (float) $connection->payroll['gross']);
+        self::assertSame(2000000.0, (float) $connection->payroll['net']);
+        self::assertSame('payroll_gross_up', $connection->details[count($connection->details) - 1]['source_type']);
 
         $payload = json_decode((string) $connection->snapshots[0]['payload'], true);
         self::assertSame('2026-09-01', $payload['as_of_date']);
         self::assertSame(4, count($payload['items']));
         self::assertSame('100000.00', $payload['items'][1]['amount']);
+        self::assertSame(1, $payload['items'][1]['include_in_gross_up']);
     }
 
     public function testCustomOtherAssignmentDoesNotSilentlyDropLegacyAllowances(): void
@@ -108,6 +111,7 @@ final class ComponentPayrollIntegrationTest extends TestCase
         ]);
 
         self::assertSame(130000.0, $result['deductions']);
+        self::assertSame(30000.0, $result['gross_up']);
         self::assertNotContains('bpjs_health_employee_rate', array_column($result['details'], 'source'));
         self::assertContains('bpjs_jht_employee_rate', array_column($result['details'], 'source'));
         self::assertContains('bpjs_jp_employee_rate', array_column($result['details'], 'source'));
@@ -160,6 +164,7 @@ final class ComponentPayrollIntegrationTest extends TestCase
                 'category' => 'bpjs',
                 'type' => 'deduction',
                 'taxable' => 0,
+                'include_in_gross_up' => 1,
                 'is_fixed' => 0,
                 'level_code' => null,
                 'level_name' => null,
@@ -178,6 +183,7 @@ final class ComponentPayrollIntegrationTest extends TestCase
                 'category' => 'jamsostek',
                 'type' => 'deduction',
                 'taxable' => 0,
+                'include_in_gross_up' => 1,
                 'is_fixed' => 0,
                 'level_code' => null,
                 'level_name' => null,

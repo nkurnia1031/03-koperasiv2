@@ -95,6 +95,187 @@
     grid-template-columns: minmax(0, 1fr) 1.35fr auto;
 }
 
+.kj-payroll-components .kj-payroll-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.kj-payroll-components .kj-payroll-tabs .nav-link {
+    color: var(--payroll-teal);
+    font-size: .85rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.kj-payroll-components .kj-tab-label-short {
+    display: none;
+}
+
+.kj-payroll-components .kj-payroll-tabs .nav-link.active {
+    border-color: var(--payroll-border) var(--payroll-border) #fff;
+    color: var(--payroll-teal);
+}
+
+.kj-payroll-components .kj-overview-filter {
+    align-items: end;
+    display: grid;
+    gap: .8rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    max-width: 44rem;
+}
+
+.kj-payroll-components .kj-overview-filter label {
+    display: block;
+}
+
+.kj-payroll-components .kj-overview-table-wrap {
+    overflow-x: auto;
+}
+
+.kj-payroll-components .kj-overview-table {
+    min-width: 960px;
+    width: 100%;
+    table-layout: fixed;
+}
+
+.kj-payroll-components .kj-overview-table th,
+.kj-payroll-components .kj-overview-table td {
+    vertical-align: top;
+}
+
+.kj-payroll-components .kj-overview-table th:first-child,
+.kj-payroll-components .kj-overview-table td:first-child {
+    width: 160px;
+}
+
+.kj-payroll-components .kj-overview-table th:last-child,
+.kj-payroll-components .kj-overview-table td:last-child {
+    width: 118px;
+}
+
+.kj-payroll-components .kj-overview-employee strong,
+.kj-payroll-components .kj-overview-card > header strong {
+    color: var(--payroll-ink);
+    display: block;
+    font-size: .84rem;
+}
+
+.kj-payroll-components .kj-overview-employee small,
+.kj-payroll-components .kj-overview-card > header small {
+    color: var(--payroll-muted);
+    display: block;
+    font-size: .7rem;
+    line-height: 1.5;
+    margin-top: .2rem;
+}
+
+.kj-payroll-components .kj-overview-components-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.kj-payroll-components .kj-overview-components-list li {
+    align-items: flex-start;
+    border-bottom: 1px solid #edf1f0;
+    display: flex;
+    font-size: .74rem;
+    gap: .5rem;
+    justify-content: space-between;
+    padding: .35rem 0;
+}
+
+.kj-payroll-components .kj-overview-components-list li:first-child {
+    padding-top: 0;
+}
+
+.kj-payroll-components .kj-overview-components-list li:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.kj-payroll-components .kj-overview-components-list li > span {
+    min-width: 0;
+}
+
+.kj-payroll-components .kj-overview-components-list li strong {
+    display: block;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.kj-payroll-components .kj-overview-components-list li small {
+    color: var(--payroll-muted);
+    display: block;
+    font-size: .68rem;
+}
+
+.kj-payroll-components .kj-overview-components-list li b {
+    color: var(--payroll-ink);
+    flex: 0 0 auto;
+    font-size: .72rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.kj-payroll-components .kj-overview-empty {
+    color: #7b878e;
+    font-size: .72rem;
+}
+
+.kj-payroll-components .kj-overview-action .btn {
+    font-size: .72rem;
+    padding: .25rem .35rem;
+    white-space: nowrap;
+}
+
+.kj-payroll-components .kj-overview-pagination {
+    align-items: center;
+    display: flex;
+    gap: .75rem;
+    justify-content: flex-end;
+}
+
+.kj-payroll-components .kj-overview-cards {
+    display: none;
+}
+
+.kj-payroll-components .kj-overview-card {
+    background: #fff;
+    border: 1px solid var(--payroll-border);
+    border-radius: .75rem;
+    box-shadow: 0 .25rem .8rem rgba(31, 41, 51, .05);
+    padding: .95rem;
+}
+
+.kj-payroll-components .kj-overview-card > header {
+    border-bottom: 1px solid var(--payroll-border);
+    margin: -.1rem 0 .25rem;
+    padding-bottom: .7rem;
+}
+
+.kj-payroll-components .kj-overview-mobile-group {
+    border-bottom: 1px solid #edf1f0;
+    padding: .65rem 0;
+}
+
+.kj-payroll-components .kj-overview-mobile-group h4 {
+    color: var(--payroll-teal);
+    font-size: .75rem;
+    font-weight: 700;
+    margin: 0 0 .45rem;
+}
+
+.kj-payroll-components .kj-overview-card > footer {
+    padding-top: .75rem;
+}
+
+.kj-payroll-components .kj-overview-card > footer .btn {
+    min-height: 2.55rem;
+    width: 100%;
+}
+
 .kj-payroll-components label {
     color: var(--payroll-ink);
     font-size: .8rem;
@@ -326,6 +507,15 @@
 }
 
 @media (max-width: 991.98px) {
+    .kj-payroll-components .kj-overview-table-wrap {
+        display: none;
+    }
+
+    .kj-payroll-components .kj-overview-cards {
+        display: grid;
+        gap: .75rem;
+    }
+
     .kj-payroll-components .kj-picker {
         grid-template-columns: 1fr 1fr;
     }
@@ -337,6 +527,83 @@
 }
 
 @media (max-width: 767.98px) {
+    .kj-payroll-components .kj-payroll-hero {
+        display: none;
+    }
+
+    .kj-payroll-components .kj-payroll-tabs {
+        margin-bottom: .65rem !important;
+    }
+
+    .kj-payroll-components .kj-payroll-hero {
+        border-radius: .7rem;
+        margin-bottom: .7rem !important;
+        padding: .8rem !important;
+    }
+
+    .kj-payroll-components .kj-payroll-hero .eyebrow,
+    .kj-payroll-components .kj-payroll-hero p {
+        display: none;
+    }
+
+    .kj-payroll-components .kj-payroll-hero h1 {
+        font-size: 1.2rem;
+        line-height: 1.25;
+        margin: 0 !important;
+    }
+
+    .kj-payroll-components .kj-payroll-tabs .nav-link {
+        font-size: .76rem;
+        padding: .45rem .55rem;
+    }
+
+    .kj-payroll-components .kj-tab-label-long {
+        display: none;
+    }
+
+    .kj-payroll-components .kj-tab-label-short {
+        display: inline;
+    }
+
+    .kj-payroll-components .kj-overview-panel-header {
+        align-items: center;
+        flex-direction: row;
+        padding: .6rem .75rem;
+    }
+
+    .kj-payroll-components .kj-overview-panel-header .badge {
+        display: none;
+    }
+
+    .kj-payroll-components .kj-overview-panel-header .kj-panel-help {
+        font-size: .7rem;
+        line-height: 1.35;
+    }
+
+    .kj-payroll-components .kj-overview-panel-header .kj-panel-title {
+        font-size: .9rem;
+    }
+
+    .kj-payroll-components #payrollOverviewPane .kj-panel-body {
+        padding: .65rem .75rem;
+    }
+
+    .kj-payroll-components #payrollOverviewStatus {
+        margin-top: .55rem !important;
+    }
+
+    .kj-payroll-components .kj-overview-mobile-group {
+        padding: .4rem 0;
+    }
+
+    .kj-payroll-components .kj-overview-mobile-group h4 {
+        margin-bottom: .25rem;
+    }
+
+    .kj-payroll-components .kj-overview-components-list li {
+        padding: .25rem 0;
+    }
+
     .kj-payroll-components .kj-summary-grid,
     .kj-payroll-components .kj-preview {
         grid-template-columns: 1fr;
@@ -353,6 +620,18 @@
 
     .kj-payroll-components .kj-panel-header {
         flex-direction: column;
+    }
+
+    .kj-payroll-components .kj-overview-filter {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .kj-payroll-components .kj-overview-filter .btn {
+        width: auto;
+    }
+
+    .kj-payroll-components .kj-overview-pagination {
+        justify-content: space-between;
     }
 
     .kj-payroll-components .kj-action-bar {

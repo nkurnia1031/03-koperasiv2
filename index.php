@@ -106,7 +106,20 @@ if ($dynamicRoute) {
         echo "<script>location.href = 'Logout';</script>";
         die();
     }
-    if (!in_array($Session['admin']->level, $akses)) {
+    $hasLegacyRouteAccess = in_array($Session['admin']->level, $akses, true);
+    if (!$hasLegacyRouteAccess) {
+        $currentAdmin = app\HRD\Support\SessionAdmin::fromSession($Session);
+        if (app\HRD\Support\SessionAdmin::hasAccountId($currentAdmin)) {
+            try {
+                $hasLegacyRouteAccess = (new app\Access\AccessPermissionGate(app\DB::con()))
+                    ->isSuperAdmin((int) $currentAdmin->idAnggota);
+            } catch (Throwable $exception) {
+                error_log('[Access] Superadmin check for legacy route failed: ' . $exception::class);
+            }
+        }
+    }
+
+    if (!$hasLegacyRouteAccess) {
         // Akun HRIS (terutama karyawan non-anggota) boleh ditolak dari route
         // koperasi, tetapi tidak boleh dipaksa Logout. Sesi yang sama masih
         // dibutuhkan untuk kembali ke workspace HRIS.
