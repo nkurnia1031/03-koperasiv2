@@ -334,3 +334,18 @@ the work is complete, treat that as an opt-in finalization step for the current 
 - Warn in the final response that the machine may become unavailable immediately after
   the suspend command. If the user only says “later”, record the preference but do not
   suspend during the documentation turn unless they clearly ask to sleep now.
+
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues; use the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Use the five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, and `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: read the root `GLOSSARY.md` and relevant ADRs in `docs/adr/`. See `docs/agents/domain.md`.
