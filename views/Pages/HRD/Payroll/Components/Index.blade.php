@@ -46,7 +46,7 @@
                 </div>
                 <div id="payrollOverviewStatus" class="small text-muted mt-3" role="status" aria-live="polite">Memuat ringkasan karyawan...</div>
                 <div class="kj-overview-table-wrap mt-3">
-                    <table class="table table-hover mb-0 kj-overview-table">
+                    <table class="table table-hover mb-0 w-100 kj-overview-table">
                         <thead class="thead-light"><tr><th>Karyawan</th><th>Pendapatan</th><th>Potongan</th><th>Gross-up</th><th>Kontribusi</th><th>Aksi</th></tr></thead>
                         <tbody id="payrollOverviewTableBody"><tr><td colspan="6" class="kj-empty">Memuat data...</td></tr></tbody>
                     </table>
@@ -103,9 +103,10 @@
         <div class="row">
             <div class="col-xl-5 mb-4">
                 <section class="kj-summary-grid" aria-label="Ringkasan komponen karyawan">
-                    <article class="kj-summary-card"><h3><i class="fas fa-wallet mr-2" aria-hidden="true"></i>Pendapatan tetap</h3><ul id="payrollFixedSummary" class="kj-summary-list"></ul></article>
+                    <article class="kj-summary-card"><h3><i class="fas fa-wallet mr-2" aria-hidden="true"></i>Komponen wajib</h3><ul id="payrollFixedSummary" class="kj-summary-list"></ul></article>
                     <article class="kj-summary-card"><h3><i class="fas fa-shield-alt mr-2" aria-hidden="true"></i>BPJS &amp; Jamsostek</h3><ul id="payrollContributionSummary" class="kj-summary-list"></ul></article>
-                    <article class="kj-summary-card"><h3><i class="fas fa-calculator mr-2" aria-hidden="true"></i>Potongan gross-up</h3><ul id="payrollGrossUpSummary" class="kj-summary-list"></ul><p class="small text-muted mt-2 mb-0">Potongan bertanda, BPJS/Jamsostek dari policy, dan PPh21 TER otomatis ditambahkan kembali di akhir payroll.</p></article>
+                    <article class="kj-summary-card"><h3><i class="fas fa-building mr-2" aria-hidden="true"></i>Kontribusi perusahaan · di luar THP</h3><ul id="payrollEmployerContributionSummary" class="kj-summary-list"></ul></article>
+                    <article class="kj-summary-card"><h3><i class="fas fa-calculator mr-2" aria-hidden="true"></i>Potongan gross-up</h3><ul id="payrollGrossUpSummary" class="kj-summary-list"></ul><p class="small text-muted mt-2 mb-0">Hanya potongan karyawan yang ditandai. Draft memakai offset setelah TER dan tidak menghitung ulang TER atas gross-up.</p></article>
                     <article class="kj-summary-card"><h3><i class="fas fa-plus-circle mr-2" aria-hidden="true"></i>Komponen lainnya</h3><ul id="payrollOtherSummary" class="kj-summary-list"></ul></article>
                     <article class="kj-summary-card"><h3><i class="fas fa-history mr-2" aria-hidden="true"></i>Riwayat perubahan</h3><ul id="payrollHistorySummary" class="kj-history-list"></ul><p class="small text-muted mt-2 mb-0">Aktor dan waktu pencatatan tersimpan di log audit.</p></article>
                 </section>
@@ -122,8 +123,8 @@
                             <div id="payrollAssignmentRows"></div>
                             <button id="addAssignmentButton" class="btn btn-sm btn-outline-info mt-2" type="button"><i class="fas fa-plus mr-1" aria-hidden="true"></i>Tambah komponen lain</button>
                             <div id="payrollChangePreview" class="kj-preview mt-4" aria-live="polite">
-                                <div><span class="kj-preview-label">Nilai saat ini</span><span class="kj-preview-value" data-preview="before">Rp 0</span></div>
-                                <div><span class="kj-preview-label">Setelah perubahan</span><span class="kj-preview-value" data-preview="after">Rp 0</span></div>
+                                <div><span class="kj-preview-label">Assignment aktif</span><span class="kj-preview-value" data-preview="before">0 assignment aktif</span></div>
+                                <div><span class="kj-preview-label">Perubahan disiapkan</span><span class="kj-preview-value" data-preview="after">0 perubahan disiapkan</span></div>
                                 <div><span class="kj-preview-label">Mulai berlaku</span><span class="kj-preview-value" data-preview="date">Belum diisi</span></div>
                                 <div class="small text-muted" data-preview="impact">Pilih komponen untuk melihat perubahan yang disiapkan.</div>
                             </div>
@@ -151,19 +152,69 @@
                 <thead class="thead-light"><tr><th>Komponen</th><th>Kategori</th><th>Pengaturan</th><th>Gross-up</th><th>Status</th><th>Aksi</th></tr></thead>
                 <tbody>
                 @forelse ($components as $component)
+                    @php($pendingChange = $pending_component_changes[$component->id] ?? null)
                     <tr>
-                        <td><strong>{{ $component->name }}</strong><small class="d-block text-muted">{{ $component->code }}</small></td>
-                        <td>{{ ['base_salary'=>'Gaji pokok','position_allowance'=>'Tunjangan jabatan','transport_allowance'=>'Tunjangan transport','bpjs'=>'BPJS','jamsostek'=>'Jamsostek','regular_income_gross_up'=>'Penghasilan gross-up','other'=>'Tunjangan lainnya'][$component->category] ?? $component->category }}</td>
+                        <td><strong>{{ $component->name }}</strong><small class="d-block text-muted">{{ $component->code }}</small>@if((int) ($component->is_system_default ?? 0) === 1)<span class="badge badge-info mt-1">Bawaan sistem · terkunci</span>@endif</td>
+                        <td>{{ ['base_salary'=>'Gaji pokok','position_allowance'=>'Tunjangan jabatan','attendance_allowance'=>'Tunjangan kehadiran','overtime'=>'Lembur','overtime_rate'=>'Tarif lembur','transport_allowance'=>'Tunjangan transport','bpjs'=>'BPJS','jamsostek'=>'Jamsostek','regular_income_gross_up'=>'Penghasilan gross-up','other'=>'Tunjangan lainnya'][$component->category] ?? $component->category }}</td>
                         <td>{{ $component->assignment_mode === 'level' ? ($component->level_count . ' level') : 'Per karyawan' }}</td>
                         <td>{{ (int) ($component->include_in_gross_up ?? 0) === 1 ? 'Ya' : 'Tidak' }}</td>
-                        <td><span class="kj-status {{ (int) $component->active === 1 ? 'kj-status-active' : 'kj-status-archived' }}">{{ (int) $component->active === 1 ? 'Aktif' : 'Diarsipkan' }}</span></td>
-                        <td class="text-nowrap">{{ $component->assignment_mode === 'level' ? 'Gunakan tombol tambah level setelah data dimuat.' : 'Nominal diatur pada karyawan.' }}</td>
+                        <td><span class="kj-status {{ (int) $component->active === 1 ? 'kj-status-active' : 'kj-status-archived' }}">{{ (int) $component->active === 1 ? 'Aktif' : 'Diarsipkan' }}</span>@if($pendingChange)<span class="badge badge-warning d-block mt-1 pending-component-change">{{ ($pendingChange['status'] ?? '') === 'submitted' ? 'Menunggu keputusan' : 'Draf belum dikirim' }}</span>@endif</td>
+                        <td class="text-nowrap">
+                            @if($pendingChange)
+                                @if(($pendingChange['status'] ?? '') === 'submitted')
+                                    <span class="small text-info">Menunggu keputusan</span>
+                                    @if($canAccessApproval ?? false)<a class="small ml-1" href="HRD-Approval">Buka Approval</a>@else<span class="small text-muted ml-1">Diproses Bendahara dan Pimpinan</span>@endif
+                                @elseif($pendingChange['can_retry'] ?? false)
+                                    <button type="button" class="btn btn-sm btn-outline-info submit-component-draft" data-component-id="{{ (int) $component->id }}" data-proposal-id="{{ (int) $pendingChange['proposal_id'] }}">Kirim draf ke Approval</button>
+                                @else
+                                    <span class="small text-warning">Perlu pembuat pengajuan untuk mengirim draf</span>
+                                @endif
+                            @elseif((int) ($component->is_system_default ?? 0) === 1)
+                                @if($component->code === 'regular_income_gross_up')
+                                    <span class="small text-muted">Dihitung otomatis oleh payroll</span>
+                                @elseif((int) $component->active === 1)
+                                    <span class="small text-muted">Komponen wajib, selalu aktif</span>
+                                @else
+                                    @if($canManageComponents ?? false)<button type="button" class="btn btn-sm btn-outline-info toggle-system-component" data-id="{{ (int) $component->id }}" data-active="1">Ajukan aktivasi</button>@else<span class="small text-muted">Perlu izin pengelolaan komponen untuk mengajukan aktivasi</span>@endif
+                                    @if($component->assignment_mode === 'level')<span class="small text-muted ml-1">Level terkunci</span>@else<span class="small text-muted ml-1">Assignment aktif tetap berlaku</span>@endif
+                                @endif
+                            @else
+                                {{ $component->assignment_mode === 'level' ? 'Gunakan tombol tambah level setelah data dimuat.' : 'Nominal diatur pada karyawan.' }}
+                            @endif
+                        </td>
                     </tr>
                 @empty
                     <tr><td colspan="6" class="kj-empty">Belum ada komponen gaji. Tambahkan komponen pertama untuk memulai.</td></tr>
                 @endforelse
                 </tbody>
             </table>
+        </div>
+        @php
+            $visibleCatalogComponentIds = array_map(static fn ($item) => (int) $item->id, $components);
+            $unlistedPendingChanges = array_values(array_filter($pending_catalog_changes ?? [], static function (array $change) use ($visibleCatalogComponentIds): bool {
+                $componentId = (int) ($change['component_id'] ?? 0);
+                return $componentId <= 0 || !in_array($componentId, $visibleCatalogComponentIds, true);
+            }));
+        @endphp
+        <div id="pendingCatalogChangesPanel" class="alert alert-warning mt-3" role="status" @if($unlistedPendingChanges === []) hidden @endif>
+            @if($unlistedPendingChanges !== [])
+                <strong class="d-block mb-2">Pengajuan katalog yang belum tampil sebagai komponen</strong>
+                <ul class="mb-0 pl-3">
+                    @foreach($unlistedPendingChanges as $change)
+                        <li class="mb-2">
+                            {{ (int) ($change['component_id'] ?? 0) > 0 ? 'Perubahan komponen #' . (int) $change['component_id'] : 'Pengajuan komponen baru' . (($change['component_code'] ?? '') !== '' ? ' (' . $change['component_code'] . ')' : '') }}
+                            · {{ ($change['status'] ?? '') === 'submitted' ? 'Menunggu keputusan' : 'Draf belum dikirim' }}
+                            @if(($change['status'] ?? '') === 'submitted')
+                                @if($canAccessApproval ?? false)<a class="ml-1" href="HRD-Approval">Buka Approval</a>@else<span class="text-muted ml-1">Diproses Bendahara dan Pimpinan</span>@endif
+                            @elseif($change['can_retry'] ?? false)
+                                <button type="button" class="btn btn-sm btn-outline-info ml-1 submit-component-draft" data-proposal-id="{{ (int) $change['proposal_id'] }}">Kirim draf ke Approval</button>
+                            @else
+                                <span class="text-muted ml-1">Perlu pembuat pengajuan untuk mengirim draf</span>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
         </div>
     </section>
     </section>
@@ -189,7 +240,15 @@
         <div class="modal-body"><input type="hidden" name="_hrd_csrf" value="{{ $csrf }}"><input type="hidden" name="id">
             <div class="form-row"><div class="form-group col-md-4"><label for="salaryComponentCode">Kode *</label><input id="salaryComponentCode" class="form-control" name="code" required pattern="[a-z][a-z0-9_]{2,59}"><div class="invalid-feedback" data-field-error>Gunakan huruf kecil, angka, dan garis bawah.</div></div><div class="form-group col-md-8"><label for="salaryComponentName">Nama komponen *</label><input id="salaryComponentName" class="form-control" name="name" required maxlength="120"><div class="invalid-feedback" data-field-error>Isi nama komponen.</div></div></div>
             <div class="form-row"><div class="form-group col-md-6"><label for="salaryComponentCategory">Kategori *</label><select id="salaryComponentCategory" class="custom-select" name="category" required><option value="other">Tunjangan lainnya</option><option value="base_salary">Gaji pokok</option><option value="position_allowance">Tunjangan jabatan</option><option value="transport_allowance">Tunjangan transport</option><option value="bpjs">BPJS</option><option value="jamsostek">Jamsostek</option></select></div><div class="form-group col-md-6"><label for="salaryComponentType">Jenis</label><select id="salaryComponentType" class="custom-select" name="type"><option value="earning">Tambahan penghasilan</option><option value="deduction">Potongan</option></select></div></div>
-            <div class="form-row"><div class="form-group col-md-6"><label for="salaryComponentDefaultAmount">Nominal default</label><input id="salaryComponentDefaultAmount" class="form-control" type="number" min="0" step="0.01" name="default_amount" value="0"><small class="form-text text-muted">Dipakai sebagai saran awal untuk komponen nominal per karyawan.</small></div><div class="form-group col-md-6 d-flex align-items-center pt-3"><div class="custom-control custom-checkbox"><input id="salaryComponentTaxable" class="custom-control-input" type="checkbox" name="taxable" value="1"><label class="custom-control-label" for="salaryComponentTaxable">Masuk dasar pajak</label></div><input type="hidden" name="is_fixed" value="1"></div></div>
+            <div class="form-row">
+                <div class="form-group col-md-6"><label for="salaryComponentFormulaType">Rumus komponen *</label><select id="salaryComponentFormulaType" class="custom-select" name="formula_type" required><option value="">Pilih rumus komponen...</option>@foreach(($formula_definitions ?? []) as $formulaType => $formulaDefinition) @if(!empty($formulaDefinition['dynamic_assignable']))<option value="{{ $formulaType }}">{{ $formulaDefinition['description'] ?? $formulaType }}</option>@endif @endforeach</select><small class="form-text text-muted">Rumus menentukan apakah tarif bulanan, per jam, per hari, atau persentase dipakai.</small><div class="invalid-feedback" data-field-error>Pilih rumus komponen.</div></div>
+                <div class="form-group col-md-6"><label for="salaryComponentEffectiveFrom">Tanggal efektif *</label><input id="salaryComponentEffectiveFrom" class="form-control" type="date" name="effective_from" required><small class="form-text text-muted">Tarif baru berlaku untuk seluruh periode payroll terkait setelah disetujui.</small><div class="invalid-feedback" data-field-error>Pilih tanggal efektif.</div></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group col-md-6 d-none" id="salaryComponentQuantitySourceGroup"><label for="salaryComponentQuantitySource">Sumber kuantitas tervalidasi *</label><select id="salaryComponentQuantitySource" class="custom-select" name="quantity_source_code"><option value="">Pilih sumber kuantitas...</option>@foreach(($quantity_source_labels ?? []) as $sourceCode => $sourceLabel)<option value="{{ $sourceCode }}">{{ $sourceLabel }}</option>@endforeach</select><small class="form-text text-muted">Pilihan dibatasi ke sumber HRIS yang tersedia untuk rumus ini.</small><div class="invalid-feedback" data-field-error>Pilih sumber kuantitas yang tersedia.</div></div>
+                <div class="form-group col-md-6 d-none" id="salaryComponentBaseComponentGroup"><label for="salaryComponentBaseComponent">Komponen dasar *</label><select id="salaryComponentBaseComponent" class="custom-select" name="base_component_code"><option value="">Pilih komponen dasar...</option>@foreach(($components ?? []) as $baseComponent) @if((int) ($baseComponent->active ?? 0) === 1 && empty($baseComponent->deleted_at))<option value="{{ $baseComponent->code }}" data-component-code="{{ $baseComponent->code }}">{{ $baseComponent->name }} ({{ $baseComponent->code }})</option>@endif @endforeach</select><small class="form-text text-muted">Persentase dihitung atas nilai komponen dasar pada periode ini.</small><div class="invalid-feedback" data-field-error>Pilih komponen dasar yang tersedia.</div></div>
+            </div>
+            <div class="form-row"><div class="form-group col-md-6"><label for="salaryComponentDefaultAmount">Nominal default</label><input id="salaryComponentDefaultAmount" class="form-control" type="number" min="0" step="0.01" name="default_amount" value="0"><small class="form-text text-muted">Dipakai sebagai saran awal untuk komponen nominal per karyawan.</small></div><div class="form-group col-md-6 d-flex align-items-center pt-3"><div class="custom-control custom-checkbox"><input id="salaryComponentTaxable" class="custom-control-input" type="checkbox" name="taxable" value="1"><label class="custom-control-label" for="salaryComponentTaxable">Masuk dasar pajak</label></div></div></div>
             <div class="form-group mb-0"><input type="hidden" name="include_in_gross_up" value="0"><div class="custom-control custom-checkbox"><input id="salaryComponentGrossUp" class="custom-control-input" type="checkbox" name="include_in_gross_up" value="1"><label class="custom-control-label" for="salaryComponentGrossUp">Masukkan potongan ini ke gross-up</label></div><small class="form-text text-muted">Nilai potongan karyawan ditambahkan kembali sebagai satu baris penghasilan gross-up. Kontribusi perusahaan tidak menambah gross-up.</small></div>
         </div>
         <div class="modal-footer"><button type="button" class="btn btn-light" data-dismiss="modal">Batal</button><button class="btn btn-info" type="submit">Simpan komponen</button></div>
@@ -200,7 +259,7 @@
     <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document"><form class="modal-content" id="salaryLevelForm" novalidate>
         <div class="modal-header"><div><h2 class="modal-title h5" id="salaryLevelModalTitle">Tambah level gaji</h2><small class="text-muted">Satu kode level tidak boleh memiliki periode yang bertumpang tindih.</small></div><button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button></div>
         <div class="modal-body"><input type="hidden" name="_hrd_csrf" value="{{ $csrf }}"><input type="hidden" name="id">
-            <div class="form-group"><label for="salaryLevelComponent">Komponen level *</label><select id="salaryLevelComponent" class="custom-select" name="component_id" required><option value="">Pilih komponen...</option>@foreach ($components as $component) @if ($component->assignment_mode === 'level')<option value="{{ $component->id }}">{{ $component->name }}</option>@endif @endforeach</select><div class="invalid-feedback" data-field-error>Pilih komponen level.</div></div>
+            <div class="form-group"><label for="salaryLevelComponent">Komponen level *</label><select id="salaryLevelComponent" class="custom-select" name="component_id" required><option value="">Pilih komponen...</option>@foreach ($components as $component) @if ($component->assignment_mode === 'level' && (int) ($component->is_system_default ?? 0) !== 1)<option value="{{ $component->id }}">{{ $component->name }}</option>@endif @endforeach</select><div class="invalid-feedback" data-field-error>Pilih komponen level kustom yang dapat diedit.</div></div>
             <div class="form-row"><div class="form-group col-md-4"><label for="salaryLevelCode">Kode level *</label><input id="salaryLevelCode" class="form-control" name="level_code" required pattern="[a-z0-9][a-z0-9_-]{0,59}"><div class="invalid-feedback" data-field-error>Isi kode level.</div></div><div class="form-group col-md-8"><label for="salaryLevelName">Nama level *</label><input id="salaryLevelName" class="form-control" name="level_name" required maxlength="120"><div class="invalid-feedback" data-field-error>Isi nama level.</div></div></div>
             <div class="form-row"><div class="form-group col-md-4"><label for="salaryLevelAmount">Nominal *</label><input id="salaryLevelAmount" class="form-control" type="number" min="0" step="0.01" name="amount" required><div class="invalid-feedback" data-field-error>Isi nominal nol atau lebih.</div></div><div class="form-group col-md-4"><label for="salaryLevelFrom">Berlaku mulai *</label><input id="salaryLevelFrom" class="form-control" type="date" name="effective_from" required><div class="invalid-feedback" data-field-error>Isi tanggal mulai.</div></div><div class="form-group col-md-4"><label for="salaryLevelUntil">Berlaku sampai</label><input id="salaryLevelUntil" class="form-control" type="date" name="effective_until"><div class="invalid-feedback" data-field-error>Periksa rentang tanggal.</div></div></div>
             <div class="form-group"><label for="salaryLevelSort">Urutan tampilan</label><input id="salaryLevelSort" class="form-control" type="number" min="0" max="32767" name="sort_order" value="0"></div>
@@ -216,7 +275,7 @@
 
 @section('js')
 <script>
-    window.KJPPT_SALARY_CATALOG = @json(['components' => $components, 'levels' => $levels, 'tax_brackets' => $tax_brackets ?? []]);
+    window.KJPPT_SALARY_CATALOG = @json($client_catalog);
 </script>
 <script src="assets/mine/kjppt-payroll-components.js?v={{ is_file('assets/mine/kjppt-payroll-components.js') ? filemtime('assets/mine/kjppt-payroll-components.js') : '1' }}"></script>
 @endsection

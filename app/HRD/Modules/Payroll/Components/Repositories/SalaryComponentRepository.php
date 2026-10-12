@@ -14,10 +14,12 @@ final class SalaryComponentRepository
     public function components(bool $includeArchived = false): array
     {
         $where = $includeArchived ? '' : 'WHERE c.deleted_at IS NULL';
+        $systemDefault = $this->systemDefaultExpression();
 
         return $this->connection->run(
             "SELECT c.id, c.code, c.name, c.type, c.taxable, c.include_in_gross_up, c.is_fixed, c.default_amount,
-                    c.category, c.assignment_mode, c.calculation_basis, c.active, c.deleted_at,
+                    c.category, c.assignment_mode, c.calculation_basis, c.formula_type, c.quantity_source_code,
+                    c.base_component_code, c.active, {$systemDefault} is_system_default, c.deleted_at,
                     (SELECT COUNT(*) FROM hr_salary_component_levels l
                      WHERE l.component_id = c.id AND l.deleted_at IS NULL) level_count
              FROM hr_salary_components c
@@ -51,18 +53,21 @@ final class SalaryComponentRepository
     public function component(int $id): ?object
     {
         return $this->first($this->connection->run(
-            'SELECT id, code, name, type, taxable, include_in_gross_up, is_fixed, default_amount, category, assignment_mode, calculation_basis, active, deleted_at
-             FROM hr_salary_components WHERE id = ? LIMIT 1',
+            'SELECT id, code, name, type, taxable, include_in_gross_up, is_fixed, default_amount, category, assignment_mode, calculation_basis, formula_type, quantity_source_code, base_component_code, active, ' . $this->systemDefaultExpression() . ' is_system_default, deleted_at
+             FROM hr_salary_components c WHERE c.id = ? LIMIT 1',
             $id
         ));
     }
 
     public function componentByCode(string $code, ?int $excludeId = null): ?object
     {
-        $sql = 'SELECT id, code, name, category, assignment_mode, calculation_basis, deleted_at FROM hr_salary_components WHERE code = ?';
+        $sql = 'SELECT id, code, name, type, taxable, include_in_gross_up, is_fixed, default_amount, category,
+                       assignment_mode, calculation_basis, formula_type, quantity_source_code, base_component_code,
+                       active, deleted_at, ' . $this->systemDefaultExpression() . ' is_system_default
+                FROM hr_salary_components c WHERE c.code = ?';
         $params = [$code];
         if ($excludeId !== null) {
-            $sql .= ' AND id <> ?';
+            $sql .= ' AND c.id <> ?';
             $params[] = $excludeId;
         }
         $sql .= ' LIMIT 1';
@@ -119,5 +124,15 @@ final class SalaryComponentRepository
         $row = is_array($rows) ? ($rows[0] ?? null) : null;
 
         return is_object($row) ? $row : (is_array($row) ? (object) $row : null);
+    }
+
+    private function systemDefaultExpression(): string
+    {
+        $rows = $this->connection->run(
+            "SELECT COUNT(*) AS total FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='hr_salary_components' AND column_name='is_system_default'"
+        );
+        $row = is_array($rows) ? ($rows[0] ?? null) : null;
+        $exists = (int) (is_object($row) ? ($row->total ?? 0) : (is_array($row) ? ($row['total'] ?? 0) : 0)) > 0;
+        return $exists ? 'c.is_system_default' : '0';
     }
 }

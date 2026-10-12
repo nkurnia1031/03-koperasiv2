@@ -112,10 +112,12 @@ final class SalaryAssignmentRepository
 
         $placeholders = implode(',', array_fill(0, count($employeeIds), '?'));
         return $this->connection->run(
-            'SELECT ec.id, ec.employee_id, ec.component_id, ec.level_id, ec.amount,
+            'SELECT ec.id, ec.employee_id, ec.component_id, ec.component_version_id, ec.proposal_id,
+                    ec.created_by, ec.approved_by, ec.approved_at, ec.level_id, ec.amount,
                     ec.treatment, ec.effective_from, ec.effective_until, ec.status,
                     c.code component_code, c.name component_name, c.category, c.type,
                     c.include_in_gross_up, c.assignment_mode, c.calculation_basis,
+                    c.is_system_default, c.formula_type, c.quantity_source_code, c.base_component_code,
                     l.level_code, l.level_name
              FROM hr_employee_compensations ec
              JOIN hr_salary_components c ON c.id = ec.component_id
@@ -132,11 +134,13 @@ final class SalaryAssignmentRepository
     public function assignments(int $employeeId): array
     {
         return $this->connection->run(
-            'SELECT ec.id, ec.employee_id, ec.component_id, ec.level_id, ec.amount,
+            'SELECT ec.id, ec.employee_id, ec.component_id, ec.component_version_id, ec.proposal_id,
+                    ec.created_by, ec.approved_by, ec.approved_at, ec.level_id, ec.amount,
                     ec.formula_key, ec.treatment, ec.effective_from, ec.effective_until,
                     ec.status, ec.idempotency_hash,
                     c.code component_code, c.name component_name, c.category, c.type, c.taxable, c.include_in_gross_up,
-                    c.assignment_mode, c.calculation_basis,
+                    c.assignment_mode, c.calculation_basis, c.is_system_default,
+                    c.formula_type, c.quantity_source_code, c.base_component_code,
                     l.level_code, l.level_name
              FROM hr_employee_compensations ec
              JOIN hr_salary_components c ON c.id = ec.component_id
@@ -149,10 +153,13 @@ final class SalaryAssignmentRepository
 
     public function assignment(int $id, int $employeeId, bool $lock = false): ?object
     {
-        $sql = 'SELECT ec.id, ec.employee_id, ec.component_id, ec.level_id, ec.amount,
+        $sql = 'SELECT ec.id, ec.employee_id, ec.component_id, ec.component_version_id, ec.proposal_id,
+                       ec.created_by, ec.approved_by, ec.approved_at, ec.level_id, ec.amount,
                        ec.formula_key, ec.treatment, ec.effective_from, ec.effective_until,
                        ec.status, ec.idempotency_key, ec.idempotency_hash,
-                       c.code component_code, c.category, c.assignment_mode, c.calculation_basis
+                        c.code component_code, c.category, c.type, c.include_in_gross_up,
+                        c.assignment_mode, c.calculation_basis, c.is_system_default,
+                        c.formula_type, c.quantity_source_code, c.base_component_code
                 FROM hr_employee_compensations ec
                 JOIN hr_salary_components c ON c.id = ec.component_id
                 WHERE ec.id = ? AND ec.employee_id = ? LIMIT 1';
@@ -176,25 +183,23 @@ final class SalaryAssignmentRepository
     }
 
     /** @return list<object> */
-    public function overlappingAssignments(
+    public function overlappingComponentAssignments(
         int $employeeId,
         int $componentId,
-        string $treatment,
         string $from,
         ?string $until,
         ?int $excludeId = null,
         bool $lock = false
     ): array {
         $end = $until ?? '9999-12-31';
-        $sql = 'SELECT id, employee_id, component_id, level_id, amount, treatment,
+        $sql = "SELECT id, employee_id, component_id, level_id, amount, treatment,
                        effective_from, effective_until, status
                 FROM hr_employee_compensations
-                WHERE employee_id = ? AND component_id = ? AND treatment = ?
-                  AND status = ? AND effective_from <= ?
-                  AND COALESCE(effective_until, ?) >= ?';
-        $params = [$employeeId, $componentId, $treatment, 'active', $end, '9999-12-31', $from];
+                WHERE employee_id=? AND component_id=? AND status='active'
+                  AND effective_from<=? AND COALESCE(effective_until, ?)>=?";
+        $params = [$employeeId, $componentId, $end, '9999-12-31', $from];
         if ($excludeId !== null) {
-            $sql .= ' AND id <> ?';
+            $sql .= ' AND id<>?';
             $params[] = $excludeId;
         }
         $sql .= ' ORDER BY effective_from ASC, id ASC';

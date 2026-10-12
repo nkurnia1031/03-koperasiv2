@@ -164,10 +164,39 @@ final class PayrollAdjustmentRepository
     /** @return array<string,mixed> */
     public function snapshottedInput(int $payrollId): array
     {
-        $rows = $this->connection->run(
-            'SELECT source,payload FROM hr_payroll_input_snapshots WHERE payroll_id=? ORDER BY id',
-            $payrollId
-        ) ?: [];
+        $activeRunId = 0;
+        try {
+            $activeRows = $this->connection->run(
+                'SELECT active_calculation_run_id FROM hr_payrolls WHERE id=? LIMIT 1',
+                $payrollId
+            ) ?: [];
+            $activeRunId = (int) ($activeRows[0]->active_calculation_run_id ?? 0);
+        } catch (\Throwable $exception) {
+            if (!preg_match('/(unknown column|table .* doesn.t exist|base table or view not found)/i', $exception->getMessage())) {
+                throw $exception;
+            }
+        }
+
+        try {
+            $rows = $activeRunId > 0
+                ? ($this->connection->run(
+                    'SELECT source,payload FROM hr_payroll_input_snapshots WHERE payroll_id=? AND calculation_run_id=? ORDER BY id',
+                    $payrollId,
+                    $activeRunId
+                ) ?: [])
+                : ($this->connection->run(
+                    'SELECT source,payload FROM hr_payroll_input_snapshots WHERE payroll_id=? AND calculation_run_id IS NULL ORDER BY id',
+                    $payrollId
+                ) ?: []);
+        } catch (\Throwable $exception) {
+            if (!preg_match('/(unknown column|table .* doesn.t exist|base table or view not found)/i', $exception->getMessage())) {
+                throw $exception;
+            }
+            $rows = $this->connection->run(
+                'SELECT source,payload FROM hr_payroll_input_snapshots WHERE payroll_id=? ORDER BY id',
+                $payrollId
+            ) ?: [];
+        }
         $input = [];
         foreach ($rows as $row) {
             $payload = json_decode((string) ($row->payload ?? '{}'), true);

@@ -6,12 +6,21 @@ namespace app\HRD\Modules\Payroll\Services;
 
 final class EffectiveCompensationResolver
 {
+    private const REQUIRED_COMPONENTS = [
+        'base_salary',
+        'position_allowance',
+        'attendance_allowance',
+        'overtime_rate',
+    ];
+
     /**
      * @param list<object> $assignments
-     * @return array{items:list<array<string,mixed>>,snapshot:array<string,mixed>,assigned_contribution_categories:array<string,bool>,shortage_base:string}
+     * @return array{items:list<array<string,mixed>>,snapshot:array<string,mixed>,assigned_contribution_categories:array<string,bool>,shortage_base:string,missing_components:list<string>,missing_base_salary:bool,is_complete:bool}
      */
-    public function resolve(object $employee, array $assignments, string $asOfDate): array
+    public function resolve(object $employee, array $assignments, string $periodStart, ?string $periodEnd = null): array
     {
+        $periodEnd ??= $periodStart;
+        $assignments = $this->selectPeriodAssignments($assignments, $periodStart, $periodEnd);
         $items = [];
         $assignedContributionCategories = ['bpjs' => false, 'jamsostek' => false];
 
@@ -24,12 +33,22 @@ final class EffectiveCompensationResolver
                 $assignedContributionCategories[$category] = true;
             }
         }
-        $hasBaseSalary = (bool) array_filter($items, static fn (array $item): bool => $item['category'] === 'base_salary' && (float) $item['amount'] > 0);
+        $assignedCodes = array_fill_keys(array_column($items, 'component_code'), true);
+        $hasBaseSalary = isset($assignedCodes['base_salary'])
+            && (bool) array_filter($items, static fn (array $item): bool => $item['component_code'] === 'base_salary' && (float) $item['amount'] > 0);
+        $missingComponents = array_values(array_filter(
+            self::REQUIRED_COMPONENTS,
+            static fn (string $code): bool => !isset($assignedCodes[$code]) || ($code === 'base_salary' && !$hasBaseSalary)
+        ));
 
         $snapshotItems = array_map(static function (array $item): array {
             return [
                 'assignment_id' => $item['assignment_id'],
                 'component_id' => $item['component_id'],
+                'component_version_id' => $item['component_version_id'],
+                'assignment_component_version_id' => $item['assignment_component_version_id'],
+                'component_version_no' => $item['component_version_no'],
+                'component_effective_from' => $item['component_effective_from'],
                 'component_code' => $item['component_code'],
                 'component_name' => $item['component_name'],
                 'category' => $item['category'],
@@ -37,6 +56,9 @@ final class EffectiveCompensationResolver
                 'taxable' => $item['taxable'],
                 'include_in_gross_up' => $item['include_in_gross_up'],
                 'calculation_basis' => $item['calculation_basis'],
+                'formula_type' => $item['formula_type'],
+                'quantity_source_code' => $item['quantity_source_code'],
+                'base_component_code' => $item['base_component_code'],
                 'level_id' => $item['level_id'],
                 'level_code' => $item['level_code'],
                 'level_name' => $item['level_name'],
@@ -52,15 +74,56 @@ final class EffectiveCompensationResolver
         return [
             'items' => $items,
             'snapshot' => [
-                'as_of_date' => $asOfDate,
+                'as_of_date' => $periodStart,
+                'period_start' => $periodStart,
+                'period_end' => $periodEnd,
                 'items' => $snapshotItems,
                 'assigned_contribution_categories' => $assignedContributionCategories,
+                'missing_components' => $missingComponents,
+                'is_complete' => $missingComponents === [],
                 'missing_base_salary' => !$hasBaseSalary,
             ],
             'assigned_contribution_categories' => $assignedContributionCategories,
             'shortage_base' => $this->money($this->shortageBase($items)),
+            'missing_components' => $missingComponents,
             'missing_base_salary' => !$hasBaseSalary,
+            'is_complete' => $missingComponents === [],
         ];
+    }
+
+    /**
+     * Selects one approved assignment version per component. A version effective
+     * anywhere inside the payroll period is applied to the whole period; ties
+     * are resolved by assignment ID so the result is stable across queries.
+     *
+     * @param list<object> $assignments
+     * @return list<object>
+     */
+    private function selectPeriodAssignments(array $assignments, string $periodStart, string $periodEnd): array
+    {
+        $selected = [];
+        foreach ($assignments as $assignment) {
+            $code = (string) ($assignment->component_code ?? '');
+            $effectiveFrom = (string) ($assignment->effective_from ?? '');
+            $effectiveUntil = isset($assignment->effective_until) && $assignment->effective_until !== ''
+                ? (string) $assignment->effective_until
+                : null;
+            if ($code === '' || $effectiveFrom === '' || $effectiveFrom > $periodEnd || ($effectiveUntil !== null && $effectiveUntil < $periodStart)) {
+                continue;
+            }
+
+            $current = $selected[$code] ?? null;
+            if ($current === null
+                || $effectiveFrom > (string) ($current->effective_from ?? '')
+                || ($effectiveFrom === (string) ($current->effective_from ?? '')
+                    && (int) ($assignment->assignment_id ?? $assignment->id ?? 0) > (int) ($current->assignment_id ?? $current->id ?? 0))
+            ) {
+                $selected[$code] = $assignment;
+            }
+        }
+
+        ksort($selected, SORT_STRING);
+        return array_values($selected);
     }
 
     /** @return array<string,mixed> */
@@ -69,6 +132,10 @@ final class EffectiveCompensationResolver
         return [
             'assignment_id' => (int) ($assignment->assignment_id ?? $assignment->id ?? 0),
             'component_id' => (int) ($assignment->component_id ?? 0),
+            'component_version_id' => isset($assignment->component_version_id) ? (int) $assignment->component_version_id : null,
+            'assignment_component_version_id' => isset($assignment->assignment_component_version_id) ? (int) $assignment->assignment_component_version_id : (isset($assignment->component_version_id) ? (int) $assignment->component_version_id : null),
+            'component_version_no' => isset($assignment->component_version_no) ? (int) $assignment->component_version_no : null,
+            'component_effective_from' => isset($assignment->component_effective_from) ? (string) $assignment->component_effective_from : null,
             'component_code' => (string) ($assignment->component_code ?? ''),
             'component_name' => (string) ($assignment->component_name ?? $assignment->component_code ?? 'Komponen gaji'),
             'category' => (string) ($assignment->category ?? 'other'),
@@ -76,6 +143,9 @@ final class EffectiveCompensationResolver
             'taxable' => (int) ($assignment->taxable ?? 0),
             'include_in_gross_up' => (int) ($assignment->include_in_gross_up ?? 0),
             'calculation_basis' => (string) ($assignment->calculation_basis ?? 'monthly'),
+            'formula_type' => isset($assignment->formula_type) ? (string) $assignment->formula_type : null,
+            'quantity_source_code' => isset($assignment->quantity_source_code) ? (string) $assignment->quantity_source_code : null,
+            'base_component_code' => isset($assignment->base_component_code) ? (string) $assignment->base_component_code : null,
             'is_fixed' => (int) ($assignment->is_fixed ?? 0),
             'level_id' => isset($assignment->level_id) ? (int) $assignment->level_id : null,
             'level_code' => isset($assignment->level_code) ? (string) $assignment->level_code : null,

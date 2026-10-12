@@ -58,7 +58,51 @@ final class PayrollController extends HrdController
     }
     public function SavePolicy(mixed $request=null,mixed $session=null,mixed $blade=null):array { $input=$this->input($request); $result=(new PayrollPolicyService(DB::con()))->save($input,(string)($input['effective_from']??date('Y-m-d'))); $this->audit($session,'hr.payroll.policy.updated',(int)$result['id'],$result['previous'],['version'=>$result['version'],'effective_from'=>$result['effective_from'],'config'=>$result['config']]); return (new JsonResponder())->success(['version'=>$result['version']],'Kebijakan payroll baru berhasil disimpan dan diaudit.'); }
     public function CreatePeriod(mixed $request=null,mixed $session=null,mixed $blade=null):array { $input=$this->input($request); $id=$this->service()->createPeriod($input); $this->audit($session,'hr.payroll.period.created',$id,null,['input'=>array_intersect_key($input,array_flip(['code','start_date','end_date','attendance_cutoff','payment_date']))]); return (new JsonResponder())->success(['id'=>$id],'Periode payroll draft dibuat.'); }
-    public function Calculate(mixed $request=null,mixed $session=null,mixed $blade=null):array { $id=(int)$this->value($request,'id'); $count=$this->service()->calculate($id); $this->audit($session,'hr.payroll.draft.calculated',$id,null,['employees'=>$count,'status'=>'review']); return (new JsonResponder())->success(['employees'=>$count],'Payroll draft dihitung dan masuk review. Finalisasi produksi masih dinonaktifkan.'); }
+    public function Calculate(mixed $request=null,mixed $session=null,mixed $blade=null):array
+    {
+        $periodId=(int)$this->value($request,'id');
+        $result=$this->service()->calculate($periodId,$this->actorId($session));
+        $this->audit($session,'hr.payroll.draft.calculated',$periodId,null,$result);
+        $message=$result['status']==='complete'
+            ? 'Payroll draft dihitung dan masuk review. Finalisasi produksi masih dinonaktifkan.'
+            : 'Kalkulasi tersimpan sebagai revisi incomplete. Lengkapi blocker sebelum periode dapat masuk review.';
+
+        return (new JsonResponder())->success($result,$message);
+    }
+    public function Recalculate(mixed $request=null,mixed $session=null,mixed $blade=null):array
+    {
+        $input=$this->input($request);
+        $periodId=(int)($input['period_id']??$input['id']??0);
+        $result=$this->service()->recalculate(
+            $periodId,
+            $this->actorId($session),
+            (int)($input['expected_revision']??0),
+            is_array($input['late_overtime_source_ids']??null)?$input['late_overtime_source_ids']:[]
+        );
+        $this->audit($session,'hr.payroll.draft.recalculated',$periodId,null,$result);
+        $message=$result['status']==='complete'
+            ? 'Revisi payroll baru dibuat dan menjadi revisi aktif.'
+            : 'Revisi incomplete tersimpan; revisi aktif sebelumnya tetap dipertahankan.';
+
+        return (new JsonResponder())->success($result,$message);
+    }
+    public function ConfirmZeroQuantity(mixed $request=null,mixed $session=null,mixed $blade=null):array
+    {
+        $input=$this->input($request);
+        $periodId=(int)($input['period_id']??0);
+        $result=$this->service()->confirmZeroQuantity(
+            $periodId,
+            (int)($input['expected_revision']??0),
+            (int)($input['employee_id']??0),
+            (string)($input['component_code']??''),
+            (string)($input['source_code']??''),
+            (string)($input['source_hash']??''),
+            $this->actorId($session)
+        );
+        $this->audit($session,'hr.payroll.zero_quantity.confirmed',$periodId,null,$result);
+
+        return (new JsonResponder())->success($result,'Kuantitas nol dikonfirmasi untuk revisi dan sumber tersebut.');
+    }
     public function Finalize(mixed $request=null,mixed $session=null,mixed $blade=null):array
     {
         $periodId=(int)$this->value($request,'period_id');
@@ -101,6 +145,7 @@ final class PayrollController extends HrdController
         $slip->snapshot=json_decode((string)$slip->snapshot)?:new \stdClass();
         return $this->renderCustomPage($blade,$session,['title'=>'Detail Slip Gaji','view'=>'Pages.HRD.Payroll.MySlip','route'=>'HRD-Payroll-My-Slip','icon'=>'fa fa-file-invoice-dollar'],[
             'slip'=>$slip,
+            'slipPresentation'=>$this->presentationService()->finalSlipDetails($slip->snapshot),
         ]);
     }
     public function ReviewPage(mixed $request=null,mixed $session=null,mixed $blade=null):\app\HRD\Http\HrdResponse
@@ -110,12 +155,18 @@ final class PayrollController extends HrdController
         $periods=$this->service()->periods();
         if($periodId<1 && $periods!==[])$periodId=(int)($periods[0]->id??0);
         $review=$periodId>0?$this->reviewService()->review($periodId):['period'=>null,'rows'=>[],'policy'=>[],'components'=>[]];
+        $presentation=$this->presentationService();
+        $calculationRuns=$periodId>0?$presentation->calculationRunsForPeriod($periodId):[];
         $gate=new \app\HRD\Modules\Identity\Services\RbacPermissionGate(DB::con());
         return $this->renderCustomPage($blade,$session,['title'=>'Review dan Penyesuaian Payroll','view'=>'Pages.HRD.Payroll.Review','route'=>'HRD-Payroll-Review','icon'=>'fa fa-clipboard-check'],[
             'periods'=>$periods,'review'=>$review,
+            'calculationRuns'=>$calculationRuns,
+            'lateOvertimeCandidates'=>$periodId>0?$presentation->lateOvertimeCandidatesForPeriod($periodId):[],
             'canAdjust'=>$gate->allows($this->actorId($session),'hrd.payroll.adjustment.create'),
             'canReviewAdjustment'=>$gate->allows($this->actorId($session),'hrd.payroll.adjustment.review'),
             'canApprove'=>$gate->allows($this->actorId($session),'hrd.payroll.approve'),
+            'canRecalculate'=>$gate->allows($this->actorId($session),'hrd.payroll.recalculate'),
+            'canConfirmZero'=>$gate->allows($this->actorId($session),'hrd.payroll.zero.confirm'),
             'csrf'=>$_SESSION['_hrd_csrf']??'',
         ]);
     }
@@ -165,6 +216,7 @@ final class PayrollController extends HrdController
     private function service():PayrollService { $db=DB::con(); return new PayrollService($db,new PayrollRepository($db),new TransactionManager($db)); }
     private function adjustments():PayrollAdjustmentService { $db=DB::con(); return new PayrollAdjustmentService($db,new PayrollAdjustmentRepository($db),new TransactionManager($db)); }
     private function reviewService():PayrollReviewService { $db=DB::con(); return new PayrollReviewService(new PayrollAdjustmentRepository($db),new PayrollAdjustmentPreviewService(new PayrollCalculator(new Pph21TerCalculator(new TaxBracketRepository($db))))); }
+    private function presentationService():\app\HRD\Modules\Payroll\Services\PayrollPresentationService { return new \app\HRD\Modules\Payroll\Services\PayrollPresentationService(new PayrollRepository(DB::con())); }
     private function finalization():PayrollFinalizationService { $db=DB::con(); return new PayrollFinalizationService($db,new PayrollAdjustmentRepository($db),new TransactionManager($db)); }
     private function calendar():\app\HRD\Modules\Payroll\Services\PayrollCalendarService { $db=DB::con(); return new \app\HRD\Modules\Payroll\Services\PayrollCalendarService($db,new TransactionManager($db)); }
 }

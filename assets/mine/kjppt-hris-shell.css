@@ -419,7 +419,20 @@
 @media (max-width: 575.98px) {
     .hris-workspace .hris-topbar-eyebrow,
     .hris-workspace .hris-account-role { display: none; }
-    .hris-workspace .hris-account-name { font-size: .72rem; }
+    .hris-workspace .hris-topbar > .d-flex.align-items-center {
+        flex: 1 1 auto;
+        margin-right: .5rem;
+        min-width: 0;
+    }
+    .hris-workspace .hris-topbar-heading { flex: 1 1 auto; }
+    .hris-workspace #sidebarToggleTop { flex: 0 0 auto; margin-right: .5rem !important; }
+    .hris-workspace .hris-topbar .navbar-nav { flex: 0 0 auto; }
+    .hris-workspace .hris-account-summary {
+        flex: 0 1 4rem;
+        max-width: 4rem;
+        min-width: 0;
+    }
+    .hris-workspace .hris-account-name { font-size: .72rem; max-width: 100%; }
     .hris-workspace .hris-topbar-heading h1 i { display: none; }
 }
 
