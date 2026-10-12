@@ -1,5 +1,12 @@
 # Rencana 21 — Penyesuaian Payroll Berbasis Jam
 
+> **Kontrak komponen terbaru (11 Oktober 2026):** aturan komponen, tarif efektif sepanjang
+> periode, pemilihan target lembur terlambat, dan revisi snapshot mengikuti
+> [`26-KEPUTUSAN-ALUR-KOMPONEN-GAJI.md`](26-KEPUTUSAN-ALUR-KOMPONEN-GAJI.md) serta
+> [ADR-0001](../../docs/adr/0001-payroll-component-period-basis-and-snapshots.md) bila rinciannya
+> berbeda dari catatan tahap 21. Kontrak kalender/menit dibayar yang tidak bertentangan tetap
+> berlaku; finalisasi payroll tetap membutuhkan tahap dan sign-off terpisah.
+
 ## Tujuan dan status
 
 Payroll memakai gaji pokok bulanan sebagai tarif per jam (`bulanan / 160`), menghitung menit berbayar dari sumber yang sah, membayar periode bulan sebelumnya pada tanggal 25, serta memasukkan lembur dan klaim dinas sesuai cutoff. Status implementasi awal: fondasi kalender, policy, resolver menit, kompensasi hourly, siklus tanggal 25, dan snapshot sudah tersedia; finalisasi produksi tetap belum diaktifkan.

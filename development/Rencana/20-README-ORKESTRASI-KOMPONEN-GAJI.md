@@ -1,5 +1,12 @@
 # Orkestrasi komponen gaji karyawan
 
+> **Kontrak domain terbaru (11 Oktober 2026):** sebelum melanjutkan perubahan formula atau
+> integrasi komponen, baca [`26-KEPUTUSAN-ALUR-KOMPONEN-GAJI.md`](26-KEPUTUSAN-ALUR-KOMPONEN-GAJI.md)
+> dan [ADR-0001](../../docs/adr/0001-payroll-component-period-basis-and-snapshots.md). Dokumen ini
+> mempertahankan status historis rangkaian 20; keputusan baru menang bila aturan bisnisnya
+> bertentangan. Kontrak implementasi terbaru ada pada
+> [spec 27](27-SPEC-IMPLEMENTASI-ALUR-KOMPONEN-GAJI.md); implementasi dan UAT tetap belum dimulai.
+
 ## Tujuan
 
 Menyediakan halaman admin untuk mengelola komponen gaji karyawan secara terstruktur:

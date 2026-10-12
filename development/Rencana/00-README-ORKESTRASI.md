@@ -239,3 +239,17 @@ komponen lain menggunakan nominal per karyawan; tiga nominal terpopuler hanya qu
 bukan pembatas input custom. `fixed_allowance`/`other_allowance` lama tetap legacy sampai
 mapping disetujui UAT. Tahap 20 tidak boleh mengubah `Link.php`, memindahkan data koperasi,
 atau memasukkan tarif pajak/BPJS/Jamsostek ke source code.
+
+## Alur komponen gaji end-to-end — tahap 27
+
+Keputusan bisnis terbaru dan kontrak implementasi ada di
+`development/Rencana/26-KEPUTUSAN-ALUR-KOMPONEN-GAJI.md` dan
+`development/Rencana/27-SPEC-IMPLEMENTASI-ALUR-KOMPONEN-GAJI.md`. Tahap 27 memperbarui alur
+20 menjadi katalog/assignment terlindungi, kalkulasi dari sumber tervalidasi, revisi snapshot
+immutable, jejak di review/slip, lalu regresi dan UAT. Bonus sekali bayar tetap di luar salary
+component; finalisasi, payroll produksi, pajak/BPJS final, dan transfer bank tetap di luar scope.
+
+Urutan eksekusi dan status terkini ada di GitHub parent #4 serta child #5–#9. Per 2026-10-12,
+27A–27C selesai, 27D masih partial, dan 27E pending. Lanjut dari issue #8 dan handoff
+`development/Rencana/HANDOFF-20261012-ASK-MATT-FLOW-AND-PAYROLL-STATUS.md`; jangan menganggap
+UAT lintas-role selesai.
