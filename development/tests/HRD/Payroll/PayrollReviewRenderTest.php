@@ -73,11 +73,88 @@ final class PayrollReviewRenderTest extends TestCase
         self::assertStringNotContainsString('Belum ada penyesuaian payroll untuk karyawan ini.', $html);
     }
 
-    private function renderReview(array $rows, bool $canAdjust = false): string
+    public function testIncompleteRunShowsZeroConfirmationAndLateOvertimeSelectionControls(): void
+    {
+        $html = $this->renderReview([$this->employeeRow([])], true, [
+            'calculationRuns' => [
+                'active' => null,
+                'latest' => [
+                    'run_id' => 23,
+                    'revision' => 4,
+                    'status' => 'incomplete',
+                    'requested_at' => '2026-10-12 10:00:00',
+                    'source_hash' => str_repeat('b', 64),
+                ],
+                'active_employees' => [2 => [
+                    'captured_at' => '2026-10-12 10:00:02',
+                    'source_hash' => str_repeat('b', 64),
+                    'formula_trace' => [[
+                        'component_code' => 'base_salary',
+                        'component_name' => 'Gaji Pokok',
+                        'formula_expression' => 'Nominal bulanan x menit dibayar / target menit',
+                        'component_version_no' => 7,
+                        'component_effective_from' => '2026-08-01',
+                        'assignment_effective_from' => '2026-08-01',
+                        'assignment_effective_until' => null,
+                        'source_summary' => [],
+                    ]],
+                    'employer_contributions' => 0,
+                    'employer_contribution_details' => [],
+                ]],
+                'latest_employees' => [
+                    8 => [
+                        'blockers' => ['Konfirmasi kuantitas nol diperlukan.'],
+                            'formula_trace' => [[
+                                'component_code' => 'base_salary',
+                                'component_name' => 'Gaji Pokok',
+                                'formula_expression' => 'Rp 2.000.000,00 × 9.600 / 9.600 menit = Rp 2.000.000,00',
+                                'component_version_no' => 7,
+                                'component_effective_from' => '2026-08-01',
+                                'assignment_effective_from' => '2026-08-01',
+                                'assignment_effective_until' => null,
+                                'source_summary' => [],
+                            ]],
+                        'zero_confirmation_actions' => [[
+                            'employee_id' => 8,
+                            'component_code' => 'attendance_allowance',
+                            'component_name' => 'Tunjangan Kehadiran',
+                            'source_code' => 'validated_attendance_days',
+                            'source_hash' => str_repeat('a', 64),
+                            'revision' => 4,
+                            'confirmed' => false,
+                        ]],
+                    ],
+                ],
+            ],
+            'canRecalculate' => true,
+            'canConfirmZero' => true,
+            'lateOvertimeCandidates' => [[
+                'id' => 701,
+                'employee_id' => 8,
+                'employee_number' => 'EMP-008',
+                'employee_name' => 'Karyawan Uji',
+                'work_date' => '2026-09-18',
+                'approved_at' => '2026-10-04 09:00:00',
+                'eligible_minutes' => 90,
+            ]],
+        ]);
+
+        self::assertStringContainsString('Konfirmasi kuantitas nol', $html);
+        self::assertStringContainsString('attendance_allowance', $html);
+        self::assertStringContainsString(str_repeat('a', 64), $html);
+        self::assertStringContainsString('late_overtime_source_ids[]', $html);
+        self::assertStringContainsString('value="701"', $html);
+        self::assertStringContainsString('revisi #4', $html);
+        self::assertStringContainsString('Versi katalog v7', $html);
+        self::assertStringContainsString('efektif 2026-08-01', $html);
+        self::assertStringContainsString('Assignment efektif 2026-08-01 dan seterusnya', $html);
+    }
+
+    private function renderReview(array $rows, bool $canAdjust = false, array $extra = []): string
     {
         $blade = new BladeOne(dirname(__DIR__, 4) . DIRECTORY_SEPARATOR . 'views', $this->cacheDirectory, BladeOne::MODE_DEBUG);
 
-        return $blade->run('Pages.HRD.Payroll.Review', [
+        return $blade->run('Pages.HRD.Payroll.Review', array_merge([
             'periods' => [(object) ['id' => 1, 'code' => 'PAY-2026-08', 'status' => 'review']],
             'review' => ['period' => (object) ['id' => 1, 'code' => 'PAY-2026-08', 'status' => 'review'], 'rows' => $rows],
             'canAdjust' => $canAdjust,
@@ -91,7 +168,7 @@ final class PayrollReviewRenderTest extends TestCase
             'data' => ['judul' => 'Review Payroll', 'path' => 'Pages.HRD.Payroll.Review', 'link' => 'HRD-Payroll-Review', 'icon' => 'fa fa-clipboard-check', 'induk' => 'HRD', 'workspace' => 'hrd'],
             'Session' => [],
             'Request' => null,
-        ]);
+        ], $extra));
     }
 
     private function employeeRow(array $adjustments): array

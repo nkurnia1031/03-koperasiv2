@@ -14,15 +14,16 @@ use PHPUnit\Framework\TestCase;
 
 final class SalaryAssignmentServiceTest extends TestCase
 {
-    public function testLevelAssignmentCopiesTheEffectiveLevelAmount(): void
+    public function testLevelAssignmentIsProposedWithoutWritingLiveCompensation(): void
     {
         $connection = new SalaryAssignmentFakeConnection();
         $connection->component = (object) [
             'id' => 7,
-            'code' => 'base_salary',
+            'code' => 'custom_salary',
             'type' => 'earning',
-            'category' => 'base_salary',
+            'category' => 'other',
             'assignment_mode' => 'level',
+            'formula_type' => 'fixed_monthly',
             'default_amount' => '0.00',
             'active' => 1,
             'deleted_at' => null,
@@ -45,11 +46,23 @@ final class SalaryAssignmentServiceTest extends TestCase
             ]],
         ], 1);
 
-        self::assertSame([501], $result['ids']);
-        self::assertSame('1250000.50', $connection->inserts[0]['data']['amount']);
-        self::assertSame(8, $connection->inserts[0]['data']['level_id']);
-        self::assertSame('employee_earning', $connection->inserts[0]['data']['treatment']);
-        self::assertSame('salary_compensation', $connection->inserts[1]['data']['aggregate_type']);
+        self::assertSame(501, $result['proposal_id']);
+        self::assertSame('draft', $result['status']);
+        self::assertSame('hr_salary_component_changes', $connection->inserts[0]['table']);
+        self::assertSame('assignment_batch', $connection->inserts[0]['data']['proposal_type']);
+        self::assertSame('hr_audit_logs', $connection->inserts[1]['table']);
+        self::assertSame('hr.payroll.component_change.proposed', $connection->inserts[1]['data']['event_name']);
+        $proposal = json_decode($connection->inserts[0]['data']['payload'], true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('1250000.50', $proposal['assignments'][0]['amount']);
+        self::assertSame(8, $proposal['assignments'][0]['level_id']);
+        self::assertSame('employee_earning', $proposal['assignments'][0]['treatment']);
+        $versionLookup = array_search(true, array_map(
+            static fn (string $sql): bool => str_contains($sql, "proposal_type='catalog_version'"),
+            $connection->queries
+        ), true);
+        self::assertNotFalse($versionLookup);
+        self::assertSame([7, '2026-09-01'], $connection->parameters[$versionLookup]);
+        self::assertSame([], array_filter($connection->inserts, static fn (array $insert): bool => $insert['table'] === 'hr_employee_compensations'));
     }
 
     public function testSameIdempotencyKeyDoesNotCreateASecondAssignment(): void
@@ -72,8 +85,8 @@ final class SalaryAssignmentServiceTest extends TestCase
         $insertCount = count($connection->inserts);
         $second = $service->save($input, 1);
 
-        self::assertSame([501], $first['ids']);
-        self::assertSame([501], $second['ids']);
+        self::assertSame(501, $first['proposal_id']);
+        self::assertSame(501, $second['proposal_id']);
         self::assertSame($insertCount, count($connection->inserts));
     }
 
@@ -93,6 +106,48 @@ final class SalaryAssignmentServiceTest extends TestCase
                     'amount' => '50000',
                     'effective_from' => '2026-09-01',
                 ]],
+            ], 1);
+        } finally {
+            self::assertSame([], $connection->inserts);
+        }
+    }
+
+    public function testAssignmentCannotOverrideTheCatalogFormula(): void
+    {
+        $connection = new SalaryAssignmentFakeConnection();
+        $connection->component = $this->employeeAmountComponent();
+        $service = $this->service($connection);
+
+        $this->expectException(HrValidationException::class);
+        try {
+            $service->save([
+                'employee_id' => 21,
+                'assignments' => [[
+                    'component_id' => 9,
+                    'amount' => '50000',
+                    'formula_key' => 'arbitrary_formula',
+                    'effective_from' => '2026-09-01',
+                ]],
+            ], 1);
+        } finally {
+            self::assertSame([], $connection->inserts);
+        }
+    }
+
+    public function testBatchRejectsOverlappingAssignmentsForTheSameComponent(): void
+    {
+        $connection = new SalaryAssignmentFakeConnection();
+        $connection->component = $this->employeeAmountComponent();
+        $service = $this->service($connection);
+
+        $this->expectException(HrConflictException::class);
+        try {
+            $service->save([
+                'employee_id' => 21,
+                'assignments' => [
+                    ['component_id' => 9, 'amount' => '50000', 'effective_from' => '2026-09-01', 'effective_until' => '2026-09-30'],
+                    ['component_id' => 9, 'amount' => '55000', 'effective_from' => '2026-09-15'],
+                ],
             ], 1);
         } finally {
             self::assertSame([], $connection->inserts);
@@ -246,6 +301,7 @@ final class SalaryAssignmentServiceTest extends TestCase
             'type' => 'deduction',
             'category' => 'bpjs',
             'assignment_mode' => 'employee_amount',
+            'formula_type' => 'fixed_monthly',
             'default_amount' => '0.00',
             'active' => 1,
             'deleted_at' => null,
@@ -296,20 +352,27 @@ final class SalaryAssignmentFakeConnection
         if (str_contains($sql, 'FROM hr_employees e')) {
             return [(object) ['id' => 21, 'idAnggota' => 1, 'employee_number' => 'EMP-21', 'employment_status' => 'active', 'join_date' => '2026-01-01', 'nama' => 'Demo', 'email' => 'demo@example.test', 'nomorPekerja' => 'EMP-21', 'noAnggota' => null]];
         }
-        if (str_contains($sql, 'FROM hr_salary_components WHERE id = ?')) {
+        if (str_contains($sql, 'FROM hr_salary_components c WHERE c.id = ?') || str_contains($sql, 'FROM hr_salary_components WHERE id = ?')) {
             return $this->component ? [$this->component] : [];
+        }
+        if (str_contains($sql, "proposal_type='catalog_version'")) {
+            $payload = array_merge(get_object_vars($this->component ?? (object) []), ['active' => 1]);
+            return [(object) ['id' => 31, 'payload' => json_encode($payload, JSON_THROW_ON_ERROR)]];
         }
         if (str_contains($sql, 'FROM hr_salary_component_levels WHERE id = ?')) {
             return $this->level ? [$this->level] : [];
         }
-        if (str_contains($sql, 'idempotency_key')) {
+        if (str_contains($sql, 'hr_salary_component_changes') && str_contains($sql, 'idempotency_key')) {
             return $this->idempotent ? [$this->idempotent] : [];
+        }
+        if (str_contains($sql, 'FROM hr_salary_component_changes WHERE component_code=')) {
+            return [];
         }
         if (str_contains($sql, 'FROM hr_payroll_periods')) {
             return [];
         }
         if (str_contains($sql, 'FROM hr_employee_compensations')) {
-            if (str_contains($sql, 'effective_from <= ?')) {
+            if (str_contains($sql, 'effective_from <= ?') || str_contains($sql, 'effective_from<=?')) {
                 return $this->overlaps;
             }
             return [];
@@ -321,7 +384,7 @@ final class SalaryAssignmentFakeConnection
     public function insert(string $table, array $data): void
     {
         $this->inserts[] = ['table' => $table, 'data' => $data];
-        if ($table === 'hr_employee_compensations') {
+        if ($table === 'hr_salary_component_changes') {
             $this->idempotent = (object) array_merge($data, ['id' => 501]);
         }
     }

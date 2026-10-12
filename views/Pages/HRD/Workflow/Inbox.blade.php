@@ -39,4 +39,53 @@
     });
 })();
 </script>
+<script>
+(function(){
+    const form=document.getElementById('approvalDecisionForm');
+    if(!form)return;
+
+    $('#approvalDecisionModal').on('show.bs.modal',function(){
+        const labels={approved:'menyetujui',returned:'mengembalikan',rejected:'menolak'};
+        const decision=form.elements.decision.value;
+        document.getElementById('decisionHint').textContent='Anda akan '+(labels[decision]||'memproses')+' pengajuan ini. Pastikan data sudah diperiksa sebelum menyimpan keputusan.';
+    });
+
+    document.querySelectorAll('.decide-approval[data-request-id]').forEach(button=>{
+        button.dataset.id=button.dataset.requestId;
+    });
+
+    document.querySelectorAll('.detail-approval.d-lg-none').forEach(detailButton=>{
+        const row=detailButton.closest('tr');
+        if(!row)return;
+        const sourceButtons=Array.from(row.querySelectorAll('.decide-approval'));
+        if(sourceButtons.length===0)return;
+
+        const group=document.createElement('div');
+        group.className='d-lg-none d-flex flex-wrap mt-2';
+        group.setAttribute('role','group');
+        group.setAttribute('aria-label','Tindakan approval');
+        const label=document.createElement('span');
+        label.className='small text-muted w-100 mb-1';
+        label.textContent='Tindakan';
+        group.appendChild(label);
+
+        sourceButtons.forEach(sourceButton=>{
+            const button=sourceButton.cloneNode(true);
+            button.dataset.id=sourceButton.dataset.requestId||sourceButton.dataset.id;
+            button.classList.remove('ml-1');
+            button.classList.add('mr-1','mb-1');
+            button.addEventListener('click',()=>{
+                form.elements.request_id.value=button.dataset.id;
+                form.elements.decision.value=button.dataset.decision;
+                document.getElementById('decisionHint').textContent='Pastikan data pengajuan sudah diperiksa sebelum menyimpan keputusan.';
+                document.getElementById('decisionNote').value='';
+                $('#approvalDecisionModal').modal('show');
+            });
+            group.appendChild(button);
+        });
+
+        detailButton.after(group);
+    });
+})();
+</script>
 @endsection

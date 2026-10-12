@@ -6,10 +6,12 @@ use app\HRD\Modules\Payroll\Controllers\PayrollController;
 use app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController;
 use app\HRD\Modules\Payroll\Components\Assignment\Controllers\SalaryAssignmentController;
 
-return ['name'=>'payroll','workspace'=>'hrd','permissions'=>['hrd.payroll.prepare','hrd.payroll.review','hrd.payroll.finalize','hrd.payroll.approve','hrd.payroll.policy.manage','hrd.payroll.self','hrd.payroll.sensitive','hrd.payroll.adjustment.view','hrd.payroll.adjustment.create','hrd.payroll.adjustment.review','hrd.payroll.component.view','hrd.payroll.component.manage','hrd.payroll.component.assign'],'shared_permissions'=>['hrd.employee.manage'],'routes'=>[
+return ['name'=>'payroll','workspace'=>'hrd','permissions'=>['hrd.payroll.prepare','hrd.payroll.review','hrd.payroll.recalculate','hrd.payroll.zero.confirm','hrd.payroll.finalize','hrd.payroll.approve','hrd.payroll.policy.manage','hrd.payroll.self','hrd.payroll.sensitive','hrd.payroll.adjustment.view','hrd.payroll.adjustment.create','hrd.payroll.adjustment.review','hrd.payroll.component.view','hrd.payroll.component.manage','hrd.payroll.component.assign'],'shared_permissions'=>['hrd.employee.manage'],'routes'=>[
  'HRD-Payroll'=>['class'=>PayrollController::class,'@'=>'Index','methods'=>['GET'],'permission'=>'hrd.payroll.prepare','response'=>'html'],
  'HRD-Payroll-Period'=>['class'=>PayrollController::class,'@'=>'CreatePeriod','methods'=>['POST'],'permission'=>'hrd.payroll.prepare','response'=>'json'],
  'HRD-Payroll-Calculate'=>['class'=>PayrollController::class,'@'=>'Calculate','methods'=>['POST'],'permission'=>'hrd.payroll.prepare','response'=>'json'],
+ 'HRD-Payroll-Recalculate'=>['class'=>PayrollController::class,'@'=>'Recalculate','methods'=>['POST'],'permission'=>'hrd.payroll.recalculate','response'=>'json'],
+ 'HRD-Payroll-Zero-Confirm'=>['class'=>PayrollController::class,'@'=>'ConfirmZeroQuantity','methods'=>['POST'],'permission'=>'hrd.payroll.zero.confirm','response'=>'json'],
  'HRD-Payroll-Finalize'=>['class'=>PayrollController::class,'@'=>'Finalize','methods'=>['POST'],'permission'=>'hrd.payroll.finalize','response'=>'json'],
  'HRD-Payroll-Slip'=>['class'=>PayrollController::class,'@'=>'SlipPage','methods'=>['GET'],'permission'=>'hrd.payroll.review','response'=>'html'],
  'HRD-Payroll-My-Slips'=>['class'=>PayrollController::class,'@'=>'MySlipsPage','methods'=>['GET'],'permission'=>'hrd.payroll.self','response'=>'html'],
@@ -36,6 +38,8 @@ return ['name'=>'payroll','workspace'=>'hrd','permissions'=>['hrd.payroll.prepar
   'HRD-Payroll-Level-CRUD'=>['class'=>SalaryComponentController::class,'@'=>'SaveLevel','methods'=>['POST'],'permission'=>'hrd.payroll.component.manage','response'=>'json'],
   'HRD-Payroll-Component-Archive'=>['class'=>SalaryComponentController::class,'@'=>'ArchiveComponent','methods'=>['POST'],'permission'=>'hrd.payroll.component.manage','response'=>'json'],
   'HRD-Payroll-Component-Restore'=>['class'=>SalaryComponentController::class,'@'=>'RestoreComponent','methods'=>['POST'],'permission'=>'hrd.payroll.component.manage','response'=>'json'],
+  'HRD-Payroll-Component-Toggle-System'=>['class'=>SalaryComponentController::class,'@'=>'ToggleSystemComponent','methods'=>['POST'],'permission'=>'hrd.payroll.component.manage','response'=>'json'],
+  'HRD-Payroll-Component-Change-Submit'=>['class'=>SalaryComponentController::class,'@'=>'SubmitDraftComponentChange','methods'=>['POST'],'permission'=>'hrd.payroll.component.manage','response'=>'json'],
   'HRD-Payroll-Level-Archive'=>['class'=>SalaryComponentController::class,'@'=>'ArchiveLevel','methods'=>['POST'],'permission'=>'hrd.payroll.component.manage','response'=>'json'],
   'HRD-Payroll-Level-Restore'=>['class'=>SalaryComponentController::class,'@'=>'RestoreLevel','methods'=>['POST'],'permission'=>'hrd.payroll.component.manage','response'=>'json'],
   'HRD-Payroll-Tax-Brackets-Api'=>['class'=>SalaryComponentController::class,'@'=>'TaxBracketApi','methods'=>['GET'],'permission'=>'hrd.employee.manage','response'=>'json'],
