@@ -9,6 +9,15 @@
 
     if (!sidebar) return;
 
+    document.addEventListener('DOMContentLoaded', function () {
+        var scrollContent = sidebar.querySelector('.ss-content');
+        if (!scrollContent) return;
+
+        scrollContent.setAttribute('tabindex', '0');
+        scrollContent.setAttribute('role', 'region');
+        scrollContent.setAttribute('aria-label', 'Menu navigasi Koperasi');
+    });
+
     function setOpen(open) {
         var shouldOpen = mobileQuery.matches && open;
 
@@ -21,7 +30,9 @@
         if (menuButton) menuButton.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
 
         if (shouldOpen) {
-            var firstLink = sidebar.querySelector('a, button');
+            var scrollContent = sidebar.querySelector('.ss-content');
+            if (scrollContent) scrollContent.scrollTop = 0;
+            var firstLink = sidebar.querySelector('.ss-content a, .ss-content button') || sidebar.querySelector('a, button');
             if (firstLink) firstLink.focus();
         }
     }

@@ -222,6 +222,22 @@ final class BusinessTripVerificationController extends HrdController
         return (new JsonResponder())->success(null, 'Default expense berhasil diarsipkan.');
     }
 
+    public function ToggleDefaultExpense(mixed $request = null, mixed $session = null, mixed $blade = null): array
+    {
+        $input = $this->input($request);
+        $active = filter_var($input['active'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        $this->service()->setSystemDefaultExpenseActive(
+            $this->actorId($session),
+            (int) ($input['id'] ?? 0),
+            $active,
+            (string) ($input['reason'] ?? '')
+        );
+        return (new JsonResponder())->success(
+            ['active' => $active],
+            $active ? 'Tarif bawaan diaktifkan.' : 'Tarif bawaan dinonaktifkan. Perjalanan yang sudah dibuat tetap memakai snapshot tarifnya.'
+        );
+    }
+
     public function DocumentDownload(mixed $request = null, mixed $session = null, mixed $blade = null): \app\HRD\Http\HrdResponse
     {
         $document = $this->service()->documentDownload($this->actorId($session), (int) ($this->input($request)['id'] ?? 0), false);

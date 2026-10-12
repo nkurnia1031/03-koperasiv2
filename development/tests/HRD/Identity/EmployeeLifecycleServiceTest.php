@@ -70,6 +70,39 @@ final class EmployeeLifecycleServiceTest extends TestCase
         }
     }
 
+    public function testPendingAccountActivationStoresContactsAndOnlyAuditsStatus(): void
+    {
+        $connection = new EmployeeLifecycleFakeConnection();
+        $connection->employee->login_status = 'pending';
+        $this->service($connection)->activatePendingAccount(5, 'new@example.test', '+6281234567', 99);
+
+        $accountUpdate = array_values(array_filter($connection->updates, static fn (array $update): bool => $update['table'] === 'anggota'))[0];
+        self::assertSame('new@example.test', $accountUpdate['data']['email']);
+        self::assertSame('+6281234567', $accountUpdate['data']['noTelepon']);
+        self::assertSame('active', $accountUpdate['data']['login_status']);
+        self::assertNotSame('', $accountUpdate['data']['password']);
+
+        $audit = array_values(array_filter($connection->inserts, static fn (array $insert): bool => $insert['table'] === 'hr_audit_logs'))[0]['data'];
+        self::assertStringContainsString('"contacts_completed":true', (string) $audit['after_payload']);
+        self::assertStringNotContainsString('new@example.test', (string) $audit['after_payload']);
+        self::assertStringNotContainsString('+6281234567', (string) $audit['after_payload']);
+    }
+
+    public function testPendingAccountCannotBeActivatedForInactiveEmployee(): void
+    {
+        $connection = new EmployeeLifecycleFakeConnection();
+        $connection->employee->login_status = 'pending';
+        $connection->employee->employment_status = 'resigned';
+
+        try {
+            $this->service($connection)->activatePendingAccount(5, 'new@example.test', '+6281234567', 99);
+            self::fail('Akun karyawan nonaktif seharusnya tidak dapat diaktifkan.');
+        } catch (HrConflictException) {
+            self::assertSame([], $connection->updates);
+            self::assertSame(0, $connection->transactionStarts);
+        }
+    }
+
     private function service(EmployeeLifecycleFakeConnection $connection): EmployeeIdentityService
     {
         return new EmployeeIdentityService(

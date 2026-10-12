@@ -66,4 +66,13 @@ final class NavigationVisualContractTest extends TestCase
         self::assertStringContainsString('overscroll-behavior: contain', $shell);
         self::assertStringContainsString('.cooperative-workspace.cooperative-drawer-open', $shell);
     }
+
+    public function testDesktopCooperativeSidebarIsBoundedToViewportAndScrollable(): void
+    {
+        $shell = (string) file_get_contents($this->root . '/assets/mine/kjppt-cooperative-shell.css');
+
+        self::assertStringContainsString('height: calc(100dvh - 2rem)', $shell);
+        self::assertStringContainsString('max-height: calc(100dvh - 2rem)', $shell);
+        self::assertStringContainsString('overflow-y: auto', $shell);
+    }
 }

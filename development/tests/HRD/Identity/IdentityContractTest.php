@@ -27,4 +27,15 @@ final class IdentityContractTest extends TestCase
         self::assertArrayHasKey('HRD-Identity-Employees', $identity['routes']);
         self::assertContains('hrd.role.manage', $identity['permissions']);
     }
+
+    public function testEmployeeAccountLinkUsesAjaxSearchAndSubmitsTheSelectedIdentityId(): void
+    {
+        $view = (string) file_get_contents(dirname(__DIR__, 4) . '/views/Pages/HRD/Identity/Index.blade.php');
+
+        self::assertStringContainsString('id="employeeAccountSearch" type="search"', $view);
+        self::assertStringContainsString('type="hidden" id="employeeAccount" name="idAnggota"', $view);
+        self::assertStringContainsString("HRD-Karyawan-Options-Api?q=", $view);
+        self::assertStringContainsString("account.value=String(item.idAnggota)", $view);
+        self::assertStringContainsString("new FormData(form)", $view);
+    }
 }

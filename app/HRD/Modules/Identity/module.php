@@ -19,6 +19,7 @@ return [
         'HRD-Karyawan-IDCard' => ['class' => IdentityController::class, '@' => 'IdCard', 'methods' => ['GET'], 'permission' => 'hrd.employee.view', 'response' => 'html'],
         'HRD-Karyawan-CRUD' => ['class' => IdentityController::class, '@' => 'create', 'methods' => ['POST'], 'permission' => 'hrd.employee.manage', 'response' => 'json'],
         'HRD-Karyawan-Update' => ['class' => IdentityController::class, '@' => 'update', 'methods' => ['POST'], 'permission' => 'hrd.employee.manage', 'response' => 'json'],
+        'HRD-Karyawan-Activate-Pending' => ['class' => IdentityController::class, '@' => 'activatePending', 'methods' => ['POST'], 'permission' => 'hrd.employee.manage', 'response' => 'json'],
         'HRD-Karyawan-Bulk-Status' => ['class' => IdentityController::class, '@' => 'bulkStatus', 'methods' => ['POST'], 'permission' => 'hrd.employee.manage', 'response' => 'json'],
         'HRD-Karyawan-Separate' => ['class' => IdentityController::class, '@' => 'separate', 'methods' => ['POST'], 'permission' => 'hrd.employee.manage', 'response' => 'json'],
         'HRD-Karyawan-Archive' => ['class' => IdentityController::class, '@' => 'archive', 'methods' => ['POST'], 'permission' => 'hrd.employee.manage', 'response' => 'json'],

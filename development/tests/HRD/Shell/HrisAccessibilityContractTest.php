@@ -20,7 +20,7 @@ final class HrisAccessibilityContractTest extends TestCase
         $sidebar = $this->read('views/Layout/sidebar/HRD.blade.php');
 
         self::assertStringContainsString('<aside class="navbar-nav sidebar sidebar-dark accordion hris-sidebar"', $sidebar);
-        self::assertStringContainsString('<nav aria-label="Menu HRIS">', $sidebar);
+        self::assertMatchesRegularExpression('/<nav\b[^>]*aria-label="Menu HRIS"[^>]*>/', $sidebar);
         self::assertStringContainsString('<ul class="navbar-nav">', $sidebar);
         self::assertDoesNotMatchRegularExpression('/<ul[^>]*>\s*<div/m', $sidebar);
         self::assertDoesNotMatchRegularExpression('/<ul[^>]*>\s*<hr/m', $sidebar);

@@ -102,6 +102,7 @@ final class HrdPageRenderTest extends TestCase
                     'employee' => (object) ['employee_number' => 'EMP-1', 'employment_status' => 'active'],
                     'today' => null,
                     'history' => [],
+                    'next_action' => 'check_in',
                     'server_now' => '2026-08-08 08:00:00',
                 ]];
             }
@@ -117,7 +118,8 @@ final class HrdPageRenderTest extends TestCase
         self::assertStringContainsString('Lokasi perangkat', $html);
         self::assertStringContainsString('getUserMedia', $html);
         self::assertStringContainsString('attendanceHistoryTable', $html);
-        self::assertStringContainsString("KjHrisUi.refreshTable('#attendanceHistoryTable')", $html);
+        self::assertStringContainsString('id="attendanceHistoryTable"', $html);
+        self::assertStringContainsString('js-hrd-datatable', $html);
         self::assertStringContainsString("fetch('HRD-Absensi-Api'", $html);
         self::assertStringNotContainsString("window.location.href='HRD-Absensi'", $html);
         self::assertStringContainsString('HRD-Absensi', $html);

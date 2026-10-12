@@ -37,9 +37,15 @@ final class EmployeeInputValidator
         $errors = [];
         $data = $this->employment($input, $errors);
         $data = array_merge($data, $this->personal($input, $errors));
-        $data['idAnggota'] = (int) ($input['idAnggota'] ?? 0);
-        if ($data['idAnggota'] < 1) {
+        $rawAccountId = trim((string) ($input['idAnggota'] ?? ''));
+        $accountId = $rawAccountId === ''
+            ? false
+            : filter_var($rawAccountId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($accountId === false) {
             $errors['idAnggota'][] = 'Akun wajib dipilih.';
+            $data['idAnggota'] = 0;
+        } else {
+            $data['idAnggota'] = $accountId;
         }
         $this->throwWhenInvalid($errors);
         return $data;

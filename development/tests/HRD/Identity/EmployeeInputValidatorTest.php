@@ -62,6 +62,27 @@ final class EmployeeInputValidatorTest extends TestCase
         ]);
     }
 
+    public function testExistingAccountRequiresAndPreservesTheSelectedAccountId(): void
+    {
+        $validator = new EmployeeInputValidator();
+        $result = $validator->existingAccount([
+            'idAnggota' => '111111', 'employee_number' => 'HR-111111',
+            'employment_status' => 'active', 'employment_type' => 'permanent', 'join_date' => '2026-01-01',
+        ]);
+
+        self::assertSame(111111, $result['idAnggota']);
+
+        try {
+            $validator->existingAccount([
+                'idAnggota' => '', 'employee_number' => 'HR-111111',
+                'employment_status' => 'active', 'employment_type' => 'permanent', 'join_date' => '2026-01-01',
+            ]);
+            self::fail('Akun yang belum dipilih harus ditolak.');
+        } catch (HrValidationException $exception) {
+            self::assertArrayHasKey('idAnggota', $exception->errors());
+        }
+    }
+
     public function testLoginTargetSeparatesEmployeeFromCooperativeUser(): void
     {
         $resolver = new LoginTargetResolver();

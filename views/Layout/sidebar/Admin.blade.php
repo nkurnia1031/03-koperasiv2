@@ -8,14 +8,13 @@
     // dd(AnggotaNew::getBelumVerif());
 @endphp
 <nav class="cooperative-sidebar-landmark" aria-label="Navigasi koperasi">
-<ul class="navbar-nav bg-3 shadow sidebar rounded-left sidebar-dark accordion cooperative-sidebar cooperative-admin-sidebar"
-    id="accordionSidebar" role="list" aria-label="Navigasi koperasi">
-    <!-- Sidebar - Brand -->
-    <li class="sidebar-static-item p-0">
-        <div class="cooperative-sidebar-brand">
-            <img src="upload/logo.png" alt="Logo Koperasi Pekerja Putri Tujuh" class="cooperative-sidebar-logo">
-        </div>
-    </li>
+<div class="bg-3 shadow sidebar rounded-left sidebar-dark accordion cooperative-sidebar cooperative-admin-sidebar"
+    id="accordionSidebar">
+    <div class="cooperative-sidebar-brand">
+        <img src="upload/logo.png" alt="Logo Koperasi Pekerja Putri Tujuh" class="cooperative-sidebar-logo">
+    </div>
+    <div class="cooperative-sidebar-menu" ss-container>
+<ul class="navbar-nav" role="list" aria-label="Navigasi koperasi">
     <!-- Divider -->
     <li class="sidebar-static-item"><hr class="sidebar-divider my-0"></li>
     <!-- Nav Item - Dashboard -->
@@ -209,4 +208,6 @@
         <button style="display: none;" class="rounded-circle border-0" id="sidebarToggle"></button>
     </li>
 </ul>
+</div>
+</div>
 </nav>

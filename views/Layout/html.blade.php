@@ -158,6 +158,7 @@
     @endif
     @yield('js')
 
+    <script src="assets/mine/simple-scrollbar.min.js?v={{ is_file('assets/mine/simple-scrollbar.min.js') ? filemtime('assets/mine/simple-scrollbar.min.js') : '1' }}"></script>
     @if ($isHrdWorkspace)
     <script src="assets/mine/kjppt-ui.js"></script>
     <script src="assets/mine/kjppt-hris-shell.js"></script>

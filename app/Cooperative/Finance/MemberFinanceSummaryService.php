@@ -24,9 +24,9 @@ final class MemberFinanceSummaryService
     /**
      * @return array<string, mixed>|null
      */
-    public function forMember(int $memberId): ?array
+    public function forMember(int $memberId, bool $allowZeroId = false): ?array
     {
-        if ($memberId < 1) {
+        if ($memberId < 0 || ($memberId === 0 && !$allowZeroId)) {
             return null;
         }
 

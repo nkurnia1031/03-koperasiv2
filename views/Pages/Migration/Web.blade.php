@@ -10,9 +10,18 @@
     $diagnostic = $backup['last_diagnostic'] ?? $backup['diagnostic'] ?? null;
     $whitelist = is_array($whitelist ?? null) ? $whitelist : ['ready' => false, 'entries' => [], 'active_entries' => [], 'effective_active_count' => 0];
     $activeSuperadminCount = (int) ($whitelist['effective_active_count'] ?? 0);
+    $salaryProposalImport = is_array($salaryProposalImport ?? null) ? $salaryProposalImport : ['staged' => false, 'row_count' => 0, 'matched_count' => 0, 'new_count' => 0, 'worker_number_match_count' => 0, 'name_match_count' => 0, 'name_mismatch_count' => 0, 'name_mismatch_rows' => [], 'skipped_count' => 0, 'skipped_rows' => [], 'skipped' => [], 'tariff_count' => 0, 'created_at' => null];
+    $proposalMigrationPending = false;
+    foreach (($status['migrations'] ?? []) as $migrationItem) {
+        if (is_array($migrationItem) && (string) ($migrationItem['migration_id'] ?? '') === '20261010020000' && ($migrationItem['migration_status'] ?? '') === 'down') {
+            $proposalMigrationPending = true;
+            break;
+        }
+    }
+    $canRunMigrations = (bool) ($backup['ready'] ?? false) && (!$proposalMigrationPending || ($salaryProposalImport['staged'] ?? false));
     $canRevokeAnySuperadmin = false;
     foreach (($whitelist['active_entries'] ?? []) as $activeEntry) {
-        if (!($activeEntry['account_linked'] ?? false) || $activeSuperadminCount > 1) {
+        if (!($activeEntry['account_active'] ?? false) || $activeSuperadminCount > 1) {
             $canRevokeAnySuperadmin = true;
             break;
         }
@@ -60,10 +69,13 @@
                         <h2 id="superadminWhitelistTitle" class="h6 mb-0"><i class="fas fa-user-shield text-primary mr-1" aria-hidden="true"></i>Whitelist Superadmin</h2>
                     </div>
                     <div class="card-body">
-                        <p class="small text-muted">Akses penuh ditentukan dari <strong>nomorPekerja</strong> akun yang sedang login. Setiap perubahan memerlukan sesi superadmin, CSRF, dan migration secret; hasilnya masuk audit.</p>
+                        <p class="small text-muted">Akses penuh ditentukan dari <strong>nomorPekerja</strong> akun yang sedang login dan status akun aktif. Setiap perubahan memerlukan CSRF dan migration secret; hasilnya masuk audit.</p>
+                        @if ($whitelist['bootstrap_available'] ?? false)
+                            <div class="alert alert-info" role="status">Belum ada superadmin yang terhubung ke akun aktif. Admin dapat mengakses Migration Web sementara untuk menyiapkan superadmin. Pembatasan kembali khusus superadmin otomatis setelah akun aktif masuk whitelist.</div>
+                        @endif
                         @if (!($whitelist['ready'] ?? false))
                             <div class="alert alert-info" role="status">
-                                Daftar permanen belum tersedia. Migration awal akan memasukkan nomor <code>000000</code> dan <code>111111</code>. Setelah migration diterapkan, pengelolaan nomor berikutnya dilakukan dari card ini.
+                                Daftar permanen belum tersedia. Migration awal akan memasukkan nomor <code>000000</code> dan <code>111111</code>. Akun nonaktif atau nomor yang belum terhubung tidak dihitung sebagai superadmin tersedia.
                             </div>
                             <div class="table-responsive" aria-label="Nomor bootstrap superadmin">
                                 <table class="table table-sm table-bordered mb-0">
@@ -84,8 +96,8 @@
                                             @foreach ($whitelist['entries'] as $entry)
                                                 <tr>
                                                     <td>{{ $entry['nomorPekerja'] ?? '' }}</td>
-                                                    <td>{{ ($entry['is_active'] ?? false) ? 'Aktif' : 'Dicabut' }}</td>
-                                                    <td>{{ ($entry['account_linked'] ?? false) ? 'Terhubung' : 'Belum terhubung ke akun dengan nomor yang sama' }}</td>
+                                                    <td>{{ !($entry['is_active'] ?? false) ? 'Dicabut' : (($entry['account_active'] ?? false) ? 'Aktif' : 'Tidak efektif — akun nonaktif atau belum terhubung') }}</td>
+                                                    <td>{{ ($entry['account_active'] ?? false) ? 'Terhubung ke akun aktif' : (($entry['account_linked'] ?? false) ? 'Akun terhubung tetapi nonaktif' : 'Belum terhubung ke akun dengan nomor yang sama') }}</td>
                                                     <td>{{ ($entry['is_active'] ?? false) ? ($entry['created_at'] ?? '-') : ($entry['revoked_at'] ?? '-') }}</td>
                                                 </tr>
                                             @endforeach
@@ -100,7 +112,7 @@
                                 <div class="col-lg-6 mb-3">
                                     <div class="border rounded p-3 h-100">
                                         <h3 class="h6">Tambah atau aktifkan kembali</h3>
-                                        <p class="small text-muted">Nomor harus cocok dengan tepat satu akun pada `anggota.nomorPekerja`.</p>
+                                        <p class="small text-muted">Nomor harus cocok dengan tepat satu akun aktif pada `anggota.nomorPekerja`.</p>
                                         <form method="post" action="Migration-Web" autocomplete="off">
                                             <input type="hidden" name="_migration_csrf" value="{{ $migrationCsrf }}">
                                             <input type="hidden" name="_hrd_csrf" value="{{ $hrdCsrf }}">
@@ -147,7 +159,58 @@
                     <div class="alert alert-secondary mb-0">Runner web belum diaktifkan. Set <code>MIGRATION_WEB_ENABLED=true</code>, secret minimal 32 karakter, dan folder backup privat pada environment server.</div>
                 @else
                     @if (!empty($status['status_error']))<div class="alert alert-danger" role="alert">{{ $status['status_error'] }}</div>@endif
-                    @if ($result && empty($error) && !in_array(($result['action'] ?? ''), ['superadmin_whitelist_added', 'superadmin_whitelist_revoked'], true))
+                    @if (($result['action'] ?? '') === 'salary_proposal_import_preview')
+                        @if ($result['staged'] ?? false)
+                            <div class="alert alert-success" role="status" aria-live="polite">
+                                <strong>Pratinjau lolos.</strong> {{ max(0, (int) ($result['row_count'] ?? 0) - (int) ($result['skipped_count'] ?? 0)) }} baris karyawan siap diproses; {{ (int) ($result['matched_count'] ?? 0) }} cocok ke akun HRIS (Nopek {{ (int) ($result['worker_number_match_count'] ?? 0) }}, nama {{ (int) ($result['name_match_count'] ?? 0) }}), {{ (int) ($result['new_count'] ?? 0) }} akun baru akan berstatus tertunda, dan {{ (int) ($result['tariff_count'] ?? 0) }} tarif diperiksa. Belum ada data database yang diubah.
+                            </div>
+                            @if (!empty($result['skipped']))
+                                <div class="alert alert-warning" role="status">
+                                    <strong>Baris dilewati tanpa mengubah akun:</strong>
+                                    <ul class="mb-0 mt-1">@foreach ($result['skipped'] as $skippedRow)<li>@if (($skippedRow['code'] ?? '') === 'worker_number_owned_by_cooperative_member') Nopek pada baris karyawan yang hanya terdaftar sebagai anggota koperasi: baris @else {{ $skippedRow['code'] ?? 'baris dilewati' }}: baris @endif{{ implode(', ', $skippedRow['rows'] ?? []) }}</li>@endforeach</ul>
+                                </div>
+                            @endif
+                            @if (!empty($result['name_mismatch_rows']))
+                                <div class="alert alert-warning" role="status">Nopek cocok ke profil HRIS, tetapi nama workbook berbeda pada baris {{ implode(', ', $result['name_mismatch_rows']) }}. Import memakai akun pemilik Nopek dan mempertahankan nama serta Nopek yang tersimpan.</div>
+                            @endif
+                        @else
+                            <div class="alert alert-danger" role="alert" aria-live="assertive">
+                                <strong>Import dihentikan sebelum perubahan.</strong> Koreksi konflik workbook/database berikut, lalu unggah ulang.
+                                @if (!empty($result['conflicts']))
+                                    <ul class="mb-0 mt-2">@foreach ($result['conflicts'] as $conflict)<li><code>{{ $conflict['code'] ?? 'conflict' }}</code> — baris {{ implode(', ', $conflict['rows'] ?? []) }}</li>@endforeach</ul>
+                                @else
+                                    <p class="mb-0 mt-1">Workbook tidak dapat diproses.</p>
+                                @endif
+                            </div>
+                        @endif
+                    @endif
+                    <section class="card border-primary mb-4" aria-labelledby="salaryProposalImportTitle">
+                        <div class="card-header bg-white"><h2 id="salaryProposalImportTitle" class="h6 mb-0"><i class="fas fa-file-import text-primary mr-1" aria-hidden="true"></i>Import Usulan Gaji dan Tarif Dinas</h2></div>
+                        <div class="card-body">
+                            <p class="small text-muted">Nopek menjadi kunci pencocokan utama; nama dipakai bila Nopek belum terdaftar pada akun. Baris Nopek milik anggota koperasi tanpa profil HRIS dilewati. Pratinjau juga memeriksa tanggal payroll, komponen gaji, dan tarif dinas tanpa mengubah database. Payload detail disimpan privat di luar web root dan dihapus setelah migration berhasil.</p>
+                            @if ($salaryProposalImport['staged'] ?? false)
+                                <div class="alert alert-info" role="status">Workbook tervalidasi dan siap dipakai Migration-Web: {{ max(0, (int) ($salaryProposalImport['row_count'] ?? 0) - (int) ($salaryProposalImport['skipped_count'] ?? 0)) }} baris diproses; cocok Nopek {{ (int) ($salaryProposalImport['worker_number_match_count'] ?? 0) }}, cocok nama {{ (int) ($salaryProposalImport['name_match_count'] ?? 0) }}, {{ (int) ($salaryProposalImport['new_count'] ?? 0) }} akun pending, {{ (int) ($salaryProposalImport['tariff_count'] ?? 0) }} tarif. {{ (int) ($salaryProposalImport['skipped_count'] ?? 0) }} baris dilewati. Waktu staging: {{ $salaryProposalImport['created_at'] ?? '-' }}.</div>
+                                @if (!empty($salaryProposalImport['name_mismatch_rows']))
+                                    <div class="alert alert-warning" role="status">Nama workbook berbeda dengan profil HRIS pada baris {{ implode(', ', $salaryProposalImport['name_mismatch_rows']) }}. Import memakai akun pemilik Nopek dan mempertahankan nama serta Nopek tersimpan.</div>
+                                @endif
+                                @if (!empty($salaryProposalImport['skipped']))
+                                    <div class="alert alert-warning" role="status"><strong>Baris dilewati tanpa mengubah akun:</strong><ul class="mb-0 mt-1">@foreach ($salaryProposalImport['skipped'] as $skippedRow)<li>@if (($skippedRow['code'] ?? '') === 'worker_number_owned_by_cooperative_member') Nopek pada akun anggota koperasi tanpa profil HRIS: baris @else {{ $skippedRow['code'] ?? 'baris dilewati' }}: baris @endif{{ implode(', ', $skippedRow['rows'] ?? []) }}</li>@endforeach</ul></div>
+                                @endif
+                            @else
+                                <div class="alert alert-secondary" role="status">Belum ada workbook tervalidasi. Migration import tidak dapat dijalankan sebelum pratinjau lolos.</div>
+                            @endif
+                            <form method="post" action="Migration-Web-Import-Preview" enctype="multipart/form-data" autocomplete="off">
+                                <input type="hidden" name="_migration_csrf" value="{{ $migrationCsrf }}">
+                                <input type="hidden" name="_hrd_csrf" value="{{ $hrdCsrf }}">
+                                <div class="form-row align-items-end">
+                                    <div class="form-group col-lg-5 mb-2"><label for="salaryProposalWorkbook">Workbook XLSX</label><input id="salaryProposalWorkbook" name="salary_proposal_workbook" type="file" class="form-control-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required><small class="form-text text-muted">Maksimal 15 MB. Data personal dan nominal tidak ditampilkan pada pratinjau.</small></div>
+                                    <div class="form-group col-lg-5 mb-2"><label for="salaryProposalMigrationSecret">Migration secret untuk aksi ini</label><input id="salaryProposalMigrationSecret" name="migration_secret" type="password" class="form-control" required minlength="32" autocomplete="new-password"></div>
+                                    <div class="form-group col-lg-2 mb-2"><button type="submit" class="btn btn-primary btn-block" {{ !($status['enabled'] ?? false) ? 'disabled' : '' }}><i class="fas fa-search mr-1" aria-hidden="true"></i>Pratinjau workbook</button></div>
+                                </div>
+                            </form>
+                        </div>
+                    </section>
+                    @if ($result && empty($error) && !in_array(($result['action'] ?? ''), ['superadmin_whitelist_added', 'superadmin_whitelist_revoked', 'salary_proposal_import_preview'], true))
                         @if (($result['status'] ?? '') === 'no_pending')
                             <div class="alert alert-info" role="status">{{ $result['message'] ?? 'Tidak ada migration pending.' }}</div>
                         @else
@@ -194,7 +257,7 @@
                                         <input type="hidden" name="_hrd_csrf" value="{{ $hrdCsrf }}">
                                         <label for="migrationSecret">Migration secret</label>
                                         <input id="migrationSecret" name="migration_secret" type="password" class="form-control mb-2" required minlength="32" autocomplete="current-password">
-                                        <button type="submit" class="btn btn-info" {{ !($backup['ready'] ?? false) ? 'disabled' : '' }}><i class="fas fa-play mr-1" aria-hidden="true"></i>Jalankan Pending</button>
+                                        <button type="submit" class="btn btn-info" {{ !$canRunMigrations ? 'disabled' : '' }}><i class="fas fa-play mr-1" aria-hidden="true"></i>Jalankan Pending</button>
                                     </form>
                                 </div>
                             </div>

@@ -22,10 +22,11 @@ final class EmployeeIdentityService
     ) {
     }
 
-    public function linkExistingAccount(int $idAnggota, array $input, int $actorId): int
+    public function linkExistingAccount(int|string $idAnggota, array $input, int $actorId): int
     {
         $this->gate->assertAllowed($actorId, 'hrd.employee.manage');
         $input = (new EmployeeInputValidator())->existingAccount(array_merge($input, ['idAnggota' => $idAnggota]));
+        $idAnggota = (int) $input['idAnggota'];
         $account = $this->identities->findAccount($idAnggota);
         if (!$account) {
             throw new HrValidationException('Akun anggota tidak ditemukan.', ['idAnggota' => ['Akun tidak valid.']]);
@@ -166,6 +167,63 @@ final class EmployeeIdentityService
             error_log('[HRD password notification] ' . $exception->getMessage());
             return false;
         }
+    }
+
+    public function activatePendingAccount(int $employeeId, string $email, string $phone, int $actorId): void
+    {
+        $this->gate->assertAllowed($actorId, 'hrd.employee.manage');
+        $employee = $this->identities->findEmployeeById($employeeId);
+        if (!$employee) {
+            throw new HrValidationException('Karyawan tidak ditemukan.');
+        }
+        if ((string) ($employee->login_status ?? 'active') !== 'pending') {
+            throw new HrConflictException('Akun karyawan tidak sedang menunggu aktivasi.');
+        }
+        if ((string) ($employee->employment_status ?? '') !== 'active') {
+            throw new HrConflictException('Akun karyawan nonaktif tidak dapat diaktifkan.');
+        }
+
+        $email = strtolower(trim($email));
+        $phone = trim($phone);
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 190) {
+            throw new HrValidationException('Gunakan email yang valid.', ['email' => ['Email wajib diisi dan harus valid.']]);
+        }
+        if (!preg_match('/^[0-9+() .-]{7,30}$/', $phone)) {
+            throw new HrValidationException('Gunakan nomor kontak yang valid.', ['phone' => ['Nomor kontak wajib diisi dan harus valid.']]);
+        }
+        $emailOwner = $this->identities->findAccountByEmail($email);
+        if ($emailOwner && (int) $emailOwner->idAnggota !== (int) $employee->idAnggota) {
+            throw new HrConflictException('Email sudah digunakan akun lain.');
+        }
+
+        $this->transactions->run(function () use ($employee, $employeeId, $email, $phone, $actorId): void {
+            $now = date('Y-m-d H:i:s');
+            $unusablePassword = password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT);
+            $this->connection->update('anggota', [
+                'email' => $email,
+                'noTelepon' => $phone,
+                'password' => $unusablePassword,
+                'login_status' => 'active',
+                'updated_at' => $now,
+            ], ['idAnggota' => (int) $employee->idAnggota]);
+
+            $verification = $this->connection->run('SELECT idAnggota FROM verifikasi WHERE idAnggota=? LIMIT 1', (int) $employee->idAnggota);
+            if (empty($verification)) {
+                $this->connection->insert('verifikasi', [
+                    'idAnggota' => (int) $employee->idAnggota,
+                    'oleh' => $actorId,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
+            $this->auditLifecycle($actorId, $employeeId, 'hr.employee.login_activated', [
+                'login_status' => 'pending',
+            ], [
+                'login_status' => 'active',
+                'contacts_completed' => true,
+                'password_reset_required' => true,
+            ]);
+        });
     }
 
     public function separateEmployee(int $employeeId, string $status, string $endDate, int $actorId): void

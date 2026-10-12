@@ -166,7 +166,12 @@ class Anggota
             echo "<script>location.href = '$data[link]';</script>";
             die();
         } else {
-            $data['finance'] = (new MemberFinanceSummaryService())->forMember((int) $data['key']->idAnggota);
+            // The cooperative superadmin identity uses idAnggota 0; other profile reads stay positive-only.
+            $allowZeroId = strcasecmp((string) ($Session['admin']->level ?? ''), 'Admin') === 0;
+            $data['finance'] = (new MemberFinanceSummaryService())->forMember(
+                (int) $data['key']->idAnggota,
+                $allowZeroId
+            );
             if ($data['finance'] === null) {
                 echo "<script>location.href = '$data[link]';</script>";
                 die();

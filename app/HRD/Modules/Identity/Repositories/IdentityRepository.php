@@ -51,6 +51,7 @@ final class IdentityRepository
     {
         return $this->first($this->connection->run(
             'SELECT e.*, a.nama, a.email, a.nomorPekerja, a.noAnggota, a.level, a.noKTP, a.noTelepon, a.npwp, a.tempatLahir birth_place, a.tanggalLahir birth_date, a.foto,
+                    ' . $this->loginStatusExpression() . ' login_status,
                     x.department_id, x.position_id, x.grade_id, x.location_id, x.schedule_id,
                     d.name department_name, p.name position_name, g.name grade_name,
                     l.name location_name, s.name schedule_name
@@ -78,7 +79,7 @@ final class IdentityRepository
         $where = $includeArchived ? '' : ' WHERE e.deleted_at IS NULL';
         return $this->connection->run(
             'SELECT e.id, e.idAnggota, e.employee_number, e.employment_type, e.employment_status, e.ptkp_status, e.join_date, e.end_date,
-                    a.nama, a.email, a.nomorPekerja, a.noAnggota, a.noTelepon,
+                    a.nama, a.email, a.nomorPekerja, a.noAnggota, a.noTelepon, ' . $this->loginStatusExpression() . ' login_status,
                     d.name department_name, p.name position_name, g.name grade_name, s.name schedule_name
              FROM hr_employees e JOIN anggota a ON a.idAnggota = e.idAnggota
              LEFT JOIN hr_employee_assignments x ON x.id = (
@@ -136,5 +137,15 @@ final class IdentityRepository
             }
         }
         return null;
+    }
+
+    private function loginStatusExpression(): string
+    {
+        $rows = $this->connection->run(
+            "SELECT COUNT(*) AS total FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='anggota' AND column_name='login_status'"
+        );
+        $row = is_array($rows) ? ($rows[0] ?? null) : null;
+        $exists = (int) (is_object($row) ? ($row->total ?? 0) : (is_array($row) ? ($row['total'] ?? 0) : 0)) > 0;
+        return $exists ? 'a.login_status' : "'active'";
     }
 }

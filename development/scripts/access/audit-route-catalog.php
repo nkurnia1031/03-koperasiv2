@@ -143,6 +143,9 @@ function normalizeResponse(string $route, string $response = ''): string
 /** @return array{capability:string,actions:list<string>} */
 function classifyCapability(string $route, string $response): array
 {
+    if (in_array($route, ['HRD-Payroll-Recalculate', 'HRD-Payroll-Zero-Confirm'], true)) {
+        return ['capability' => 'update', 'actions' => ['update']];
+    }
     if ($route === 'Upload-data') {
         return ['capability' => 'view', 'actions' => ['view']];
     }
@@ -178,6 +181,9 @@ function riskFor(string $route, string $capability, string $domain, bool $blocke
 {
     if ($blocked || preg_match('/migration|force.?delete|hard.?delete|hapus.?permanen/i', $route) === 1) {
         return 'critical';
+    }
+    if (in_array($route, ['HRD-Payroll-Recalculate', 'HRD-Payroll-Zero-Confirm'], true)) {
+        return 'high';
     }
     if (in_array($capability, ['delete', 'approve'], true)) {
         return 'high';
