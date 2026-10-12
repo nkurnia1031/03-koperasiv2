@@ -53,10 +53,13 @@
 
 .hris-workspace .hris-sidebar {
     background: var(--kj-color-primary, #135058);
+    display: flex;
     flex: 0 0 17rem;
+    flex-direction: column;
+    height: 100dvh;
+    max-height: 100dvh;
     min-height: 100dvh;
-    overflow-x: hidden;
-    overflow-y: auto;
+    overflow: hidden;
     position: sticky;
     top: 0;
     width: 17rem !important;
@@ -82,10 +85,59 @@
 .hris-workspace .hris-sidebar-title {
     border-bottom: 1px solid rgba(255, 255, 255, .18);
     color: rgba(255, 255, 255, .76);
+    flex: 0 0 auto;
     font-size: .72rem;
     letter-spacing: .12em;
     margin: 0 1rem .5rem;
     text-transform: uppercase;
+}
+
+.hris-workspace .hris-sidebar > .sidebar-divider { flex: 0 0 auto; }
+
+.hris-workspace .hris-sidebar-menu.ss-container {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+    width: 100%;
+}
+
+.hris-workspace .hris-sidebar-menu.ss-container .ss-wrapper {
+    float: left;
+    height: 100%;
+    width: 100%;
+}
+
+.hris-workspace .hris-sidebar-menu.ss-container .ss-content {
+    box-sizing: border-box;
+    height: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    width: 100%;
+}
+
+.hris-workspace .hris-sidebar-menu.ss-container .ss-content::-webkit-scrollbar { display: none; }
+
+.hris-workspace .hris-sidebar-menu.ss-container .ss-scroll {
+    background: rgba(241, 242, 181, .56);
+    border-radius: 999px;
+    transition: background-color 180ms ease, opacity 250ms linear;
+    width: 6px;
+}
+
+.hris-workspace .hris-sidebar-menu.ss-container:hover .ss-scroll,
+.hris-workspace .hris-sidebar-menu.ss-container:active .ss-scroll,
+.hris-workspace .hris-sidebar-menu.ss-container:focus-within .ss-scroll {
+    background: rgba(241, 242, 181, .96);
+}
+
+.hris-workspace .hris-sidebar-menu.ss-container:focus-within .ss-scroll { opacity: 1; }
+
+.hris-workspace .hris-sidebar-menu.ss-container .ss-content:focus-visible {
+    outline: 2px solid var(--kj-color-brand-cream, #f1f2b5);
+    outline-offset: -3px;
 }
 
 .hris-workspace .hris-sidebar .nav-item { padding: 0 .75rem; }
@@ -326,6 +378,8 @@
         z-index: 1060;
     }
 
+    .hris-workspace .hris-sidebar-menu.ss-container .ss-content { -webkit-overflow-scrolling: touch; }
+
     .hris-workspace.hris-drawer-open .hris-sidebar,
     .hris-workspace.hris-drawer-open .hris-sidebar.toggled { transform: translateX(0); }
 
@@ -440,5 +494,6 @@
     .kj-skip-link,
     .hris-workspace .hris-sidebar,
     .hris-workspace .hris-drawer-backdrop,
+    .hris-workspace .hris-sidebar-menu.ss-container .ss-scroll,
     .hris-workspace .hris-sidebar .nav-link { transition: none !important; }
 }

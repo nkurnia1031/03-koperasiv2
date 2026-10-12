@@ -16,8 +16,17 @@ final class AccessPermissionGate implements PermissionGate
 
     public function allows(int $actorId, string $permission): bool
     {
-        if ($actorId > 0 && $this->isSuperAdmin($actorId)) {
-            return true;
+        if ($actorId >= 0) {
+            $superAdminResolver = new SuperAdminResolver($this->connection);
+            if ($superAdminResolver->isSuperAdmin($actorId)) {
+                return true;
+            }
+            if (
+                $permission === 'coop.system.migration'
+                && $superAdminResolver->canUseMigrationAsBootstrapAdmin($actorId)
+            ) {
+                return true;
+            }
         }
 
         if ($actorId > 0 && $this->isSeparatedEmployeeDeniedFromHris($actorId, $permission)) {

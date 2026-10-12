@@ -10,6 +10,11 @@ $route = [
         '@' => 'Run',
         'akses' => ['Admin']
     ],
+    'Migration-Web-Import-Preview' => [
+        'class' => "app\\MigrationWebController",
+        '@' => 'PreviewSalaryProposal',
+        'akses' => ['Admin']
+    ],
     'Migration-Web-Backup' => [
         'class' => "app\\MigrationWebController",
         '@' => 'Backup',

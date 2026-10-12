@@ -51,6 +51,7 @@ return [
         'HRD-BusinessTrip-Default-Expense-Api' => ['class' => BusinessTripVerificationController::class, '@' => 'DefaultExpenseApi', 'methods' => ['GET'], 'permission' => 'hrd.trip.review', 'response' => 'json'],
         'HRD-BusinessTrip-Default-Expense-Save' => ['class' => BusinessTripVerificationController::class, '@' => 'SaveDefaultExpense', 'methods' => ['POST'], 'permission' => 'hrd.trip.expense.manage', 'response' => 'json'],
         'HRD-BusinessTrip-Default-Expense-Archive' => ['class' => BusinessTripVerificationController::class, '@' => 'ArchiveDefaultExpense', 'methods' => ['POST'], 'permission' => 'hrd.trip.expense.manage', 'response' => 'json'],
+        'HRD-BusinessTrip-Default-Expense-Toggle' => ['class' => BusinessTripVerificationController::class, '@' => 'ToggleDefaultExpense', 'methods' => ['POST'], 'permission' => 'hrd.trip.expense.manage', 'response' => 'json'],
         'HRD-BusinessTrip-Document-Download' => ['class' => BusinessTripVerificationController::class, '@' => 'DocumentDownload', 'methods' => ['GET'], 'permission' => 'hrd.trip.self', 'response' => 'file'],
         'HRD-BusinessTrip-Management-Document-Download' => ['class' => BusinessTripVerificationController::class, '@' => 'ManagementDocumentDownload', 'methods' => ['GET'], 'permission' => 'hrd.trip.review', 'response' => 'file'],
     ],

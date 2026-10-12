@@ -106,7 +106,7 @@ final class IdentityController extends HrdController
         $input = $this->input($request);
         $mode = (string) ($input['mode'] ?? 'new');
         $employeeId = $mode === 'existing'
-            ? $service->linkExistingAccount((int) ($input['idAnggota'] ?? 0), $input, $this->actorId($session))
+            ? $service->linkExistingAccount(is_scalar($input['idAnggota'] ?? null) ? (string) $input['idAnggota'] : '', $input, $this->actorId($session))
             : $service->createNonMemberAccount($input, $this->actorId($session));
 
         return (new JsonResponder())->success(['employee_id' => $employeeId], 'Karyawan berhasil ditambahkan.');
@@ -127,6 +127,20 @@ final class IdentityController extends HrdController
             $message .= ' Password sudah berubah, tetapi email notifikasi belum dapat dikirim.';
         }
         return (new JsonResponder())->success(['password_notification_sent' => $passwordNotificationSent], $message);
+    }
+
+    public function activatePending(mixed $request = null, mixed $session = null, mixed $blade = null): array
+    {
+        $db = DB::con();
+        $input = $this->input($request);
+        $service = new EmployeeIdentityService($db, new IdentityRepository($db), new TransactionManager($db), new RbacPermissionGate($db));
+        $service->activatePendingAccount(
+            (int) ($input['employee_id'] ?? 0),
+            (string) ($input['email'] ?? ''),
+            (string) ($input['phone'] ?? ''),
+            $this->actorId($session)
+        );
+        return (new JsonResponder())->success(null, 'Kontak tersimpan dan akun aktif. Karyawan dapat membuat password melalui Lupa Password.');
     }
 
     public function bulkStatus(mixed $request = null, mixed $session = null, mixed $blade = null): array
@@ -172,8 +186,9 @@ final class IdentityController extends HrdController
             new TransactionManager($db),
             new RbacPermissionGate($db)
         );
+        $rawAccountId = $this->value($request, 'idAnggota');
         $employee = $service->linkExistingAccount(
-            (int) $this->value($request, 'idAnggota'),
+            is_scalar($rawAccountId) ? (string) $rawAccountId : '',
             $this->input($request),
             $this->actorId($session)
         );

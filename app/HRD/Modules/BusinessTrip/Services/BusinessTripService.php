@@ -324,6 +324,7 @@ final class BusinessTripService
     public function saveDefaultExpense(int $actorId, array $input): int
     {
         $this->assertManagement($actorId);
+        $this->assertExpenseManagement($actorId);
         $code = strtolower(trim((string) ($input['code'] ?? '')));
         $label = trim((string) ($input['label'] ?? ''));
         $category = strtolower(trim((string) ($input['category'] ?? 'other')));
@@ -340,7 +341,7 @@ final class BusinessTripService
         if (!in_array($category, ['transport', 'allowance', 'hotel', 'airfare', 'rail', 'laundry', 'other'], true)) {
             throw new HrValidationException('Kategori default expense tidak valid.');
         }
-        if (!in_array($unit, ['trip', 'claim', 'route', 'day', 'night', 'ticket'], true)) {
+        if (!in_array($unit, ['trip', 'claim', 'route', 'direction', 'day', 'night', 'ticket', 'receipt'], true)) {
             throw new HrValidationException('Satuan default expense tidak valid.');
         }
         if (!in_array($bookingMode, ['office', 'on_the_spot', 'self_reimburse'], true)) {
@@ -351,13 +352,17 @@ final class BusinessTripService
         }
         $amount = $this->nullableMoney($input['amount_idr'] ?? null, 'Nominal default expense');
         $maxAmount = $this->nullableMoney($input['max_amount_idr'] ?? null, 'Batas nominal default expense');
-        if ($amount === null && $maxAmount === null && !in_array($category, ['airfare', 'rail'], true)) {
+        $receiptRate = $unit === 'receipt' && filter_var($input['receipt_required'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        if ($amount === null && $maxAmount === null && !in_array($category, ['airfare', 'rail'], true) && !$receiptRate) {
             throw new HrValidationException('Nominal atau batas nominal wajib diisi.');
         }
         $id = (int) ($input['id'] ?? 0);
         $existing = $id > 0 ? $this->repository->defaultById($id) : null;
         if ($id > 0 && $existing === null) {
             throw new HrValidationException('Default expense tidak ditemukan.');
+        }
+        if ($existing !== null && !empty($existing->seed_key)) {
+            throw new HrConflictException('Tarif bawaan sistem tidak dapat diedit. Nonaktifkan saja atau tambahkan tarif kustom.');
         }
         $reason = trim((string) ($input['reason'] ?? ''));
         $this->requireReason($reason);
@@ -417,10 +422,14 @@ final class BusinessTripService
     public function archiveDefaultExpense(int $actorId, int $id, string $reason): void
     {
         $this->assertManagement($actorId);
+        $this->assertExpenseManagement($actorId);
         $this->requireReason($reason);
         $default = $this->repository->defaultById($id);
         if (!$default) {
             throw new HrValidationException('Default expense tidak ditemukan.');
+        }
+        if (!empty($default->seed_key)) {
+            throw new HrConflictException('Tarif bawaan sistem tidak dapat diarsipkan. Gunakan aksi aktif/nonaktif.');
         }
         $this->transactions->run(function () use ($actorId, $id, $reason, $default): void {
             $archivedAt = date('Y-m-d H:i:s');
@@ -435,6 +444,45 @@ final class BusinessTripService
                 'archived_at' => $archivedAt,
                 'reason' => $reason,
             ]);
+        });
+    }
+
+    public function setSystemDefaultExpenseActive(int $actorId, int $id, bool $active, string $reason): void
+    {
+        $this->assertManagement($actorId);
+        $this->assertExpenseManagement($actorId);
+        $this->requireReason($reason);
+        $default = $this->repository->defaultById($id);
+        if (!$default || empty($default->seed_key)) {
+            throw new HrValidationException('Tarif bawaan sistem tidak ditemukan.');
+        }
+        if ($active) {
+            $this->assertNoActiveOverlap(
+                (string) $default->code,
+                $this->nullableText($default->role_code ?? null),
+                $this->nullableText($default->transport_mode ?? null),
+                $this->nullableText($default->transport_class ?? null),
+                (string) $default->effective_from,
+                $this->nullableDate($default->effective_until ?? null),
+                $id
+            );
+        }
+
+        $this->transactions->run(function () use ($actorId, $id, $active, $reason, $default): void {
+            $data = [
+                'active' => $active ? 1 : 0,
+                'archived_at' => null,
+                'updated_by' => $actorId,
+            ];
+            $this->connection->update('hr_business_trip_expense_defaults', $data, ['id' => $id]);
+            $this->recordAudit(
+                $actorId,
+                $active ? 'hr.business_trip.expense_default.activated' : 'hr.business_trip.expense_default.deactivated',
+                'business_trip_expense_default',
+                $id,
+                get_object_vars($default),
+                ['id' => $id, ...$data, 'reason' => $reason]
+            );
         });
     }
 
@@ -776,6 +824,11 @@ final class BusinessTripService
     private function assertManagement(int $actorId): void
     {
         (new RbacPermissionGate($this->connection))->assertAllowed($actorId, 'hrd.trip.review');
+    }
+
+    private function assertExpenseManagement(int $actorId): void
+    {
+        (new RbacPermissionGate($this->connection))->assertAllowed($actorId, 'hrd.trip.expense.manage');
     }
 
     private function assertApproval(int $actorId): void

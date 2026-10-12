@@ -127,6 +127,10 @@ class Master
             return json_encode(['status' => false, 'data' => ['msg' => 'Password anda salah']]);
         }
 
+        if (isset($user->login_status) && (string) $user->login_status !== 'active') {
+            return json_encode(['status' => false, 'data' => ['msg' => 'Akun belum aktif. Hubungi Admin HR untuk melengkapi kontak dan mengaktifkannya.']]);
+        }
+
         // ✅ Cek apakah user sudah diverifikasi
         $verif = Crud::table('verifikasi')->select()->where('idAnggota', $user->idAnggota)->get();
         if (empty($verif)) {
@@ -284,6 +288,11 @@ class Master
         if (empty($Session['temp_login'])) {
             return  "<script>location.href = 'Login';</script>";
         }
+        $pendingLogin = $Session['temp_login'];
+        if (is_object($pendingLogin) && isset($pendingLogin->login_status) && (string) $pendingLogin->login_status !== 'active') {
+            unset($_SESSION['temp_login']);
+            return json_encode(['status' => false, 'data' => ['msg' => 'Akun belum aktif. Hubungi Admin HR untuk melengkapi kontak dan mengaktifkannya.']]);
+        }
         if ($this->shouldBypassLoginChallenges()) {
             $user = (object) [
                 'idAnggota' => $Session['temp_login']->idAnggota,
@@ -342,6 +351,10 @@ class Master
             if (empty($cek)) {
                 Fungsi::logError('Anggota', 'Login', 'Gagal: OTP tidak valid atau sudah kadaluarsa', $_SESSION['temp_login']->username, $_SESSION['temp_login']->idAnggota);
                 return json_encode(['status' => false, 'data' => ['msg' => 'Gagal: OTP tidak valid atau sudah kadaluarsa']]);
+            }
+            if (isset($cek->login_status) && (string) $cek->login_status !== 'active') {
+                unset($_SESSION['temp_login']);
+                return json_encode(['status' => false, 'data' => ['msg' => 'Akun belum aktif. Hubungi Admin HR untuk melengkapi kontak dan mengaktifkannya.']]);
             }
             $now   = date('Y-m-d H:i:s');
             // hapus token otp biar gak bisa dipake lagi

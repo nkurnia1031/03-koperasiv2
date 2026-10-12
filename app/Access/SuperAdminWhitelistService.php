@@ -17,13 +17,21 @@ final class SuperAdminWhitelistService
     public function overview(): array
     {
         try {
+            $hasLoginStatus = (new SuperAdminResolver($this->connection))->loginStatusColumnExists();
+            if ($hasLoginStatus === null) {
+                throw new \RuntimeException('Account status schema cannot be resolved.');
+            }
+
+            $matchCondition = 'TRIM(a.nomorPekerja) = w.nomorPekerja
+                               AND (w.idAnggota IS NULL OR a.idAnggota = w.idAnggota)';
             $rows = $this->connection->run(
                 'SELECT w.nomorPekerja, w.is_active, w.created_at, w.revoked_at,
-                        CASE WHEN (
-                            SELECT COUNT(*) FROM anggota a
-                            WHERE TRIM(a.nomorPekerja) = w.nomorPekerja
-                              AND (w.idAnggota IS NULL OR a.idAnggota = w.idAnggota)
-                        ) = 1 THEN 1 ELSE 0 END AS account_linked
+                        CASE WHEN (SELECT COUNT(*) FROM anggota a WHERE ' . $matchCondition . ') = 1
+                             THEN 1 ELSE 0 END AS account_linked,
+                        CASE WHEN (SELECT COUNT(*) FROM anggota a WHERE ' . $matchCondition . ') = 1
+                                  AND (SELECT COUNT(*) FROM anggota a WHERE ' . $matchCondition
+                    . ($hasLoginStatus ? " AND a.login_status = 'active'" : '') . ') = 1
+                             THEN 1 ELSE 0 END AS account_active
                  FROM hr_superadmin_whitelist w
                  ORDER BY w.is_active DESC, w.nomorPekerja ASC'
             );
@@ -34,6 +42,7 @@ final class SuperAdminWhitelistService
                     'nomorPekerja' => (string) ($item['nomorPekerja'] ?? ''),
                     'is_active' => (int) ($item['is_active'] ?? 0) === 1,
                     'account_linked' => (int) ($item['account_linked'] ?? 0) === 1,
+                    'account_active' => (int) ($item['account_active'] ?? 0) === 1,
                     'created_at' => (string) ($item['created_at'] ?? ''),
                     'revoked_at' => (string) ($item['revoked_at'] ?? ''),
                 ];
@@ -41,7 +50,7 @@ final class SuperAdminWhitelistService
             $activeEntries = array_values(array_filter($entries, static fn (array $entry): bool => $entry['is_active']));
             $effectiveActiveCount = count(array_filter(
                 $activeEntries,
-                static fn (array $entry): bool => $entry['account_linked']
+                static fn (array $entry): bool => $entry['account_active']
             ));
 
             return [
@@ -55,6 +64,7 @@ final class SuperAdminWhitelistService
                 'nomorPekerja' => $workerNumber,
                 'is_active' => true,
                 'account_linked' => false,
+                'account_active' => false,
                 'created_at' => '',
                 'revoked_at' => '',
                 'bootstrap' => true,
@@ -125,8 +135,12 @@ final class SuperAdminWhitelistService
     {
         $workerNumber = $this->normalizeWorkerNumber($workerNumber);
         $this->assertTableReady();
+        $hasLoginStatus = (new SuperAdminResolver($this->connection))->loginStatusColumnExists();
+        if ($hasLoginStatus === null) {
+            throw new SuperAdminWhitelistException('Status akun belum dapat diverifikasi. Coba lagi setelah koneksi pulih.', 503);
+        }
 
-        (new TransactionManager($this->connection))->run(function () use ($workerNumber, $actorId): void {
+        (new TransactionManager($this->connection))->run(function () use ($workerNumber, $actorId, $hasLoginStatus): void {
             $existing = $this->first($this->connection->run(
                 'SELECT id, is_active FROM hr_superadmin_whitelist WHERE nomorPekerja = ? LIMIT 1 FOR UPDATE',
                 $workerNumber
@@ -144,6 +158,9 @@ final class SuperAdminWhitelistService
                        WHERE TRIM(a.nomorPekerja) = w.nomorPekerja
                          AND (w.idAnggota IS NULL OR a.idAnggota = w.idAnggota)
                    ) = 1
+                   AND (' . ($hasLoginStatus
+                    ? "(SELECT COUNT(*) FROM anggota a WHERE TRIM(a.nomorPekerja) = w.nomorPekerja AND (w.idAnggota IS NULL OR a.idAnggota = w.idAnggota) AND a.login_status = 'active') = 1"
+                    : '1 = 1') . ')
                  FOR UPDATE'
             );
             $effectiveAdminIds = array_map(
@@ -177,8 +194,14 @@ final class SuperAdminWhitelistService
 
     private function uniqueAccountId(string $workerNumber): int
     {
+        $hasLoginStatus = (new SuperAdminResolver($this->connection))->loginStatusColumnExists();
+        if ($hasLoginStatus === null) {
+            throw new SuperAdminWhitelistException('Status akun belum dapat diverifikasi. Coba lagi setelah koneksi pulih.', 503);
+        }
+
         $rows = $this->connection->run(
-            'SELECT idAnggota FROM anggota WHERE TRIM(nomorPekerja) = ? ORDER BY idAnggota LIMIT 2',
+            'SELECT idAnggota' . ($hasLoginStatus ? ', login_status' : '')
+                . ' FROM anggota WHERE TRIM(nomorPekerja) = ? ORDER BY idAnggota LIMIT 2',
             $workerNumber
         );
         if (!is_array($rows) || count($rows) !== 1) {
@@ -189,6 +212,9 @@ final class SuperAdminWhitelistService
         $accountId = (int) ($account->idAnggota ?? 0);
         if ($accountId <= 0) {
             throw new SuperAdminWhitelistException('Akun untuk nomor pekerja tersebut tidak valid.', 422);
+        }
+        if ($hasLoginStatus && strtolower(trim((string) ($account->login_status ?? ''))) !== 'active') {
+            throw new SuperAdminWhitelistException('Pilih akun yang masih aktif untuk menjadi superadmin.', 422);
         }
 
         return $accountId;

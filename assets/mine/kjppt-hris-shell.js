@@ -18,6 +18,13 @@
             return;
         }
 
+        var sidebarScrollContent = sidebar.querySelector('.ss-content');
+        if (sidebarScrollContent) {
+            sidebarScrollContent.setAttribute('tabindex', '0');
+            sidebarScrollContent.setAttribute('role', 'region');
+            sidebarScrollContent.setAttribute('aria-label', 'Daftar menu HRIS');
+        }
+
         function setSidebarAccessibility(expanded) {
             var isHidden = mobileQuery.matches && !expanded;
             sidebar.setAttribute('aria-hidden', isHidden ? 'true' : 'false');
@@ -49,19 +56,21 @@
             setExpanded(open);
 
             if (open) {
-                var firstLink = sidebar.querySelector('a[href], button:not([disabled])');
+                if (sidebarScrollContent) sidebarScrollContent.scrollTop = 0;
+                var firstLink = sidebar.querySelector('.hris-sidebar-menu .ss-content a[href], .hris-sidebar-menu .ss-content button:not([disabled])')
+                    || sidebar.querySelector('a[href], button:not([disabled])');
                 if (firstLink) {
-                    // Focusing the first link must not scroll the drawer past its brand header.
-                    // This is especially visible on narrow mobile viewports with a long menu.
-                    sidebar.scrollTop = 0;
+                    // Keep the menu list at its start while its brand header remains fixed.
                     window.setTimeout(function () {
                         try {
                             firstLink.focus({ preventScroll: true });
                         } catch (error) {
                             firstLink.focus();
-                            sidebar.scrollTop = 0;
+                            if (sidebarScrollContent) sidebarScrollContent.scrollTop = 0;
+                            else sidebar.scrollTop = 0;
                         }
-                        sidebar.scrollTop = 0;
+                        if (sidebarScrollContent) sidebarScrollContent.scrollTop = 0;
+                        else sidebar.scrollTop = 0;
                     }, 0);
                 }
             } else if (restoreFocus && lastTrigger && typeof lastTrigger.focus === 'function') {

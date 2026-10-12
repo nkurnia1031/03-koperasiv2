@@ -35,7 +35,7 @@
                 <td>{{ $employee->position_name ?? 'Belum ada jabatan' }}<div class="small text-muted">{{ $employee->department_name ?? 'Belum ada departemen' }}{{ !empty($employee->grade_name) ? ' · '.$employee->grade_name : '' }}</div></td>
                 <td class="text-capitalize">{{ ['permanent'=>'Tetap','contract'=>'Kontrak','intern'=>'Magang'][$employee->employment_type ?? 'permanent'] ?? ($employee->employment_type ?? '-') }}</td>
                 <td><span class="badge badge-light">{{ $employee->ptkp_status ?? '0' }}</span></td>
-                <td><span class="badge {{ ($employee->employment_status ?? '') === 'active' ? 'badge-success' : 'badge-secondary' }} text-capitalize">{{ str_replace('_', ' ', $employee->employment_status ?? '-') }}</span></td>
+                <td><span class="badge {{ ($employee->employment_status ?? '') === 'active' ? 'badge-success' : 'badge-secondary' }} text-capitalize">{{ str_replace('_', ' ', $employee->employment_status ?? '-') }}</span>@if (($employee->login_status ?? 'active') === 'pending')<div class="mt-1"><span class="badge badge-warning">Menunggu aktivasi</span></div>@endif</td>
                 <td>{{ $employee->schedule_name ?? 'Jadwal belum ditetapkan' }}</td>
                 <td class="text-nowrap">
                     <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" href="HRD-Karyawan-IDCard?key={{ (int) $employee->id }}" title="Cetak ID card"><i class="fas fa-id-card"></i><span class="sr-only">Cetak ID card</span></a>
@@ -45,6 +45,7 @@
                             <button type="button" class="btn btn-sm btn-outline-success salary-employee ml-1" data-id="{{ (int) $employee->id }}" data-name="{{ htmlspecialchars((string) ($employee->nama ?? ''), ENT_QUOTES, 'UTF-8') }}"><i class="fas fa-wallet mr-1"></i>Gaji</button>
                             <button type="button" class="btn btn-sm btn-outline-warning separate-employee ml-1" data-id="{{ (int) $employee->id }}" data-name="{{ htmlspecialchars((string) ($employee->nama ?? ''), ENT_QUOTES, 'UTF-8') }}" data-join-date="{{ $employee->join_date ?? '' }}"><i class="fas fa-user-minus mr-1"></i>Akhiri</button>
                         @endif
+                        @if (($employee->login_status ?? 'active') === 'pending')<button type="button" class="btn btn-sm btn-outline-primary activate-pending-account ml-1" data-id="{{ (int) $employee->id }}" data-name="{{ htmlspecialchars((string) ($employee->nama ?? ''), ENT_QUOTES, 'UTF-8') }}"><i class="fas fa-user-check mr-1"></i>Lengkapi akun</button>@endif
                         <button type="button" class="btn btn-sm btn-outline-danger archive-employee ml-1" data-id="{{ (int) $employee->id }}" data-name="{{ htmlspecialchars((string) ($employee->nama ?? ''), ENT_QUOTES, 'UTF-8') }}" aria-label="Hapus karyawan (arsipkan profil HRIS)"><i class="fas fa-archive mr-1"></i>Hapus</button>
                     @endif
                     @if (($canLoginAsEmployee ?? false) && (($employee->employment_status ?? '') === 'active'))<form method="post" action="HRD-Karyawan-Login-As" class="d-inline ml-1" onsubmit="return confirm('Masuk sebagai karyawan untuk uji coba? OTP akan dilewati dan akun Admin disimpan sementara.');"><input type="hidden" name="employee_id" value="{{ (int) $employee->id }}"><input type="hidden" name="_hrd_csrf" value="{{ (new CsrfGuard())->token() }}"><button type="submit" class="btn btn-sm btn-outline-warning" title="Login sebagai karyawan untuk uji coba"><i class="fas fa-user-secret mr-1"></i>Login as</button></form>@endif
@@ -68,7 +69,15 @@
         <div id="employeeFormMessage" class="alert d-none" role="alert"></div>
         <input type="hidden" name="_hrd_csrf" value="{{ (new CsrfGuard())->token() }}"><input type="hidden" name="employee_id"><input type="hidden" name="profile_photo_data">
         <section id="accountSource" class="mb-3"><label class="font-weight-bold d-block">Sumber akun</label><div class="custom-control custom-radio custom-control-inline"><input class="custom-control-input" type="radio" id="modeNew" name="mode" value="new" checked><label class="custom-control-label" for="modeNew">Buat akun non-anggota</label></div><div class="custom-control custom-radio custom-control-inline"><input class="custom-control-input" type="radio" id="modeExisting" name="mode" value="existing"><label class="custom-control-label" for="modeExisting">Tautkan akun lama</label></div></section>
-        <div id="existingAccountFields" class="form-group d-none"><label for="employeeAccount">Akun lama *</label><select id="employeeAccount" name="idAnggota" class="form-control"><option value="">Pilih akun...</option></select><div class="invalid-feedback" data-error-for="idAnggota"></div></div>
+        <div id="existingAccountFields" class="form-group d-none employee-account-picker">
+            <label for="employeeAccountSearch">Akun lama *</label>
+            <input id="employeeAccountSearch" type="search" class="form-control" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="employeeAccountOptions" aria-describedby="employeeAccountHelp employeeAccountFeedback" placeholder="Cari nama, No. Pekerja, atau email" autocomplete="off" disabled>
+            <input type="hidden" id="employeeAccount" name="idAnggota" value="">
+            <div id="employeeAccountOptions" class="employee-account-options list-group d-none" role="listbox" aria-label="Hasil pencarian akun"></div>
+            <div id="employeeAccountLookupStatus" class="small text-muted mt-1" role="status" aria-live="polite">Ketik untuk mencari akun lama.</div>
+            <small id="employeeAccountHelp" class="form-text text-muted">Pilih akun dari hasil pencarian. Akun yang sama tidak dapat ditautkan ke lebih dari satu profil karyawan.</small>
+            <div id="employeeAccountFeedback" class="invalid-feedback" data-error-for="idAnggota" aria-live="polite"></div>
+        </div>
 
         <h6 class="text-info border-bottom pb-2 mt-3">Identitas dan akun</h6>
         <div id="identityFields" class="row">
@@ -125,6 +134,21 @@
         </form>
     </div>
 </div>
+<div class="modal fade" id="pendingAccountActivationModal" tabindex="-1" role="dialog" aria-labelledby="pendingAccountActivationTitle" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <form class="modal-content" id="pendingAccountActivationForm" novalidate>
+            <div class="modal-header"><div><h5 class="modal-title" id="pendingAccountActivationTitle">Lengkapi dan aktifkan akun</h5><small id="pendingAccountActivationName" class="text-muted"></small></div><button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span>&times;</span></button></div>
+            <div class="modal-body">
+                <div id="pendingAccountActivationMessage" class="alert d-none" role="alert" aria-live="polite"></div>
+                <input type="hidden" name="_hrd_csrf" value="{{ (new CsrfGuard())->token() }}"><input type="hidden" name="employee_id">
+                <div class="form-group"><label for="pendingAccountEmail">Email kerja *</label><input id="pendingAccountEmail" name="email" type="email" class="form-control" maxlength="190" autocomplete="email" required><div class="invalid-feedback">Masukkan email yang valid dan belum dipakai akun lain.</div></div>
+                <div class="form-group mb-0"><label for="pendingAccountPhone">Nomor kontak *</label><input id="pendingAccountPhone" name="phone" type="tel" class="form-control" inputmode="tel" minlength="7" maxlength="30" autocomplete="tel" required><div class="invalid-feedback">Masukkan nomor kontak yang valid.</div></div>
+                <p class="small text-muted mt-3 mb-0">Akun baru aktif setelah kontak disimpan. Password acak tetap tidak diketahui Admin; karyawan membuat password sendiri melalui menu Lupa Password.</p>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-light" data-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary" id="pendingAccountActivationSubmit"><i class="fas fa-user-check mr-1"></i>Aktifkan akun</button></div>
+        </form>
+    </div>
+</div>
 <div class="modal fade" id="employeeSalaryModal" tabindex="-1" role="dialog" aria-labelledby="employeeSalaryModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-scrollable" role="document">
         <div class="modal-content">
@@ -165,6 +189,28 @@
         overflow-y: auto;
     }
 
+    .employee-account-picker { min-width: 0; }
+    .employee-account-options {
+        border: 1px solid #d9e2e1;
+        border-radius: .35rem;
+        margin-top: .35rem;
+        max-height: 16rem;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+    .employee-account-option {
+        min-height: 2.75rem;
+        text-align: left;
+        white-space: normal;
+    }
+    .employee-account-option:focus-visible,
+    .employee-account-option[aria-selected="true"] {
+        background: #e7f4f6;
+        color: #135058;
+        outline: 2px solid #135058;
+        outline-offset: -2px;
+    }
+
     @media (max-width: 575.98px) {
         .employee-modal-content {
             max-height: calc(100vh - 1rem);
@@ -173,17 +219,67 @@
 </style>
 <script>
 (function () {
-    const form=document.getElementById('employeeForm'), modal=$('#employeeModal'), source=document.getElementById('accountSource'), existingFields=document.getElementById('existingAccountFields'), identityFields=document.getElementById('identityFields'), account=document.getElementById('employeeAccount'), message=document.getElementById('employeeFormMessage'), submit=document.getElementById('employeeSubmit'), actionMessage=document.getElementById('employeeActionMessage');
+    const form=document.getElementById('employeeForm'), modal=$('#employeeModal'), source=document.getElementById('accountSource'), existingFields=document.getElementById('existingAccountFields'), identityFields=document.getElementById('identityFields'), account=document.getElementById('employeeAccount'), accountSearch=document.getElementById('employeeAccountSearch'), accountOptions=document.getElementById('employeeAccountOptions'), accountLookupStatus=document.getElementById('employeeAccountLookupStatus'), accountFeedback=document.getElementById('employeeAccountFeedback'), message=document.getElementById('employeeFormMessage'), submit=document.getElementById('employeeSubmit'), actionMessage=document.getElementById('employeeActionMessage');
     let editing=false;
+    let accountItems=[], accountActiveIndex=-1, accountSearchTimer=null, accountSearchSequence=0;
     const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
     function clearErrors(){form.classList.remove('was-validated');form.querySelectorAll('.is-invalid').forEach(e=>e.classList.remove('is-invalid'));form.querySelectorAll('[data-error-for]').forEach(e=>e.textContent='');message.className='alert d-none';message.textContent='';}
-    function modeChanged(){const existing=!editing&&form.elements.mode.value==='existing';existingFields.classList.toggle('d-none',!existing);identityFields.classList.toggle('d-none',existing);identityFields.querySelectorAll('.identity-input').forEach(e=>e.disabled=existing);account.disabled=!existing;account.required=existing;}
+    function showAccountOptions(show){accountOptions.classList.toggle('d-none',!show);accountSearch.setAttribute('aria-expanded',show?'true':'false');if(!show){accountActiveIndex=-1;accountSearch.removeAttribute('aria-activedescendant');}}
+    function accountLabel(item){return [item.nama,item.nomorPekerja,item.noAnggota||'bukan anggota'].filter(Boolean).join(' — ');}
+    function renderAccountOptions(items){
+        accountItems=items;accountActiveIndex=-1;accountOptions.replaceChildren();
+        items.forEach((item,index)=>{
+            const option=document.createElement('button');option.type='button';option.className='list-group-item list-group-item-action employee-account-option';option.id='employeeAccountOption-'+index;option.setAttribute('role','option');option.setAttribute('aria-selected','false');option.tabIndex=-1;option.dataset.index=String(index);
+            const name=document.createElement('span');name.className='d-block font-weight-bold';name.textContent=item.nama||'Tanpa nama';
+            const details=document.createElement('small');details.className='d-block text-muted';details.textContent=[item.nomorPekerja,item.noAnggota||'bukan anggota',item.email].filter(Boolean).join(' · ');
+            option.append(name,details);accountOptions.append(option);
+        });
+        showAccountOptions(items.length>0&&document.activeElement===accountSearch);
+    }
+    async function loadAccounts(query=''){
+        const sequence=++accountSearchSequence;
+        accountLookupStatus.textContent='Memuat akun...';
+        try{
+            const response=await fetch('HRD-Karyawan-Options-Api?q='+encodeURIComponent(query),{headers:{Accept:'application/json'}}),payload=await response.json();
+            if(sequence!==accountSearchSequence)return;
+            if(!response.ok||!payload.status)throw new Error(payload.message||'Akun belum dapat dimuat.');
+            const items=Array.isArray(payload.data)?payload.data:[];renderAccountOptions(items);
+            accountLookupStatus.textContent=items.length?items.length+' akun ditemukan. Gunakan panah dan Enter untuk memilih.':'Akun tidak ditemukan. Coba nama, No. Pekerja, atau email lain.';
+        }catch(error){
+            if(sequence!==accountSearchSequence)return;
+            accountItems=[];accountOptions.replaceChildren();showAccountOptions(false);accountLookupStatus.textContent='Akun belum dapat dimuat. Periksa akses lalu coba lagi.';
+        }
+    }
+    function selectAccount(item){account.value=String(item.idAnggota);accountSearch.value=accountLabel(item);accountSearch.classList.remove('is-invalid');accountSearch.setCustomValidity('');accountFeedback.textContent='';showAccountOptions(false);accountLookupStatus.textContent='Akun dipilih. Ubah pencarian untuk memilih akun lain.';}
+    function setActiveAccountOption(index){
+        if(!accountItems.length)return;
+        accountActiveIndex=(index+accountItems.length)%accountItems.length;
+        accountOptions.querySelectorAll('[role="option"]').forEach((option,optionIndex)=>option.setAttribute('aria-selected',optionIndex===accountActiveIndex?'true':'false'));
+        const active=accountOptions.querySelector('#employeeAccountOption-'+accountActiveIndex);
+        accountSearch.setAttribute('aria-activedescendant',active.id);active.scrollIntoView({block:'nearest'});
+    }
+    function modeChanged(){
+        const existing=!editing&&form.elements.mode.value==='existing';
+        existingFields.classList.toggle('d-none',!existing);identityFields.classList.toggle('d-none',existing);identityFields.querySelectorAll('.identity-input').forEach(e=>e.disabled=existing);
+        accountSearch.disabled=!existing;accountSearch.required=existing;
+        if(existing&&!accountSearch.value)loadAccounts('');
+        if(!existing)showAccountOptions(false);
+    }
     function setValue(name,value){const field=form.elements[name];if(field)field.value=value??'';}
-    function showErrors(errors){Object.keys(errors||{}).forEach(name=>{const field=form.elements[name],feedback=form.querySelector('[data-error-for="'+name+'"]');if(field)field.classList.add('is-invalid');if(feedback)feedback.textContent=(errors[name]||[]).join(' ');});}
-    async function loadAccounts(){try{const response=await fetch('HRD-Karyawan-Options-Api',{headers:{Accept:'application/json'}}),payload=await response.json();account.innerHTML='<option value="">Pilih akun...</option>'+(payload.data||[]).map(item=>'<option value="'+Number(item.idAnggota)+'">'+escapeHtml([item.nama,item.nomorPekerja,item.noAnggota||'bukan anggota'].filter(Boolean).join(' — '))+'</option>').join('');}catch(error){account.innerHTML='<option value="">Akun belum dapat dimuat</option>';}}
-    function resetNew(){editing=false;form.reset();setValue('_hrd_csrf',@json((new CsrfGuard())->token()));setValue('join_date',@json(date('Y-m-d')));setValue('ptkp_status','0');source.classList.remove('d-none');form.querySelectorAll('.new-only').forEach(e=>e.classList.remove('d-none'));form.querySelectorAll('.new-only input').forEach(e=>{e.disabled=false;e.required=true;});form.querySelector('#temporaryPassword').required=true;form.querySelector('#passwordConfirmation').required=true;form.querySelectorAll('.password-field label').forEach((e,i)=>e.textContent=i===0?'Password sementara *':'Konfirmasi password *');form.querySelector('.password-help').textContent='Wajib saat membuat akun baru.';document.getElementById('employeeModalTitle').textContent='Tambah Karyawan';clearErrors();modeChanged();}
-    document.getElementById('addEmployeeButton').addEventListener('click',()=>{resetNew();loadAccounts();modal.modal('show');});
+    function showErrors(errors){Object.keys(errors||{}).forEach(name=>{const field=name==='idAnggota'?accountSearch:form.elements[name],feedback=form.querySelector('[data-error-for="'+name+'"]');if(field)field.classList.add('is-invalid');if(feedback)feedback.textContent=(errors[name]||[]).join(' ');});}
+    function resetNew(){editing=false;form.reset();account.value='';accountSearch.value='';accountSearch.classList.remove('is-invalid');accountFeedback.textContent='';accountLookupStatus.textContent='Ketik untuk mencari akun lama.';showAccountOptions(false);setValue('_hrd_csrf',@json((new CsrfGuard())->token()));setValue('join_date',@json(date('Y-m-d')));setValue('ptkp_status','0');source.classList.remove('d-none');form.querySelectorAll('.new-only').forEach(e=>e.classList.remove('d-none'));form.querySelectorAll('.new-only input').forEach(e=>{e.disabled=false;e.required=true;});form.querySelector('#temporaryPassword').required=true;form.querySelector('#passwordConfirmation').required=true;form.querySelectorAll('.password-field label').forEach((e,i)=>e.textContent=i===0?'Password sementara *':'Konfirmasi password *');form.querySelector('.password-help').textContent='Wajib saat membuat akun baru.';document.getElementById('employeeModalTitle').textContent='Tambah Karyawan';clearErrors();modeChanged();}
+    document.getElementById('addEmployeeButton').addEventListener('click',()=>{resetNew();modal.modal('show');});
     form.querySelectorAll('[name="mode"]').forEach(e=>e.addEventListener('change',modeChanged));
+    accountSearch.addEventListener('focus',()=>{if(!accountSearch.disabled&&account.value===''){showAccountOptions(accountItems.length>0);if(!accountItems.length)loadAccounts(accountSearch.value);}});
+    accountSearch.addEventListener('input',()=>{account.value='';accountSearch.setCustomValidity('');accountSearch.classList.remove('is-invalid');accountFeedback.textContent='';showAccountOptions(false);clearTimeout(accountSearchTimer);const query=accountSearch.value.trim();if(query.length>0&&query.length<2){accountItems=[];accountOptions.replaceChildren();accountLookupStatus.textContent='Ketik minimal 2 karakter untuk mencari akun.';return;}accountSearchTimer=setTimeout(()=>loadAccounts(query),250);});
+    accountSearch.addEventListener('keydown',event=>{
+        if(event.key==='ArrowDown'){event.preventDefault();if(accountOptions.classList.contains('d-none'))showAccountOptions(accountItems.length>0);setActiveAccountOption(accountActiveIndex+1);}
+        else if(event.key==='ArrowUp'){event.preventDefault();setActiveAccountOption(accountActiveIndex<0?accountItems.length-1:accountActiveIndex-1);}
+        else if(event.key==='Enter'&&!accountOptions.classList.contains('d-none')){event.preventDefault();if(accountActiveIndex>=0)selectAccount(accountItems[accountActiveIndex]);}
+        else if(event.key==='Escape'){showAccountOptions(false);}
+    });
+    accountOptions.addEventListener('mousedown',event=>{if(event.target.closest('[role="option"]'))event.preventDefault();});
+    accountOptions.addEventListener('click',event=>{const option=event.target.closest('[role="option"]');if(option){const item=accountItems[Number(option.dataset.index)];if(item)selectAccount(item);}});
     document.getElementById('profilePhoto').addEventListener('change',function(){const file=this.files[0];if(!file){setValue('profile_photo_data','');return;}if(file.size>3145728){this.value='';message.className='alert alert-danger';message.textContent='Ukuran foto maksimal 3 MB.';return;}const reader=new FileReader();reader.onload=()=>setValue('profile_photo_data',reader.result);reader.readAsDataURL(file);});
     document.querySelectorAll('.edit-employee').forEach(button=>button.addEventListener('click',async()=>{editing=true;form.reset();clearErrors();source.classList.add('d-none');existingFields.classList.add('d-none');identityFields.classList.remove('d-none');identityFields.querySelectorAll('.identity-input').forEach(e=>e.disabled=false);form.querySelectorAll('.new-only').forEach(e=>e.classList.add('d-none'));document.querySelectorAll('.new-only input').forEach(e=>{e.disabled=true;e.required=false;});form.querySelector('#temporaryPassword').required=false;form.querySelector('#passwordConfirmation').required=false;form.querySelectorAll('.password-field label').forEach((e,i)=>e.textContent=i===0?'Password baru (opsional)':'Konfirmasi password');form.querySelector('.password-help').textContent='Jika diisi, karyawan akan menerima notifikasi email.';document.getElementById('employeeModalTitle').textContent='Edit Data Karyawan';message.className='alert alert-info';message.textContent='Memuat data karyawan...';modal.modal('show');try{const response=await fetch('HRD-Karyawan-Detail-Api?key='+encodeURIComponent(button.dataset.id),{headers:{Accept:'application/json'}}),payload=await response.json();if(!response.ok||!payload.status)throw new Error(payload.message||'Detail tidak dapat dimuat.');const d=payload.data;setValue('employee_id',d.id);setValue('name',d.nama);setValue('worker_number',d.nomorPekerja);setValue('email',d.email);setValue('phone',d.noTelepon);setValue('national_id',d.noKTP);setValue('npwp',d.npwp);setValue('birth_place',d.birth_place);setValue('birth_date',d.birth_date);['employee_number','employment_type','employment_status','join_date','end_date','emergency_name','emergency_phone','ptkp_status','bpjs_health_number','bpjs_employment_number','bank_name','bank_account_number','bank_account_holder','department_id','position_id','grade_id','location_id','schedule_id'].forEach(name=>setValue(name,d[name]));message.className='alert d-none';}catch(error){message.className='alert alert-danger';message.textContent=error.message;}}));
     const salaryModal=$('#employeeSalaryModal'),salaryForm=document.getElementById('employeeSalaryForm'),salaryMessage=document.getElementById('employeeSalaryMessage'),salaryComponent=document.getElementById('salaryComponentSelect'),salaryLevel=document.getElementById('salaryLevelSelect'),salaryLevelGroup=document.getElementById('salaryLevelGroup'),salaryAmount=document.getElementById('salaryAmount'),salaryAmountGroup=document.getElementById('salaryAmountGroup'),salaryTreatment=document.getElementById('salaryTreatment'),salaryTable=document.getElementById('employeeSalaryTable'),salarySubmit=document.getElementById('employeeSalarySubmit');let salarySummary=null;
@@ -203,11 +299,14 @@
     salaryComponent.addEventListener('change',updateSalaryFields);
     salaryForm.addEventListener('submit',async event=>{event.preventDefault();salaryErrorClear();if(!salaryForm.checkValidity()){salaryForm.classList.add('was-validated');return;}salarySubmit.disabled=true;const data=new FormData();data.set('_hrd_csrf',salaryForm.elements._hrd_csrf.value);data.set('employee_id',salaryForm.elements.employee_id.value);data.set('operation','replace');data.set('idempotency_key','employee-salary-'+Date.now());const prefix='assignments[0]';data.set(prefix+'[id]',salaryForm.elements.id.value);data.set(prefix+'[component_id]',salaryComponent.value);data.set(prefix+'[level_id]',salaryLevel.value);data.set(prefix+'[amount]',salaryAmount.value);data.set(prefix+'[treatment]',salaryTreatment.value);data.set(prefix+'[effective_from]',salaryForm.elements.effective_from.value);data.set(prefix+'[effective_until]',salaryForm.elements.effective_until.value);try{const response=await fetch('HRD-Karyawan-Salary-CRUD',{method:'POST',body:data,headers:{Accept:'application/json'}}),payload=await response.json();if(!response.ok||!payload.status)throw Object.assign(new Error(payload.message||'Assignment belum dapat disimpan.'),{errors:payload.errors||{}});salarySummary.assignments=payload.data.assignments||[];salaryForm.reset();salaryForm.elements.employee_id.value=salarySummary.employee.id;salaryForm.elements.effective_from.value=new Date().toISOString().slice(0,10);updateSalaryFields();renderSalaryAssignments();salaryMessage.className='alert alert-success';salaryMessage.textContent=payload.message||'Assignment gaji berhasil disimpan.';}catch(error){salaryMessage.className='alert alert-danger';salaryMessage.textContent=error.message;Object.keys(error.errors||{}).forEach(name=>{const field=salaryForm.elements[name];if(field)field.classList.add('is-invalid');});}finally{salarySubmit.disabled=false;}});
     salaryTable.addEventListener('click',async event=>{const edit=event.target.closest('.edit-salary-assignment'),archive=event.target.closest('.archive-salary-assignment');if(edit){const a=(salarySummary.assignments||[]).find(e=>Number(e.id)===Number(edit.dataset.id));if(!a)return;salaryForm.elements.id.value=a.id;salaryComponent.value=a.component_id;updateSalaryFields();salaryLevel.value=a.level_id||'';salaryAmount.value=a.amount||'';salaryTreatment.value=a.treatment||'employee_earning';salaryTreatment.disabled=salaryLevel.value!=='';salaryForm.elements.effective_from.value=a.effective_from||'';salaryForm.elements.effective_until.value=a.effective_until||'';salarySubmit.innerHTML='<i class="fas fa-save mr-1"></i>Simpan perubahan';salaryForm.scrollIntoView({behavior:'smooth',block:'nearest'});}if(archive){if(!confirm('Arsipkan assignment gaji mendatang ini?'))return;const data=new FormData();data.set('_hrd_csrf',salaryForm.elements._hrd_csrf.value);data.set('employee_id',salarySummary.employee.id);data.set('id',archive.dataset.id);try{const response=await fetch('HRD-Karyawan-Salary-Archive',{method:'POST',body:data,headers:{Accept:'application/json'}}),payload=await response.json();if(!response.ok||!payload.status)throw new Error(payload.message||'Assignment belum dapat diarsipkan.');salarySummary.assignments=(await (await fetch('HRD-Karyawan-Salary-Api?employee_id='+salarySummary.employee.id,{headers:{Accept:'application/json'}})).json()).data.assignments||[];renderSalaryAssignments();salaryMessage.className='alert alert-success';salaryMessage.textContent=payload.message;}catch(error){salaryMessage.className='alert alert-danger';salaryMessage.textContent=error.message;}}});
-    form.addEventListener('submit',async event=>{event.preventDefault();clearErrors();if(!form.checkValidity()){form.classList.add('was-validated');return;}submit.disabled=true;submit.textContent='Menyimpan...';try{const route=editing?'HRD-Karyawan-Update':'HRD-Karyawan-CRUD',response=await fetch(route,{method:'POST',body:new FormData(form),headers:{Accept:'application/json'}}),payload=await response.json();if(!response.ok||!payload.status){message.className='alert alert-danger';message.textContent=payload.message||'Data belum dapat disimpan.';showErrors(payload.errors);return;}await KjHrisUi.refreshTable('#employeeTable');modal.modal('hide');message.className='alert alert-success';message.textContent=payload.message;KjHrisUi.setMessage(message,'success',payload.message||'Data karyawan berhasil disimpan dan tabel diperbarui.');form.reset();}catch(error){message.className='alert alert-danger';message.textContent='Koneksi bermasalah. Silakan coba lagi.';}finally{submit.disabled=false;submit.innerHTML='<i class="fas fa-save mr-1"></i>Simpan Karyawan';}});
+    form.addEventListener('submit',async event=>{event.preventDefault();clearErrors();if(!editing&&form.elements.mode.value==='existing'&&account.value===''){accountSearch.classList.add('is-invalid');accountFeedback.textContent='Pilih akun dari hasil pencarian.';accountLookupStatus.textContent='Belum ada akun terpilih.';accountSearch.focus();return;}if(!form.checkValidity()){form.classList.add('was-validated');return;}submit.disabled=true;submit.textContent='Menyimpan...';try{const route=editing?'HRD-Karyawan-Update':'HRD-Karyawan-CRUD',response=await fetch(route,{method:'POST',body:new FormData(form),headers:{Accept:'application/json'}}),payload=await response.json();if(!response.ok||!payload.status){message.className='alert alert-danger';message.textContent=payload.message||'Data belum dapat disimpan.';showErrors(payload.errors);return;}await KjHrisUi.refreshTable('#employeeTable');modal.modal('hide');message.className='alert alert-success';message.textContent=payload.message;KjHrisUi.setMessage(message,'success',payload.message||'Data karyawan berhasil disimpan dan tabel diperbarui.');form.reset();}catch(error){message.className='alert alert-danger';message.textContent='Koneksi bermasalah. Silakan coba lagi.';}finally{submit.disabled=false;submit.innerHTML='<i class="fas fa-save mr-1"></i>Simpan Karyawan';}});
     const selectedEmployees=new Set();
     function syncEmployees(){document.querySelectorAll('.employee-select').forEach(e=>e.checked=selectedEmployees.has(e.dataset.id));const all=[...document.querySelectorAll('.employee-select')],checked=all.filter(e=>e.checked),master=document.getElementById('selectAllEmployees');if(master){master.checked=all.length>0&&checked.length===all.length;master.indeterminate=checked.length>0&&checked.length<all.length;}}
     document.addEventListener('change',e=>{if(e.target.classList.contains('employee-select')){e.target.checked?selectedEmployees.add(e.target.dataset.id):selectedEmployees.delete(e.target.dataset.id);syncEmployees();}if(e.target.id==='selectAllEmployees'){document.querySelectorAll('.employee-select').forEach(input=>{input.checked=e.target.checked;e.target.checked?selectedEmployees.add(input.dataset.id):selectedEmployees.delete(input.dataset.id);});syncEmployees();}});
     document.getElementById('bulkEmployeeButton')?.addEventListener('click',async()=>{const actionButton=document.getElementById('bulkEmployeeButton');if(!selectedEmployees.size){alert('Pilih minimal satu karyawan.');return;}if(!confirm('Terapkan status pada karyawan yang dipilih?'))return;const data=new FormData();data.set('_hrd_csrf',@json((new CsrfGuard())->token()));data.set('status',document.getElementById('bulkEmployeeStatus').value);selectedEmployees.forEach(id=>data.append('employee_ids[]',id));actionButton.disabled=true;try{const response=await fetch('HRD-Karyawan-Bulk-Status',{method:'POST',body:data,headers:{Accept:'application/json'}}),payload=await response.json();if(!response.ok||!payload.status)throw new Error(payload.message||'Status belum dapat diperbarui.');selectedEmployees.clear();await KjHrisUi.refreshTable('#employeeTable');syncEmployees();KjHrisUi.setMessage(message,'success','Status karyawan terpilih diperbarui.');actionButton.disabled=false;}catch(error){actionButton.disabled=false;alert(error.message);}});
+    const pendingActivationModal=$('#pendingAccountActivationModal'),pendingActivationForm=document.getElementById('pendingAccountActivationForm'),pendingActivationMessage=document.getElementById('pendingAccountActivationMessage'),pendingActivationSubmit=document.getElementById('pendingAccountActivationSubmit');
+    document.addEventListener('click',event=>{const button=event.target.closest('.activate-pending-account');if(!button)return;pendingActivationForm.reset();pendingActivationForm.elements.employee_id.value=button.dataset.id;document.getElementById('pendingAccountActivationName').textContent=button.dataset.name||'';pendingActivationMessage.className='alert d-none';pendingActivationModal.modal('show');});
+    pendingActivationForm?.addEventListener('submit',async event=>{event.preventDefault();pendingActivationForm.classList.add('was-validated');if(!pendingActivationForm.checkValidity())return;pendingActivationSubmit.disabled=true;pendingActivationSubmit.textContent='Menyimpan...';try{const response=await fetch('HRD-Karyawan-Activate-Pending',{method:'POST',body:new FormData(pendingActivationForm),headers:{Accept:'application/json'}}),payload=await response.json();if(!response.ok||!payload.status)throw new Error(payload.message||'Akun belum dapat diaktifkan.');pendingActivationModal.modal('hide');await KjHrisUi.refreshTable('#employeeTable');KjHrisUi.setMessage(document.getElementById('employeeActionMessage'),'success',payload.message||'Kontak disimpan dan akun aktif.');}catch(error){pendingActivationMessage.className='alert alert-danger';pendingActivationMessage.textContent=error.message;pendingActivationMessage.focus();}finally{pendingActivationSubmit.disabled=false;pendingActivationSubmit.innerHTML='<i class="fas fa-user-check mr-1"></i>Aktifkan akun';}});
     if(window.jQuery&&$.fn.DataTable){const table=KjHrisUi.initDataTable('#employeeTable',{responsive:true,pageLength:25,order:[],language:{search:'Cari:',lengthMenu:'Tampilkan _MENU_',info:'Menampilkan _START_–_END_ dari _TOTAL_ data',zeroRecords:'Data tidak ditemukan',paginate:{previous:'‹',next:'›'}}});$('#employeeTable').on('draw.dt',syncEmployees);}
     syncEmployees();
 })();

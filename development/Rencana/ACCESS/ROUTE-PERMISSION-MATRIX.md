@@ -4,9 +4,9 @@
 
 ## Ringkasan
 
-- Route aktif: **369** (`182` legacy, `184` HRD migrated, `3` blocked).
+- Route aktif: **376** (`183` legacy, `190` HRD migrated, `3` blocked).
 - Route publik yang diakui: **10**.
-- Route berisiko critical: **12**.
+- Route berisiko critical: **13**.
 - Legacy tanpa `akses`/`akses=null`: **12**; legacy dengan `akses=[]`: **1**.
 - Response manifest `file` ditampilkan sebagai `download` agar kontrak katalog konsisten.
 
@@ -107,6 +107,7 @@
 | HRD-BusinessTrip-Default-Expense-Api |  | app\HRD\Modules\BusinessTrip\Controllers\BusinessTripVerificationController@DefaultExpenseApi | GET | json | hrd |  | hrd.trip.review | view (view) | low |  | migrated |
 | HRD-BusinessTrip-Default-Expense-Archive |  | app\HRD\Modules\BusinessTrip\Controllers\BusinessTripVerificationController@ArchiveDefaultExpense | POST | json | hrd |  | hrd.trip.expense.manage | view (view) | low |  | migrated |
 | HRD-BusinessTrip-Default-Expense-Save |  | app\HRD\Modules\BusinessTrip\Controllers\BusinessTripVerificationController@SaveDefaultExpense | POST | json | hrd |  | hrd.trip.expense.manage | update (update) | low |  | migrated |
+| HRD-BusinessTrip-Default-Expense-Toggle |  | app\HRD\Modules\BusinessTrip\Controllers\BusinessTripVerificationController@ToggleDefaultExpense | POST | json | hrd |  | hrd.trip.expense.manage | view (view) | low |  | migrated |
 | HRD-BusinessTrip-Detail |  | app\HRD\Modules\BusinessTrip\Controllers\BusinessTripController@DetailPage | GET | html | hrd |  | hrd.trip.self | view (view) | low |  | migrated |
 | HRD-BusinessTrip-Detail-Api |  | app\HRD\Modules\BusinessTrip\Controllers\BusinessTripVerificationController@DetailApi | GET | json | hrd |  | hrd.trip.review | view (view) | low |  | migrated |
 | HRD-BusinessTrip-Document-Download |  | app\HRD\Modules\BusinessTrip\Controllers\BusinessTripVerificationController@DocumentDownload | GET | download | hrd |  | hrd.trip.self | export (export) | medium |  | migrated |
@@ -147,6 +148,7 @@
 | HRD-Identity-Roles |  | app\HRD\Modules\Identity\Controllers\IdentityController@assignRole | POST | json | hrd |  | hrd.role.manage | view (view) | low |  | migrated |
 | HRD-Identity-Roles-Revoke |  | app\HRD\Modules\Identity\Controllers\IdentityController@revokeRole | DELETE | json | hrd |  | hrd.role.manage | view (view) | low |  | migrated |
 | HRD-Karyawan |  | app\HRD\Modules\Identity\Controllers\IdentityController@Index | GET | html | hrd |  | hrd.employee.view | view (view) | low | identity: Karyawan | migrated |
+| HRD-Karyawan-Activate-Pending |  | app\HRD\Modules\Identity\Controllers\IdentityController@activatePending | POST | json | hrd |  | hrd.employee.manage | update (update) | low |  | migrated |
 | HRD-Karyawan-Api |  | app\HRD\Modules\Identity\Controllers\IdentityController@IndexApi | GET | json | hrd |  | hrd.employee.view | view (view) | low |  | migrated |
 | HRD-Karyawan-Archive |  | app\HRD\Modules\Identity\Controllers\IdentityController@archive | POST | json | hrd |  | hrd.employee.manage | view (view) | low |  | migrated |
 | HRD-Karyawan-Bulk-Status |  | app\HRD\Modules\Identity\Controllers\IdentityController@bulkStatus | POST | json | hrd |  | hrd.employee.manage | view (view) | low |  | migrated |
@@ -222,8 +224,10 @@
 | HRD-Payroll-Calendar-Sync |  | app\HRD\Modules\Payroll\Controllers\PayrollController@CalendarSync | POST | json | hrd |  | hrd.payroll.policy.manage | view (view) | low |  | migrated |
 | HRD-Payroll-Component-Archive |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@ArchiveComponent | POST | json | hrd |  | hrd.payroll.component.manage | view (view) | low |  | migrated |
 | HRD-Payroll-Component-CRUD |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@SaveComponent | POST | json | hrd |  | hrd.payroll.component.manage | update (create, update, delete) | low |  | migrated |
+| HRD-Payroll-Component-Change-Submit |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@SubmitDraftComponentChange | POST | json | hrd |  | hrd.payroll.component.manage | update (update) | low |  | migrated |
 | HRD-Payroll-Component-Options-Api |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@OptionsApi | GET | json | hrd |  | hrd.payroll.component.view | view (view) | low |  | migrated |
 | HRD-Payroll-Component-Restore |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@RestoreComponent | POST | json | hrd |  | hrd.payroll.component.manage | restore (restore) | low |  | migrated |
+| HRD-Payroll-Component-Toggle-System |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@ToggleSystemComponent | POST | json | hrd |  | hrd.payroll.component.manage | view (view) | low |  | migrated |
 | HRD-Payroll-Components |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@Index | GET | html | hrd |  | hrd.payroll.component.view | view (view) | low |  | migrated |
 | HRD-Payroll-Components-Api |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@IndexApi | GET | json | hrd |  | hrd.payroll.component.view | view (view) | low |  | migrated |
 | HRD-Payroll-Employee-Compensation-Api |  | app\HRD\Modules\Payroll\Components\Assignment\Controllers\SalaryAssignmentController@EmployeeCompensationApi | GET | json | hrd |  | hrd.payroll.component.assign | view (view) | low |  | migrated |
@@ -240,6 +244,7 @@
 | HRD-Payroll-Period |  | app\HRD\Modules\Payroll\Controllers\PayrollController@CreatePeriod | POST | json | hrd |  | hrd.payroll.prepare | view (view) | low |  | migrated |
 | HRD-Payroll-Policy |  | app\HRD\Modules\Payroll\Controllers\PayrollController@SavePolicy | POST | json | hrd |  | hrd.payroll.policy.manage | view (view) | low |  | migrated |
 | HRD-Payroll-Preview |  | app\HRD\Modules\Payroll\Controllers\PayrollController@Preview | POST | json | hrd |  | hrd.payroll.review | view (view) | low |  | migrated |
+| HRD-Payroll-Recalculate |  | app\HRD\Modules\Payroll\Controllers\PayrollController@Recalculate | POST | json | hrd |  | hrd.payroll.recalculate | update (update) | high |  | migrated |
 | HRD-Payroll-Review |  | app\HRD\Modules\Payroll\Controllers\PayrollController@ReviewPage | GET | html | hrd |  | hrd.payroll.review | view (view) | low |  | migrated |
 | HRD-Payroll-Review-Api |  | app\HRD\Modules\Payroll\Controllers\PayrollController@ReviewApi | GET | json | hrd |  | hrd.payroll.review | view (view) | low |  | migrated |
 | HRD-Payroll-Review-Submit |  | app\HRD\Modules\Payroll\Controllers\PayrollController@SubmitApproval | POST | json | hrd |  | hrd.payroll.review | update (update) | low |  | migrated |
@@ -247,6 +252,7 @@
 | HRD-Payroll-Tax-Bracket-Archive |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@ArchiveTaxBracket | POST | json | hrd |  | hrd.employee.manage | view (view) | low |  | migrated |
 | HRD-Payroll-Tax-Bracket-CRUD |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@SaveTaxBracket | POST | json | hrd |  | hrd.employee.manage | update (create, update, delete) | low |  | migrated |
 | HRD-Payroll-Tax-Brackets-Api |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@TaxBracketApi | GET | json | hrd |  | hrd.employee.manage | view (view) | low |  | migrated |
+| HRD-Payroll-Zero-Confirm |  | app\HRD\Modules\Payroll\Controllers\PayrollController@ConfirmZeroQuantity | POST | json | hrd |  | hrd.payroll.zero.confirm | update (update) | high |  | migrated |
 | HRD-Permission-Cancel |  | app\HRD\Modules\Leave\Controllers\LeaveController@PermissionCancel | POST | json | hrd |  | hrd.permission.self | update (update) | low |  | migrated |
 | HRD-Permission-Submit |  | app\HRD\Modules\Leave\Controllers\LeaveController@PermissionSubmit | POST | json | hrd |  | hrd.permission.self | update (update) | low |  | migrated |
 | HRD-Permission-Update |  | app\HRD\Modules\Leave\Controllers\LeaveController@PermissionUpdate | POST | json | hrd |  | hrd.permission.self | update (update) | low |  | migrated |
@@ -291,6 +297,7 @@
 | Migration-Web-Backup |  | app\MigrationWebController@Backup | GET | html | cooperative | system | coop.system.migration | view (view) | critical |  | legacy |
 | Migration-Web-Backup-Download |  | app\MigrationWebController@Download | GET | html | cooperative | system | coop.system.migration | view (view) | critical |  | legacy |
 | Migration-Web-Debug |  | app\MigrationWebController@Debug | GET | html | cooperative | system | coop.system.migration | view (view) | critical |  | legacy |
+| Migration-Web-Import-Preview |  | app\MigrationWebController@PreviewSalaryProposal | GET | html | cooperative | system | coop.system.migration | view (view) | critical |  | legacy |
 | Migration-Web-Restore |  | app\MigrationWebController@Restore | POST | json | cooperative | system | coop.system.migration | restore (restore) | critical |  | legacy |
 | Migration-Web-Rollback |  | app\MigrationWebController@Rollback | GET | html | cooperative | system | coop.system.migration | view (view) | critical |  | legacy |
 | Migration-Web-Run |  | app\MigrationWebController@Run | POST | json | cooperative | system | coop.system.migration | update (update) | critical |  | legacy |
@@ -479,6 +486,7 @@
 - **HRD-BusinessTrip-Default-Expense-Api** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-BusinessTrip-Default-Expense-Archive** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-BusinessTrip-Default-Expense-Save** — Manifest HRD tervalidasi oleh ModuleRegistry.
+- **HRD-BusinessTrip-Default-Expense-Toggle** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-BusinessTrip-Detail** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-BusinessTrip-Detail-Api** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-BusinessTrip-Document-Download** — Manifest response=file dinormalisasi menjadi download untuk katalog.
@@ -519,6 +527,7 @@
 - **HRD-Identity-Roles** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Identity-Roles-Revoke** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Karyawan** — Manifest HRD tervalidasi oleh ModuleRegistry.
+- **HRD-Karyawan-Activate-Pending** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Karyawan-Api** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Karyawan-Archive** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Karyawan-Bulk-Status** — Manifest HRD tervalidasi oleh ModuleRegistry.
@@ -594,8 +603,10 @@
 - **HRD-Payroll-Calendar-Sync** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Component-Archive** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Component-CRUD** — Manifest HRD tervalidasi oleh ModuleRegistry.
+- **HRD-Payroll-Component-Change-Submit** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Component-Options-Api** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Component-Restore** — Manifest HRD tervalidasi oleh ModuleRegistry.
+- **HRD-Payroll-Component-Toggle-System** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Components** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Components-Api** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Employee-Compensation-Api** — Manifest HRD tervalidasi oleh ModuleRegistry.
@@ -612,6 +623,7 @@
 - **HRD-Payroll-Period** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Policy** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Preview** — Manifest HRD tervalidasi oleh ModuleRegistry.
+- **HRD-Payroll-Recalculate** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Review** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Review-Api** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Review-Submit** — Manifest HRD tervalidasi oleh ModuleRegistry.
@@ -619,6 +631,7 @@
 - **HRD-Payroll-Tax-Bracket-Archive** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Tax-Bracket-CRUD** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Tax-Brackets-Api** — Manifest HRD tervalidasi oleh ModuleRegistry.
+- **HRD-Payroll-Zero-Confirm** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Permission-Cancel** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Permission-Submit** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Permission-Update** — Manifest HRD tervalidasi oleh ModuleRegistry.
@@ -663,6 +676,7 @@
 - **Migration-Web-Backup** — Migration web adalah operasi kritis; wajib secret terpisah, CSRF, allowlist, dan audit actor. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.
 - **Migration-Web-Backup-Download** — Migration web adalah operasi kritis; wajib secret terpisah, CSRF, allowlist, dan audit actor. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.
 - **Migration-Web-Debug** — Migration web adalah operasi kritis; wajib secret terpisah, CSRF, allowlist, dan audit actor. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.
+- **Migration-Web-Import-Preview** — Migration web adalah operasi kritis; wajib secret terpisah, CSRF, allowlist, dan audit actor. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.
 - **Migration-Web-Restore** — Migration web adalah operasi kritis; wajib secret terpisah, CSRF, allowlist, dan audit actor. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.
 - **Migration-Web-Rollback** — Migration web adalah operasi kritis; wajib secret terpisah, CSRF, allowlist, dan audit actor. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.
 - **Migration-Web-Run** — Migration web adalah operasi kritis; wajib secret terpisah, CSRF, allowlist, dan audit actor. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.

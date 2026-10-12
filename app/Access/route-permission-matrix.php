@@ -9,12 +9,12 @@ return array (
   ),
   'summary' =>
   array (
-    'total' => 369,
-    'legacy' => 182,
-    'migrated' => 184,
+    'total' => 376,
+    'legacy' => 183,
+    'migrated' => 190,
     'blocked' => 3,
     'public' => 10,
-    'critical' => 12,
+    'critical' => 13,
     'legacy_null_access' => 12,
     'legacy_empty_access' => 1,
   ),
@@ -3144,6 +3144,38 @@ return array (
     ),
     84 =>
     array (
+      'route' => 'HRD-BusinessTrip-Default-Expense-Toggle',
+      'aliases' =>
+      array (
+      ),
+      'controller' => 'app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController',
+      'handler' => 'ToggleDefaultExpense',
+      'methods' =>
+      array (
+        0 => 'POST',
+      ),
+      'response' => 'json',
+      'workspace' => 'hrd',
+      'permission' => 'hrd.trip.expense.manage',
+      'capability' => 'view',
+      'actions' =>
+      array (
+        0 => 'view',
+      ),
+      'risk' => 'low',
+      'menu' =>
+      array (
+      ),
+      'status' => 'migrated',
+      'rollout_group' => NULL,
+      'source' => 'app/HRD/Modules/*/module.php',
+      'legacy_roles' =>
+      array (
+      ),
+      'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
+    ),
+    85 =>
+    array (
       'route' => 'HRD-BusinessTrip-Detail',
       'aliases' =>
       array (
@@ -3174,7 +3206,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    85 =>
+    86 =>
     array (
       'route' => 'HRD-BusinessTrip-Detail-Api',
       'aliases' =>
@@ -3206,7 +3238,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    86 =>
+    87 =>
     array (
       'route' => 'HRD-BusinessTrip-Document-Download',
       'aliases' =>
@@ -3238,7 +3270,7 @@ return array (
       ),
       'notes' => 'Manifest response=file dinormalisasi menjadi download untuk katalog.',
     ),
-    87 =>
+    88 =>
     array (
       'route' => 'HRD-BusinessTrip-Edit',
       'aliases' =>
@@ -3270,7 +3302,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    88 =>
+    89 =>
     array (
       'route' => 'HRD-BusinessTrip-Expense-Edit',
       'aliases' =>
@@ -3302,7 +3334,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    89 =>
+    90 =>
     array (
       'route' => 'HRD-BusinessTrip-Itinerary-Save',
       'aliases' =>
@@ -3334,7 +3366,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    90 =>
+    91 =>
     array (
       'route' => 'HRD-BusinessTrip-Management',
       'aliases' =>
@@ -3367,7 +3399,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    91 =>
+    92 =>
     array (
       'route' => 'HRD-BusinessTrip-Management-Api',
       'aliases' =>
@@ -3399,7 +3431,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    92 =>
+    93 =>
     array (
       'route' => 'HRD-BusinessTrip-Management-Detail',
       'aliases' =>
@@ -3431,7 +3463,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    93 =>
+    94 =>
     array (
       'route' => 'HRD-BusinessTrip-Management-Document-Download',
       'aliases' =>
@@ -3463,7 +3495,7 @@ return array (
       ),
       'notes' => 'Manifest response=file dinormalisasi menjadi download untuk katalog.',
     ),
-    94 =>
+    95 =>
     array (
       'route' => 'HRD-BusinessTrip-Management-Settlement',
       'aliases' =>
@@ -3495,7 +3527,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    95 =>
+    96 =>
     array (
       'route' => 'HRD-BusinessTrip-PrintSettlement',
       'aliases' =>
@@ -3527,7 +3559,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    96 =>
+    97 =>
     array (
       'route' => 'HRD-BusinessTrip-PrintSppd',
       'aliases' =>
@@ -3559,7 +3591,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    97 =>
+    98 =>
     array (
       'route' => 'HRD-BusinessTrip-Self-Comment',
       'aliases' =>
@@ -3591,7 +3623,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    98 =>
+    99 =>
     array (
       'route' => 'HRD-BusinessTrip-Settlement',
       'aliases' =>
@@ -3623,7 +3655,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    99 =>
+    100 =>
     array (
       'route' => 'HRD-BusinessTrip-Settlement-Detail',
       'aliases' =>
@@ -3655,7 +3687,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    100 =>
+    101 =>
     array (
       'route' => 'HRD-BusinessTrip-Submit',
       'aliases' =>
@@ -3687,7 +3719,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    101 =>
+    102 =>
     array (
       'route' => 'HRD-BusinessTrip-Verification',
       'aliases' =>
@@ -3719,7 +3751,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    102 =>
+    103 =>
     array (
       'route' => 'HRD-BusinessTrip-Verification-PrintSettlement',
       'aliases' =>
@@ -3751,7 +3783,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    103 =>
+    104 =>
     array (
       'route' => 'HRD-BusinessTrip-Verification-PrintSppd',
       'aliases' =>
@@ -3783,7 +3815,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    104 =>
+    105 =>
     array (
       'route' => 'HRD-BusinessTrip-Verification-Verify',
       'aliases' =>
@@ -3815,7 +3847,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    105 =>
+    106 =>
     array (
       'route' => 'HRD-Dashboard',
       'aliases' =>
@@ -3848,7 +3880,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    106 =>
+    107 =>
     array (
       'route' => 'HRD-ESS',
       'aliases' =>
@@ -3881,7 +3913,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    107 =>
+    108 =>
     array (
       'route' => 'HRD-ESS-Api',
       'aliases' =>
@@ -3913,7 +3945,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    108 =>
+    109 =>
     array (
       'route' => 'HRD-ESS-Document-Admin-Download',
       'aliases' =>
@@ -3945,7 +3977,7 @@ return array (
       ),
       'notes' => 'Manifest response=file dinormalisasi menjadi download untuk katalog.',
     ),
-    109 =>
+    110 =>
     array (
       'route' => 'HRD-ESS-Document-Archive',
       'aliases' =>
@@ -3977,7 +4009,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    110 =>
+    111 =>
     array (
       'route' => 'HRD-ESS-Document-Download',
       'aliases' =>
@@ -4009,7 +4041,7 @@ return array (
       ),
       'notes' => 'Manifest response=file dinormalisasi menjadi download untuk katalog.',
     ),
-    111 =>
+    112 =>
     array (
       'route' => 'HRD-ESS-Document-Upload',
       'aliases' =>
@@ -4041,7 +4073,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    112 =>
+    113 =>
     array (
       'route' => 'HRD-ESS-Documents-Admin',
       'aliases' =>
@@ -4074,7 +4106,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    113 =>
+    114 =>
     array (
       'route' => 'HRD-ESS-Downloads',
       'aliases' =>
@@ -4107,7 +4139,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    114 =>
+    115 =>
     array (
       'route' => 'HRD-ESS-Profile',
       'aliases' =>
@@ -4140,7 +4172,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    115 =>
+    116 =>
     array (
       'route' => 'HRD-ESS-Profile-Update',
       'aliases' =>
@@ -4172,7 +4204,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    116 =>
+    117 =>
     array (
       'route' => 'HRD-Guide',
       'aliases' =>
@@ -4205,7 +4237,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    117 =>
+    118 =>
     array (
       'route' => 'HRD-Guide-Detail',
       'aliases' =>
@@ -4237,7 +4269,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    118 =>
+    119 =>
     array (
       'route' => 'HRD-Identity-Employees',
       'aliases' =>
@@ -4269,7 +4301,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    119 =>
+    120 =>
     array (
       'route' => 'HRD-Identity-Employees-Api',
       'aliases' =>
@@ -4301,7 +4333,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    120 =>
+    121 =>
     array (
       'route' => 'HRD-Identity-Link',
       'aliases' =>
@@ -4333,7 +4365,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    121 =>
+    122 =>
     array (
       'route' => 'HRD-Identity-Roles',
       'aliases' =>
@@ -4365,7 +4397,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    122 =>
+    123 =>
     array (
       'route' => 'HRD-Identity-Roles-Revoke',
       'aliases' =>
@@ -4397,7 +4429,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    123 =>
+    124 =>
     array (
       'route' => 'HRD-Karyawan',
       'aliases' =>
@@ -4430,7 +4462,39 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    124 =>
+    125 =>
+    array (
+      'route' => 'HRD-Karyawan-Activate-Pending',
+      'aliases' =>
+      array (
+      ),
+      'controller' => 'app\\HRD\\Modules\\Identity\\Controllers\\IdentityController',
+      'handler' => 'activatePending',
+      'methods' =>
+      array (
+        0 => 'POST',
+      ),
+      'response' => 'json',
+      'workspace' => 'hrd',
+      'permission' => 'hrd.employee.manage',
+      'capability' => 'update',
+      'actions' =>
+      array (
+        0 => 'update',
+      ),
+      'risk' => 'low',
+      'menu' =>
+      array (
+      ),
+      'status' => 'migrated',
+      'rollout_group' => NULL,
+      'source' => 'app/HRD/Modules/*/module.php',
+      'legacy_roles' =>
+      array (
+      ),
+      'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
+    ),
+    126 =>
     array (
       'route' => 'HRD-Karyawan-Api',
       'aliases' =>
@@ -4462,7 +4526,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    125 =>
+    127 =>
     array (
       'route' => 'HRD-Karyawan-Archive',
       'aliases' =>
@@ -4494,7 +4558,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    126 =>
+    128 =>
     array (
       'route' => 'HRD-Karyawan-Bulk-Status',
       'aliases' =>
@@ -4526,7 +4590,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    127 =>
+    129 =>
     array (
       'route' => 'HRD-Karyawan-CRUD',
       'aliases' =>
@@ -4560,7 +4624,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    128 =>
+    130 =>
     array (
       'route' => 'HRD-Karyawan-Detail-Api',
       'aliases' =>
@@ -4592,7 +4656,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    129 =>
+    131 =>
     array (
       'route' => 'HRD-Karyawan-IDCard',
       'aliases' =>
@@ -4624,7 +4688,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    130 =>
+    132 =>
     array (
       'route' => 'HRD-Karyawan-Komponen-Gaji',
       'aliases' =>
@@ -4657,7 +4721,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    131 =>
+    133 =>
     array (
       'route' => 'HRD-Karyawan-Komponen-Gaji-Api',
       'aliases' =>
@@ -4689,7 +4753,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    132 =>
+    134 =>
     array (
       'route' => 'HRD-Karyawan-Komponen-Gaji-Options-Api',
       'aliases' =>
@@ -4721,7 +4785,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    133 =>
+    135 =>
     array (
       'route' => 'HRD-Karyawan-Login-As',
       'aliases' =>
@@ -4753,7 +4817,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    134 =>
+    136 =>
     array (
       'route' => 'HRD-Karyawan-Options-Api',
       'aliases' =>
@@ -4785,7 +4849,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    135 =>
+    137 =>
     array (
       'route' => 'HRD-Karyawan-Salary-Api',
       'aliases' =>
@@ -4817,7 +4881,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    136 =>
+    138 =>
     array (
       'route' => 'HRD-Karyawan-Salary-Archive',
       'aliases' =>
@@ -4849,7 +4913,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    137 =>
+    139 =>
     array (
       'route' => 'HRD-Karyawan-Salary-CRUD',
       'aliases' =>
@@ -4883,7 +4947,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    138 =>
+    140 =>
     array (
       'route' => 'HRD-Karyawan-Salary-Options-Api',
       'aliases' =>
@@ -4915,7 +4979,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    139 =>
+    141 =>
     array (
       'route' => 'HRD-Karyawan-Salary-Overview-Api',
       'aliases' =>
@@ -4947,7 +5011,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    140 =>
+    142 =>
     array (
       'route' => 'HRD-Karyawan-Separate',
       'aliases' =>
@@ -4979,7 +5043,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    141 =>
+    143 =>
     array (
       'route' => 'HRD-Karyawan-Stop-Impersonation',
       'aliases' =>
@@ -5011,7 +5075,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    142 =>
+    144 =>
     array (
       'route' => 'HRD-Karyawan-Update',
       'aliases' =>
@@ -5043,7 +5107,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    143 =>
+    145 =>
     array (
       'route' => 'HRD-Leave',
       'aliases' =>
@@ -5076,7 +5140,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    144 =>
+    146 =>
     array (
       'route' => 'HRD-Leave-Api',
       'aliases' =>
@@ -5108,7 +5172,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    145 =>
+    147 =>
     array (
       'route' => 'HRD-Leave-Cancel',
       'aliases' =>
@@ -5140,7 +5204,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    146 =>
+    148 =>
     array (
       'route' => 'HRD-Leave-Employee-Summary',
       'aliases' =>
@@ -5172,7 +5236,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    147 =>
+    149 =>
     array (
       'route' => 'HRD-Leave-Management',
       'aliases' =>
@@ -5205,7 +5269,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    148 =>
+    150 =>
     array (
       'route' => 'HRD-Leave-Management-Api',
       'aliases' =>
@@ -5237,7 +5301,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    149 =>
+    151 =>
     array (
       'route' => 'HRD-Leave-Management-Bulk-Decide',
       'aliases' =>
@@ -5269,7 +5333,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    150 =>
+    152 =>
     array (
       'route' => 'HRD-Leave-Management-Decide',
       'aliases' =>
@@ -5301,7 +5365,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    151 =>
+    153 =>
     array (
       'route' => 'HRD-Leave-Policy-Save',
       'aliases' =>
@@ -5333,7 +5397,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    152 =>
+    154 =>
     array (
       'route' => 'HRD-Leave-Preview-Api',
       'aliases' =>
@@ -5365,7 +5429,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    153 =>
+    155 =>
     array (
       'route' => 'HRD-Leave-Submit',
       'aliases' =>
@@ -5397,7 +5461,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    154 =>
+    156 =>
     array (
       'route' => 'HRD-Leave-Update',
       'aliases' =>
@@ -5429,7 +5493,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    155 =>
+    157 =>
     array (
       'route' => 'HRD-MasterData-Archive',
       'aliases' =>
@@ -5461,7 +5525,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    156 =>
+    158 =>
     array (
       'route' => 'HRD-MasterData-Assignment',
       'aliases' =>
@@ -5493,7 +5557,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    157 =>
+    159 =>
     array (
       'route' => 'HRD-MasterData-Department',
       'aliases' =>
@@ -5525,7 +5589,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    158 =>
+    160 =>
     array (
       'route' => 'HRD-MasterData-Index',
       'aliases' =>
@@ -5557,7 +5621,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    159 =>
+    161 =>
     array (
       'route' => 'HRD-MasterData-Index-Api',
       'aliases' =>
@@ -5589,7 +5653,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    160 =>
+    162 =>
     array (
       'route' => 'HRD-Notifikasi',
       'aliases' =>
@@ -5622,7 +5686,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    161 =>
+    163 =>
     array (
       'route' => 'HRD-Notifikasi-Api',
       'aliases' =>
@@ -5654,7 +5718,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    162 =>
+    164 =>
     array (
       'route' => 'HRD-Notifikasi-Read',
       'aliases' =>
@@ -5686,7 +5750,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    163 =>
+    165 =>
     array (
       'route' => 'HRD-Organisasi',
       'aliases' =>
@@ -5719,7 +5783,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    164 =>
+    166 =>
     array (
       'route' => 'HRD-Organisasi-Api',
       'aliases' =>
@@ -5751,7 +5815,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    165 =>
+    167 =>
     array (
       'route' => 'HRD-Organisasi-Archive',
       'aliases' =>
@@ -5783,7 +5847,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    166 =>
+    168 =>
     array (
       'route' => 'HRD-Organisasi-Assignment',
       'aliases' =>
@@ -5815,7 +5879,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    167 =>
+    169 =>
     array (
       'route' => 'HRD-Organisasi-Employee-Api',
       'aliases' =>
@@ -5847,7 +5911,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    168 =>
+    170 =>
     array (
       'route' => 'HRD-Organisasi-Restore',
       'aliases' =>
@@ -5879,7 +5943,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    169 =>
+    171 =>
     array (
       'route' => 'HRD-Organisasi-Save',
       'aliases' =>
@@ -5911,7 +5975,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    170 =>
+    172 =>
     array (
       'route' => 'HRD-Overtime',
       'aliases' =>
@@ -5944,7 +6008,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    171 =>
+    173 =>
     array (
       'route' => 'HRD-Overtime-Api',
       'aliases' =>
@@ -5976,7 +6040,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    172 =>
+    174 =>
     array (
       'route' => 'HRD-Overtime-Cancel',
       'aliases' =>
@@ -6008,7 +6072,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    173 =>
+    175 =>
     array (
       'route' => 'HRD-Overtime-Employee-Summary',
       'aliases' =>
@@ -6040,7 +6104,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    174 =>
+    176 =>
     array (
       'route' => 'HRD-Overtime-Justification-Delete',
       'aliases' =>
@@ -6072,7 +6136,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    175 =>
+    177 =>
     array (
       'route' => 'HRD-Overtime-Justification-Save',
       'aliases' =>
@@ -6104,7 +6168,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    176 =>
+    178 =>
     array (
       'route' => 'HRD-Overtime-Justification-Toggle',
       'aliases' =>
@@ -6136,7 +6200,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    177 =>
+    179 =>
     array (
       'route' => 'HRD-Overtime-Limit',
       'aliases' =>
@@ -6168,7 +6232,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    178 =>
+    180 =>
     array (
       'route' => 'HRD-Overtime-Management',
       'aliases' =>
@@ -6201,7 +6265,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    179 =>
+    181 =>
     array (
       'route' => 'HRD-Overtime-Management-Bulk-Decide',
       'aliases' =>
@@ -6233,7 +6297,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    180 =>
+    182 =>
     array (
       'route' => 'HRD-Overtime-Management-Data',
       'aliases' =>
@@ -6265,7 +6329,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    181 =>
+    183 =>
     array (
       'route' => 'HRD-Overtime-Management-Decide',
       'aliases' =>
@@ -6297,7 +6361,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    182 =>
+    184 =>
     array (
       'route' => 'HRD-Overtime-Management-Pdf',
       'aliases' =>
@@ -6329,7 +6393,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    183 =>
+    185 =>
     array (
       'route' => 'HRD-Overtime-Order',
       'aliases' =>
@@ -6361,7 +6425,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    184 =>
+    186 =>
     array (
       'route' => 'HRD-Overtime-Pdf',
       'aliases' =>
@@ -6393,7 +6457,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    185 =>
+    187 =>
     array (
       'route' => 'HRD-Overtime-Recap',
       'aliases' =>
@@ -6425,7 +6489,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    186 =>
+    188 =>
     array (
       'route' => 'HRD-Overtime-Submit',
       'aliases' =>
@@ -6457,7 +6521,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    187 =>
+    189 =>
     array (
       'route' => 'HRD-Overtime-Update',
       'aliases' =>
@@ -6489,7 +6553,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    188 =>
+    190 =>
     array (
       'route' => 'HRD-Payroll',
       'aliases' =>
@@ -6522,7 +6586,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    189 =>
+    191 =>
     array (
       'route' => 'HRD-Payroll-Adjustment-Create',
       'aliases' =>
@@ -6554,7 +6618,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    190 =>
+    192 =>
     array (
       'route' => 'HRD-Payroll-Adjustment-Review',
       'aliases' =>
@@ -6586,7 +6650,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    191 =>
+    193 =>
     array (
       'route' => 'HRD-Payroll-Approval-Decision',
       'aliases' =>
@@ -6618,7 +6682,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    192 =>
+    194 =>
     array (
       'route' => 'HRD-Payroll-Calculate',
       'aliases' =>
@@ -6650,7 +6714,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    193 =>
+    195 =>
     array (
       'route' => 'HRD-Payroll-Calendar',
       'aliases' =>
@@ -6682,7 +6746,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    194 =>
+    196 =>
     array (
       'route' => 'HRD-Payroll-Calendar-Api',
       'aliases' =>
@@ -6714,7 +6778,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    195 =>
+    197 =>
     array (
       'route' => 'HRD-Payroll-Calendar-Override',
       'aliases' =>
@@ -6746,7 +6810,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    196 =>
+    198 =>
     array (
       'route' => 'HRD-Payroll-Calendar-Sync',
       'aliases' =>
@@ -6778,7 +6842,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    197 =>
+    199 =>
     array (
       'route' => 'HRD-Payroll-Component-Archive',
       'aliases' =>
@@ -6810,7 +6874,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    198 =>
+    200 =>
     array (
       'route' => 'HRD-Payroll-Component-CRUD',
       'aliases' =>
@@ -6844,7 +6908,39 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    199 =>
+    201 =>
+    array (
+      'route' => 'HRD-Payroll-Component-Change-Submit',
+      'aliases' =>
+      array (
+      ),
+      'controller' => 'app\\HRD\\Modules\\Payroll\\Components\\Controllers\\SalaryComponentController',
+      'handler' => 'SubmitDraftComponentChange',
+      'methods' =>
+      array (
+        0 => 'POST',
+      ),
+      'response' => 'json',
+      'workspace' => 'hrd',
+      'permission' => 'hrd.payroll.component.manage',
+      'capability' => 'update',
+      'actions' =>
+      array (
+        0 => 'update',
+      ),
+      'risk' => 'low',
+      'menu' =>
+      array (
+      ),
+      'status' => 'migrated',
+      'rollout_group' => NULL,
+      'source' => 'app/HRD/Modules/*/module.php',
+      'legacy_roles' =>
+      array (
+      ),
+      'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
+    ),
+    202 =>
     array (
       'route' => 'HRD-Payroll-Component-Options-Api',
       'aliases' =>
@@ -6876,7 +6972,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    200 =>
+    203 =>
     array (
       'route' => 'HRD-Payroll-Component-Restore',
       'aliases' =>
@@ -6908,7 +7004,39 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    201 =>
+    204 =>
+    array (
+      'route' => 'HRD-Payroll-Component-Toggle-System',
+      'aliases' =>
+      array (
+      ),
+      'controller' => 'app\\HRD\\Modules\\Payroll\\Components\\Controllers\\SalaryComponentController',
+      'handler' => 'ToggleSystemComponent',
+      'methods' =>
+      array (
+        0 => 'POST',
+      ),
+      'response' => 'json',
+      'workspace' => 'hrd',
+      'permission' => 'hrd.payroll.component.manage',
+      'capability' => 'view',
+      'actions' =>
+      array (
+        0 => 'view',
+      ),
+      'risk' => 'low',
+      'menu' =>
+      array (
+      ),
+      'status' => 'migrated',
+      'rollout_group' => NULL,
+      'source' => 'app/HRD/Modules/*/module.php',
+      'legacy_roles' =>
+      array (
+      ),
+      'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
+    ),
+    205 =>
     array (
       'route' => 'HRD-Payroll-Components',
       'aliases' =>
@@ -6940,7 +7068,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    202 =>
+    206 =>
     array (
       'route' => 'HRD-Payroll-Components-Api',
       'aliases' =>
@@ -6972,7 +7100,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    203 =>
+    207 =>
     array (
       'route' => 'HRD-Payroll-Employee-Compensation-Api',
       'aliases' =>
@@ -7004,7 +7132,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    204 =>
+    208 =>
     array (
       'route' => 'HRD-Payroll-Employee-Compensation-Archive',
       'aliases' =>
@@ -7036,7 +7164,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    205 =>
+    209 =>
     array (
       'route' => 'HRD-Payroll-Employee-Compensation-CRUD',
       'aliases' =>
@@ -7070,7 +7198,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    206 =>
+    210 =>
     array (
       'route' => 'HRD-Payroll-Employee-Options-Api',
       'aliases' =>
@@ -7102,7 +7230,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    207 =>
+    211 =>
     array (
       'route' => 'HRD-Payroll-Employee-Overview-Api',
       'aliases' =>
@@ -7134,7 +7262,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    208 =>
+    212 =>
     array (
       'route' => 'HRD-Payroll-Finalize',
       'aliases' =>
@@ -7166,7 +7294,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    209 =>
+    213 =>
     array (
       'route' => 'HRD-Payroll-Level-Archive',
       'aliases' =>
@@ -7198,7 +7326,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    210 =>
+    214 =>
     array (
       'route' => 'HRD-Payroll-Level-CRUD',
       'aliases' =>
@@ -7232,7 +7360,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    211 =>
+    215 =>
     array (
       'route' => 'HRD-Payroll-Level-Restore',
       'aliases' =>
@@ -7264,7 +7392,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    212 =>
+    216 =>
     array (
       'route' => 'HRD-Payroll-My-Slip',
       'aliases' =>
@@ -7296,7 +7424,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    213 =>
+    217 =>
     array (
       'route' => 'HRD-Payroll-My-Slips',
       'aliases' =>
@@ -7329,7 +7457,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    214 =>
+    218 =>
     array (
       'route' => 'HRD-Payroll-Period',
       'aliases' =>
@@ -7361,7 +7489,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    215 =>
+    219 =>
     array (
       'route' => 'HRD-Payroll-Policy',
       'aliases' =>
@@ -7393,7 +7521,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    216 =>
+    220 =>
     array (
       'route' => 'HRD-Payroll-Preview',
       'aliases' =>
@@ -7425,7 +7553,39 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    217 =>
+    221 =>
+    array (
+      'route' => 'HRD-Payroll-Recalculate',
+      'aliases' =>
+      array (
+      ),
+      'controller' => 'app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController',
+      'handler' => 'Recalculate',
+      'methods' =>
+      array (
+        0 => 'POST',
+      ),
+      'response' => 'json',
+      'workspace' => 'hrd',
+      'permission' => 'hrd.payroll.recalculate',
+      'capability' => 'update',
+      'actions' =>
+      array (
+        0 => 'update',
+      ),
+      'risk' => 'high',
+      'menu' =>
+      array (
+      ),
+      'status' => 'migrated',
+      'rollout_group' => NULL,
+      'source' => 'app/HRD/Modules/*/module.php',
+      'legacy_roles' =>
+      array (
+      ),
+      'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
+    ),
+    222 =>
     array (
       'route' => 'HRD-Payroll-Review',
       'aliases' =>
@@ -7457,7 +7617,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    218 =>
+    223 =>
     array (
       'route' => 'HRD-Payroll-Review-Api',
       'aliases' =>
@@ -7489,7 +7649,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    219 =>
+    224 =>
     array (
       'route' => 'HRD-Payroll-Review-Submit',
       'aliases' =>
@@ -7521,7 +7681,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    220 =>
+    225 =>
     array (
       'route' => 'HRD-Payroll-Slip',
       'aliases' =>
@@ -7553,7 +7713,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    221 =>
+    226 =>
     array (
       'route' => 'HRD-Payroll-Tax-Bracket-Archive',
       'aliases' =>
@@ -7585,7 +7745,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    222 =>
+    227 =>
     array (
       'route' => 'HRD-Payroll-Tax-Bracket-CRUD',
       'aliases' =>
@@ -7619,7 +7779,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    223 =>
+    228 =>
     array (
       'route' => 'HRD-Payroll-Tax-Brackets-Api',
       'aliases' =>
@@ -7651,7 +7811,39 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    224 =>
+    229 =>
+    array (
+      'route' => 'HRD-Payroll-Zero-Confirm',
+      'aliases' =>
+      array (
+      ),
+      'controller' => 'app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController',
+      'handler' => 'ConfirmZeroQuantity',
+      'methods' =>
+      array (
+        0 => 'POST',
+      ),
+      'response' => 'json',
+      'workspace' => 'hrd',
+      'permission' => 'hrd.payroll.zero.confirm',
+      'capability' => 'update',
+      'actions' =>
+      array (
+        0 => 'update',
+      ),
+      'risk' => 'high',
+      'menu' =>
+      array (
+      ),
+      'status' => 'migrated',
+      'rollout_group' => NULL,
+      'source' => 'app/HRD/Modules/*/module.php',
+      'legacy_roles' =>
+      array (
+      ),
+      'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
+    ),
+    230 =>
     array (
       'route' => 'HRD-Permission-Cancel',
       'aliases' =>
@@ -7683,7 +7875,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    225 =>
+    231 =>
     array (
       'route' => 'HRD-Permission-Submit',
       'aliases' =>
@@ -7715,7 +7907,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    226 =>
+    232 =>
     array (
       'route' => 'HRD-Permission-Update',
       'aliases' =>
@@ -7747,7 +7939,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    227 =>
+    233 =>
     array (
       'route' => 'HRD-Reporting',
       'aliases' =>
@@ -7780,7 +7972,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    228 =>
+    234 =>
     array (
       'route' => 'HRD-Reporting-Attendance-Api',
       'aliases' =>
@@ -7812,7 +8004,7 @@ return array (
       ),
       'notes' => 'Manifest HRD tervalidasi oleh ModuleRegistry.',
     ),
-    229 =>
+    235 =>
     array (
       'route' => 'HRD-Reporting-Attendance-XLSX',
       'aliases' =>
@@ -7844,7 +8036,7 @@ return array (
       ),
       'notes' => 'Manifest response=file dinormalisasi menjadi download untuk katalog.',
     ),
-    230 =>
+    236 =>
     array (
       'route' => 'Highlights',
       'aliases' =>
@@ -7884,7 +8076,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    231 =>
+    237 =>
     array (
       'route' => 'Highlights-Api',
       'aliases' =>
@@ -7924,7 +8116,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    232 =>
+    238 =>
     array (
       'route' => 'Highlights-CRUD',
       'aliases' =>
@@ -7969,7 +8161,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    233 =>
+    239 =>
     array (
       'route' => 'Highlights-Cetak',
       'aliases' =>
@@ -8009,7 +8201,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    234 =>
+    240 =>
     array (
       'route' => 'Highlights-XLSX',
       'aliases' =>
@@ -8049,7 +8241,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    235 =>
+    241 =>
     array (
       'route' => 'Inventaris',
       'aliases' =>
@@ -8090,7 +8282,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    236 =>
+    242 =>
     array (
       'route' => 'Inventaris-Api',
       'aliases' =>
@@ -8130,7 +8322,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    237 =>
+    243 =>
     array (
       'route' => 'Inventaris-CRUD',
       'aliases' =>
@@ -8175,7 +8367,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    238 =>
+    244 =>
     array (
       'route' => 'Inventaris-Cetak',
       'aliases' =>
@@ -8215,7 +8407,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    239 =>
+    245 =>
     array (
       'route' => 'Inventaris-XLSX',
       'aliases' =>
@@ -8255,7 +8447,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    240 =>
+    246 =>
     array (
       'route' => 'JadwalUmroh',
       'aliases' =>
@@ -8296,7 +8488,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    241 =>
+    247 =>
     array (
       'route' => 'JadwalUmroh-Api',
       'aliases' =>
@@ -8336,7 +8528,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    242 =>
+    248 =>
     array (
       'route' => 'JadwalUmroh-CRUD',
       'aliases' =>
@@ -8381,7 +8573,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    243 =>
+    249 =>
     array (
       'route' => 'JadwalUmroh-Cetak',
       'aliases' =>
@@ -8421,7 +8613,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    244 =>
+    250 =>
     array (
       'route' => 'JadwalUmroh-ForceDelete',
       'aliases' =>
@@ -8455,7 +8647,7 @@ return array (
       ),
       'notes' => 'Hard delete jadwal harus khusus Admin, setelah hitung tabungan/tiket/mutasi dan tanpa cascade delete. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    245 =>
+    251 =>
     array (
       'route' => 'JadwalUmroh-Restore',
       'aliases' =>
@@ -8495,7 +8687,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    246 =>
+    252 =>
     array (
       'route' => 'JadwalUmroh-XLSX',
       'aliases' =>
@@ -8535,7 +8727,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    247 =>
+    253 =>
     array (
       'route' => 'Laporan',
       'aliases' =>
@@ -8567,7 +8759,7 @@ return array (
       ),
       'notes' => 'akses kosong; tidak ada role legacy yang dapat lolos. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller.',
     ),
-    248 =>
+    254 =>
     array (
       'route' => 'Layout',
       'aliases' =>
@@ -8599,7 +8791,7 @@ return array (
       ),
       'notes' => 'akses=null tetapi bukan route publik yang diizinkan; blokir sampai 16B. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller.',
     ),
-    249 =>
+    255 =>
     array (
       'route' => 'Log',
       'aliases' =>
@@ -8644,7 +8836,7 @@ return array (
       ),
       'notes' => 'Audit log read-only; migrasikan ke permission audit pada 16E. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    250 =>
+    256 =>
     array (
       'route' => 'Log-Api',
       'aliases' =>
@@ -8684,7 +8876,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    251 =>
+    257 =>
     array (
       'route' => 'Log-CRUD',
       'aliases' =>
@@ -8730,7 +8922,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    252 =>
+    258 =>
     array (
       'route' => 'Log-Cetak',
       'aliases' =>
@@ -8770,7 +8962,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    253 =>
+    259 =>
     array (
       'route' => 'Log-XLSX',
       'aliases' =>
@@ -8810,7 +9002,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    254 =>
+    260 =>
     array (
       'route' => 'Login',
       'aliases' =>
@@ -8844,7 +9036,7 @@ return array (
       ),
       'notes' => 'Public route legacy; review rate-limit and CSRF policy.',
     ),
-    255 =>
+    261 =>
     array (
       'route' => 'Logout',
       'aliases' =>
@@ -8879,7 +9071,7 @@ return array (
       ),
       'notes' => 'Public route legacy; review rate-limit and CSRF policy.',
     ),
-    256 =>
+    262 =>
     array (
       'route' => 'Master-Anggota',
       'aliases' =>
@@ -8921,7 +9113,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    257 =>
+    263 =>
     array (
       'route' => 'Master-Anggota-CRUD',
       'aliases' =>
@@ -8958,7 +9150,7 @@ return array (
       ),
       'notes' => 'akses=null tetapi bukan route publik yang diizinkan; blokir sampai 16B. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller.',
     ),
-    258 =>
+    264 =>
     array (
       'route' => 'Master-Anggota-Cetak',
       'aliases' =>
@@ -8999,7 +9191,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    259 =>
+    265 =>
     array (
       'route' => 'Master-Anggota-Cetak-All',
       'aliases' =>
@@ -9039,7 +9231,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    260 =>
+    266 =>
     array (
       'route' => 'Master-Anggota-CetakPendaftaran',
       'aliases' =>
@@ -9080,7 +9272,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    261 =>
+    267 =>
     array (
       'route' => 'Master-Anggota-Form',
       'aliases' =>
@@ -9120,7 +9312,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    262 =>
+    268 =>
     array (
       'route' => 'Master-Anggota-Kartu-All',
       'aliases' =>
@@ -9160,7 +9352,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    263 =>
+    269 =>
     array (
       'route' => 'Master-Anggota-Verifikasi',
       'aliases' =>
@@ -9194,7 +9386,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    264 =>
+    270 =>
     array (
       'route' => 'Migration-Web',
       'aliases' =>
@@ -9205,7 +9397,6 @@ return array (
       'methods' =>
       array (
         0 => 'GET',
-        1 => 'POST',
       ),
       'response' => 'html',
       'workspace' => 'cooperative',
@@ -9228,7 +9419,7 @@ return array (
       ),
       'notes' => 'Migration web adalah operasi kritis; wajib secret terpisah, CSRF, allowlist, dan audit actor. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    265 =>
+    271 =>
     array (
       'route' => 'Migration-Web-Backup',
       'aliases' =>
@@ -9238,7 +9429,7 @@ return array (
       'handler' => 'Backup',
       'methods' =>
       array (
-        0 => 'POST',
+        0 => 'GET',
       ),
       'response' => 'html',
       'workspace' => 'cooperative',
@@ -9261,7 +9452,7 @@ return array (
       ),
       'notes' => 'Migration web adalah operasi kritis; wajib secret terpisah, CSRF, allowlist, dan audit actor. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    266 =>
+    272 =>
     array (
       'route' => 'Migration-Web-Backup-Download',
       'aliases' =>
@@ -9294,7 +9485,7 @@ return array (
       ),
       'notes' => 'Migration web adalah operasi kritis; wajib secret terpisah, CSRF, allowlist, dan audit actor. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    267 =>
+    273 =>
     array (
       'route' => 'Migration-Web-Debug',
       'aliases' =>
@@ -9304,7 +9495,7 @@ return array (
       'handler' => 'Debug',
       'methods' =>
       array (
-        0 => 'POST',
+        0 => 'GET',
       ),
       'response' => 'html',
       'workspace' => 'cooperative',
@@ -9327,7 +9518,40 @@ return array (
       ),
       'notes' => 'Migration web adalah operasi kritis; wajib secret terpisah, CSRF, allowlist, dan audit actor. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    268 =>
+    274 =>
+    array (
+      'route' => 'Migration-Web-Import-Preview',
+      'aliases' =>
+      array (
+      ),
+      'controller' => 'app\\MigrationWebController',
+      'handler' => 'PreviewSalaryProposal',
+      'methods' =>
+      array (
+        0 => 'GET',
+      ),
+      'response' => 'html',
+      'workspace' => 'cooperative',
+      'permission' => 'coop.system.migration',
+      'capability' => 'view',
+      'actions' =>
+      array (
+        0 => 'view',
+      ),
+      'risk' => 'critical',
+      'menu' =>
+      array (
+      ),
+      'status' => 'legacy',
+      'rollout_group' => 'system',
+      'source' => 'Link.php',
+      'legacy_roles' =>
+      array (
+        0 => 'Admin',
+      ),
+      'notes' => 'Migration web adalah operasi kritis; wajib secret terpisah, CSRF, allowlist, dan audit actor. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
+    ),
+    275 =>
     array (
       'route' => 'Migration-Web-Restore',
       'aliases' =>
@@ -9360,7 +9584,7 @@ return array (
       ),
       'notes' => 'Migration web adalah operasi kritis; wajib secret terpisah, CSRF, allowlist, dan audit actor. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    269 =>
+    276 =>
     array (
       'route' => 'Migration-Web-Rollback',
       'aliases' =>
@@ -9370,7 +9594,7 @@ return array (
       'handler' => 'Rollback',
       'methods' =>
       array (
-        0 => 'POST',
+        0 => 'GET',
       ),
       'response' => 'html',
       'workspace' => 'cooperative',
@@ -9393,7 +9617,7 @@ return array (
       ),
       'notes' => 'Migration web adalah operasi kritis; wajib secret terpisah, CSRF, allowlist, dan audit actor. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    270 =>
+    277 =>
     array (
       'route' => 'Migration-Web-Run',
       'aliases' =>
@@ -9426,7 +9650,7 @@ return array (
       ),
       'notes' => 'Migration web adalah operasi kritis; wajib secret terpisah, CSRF, allowlist, dan audit actor. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    271 =>
+    278 =>
     array (
       'route' => 'NotulenRapatAnggota',
       'aliases' =>
@@ -9467,7 +9691,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    272 =>
+    279 =>
     array (
       'route' => 'NotulenRapatAnggota-Api',
       'aliases' =>
@@ -9507,7 +9731,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    273 =>
+    280 =>
     array (
       'route' => 'NotulenRapatAnggota-CRUD',
       'aliases' =>
@@ -9552,7 +9776,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    274 =>
+    281 =>
     array (
       'route' => 'NotulenRapatAnggota-Cetak',
       'aliases' =>
@@ -9592,7 +9816,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    275 =>
+    282 =>
     array (
       'route' => 'NotulenRapatAnggota-XLSX',
       'aliases' =>
@@ -9632,7 +9856,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    276 =>
+    283 =>
     array (
       'route' => 'NotulenRapatPengawas',
       'aliases' =>
@@ -9673,7 +9897,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    277 =>
+    284 =>
     array (
       'route' => 'NotulenRapatPengawas-Api',
       'aliases' =>
@@ -9713,7 +9937,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    278 =>
+    285 =>
     array (
       'route' => 'NotulenRapatPengawas-CRUD',
       'aliases' =>
@@ -9758,7 +9982,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    279 =>
+    286 =>
     array (
       'route' => 'NotulenRapatPengawas-Cetak',
       'aliases' =>
@@ -9798,7 +10022,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    280 =>
+    287 =>
     array (
       'route' => 'NotulenRapatPengawas-XLSX',
       'aliases' =>
@@ -9838,7 +10062,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    281 =>
+    288 =>
     array (
       'route' => 'NotulenRapatPengurus',
       'aliases' =>
@@ -9879,7 +10103,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    282 =>
+    289 =>
     array (
       'route' => 'NotulenRapatPengurus-Api',
       'aliases' =>
@@ -9919,7 +10143,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    283 =>
+    290 =>
     array (
       'route' => 'NotulenRapatPengurus-CRUD',
       'aliases' =>
@@ -9964,7 +10188,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    284 =>
+    291 =>
     array (
       'route' => 'NotulenRapatPengurus-Cetak',
       'aliases' =>
@@ -10004,7 +10228,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    285 =>
+    292 =>
     array (
       'route' => 'NotulenRapatPengurus-XLSX',
       'aliases' =>
@@ -10044,7 +10268,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    286 =>
+    293 =>
     array (
       'route' => 'OTPLogin',
       'aliases' =>
@@ -10076,7 +10300,7 @@ return array (
       ),
       'notes' => 'Public route legacy; review rate-limit and CSRF policy. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller.',
     ),
-    287 =>
+    294 =>
     array (
       'route' => 'PaketUmroh',
       'aliases' =>
@@ -10117,7 +10341,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    288 =>
+    295 =>
     array (
       'route' => 'PaketUmroh-Api',
       'aliases' =>
@@ -10157,7 +10381,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    289 =>
+    296 =>
     array (
       'route' => 'PaketUmroh-Brosur',
       'aliases' =>
@@ -10198,7 +10422,7 @@ return array (
       ),
       'notes' => 'Brosur paket Umroh adalah resource transaksi anggota. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    290 =>
+    297 =>
     array (
       'route' => 'PaketUmroh-CRUD',
       'aliases' =>
@@ -10243,7 +10467,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    291 =>
+    298 =>
     array (
       'route' => 'PaketUmroh-Cetak',
       'aliases' =>
@@ -10283,7 +10507,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    292 =>
+    299 =>
     array (
       'route' => 'PaketUmroh-ForceDelete',
       'aliases' =>
@@ -10317,7 +10541,7 @@ return array (
       ),
       'notes' => 'Hard delete paket harus khusus Admin, setelah hitung seluruh relasi dan tanpa menghapus data keuangan. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    293 =>
+    300 =>
     array (
       'route' => 'PaketUmroh-Restore',
       'aliases' =>
@@ -10357,7 +10581,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    294 =>
+    301 =>
     array (
       'route' => 'PaketUmroh-XLSX',
       'aliases' =>
@@ -10397,7 +10621,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    295 =>
+    302 =>
     array (
       'route' => 'Pegawai',
       'aliases' =>
@@ -10438,7 +10662,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    296 =>
+    303 =>
     array (
       'route' => 'Pegawai-Api',
       'aliases' =>
@@ -10478,7 +10702,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    297 =>
+    304 =>
     array (
       'route' => 'Pegawai-CRUD',
       'aliases' =>
@@ -10523,7 +10747,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    298 =>
+    305 =>
     array (
       'route' => 'Pegawai-Cetak',
       'aliases' =>
@@ -10563,7 +10787,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    299 =>
+    306 =>
     array (
       'route' => 'Pegawai-XLSX',
       'aliases' =>
@@ -10603,7 +10827,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    300 =>
+    307 =>
     array (
       'route' => 'Pengaturan',
       'aliases' =>
@@ -10644,7 +10868,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    301 =>
+    308 =>
     array (
       'route' => 'Pengawas',
       'aliases' =>
@@ -10685,7 +10909,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    302 =>
+    309 =>
     array (
       'route' => 'Pengawas-Api',
       'aliases' =>
@@ -10725,7 +10949,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    303 =>
+    310 =>
     array (
       'route' => 'Pengawas-CRUD',
       'aliases' =>
@@ -10770,7 +10994,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    304 =>
+    311 =>
     array (
       'route' => 'Pengawas-Cetak',
       'aliases' =>
@@ -10810,7 +11034,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    305 =>
+    312 =>
     array (
       'route' => 'Pengawas-XLSX',
       'aliases' =>
@@ -10850,7 +11074,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    306 =>
+    313 =>
     array (
       'route' => 'Pengurus',
       'aliases' =>
@@ -10891,7 +11115,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    307 =>
+    314 =>
     array (
       'route' => 'Pengurus-Api',
       'aliases' =>
@@ -10931,7 +11155,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    308 =>
+    315 =>
     array (
       'route' => 'Pengurus-CRUD',
       'aliases' =>
@@ -10976,7 +11200,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    309 =>
+    316 =>
     array (
       'route' => 'Pengurus-Cetak',
       'aliases' =>
@@ -11016,7 +11240,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    310 =>
+    317 =>
     array (
       'route' => 'Pengurus-XLSX',
       'aliases' =>
@@ -11056,7 +11280,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    311 =>
+    318 =>
     array (
       'route' => 'Profil',
       'aliases' =>
@@ -11100,7 +11324,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    312 =>
+    319 =>
     array (
       'route' => 'Profil-Update',
       'aliases' =>
@@ -11141,7 +11365,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    313 =>
+    320 =>
     array (
       'route' => 'Proses-Upload',
       'aliases' =>
@@ -11175,7 +11399,7 @@ return array (
       ),
       'notes' => 'Import data adalah mutasi; wajib CSRF, validasi file, dan audit actor. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    314 =>
+    321 =>
     array (
       'route' => 'ProsesLogin',
       'aliases' =>
@@ -11207,7 +11431,7 @@ return array (
       ),
       'notes' => 'Public route legacy; review rate-limit and CSRF policy. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller.',
     ),
-    315 =>
+    322 =>
     array (
       'route' => 'Rapat',
       'aliases' =>
@@ -11249,7 +11473,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    316 =>
+    323 =>
     array (
       'route' => 'RapatPengawas',
       'aliases' =>
@@ -11291,7 +11515,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    317 =>
+    324 =>
     array (
       'route' => 'RapatPengurus',
       'aliases' =>
@@ -11333,7 +11557,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    318 =>
+    325 =>
     array (
       'route' => 'ReSentOpt',
       'aliases' =>
@@ -11365,7 +11589,7 @@ return array (
       ),
       'notes' => 'Public route legacy; review rate-limit and CSRF policy. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller.',
     ),
-    319 =>
+    326 =>
     array (
       'route' => 'ResetPass',
       'aliases' =>
@@ -11397,7 +11621,7 @@ return array (
       ),
       'notes' => 'Public route legacy; review rate-limit and CSRF policy. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller.',
     ),
-    320 =>
+    327 =>
     array (
       'route' => 'SHU',
       'aliases' =>
@@ -11438,7 +11662,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    321 =>
+    328 =>
     array (
       'route' => 'SHU-Api',
       'aliases' =>
@@ -11479,7 +11703,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    322 =>
+    329 =>
     array (
       'route' => 'SHU-CRUD',
       'aliases' =>
@@ -11524,7 +11748,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    323 =>
+    330 =>
     array (
       'route' => 'SHU-Cetak',
       'aliases' =>
@@ -11564,7 +11788,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    324 =>
+    331 =>
     array (
       'route' => 'SHU-XLSX',
       'aliases' =>
@@ -11604,7 +11828,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    325 =>
+    332 =>
     array (
       'route' => 'SaranAnggota',
       'aliases' =>
@@ -11648,7 +11872,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    326 =>
+    333 =>
     array (
       'route' => 'SaranAnggota-Api',
       'aliases' =>
@@ -11689,7 +11913,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    327 =>
+    334 =>
     array (
       'route' => 'SaranAnggota-CRUD',
       'aliases' =>
@@ -11735,7 +11959,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    328 =>
+    335 =>
     array (
       'route' => 'SaranAnggota-Cetak',
       'aliases' =>
@@ -11775,7 +11999,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    329 =>
+    336 =>
     array (
       'route' => 'SaranAnggota-XLSX',
       'aliases' =>
@@ -11815,7 +12039,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    330 =>
+    337 =>
     array (
       'route' => 'SearchBank',
       'aliases' =>
@@ -11847,7 +12071,7 @@ return array (
       ),
       'notes' => 'Public route legacy; review rate-limit and CSRF policy. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller.',
     ),
-    331 =>
+    338 =>
     array (
       'route' => 'Sessions',
       'aliases' =>
@@ -11889,7 +12113,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    332 =>
+    339 =>
     array (
       'route' => 'Sessions-Api',
       'aliases' =>
@@ -11930,7 +12154,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    333 =>
+    340 =>
     array (
       'route' => 'Sessions-Delete',
       'aliases' =>
@@ -11971,7 +12195,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    334 =>
+    341 =>
     array (
       'route' => 'Simpanan',
       'aliases' =>
@@ -12015,7 +12239,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    335 =>
+    342 =>
     array (
       'route' => 'Simpanan-Api',
       'aliases' =>
@@ -12056,7 +12280,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    336 =>
+    343 =>
     array (
       'route' => 'Simpanan-CRUD',
       'aliases' =>
@@ -12101,7 +12325,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    337 =>
+    344 =>
     array (
       'route' => 'Simpanan-Cetak',
       'aliases' =>
@@ -12141,7 +12365,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    338 =>
+    345 =>
     array (
       'route' => 'Simpanan-HapusTahun',
       'aliases' =>
@@ -12181,7 +12405,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    339 =>
+    346 =>
     array (
       'route' => 'Simpanan-MassAdd',
       'aliases' =>
@@ -12221,7 +12445,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    340 =>
+    347 =>
     array (
       'route' => 'Simpanan-MassDelete',
       'aliases' =>
@@ -12261,7 +12485,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    341 =>
+    348 =>
     array (
       'route' => 'Simpanan-XLSX',
       'aliases' =>
@@ -12301,7 +12525,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    342 =>
+    349 =>
     array (
       'route' => 'SuratKuasaOnline',
       'aliases' =>
@@ -12344,7 +12568,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    343 =>
+    350 =>
     array (
       'route' => 'SuratKuasaOnline-Api',
       'aliases' =>
@@ -12384,7 +12608,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    344 =>
+    351 =>
     array (
       'route' => 'SuratKuasaOnline-CRUD',
       'aliases' =>
@@ -12430,7 +12654,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    345 =>
+    352 =>
     array (
       'route' => 'SuratKuasaOnline-Cetak',
       'aliases' =>
@@ -12470,7 +12694,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    346 =>
+    353 =>
     array (
       'route' => 'SuratKuasaOnline-HapusAll',
       'aliases' =>
@@ -12510,7 +12734,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    347 =>
+    354 =>
     array (
       'route' => 'SuratKuasaOnline-XLSX',
       'aliases' =>
@@ -12550,7 +12774,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    348 =>
+    355 =>
     array (
       'route' => 'TabunganUmroh',
       'aliases' =>
@@ -12594,7 +12818,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    349 =>
+    356 =>
     array (
       'route' => 'TabunganUmroh-Api',
       'aliases' =>
@@ -12635,7 +12859,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    350 =>
+    357 =>
     array (
       'route' => 'TabunganUmroh-Komit',
       'aliases' =>
@@ -12676,7 +12900,7 @@ return array (
       ),
       'notes' => 'Route self-service Umroh mengubah pengajuan akun sendiri. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    351 =>
+    358 =>
     array (
       'route' => 'TabunganUmroh-Progres',
       'aliases' =>
@@ -12717,7 +12941,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    352 =>
+    359 =>
     array (
       'route' => 'TabunganUmroh-Tiket',
       'aliases' =>
@@ -12758,7 +12982,7 @@ return array (
       ),
       'notes' => 'Route self-service Umroh mengubah pengajuan akun sendiri. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    353 =>
+    360 =>
     array (
       'route' => 'TabunganUmroh-Tiket-Approval',
       'aliases' =>
@@ -12799,7 +13023,7 @@ return array (
       ),
       'notes' => 'Persetujuan proposal Umroh akun sendiri memakai permission khusus. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    354 =>
+    361 =>
     array (
       'route' => 'TabunganUmroh-Tiket-Detail',
       'aliases' =>
@@ -12840,7 +13064,7 @@ return array (
       ),
       'notes' => 'Route self-service Umroh hanya membaca data akun sendiri. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    355 =>
+    362 =>
     array (
       'route' => 'TabunganUmroh-Tiket-Pesan',
       'aliases' =>
@@ -12881,7 +13105,7 @@ return array (
       ),
       'notes' => 'Route self-service Umroh hanya membaca data akun sendiri. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    356 =>
+    363 =>
     array (
       'route' => 'TabunganUmrohAdmin',
       'aliases' =>
@@ -12923,7 +13147,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    357 =>
+    364 =>
     array (
       'route' => 'TabunganUmrohAdmin-Api',
       'aliases' =>
@@ -12963,7 +13187,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    358 =>
+    365 =>
     array (
       'route' => 'TabunganUmrohAdmin-Mutasi',
       'aliases' =>
@@ -13003,7 +13227,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    359 =>
+    366 =>
     array (
       'route' => 'TabunganUmrohAdmin-Setoran',
       'aliases' =>
@@ -13043,7 +13267,7 @@ return array (
       ),
       'notes' => 'Operasi admin Tabungan Umroh mengubah status/setoran. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    360 =>
+    367 =>
     array (
       'route' => 'TabunganUmrohAdmin-Status',
       'aliases' =>
@@ -13083,7 +13307,7 @@ return array (
       ),
       'notes' => 'Operasi admin Tabungan Umroh mengubah status/setoran. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    361 =>
+    368 =>
     array (
       'route' => 'TabunganUmrohAdmin-Tiket',
       'aliases' =>
@@ -13123,7 +13347,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    362 =>
+    369 =>
     array (
       'route' => 'TabunganUmrohAdmin-Tiket-Detail',
       'aliases' =>
@@ -13163,7 +13387,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    363 =>
+    370 =>
     array (
       'route' => 'TabunganUmrohAdmin-Tiket-Pesan',
       'aliases' =>
@@ -13203,7 +13427,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    364 =>
+    371 =>
     array (
       'route' => 'TabunganUmrohAdmin-Tiket-Proses',
       'aliases' =>
@@ -13243,7 +13467,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    365 =>
+    372 =>
     array (
       'route' => 'TokenReset',
       'aliases' =>
@@ -13275,7 +13499,7 @@ return array (
       ),
       'notes' => 'Public route legacy; review rate-limit and CSRF policy. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller.',
     ),
-    366 =>
+    373 =>
     array (
       'route' => 'Upload-data',
       'aliases' =>
@@ -13310,7 +13534,7 @@ return array (
       ),
       'notes' => 'Halaman import data dibatasi ke permission pengelolaan import; file diproses melalui route POST terpisah. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    367 =>
+    374 =>
     array (
       'route' => 'User-CRUD',
       'aliases' =>
@@ -13356,7 +13580,7 @@ return array (
       ),
       'notes' => 'Legacy akses array; migrasikan ke permission code pada 16B-16E. Tidak ditemukan referensi nama route pada sidebar legacy; endpoint mungkin hanya dipanggil langsung/oleh controller. Method legacy diinferensikan dari nama route; verifikasi dispatcher sebelum migrasi.',
     ),
-    368 =>
+    375 =>
     array (
       'route' => 'Workspace-Switch',
       'aliases' =>

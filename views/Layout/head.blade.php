@@ -7,6 +7,7 @@
     $businessTripVersion = is_file('assets/mine/kjppt-business-trip.css') ? (string) filemtime('assets/mine/kjppt-business-trip.css') : '1';
     $cooperativeShellVersion = is_file('assets/mine/kjppt-cooperative-shell.css') ? (string) filemtime('assets/mine/kjppt-cooperative-shell.css') : '1';
     $cooperativeNavigationVersion = is_file('assets/mine/kjppt-cooperative-navigation.css') ? (string) filemtime('assets/mine/kjppt-cooperative-navigation.css') : '1';
+    $cooperativeScrollbarVersion = is_file('assets/mine/simple-scrollbar.css') ? (string) filemtime('assets/mine/simple-scrollbar.css') : '1';
     $toastVersion = is_file('assets/mine/Toast.min.css') ? (string) filemtime('assets/mine/Toast.min.css') : '1';
 @endphp
 <head>
@@ -39,6 +40,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
     <link rel="stylesheet" href="assets/mine/summernote-0.8.18-dist/summernote-lite.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/default.min.css">
+    <link rel="stylesheet" href="assets/mine/simple-scrollbar.css?v={{ $cooperativeScrollbarVersion }}">
     @if ($isHrdHead)
     <link rel="stylesheet" href="assets/mine/kjppt-design-system.css?v={{ $hrisDesignVersion }}">
     <link rel="stylesheet" href="assets/mine/kjppt-hris-shell.css?v={{ $hrisShellVersion }}">

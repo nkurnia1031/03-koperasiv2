@@ -11,18 +11,31 @@ final class SuperAdminResolver
     /** @var list<string> */
     public const BOOTSTRAP_WORKER_NUMBERS = ['000000', '111111'];
 
+    private bool $loginStatusChecked = false;
+    private ?bool $loginStatusColumnExists = null;
+    private bool $whitelistTableChecked = false;
+    private ?bool $whitelistTableExists = null;
+
     public function __construct(private readonly object $connection)
     {
     }
 
     public function isSuperAdmin(int $actorId): bool
     {
-        if ($actorId <= 0) {
+        // idAnggota = 0 is a valid legacy Admin identity in this deployment.
+        // Only negative values are invalid; account existence and active status
+        // are still verified by the database query below.
+        if ($actorId < 0) {
+            return false;
+        }
+
+        $hasLoginStatus = $this->loginStatusColumnExists();
+        if ($hasLoginStatus === null) {
             return false;
         }
 
         try {
-            return !empty($this->connection->run(
+            $rows = $this->connection->run(
                 'SELECT 1
                  FROM anggota a
                  JOIN hr_superadmin_whitelist w
@@ -33,58 +46,172 @@ final class SuperAdminResolver
                         AND (SELECT COUNT(*) FROM anggota worker_match
                              WHERE TRIM(worker_match.nomorPekerja) = w.nomorPekerja) = 1)
                     )
-                 WHERE a.idAnggota = ? AND w.is_active = 1
+                 WHERE a.idAnggota = ? AND w.is_active = 1'
+                    . ($hasLoginStatus ? " AND a.login_status = 'active'" : '') . '
                  LIMIT 1',
                 $actorId
-            ));
+            );
+
+            return !empty($rows);
         } catch (Throwable) {
-            // Bootstrap identities are accepted only before the whitelist table
-            // exists. If a deployed table is present but a lookup fails, fail closed.
-            try {
-                $tableRows = $this->connection->run(
-                    'SELECT 1 FROM information_schema.tables
-                     WHERE table_schema = DATABASE() AND table_name = ? LIMIT 1',
-                    'hr_superadmin_whitelist'
-                );
-            } catch (Throwable) {
+            // A broken deployed whitelist must fail closed. Bootstrap worker
+            // numbers are accepted only if the whitelist table is truly absent.
+            if ($this->whitelistTableExists() !== false) {
                 return false;
             }
 
-            if (!empty($tableRows)) {
+            return $this->isUniqueActiveBootstrapIdentity($actorId, $hasLoginStatus);
+        }
+    }
+
+    /**
+     * Whether at least one enabled whitelist row resolves to one active account.
+     * Null means the database could not establish the answer and bootstrap must
+     * remain closed.
+     */
+    public function hasActiveSuperAdmin(): ?bool
+    {
+        $tableExists = $this->whitelistTableExists();
+        if ($tableExists === false) {
+            return false;
+        }
+        if ($tableExists === null) {
+            return null;
+        }
+
+        $hasLoginStatus = $this->loginStatusColumnExists();
+        if ($hasLoginStatus === null) {
+            return null;
+        }
+
+        try {
+            $rows = $this->connection->run(
+                'SELECT 1
+                 FROM hr_superadmin_whitelist w
+                 JOIN anggota a
+                   ON TRIM(a.nomorPekerja) = w.nomorPekerja
+                  AND (w.idAnggota IS NULL OR a.idAnggota = w.idAnggota)
+                 WHERE w.is_active = 1'
+                    . ($hasLoginStatus ? " AND a.login_status = 'active'" : '') . '
+                   AND (w.idAnggota IS NOT NULL OR (
+                        SELECT COUNT(*) FROM anggota worker_match
+                        WHERE TRIM(worker_match.nomorPekerja) = w.nomorPekerja
+                   ) = 1)
+                 LIMIT 1'
+            );
+
+            return !empty($rows);
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * Temporarily permits a current legacy Admin to bootstrap the whitelist only
+     * when there is definitely no active superadmin account.
+     */
+    public function canUseMigrationAsBootstrapAdmin(int $actorId): bool
+    {
+        if ($actorId < 0 || $this->hasActiveSuperAdmin() !== false) {
+            return false;
+        }
+
+        $hasLoginStatus = $this->loginStatusColumnExists();
+        if ($hasLoginStatus === null) {
+            return false;
+        }
+
+        try {
+            $rows = $this->connection->run(
+                'SELECT level' . ($hasLoginStatus ? ', login_status' : '') . '
+                 FROM anggota WHERE idAnggota = ? LIMIT 1',
+                $actorId
+            );
+            $account = $this->first($rows);
+
+            return $account !== null
+                && strtolower(trim((string) ($account->level ?? ''))) === 'admin'
+                && (!$hasLoginStatus || strtolower(trim((string) ($account->login_status ?? ''))) === 'active');
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    public function canAccessMigration(int $actorId): bool
+    {
+        return $this->isSuperAdmin($actorId) || $this->canUseMigrationAsBootstrapAdmin($actorId);
+    }
+
+    /** True, false, or null when schema introspection is unavailable. */
+    public function loginStatusColumnExists(): ?bool
+    {
+        if ($this->loginStatusChecked) {
+            return $this->loginStatusColumnExists;
+        }
+        $this->loginStatusChecked = true;
+
+        try {
+            $rows = $this->connection->run(
+                "SELECT 1 FROM information_schema.columns
+                 WHERE table_schema = DATABASE() AND table_name = 'anggota'
+                   AND column_name = 'login_status' LIMIT 1"
+            );
+            return $this->loginStatusColumnExists = !empty($rows);
+        } catch (Throwable) {
+            return $this->loginStatusColumnExists = null;
+        }
+    }
+
+    private function whitelistTableExists(): ?bool
+    {
+        if ($this->whitelistTableChecked) {
+            return $this->whitelistTableExists;
+        }
+        $this->whitelistTableChecked = true;
+
+        try {
+            $rows = $this->connection->run(
+                "SELECT 1 FROM information_schema.tables
+                 WHERE table_schema = DATABASE() AND table_name = 'hr_superadmin_whitelist' LIMIT 1"
+            );
+            return $this->whitelistTableExists = !empty($rows);
+        } catch (Throwable) {
+            return $this->whitelistTableExists = null;
+        }
+    }
+
+    private function isUniqueActiveBootstrapIdentity(int $actorId, bool $hasLoginStatus): bool
+    {
+        try {
+            $rows = $this->connection->run(
+                'SELECT TRIM(nomorPekerja) AS nomorPekerja'
+                    . ($hasLoginStatus ? ', login_status' : '') . '
+                 FROM anggota WHERE idAnggota = ? LIMIT 1',
+                $actorId
+            );
+            $account = $this->first($rows);
+            if ($account === null || ($hasLoginStatus && strtolower(trim((string) ($account->login_status ?? ''))) !== 'active')) {
                 return false;
             }
 
-            try {
-                // Permit migration bootstrap only when the worker number resolves
-                // to exactly one identity, and it is the authenticated account.
-                $rows = $this->connection->run(
-                    'SELECT TRIM(nomorPekerja) AS nomorPekerja FROM anggota WHERE idAnggota = ? LIMIT 1',
-                    $actorId
-                );
-                $account = $this->first($rows);
-                if ($account === null) {
-                    return false;
-                }
-
-                $workerNumber = trim((string) ($account->nomorPekerja ?? ''));
-                if (!in_array($workerNumber, self::BOOTSTRAP_WORKER_NUMBERS, true)) {
-                    return false;
-                }
-
-                $matches = $this->connection->run(
-                    'SELECT idAnggota FROM anggota WHERE TRIM(nomorPekerja) = ? ORDER BY idAnggota LIMIT 2',
-                    $workerNumber
-                );
-                if (!is_array($matches) || count($matches) !== 1) {
-                    return false;
-                }
-
-                $onlyMatch = $this->first($matches);
-
-                return (int) ($onlyMatch->idAnggota ?? 0) === $actorId;
-            } catch (Throwable) {
+            $workerNumber = trim((string) ($account->nomorPekerja ?? ''));
+            if (!in_array($workerNumber, self::BOOTSTRAP_WORKER_NUMBERS, true)) {
                 return false;
             }
+
+            $matches = $this->connection->run(
+                'SELECT idAnggota FROM anggota WHERE TRIM(nomorPekerja) = ? ORDER BY idAnggota LIMIT 2',
+                $workerNumber
+            );
+            if (!is_array($matches) || count($matches) !== 1) {
+                return false;
+            }
+
+            $onlyMatch = $this->first($matches);
+
+            return (int) ($onlyMatch->idAnggota ?? 0) === $actorId;
+        } catch (Throwable) {
+            return false;
         }
     }
 

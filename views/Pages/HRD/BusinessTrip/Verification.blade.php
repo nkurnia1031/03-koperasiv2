@@ -53,17 +53,23 @@
         <div class="card-footer bg-white d-flex flex-wrap align-items-center"><strong class="small mr-2">Aksi massal:</strong><select class="form-control form-control-sm mr-2 mb-1" id="bulkDecision" style="max-width:180px"><option value="">Pilih aksi</option><option value="approved">Setujui terpilih</option><option value="returned">Kembalikan terpilih</option></select><button type="button" class="btn btn-sm btn-info mb-1" id="bulkTripAction">Proses pilihan</button><small class="text-muted ml-2">Setiap keputusan membutuhkan alasan dan tersimpan dalam histori.</small></div>
     </div>
 
-    <div class="card shadow-sm border-0"><div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center"><div><strong class="d-block">Default Expense &amp; Batas Reimbursement</strong><small class="text-muted">Versi lama diarsipkan, tidak dihapus dari histori.</small></div><button type="button" class="btn btn-sm btn-info" id="newDefaultExpense"><i class="fas fa-plus mr-1" aria-hidden="true"></i>Tambah default</button></div><div class="table-responsive"><table id="defaultExpensesTable" class="table table-hover table-sm mb-0 w-100"><thead class="thead-light"><tr><th>Kode</th><th>Kategori</th><th>Nominal</th><th>Satuan</th><th>Pemesanan</th><th>Periode</th><th>Status</th><th class="all text-nowrap">Aksi</th></tr></thead><tbody>
+    <div class="card shadow-sm border-0"><div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center"><div><strong class="d-block">Default Expense &amp; Batas Reimbursement</strong><small class="text-muted">Tarif bawaan tidak dapat diedit atau dihapus; admin hanya dapat mengaktifkan atau menonaktifkannya. Tarif kustom tetap dapat dikelola.</small></div><button type="button" class="btn btn-sm btn-info" id="newDefaultExpense"><i class="fas fa-plus mr-1" aria-hidden="true"></i>Tambah default kustom</button></div><div class="table-responsive"><table id="defaultExpensesTable" class="table table-hover table-sm mb-0 w-100"><thead class="thead-light"><tr><th>Kode</th><th>Kategori</th><th>Nominal</th><th>Satuan</th><th>Pemesanan</th><th>Periode</th><th>Status</th><th class="all text-nowrap">Aksi</th></tr></thead><tbody>
     @forelse($defaults as $item)
         <tr>
-            <td><strong>{{ $item->code }}</strong><small class="d-block text-muted">{{ $item->label }}</small></td>
+            <td><strong>{{ $item->code }}</strong><small class="d-block text-muted">{{ $item->label }}</small>@if(!empty($item->seed_key))<span class="badge badge-info mt-1">Bawaan sistem</span>@endif</td>
             <td>{{ $item->category }}</td>
             <td>{{ $item->amount_idr === null ? 'Sesuai bukti' : 'Rp '.number_format((float) $item->amount_idr, 0, ',', '.') }}</td>
             <td>{{ $item->unit }}</td>
             <td>{{ $item->booking_mode }}</td>
             <td class="text-nowrap">{{ $item->effective_from }}<br><small class="text-muted">sampai {{ $item->effective_until ?? 'selanjutnya' }}</small></td>
             <td>
-                @if((int) $item->active === 1)
+                @if(!empty($item->seed_key))
+                    @if((int) $item->active === 1 && empty($item->archived_at))
+                        <span class="badge badge-success default-active-state">Aktif</span>
+                    @else
+                        <span class="badge badge-secondary default-active-state">Nonaktif</span>
+                    @endif
+                @elseif((int) $item->active === 1)
                     <span class="badge badge-success">Aktif</span>
                 @else
                     <span class="badge badge-secondary">Arsip</span>
@@ -73,9 +79,13 @@
                 @endif
             </td>
             <td class="all text-nowrap">
-                <button type="button" class="btn btn-sm btn-outline-info edit-default" data-default='@json($item)'>Edit versi</button>
-                @if((int) $item->active === 1)
-                    <button type="button" class="btn btn-sm btn-outline-danger archive-default" data-id="{{ (int) $item->id }}">Arsip</button>
+                @if(!empty($item->seed_key))
+                    <button type="button" class="btn btn-sm btn-outline-info toggle-system-default" data-id="{{ (int) $item->id }}" data-active="{{ (int) $item->active === 1 && empty($item->archived_at) ? '1' : '0' }}" aria-label="{{ (int) $item->active === 1 && empty($item->archived_at) ? 'Nonaktifkan' : 'Aktifkan' }} tarif bawaan {{ $item->code }}">{{ (int) $item->active === 1 && empty($item->archived_at) ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                @else
+                    <button type="button" class="btn btn-sm btn-outline-info edit-default" data-default='@json($item)'>Edit versi</button>
+                    @if((int) $item->active === 1)
+                        <button type="button" class="btn btn-sm btn-outline-danger archive-default" data-id="{{ (int) $item->id }}">Arsip</button>
+                    @endif
                 @endif
             </td>
         </tr>
@@ -87,7 +97,7 @@
 
 <div class="modal fade" id="decisionModal" tabindex="-1" aria-labelledby="decisionTitle" aria-hidden="true"><div class="modal-dialog"><form class="modal-content" id="decisionForm"><div class="modal-header"><h5 class="modal-title" id="decisionTitle">Keputusan</h5><button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button></div><div class="modal-body"><input type="hidden" id="decisionTripId"><input type="hidden" id="decisionFlow"><input type="hidden" id="decisionValue"><div class="form-group"><label for="decisionReason">Alasan <span class="text-danger">*</span></label><textarea class="form-control" id="decisionReason" rows="3" required placeholder="Jelaskan dasar keputusan atau data yang perlu diperbaiki."></textarea></div><div class="form-group mb-0"><label for="decisionDefense">Pembelaan atau catatan tambahan</label><textarea class="form-control" id="decisionDefense" rows="2" placeholder="Opsional, dapat diisi pihak yang melakukan keputusan."></textarea></div></div><div class="modal-footer"><button type="button" class="btn btn-light" data-dismiss="modal">Batal</button><button type="submit" class="btn btn-info">Simpan keputusan</button></div></form></div></div>
 
-<div class="modal fade" id="defaultExpenseModal" tabindex="-1" aria-labelledby="defaultExpenseTitle" aria-hidden="true"><div class="modal-dialog modal-lg"><form class="modal-content" id="defaultExpenseForm"><div class="modal-header"><h5 class="modal-title" id="defaultExpenseTitle">Default expense</h5><button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button></div><div class="modal-body"><input type="hidden" name="_hrd_csrf" value="{{ $csrf }}"><input type="hidden" name="id" id="defaultId"><div class="form-row"><div class="form-group col-md-4"><label for="defaultCode">Kode</label><input id="defaultCode" class="form-control" name="code" required pattern="[a-z0-9][a-z0-9_-]{1,79}"></div><div class="form-group col-md-8"><label for="defaultLabel">Label</label><input id="defaultLabel" class="form-control" name="label" required></div></div><div class="form-row"><div class="form-group col-md-4"><label for="defaultCategory">Kategori</label><select id="defaultCategory" class="form-control" name="category"><option>transport</option><option>allowance</option><option>hotel</option><option>airfare</option><option>rail</option><option>laundry</option><option>other</option></select></div><div class="form-group col-md-4"><label for="defaultUnit">Satuan</label><select id="defaultUnit" class="form-control" name="unit"><option>trip</option><option>claim</option><option>route</option><option>day</option><option>night</option><option>ticket</option></select></div><div class="form-group col-md-4"><label for="defaultAmount">Nominal (Rp)</label><input id="defaultAmount" class="form-control" type="number" min="0" step="0.01" name="amount_idr"></div></div><div class="form-row"><div class="form-group col-md-4"><label for="defaultRole">Role (opsional)</label><input id="defaultRole" class="form-control" name="role_code" placeholder="manager atau employee"></div><div class="form-group col-md-4"><label for="defaultMode">Moda (opsional)</label><input id="defaultMode" class="form-control" name="transport_mode" placeholder="darat, udara, rail"></div><div class="form-group col-md-4"><label for="defaultClass">Kelas (opsional)</label><input id="defaultClass" class="form-control" name="transport_class" placeholder="economy atau executive"></div></div><div class="form-row"><div class="form-group col-md-4"><label for="defaultBooking">Mode pemesanan</label><select id="defaultBooking" class="form-control" name="booking_mode"><option value="self_reimburse">Reimburse pribadi</option><option value="office">Dipesan kantor</option><option value="on_the_spot">On the spot</option></select></div><div class="form-group col-md-4"><label for="defaultFrom">Berlaku mulai</label><input id="defaultFrom" class="form-control" type="date" name="effective_from" required></div><div class="form-group col-md-4"><label for="defaultUntil">Berlaku sampai</label><input id="defaultUntil" class="form-control" type="date" name="effective_until"></div></div><div class="form-check"><input class="form-check-input" type="checkbox" name="receipt_required" value="1" id="defaultReceipt"><label class="form-check-label" for="defaultReceipt">Wajib bukti</label></div><div class="form-check"><input class="form-check-input" type="checkbox" name="needs_business_review" value="1" id="defaultReview"><label class="form-check-label" for="defaultReview">Tandai perlu review kebijakan</label></div><div class="form-group mt-3"><label for="defaultReason">Alasan perubahan <span class="text-danger">*</span></label><textarea id="defaultReason" class="form-control" name="reason" required maxlength="2000" placeholder="Jelaskan alasan membuat, mengubah, atau menerbitkan versi baru."></textarea></div></div><div class="modal-footer"><button type="button" class="btn btn-light" data-dismiss="modal">Batal</button><button class="btn btn-info" type="submit">Simpan versi</button></div></form></div></div>
+<div class="modal fade" id="defaultExpenseModal" tabindex="-1" aria-labelledby="defaultExpenseTitle" aria-hidden="true"><div class="modal-dialog modal-lg"><form class="modal-content" id="defaultExpenseForm"><div class="modal-header"><h5 class="modal-title" id="defaultExpenseTitle">Default expense</h5><button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button></div><div class="modal-body"><input type="hidden" name="_hrd_csrf" value="{{ $csrf }}"><input type="hidden" name="id" id="defaultId"><div class="form-row"><div class="form-group col-md-4"><label for="defaultCode">Kode</label><input id="defaultCode" class="form-control" name="code" required pattern="[a-z0-9][a-z0-9_-]{1,79}"></div><div class="form-group col-md-8"><label for="defaultLabel">Label</label><input id="defaultLabel" class="form-control" name="label" required></div></div><div class="form-row"><div class="form-group col-md-4"><label for="defaultCategory">Kategori</label><select id="defaultCategory" class="form-control" name="category"><option>transport</option><option>allowance</option><option>hotel</option><option>airfare</option><option>rail</option><option>laundry</option><option>other</option></select></div><div class="form-group col-md-4"><label for="defaultUnit">Satuan</label><select id="defaultUnit" class="form-control" name="unit"><option>trip</option><option>claim</option><option>route</option><option>direction</option><option>day</option><option>night</option><option>ticket</option><option>receipt</option></select></div><div class="form-group col-md-4"><label for="defaultAmount">Nominal (Rp)</label><input id="defaultAmount" class="form-control" type="number" min="0" step="0.01" name="amount_idr"></div></div><div class="form-row"><div class="form-group col-md-4"><label for="defaultRole">Role (opsional)</label><input id="defaultRole" class="form-control" name="role_code" placeholder="manager atau employee"></div><div class="form-group col-md-4"><label for="defaultMode">Moda (opsional)</label><input id="defaultMode" class="form-control" name="transport_mode" placeholder="darat, udara, rail"></div><div class="form-group col-md-4"><label for="defaultClass">Kelas (opsional)</label><input id="defaultClass" class="form-control" name="transport_class" placeholder="economy atau executive"></div></div><div class="form-row"><div class="form-group col-md-4"><label for="defaultBooking">Mode pemesanan</label><select id="defaultBooking" class="form-control" name="booking_mode"><option value="self_reimburse">Reimburse pribadi</option><option value="office">Dipesan kantor</option><option value="on_the_spot">On the spot</option></select></div><div class="form-group col-md-4"><label for="defaultFrom">Berlaku mulai</label><input id="defaultFrom" class="form-control" type="date" name="effective_from" required></div><div class="form-group col-md-4"><label for="defaultUntil">Berlaku sampai</label><input id="defaultUntil" class="form-control" type="date" name="effective_until"></div></div><div class="form-check"><input class="form-check-input" type="checkbox" name="receipt_required" value="1" id="defaultReceipt"><label class="form-check-label" for="defaultReceipt">Wajib bukti</label></div><div class="form-check"><input class="form-check-input" type="checkbox" name="needs_business_review" value="1" id="defaultReview"><label class="form-check-label" for="defaultReview">Tandai perlu review kebijakan</label></div><div class="form-group mt-3"><label for="defaultReason">Alasan perubahan <span class="text-danger">*</span></label><textarea id="defaultReason" class="form-control" name="reason" required maxlength="2000" placeholder="Jelaskan alasan membuat, mengubah, atau menerbitkan versi baru."></textarea></div></div><div class="modal-footer"><button type="button" class="btn btn-light" data-dismiss="modal">Batal</button><button class="btn btn-info" type="submit">Simpan versi</button></div></form></div></div>
 @endsection
 
 @section('js')
@@ -117,6 +127,36 @@
     document.getElementById('newDefaultExpense').addEventListener('click', () => fillDefault(null)); document.getElementById('defaultExpensesTable').addEventListener('click', event => { const button = event.target.closest('.edit-default'); if (button) fillDefault(JSON.parse(button.dataset.default)); });
     defaultForm.addEventListener('submit', async event => { event.preventDefault(); try { await send('HRD-BusinessTrip-Default-Expense-Save', {method: 'POST', body: new FormData(defaultForm), headers: {Accept: 'application/json'}}); $('#defaultExpenseModal').modal('hide'); show('success', 'Default expense berhasil disimpan sebagai versi baru.'); await KjHrisUi.refreshTable('#defaultExpensesTable'); } catch (error) { show('danger', error.message); } });
     document.getElementById('defaultExpensesTable').addEventListener('click', async event => { const button = event.target.closest('.archive-default'); if (!button || button.disabled || !confirm('Arsipkan default expense ini?')) return; const reason = prompt('Alasan pengarsipan default expense:', 'Kebijakan biaya perjalanan dinas diperbarui.'); if (reason === null || !reason.trim()) return; button.disabled = true; try { await send('HRD-BusinessTrip-Default-Expense-Archive', {method: 'POST', body: formData({id: button.dataset.id, reason}), headers: {Accept: 'application/json'}}); show('success', 'Default expense berhasil diarsipkan.'); await KjHrisUi.refreshTable('#defaultExpensesTable'); } catch (error) { show('danger', error.message); button.disabled = false; } });
+    document.getElementById('defaultExpensesTable').addEventListener('click', async event => {
+        const button = event.target.closest('.toggle-system-default');
+        if (!button || button.disabled) return;
+        const nextActive = button.dataset.active !== '1';
+        const action = nextActive ? 'mengaktifkan' : 'menonaktifkan';
+        if (!confirm('Anda akan ' + action + ' tarif bawaan ini. Tarif pada perjalanan yang sudah dibuat tidak berubah. Lanjutkan?')) return;
+        const reason = prompt('Alasan ' + action + ' tarif bawaan:', 'Penyesuaian katalog tarif dinas.');
+        if (reason === null || !reason.trim()) return;
+        button.disabled = true;
+        try {
+            await send('HRD-BusinessTrip-Default-Expense-Toggle', {
+                method: 'POST',
+                body: formData({id: button.dataset.id, active: nextActive ? '1' : '0', reason}),
+                headers: {Accept: 'application/json'}
+            });
+            button.dataset.active = nextActive ? '1' : '0';
+            button.textContent = nextActive ? 'Nonaktifkan' : 'Aktifkan';
+            button.setAttribute('aria-label', (nextActive ? 'Nonaktifkan' : 'Aktifkan') + ' tarif bawaan');
+            const state = button.closest('tr')?.querySelector('.default-active-state');
+            if (state) {
+                state.className = 'badge ' + (nextActive ? 'badge-success' : 'badge-secondary') + ' default-active-state';
+                state.textContent = nextActive ? 'Aktif' : 'Nonaktif';
+            }
+            show('success', nextActive ? 'Tarif bawaan diaktifkan.' : 'Tarif bawaan dinonaktifkan. Snapshot perjalanan yang sudah dibuat tetap berlaku.');
+        } catch (error) {
+            show('danger', error.message);
+        } finally {
+            button.disabled = false;
+        }
+    });
 }());
 </script>
 @endsection

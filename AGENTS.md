@@ -2,28 +2,24 @@
 
 Graphify is mandatory for every task concerning this repository, for both the main agent and all delegated/subagents.
 
-## Latest session entry point - 2026-09-24
+## Session entry points — task scoped
 
-Before continuing work, read `development/Rencana/HANDOFF-20260924-SPKL-REKAP-LEMBUR.md`.
-It supersedes the older conversational context for the latest overtime document and recap
-work. The current status is `PARTIAL`: SPKL page-3 structure, Cooperative letterhead,
-struck-through unselected justifications, and page-4-style per-request recap are implemented
-and verified, but cross-role HRIS UAT is not complete.
+Choose the handoff for the task the user asks to resume; one task's handoff does not replace
+another's. For payroll component flow, start with
+`development/Rencana/HANDOFF-20261012-ASK-MATT-FLOW-AND-PAYROLL-STATUS.md`, then continue
+from `development/Rencana/HANDOFF-20261011-ALUR-KOMPONEN-GAJI-27D.md`. The current tracker
+state is 27A-27C complete, 27D partial, and 27E pending; cross-role UAT is not complete.
 
-Current evidence: HRD PHPUnit `178 tests, 2421 assertions, 2 skipped`; overtime contract
-tests `8 tests, 63 assertions`; Graphify `9549 nodes, 16327 edges, 733 communities`.
-The latest browser scope is `kjppt-verify-doc`. It verified the PDF route with HTTP 200,
-the Cooperative letterhead, the selected/unselected justification styling, the 11-column
-management recap, two retained requests, document links, and approval history.
+For SPKL and overtime recap, use
+`development/Rencana/HANDOFF-20260924-SPKL-REKAP-LEMBUR.md`. That work remains partial:
+the PDF and management recap checks recorded there passed, while role-valid HRIS UAT is
+pending. Its page-4 reference applies to the management recap; a new PDF page requires an
+explicit product decision.
 
-The page-4 reference has been applied to the HRIS management recap table. It has not yet
-been embedded as an additional PDF page. Treat that as an explicit product decision to
-confirm before changing the PDF again. Do not claim production payroll, final tax/BPJS,
-bank transfer, or complete multi-role UAT from these results.
-
-The next session should start with the handoff file, then run `git status --short` and a
-task-specific Graphify query before reading source. Continue with role-valid browser UAT
-and the remaining negative/persistence paths; do not repeat already verified SPKL work.
+Whenever the user says “lanjutkan”, resume at the first incomplete stage in the active
+plan's dependency order. Before planning, searching, or reading source, run `git status
+--short` and a task-specific Graphify query. Follow
+`docs/agents/engineering-flow.md` for the Ask Matt skill gates and tracker workflow.
 
 ## Folder boundary — 2026-09-07
 
@@ -337,6 +333,12 @@ the work is complete, treat that as an opt-in finalization step for the current 
 
 
 ## Agent skills
+
+### Engineering flow
+
+All repository engineering work follows `docs/agents/engineering-flow.md`. Read it when
+starting or resuming feature, bug, or maintenance work; its stage gates determine whether
+the next action is grilling, spec, tickets, implementation, review, or retro.
 
 ### Issue tracker
 

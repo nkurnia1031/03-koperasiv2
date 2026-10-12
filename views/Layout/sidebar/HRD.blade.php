@@ -8,7 +8,7 @@
     <div class="text-center small font-weight-bold py-2 hris-sidebar-title">HRIS KJPPT</div>
     <hr class="sidebar-divider my-0">
 
-    <nav aria-label="Menu HRIS">
+    <nav class="hris-sidebar-menu" id="hrisSidebarMenu" aria-label="Menu HRIS" ss-container>
         <ul class="navbar-nav">
             @forelse (($navigation ?? []) as $item)
                 @php $isActiveHrdItem = (($activeRoute ?? $data['link'] ?? '') === $item['route']); @endphp
