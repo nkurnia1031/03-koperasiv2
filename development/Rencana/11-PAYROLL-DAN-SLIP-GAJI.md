@@ -32,6 +32,11 @@
 > periode, payroll/detail/snapshot, kalkulator draft, endpoint, dan UI review tersedia.
 > Finalisasi, BPJS/PPh21, input lembur/cuti/dinas yang sudah disetujui, slip PDF, dan transfer
 > tetap dinonaktifkan sampai kebijakan produksi disetujui pada UAT.
+
+> **Keputusan domain 11 Oktober 2026:** formula komponen, tanggal efektif, alokasi lembur
+> terlambat, dan revisi snapshot mengacu pada
+> [`26-KEPUTUSAN-ALUR-KOMPONEN-GAJI.md`](26-KEPUTUSAN-ALUR-KOMPONEN-GAJI.md). Keputusan baru
+> mengesampingkan detail lama yang bertentangan, tetapi tidak mengaktifkan payroll final.
 >
 > Revisi client 10 Agustus 2026 terdokumentasi di `development/Rencana/Revisi-Dinas-Lembur.md`.
 > Approved overtime dan verified claim dinas harus menjadi input payroll/tagihan secara

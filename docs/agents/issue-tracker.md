@@ -1,6 +1,7 @@
 # Issue tracker: GitHub
 
 Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations.
+Use [`engineering-flow.md`](engineering-flow.md) for stage order, approval gates, and resume behavior.
 
 ## Conventions
 
