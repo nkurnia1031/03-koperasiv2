@@ -74,5 +74,8 @@ kebijakan pajak/BPJS final, atau pembayaran produksi.
 
 ## Status implementasi
 
-Keputusan domain sudah diterima; implementasi end-to-end, slip final, validasi tax/BPJS,
-dan UAT lintas-role belum dinyatakan selesai.
+Keputusan domain sudah diterima. Implementasi 27A-27E dan UAT lintas-role untuk scope
+development selesai; bukti dan batas synthetic-data dicatat di
+[`HANDOFF-20261013-PAYROLL-COMP-27E-UAT.md`](../../development/Rencana/HANDOFF-20261013-PAYROLL-COMP-27E-UAT.md)
+serta status task di spec 27. Ini tidak menyatakan payroll produksi, finalisasi, slip
+produksi, atau validasi aturan pajak/BPJS final telah diterima.

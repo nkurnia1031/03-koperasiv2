@@ -2,7 +2,7 @@
 
 ```text
 task: PAYROLL-COMPONENT-FLOW-SPEC-20261011
-status: 27A_TO_27D_DONE - 27E_PARTIAL (as of 2026-10-12)
+status: 27A_TO_27E_DONE (as of 2026-10-13)
 decision_source: 26-KEPUTUSAN-ALUR-KOMPONEN-GAJI.md, ADR-0001
 scope: konfigurasi -> assignment -> approval -> kalkulasi draft -> snapshot -> rincian payroll dan slip
 ```
@@ -239,7 +239,7 @@ Perlakuan pajak/BPJS final memerlukan keputusan dan spec tersendiri.
 | 27B | DONE | Resolver, provider kuantitas, kalkulator formula/trace, test payroll dan integrasi database selesai. UAT end-to-end peran tetap berada di 27E. | `HANDOFF-20261011-ALUR-KOMPONEN-GAJI-27B.md` dan `HANDOFF-20261011-ALUR-KOMPONEN-GAJI-27C.md` |
 | 27C | DONE | Migration 27A/27C, backup, backfill, persistence, revisi append-only, konfirmasi nol, dan uji alokasi lembur dua koneksi selesai pada development. Finalisasi tetap disabled. | `HANDOFF-20261011-ALUR-KOMPONEN-GAJI-27C.md` |
 | 27D | DONE | Presentasi assignment, review, trace dan slip serta scoped browser UAT selesai; full regression lulus dan fixed-point two-axis review PASS. Issue #8 CLOSED. | `HANDOFF-20261011-ALUR-KOMPONEN-GAJI-27D.md` |
-| 27E | PARTIAL | Full regression, targeted database test, approval lintas-role katalog, dan slip privacy/persistence sudah diverifikasi. Browser calculate/recalculate, konfirmasi nol, dan alokasi lembur terlambat masih belum diuji. | GitHub issue #9 OPEN; latest evidence in dated handoffs |
+| 27E | DONE | Payroll regression, targeted database evidence, maker-checker, draft calculation/recalculation, manual zero confirmation, late-overtime selection/allocation, formula trace, and slip privacy/persistence are verified in development UAT. | `HANDOFF-20261013-PAYROLL-COMP-27E-UAT.md`; GitHub issue #9 CLOSED |
 
 GitHub adalah sumber status dan blocking edges; spec ini adalah kontrak implementasi. Handoff
 27A/27B merekam keadaan saat dibuat sebelum migration development dijalankan. Status pada tabel
@@ -251,9 +251,14 @@ tidak ada, dan permission denial. Itu bukan bukti persetujuan Bendahara/Pimpinan
 role-valid. Fixture slip sintetik masih disimpan untuk review dan dapat dibersihkan hanya dengan
 guarded cleanup pada script yang tercatat di handoff 27D.
 
+UAT 27E menggunakan akun HRIS sintetis melalui Admin `Login as`, sesuai persetujuan pengguna.
+Lembur sintetis dipilih oleh Bendahara setelah cutoff dan dialokasikan sekali melalui hitung ulang
+eksplisit; revisi lengkap hanya mencakup karyawan UAT yang diisolasi sementara. Status aktif
+profil lain dipulihkan setelah UAT. Periode tetap berlabel UAT dan tidak difinalisasi; bukti ini
+tidak menyatakan roster payroll development lengkap atau payroll produksi siap.
+
 ### Langkah berikutnya
 
-Lanjutkan 27E pada issue #9 dengan browser UAT calculate/recalculate, konfirmasi kuantitas nol,
-dan pemilihan/alokasi lembur terlambat menggunakan draft fixture yang aman. Pertahankan data
-fixture yang masih dipakai. Jangan mengklaim finalisasi, payroll produksi, pajak/BPJS final,
-transfer bank, atau UAT lintas-role selesai sebelum masing-masing punya bukti.
+27E dan issue #9 sudah selesai. Parent #4 tetap terbuka sebagai spec/progress ledger. Pekerjaan
+payroll lanjutan memerlukan keputusan dan issue baru; finalisasi, payroll produksi, pajak/BPJS
+final, dan transfer bank tetap di luar scope ini.
