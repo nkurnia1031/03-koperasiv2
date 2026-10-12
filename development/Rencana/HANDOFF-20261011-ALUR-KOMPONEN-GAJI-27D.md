@@ -48,6 +48,21 @@ next: 27D/#8 code review PASS; proceed to 27E/#9 regression and role-valid UAT. 
 agy: not used - temporary direct-execution policy.
 ```
 
+### Safe calculation scope gate (2026-10-12)
+
+`PayrollService::calculateRevision()` enumerates every active employee returned by
+`PayrollRepository::employees()` for a period; the public calculate/recalculate action has no
+employee filter. `ProvisionCompleteEmployeeFixture.php` was run in dry-run mode only and would
+create one marked employee plus a draft period, but that alone does not isolate the calculation.
+Running it against a shared application database could write payroll revisions for other active
+employees, so no fixture was applied and no calculate/recalculate, zero-confirmation, or
+late-overtime browser action was submitted.
+
+Before resuming these 27E actions, provide an isolated application target with only marked UAT
+employees and the required role accounts/schema. Do not point the app at the shared local database
+or the existing disposable migration clone. Keep issue #9 open until the three browser paths are
+verified there.
+
 ## Changes made
 
 - Assignment summaries and forms show formula, selected quantity source, rate unit, and effective dates. Position allowance shows its percentage against period Upah Tetap Awal and explains when the actual amount becomes available. Rate displays preserve two decimal places.
