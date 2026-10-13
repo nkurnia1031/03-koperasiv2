@@ -1032,9 +1032,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1791792581.1120675,
-    "seen": 1791802057.7249045,
-    "ast_hash": "51075503a172ec3ac59de2b80fa51b09",
+    "mtime": 1791828747.7391295,
+    "seen": 1791828839.348458,
+    "ast_hash": "3f60f6524521d941f3e938dc1b53af13",
     "semantic_hash": ""
   },
   "LICENSE.txt": {
@@ -1650,9 +1650,9 @@
     "semantic_hash": ""
   },
   "views/Pages/HRD/Payroll/Index.blade.php": {
-    "mtime": 1790151536.5388758,
-    "seen": 1790153505.2994459,
-    "ast_hash": "68a880b3ef61fc0aad68e9fc64a805bc",
+    "mtime": 1791823616.089733,
+    "seen": 1791825342.4893103,
+    "ast_hash": "eab62fdf97b34ac9a07295a0ec41184b",
     "semantic_hash": ""
   },
   "app/HRD/Modules/Reporting/Controllers/ReportingController.php": {
@@ -8424,9 +8424,9 @@
     "semantic_hash": ""
   },
   "development/Rencana/27-SPEC-IMPLEMENTASI-ALUR-KOMPONEN-GAJI.md": {
-    "mtime": 1791819897.502506,
-    "seen": 1791820765.7826514,
-    "ast_hash": "af54225c811d015c6a0cbe63b56e756c",
+    "mtime": 1791828747.7404451,
+    "seen": 1791828839.3494573,
+    "ast_hash": "0cf50d2903f0ebcb5815d7d7cbf92a9d",
     "semantic_hash": ""
   },
   "development/Rencana/27-TIKET-DRAFT-ALUR-KOMPONEN-GAJI.md": {
@@ -8454,9 +8454,9 @@
     "semantic_hash": ""
   },
   "docs/adr/0001-payroll-component-period-basis-and-snapshots.md": {
-    "mtime": 1791820699.4228692,
-    "seen": 1791820765.7826514,
-    "ast_hash": "671a0411809fbb6c90fd285ae7a81092",
+    "mtime": 1791828908.7826486,
+    "seen": 1791829271.201499,
+    "ast_hash": "f302abbdf153c25181c379db52566593",
     "semantic_hash": ""
   },
   "app/HRD/Modules/Payroll/Services/ApprovedOvertimeHoursPreviousMonthProvider.php": {
@@ -8595,6 +8595,30 @@
     "mtime": 1791805935.8282552,
     "seen": 1791806181.1705556,
     "ast_hash": "8a3f846782bf0d8bc09ad47e97b08c41",
+    "semantic_hash": ""
+  },
+  "development/tests/HRD/Payroll/PayrollPeriodListRenderTest.php": {
+    "mtime": 1791823595.2008424,
+    "seen": 1791825342.4862742,
+    "ast_hash": "953ad579390bffafa5743fe054676ef5",
+    "semantic_hash": ""
+  },
+  "development/scripts/uat/PreparePayroll27ELateOvertime.php": {
+    "mtime": 1791829165.3462877,
+    "seen": 1791829271.1819959,
+    "ast_hash": "dcf59cb65672cc44db53dbe04a78f462",
+    "semantic_hash": ""
+  },
+  "development/scripts/uat/ProvisionPayroll27EAttendanceFixture.php": {
+    "mtime": 1791826114.1112018,
+    "seen": 1791828839.3439517,
+    "ast_hash": "097d23ea4762acdf775772ac98edaae9",
+    "semantic_hash": ""
+  },
+  "development/Rencana/HANDOFF-20261013-PAYROLL-COMP-27E-UAT.md": {
+    "mtime": 1791829165.3474214,
+    "seen": 1791829271.1995003,
+    "ast_hash": "083b95ea70e68942959b1ea471e44f28",
     "semantic_hash": ""
   }
 }
