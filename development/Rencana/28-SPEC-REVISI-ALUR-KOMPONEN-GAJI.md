@@ -228,7 +228,7 @@ terbuka sebagai payung dan progress ledger.
 
 | Tahap | Status | Bukti / dependency |
 | --- | --- | --- |
-| 28A | Implementasi, migration development, test, dan UAT Admin/Bendahara scoped selesai; code review serta penutupan issue #10 masih berjalan. Riwayat audit dapat dimuat bertahap tanpa batas halaman tetap. | Issue #10; `HANDOFF-20261013-PAYROLL-COMP-28A-IMPLEMENTATION.md` |
-| 28B | BLOCKED sampai #10 ditutup. | Issue #11 blocked by #10 |
+| 28A | DONE; issue #10 ditutup setelah migration, regresi, scoped UAT, dan two-axis code review lulus. Riwayat audit dapat dimuat bertahap tanpa batas halaman tetap. | Issue #10 CLOSED; `HANDOFF-20261013-PAYROLL-COMP-28A-IMPLEMENTATION.md` |
+| 28B | READY; blocker #10 sudah selesai dan issue #11 actionable. | Issue #11 `ready-for-agent`; dependency #10 terpenuhi |
 | 28C | BLOCKED sampai #11 ditutup. | Issue #12 blocked by #11 |
 | 28D | BLOCKED sampai #12 ditutup. | Issue #13 blocked by #12 |
