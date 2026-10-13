@@ -223,16 +223,17 @@
         <div class="kj-panel-header">
             <div>
                 <h2 id="salaryArchiveHistoryTitle" class="kj-panel-title">Riwayat arsip dan pembatalan</h2>
-                <p class="kj-panel-help">Menampilkan hingga 100 peristiwa terbaru beserta status sebelum/sesudah, aktor, waktu, dan sumber audit. Nominal payroll tidak ditampilkan.</p>
+                <p class="kj-panel-help">Riwayat dimuat bertahap dari yang terbaru, beserta status sebelum/sesudah, aktor, waktu, dan sumber audit. Nominal payroll tidak ditampilkan.</p>
             </div>
         </div>
+        <p id="salaryArchiveHistoryStatus" class="small text-muted px-3 mb-2" role="status" aria-live="polite">Menampilkan {{ count($archive_history ?? []) }} dari {{ (int) ($archive_history_total ?? 0) }} peristiwa.</p>
         <div class="kj-table-wrap kj-archive-history-wrap">
             <table class="table table-hover mb-0 w-100 kj-archive-history-table" aria-describedby="salaryArchiveHistoryHelp">
                 <caption id="salaryArchiveHistoryHelp" class="sr-only">Riwayat definisi, level, penugasan, proposal, dan approval komponen gaji yang diarsipkan atau dibatalkan.</caption>
                 <thead class="thead-light"><tr><th scope="col">Jenis dan referensi</th><th scope="col">Perubahan status</th><th scope="col">Aktor</th><th scope="col">Waktu dan sumber</th></tr></thead>
-                <tbody>
+                <tbody id="salaryArchiveHistoryTableBody">
                 @forelse (($archive_history ?? []) as $history)
-                    <tr>
+                    <tr data-archive-history-row="1">
                         <td data-label="Jenis dan referensi"><strong>{{ $history['event_type'] }}</strong><span class="d-block small text-muted">{{ $history['reference'] }}</span></td>
                         <td data-label="Perubahan status">{{ $history['before_status'] }} <span aria-label="menjadi">&rarr;</span> {{ $history['after_status'] }}</td>
                         <td data-label="Aktor">{{ $history['actor'] }}</td>
@@ -244,6 +245,11 @@
                 </tbody>
             </table>
         </div>
+        @if ((int) ($archive_history_total ?? 0) > count($archive_history ?? []))
+            <div class="px-3 pb-3">
+                <button id="salaryArchiveHistoryLoadMore" type="button" class="btn btn-sm btn-outline-info" data-next-offset="{{ count($archive_history ?? []) }}" data-total="{{ (int) ($archive_history_total ?? 0) }}" data-page-size="{{ (int) ($archive_history_page_size ?? 25) }}" aria-controls="salaryArchiveHistoryTableBody">Muat {{ min((int) ($archive_history_page_size ?? 25), (int) $archive_history_total - count($archive_history ?? [])) }} riwayat berikutnya</button>
+            </div>
+        @endif
     </section>
     </section>
 

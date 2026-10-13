@@ -85,6 +85,17 @@ final class SalaryComponentArchiveHistoryTest extends TestCase
         self::assertSame('Aktif', $history[0]['before_status']);
         self::assertSame('Diarsipkan', $history[0]['after_status']);
     }
+
+    public function testArchiveHistorySupportsOffsetAndCountsAllRowsForPagination(): void
+    {
+        $connection = new SalaryComponentArchiveHistoryFakeConnection([], 32);
+        $repository = new SalaryComponentRepository($connection);
+
+        self::assertSame([], $repository->archiveHistory(25, 25));
+        self::assertStringContainsString('LIMIT 25 OFFSET 25', $connection->lastSql);
+        self::assertSame(32, $repository->archiveHistoryCount());
+        self::assertStringContainsString('COUNT(*)', $connection->lastSql);
+    }
 }
 
 final class SalaryComponentArchiveHistoryFakeConnection
@@ -92,13 +103,17 @@ final class SalaryComponentArchiveHistoryFakeConnection
     public string $lastSql = '';
 
     /** @param list<object> $rows */
-    public function __construct(private readonly array $rows)
+    public function __construct(private readonly array $rows, private readonly int $count = 0)
     {
     }
 
     public function run(string $sql, mixed ...$params): array
     {
         $this->lastSql = $sql;
+
+        if (str_contains(strtoupper($sql), 'COUNT(*)')) {
+            return [(object) ['total' => $this->count]];
+        }
 
         return $this->rows;
     }
