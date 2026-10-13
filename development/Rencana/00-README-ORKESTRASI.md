@@ -242,14 +242,21 @@ atau memasukkan tarif pajak/BPJS/Jamsostek ke source code.
 
 ## Alur komponen gaji end-to-end — tahap 27
 
-Keputusan bisnis terbaru dan kontrak implementasi ada di
+Kontrak awal dan implementasi tahap 27 dirinci di
 `development/Rencana/26-KEPUTUSAN-ALUR-KOMPONEN-GAJI.md` dan
-`development/Rencana/27-SPEC-IMPLEMENTASI-ALUR-KOMPONEN-GAJI.md`. Tahap 27 memperbarui alur
-20 menjadi katalog/assignment terlindungi, kalkulasi dari sumber tervalidasi, revisi snapshot
-immutable, jejak di review/slip, lalu regresi dan UAT. Bonus sekali bayar tetap di luar salary
-component; finalisasi, payroll produksi, pajak/BPJS final, dan transfer bank tetap di luar scope.
+`development/Rencana/27-SPEC-IMPLEMENTASI-ALUR-KOMPONEN-GAJI.md`. Keputusan terbaru dan draft
+revisi ada di dokumen tahap 28 di bawah. Tahap 27 memperbarui alur 20 menjadi
+katalog/assignment terlindungi, kalkulasi dari sumber tervalidasi, revisi snapshot
+immutable, jejak di review/slip, lalu regresi dan UAT. Tahap 27A–27E selesai; issue #9 CLOSED.
+Parent #4 tetap terbuka sebagai payung dan progress ledger. Handoff terkini:
+`development/Rencana/HANDOFF-20261013-PAYROLL-COMP-27E-UAT.md`.
 
-Urutan eksekusi dan status terkini ada di GitHub parent #4 serta child #5–#9. Per 2026-10-12,
-27A–27C selesai, 27D masih partial, dan 27E pending. Lanjut dari issue #8 dan handoff
-`development/Rencana/HANDOFF-20261012-ASK-MATT-FLOW-AND-PAYROLL-STATUS.md`; jangan menganggap
-UAT lintas-role selesai.
+### Revisi operasional komponen gaji — tahap 28
+
+Keputusan revisi berada di
+`development/Rencana/28-KEPUTUSAN-REVISI-ALUR-KOMPONEN-GAJI.md`; draft implementasi ada di
+`development/Rencana/28-SPEC-REVISI-ALUR-KOMPONEN-GAJI.md`. Perubahan mencakup arsip semua
+komponen non-default, toggle global tiga default selain Gaji Pokok, edit langsung Admin dan
+Bendahara dengan audit, adjustment satu periode berbasis komponen, serta BPJS manual dengan
+PPh21 otomatis. Spec dipublikasikan ke issue #4 dengan label `ready-for-agent` setelah seam
+test disetujui. Tahap to-tickets menunggu persetujuan cakupan, granularitas, dan dependency.
