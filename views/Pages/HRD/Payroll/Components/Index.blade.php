@@ -15,20 +15,21 @@
     <section class="kj-payroll-hero p-3 mb-3" aria-labelledby="payrollComponentsTitle">
         <div class="kj-payroll-hero-content">
             <span class="eyebrow">Payroll · pengaturan karyawan</span>
-            <h1 id="payrollComponentsTitle" class="h3 mt-1 mb-1">Komponen gaji karyawan</h1>
-            <p class="mb-0 text-white-50">Lihat komponen efektif per karyawan. Pilih Atur komponen untuk memperbarui assignment.</p>
+            <h1 id="payrollComponentsTitle" class="h3 mt-1 mb-1">{{ ($canManageAssignments ?? false) ? 'Komponen gaji karyawan' : 'Riwayat komponen gaji' }}</h1>
+            <p class="mb-0 text-white-50">{{ ($canManageAssignments ?? false) ? 'Lihat komponen efektif per karyawan. Pilih Atur komponen untuk memperbarui assignment.' : 'Lihat katalog serta catatan arsip dan pembatalan komponen.' }}</p>
         </div>
     </section>
 
     <div id="payrollComponentsMessage" class="alert" role="alert" hidden></div>
 
     <ul class="nav nav-tabs kj-payroll-tabs mb-4" id="payrollComponentsTabs" role="tablist" aria-label="Bagian komponen gaji">
-        <li class="nav-item" role="presentation"><a class="nav-link active" id="payrollOverviewTabLink" href="#payrollOverviewPane" role="tab" aria-label="Komponen per karyawan" aria-controls="payrollOverviewPane" aria-selected="true" data-toggle="tab"><span class="kj-tab-label-long">Komponen per karyawan</span><span class="kj-tab-label-short" aria-hidden="true">Komponen</span></a></li>
-        <li class="nav-item" role="presentation"><a class="nav-link" id="salaryCatalogTabLink" href="#salaryCatalogPane" role="tab" aria-label="Katalog komponen" aria-controls="salaryCatalogPane" aria-selected="false" data-toggle="tab"><span class="kj-tab-label-long">Katalog komponen</span><span class="kj-tab-label-short" aria-hidden="true">Katalog</span></a></li>
+        @if ($canManageAssignments ?? false)<li class="nav-item" role="presentation"><a class="nav-link active" id="payrollOverviewTabLink" href="#payrollOverviewPane" role="tab" aria-label="Komponen per karyawan" aria-controls="payrollOverviewPane" aria-selected="true" data-toggle="tab"><span class="kj-tab-label-long">Komponen per karyawan</span><span class="kj-tab-label-short" aria-hidden="true">Komponen</span></a></li>@endif
+        <li class="nav-item" role="presentation"><a class="nav-link {{ ($canManageAssignments ?? false) ? '' : 'active' }}" id="salaryCatalogTabLink" href="#salaryCatalogPane" role="tab" aria-label="Katalog komponen" aria-controls="salaryCatalogPane" aria-selected="{{ ($canManageAssignments ?? false) ? 'false' : 'true' }}" data-toggle="tab"><span class="kj-tab-label-long">Katalog komponen</span><span class="kj-tab-label-short" aria-hidden="true">Katalog</span></a></li>
         <li class="nav-item" role="presentation"><a class="nav-link" id="salaryTaxTabLink" href="#salaryTaxPane" role="tab" aria-label="Tabel TER" aria-controls="salaryTaxPane" aria-selected="false" data-toggle="tab"><span class="kj-tab-label-long">Tabel TER</span><span class="kj-tab-label-short" aria-hidden="true">TER</span></a></li>
     </ul>
 
     <div class="tab-content">
+    @if ($canManageAssignments ?? false)
     <section class="tab-pane fade show active" id="payrollOverviewPane" role="tabpanel" aria-labelledby="payrollOverviewTabLink" tabindex="0">
         <div id="payrollOverviewContent">
         <section class="kj-panel mb-4" aria-labelledby="payrollOverviewTitle">
@@ -140,8 +141,9 @@
     </div>
     </div>
     </section>
+    @endif
 
-    <section class="tab-pane fade" id="salaryCatalogPane" role="tabpanel" aria-labelledby="salaryCatalogTabLink" tabindex="0">
+    <section class="tab-pane fade {{ ($canManageAssignments ?? false) ? '' : 'show active' }}" id="salaryCatalogPane" role="tabpanel" aria-labelledby="salaryCatalogTabLink" tabindex="0">
     <section class="kj-catalog-card mb-4" aria-labelledby="catalogTitle">
         <div class="kj-panel-header">
             <div><h2 id="catalogTitle" class="kj-panel-title">Katalog komponen dan level</h2><p class="kj-panel-help">Kelola pilihan yang dapat dipakai pada pengaturan karyawan. Data assignment dan histori tidak dihapus saat komponen diarsipkan.</p></div>
@@ -215,6 +217,32 @@
                     @endforeach
                 </ul>
             @endif
+        </div>
+    </section>
+    <section class="kj-catalog-card mb-4" aria-labelledby="salaryArchiveHistoryTitle">
+        <div class="kj-panel-header">
+            <div>
+                <h2 id="salaryArchiveHistoryTitle" class="kj-panel-title">Riwayat arsip dan pembatalan</h2>
+                <p class="kj-panel-help">Menampilkan hingga 100 peristiwa terbaru beserta status sebelum/sesudah, aktor, waktu, dan sumber audit. Nominal payroll tidak ditampilkan.</p>
+            </div>
+        </div>
+        <div class="kj-table-wrap kj-archive-history-wrap">
+            <table class="table table-hover mb-0 w-100 kj-archive-history-table" aria-describedby="salaryArchiveHistoryHelp">
+                <caption id="salaryArchiveHistoryHelp" class="sr-only">Riwayat definisi, level, penugasan, proposal, dan approval komponen gaji yang diarsipkan atau dibatalkan.</caption>
+                <thead class="thead-light"><tr><th scope="col">Jenis dan referensi</th><th scope="col">Perubahan status</th><th scope="col">Aktor</th><th scope="col">Waktu dan sumber</th></tr></thead>
+                <tbody>
+                @forelse (($archive_history ?? []) as $history)
+                    <tr>
+                        <td data-label="Jenis dan referensi"><strong>{{ $history['event_type'] }}</strong><span class="d-block small text-muted">{{ $history['reference'] }}</span></td>
+                        <td data-label="Perubahan status">{{ $history['before_status'] }} <span aria-label="menjadi">&rarr;</span> {{ $history['after_status'] }}</td>
+                        <td data-label="Aktor">{{ $history['actor'] }}</td>
+                        <td data-label="Waktu dan sumber"><time datetime="{{ $history['recorded_at'] }}">{{ $history['recorded_at'] }}</time><span class="d-block small text-muted">{{ $history['source'] }}</span></td>
+                    </tr>
+                @empty
+                    <tr><td colspan="4" class="kj-empty">Belum ada riwayat arsip atau pembatalan komponen gaji.</td></tr>
+                @endforelse
+                </tbody>
+            </table>
         </div>
     </section>
     </section>

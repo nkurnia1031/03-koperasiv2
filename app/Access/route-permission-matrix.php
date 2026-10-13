@@ -7059,6 +7059,7 @@ return array (
       'risk' => 'low',
       'menu' =>
       array (
+        0 => 'payroll: Riwayat Komponen Gaji',
       ),
       'status' => 'migrated',
       'rollout_group' => NULL,

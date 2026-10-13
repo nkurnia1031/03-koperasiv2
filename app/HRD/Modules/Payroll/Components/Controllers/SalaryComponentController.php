@@ -33,7 +33,9 @@ final class SalaryComponentController extends HrdController
     protected function pagePayload(mixed $request, array $session): array
     {
         $db = DB::con();
-        $catalog = $this->service()->catalog(false);
+        $service = $this->service();
+        $catalog = $service->catalog(false);
+        $catalog['archive_history'] = $service->archiveHistory();
         $catalog['formula_definitions'] = SalaryComponentFormulaCatalog::all();
         $catalog['quantity_source_labels'] = SalaryComponentFormulaCatalog::quantitySourceLabels();
         $catalog['tax_brackets'] = $this->taxService()->catalog(false);
@@ -71,7 +73,9 @@ final class SalaryComponentController extends HrdController
 
     public function IndexApi(mixed $request = null, mixed $session = null, mixed $blade = null): array
     {
-        $catalog = $this->service()->catalog(false);
+        $service = $this->service();
+        $catalog = $service->catalog(false);
+        $catalog['archive_history'] = $service->archiveHistory();
         $catalog['formula_definitions'] = SalaryComponentFormulaCatalog::all();
         $catalog['quantity_source_labels'] = SalaryComponentFormulaCatalog::quantitySourceLabels();
         $actorId = $this->actorId($session);

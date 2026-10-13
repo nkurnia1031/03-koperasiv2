@@ -223,5 +223,12 @@ kode atau test aplikasi.
 ## Status
 
 Spec dipublikasikan pada parent issue #4 pada 2026-10-13 dan berstatus READY_FOR_AGENT.
-Parent tetap terbuka. Tahap berikutnya adalah to-tickets; issue implementasi dan dependency
-belum dibuat.
+Issue implementasi #10–#13 sudah dibuat dengan dependency GitHub native. Parent tetap
+terbuka sebagai payung dan progress ledger.
+
+| Tahap | Status | Bukti / dependency |
+| --- | --- | --- |
+| 28A | Implementasi, migration development, test, dan UAT scoped selesai; code review serta penutupan issue #10 masih berjalan. | Issue #10; `HANDOFF-20261013-PAYROLL-COMP-28A-IMPLEMENTATION.md` |
+| 28B | BLOCKED sampai #10 ditutup. | Issue #11 blocked by #10 |
+| 28C | BLOCKED sampai #11 ditutup. | Issue #12 blocked by #11 |
+| 28D | BLOCKED sampai #12 ditutup. | Issue #13 blocked by #12 |

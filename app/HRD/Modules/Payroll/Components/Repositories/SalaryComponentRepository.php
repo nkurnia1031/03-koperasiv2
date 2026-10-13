@@ -50,6 +50,121 @@ final class SalaryComponentRepository
         ) ?: [];
     }
 
+    /** @return list<array{event_type:string,reference:string,before_status:string,after_status:string,actor:string,recorded_at:string,source:string}> */
+    public function archiveHistory(int $limit = 100): array
+    {
+        $limit = max(1, min(200, $limit));
+        $rows = $this->connection->run(<<<SQL
+SELECT actor_id, event_name, aggregate_type, aggregate_id, before_payload, after_payload, created_at
+FROM hr_audit_logs
+WHERE event_name IN (
+    'hr.payroll.component.archive_cleanup',
+    'hr.payroll.component_level.archive_cleanup',
+    'hr.payroll.compensation.archive_cleanup',
+    'hr.payroll.component_change.cancelled_cleanup',
+    'hr.payroll.component_approval.cancelled_cleanup'
+)
+ORDER BY id DESC
+LIMIT {$limit}
+SQL) ?: [];
+
+        $eventLabels = [
+            'hr.payroll.component.archive_cleanup' => 'Komponen',
+            'hr.payroll.component_level.archive_cleanup' => 'Level komponen',
+            'hr.payroll.compensation.archive_cleanup' => 'Penugasan',
+            'hr.payroll.component_change.cancelled_cleanup' => 'Pengajuan komponen',
+            'hr.payroll.component_approval.cancelled_cleanup' => 'Approval komponen',
+        ];
+        $statusLabels = [
+            'active' => 'Aktif',
+            'inactive' => 'Nonaktif',
+            'archived' => 'Diarsipkan',
+            'cancelled' => 'Dibatalkan',
+            'draft' => 'Draf',
+            'submitted' => 'Diajukan',
+            'in_progress' => 'Diproses',
+            'approved' => 'Disetujui',
+            'rejected' => 'Ditolak',
+            'returned' => 'Dikembalikan',
+        ];
+
+        return array_values(array_map(static function (mixed $row) use ($eventLabels, $statusLabels): array {
+            $value = static fn (string $key): mixed => is_object($row)
+                ? ($row->{$key} ?? null)
+                : (is_array($row) ? ($row[$key] ?? null) : null);
+            $decode = static function (mixed $json): array {
+                if (is_array($json)) {
+                    return $json;
+                }
+                if (!is_string($json) || $json === '') {
+                    return [];
+                }
+                $decoded = json_decode($json, true);
+
+                return is_array($decoded) ? $decoded : [];
+            };
+            $before = $decode($value('before_payload'));
+            $after = $decode($value('after_payload'));
+            $eventName = (string) ($value('event_name') ?? '');
+            $componentCode = trim((string) ($after['component_code'] ?? $before['component_code'] ?? $after['code'] ?? $before['code'] ?? ''));
+            $componentName = trim((string) ($after['component_name'] ?? $before['component_name'] ?? $after['name'] ?? $before['name'] ?? ''));
+            $employeeId = (int) ($after['employee_id'] ?? $before['employee_id'] ?? 0);
+            $aggregateId = (int) ($value('aggregate_id') ?? 0);
+            $referenceParts = [];
+
+            if ($eventName === 'hr.payroll.compensation.archive_cleanup' && $employeeId > 0) {
+                $referenceParts[] = 'Karyawan #' . $employeeId;
+            }
+            if ($eventName === 'hr.payroll.component_level.archive_cleanup') {
+                $levelName = trim((string) ($after['level_name'] ?? $before['level_name'] ?? ''));
+                $levelReference = 'Level ' . ($levelName !== '' ? $levelName : 'komponen');
+                if ($componentCode !== '') {
+                    $levelReference .= ' (' . $componentCode . ')';
+                }
+                $referenceParts[] = $levelReference;
+            } else {
+                $componentReference = $componentName;
+                if ($componentCode !== '') {
+                    $componentReference = $componentReference !== ''
+                        ? $componentReference . ' (' . $componentCode . ')'
+                        : $componentCode;
+                }
+                if ($componentReference !== '') {
+                    $referenceParts[] = $componentReference;
+                }
+            }
+            if ($aggregateId > 0) {
+                $recordType = match ($eventName) {
+                    'hr.payroll.component.archive_cleanup' => 'Komponen',
+                    'hr.payroll.component_level.archive_cleanup' => 'Level',
+                    'hr.payroll.compensation.archive_cleanup' => 'Penugasan',
+                    'hr.payroll.component_change.cancelled_cleanup' => 'Pengajuan',
+                    'hr.payroll.component_approval.cancelled_cleanup' => 'Approval',
+                    default => 'Riwayat',
+                };
+                $referenceParts[] = $recordType . ' #' . $aggregateId;
+            }
+
+            $beforeStatus = $before['status'] ?? null;
+            if ($beforeStatus === null && array_key_exists('active', $before)) {
+                $beforeStatus = (int) $before['active'] === 1 ? 'active' : 'inactive';
+            }
+            $afterStatus = $after['status'] ?? null;
+            $actorId = (int) ($value('actor_id') ?? 0);
+            $migration = trim((string) ($after['migration'] ?? ''));
+
+            return [
+                'event_type' => $eventLabels[$eventName] ?? 'Riwayat komponen',
+                'reference' => implode(' · ', $referenceParts),
+                'before_status' => $statusLabels[(string) $beforeStatus] ?? (string) ($beforeStatus ?? '—'),
+                'after_status' => $statusLabels[(string) $afterStatus] ?? (string) ($afterStatus ?? '—'),
+                'actor' => $actorId === 0 ? 'Sistem (migration)' : 'Pengguna #' . $actorId,
+                'recorded_at' => (string) ($value('created_at') ?? ''),
+                'source' => $migration !== '' ? 'Migration ' . $migration : 'Audit payroll',
+            ];
+        }, is_array($rows) ? $rows : []));
+    }
+
     public function component(int $id): ?object
     {
         return $this->first($this->connection->run(

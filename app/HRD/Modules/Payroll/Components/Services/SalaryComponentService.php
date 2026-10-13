@@ -52,6 +52,12 @@ final class SalaryComponentService
         ];
     }
 
+    /** @return list<array{event_type:string,reference:string,before_status:string,after_status:string,actor:string,recorded_at:string,source:string}> */
+    public function archiveHistory(int $limit = 100): array
+    {
+        return $this->repository->archiveHistory($limit);
+    }
+
     /** @return array{components:list<object>,levels:list<object>} */
     public function options(): array
     {
