@@ -2,7 +2,7 @@
 
 ```text
 task: PAYROLL-COMP-28A / GitHub issue #10
-status: PARTIAL — implementation, migration, tests, and scoped UAT complete; two-axis code review and issue closure pending
+status: PARTIAL — implementation, migration, tests, and Admin/Bendahara scoped UAT complete; updated two-axis code review and issue closure pending
 scope: archive all non-default salary components and active assignments; expose archived/cancelled audit history to authorized HRIS viewers
 database_scope: isolated migration test database and local development database only; no production database
 files_changed:
@@ -20,20 +20,20 @@ files_changed:
   - development/tests/Migration/PayrollComponentArchiveCleanupDatabaseTest.php
   - views/Pages/HRD/Payroll/Components/Index.blade.php
 diff_stat: see scoped commit; pre-existing workbook and graphify-out changes are excluded
-tests: PASS — focused archive history 2 tests/8 assertions; migration DB 3 tests/28 assertions; HRD runtime 9 tests/26 assertions; component contract/history 7 tests/44 assertions; full PHPUnit 401 tests/6580 assertions/9 skipped. PHP lint and git diff --check pass.
-graphify: task query `issue 28A payroll component archive migration and archive history UI; current implementation and next tracker stage` returned the component service and tracker context. `graphify update .` passed (exit 0); existing unrelated ESS syntax warning remains documented in the 27E handoff.
+tests: PASS — focused archive history 3 tests/12 assertions; migration DB 3 tests/28 assertions; HRD runtime 9 tests/26 assertions; full PHPUnit 402 tests/6584 assertions/9 skipped. PHP lint, Node syntax check, and git diff --check pass.
+graphify: task query `issue 28A payroll component archive migration and archive history UI; current implementation and next tracker stage` returned the component service and tracker context. A second query scoped pagination conventions. `graphify update .` passed (exit 0); existing unrelated ESS syntax warning remains documented in the 27E handoff.
 browser:
-  precondition: local development HRIS, persisted Admin session via Use-AdminSession.ps1, route HRD-Payroll-Components.
-  interaction: open archive-history view, load its API, refresh, operate tabs by keyboard, inspect desktop and mobile views.
-  response: page GET 200 text/html; component API GET 200 application/json; unauthenticated API GET 401 application/json.
-  feedback: archive table labels status transition, actor, timestamp, source, and states that payroll amounts are not shown.
-  state result: 32 history rows were rendered; archive, cancellation, actor, status, and migration-source fields were present; no compensation amount appeared in the history view.
-  persistence: the archive tab and all 32 rows remained after refresh. At 390px, document width matched viewport width and history cards had no horizontal overflow. Keyboard tab activation and visible focus were verified.
-  negative path: anonymous request to the history API returned 401.
-  role scope: Admin browser path was exercised. Development permission mapping confirms Bendahara has component-view access and lacks assignment access; a separate Bendahara browser session was not exercised.
-  screenshots: `development/tests/browser/artifacts/28a-archive-history-admin-1440-redacted.png`; `development/tests/browser/artifacts/28a-archive-history-admin-390-redacted.png`.
-risks: migration is intentionally non-reversible and applies to each target database. It was applied only to local development after isolated tests. Development preflight found 8 non-default definitions, 19 levels, 5 active non-default assignments, and no pending proposals/approvals. It archived those records without storing compensation amounts in cleanup audit events. Payroll, detail, input-snapshot, finalization, and slip row counts were unchanged; finalization remains disabled. Production migration and direct Bendahara browser UAT were not performed.
-decision: all non-default definitions/levels and active assignments are soft-archived; protected defaults and historical payroll data are preserved. Archived history is read-only and amount-redacted.
-next: complete Standards and Spec code review against fixed point `3c74c3cbc7de59712ab7d9744efe8522b1c4ee6a`; if clean, close #10, mark #11 ready-for-agent after #10 is closed, update this handoff to DONE, and leave parent #4 open.
+  precondition: local development HRIS, persisted Admin session via Use-AdminSession.ps1, existing synthetic UAT Bendahara account with role `bendahara`, route HRD-Payroll-Components.
+  interaction: Admin entered the approved Login-as presentation path for UAT Bendahara; opened the read-only archive-history view; loaded the next page by button click and keyboard Enter; refreshed and reloaded history; then stopped impersonation and restored the Admin session.
+  response: history page GET 200 text/html; next-page component API GET `?history_offset=25` returned 200 and parsed as application/json; anonymous request to the same API route returned 401 with a JSON error envelope.
+  feedback: page heading identified the read-only history view. The load-more button displayed loading feedback, appended the remaining entries, updated the count to 32/32, and hid after all rows loaded. Payroll amounts are not shown.
+  state result: Bendahara had no employee overview/editor pane; 25 entries loaded initially and the next 7 brought the table to 32; no amount appeared in the history table.
+  persistence: after refresh, the initial page showed 25 of 32 and the load-more button; keyboard Enter loaded the remaining entries again. At 390px, document width and history wrapper scroll width matched their viewport/container widths.
+  negative path: anonymous request to `HRD-Payroll-Components-Api?history_offset=25` returned 401.
+  role scope: Admin `Login as` synthetic Bendahara verified role-based route presentation and view permission only; it does not claim to verify the Bendahara approval workflow. The Admin session was restored afterward.
+  screenshots: `development/tests/browser/artifacts/28a-archive-history-bendahara-1440-redacted.png`; `development/tests/browser/artifacts/28a-archive-history-bendahara-390-redacted.png`.
+risks: migration is intentionally non-reversible and applies to each target database. It was applied only to local development after isolated tests. Development preflight found 8 non-default definitions, 19 levels, 5 active non-default assignments, and no pending proposals/approvals. It archived those records without storing compensation amounts in cleanup audit events. Payroll, detail, input-snapshot, finalization, and slip row counts were unchanged; finalization remains disabled. Production migration was not performed. Bendahara browser presentation used Admin Login as with a synthetic UAT role account.
+decision: all non-default definitions/levels and active assignments are soft-archived; protected defaults and historical payroll data are preserved. Archived history is read-only, amount-redacted, and paginated with a 25-row page size.
+next: rerun Standards and Spec code review against fixed point `3c74c3cbc7de59712ab7d9744efe8522b1c4ee6a` after the pagination fix; if clean, close #10, mark #11 ready-for-agent after #10 is closed, update this handoff to DONE, and leave parent #4 open.
 agy: not used — temporary direct-execution policy.
 ```

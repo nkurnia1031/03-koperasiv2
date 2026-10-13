@@ -6,6 +6,14 @@ namespace app\HRD\Modules\Payroll\Components\Repositories;
 
 final class SalaryComponentRepository
 {
+    private const ARCHIVE_HISTORY_EVENTS = [
+        'hr.payroll.component.archive_cleanup' => ['label' => 'Komponen', 'reference_type' => 'Komponen'],
+        'hr.payroll.component_level.archive_cleanup' => ['label' => 'Level komponen', 'reference_type' => 'Level'],
+        'hr.payroll.compensation.archive_cleanup' => ['label' => 'Penugasan', 'reference_type' => 'Penugasan'],
+        'hr.payroll.component_change.cancelled_cleanup' => ['label' => 'Pengajuan komponen', 'reference_type' => 'Pengajuan'],
+        'hr.payroll.component_approval.cancelled_cleanup' => ['label' => 'Approval komponen', 'reference_type' => 'Approval'],
+    ];
+
     public function __construct(private readonly object $connection)
     {
     }
@@ -51,30 +59,19 @@ final class SalaryComponentRepository
     }
 
     /** @return list<array{event_type:string,reference:string,before_status:string,after_status:string,actor:string,recorded_at:string,source:string}> */
-    public function archiveHistory(int $limit = 100): array
+    public function archiveHistory(int $limit = 25, int $offset = 0): array
     {
-        $limit = max(1, min(200, $limit));
+        $limit = max(1, min(100, $limit));
+        $offset = max(0, $offset);
+        $events = "'" . implode("','", array_keys(self::ARCHIVE_HISTORY_EVENTS)) . "'";
         $rows = $this->connection->run(<<<SQL
 SELECT actor_id, event_name, aggregate_type, aggregate_id, before_payload, after_payload, created_at
 FROM hr_audit_logs
-WHERE event_name IN (
-    'hr.payroll.component.archive_cleanup',
-    'hr.payroll.component_level.archive_cleanup',
-    'hr.payroll.compensation.archive_cleanup',
-    'hr.payroll.component_change.cancelled_cleanup',
-    'hr.payroll.component_approval.cancelled_cleanup'
-)
+WHERE event_name IN ({$events})
 ORDER BY id DESC
-LIMIT {$limit}
+LIMIT {$limit} OFFSET {$offset}
 SQL) ?: [];
 
-        $eventLabels = [
-            'hr.payroll.component.archive_cleanup' => 'Komponen',
-            'hr.payroll.component_level.archive_cleanup' => 'Level komponen',
-            'hr.payroll.compensation.archive_cleanup' => 'Penugasan',
-            'hr.payroll.component_change.cancelled_cleanup' => 'Pengajuan komponen',
-            'hr.payroll.component_approval.cancelled_cleanup' => 'Approval komponen',
-        ];
         $statusLabels = [
             'active' => 'Aktif',
             'inactive' => 'Nonaktif',
@@ -88,7 +85,7 @@ SQL) ?: [];
             'returned' => 'Dikembalikan',
         ];
 
-        return array_values(array_map(static function (mixed $row) use ($eventLabels, $statusLabels): array {
+        return array_values(array_map(static function (mixed $row) use ($statusLabels): array {
             $value = static fn (string $key): mixed => is_object($row)
                 ? ($row->{$key} ?? null)
                 : (is_array($row) ? ($row[$key] ?? null) : null);
@@ -106,6 +103,7 @@ SQL) ?: [];
             $before = $decode($value('before_payload'));
             $after = $decode($value('after_payload'));
             $eventName = (string) ($value('event_name') ?? '');
+            $eventDefinition = self::ARCHIVE_HISTORY_EVENTS[$eventName] ?? null;
             $componentCode = trim((string) ($after['component_code'] ?? $before['component_code'] ?? $after['code'] ?? $before['code'] ?? ''));
             $componentName = trim((string) ($after['component_name'] ?? $before['component_name'] ?? $after['name'] ?? $before['name'] ?? ''));
             $employeeId = (int) ($after['employee_id'] ?? $before['employee_id'] ?? 0);
@@ -134,14 +132,7 @@ SQL) ?: [];
                 }
             }
             if ($aggregateId > 0) {
-                $recordType = match ($eventName) {
-                    'hr.payroll.component.archive_cleanup' => 'Komponen',
-                    'hr.payroll.component_level.archive_cleanup' => 'Level',
-                    'hr.payroll.compensation.archive_cleanup' => 'Penugasan',
-                    'hr.payroll.component_change.cancelled_cleanup' => 'Pengajuan',
-                    'hr.payroll.component_approval.cancelled_cleanup' => 'Approval',
-                    default => 'Riwayat',
-                };
+                $recordType = $eventDefinition['reference_type'] ?? 'Riwayat';
                 $referenceParts[] = $recordType . ' #' . $aggregateId;
             }
 
@@ -154,7 +145,7 @@ SQL) ?: [];
             $migration = trim((string) ($after['migration'] ?? ''));
 
             return [
-                'event_type' => $eventLabels[$eventName] ?? 'Riwayat komponen',
+                'event_type' => $eventDefinition['label'] ?? 'Riwayat komponen',
                 'reference' => implode(' · ', $referenceParts),
                 'before_status' => $statusLabels[(string) $beforeStatus] ?? (string) ($beforeStatus ?? '—'),
                 'after_status' => $statusLabels[(string) $afterStatus] ?? (string) ($afterStatus ?? '—'),
@@ -163,6 +154,20 @@ SQL) ?: [];
                 'source' => $migration !== '' ? 'Migration ' . $migration : 'Audit payroll',
             ];
         }, is_array($rows) ? $rows : []));
+    }
+
+    public function archiveHistoryCount(): int
+    {
+        $events = "'" . implode("','", array_keys(self::ARCHIVE_HISTORY_EVENTS)) . "'";
+        $rows = $this->connection->run(<<<SQL
+SELECT COUNT(*) total
+FROM hr_audit_logs
+WHERE event_name IN ({$events})
+SQL) ?: [];
+        $row = is_array($rows) ? ($rows[0] ?? null) : null;
+        $value = is_object($row) ? ($row->total ?? 0) : (is_array($row) ? ($row['total'] ?? 0) : 0);
+
+        return max(0, (int) $value);
     }
 
     public function component(int $id): ?object

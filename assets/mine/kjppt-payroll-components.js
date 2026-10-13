@@ -51,6 +51,9 @@
     const saveAssignmentButton = page.querySelector('#saveAssignmentButton');
     const preview = page.querySelector('#payrollChangePreview');
     const catalogTable = page.querySelector('#salaryCatalogTable');
+    const archiveHistoryTableBody = page.querySelector('#salaryArchiveHistoryTableBody');
+    const archiveHistoryLoadMore = page.querySelector('#salaryArchiveHistoryLoadMore');
+    const archiveHistoryStatus = page.querySelector('#salaryArchiveHistoryStatus');
 
     const componentLabels = {
         base_salary: 'Gaji pokok',
@@ -227,6 +230,95 @@
             throw error;
         }
         return payload;
+    }
+
+    function createArchiveHistoryRow(history) {
+        const row = document.createElement('tr');
+        row.dataset.archiveHistoryRow = '1';
+
+        function cell(label) {
+            const element = document.createElement('td');
+            element.dataset.label = label;
+            return element;
+        }
+
+        function detail(parent, value) {
+            const element = document.createElement('span');
+            element.className = 'd-block small text-muted';
+            element.textContent = String(value || '');
+            parent.appendChild(element);
+        }
+
+        const reference = cell('Jenis dan referensi');
+        const title = document.createElement('strong');
+        title.textContent = String(history.event_type || 'Riwayat komponen');
+        reference.appendChild(title);
+        detail(reference, history.reference);
+        row.appendChild(reference);
+
+        const transition = cell('Perubahan status');
+        transition.appendChild(document.createTextNode(String(history.before_status || '—') + ' '));
+        const arrow = document.createElement('span');
+        arrow.setAttribute('aria-label', 'menjadi');
+        arrow.textContent = '→';
+        transition.appendChild(arrow);
+        transition.appendChild(document.createTextNode(' ' + String(history.after_status || '—')));
+        row.appendChild(transition);
+
+        const actor = cell('Aktor');
+        actor.textContent = String(history.actor || '—');
+        row.appendChild(actor);
+
+        const source = cell('Waktu dan sumber');
+        const time = document.createElement('time');
+        time.dateTime = String(history.recorded_at || '');
+        time.textContent = String(history.recorded_at || '—');
+        source.appendChild(time);
+        detail(source, history.source);
+        row.appendChild(source);
+
+        return row;
+    }
+
+    async function loadMoreArchiveHistory() {
+        if (!archiveHistoryLoadMore || archiveHistoryLoadMore.disabled || !archiveHistoryTableBody) return;
+        const offset = Math.max(0, Number(archiveHistoryLoadMore.dataset.nextOffset || 0));
+        const pageSize = Math.max(1, Number(archiveHistoryLoadMore.dataset.pageSize || 25));
+        archiveHistoryLoadMore.disabled = true;
+        archiveHistoryLoadMore.textContent = 'Memuat riwayat...';
+        if (archiveHistoryStatus) archiveHistoryStatus.textContent = 'Memuat riwayat berikutnya.';
+
+        try {
+            const payload = await requestJson(
+                'HRD-Payroll-Components-Api?history_offset=' + encodeURIComponent(String(offset)),
+                { headers: { Accept: 'application/json' } }
+            );
+            const data = payload.data || {};
+            const items = Array.isArray(data.archive_history) ? data.archive_history : [];
+            items.forEach(function (item) {
+                archiveHistoryTableBody.appendChild(createArchiveHistoryRow(item));
+            });
+
+            const loaded = archiveHistoryTableBody.querySelectorAll('[data-archive-history-row]').length;
+            const total = Math.max(0, Number(data.archive_history_total || 0));
+            archiveHistoryLoadMore.dataset.total = String(total);
+            archiveHistoryLoadMore.dataset.nextOffset = String(offset + items.length);
+            if (archiveHistoryStatus) archiveHistoryStatus.textContent = 'Menampilkan ' + loaded + ' dari ' + total + ' peristiwa.';
+
+            if (items.length === 0 || loaded >= total) {
+                archiveHistoryLoadMore.textContent = 'Semua riwayat sudah dimuat';
+                archiveHistoryLoadMore.hidden = true;
+                return;
+            }
+
+            archiveHistoryLoadMore.textContent = 'Muat ' + Math.min(pageSize, total - loaded) + ' riwayat berikutnya';
+            archiveHistoryLoadMore.disabled = false;
+        } catch (error) {
+            if (archiveHistoryStatus) archiveHistoryStatus.textContent = 'Riwayat berikutnya belum berhasil dimuat.';
+            archiveHistoryLoadMore.textContent = 'Coba lagi';
+            archiveHistoryLoadMore.disabled = false;
+            showMessage('danger', error.message || 'Riwayat berikutnya belum berhasil dimuat.');
+        }
     }
 
     function activeComponents() {
@@ -1128,6 +1220,7 @@
         state.overview.offset += state.overview.limit;
         loadOverview();
     });
+    archiveHistoryLoadMore && archiveHistoryLoadMore.addEventListener('click', loadMoreArchiveHistory);
     backToOverview && backToOverview.addEventListener('click', closeEmployeeEditor);
     addAssignmentButton && addAssignmentButton.addEventListener('click', function () { createRow(); updatePreview(); });
     assignmentForm && assignmentForm.addEventListener('submit', saveAssignments);

@@ -35,7 +35,7 @@ final class SalaryComponentController extends HrdController
         $db = DB::con();
         $service = $this->service();
         $catalog = $service->catalog(false);
-        $catalog['archive_history'] = $service->archiveHistory();
+        $catalog = array_merge($catalog, $this->archiveHistoryPayload($service, $request));
         $catalog['formula_definitions'] = SalaryComponentFormulaCatalog::all();
         $catalog['quantity_source_labels'] = SalaryComponentFormulaCatalog::quantitySourceLabels();
         $catalog['tax_brackets'] = $this->taxService()->catalog(false);
@@ -75,7 +75,7 @@ final class SalaryComponentController extends HrdController
     {
         $service = $this->service();
         $catalog = $service->catalog(false);
-        $catalog['archive_history'] = $service->archiveHistory();
+        $catalog = array_merge($catalog, $this->archiveHistoryPayload($service, $request));
         $catalog['formula_definitions'] = SalaryComponentFormulaCatalog::all();
         $catalog['quantity_source_labels'] = SalaryComponentFormulaCatalog::quantitySourceLabels();
         $actorId = $this->actorId($session);
@@ -94,6 +94,22 @@ final class SalaryComponentController extends HrdController
         $catalog['can_manage_components'] = $gate->allows($actorId, 'hrd.payroll.component.manage');
 
         return (new JsonResponder())->success($catalog, 'Master komponen gaji berhasil dimuat.');
+    }
+
+    /** @return array{archive_history:list<array<string,string>>,archive_history_total:int,archive_history_offset:int,archive_history_page_size:int} */
+    private function archiveHistoryPayload(SalaryComponentService $service, mixed $request): array
+    {
+        $pageSize = 25;
+        $requestedOffset = max(0, (int) ($this->value($request, 'history_offset') ?? 0));
+        $total = $service->archiveHistoryCount();
+        $offset = min($requestedOffset, $total);
+
+        return [
+            'archive_history' => $service->archiveHistory($pageSize, $offset),
+            'archive_history_total' => $total,
+            'archive_history_offset' => $offset,
+            'archive_history_page_size' => $pageSize,
+        ];
     }
 
     public function OptionsApi(mixed $request = null, mixed $session = null, mixed $blade = null): array
