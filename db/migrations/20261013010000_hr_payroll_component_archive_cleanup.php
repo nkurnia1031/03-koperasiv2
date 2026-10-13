@@ -117,7 +117,7 @@ final class HrPayrollComponentArchiveCleanup extends AbstractMigration
         $levelCount = $this->count("SELECT COUNT(*) FROM hr_salary_component_levels l JOIN hr_salary_components c ON c.id=l.component_id WHERE c.code NOT IN ({$codes}) AND (l.active=1 OR l.deleted_at IS NULL)");
         $assignmentCount = $this->count("SELECT COUNT(*) FROM hr_employee_compensations ec JOIN hr_salary_components c ON c.id=ec.component_id WHERE c.code NOT IN ({$codes}) AND ec.status='active'");
         $proposalCount = $this->count("SELECT COUNT(*) FROM hr_salary_component_changes WHERE proposal_type <> 'catalog_version' AND status IN ('draft','submitted')");
-        $approvalCount = $this->count("SELECT COUNT(*) FROM hr_approval_requests r JOIN hr_salary_component_changes c ON c.id=r.entity_id WHERE r.entity_type='payroll_component_change' AND r.status IN ('submitted','in_progress') AND c.proposal_type <> 'catalog_version' AND c.status IN ('draft','submitted')");
+        $approvalCount = $this->count("SELECT COUNT(*) FROM hr_approval_requests r JOIN hr_salary_component_changes c ON c.id=r.entity_id WHERE r.entity_type='payroll_component_change' AND r.status IN ('submitted','in_progress') AND c.proposal_type <> 'catalog_version' AND c.status IN ('draft','submitted','cancelled')");
 
         $this->getOutput()?->writeln(sprintf(
             'Preflight cleanup payroll 28A: definisi=%d, level=%d, assignment aktif=%d, proposal pending=%d, approval pending=%d; payroll snapshot dan data final tidak ditulis.',
