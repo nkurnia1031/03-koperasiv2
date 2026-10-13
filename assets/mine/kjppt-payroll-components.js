@@ -404,6 +404,7 @@
     }
 
     async function loadOverview() {
+        if (!canManageAssignments) return false;
         if (state.overview.loading) return false;
         state.overview.loading = true;
         const request = ++state.overview.request;
