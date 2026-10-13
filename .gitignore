@@ -1,6 +1,7 @@
 /vendor
 .env
 /cache
+/graphify-out
 
 # Browser test runtime state (cookies, local/session storage, traces, screenshots)
 /development/tests/browser/.auth/

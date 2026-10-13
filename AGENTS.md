@@ -6,9 +6,10 @@ Graphify is mandatory for every task concerning this repository, for both the ma
 
 Choose the handoff for the task the user asks to resume; one task's handoff does not replace
 another's. For payroll component flow, start with
-`development/Rencana/HANDOFF-20261012-ASK-MATT-FLOW-AND-PAYROLL-STATUS.md`, then continue
-from `development/Rencana/HANDOFF-20261011-ALUR-KOMPONEN-GAJI-27D.md`. The current tracker
-state is 27A-27C complete, 27D partial, and 27E pending; cross-role UAT is not complete.
+`development/Rencana/HANDOFF-20261013-PAYROLL-COMP-27E-UAT.md`; consult
+`development/Rencana/HANDOFF-20261012-ASK-MATT-FLOW-AND-PAYROLL-STATUS.md` for the stage-gate
+history. Stages 27A-27E and issue #9 are complete; the latest handoff records the development
+UAT evidence and its synthetic-data limits.
 
 For SPKL and overtime recap, use
 `development/Rencana/HANDOFF-20260924-SPKL-REKAP-LEMBUR.md`. That work remains partial:
