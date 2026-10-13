@@ -8,6 +8,7 @@ use PDO;
 use Phinx\Db\Adapter\MysqlAdapter;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Output\NullOutput;
 
 final class PayrollComponentArchiveCleanupDatabaseTest extends TestCase
@@ -56,9 +57,11 @@ final class PayrollComponentArchiveCleanupDatabaseTest extends TestCase
     public function testCleanupArchivesNonDefaultRowsCancelsPendingComponentWorkflowAndPreservesPayrollHistory(): void
     {
         $payrollBefore = $this->payrollHistory();
+        $preflightOutput = new BufferedOutput();
 
-        $this->runMigration('up');
+        $this->runMigration('up', $preflightOutput);
 
+        self::assertStringContainsString('approval pending=4', $preflightOutput->fetch());
         self::assertSame(1, (int) $this->scalar("SELECT COUNT(*) FROM hr_salary_components WHERE code='base_salary' AND active=1 AND deleted_at IS NULL AND is_system_default=1"));
         self::assertSame(4, (int) $this->scalar('SELECT COUNT(*) FROM hr_salary_components WHERE is_system_default=1 AND active=1 AND deleted_at IS NULL'));
         self::assertSame(0, (int) $this->scalar("SELECT COUNT(*) FROM hr_salary_components WHERE code='transport_allowance' AND active=1 AND deleted_at IS NULL"));
@@ -69,13 +72,14 @@ final class PayrollComponentArchiveCleanupDatabaseTest extends TestCase
         self::assertSame(1, (int) $this->scalar("SELECT COUNT(*) FROM hr_employee_compensations WHERE id=103 AND status='active'"));
         self::assertSame(3, (int) $this->scalar("SELECT COUNT(*) FROM hr_salary_component_changes WHERE id IN (201,202,204) AND status='cancelled' AND decided_by=0 AND decided_at IS NOT NULL"));
         self::assertSame(1, (int) $this->scalar("SELECT COUNT(*) FROM hr_salary_component_changes WHERE id=203 AND status='approved'"));
-        self::assertSame(3, (int) $this->scalar("SELECT COUNT(*) FROM hr_approval_requests WHERE id IN (301,302,304) AND status='cancelled' AND completed_at IS NOT NULL"));
+        self::assertSame(4, (int) $this->scalar("SELECT COUNT(*) FROM hr_approval_requests WHERE id IN (301,302,304,305) AND status='cancelled' AND completed_at IS NOT NULL"));
+        self::assertSame(1, (int) $this->scalar("SELECT COUNT(*) FROM hr_salary_component_changes WHERE id=205 AND status='cancelled'"));
         self::assertSame(1, (int) $this->scalar("SELECT COUNT(*) FROM hr_approval_requests WHERE id=303 AND status='submitted'"));
         self::assertSame(2, (int) $this->scalar("SELECT COUNT(*) FROM hr_audit_logs WHERE event_name='hr.payroll.component.archive_cleanup'"));
         self::assertSame(1, (int) $this->scalar("SELECT COUNT(*) FROM hr_audit_logs WHERE event_name='hr.payroll.component_level.archive_cleanup'"));
         self::assertSame(1, (int) $this->scalar("SELECT COUNT(*) FROM hr_audit_logs WHERE event_name='hr.payroll.compensation.archive_cleanup'"));
         self::assertSame(3, (int) $this->scalar("SELECT COUNT(*) FROM hr_audit_logs WHERE event_name='hr.payroll.component_change.cancelled_cleanup'"));
-        self::assertSame(3, (int) $this->scalar("SELECT COUNT(*) FROM hr_audit_logs WHERE event_name='hr.payroll.component_approval.cancelled_cleanup'"));
+        self::assertSame(4, (int) $this->scalar("SELECT COUNT(*) FROM hr_audit_logs WHERE event_name='hr.payroll.component_approval.cancelled_cleanup'"));
         self::assertSame($payrollBefore, $this->payrollHistory());
 
         $audit = $this->row("SELECT before_payload, after_payload FROM hr_audit_logs WHERE event_name='hr.payroll.compensation.archive_cleanup' LIMIT 1");
@@ -118,7 +122,7 @@ final class PayrollComponentArchiveCleanupDatabaseTest extends TestCase
         self::assertStringNotContainsString('cancelled', $statusType);
     }
 
-    private function runMigration(string $direction): void
+    private function runMigration(string $direction, ?BufferedOutput $output = null): void
     {
         $path = dirname(__DIR__, 3) . '/db/migrations/' . self::MIGRATION_VERSION . '_hr_payroll_component_archive_cleanup.php';
         if (!is_file($path)) {
@@ -132,7 +136,7 @@ final class PayrollComponentArchiveCleanupDatabaseTest extends TestCase
         ]);
         $migration = new \HrPayrollComponentArchiveCleanup('migration_test', self::MIGRATION_VERSION);
         $migration->setAdapter($adapter);
-        $migration->setOutput(new NullOutput());
+        $migration->setOutput($output ?? new NullOutput());
         $migration->{$direction}();
     }
 
@@ -182,8 +186,8 @@ final class PayrollComponentArchiveCleanupDatabaseTest extends TestCase
 
         $this->connection->exec("INSERT INTO hr_salary_component_levels (id,component_id,level_code,level_name,amount,active,deleted_at) VALUES (501,5,'L1','Level 1',1000,1,NULL)");
         $this->connection->exec("INSERT INTO hr_employee_compensations (id,employee_id,component_id,amount,status,effective_from,effective_until) VALUES (101,71,5,1000,'active','2026-01-01',NULL),(102,71,5,500,'cancelled','2025-01-01','2025-12-31'),(103,71,1,3000,'active','2026-01-01',NULL)");
-        $this->connection->exec("INSERT INTO hr_salary_component_changes (id,proposal_type,component_id,component_code,employee_id,workflow_request_id,status,requested_by) VALUES (201,'catalog_update',5,'transport_allowance',NULL,301,'draft',11),(202,'employee_assignment_create',5,'transport_allowance',71,302,'submitted',12),(203,'catalog_update',5,'transport_allowance',NULL,NULL,'approved',13),(204,'catalog_update',1,'base_salary',NULL,304,'submitted',14)");
-        $this->connection->exec("INSERT INTO hr_approval_requests (id,entity_type,entity_id,status) VALUES (301,'payroll_component_change',201,'submitted'),(302,'payroll_component_change',202,'in_progress'),(303,'overtime',9001,'submitted'),(304,'payroll_component_change',204,'submitted')");
+        $this->connection->exec("INSERT INTO hr_salary_component_changes (id,proposal_type,component_id,component_code,employee_id,workflow_request_id,status,requested_by) VALUES (201,'catalog_update',5,'transport_allowance',NULL,301,'draft',11),(202,'employee_assignment_create',5,'transport_allowance',71,302,'submitted',12),(203,'catalog_update',5,'transport_allowance',NULL,NULL,'approved',13),(204,'catalog_update',1,'base_salary',NULL,304,'submitted',14),(205,'catalog_update',5,'transport_allowance',NULL,305,'cancelled',15)");
+        $this->connection->exec("INSERT INTO hr_approval_requests (id,entity_type,entity_id,status) VALUES (301,'payroll_component_change',201,'submitted'),(302,'payroll_component_change',202,'in_progress'),(303,'overtime',9001,'submitted'),(304,'payroll_component_change',204,'submitted'),(305,'payroll_component_change',205,'in_progress')");
         $this->connection->exec("INSERT INTO hr_payrolls (id,status,input_hash) VALUES (801,'draft',REPEAT('a',64))");
         $this->connection->exec("INSERT INTO hr_payroll_details (id,payroll_id,description,amount) VALUES (802,801,'Snapshot detail',4000)");
         $this->connection->exec("INSERT INTO hr_payroll_input_snapshots (id,payroll_id,payload,source_hash) VALUES (803,801,'{\"source\":\"synthetic\"}',REPEAT('b',64))");
