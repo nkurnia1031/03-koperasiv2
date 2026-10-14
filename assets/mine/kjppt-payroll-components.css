@@ -144,6 +144,151 @@
     vertical-align: top;
 }
 
+.kj-payroll-components .kj-overview-table td > strong,
+.kj-payroll-components .kj-overview-table td > small {
+    display: block;
+}
+
+.kj-payroll-components .kj-overview-card .kj-overview-metrics dd > strong,
+.kj-payroll-components .kj-overview-card .kj-overview-metrics dd > small {
+    display: block;
+}
+
+.kj-payroll-components .kj-overview-table td > strong,
+.kj-payroll-components .kj-overview-card dd > strong {
+    color: var(--payroll-ink);
+    font-size: .76rem;
+    font-weight: 700;
+}
+
+.kj-payroll-components .kj-overview-table td > small,
+.kj-payroll-components .kj-overview-card dd > small {
+    color: var(--payroll-muted);
+    font-size: .68rem;
+    line-height: 1.4;
+    margin-top: .12rem;
+}
+
+.kj-payroll-components .kj-overview-detail-row > td {
+    background: #f7faf9;
+    padding: .85rem 1rem;
+}
+
+.kj-payroll-components .kj-overview-detail-content {
+    min-width: 0;
+}
+
+.kj-payroll-components .kj-employee-detail-heading {
+    align-items: center;
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    margin-bottom: .65rem;
+}
+
+.kj-payroll-components .kj-employee-detail-heading strong,
+.kj-payroll-components .kj-employee-detail-heading small {
+    display: block;
+}
+
+.kj-payroll-components .kj-employee-detail-heading small,
+.kj-payroll-components .kj-employee-detail-item small {
+    color: var(--payroll-muted);
+    font-size: .72rem;
+    line-height: 1.45;
+    margin-top: .18rem;
+}
+
+.kj-payroll-components .kj-employee-detail-list {
+    display: grid;
+    gap: .45rem;
+}
+
+.kj-payroll-components .kj-employee-detail-item {
+    background: #fff;
+    border: 1px solid var(--payroll-border);
+    border-radius: .55rem;
+    padding: .65rem .75rem;
+}
+
+.kj-payroll-components .kj-employee-detail-main {
+    align-items: flex-start;
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+}
+
+.kj-payroll-components .kj-employee-detail-main > div {
+    min-width: 0;
+}
+
+.kj-payroll-components .kj-employee-detail-main strong,
+.kj-payroll-components .kj-employee-detail-main small {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.kj-payroll-components .kj-employee-detail-main > b {
+    color: var(--payroll-ink);
+    flex: 0 0 auto;
+    font-size: .78rem;
+    text-align: right;
+}
+
+.kj-payroll-components .kj-assignment-actions,
+.kj-payroll-components .kj-assignment-archive-action,
+.kj-payroll-components .kj-component-row-actions {
+    align-items: end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    margin-top: .6rem;
+}
+
+.kj-payroll-components .kj-assignment-actions .kj-assignment-archive-action {
+    margin-top: 0;
+}
+
+.kj-payroll-components .kj-effective-date-label,
+.kj-payroll-components .kj-assignment-archive-action label {
+    display: grid;
+    font-size: .68rem;
+    gap: .2rem;
+    margin: 0;
+    max-width: 12rem;
+}
+
+.kj-payroll-components .kj-effective-date-label .form-control,
+.kj-payroll-components .kj-assignment-archive-action .form-control {
+    min-height: 2.1rem;
+}
+
+.kj-payroll-components .kj-overview-card .kj-overview-metrics {
+    display: grid;
+    gap: .55rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: .75rem 0;
+}
+
+.kj-payroll-components .kj-overview-card .kj-overview-metrics > div {
+    min-width: 0;
+}
+
+.kj-payroll-components .kj-overview-card .kj-overview-metrics dt {
+    color: var(--payroll-muted);
+    font-size: .68rem;
+    font-weight: 700;
+}
+
+.kj-payroll-components .kj-overview-card .kj-overview-metrics dd {
+    margin: .1rem 0 0;
+}
+
+.kj-payroll-components .kj-detail-empty {
+    color: var(--payroll-muted);
+    font-size: .78rem;
+}
+
 .kj-payroll-components .kj-overview-table th:first-child,
 .kj-payroll-components .kj-overview-table td:first-child {
     width: 160px;
@@ -586,6 +731,27 @@
 
     .kj-payroll-components .kj-overview-panel-header .kj-panel-title {
         font-size: .9rem;
+    }
+
+    .kj-payroll-components .kj-overview-card .kj-overview-metrics {
+        gap: .45rem;
+        grid-template-columns: 1fr;
+    }
+
+    .kj-payroll-components .kj-employee-detail-heading,
+    .kj-payroll-components .kj-employee-detail-main {
+        align-items: stretch;
+        flex-direction: column;
+        gap: .4rem;
+    }
+
+    .kj-payroll-components .kj-employee-detail-main > b {
+        text-align: left;
+    }
+
+    .kj-payroll-components .kj-assignment-actions > *,
+    .kj-payroll-components .kj-assignment-archive-action > * {
+        width: 100%;
     }
 
     .kj-payroll-components #payrollOverviewPane .kj-panel-body {

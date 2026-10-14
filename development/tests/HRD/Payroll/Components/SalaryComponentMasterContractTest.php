@@ -23,8 +23,8 @@ final class SalaryComponentMasterContractTest extends TestCase
         self::assertSame(['POST'], $payroll['routes']['HRD-Payroll-Level-CRUD']['methods']);
         self::assertSame('hrd.payroll.component.manage', $payroll['routes']['HRD-Payroll-Component-Archive']['permission']);
         self::assertSame('hrd.payroll.component.manage', $payroll['routes']['HRD-Payroll-Component-Toggle-System']['permission']);
-        self::assertSame(['POST'], $payroll['routes']['HRD-Payroll-Component-Change-Submit']['methods']);
-        self::assertSame('hrd.payroll.component.manage', $payroll['routes']['HRD-Payroll-Component-Change-Submit']['permission']);
+        self::assertArrayNotHasKey('HRD-Payroll-Component-Change-Submit', $payroll['routes']);
+        self::assertSame(['POST'], $payroll['routes']['HRD-Payroll-Component-CRUD']['methods']);
     }
 
     public function testPayrollManifestPublishesComponentManagementNavigation(): void
@@ -39,7 +39,7 @@ final class SalaryComponentMasterContractTest extends TestCase
         self::assertCount(1, $navigation);
         self::assertSame('Komponen Gaji', $navigation[0]['label']);
         self::assertSame('HRD-Karyawan-Komponen-Gaji', $navigation[0]['route']);
-        self::assertSame('hrd.employee.manage', $navigation[0]['permission']);
+        self::assertSame('hrd.payroll.component.assign', $navigation[0]['permission']);
         self::assertSame(11, $navigation[0]['order']);
     }
 
@@ -54,24 +54,25 @@ final class SalaryComponentMasterContractTest extends TestCase
         self::assertSame('hrd.payroll.component.manage', $payroll['routes']['HRD-Payroll-Component-CRUD']['permission']);
     }
 
-    public function testCatalogViewShowsPendingWorkflowStateAndSameMakerDraftRetry(): void
+    public function testCatalogViewSupportsDirectManagementAndGlobalToggleWithoutProposalSubmit(): void
     {
         $viewPath = dirname(__DIR__, 5) . '/views/Pages/HRD/Payroll/Components/Index.blade.php';
         $view = file_get_contents($viewPath);
 
         self::assertIsString($view);
-        self::assertStringContainsString('@if($canManageComponents ?? false)<button type="button" class="btn btn-sm btn-outline-info toggle-system-component"', $view);
-        self::assertStringContainsString('$pending_component_changes[$component->id]', $view);
-        self::assertStringContainsString('data-proposal-id="', $view);
-        self::assertStringContainsString('Kirim draf ke Approval', $view);
-        self::assertStringContainsString('pending-component-change', $view);
-        self::assertStringContainsString('Buka Approval', $view);
+        self::assertStringContainsString('toggle-system-component', $view);
         self::assertStringContainsString('name="formula_type" required', $view);
         self::assertStringContainsString('name="effective_from" required', $view);
         self::assertStringContainsString("component_code", $view);
         self::assertStringContainsString('name="quantity_source_code"', $view);
         self::assertStringContainsString('name="base_component_code"', $view);
-        self::assertStringContainsString('updatePendingCatalogState(payload.data || {}, form)', file_get_contents(dirname(__DIR__, 5) . '/assets/mine/kjppt-payroll-components.js'));
+        self::assertStringNotContainsString('Kirim draf ke Approval', $view);
+        self::assertStringNotContainsString('Buka Approval', $view);
+
+        $script = file_get_contents(dirname(__DIR__, 5) . '/assets/mine/kjppt-payroll-components.js');
+        self::assertIsString($script);
+        self::assertStringContainsString('HRD-Payroll-Component-Toggle-System', $script);
+        self::assertStringNotContainsString('HRD-Payroll-Component-Change-Submit', $script);
     }
 
     public function testDraftRetryCapabilityIsLimitedToItsMakerAndComponentManagers(): void

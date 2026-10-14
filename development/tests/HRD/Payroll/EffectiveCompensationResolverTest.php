@@ -46,6 +46,32 @@ final class EffectiveCompensationResolverTest extends TestCase
         self::assertContains('base_salary', $resolved['missing_components']);
     }
 
+    public function testGloballyDisabledDefaultComponentsAreExcludedFromItemsAndReadinessBlockers(): void
+    {
+        $resolved = (new EffectiveCompensationResolver())->resolve(
+            (object) ['id' => 21],
+            [
+                $this->assignment(101, 'base_salary', '2026-01-01', '1000000.00'),
+                $this->assignment(102, 'position_allowance', '2026-01-01', '10.00'),
+                $this->assignment(103, 'attendance_allowance', '2026-01-01', '15000.00'),
+                $this->assignment(104, 'overtime_rate', '2026-01-01', '20000.00'),
+            ],
+            '2026-09-01',
+            '2026-09-30',
+            [
+                'base_salary' => ['is_enabled' => true, 'effective_from' => '1900-01-01'],
+                'position_allowance' => ['is_enabled' => false, 'effective_from' => '2026-09-10'],
+                'attendance_allowance' => ['is_enabled' => false, 'effective_from' => '2026-09-10'],
+                'overtime_rate' => ['is_enabled' => false, 'effective_from' => '2026-09-10'],
+            ]
+        );
+
+        self::assertSame(['base_salary'], array_column($resolved['items'], 'component_code'));
+        self::assertSame([], $resolved['missing_components']);
+        self::assertTrue($resolved['is_complete']);
+        self::assertSame(false, $resolved['snapshot']['global_statuses']['position_allowance']['is_enabled']);
+    }
+
     private function assignment(int $id, string $code, string $effectiveFrom, string $amount, ?string $effectiveUntil = null, ?int $componentVersionId = null): object
     {
         return (object) [

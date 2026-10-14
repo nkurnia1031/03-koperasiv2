@@ -214,12 +214,14 @@ final class PayrollService
             }
 
             $resolver = $this->compensationResolver ?? new EffectiveCompensationResolver();
+            $globalComponentStatuses = $this->repository->globalComponentStatuses((string) $period->end_date);
             foreach ($this->repository->employees() as $employee) {
                 $resolvedCompensation = $resolver->resolve(
                     $employee,
                     $this->repository->effectiveCompensations((int) $employee->id, (string) $period->start_date, (string) $period->end_date),
                     (string) $period->start_date,
-                    (string) $period->end_date
+                    (string) $period->end_date,
+                    $globalComponentStatuses
                 );
                 $sourceContext = new PayrollQuantitySourceContext(
                     (int) $employee->id,

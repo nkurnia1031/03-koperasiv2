@@ -11,7 +11,7 @@
 @endsection
 
 @section('isi')
-<div class="kj-page kj-payroll-components" data-payroll-components data-csrf="{{ $csrf }}" data-can-manage-components="{{ ($canManageComponents ?? false) ? '1' : '0' }}" data-can-manage-tax="{{ ($canManageTax ?? false) ? '1' : '0' }}" data-can-manage-assignments="{{ ($canManageAssignments ?? false) ? '1' : '0' }}" data-overview-api="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-Overview-Api' : 'HRD-Payroll-Employee-Overview-Api' }}" data-employee-options-api="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-Options-Api' : 'HRD-Payroll-Employee-Options-Api' }}" data-assignment-api="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-Api' : 'HRD-Payroll-Employee-Compensation-Api' }}" data-assignment-crud="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-CRUD' : 'HRD-Payroll-Employee-Compensation-CRUD' }}" data-assignment-archive="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-Archive' : 'HRD-Payroll-Employee-Compensation-Archive' }}">
+<div class="kj-page kj-payroll-components" data-payroll-components data-csrf="{{ $csrf }}" data-can-manage-components="{{ ($canManageComponents ?? false) ? '1' : '0' }}" data-can-manage-tax="{{ ($canManageTax ?? false) ? '1' : '0' }}" data-can-manage-assignments="{{ ($canManageAssignments ?? false) ? '1' : '0' }}" data-catalog-api="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Komponen-Gaji-Api' : 'HRD-Payroll-Components-Api' }}" data-tax-api="HRD-Payroll-Tax-Brackets-Api" data-overview-api="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-Overview-Api' : 'HRD-Payroll-Employee-Overview-Api' }}" data-employee-options-api="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-Options-Api' : 'HRD-Payroll-Employee-Options-Api' }}" data-assignment-api="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-Api' : 'HRD-Payroll-Employee-Compensation-Api' }}" data-assignment-crud="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-CRUD' : 'HRD-Payroll-Employee-Compensation-CRUD' }}" data-assignment-archive="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-Archive' : 'HRD-Payroll-Employee-Compensation-Archive' }}">
     <section class="kj-payroll-hero p-3 mb-3" aria-labelledby="payrollComponentsTitle">
         <div class="kj-payroll-hero-content">
             <span class="eyebrow">Payroll · pengaturan karyawan</span>
@@ -36,7 +36,7 @@
             <div class="kj-panel-header kj-overview-panel-header">
                 <div>
                     <h2 id="payrollOverviewTitle" class="kj-panel-title" tabindex="-1">Ringkasan komponen efektif</h2>
-                    <p class="kj-panel-help">Data efektif hari ini. Gross-up menambahkan kembali potongan saat payroll dihitung.</p>
+                    <p class="kj-panel-help">Ringkasan memakai nominal tetap dan jumlah tarif. Buka rincian untuk rumus, nilai assignment, tanggal efektif, status, serta aksi.</p>
                 </div>
                 <span class="badge badge-light border px-3 py-2"><i class="fas fa-users text-info mr-1" aria-hidden="true"></i>Karyawan aktif</span>
             </div>
@@ -154,34 +154,28 @@
                 <thead class="thead-light"><tr><th>Komponen</th><th>Kategori</th><th>Pengaturan</th><th>Gross-up</th><th>Status</th><th>Aksi</th></tr></thead>
                 <tbody>
                 @forelse ($components as $component)
-                    @php($pendingChange = $pending_component_changes[$component->id] ?? null)
+                    @php($isSystemDefault = (int) ($component->is_system_default ?? 0) === 1)
+                    @php($globalStatus = $global_statuses[$component->code] ?? ['is_enabled' => true])
+                    @php($globallyEnabled = !$isSystemDefault || $component->code === 'base_salary' || ($globalStatus['is_enabled'] ?? true))
                     <tr>
                         <td><strong>{{ $component->name }}</strong><small class="d-block text-muted">{{ $component->code }}</small>@if((int) ($component->is_system_default ?? 0) === 1)<span class="badge badge-info mt-1">Bawaan sistem · terkunci</span>@endif</td>
                         <td>{{ ['base_salary'=>'Gaji pokok','position_allowance'=>'Tunjangan jabatan','attendance_allowance'=>'Tunjangan kehadiran','overtime'=>'Lembur','overtime_rate'=>'Tarif lembur','transport_allowance'=>'Tunjangan transport','bpjs'=>'BPJS','jamsostek'=>'Jamsostek','regular_income_gross_up'=>'Penghasilan gross-up','other'=>'Tunjangan lainnya'][$component->category] ?? $component->category }}</td>
                         <td>{{ $component->assignment_mode === 'level' ? ($component->level_count . ' level') : 'Per karyawan' }}</td>
                         <td>{{ (int) ($component->include_in_gross_up ?? 0) === 1 ? 'Ya' : 'Tidak' }}</td>
-                        <td><span class="kj-status {{ (int) $component->active === 1 ? 'kj-status-active' : 'kj-status-archived' }}">{{ (int) $component->active === 1 ? 'Aktif' : 'Diarsipkan' }}</span>@if($pendingChange)<span class="badge badge-warning d-block mt-1 pending-component-change">{{ ($pendingChange['status'] ?? '') === 'submitted' ? 'Menunggu keputusan' : 'Draf belum dikirim' }}</span>@endif</td>
-                        <td class="text-nowrap">
-                            @if($pendingChange)
-                                @if(($pendingChange['status'] ?? '') === 'submitted')
-                                    <span class="small text-info">Menunggu keputusan</span>
-                                    @if($canAccessApproval ?? false)<a class="small ml-1" href="HRD-Approval">Buka Approval</a>@else<span class="small text-muted ml-1">Diproses Bendahara dan Pimpinan</span>@endif
-                                @elseif($pendingChange['can_retry'] ?? false)
-                                    <button type="button" class="btn btn-sm btn-outline-info submit-component-draft" data-component-id="{{ (int) $component->id }}" data-proposal-id="{{ (int) $pendingChange['proposal_id'] }}">Kirim draf ke Approval</button>
-                                @else
-                                    <span class="small text-warning">Perlu pembuat pengajuan untuk mengirim draf</span>
-                                @endif
-                            @elseif((int) ($component->is_system_default ?? 0) === 1)
-                                @if($component->code === 'regular_income_gross_up')
-                                    <span class="small text-muted">Dihitung otomatis oleh payroll</span>
-                                @elseif((int) $component->active === 1)
-                                    <span class="small text-muted">Komponen wajib, selalu aktif</span>
-                                @else
-                                    @if($canManageComponents ?? false)<button type="button" class="btn btn-sm btn-outline-info toggle-system-component" data-id="{{ (int) $component->id }}" data-active="1">Ajukan aktivasi</button>@else<span class="small text-muted">Perlu izin pengelolaan komponen untuk mengajukan aktivasi</span>@endif
-                                    @if($component->assignment_mode === 'level')<span class="small text-muted ml-1">Level terkunci</span>@else<span class="small text-muted ml-1">Assignment aktif tetap berlaku</span>@endif
-                                @endif
+                        <td><span class="kj-status {{ $globallyEnabled ? 'kj-status-active' : 'kj-status-archived' }}">{{ $isSystemDefault ? ($globallyEnabled ? 'Aktif global' : 'Nonaktif global') : ((int) $component->active === 1 ? 'Aktif' : 'Diarsipkan') }}</span></td>
+                        <td>
+                            @if(($canManageComponents ?? false) && !$isSystemDefault)
+                                <label class="kj-effective-date-label">Efektif mulai<input class="form-control form-control-sm component-effective-date" type="date" value="{{ date('Y-m-d') }}"></label>
+                                @if((int) $component->active === 1)<button type="button" class="btn btn-sm btn-outline-secondary edit-component" data-id="{{ (int) $component->id }}">Ubah</button><button type="button" class="btn btn-sm btn-link text-danger archive-component" data-id="{{ (int) $component->id }}">Arsipkan</button>@else<button type="button" class="btn btn-sm btn-link text-success restore-component" data-id="{{ (int) $component->id }}">Pulihkan</button>@endif
+                            @elseif($isSystemDefault && $component->code === 'base_salary')
+                                <span class="small text-muted">Selalu aktif · tidak dapat dinonaktifkan</span>
+                            @elseif($isSystemDefault && ($canManageComponents ?? false))
+                                <label class="kj-effective-date-label">Efektif mulai<input class="form-control form-control-sm global-status-date" type="date" value="{{ date('Y-m-d') }}"></label>
+                                <button type="button" class="btn btn-sm btn-outline-{{ $globallyEnabled ? 'danger' : 'success' }} toggle-system-component" data-id="{{ (int) $component->id }}" data-enabled="{{ $globallyEnabled ? '0' : '1' }}">{{ $globallyEnabled ? 'Nonaktifkan global' : 'Aktifkan global' }}</button>
+                            @elseif($isSystemDefault)
+                                <span class="small text-muted">Status global {{ $globallyEnabled ? 'aktif' : 'nonaktif' }}</span>
                             @else
-                                {{ $component->assignment_mode === 'level' ? 'Gunakan tombol tambah level setelah data dimuat.' : 'Nominal diatur pada karyawan.' }}
+                                {{ $component->assignment_mode === 'level' ? 'Level terkunci atau dikelola oleh Admin/Bendahara.' : 'Nominal diatur pada karyawan.' }}
                             @endif
                         </td>
                     </tr>
@@ -191,33 +185,7 @@
                 </tbody>
             </table>
         </div>
-        @php
-            $visibleCatalogComponentIds = array_map(static fn ($item) => (int) $item->id, $components);
-            $unlistedPendingChanges = array_values(array_filter($pending_catalog_changes ?? [], static function (array $change) use ($visibleCatalogComponentIds): bool {
-                $componentId = (int) ($change['component_id'] ?? 0);
-                return $componentId <= 0 || !in_array($componentId, $visibleCatalogComponentIds, true);
-            }));
-        @endphp
-        <div id="pendingCatalogChangesPanel" class="alert alert-warning mt-3" role="status" @if($unlistedPendingChanges === []) hidden @endif>
-            @if($unlistedPendingChanges !== [])
-                <strong class="d-block mb-2">Pengajuan katalog yang belum tampil sebagai komponen</strong>
-                <ul class="mb-0 pl-3">
-                    @foreach($unlistedPendingChanges as $change)
-                        <li class="mb-2">
-                            {{ (int) ($change['component_id'] ?? 0) > 0 ? 'Perubahan komponen #' . (int) $change['component_id'] : 'Pengajuan komponen baru' . (($change['component_code'] ?? '') !== '' ? ' (' . $change['component_code'] . ')' : '') }}
-                            · {{ ($change['status'] ?? '') === 'submitted' ? 'Menunggu keputusan' : 'Draf belum dikirim' }}
-                            @if(($change['status'] ?? '') === 'submitted')
-                                @if($canAccessApproval ?? false)<a class="ml-1" href="HRD-Approval">Buka Approval</a>@else<span class="text-muted ml-1">Diproses Bendahara dan Pimpinan</span>@endif
-                            @elseif($change['can_retry'] ?? false)
-                                <button type="button" class="btn btn-sm btn-outline-info ml-1 submit-component-draft" data-proposal-id="{{ (int) $change['proposal_id'] }}">Kirim draf ke Approval</button>
-                            @else
-                                <span class="text-muted ml-1">Perlu pembuat pengajuan untuk mengirim draf</span>
-                            @endif
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
-        </div>
+        <div id="pendingCatalogChangesPanel" hidden></div>
     </section>
     <section class="kj-catalog-card mb-4" aria-labelledby="salaryArchiveHistoryTitle">
         <div class="kj-panel-header">

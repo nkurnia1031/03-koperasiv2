@@ -4,7 +4,7 @@
 
 ## Ringkasan
 
-- Route aktif: **376** (`183` legacy, `190` HRD migrated, `3` blocked).
+- Route aktif: **375** (`183` legacy, `189` HRD migrated, `3` blocked).
 - Route publik yang diakui: **10**.
 - Route berisiko critical: **13**.
 - Legacy tanpa `akses`/`akses=null`: **12**; legacy dengan `akses=[]`: **1**.
@@ -155,16 +155,16 @@
 | HRD-Karyawan-CRUD |  | app\HRD\Modules\Identity\Controllers\IdentityController@create | POST | json | hrd |  | hrd.employee.manage | update (create, update, delete) | low |  | migrated |
 | HRD-Karyawan-Detail-Api |  | app\HRD\Modules\Identity\Controllers\IdentityController@DetailApi | GET | json | hrd |  | hrd.employee.manage | view (view) | low |  | migrated |
 | HRD-Karyawan-IDCard |  | app\HRD\Modules\Identity\Controllers\IdentityController@IdCard | GET | html | hrd |  | hrd.employee.view | view (view) | low |  | migrated |
-| HRD-Karyawan-Komponen-Gaji |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@Index | GET | html | hrd |  | hrd.employee.manage | view (view) | low | payroll: Komponen Gaji | migrated |
-| HRD-Karyawan-Komponen-Gaji-Api |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@IndexApi | GET | json | hrd |  | hrd.employee.manage | view (view) | low |  | migrated |
-| HRD-Karyawan-Komponen-Gaji-Options-Api |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@OptionsApi | GET | json | hrd |  | hrd.employee.manage | view (view) | low |  | migrated |
+| HRD-Karyawan-Komponen-Gaji |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@Index | GET | html | hrd |  | hrd.payroll.component.assign | view (view) | low | payroll: Komponen Gaji | migrated |
+| HRD-Karyawan-Komponen-Gaji-Api |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@IndexApi | GET | json | hrd |  | hrd.payroll.component.assign | view (view) | low |  | migrated |
+| HRD-Karyawan-Komponen-Gaji-Options-Api |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@OptionsApi | GET | json | hrd |  | hrd.payroll.component.assign | view (view) | low |  | migrated |
 | HRD-Karyawan-Login-As |  | app\HRD\Modules\Identity\Controllers\IdentityController@loginAs | POST | redirect | hrd |  | hrd.employee.manage | view (view) | low |  | migrated |
 | HRD-Karyawan-Options-Api |  | app\HRD\Modules\Identity\Controllers\IdentityController@OptionsApi | GET | json | hrd |  | hrd.employee.manage | view (view) | low |  | migrated |
-| HRD-Karyawan-Salary-Api |  | app\HRD\Modules\Payroll\Components\Assignment\Controllers\SalaryAssignmentController@EmployeeCompensationApi | GET | json | hrd |  | hrd.employee.manage | view (view) | low |  | migrated |
-| HRD-Karyawan-Salary-Archive |  | app\HRD\Modules\Payroll\Components\Assignment\Controllers\SalaryAssignmentController@ArchiveEmployeeCompensation | POST | json | hrd |  | hrd.employee.manage | view (view) | low |  | migrated |
-| HRD-Karyawan-Salary-CRUD |  | app\HRD\Modules\Payroll\Components\Assignment\Controllers\SalaryAssignmentController@SaveEmployeeCompensation | POST | json | hrd |  | hrd.employee.manage | update (create, update, delete) | low |  | migrated |
-| HRD-Karyawan-Salary-Options-Api |  | app\HRD\Modules\Payroll\Components\Assignment\Controllers\SalaryAssignmentController@EmployeeOptionsApi | GET | json | hrd |  | hrd.employee.manage | view (view) | low |  | migrated |
-| HRD-Karyawan-Salary-Overview-Api |  | app\HRD\Modules\Payroll\Components\Assignment\Controllers\SalaryAssignmentController@EmployeeOverviewApi | GET | json | hrd |  | hrd.employee.manage | view (view) | low |  | migrated |
+| HRD-Karyawan-Salary-Api |  | app\HRD\Modules\Payroll\Components\Assignment\Controllers\SalaryAssignmentController@EmployeeCompensationApi | GET | json | hrd |  | hrd.payroll.component.assign | view (view) | low |  | migrated |
+| HRD-Karyawan-Salary-Archive |  | app\HRD\Modules\Payroll\Components\Assignment\Controllers\SalaryAssignmentController@ArchiveEmployeeCompensation | POST | json | hrd |  | hrd.payroll.component.assign | view (view) | low |  | migrated |
+| HRD-Karyawan-Salary-CRUD |  | app\HRD\Modules\Payroll\Components\Assignment\Controllers\SalaryAssignmentController@SaveEmployeeCompensation | POST | json | hrd |  | hrd.payroll.component.assign | update (create, update, delete) | low |  | migrated |
+| HRD-Karyawan-Salary-Options-Api |  | app\HRD\Modules\Payroll\Components\Assignment\Controllers\SalaryAssignmentController@EmployeeOptionsApi | GET | json | hrd |  | hrd.payroll.component.assign | view (view) | low |  | migrated |
+| HRD-Karyawan-Salary-Overview-Api |  | app\HRD\Modules\Payroll\Components\Assignment\Controllers\SalaryAssignmentController@EmployeeOverviewApi | GET | json | hrd |  | hrd.payroll.component.assign | view (view) | low |  | migrated |
 | HRD-Karyawan-Separate |  | app\HRD\Modules\Identity\Controllers\IdentityController@separate | POST | json | hrd |  | hrd.employee.manage | view (view) | low |  | migrated |
 | HRD-Karyawan-Stop-Impersonation |  | app\HRD\Modules\Workspace\Controllers\WorkspaceController@stopImpersonation | POST | redirect | hrd |  | hrd.workspace.access | view (view) | low |  | migrated |
 | HRD-Karyawan-Update |  | app\HRD\Modules\Identity\Controllers\IdentityController@update | POST | json | hrd |  | hrd.employee.manage | update (update) | low |  | migrated |
@@ -224,11 +224,10 @@
 | HRD-Payroll-Calendar-Sync |  | app\HRD\Modules\Payroll\Controllers\PayrollController@CalendarSync | POST | json | hrd |  | hrd.payroll.policy.manage | view (view) | low |  | migrated |
 | HRD-Payroll-Component-Archive |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@ArchiveComponent | POST | json | hrd |  | hrd.payroll.component.manage | view (view) | low |  | migrated |
 | HRD-Payroll-Component-CRUD |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@SaveComponent | POST | json | hrd |  | hrd.payroll.component.manage | update (create, update, delete) | low |  | migrated |
-| HRD-Payroll-Component-Change-Submit |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@SubmitDraftComponentChange | POST | json | hrd |  | hrd.payroll.component.manage | update (update) | low |  | migrated |
 | HRD-Payroll-Component-Options-Api |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@OptionsApi | GET | json | hrd |  | hrd.payroll.component.view | view (view) | low |  | migrated |
 | HRD-Payroll-Component-Restore |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@RestoreComponent | POST | json | hrd |  | hrd.payroll.component.manage | restore (restore) | low |  | migrated |
 | HRD-Payroll-Component-Toggle-System |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@ToggleSystemComponent | POST | json | hrd |  | hrd.payroll.component.manage | view (view) | low |  | migrated |
-| HRD-Payroll-Components |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@Index | GET | html | hrd |  | hrd.payroll.component.view | view (view) | low |  | migrated |
+| HRD-Payroll-Components |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@Index | GET | html | hrd |  | hrd.payroll.component.view | view (view) | low | payroll: Riwayat Komponen Gaji | migrated |
 | HRD-Payroll-Components-Api |  | app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController@IndexApi | GET | json | hrd |  | hrd.payroll.component.view | view (view) | low |  | migrated |
 | HRD-Payroll-Employee-Compensation-Api |  | app\HRD\Modules\Payroll\Components\Assignment\Controllers\SalaryAssignmentController@EmployeeCompensationApi | GET | json | hrd |  | hrd.payroll.component.assign | view (view) | low |  | migrated |
 | HRD-Payroll-Employee-Compensation-Archive |  | app\HRD\Modules\Payroll\Components\Assignment\Controllers\SalaryAssignmentController@ArchiveEmployeeCompensation | POST | json | hrd |  | hrd.payroll.component.assign | view (view) | low |  | migrated |
@@ -603,7 +602,6 @@
 - **HRD-Payroll-Calendar-Sync** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Component-Archive** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Component-CRUD** — Manifest HRD tervalidasi oleh ModuleRegistry.
-- **HRD-Payroll-Component-Change-Submit** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Component-Options-Api** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Component-Restore** — Manifest HRD tervalidasi oleh ModuleRegistry.
 - **HRD-Payroll-Component-Toggle-System** — Manifest HRD tervalidasi oleh ModuleRegistry.

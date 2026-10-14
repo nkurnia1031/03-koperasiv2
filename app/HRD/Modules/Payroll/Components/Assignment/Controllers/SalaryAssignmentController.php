@@ -8,9 +8,7 @@ use app\DB;
 use app\HRD\Http\HrdController;
 use app\HRD\Modules\Payroll\Components\Assignment\Repositories\SalaryAssignmentRepository;
 use app\HRD\Modules\Payroll\Components\Assignment\Services\SalaryAssignmentService;
-use app\HRD\Modules\Payroll\Components\Repositories\SalaryComponentChangeRepository;
 use app\HRD\Modules\Payroll\Components\Repositories\SalaryComponentRepository;
-use app\HRD\Modules\Payroll\Components\Services\SalaryComponentChangeWorkflow;
 use app\HRD\Support\JsonResponder;
 use app\HRD\Support\TransactionManager;
 
@@ -56,13 +54,8 @@ final class SalaryAssignmentController extends HrdController
     {
         $actorId = $this->actorId($session);
         $result = $this->service()->save($this->input($request), $actorId);
-        $submission = $this->submitProposal((int) $result['proposal_id'], $actorId);
-        $result['workflow_request_id'] = $submission['workflow_request_id'];
-        $result['status'] = $submission['status'];
 
-        return (new JsonResponder())->success($result, $submission['status'] === 'submitted'
-            ? 'Assignment komponen gaji menunggu pemeriksaan Bendahara dan persetujuan Pimpinan.'
-            : 'Status proposal assignment sudah tercatat.');
+        return (new JsonResponder())->success($result, 'Assignment komponen gaji berhasil disimpan langsung.');
     }
 
     public function ArchiveEmployeeCompensation(mixed $request = null, mixed $session = null, mixed $blade = null): array
@@ -70,16 +63,17 @@ final class SalaryAssignmentController extends HrdController
         $employeeId = $this->positiveId($this->value($request, 'employee_id'), 'employee_id');
         $assignmentId = $this->positiveId($this->value($request, 'id'), 'id');
         $actorId = $this->actorId($session);
-        $proposalId = $this->service()->archive($employeeId, $assignmentId, $actorId);
-        $submission = $this->submitProposal($proposalId, $actorId);
+        $assignmentId = $this->service()->archive(
+            $employeeId,
+            $assignmentId,
+            (string) ($this->value($request, 'effective_from') ?? ''),
+            $actorId
+        );
 
         return (new JsonResponder())->success([
-            'proposal_id' => $proposalId,
-            'workflow_request_id' => $submission['workflow_request_id'],
-            'status' => $submission['status'],
-        ], $submission['status'] === 'submitted'
-            ? 'Pembatalan assignment mendatang menunggu pemeriksaan dan persetujuan.'
-            : 'Status proposal pembatalan assignment sudah tercatat.');
+            'assignment_id' => $assignmentId,
+            'status' => 'archived',
+        ], 'Assignment berhasil diarsipkan sesuai tanggal efektif.');
     }
 
     private function service(): SalaryAssignmentService
@@ -92,20 +86,6 @@ final class SalaryAssignmentController extends HrdController
             new SalaryComponentRepository($connection),
             new TransactionManager($connection)
         );
-    }
-
-    /** @return array{workflow_request_id:int,status:string} */
-    private function submitProposal(int $proposalId, int $actorId): array
-    {
-        $connection = DB::con();
-        $changes = new SalaryComponentChangeRepository($connection);
-        $requestId = (new SalaryComponentChangeWorkflow(
-            $connection,
-            $changes
-        ))->submit($proposalId, $actorId);
-        $proposal = $changes->proposal($proposalId);
-
-        return ['workflow_request_id' => $requestId, 'status' => (string) ($proposal->status ?? 'submitted')];
     }
 
     private function positiveId(mixed $value, string $field): int

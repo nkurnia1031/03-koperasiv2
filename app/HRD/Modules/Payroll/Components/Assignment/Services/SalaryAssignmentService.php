@@ -65,8 +65,8 @@ final class SalaryAssignmentService
         $limit = $this->boundedInt($input['limit'] ?? 25, 1, 25, 'limit');
         $offset = $this->boundedInt($input['offset'] ?? 0, 0, 1000000, 'offset');
         $asOf = date('Y-m-d');
+        $globalStatuses = $this->components->globalStatuses($asOf);
         $employees = $this->assignments->overviewEmployees($query, $limit, $offset);
-        $employeeIds = array_map(static fn (object $employee): int => (int) $employee->id, $employees);
         $items = [];
         foreach ($employees as $employee) {
             $id = (int) $employee->id;
@@ -75,19 +75,29 @@ final class SalaryAssignmentService
                 'nama' => (string) ($employee->nama ?? ''),
                 'employee_number' => (string) ($employee->employee_number ?? ''),
                 'nomorPekerja' => (string) ($employee->nomorPekerja ?? ''),
-                'groups' => [
-                    'income' => [],
-                    'deductions' => [],
-                    'gross_up' => [],
-                    'contributions' => [],
+                'summary' => [
+                    'income' => ['count' => 0, 'monthly_count' => 0, 'monthly_total' => '0.00', 'variable_count' => 0],
+                    'deductions' => ['count' => 0, 'monthly_count' => 0, 'monthly_total' => '0.00', 'variable_count' => 0],
+                    'gross_up' => ['count' => 0, 'monthly_count' => 0, 'monthly_total' => '0.00', 'variable_count' => 0],
+                    'contributions' => ['count' => 0, 'monthly_count' => 0, 'monthly_total' => '0.00', 'variable_count' => 0],
                 ],
+                'missing_components' => [],
+                'status' => 'Lengkap',
+                'has_base_salary' => false,
             ];
         }
 
+        $employeeIds = array_keys($items);
+        $assignedCodes = [];
         foreach ($this->assignments->effectiveAssignmentsForEmployees($employeeIds, $asOf) as $assignment) {
             $employeeId = (int) ($assignment->employee_id ?? 0);
             if (!isset($items[$employeeId])) {
                 continue;
+            }
+            $code = (string) ($assignment->component_code ?? '');
+            $assignedCodes[$employeeId][$code] = true;
+            if ($code === 'base_salary' && (float) ($assignment->amount ?? 0) > 0) {
+                $items[$employeeId]['has_base_salary'] = true;
             }
 
             $treatment = (string) ($assignment->treatment ?? 'employee_earning');
@@ -98,9 +108,33 @@ final class SalaryAssignmentService
             } else {
                 $group = 'income';
             }
-
-            $items[$employeeId]['groups'][$group][] = $assignment;
+            $bucket = &$items[$employeeId]['summary'][$group];
+            $bucket['count']++;
+            $formulaType = (string) ($assignment->formula_type ?? '');
+            $isMonthly = $code === 'base_salary' || $formulaType === 'fixed_monthly';
+            if ($isMonthly) {
+                $bucket['monthly_count']++;
+                $bucket['monthly_total'] = number_format((float) $bucket['monthly_total'] + (float) ($assignment->amount ?? 0), 2, '.', '');
+            } else {
+                $bucket['variable_count']++;
+            }
+            unset($bucket);
         }
+
+        foreach ($items as $employeeId => &$item) {
+            foreach (['base_salary', 'position_allowance', 'attendance_allowance', 'overtime_rate'] as $code) {
+                $globallyEnabled = $code === 'base_salary' || (bool) ($globalStatuses[$code]['is_enabled'] ?? true);
+                $hasAssignment = isset($assignedCodes[$employeeId][$code]);
+                if ($globallyEnabled && (!$hasAssignment || ($code === 'base_salary' && !$item['has_base_salary']))) {
+                    $item['missing_components'][] = $code;
+                }
+            }
+            unset($item['has_base_salary']);
+            if ($item['missing_components'] !== []) {
+                $item['status'] = 'Belum lengkap';
+            }
+        }
+        unset($item);
 
         return [
             'items' => array_values($items),
@@ -141,7 +175,8 @@ final class SalaryAssignmentService
             }
 
             $normalizedItems = [];
-            $before = [];
+            $existingByIndex = [];
+            $overlapsByIndex = [];
             foreach (array_values($items) as $index => $item) {
                 if (!is_array($item)) {
                     throw new HrValidationException('Format assignment tidak valid.', ['assignments' => ['Setiap item harus berupa object.']]);
@@ -172,9 +207,7 @@ final class SalaryAssignmentService
                     throw new HrConflictException('Tanggal assignment masuk periode payroll yang diproses atau dikunci.');
                 }
 
-                if ($existing) {
-                    $before[] = get_object_vars($existing);
-                }
+                $existingByIndex[$index] = $existing;
                 $normalized['operation'] = $operation;
                 $normalizedItems[] = $normalized;
             }
@@ -198,23 +231,31 @@ final class SalaryAssignmentService
             $payloadHash = hash('sha256', json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
             $storedKey = $requestKey === null ? null : hash('sha256', $requestKey);
             if ($storedKey !== null) {
-                $previous = $this->changes->byIdempotencyKey($storedKey);
-                if ($previous !== null) {
-                    if (!hash_equals((string) $previous->idempotency_hash, $payloadHash)) {
-                        throw new HrConflictException('Kunci idempotensi sudah dipakai untuk assignment yang berbeda.');
+                $existingKeys = [];
+                foreach ($normalizedItems as $index => $_item) {
+                    $assignmentKey = hash('sha256', 'salary-assignment:' . $storedKey . ':' . $index);
+                    $previous = $this->assignments->byIdempotency($employeeId, $assignmentKey);
+                    if ($previous !== null) {
+                        if (!hash_equals((string) ($previous->idempotency_hash ?? ''), $payloadHash)) {
+                            throw new HrConflictException('Kunci idempotensi sudah dipakai untuk assignment yang berbeda.');
+                        }
+                        $existingKeys[] = (int) $previous->id;
                     }
+                }
+                if (count($existingKeys) === count($normalizedItems)) {
                     return [
                         'employee_id' => $employeeId,
-                        'proposal_id' => (int) $previous->id,
-                        'status' => (string) $previous->status,
-                        'workflow_request_id' => isset($previous->workflow_request_id) ? (int) $previous->workflow_request_id : null,
+                        'status' => 'saved',
+                        'assignment_ids' => $existingKeys,
                         'assignments' => $this->assignments->assignments($employeeId),
-                        'proposed_assignments' => $this->decodeAssignments($previous->payload ?? null),
                     ];
+                }
+                if ($existingKeys !== []) {
+                    throw new HrConflictException('Penyimpanan assignment sebelumnya hanya tercatat sebagian; periksa data sebelum mencoba ulang.');
                 }
             }
 
-            foreach ($normalizedItems as $normalized) {
+            foreach ($normalizedItems as $index => $normalized) {
                 $overlaps = $this->assignments->overlappingComponentAssignments(
                     $employeeId,
                     $normalized['component_id'],
@@ -226,48 +267,93 @@ final class SalaryAssignmentService
                 if ($overlaps !== [] && $normalized['operation'] === 'append') {
                     throw new HrConflictException('Tanggal assignment bertumpang tindih dengan data yang sudah aktif. Gunakan tanggal lain atau mode replace.');
                 }
+                $overlapsByIndex[$index] = $overlaps;
             }
 
-            $effectiveFrom = min(array_column($normalizedItems, 'effective_from'));
-            $proposalId = $this->changes->create([
-                'proposal_type' => 'assignment_batch',
-                'component_id' => null,
-                'component_code' => null,
-                'employee_id' => $employeeId,
-                'version_no' => null,
-                'effective_from' => $effectiveFrom,
-                'before_payload' => json_encode($before, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
-                'payload' => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
-                'status' => 'draft',
-                'requested_by' => $actorId,
-                'workflow_request_id' => null,
-                'idempotency_key' => $storedKey,
-                'idempotency_hash' => $storedKey === null ? null : $payloadHash,
-                'decided_by' => null,
-                'decided_at' => null,
-            ]);
-            $this->auditProposal($actorId, $proposalId, 'hr.payroll.component_change.proposed', null, [
-                'proposal_type' => 'assignment_batch',
-                'employee_id' => $employeeId,
-                'effective_from' => $effectiveFrom,
-                'status' => 'draft',
-                'payload' => $payload,
-            ]);
+            $oldRowReplacements = [];
+            foreach ($normalizedItems as $index => $item) {
+                $existing = $existingByIndex[$index] ?? null;
+                $oldRows = $existing !== null
+                    ? [$existing]
+                    : (($item['operation'] ?? 'append') === 'replace' ? ($overlapsByIndex[$index] ?? []) : []);
+                foreach ($oldRows as $old) {
+                    $oldId = (int) $old->id;
+                    $replacementFrom = (string) $item['effective_from'];
+                    if (!isset($oldRowReplacements[$oldId]) || $replacementFrom < $oldRowReplacements[$oldId]['effective_from']) {
+                        $oldRowReplacements[$oldId] = [
+                            'assignment' => $old,
+                            'effective_from' => $replacementFrom,
+                        ];
+                    }
+                }
+            }
+
+            foreach ($oldRowReplacements as $oldId => $replacement) {
+                $old = $replacement['assignment'];
+                $oldBefore = get_object_vars($old);
+                $oldFrom = (string) $old->effective_from;
+                $oldUntil = $old->effective_until === null ? null : (string) $old->effective_until;
+                $replacementFrom = $replacement['effective_from'];
+                if ($oldFrom < $replacementFrom) {
+                    $previousDay = date('Y-m-d', strtotime($replacementFrom . ' -1 day'));
+                    if ($oldUntil === null || $oldUntil >= $previousDay) {
+                        $oldAfter = ['effective_until' => $previousDay];
+                    } else {
+                        continue;
+                    }
+                } else {
+                    $oldAfter = ['status' => 'cancelled'];
+                }
+                $this->connection->update('hr_employee_compensations', $oldAfter, ['id' => $oldId]);
+                $this->audit($actorId, 'hr.payroll.compensation.replaced', $oldId, $oldBefore, $oldAfter);
+            }
+
+            $assignmentIds = [];
+            foreach ($normalizedItems as $index => $item) {
+
+                $version = $this->changes->catalogVersionForDate($item['component_id'], $item['effective_from']);
+                if ($version === null) {
+                    throw new HrConflictException('Versi katalog efektif tidak ditemukan saat menyimpan assignment.');
+                }
+                $indexKey = $storedKey === null ? null : hash('sha256', 'salary-assignment:' . $storedKey . ':' . $index);
+                $row = [
+                    'employee_id' => $employeeId,
+                    'component_id' => $item['component_id'],
+                    'component_version_id' => (int) $version->id,
+                    'level_id' => $item['level_id'],
+                    'amount' => $item['amount'],
+                    'formula_key' => $item['formula_key'],
+                    'treatment' => $item['treatment'],
+                    'effective_from' => $item['effective_from'],
+                    'effective_until' => $item['effective_until'],
+                    'status' => 'active',
+                    'idempotency_key' => $indexKey,
+                    'idempotency_hash' => $indexKey === null ? null : $payloadHash,
+                    'proposal_id' => null,
+                    'created_by' => $actorId,
+                    'approved_by' => null,
+                    'approved_at' => null,
+                ];
+                $this->connection->insert('hr_employee_compensations', $row);
+                $assignmentId = (int) $this->connection->lastInsertId();
+                $assignmentIds[] = $assignmentId;
+                $this->audit($actorId, 'hr.payroll.compensation.saved', $assignmentId, $existing === null ? null : get_object_vars($existing), $row + ['id' => $assignmentId]);
+            }
 
             return [
                 'employee_id' => $employeeId,
-                'proposal_id' => $proposalId,
-                'status' => 'draft',
-                'workflow_request_id' => null,
+                'status' => 'saved',
+                'assignment_ids' => $assignmentIds,
                 'assignments' => $this->assignments->assignments($employeeId),
-                'proposed_assignments' => $normalizedItems,
             ];
         });
     }
 
-    public function archive(int $employeeId, int $assignmentId, int $actorId): int
+    public function archive(int $employeeId, int $assignmentId, string $effectiveFrom, int $actorId): int
     {
-        return (int) $this->transactions->run(function () use ($employeeId, $assignmentId, $actorId): int {
+        $from = $this->date($effectiveFrom, 'effective_from');
+
+        return (int) $this->transactions->run(function () use ($employeeId, $assignmentId, $from, $actorId): int {
             $assignment = $this->assignments->assignment($assignmentId, $employeeId, true);
             if ($assignment === null) {
                 throw new HrValidationException('Assignment tidak ditemukan.');
@@ -278,39 +364,24 @@ final class SalaryAssignmentService
             if ((string) $assignment->status !== 'active') {
                 throw new HrConflictException('Assignment sudah tidak aktif.');
             }
-            if ((string) $assignment->effective_from <= date('Y-m-d')) {
-                throw new HrConflictException('Assignment yang sudah berjalan tidak dapat dibatalkan dari menu ini.');
+            $until = $assignment->effective_until === null ? null : (string) $assignment->effective_until;
+            if ($until !== null && $from > $until) {
+                throw new HrValidationException('Tanggal efektif pengarsipan berada di luar rentang assignment.', ['effective_from' => ['Pilih tanggal di dalam rentang assignment aktif.']]);
             }
             if ($this->assignments->lockedPayrollPeriod((string) $assignment->effective_from, $assignment->effective_until)) {
                 throw new HrConflictException('Assignment sudah masuk periode payroll yang diproses atau dikunci.');
             }
 
-            $proposalId = $this->changes->create([
-                'proposal_type' => 'assignment_archive',
-                'component_id' => (int) $assignment->component_id,
-                'component_code' => (string) $assignment->component_code,
-                'employee_id' => $employeeId,
-                'version_no' => null,
-                'effective_from' => (string) $assignment->effective_from,
-                'before_payload' => json_encode(get_object_vars($assignment), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
-                'payload' => json_encode(['employee_id' => $employeeId, 'assignment_id' => $assignmentId], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
-                'status' => 'draft',
-                'requested_by' => $actorId,
-                'workflow_request_id' => null,
-                'idempotency_key' => null,
-                'idempotency_hash' => null,
-                'decided_by' => null,
-                'decided_at' => null,
-            ]);
-            $this->auditProposal($actorId, $proposalId, 'hr.payroll.component_change.proposed', get_object_vars($assignment), [
-                'proposal_type' => 'assignment_archive',
-                'employee_id' => $employeeId,
-                'effective_from' => (string) $assignment->effective_from,
-                'status' => 'draft',
-                'payload' => ['assignment_id' => $assignmentId],
-            ]);
+            $before = get_object_vars($assignment);
+            if ($from <= (string) $assignment->effective_from) {
+                $after = ['status' => 'cancelled'];
+            } else {
+                $after = ['effective_until' => date('Y-m-d', strtotime($from . ' -1 day'))];
+            }
+            $this->connection->update('hr_employee_compensations', $after, ['id' => $assignmentId, 'employee_id' => $employeeId]);
+            $this->audit($actorId, 'hr.payroll.compensation.archived', $assignmentId, $before, $after + ['effective_from' => $from]);
 
-            return $proposalId;
+            return $assignmentId;
         });
     }
 
@@ -506,6 +577,21 @@ final class SalaryAssignmentService
             'event_name' => $event,
             'aggregate_type' => 'salary_component_change',
             'aggregate_id' => $proposalId,
+            'correlation_id' => null,
+            'before_payload' => $before === null ? null : json_encode($before, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+            'after_payload' => json_encode($after, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+            'created_at' => date('Y-m-d H:i:s'),
+        ]);
+    }
+
+    /** @param array<string,mixed>|null $before @param array<string,mixed> $after */
+    private function audit(int $actorId, string $event, int $assignmentId, ?array $before, array $after): void
+    {
+        $this->connection->insert('hr_audit_logs', [
+            'actor_id' => $actorId,
+            'event_name' => $event,
+            'aggregate_type' => 'salary_compensation',
+            'aggregate_id' => $assignmentId,
             'correlation_id' => null,
             'before_payload' => $before === null ? null : json_encode($before, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
             'after_payload' => json_encode($after, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
