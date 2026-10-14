@@ -1,14 +1,38 @@
 # Browser Test Harness
 
-Pemeriksaan browser/visual wajib menggunakan `agent-browser`, satu sesi untuk satu scope rencana
-Markdown. Satu scope boleh mencakup beberapa route yang berada dalam acceptance criteria yang
-sama. Playwright menjadi assertion regresi otomatis tambahan. Sesi Admin disimpan di `.auth/admin.json` dan tidak
-boleh masuk version control.
+Untuk pilot work order payroll #11–#13, suite deterministik TesterArmy `e2e` menjadi jalur
+pass/fail utama. Test rutin hanya memakai aksi locator dan assertion deterministik; jangan
+menambahkan langkah `agent.*` atau konfigurasi provider/model. `agent-browser` dipakai untuk
+acceptance visual/manual yang belum tercakup oleh assertion, seperti penilaian tata letak,
+keyboard/fokus, atau pemeriksaan UX yang memerlukan keputusan manusia.
+
+Suite lama di `tests/browser/` tetap mengikuti workflow yang sudah ada sampai migrasi disetujui
+terpisah: gunakan `agent-browser` untuk acceptance interaktif dan Playwright sebagai regresi
+otomatis tambahan. Satu sesi browser mengikuti satu scope rencana. Sesi Admin disimpan di
+`.auth/admin.json` dan tidak boleh masuk version control.
+
+Runner lokal pilot berada di `development/e2e.config.ts`; aplikasi Laragon harus sudah hidup
+karena runner hanya terhubung ke app dan tidak menyalakan server. Jalankan command dari root
+repository di WSL pada Windows (Node.js 24.8+ atau 22.22.3+):
+
+```bash
+npm --prefix development install
+npm --prefix development run uat:e2e
+```
+
+Perintah menonaktifkan telemetry, membatasi target ke HTTP localhost, memakai satu worker,
+mematikan retry dan replay cache, serta menyimpan hasil di `development/test-results/e2e/`.
+Test rutin tidak memerlukan model. Karena base URL memuat path subfolder Laragon, gunakan route
+relatif tanpa slash awal, misalnya `app.open('HRD-Payroll')`. Jika WSL atau versi Node yang
+disyaratkan belum tersedia, runner berstatus pending; jangan menjalankannya dari Windows native
+atau mengklaim suite lulus. Jangan menjalankan UAT payroll langsung sampai tiket implementasi
+pilot selesai dan sesi UAT dibuka kembali.
 
 ## Definisi test browser
 
-Browser test bukan screenshot test. Screenshot hanya merekam bukti visual dari state yang sudah
-tercapai. Acceptance membutuhkan action UX nyata sampai selesai:
+Untuk action yang dinilai melalui `agent-browser`, browser test bukan screenshot test. Screenshot
+hanya merekam bukti visual dari state yang sudah tercapai. Acceptance membutuhkan action UX nyata
+sampai selesai:
 
 1. buka route HTML dan pastikan actor/permission benar;
 2. click/type/select/submit menggunakan `agent-browser`;
