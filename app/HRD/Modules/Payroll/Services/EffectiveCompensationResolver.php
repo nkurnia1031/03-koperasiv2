@@ -15,12 +15,24 @@ final class EffectiveCompensationResolver
 
     /**
      * @param list<object> $assignments
+     * @param array<string,array{is_enabled:bool,effective_from?:string,actor_id?:int,created_at?:string}> $globalStatuses
      * @return array{items:list<array<string,mixed>>,snapshot:array<string,mixed>,assigned_contribution_categories:array<string,bool>,shortage_base:string,missing_components:list<string>,missing_base_salary:bool,is_complete:bool}
      */
-    public function resolve(object $employee, array $assignments, string $periodStart, ?string $periodEnd = null): array
+    public function resolve(object $employee, array $assignments, string $periodStart, ?string $periodEnd = null, array $globalStatuses = []): array
     {
         $periodEnd ??= $periodStart;
         $assignments = $this->selectPeriodAssignments($assignments, $periodStart, $periodEnd);
+        foreach ($globalStatuses as $code => &$status) {
+            $status['is_enabled'] = $code === 'base_salary' || (bool) ($status['is_enabled'] ?? true);
+        }
+        unset($status);
+        if (!isset($globalStatuses['base_salary'])) {
+            $globalStatuses['base_salary'] = ['is_enabled' => true, 'effective_from' => '1900-01-01', 'actor_id' => 0, 'created_at' => ''];
+        }
+        $assignments = array_values(array_filter($assignments, static function (object $assignment) use ($globalStatuses): bool {
+            $code = (string) ($assignment->component_code ?? '');
+            return !isset($globalStatuses[$code]) || (bool) $globalStatuses[$code]['is_enabled'];
+        }));
         $items = [];
         $assignedContributionCategories = ['bpjs' => false, 'jamsostek' => false];
 
@@ -36,10 +48,12 @@ final class EffectiveCompensationResolver
         $assignedCodes = array_fill_keys(array_column($items, 'component_code'), true);
         $hasBaseSalary = isset($assignedCodes['base_salary'])
             && (bool) array_filter($items, static fn (array $item): bool => $item['component_code'] === 'base_salary' && (float) $item['amount'] > 0);
-        $missingComponents = array_values(array_filter(
-            self::REQUIRED_COMPONENTS,
-            static fn (string $code): bool => !isset($assignedCodes[$code]) || ($code === 'base_salary' && !$hasBaseSalary)
-        ));
+        $missingComponents = array_values(array_filter(self::REQUIRED_COMPONENTS, static function (string $code) use ($assignedCodes, $hasBaseSalary, $globalStatuses): bool {
+            if ($code !== 'base_salary' && isset($globalStatuses[$code]) && !$globalStatuses[$code]['is_enabled']) {
+                return false;
+            }
+            return !isset($assignedCodes[$code]) || ($code === 'base_salary' && !$hasBaseSalary);
+        }));
 
         $snapshotItems = array_map(static function (array $item): array {
             return [
@@ -79,6 +93,7 @@ final class EffectiveCompensationResolver
                 'period_end' => $periodEnd,
                 'items' => $snapshotItems,
                 'assigned_contribution_categories' => $assignedContributionCategories,
+                'global_statuses' => $globalStatuses,
                 'missing_components' => $missingComponents,
                 'is_complete' => $missingComponents === [],
                 'missing_base_salary' => !$hasBaseSalary,

@@ -8,8 +8,12 @@ final class SalaryComponentRepository
 {
     private const ARCHIVE_HISTORY_EVENTS = [
         'hr.payroll.component.archive_cleanup' => ['label' => 'Komponen', 'reference_type' => 'Komponen'],
+        'hr.payroll.component.archived' => ['label' => 'Komponen', 'reference_type' => 'Komponen'],
         'hr.payroll.component_level.archive_cleanup' => ['label' => 'Level komponen', 'reference_type' => 'Level'],
+        'hr.payroll.component.level.archived' => ['label' => 'Level komponen', 'reference_type' => 'Level'],
         'hr.payroll.compensation.archive_cleanup' => ['label' => 'Penugasan', 'reference_type' => 'Penugasan'],
+        'hr.payroll.compensation.archived' => ['label' => 'Penugasan', 'reference_type' => 'Penugasan'],
+        'hr.payroll.component.global_status.changed' => ['label' => 'Status global', 'reference_type' => 'Status'],
         'hr.payroll.component_change.cancelled_cleanup' => ['label' => 'Pengajuan komponen', 'reference_type' => 'Pengajuan'],
         'hr.payroll.component_approval.cancelled_cleanup' => ['label' => 'Approval komponen', 'reference_type' => 'Approval'],
     ];
@@ -110,7 +114,7 @@ SQL) ?: [];
             $aggregateId = (int) ($value('aggregate_id') ?? 0);
             $referenceParts = [];
 
-            if ($eventName === 'hr.payroll.compensation.archive_cleanup' && $employeeId > 0) {
+            if (in_array($eventName, ['hr.payroll.compensation.archive_cleanup', 'hr.payroll.compensation.archived'], true) && $employeeId > 0) {
                 $referenceParts[] = 'Karyawan #' . $employeeId;
             }
             if ($eventName === 'hr.payroll.component_level.archive_cleanup') {
@@ -141,6 +145,12 @@ SQL) ?: [];
                 $beforeStatus = (int) $before['active'] === 1 ? 'active' : 'inactive';
             }
             $afterStatus = $after['status'] ?? null;
+            if ($afterStatus === null && array_key_exists('active', $after)) {
+                $afterStatus = (int) $after['active'] === 1 ? 'active' : 'inactive';
+            }
+            if ($afterStatus === null && array_key_exists('is_enabled', $after)) {
+                $afterStatus = (int) $after['is_enabled'] === 1 ? 'active' : 'inactive';
+            }
             $actorId = (int) ($value('actor_id') ?? 0);
             $migration = trim((string) ($after['migration'] ?? ''));
 
@@ -168,6 +178,54 @@ SQL) ?: [];
         $value = is_object($row) ? ($row->total ?? 0) : (is_array($row) ? ($row['total'] ?? 0) : 0);
 
         return max(0, (int) $value);
+    }
+
+    /** @return array<string,array{component_id:int,is_enabled:bool,effective_from:string,actor_id:int,created_at:string}> */
+    public function globalStatuses(string $asOf): array
+    {
+        $rows = $this->connection->run(
+            "SELECT s.component_id, c.code, s.is_enabled, s.effective_from, s.actor_id, s.created_at
+             FROM hr_salary_component_global_statuses s
+             JOIN hr_salary_components c ON c.id = s.component_id
+             WHERE c.code IN ('base_salary', 'position_allowance', 'attendance_allowance', 'overtime_rate')
+               AND s.effective_from <= ?
+               AND s.id = (
+                   SELECT latest.id FROM hr_salary_component_global_statuses latest
+                   WHERE latest.component_id = s.component_id AND latest.effective_from <= ?
+                   ORDER BY latest.effective_from DESC, latest.id DESC LIMIT 1
+               )
+             ORDER BY c.code",
+            $asOf,
+            $asOf
+        ) ?: [];
+        $statuses = [];
+        foreach ($rows as $row) {
+            $row = is_array($row) ? (object) $row : $row;
+            if (!is_object($row)) {
+                continue;
+            }
+            $statuses[(string) $row->code] = [
+                'component_id' => (int) $row->component_id,
+                'is_enabled' => (int) $row->is_enabled === 1,
+                'effective_from' => (string) $row->effective_from,
+                'actor_id' => (int) $row->actor_id,
+                'created_at' => (string) $row->created_at,
+            ];
+        }
+
+        return $statuses;
+    }
+
+    public function globalStatusForDate(int $componentId, string $asOf): ?object
+    {
+        return $this->first($this->connection->run(
+            'SELECT id, component_id, is_enabled, effective_from, actor_id, created_at
+             FROM hr_salary_component_global_statuses
+             WHERE component_id = ? AND effective_from <= ?
+             ORDER BY effective_from DESC, id DESC LIMIT 1',
+            $componentId,
+            $asOf
+        ));
     }
 
     public function component(int $id): ?object

@@ -27,7 +27,7 @@ final class SalaryComponentServiceTest extends TestCase
         ], 1);
     }
 
-    public function testComponentChangeIsProposedWithoutApplyingCatalogWrite(): void
+    public function testComponentChangeIsSavedDirectlyWithVersionAndAudit(): void
     {
         $connection = new SalaryComponentFakeConnection();
         $service = new SalaryComponentService($connection, new SalaryComponentRepository($connection), new TransactionManager($connection));
@@ -41,15 +41,97 @@ final class SalaryComponentServiceTest extends TestCase
         ], 1);
 
         self::assertSame(101, $id);
-        self::assertSame('hr_salary_component_changes', $connection->inserts[0]['table']);
-        self::assertSame('catalog_create', $connection->inserts[0]['data']['proposal_type']);
-        $payload = json_decode($connection->inserts[0]['data']['payload'], true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame('fixed_monthly', $payload['formula_type']);
-        self::assertSame('monthly', $payload['calculation_basis']);
-        self::assertSame(1, $payload['is_fixed']);
-        self::assertSame('earning', $payload['type']);
-        self::assertSame('hr_audit_logs', $connection->inserts[1]['table']);
-        self::assertSame('hr.payroll.component_change.proposed', $connection->inserts[1]['data']['event_name']);
+        self::assertSame('hr_salary_components', $connection->inserts[0]['table']);
+        self::assertSame('fixed_monthly', $connection->inserts[0]['data']['formula_type']);
+        self::assertSame('monthly', $connection->inserts[0]['data']['calculation_basis']);
+        self::assertSame(1, $connection->inserts[0]['data']['is_fixed']);
+        self::assertSame('earning', $connection->inserts[0]['data']['type']);
+        self::assertSame('hr_salary_component_changes', $connection->inserts[1]['table']);
+        self::assertSame('catalog_version', $connection->inserts[1]['data']['proposal_type']);
+        self::assertSame('approved', $connection->inserts[1]['data']['status']);
+        self::assertSame('hr_audit_logs', $connection->inserts[2]['table']);
+        self::assertSame('hr.payroll.component.catalog.saved', $connection->inserts[2]['data']['event_name']);
+        self::assertSame([], array_filter($connection->inserts, static fn (array $row): bool => $row['table'] === 'hr_salary_component_changes' && $row['data']['proposal_type'] !== 'catalog_version'));
+    }
+
+    public function testComponentSaveReplayReturnsExistingVersionWithoutDuplicateAudit(): void
+    {
+        $connection = new SalaryComponentFakeConnection();
+        $service = new SalaryComponentService($connection, new SalaryComponentRepository($connection), new TransactionManager($connection));
+        $input = [
+            'code' => 'replay_allowance',
+            'name' => 'Tunjangan Replay',
+            'category' => 'other',
+            'effective_from' => '2026-10-01',
+            'idempotency_key' => 'component-save-replay-test',
+        ];
+
+        $firstId = $service->saveComponent($input, 1);
+        $writeCount = count($connection->inserts);
+        $replayedId = $service->saveComponent($input, 1);
+
+        self::assertSame($firstId, $replayedId);
+        self::assertCount($writeCount, $connection->inserts);
+        self::assertCount(1, array_filter($connection->inserts, static fn (array $row): bool => $row['table'] === 'hr_audit_logs'));
+    }
+
+    public function testComponentSaveRejectsReusingIdempotencyKeyForDifferentPayload(): void
+    {
+        $connection = new SalaryComponentFakeConnection();
+        $service = new SalaryComponentService($connection, new SalaryComponentRepository($connection), new TransactionManager($connection));
+        $input = [
+            'code' => 'replay_allowance',
+            'name' => 'Tunjangan Replay',
+            'category' => 'other',
+            'effective_from' => '2026-10-01',
+            'idempotency_key' => 'component-save-replay-test',
+        ];
+        $service->saveComponent($input, 1);
+        $writeCount = count($connection->inserts);
+        $input['name'] = 'Nilai berbeda';
+
+        try {
+            $service->saveComponent($input, 1);
+            self::fail('Kunci yang sama tidak boleh menyimpan payload komponen yang berbeda.');
+        } catch (HrConflictException $exception) {
+            self::assertStringContainsString('idempotensi', $exception->getMessage());
+        }
+
+        self::assertCount($writeCount, $connection->inserts);
+    }
+
+    public function testComponentSaveRejectsReplayingCreateKeyAsEdit(): void
+    {
+        $connection = new SalaryComponentFakeConnection();
+        $service = new SalaryComponentService($connection, new SalaryComponentRepository($connection), new TransactionManager($connection));
+        $input = [
+            'code' => 'replay_create_as_edit',
+            'name' => 'Tunjangan Replay',
+            'category' => 'other',
+            'effective_from' => '2026-10-01',
+            'idempotency_key' => 'component-create-as-edit-test',
+        ];
+
+        $componentId = $service->saveComponent($input, 1);
+        $writeCount = count($connection->inserts);
+        $connection->component = (object) [
+            'id' => $componentId,
+            'code' => $input['code'],
+            'name' => $input['name'],
+            'category' => $input['category'],
+            'deleted_at' => null,
+            'is_system_default' => 0,
+        ];
+        $input['id'] = $componentId;
+
+        try {
+            $service->saveComponent($input, 1);
+            self::fail('Kunci create tidak boleh digunakan ulang sebagai operasi edit.');
+        } catch (HrConflictException $exception) {
+            self::assertStringContainsString('idempotensi', $exception->getMessage());
+        }
+
+        self::assertCount($writeCount, $connection->inserts);
         self::assertSame([], $connection->updates);
     }
 
@@ -68,7 +150,7 @@ final class SalaryComponentServiceTest extends TestCase
         ], 1);
 
         self::assertSame(101, $id);
-        $payload = json_decode($connection->inserts[0]['data']['payload'], true, flags: JSON_THROW_ON_ERROR);
+        $payload = $connection->inserts[0]['data'];
         self::assertSame('hourly_rate', $payload['formula_type']);
         self::assertSame('approved_overtime_hours_previous_month', $payload['quantity_source_code']);
         self::assertSame('hourly', $payload['calculation_basis']);
@@ -106,7 +188,7 @@ final class SalaryComponentServiceTest extends TestCase
             'effective_from' => '2026-10-01',
         ], 1);
 
-        $payload = json_decode($connection->inserts[0]['data']['payload'], true, flags: JSON_THROW_ON_ERROR);
+        $payload = $connection->inserts[0]['data'];
         self::assertSame('percentage', $payload['formula_type']);
         self::assertSame('base_salary', $payload['base_component_code']);
         self::assertSame('component', $payload['calculation_basis']);
@@ -150,8 +232,8 @@ final class SalaryComponentServiceTest extends TestCase
             'effective_from' => '2026-10-01',
         ], 1);
 
-        self::assertSame('hr_salary_component_changes', $connection->inserts[0]['table']);
-        $payload = json_decode($connection->inserts[0]['data']['payload'], true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('hr_salary_components', $connection->inserts[0]['table']);
+        $payload = $connection->inserts[0]['data'];
         self::assertSame('deduction', $payload['type']);
         self::assertSame(1, $payload['include_in_gross_up']);
         self::assertSame([], $connection->updates);
@@ -188,11 +270,9 @@ final class SalaryComponentServiceTest extends TestCase
         ], 1);
 
         self::assertSame(101, $id);
-        self::assertSame('hr_salary_component_changes', $connection->inserts[0]['table']);
-        self::assertSame('catalog_level_create', $connection->inserts[0]['data']['proposal_type']);
-        $payload = json_decode($connection->inserts[0]['data']['payload'], true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame('1250000.50', $payload['amount']);
-        self::assertSame([], $connection->updates);
+        self::assertSame('hr_salary_component_levels', $connection->inserts[0]['table']);
+        self::assertSame('1250000.50', $connection->inserts[0]['data']['amount']);
+        self::assertSame('hr_audit_logs', $connection->inserts[1]['table']);
     }
 
     public function testSystemDefaultComponentCannotBeEditedOrArchived(): void
@@ -220,26 +300,6 @@ final class SalaryComponentServiceTest extends TestCase
 
         $this->expectException(HrConflictException::class);
             $service->archiveComponent(7, '2026-10-01', 1);
-    }
-
-    public function testActiveSystemDefaultCannotCreateRedundantActivationProposal(): void
-    {
-        $connection = new SalaryComponentFakeConnection();
-        $connection->systemDefaultColumnExists = true;
-        $connection->component = (object) [
-            'id' => 7,
-            'code' => 'base_salary',
-            'name' => 'Gaji Pokok',
-            'category' => 'base_salary',
-            'assignment_mode' => 'level',
-            'active' => 1,
-            'is_system_default' => 1,
-            'deleted_at' => null,
-        ];
-        $service = new SalaryComponentService($connection, new SalaryComponentRepository($connection), new TransactionManager($connection));
-
-        $this->expectException(HrConflictException::class);
-        $service->proposeSystemDefaultActivation(7, '2026-10-12', 1);
     }
 
     public function testCatalogExposesPendingComponentChangeState(): void
@@ -296,53 +356,106 @@ final class SalaryComponentServiceTest extends TestCase
         ]], $catalog['pending_catalog_changes']);
     }
 
-    public function testSystemComponentReactivationIsProposedForMakerChecker(): void
+    public function testSystemComponentCanBeDisabledGloballyWithEffectiveDate(): void
     {
         $connection = new SalaryComponentFakeConnection();
         $connection->systemDefaultColumnExists = true;
         $connection->component = (object) [
             'id' => 7,
-            'code' => 'base_salary',
-            'name' => 'Gaji Pokok',
-            'category' => 'base_salary',
+            'code' => 'position_allowance',
+            'name' => 'Tunjangan Jabatan',
+            'category' => 'position_allowance',
             'assignment_mode' => 'level',
-            'active' => 0,
+            'active' => 1,
             'is_system_default' => 1,
             'deleted_at' => null,
         ];
         $service = new SalaryComponentService($connection, new SalaryComponentRepository($connection), new TransactionManager($connection));
 
-        $proposalId = $service->proposeSystemDefaultActivation(7, '2026-10-12', 101);
+        $statusId = $service->setSystemDefaultStatus(7, false, '2026-10-12', 101);
 
-        self::assertSame(101, $proposalId);
-        self::assertSame('hr_salary_component_changes', $connection->inserts[0]['table']);
-        self::assertSame('catalog_system_activate', $connection->inserts[0]['data']['proposal_type']);
-        self::assertSame(101, $connection->inserts[0]['data']['requested_by']);
-        self::assertSame([], $connection->updates, 'The request must not activate the component before approval.');
+        self::assertSame(101, $statusId);
+        self::assertSame('hr_salary_component_global_statuses', $connection->inserts[0]['table']);
+        self::assertSame(0, $connection->inserts[0]['data']['is_enabled']);
+        self::assertSame('2026-10-12', $connection->inserts[0]['data']['effective_from']);
+        self::assertSame('hr.payroll.component.global_status.changed', $connection->inserts[1]['data']['event_name']);
     }
 
-    public function testDraftSystemActivationCanBeRetriedWithoutCreatingAnotherProposal(): void
+    public function testBaseSalaryCannotBeDisabledGlobally(): void
     {
         $connection = new SalaryComponentFakeConnection();
         $connection->systemDefaultColumnExists = true;
-        $connection->draftSystemActivationProposalId = 92;
         $connection->component = (object) [
             'id' => 7,
             'code' => 'base_salary',
             'name' => 'Gaji Pokok',
             'category' => 'base_salary',
             'assignment_mode' => 'level',
-            'active' => 0,
+            'active' => 1,
             'is_system_default' => 1,
             'deleted_at' => null,
         ];
         $service = new SalaryComponentService($connection, new SalaryComponentRepository($connection), new TransactionManager($connection));
 
-        $proposalId = $service->proposeSystemDefaultActivation(7, '2026-10-12', 101);
+        $this->expectException(HrConflictException::class);
+        $service->setSystemDefaultStatus(7, false, '2026-10-12', 101);
+    }
 
-        self::assertSame(92, $proposalId);
-        self::assertSame([], $connection->inserts, 'Retrying submission must reuse the saved draft proposal.');
-        self::assertSame([], $connection->updates, 'Retrying submission must not activate before approval.');
+    public function testFutureRestoreKeepsComponentArchivedUntilItsEffectiveDate(): void
+    {
+        $connection = new SalaryComponentFakeConnection();
+        $connection->systemDefaultColumnExists = true;
+        $connection->component = (object) [
+            'id' => 8,
+            'code' => 'meal_support',
+            'name' => 'Tunjangan Makan',
+            'category' => 'other',
+            'active' => 0,
+            'is_system_default' => 0,
+            'deleted_at' => '2026-01-01 00:00:00',
+        ];
+        $service = new SalaryComponentService($connection, new SalaryComponentRepository($connection), new TransactionManager($connection));
+        $effectiveFrom = date('Y-m-d', strtotime('+10 years'));
+
+        $service->restoreComponent(8, $effectiveFrom, 101);
+
+        self::assertSame([], $connection->updates);
+        self::assertSame('catalog_version', $connection->inserts[0]['data']['proposal_type']);
+        self::assertSame($effectiveFrom, $connection->inserts[0]['data']['effective_from']);
+        $auditPayload = json_decode((string) $connection->inserts[1]['data']['after_payload'], true);
+        self::assertSame(1, $auditPayload['component']['active'] ?? null);
+    }
+
+    public function testFutureLevelRestoreKeepsLevelArchivedUntilItsEffectiveDate(): void
+    {
+        $connection = new SalaryComponentFakeConnection();
+        $connection->systemDefaultColumnExists = true;
+        $connection->component = (object) [
+            'id' => 9,
+            'code' => 'meal_support',
+            'name' => 'Tunjangan Makan',
+            'category' => 'other',
+            'active' => 1,
+            'is_system_default' => 0,
+            'deleted_at' => null,
+        ];
+        $connection->level = (object) [
+            'id' => 12,
+            'component_id' => 9,
+            'level_code' => 'staff',
+            'level_name' => 'Staf',
+            'amount' => '100000.00',
+            'active' => 0,
+            'deleted_at' => '2026-01-01 00:00:00',
+        ];
+        $service = new SalaryComponentService($connection, new SalaryComponentRepository($connection), new TransactionManager($connection));
+        $effectiveFrom = date('Y-m-d', strtotime('+10 years'));
+
+        $service->restoreLevel(12, $effectiveFrom, 101);
+
+        self::assertSame([], $connection->updates);
+        self::assertSame('hr.payroll.component.level.restored', $connection->inserts[0]['data']['event_name']);
+        self::assertStringContainsString($effectiveFrom, (string) $connection->inserts[0]['data']['after_payload']);
     }
 
     public function testLevelsOfSystemDefaultComponentsAreLocked(): void
@@ -384,6 +497,7 @@ final class SalaryComponentFakeConnection
     public ?object $level = null;
     public bool $systemDefaultColumnExists = false;
     public ?int $draftSystemActivationProposalId = null;
+    public ?object $catalogVersionByIdempotencyKey = null;
     /** @var list<object> */
     public array $pendingComponentChanges = [];
 
@@ -399,6 +513,9 @@ final class SalaryComponentFakeConnection
             return $this->draftSystemActivationProposalId === null
                 ? []
                 : [(object) ['id' => $this->draftSystemActivationProposalId]];
+        }
+        if (str_contains($sql, 'FROM hr_salary_component_changes WHERE idempotency_key=?')) {
+            return $this->catalogVersionByIdempotencyKey === null ? [] : [$this->catalogVersionByIdempotencyKey];
         }
         if (str_contains($sql, 'FROM hr_salary_components c WHERE c.id = ?')) {
             return $this->component ? [$this->component] : [];
@@ -432,6 +549,11 @@ final class SalaryComponentFakeConnection
     public function insert(string $table, array $data): void
     {
         $this->inserts[] = ['table' => $table, 'data' => $data];
+        if ($table === 'hr_salary_component_changes'
+            && ($data['proposal_type'] ?? null) === 'catalog_version'
+            && ($data['idempotency_key'] ?? null) !== null) {
+            $this->catalogVersionByIdempotencyKey = (object) array_merge($data, ['id' => $this->lastInsertId()]);
+        }
     }
 
     public function update(string $table, array $data, array $where): void

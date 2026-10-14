@@ -43,6 +43,39 @@ final class PayrollRepository
     public function components():array{return $this->connection->run('SELECT code,name,type,taxable,is_fixed,active FROM hr_salary_components WHERE deleted_at IS NULL ORDER BY type DESC,id')?:[];}
     public function activePolicy(string $date):?object{return $this->policy($date);}
     public function employees():array{return $this->connection->run("SELECT id,idAnggota,employee_number,ptkp_status FROM hr_employees WHERE deleted_at IS NULL AND employment_status='active' ORDER BY id")?:[];}
+    /** @return array<string,array{is_enabled:bool,effective_from:string,actor_id:int,created_at:string}> */
+    public function globalComponentStatuses(string $asOf): array
+    {
+        $rows = $this->connection->run(
+            "SELECT c.code, s.is_enabled, s.effective_from, s.actor_id, s.created_at
+             FROM hr_salary_component_global_statuses s
+             JOIN hr_salary_components c ON c.id=s.component_id
+             WHERE c.code IN ('base_salary','position_allowance','attendance_allowance','overtime_rate')
+               AND s.effective_from<=?
+               AND s.id=(SELECT latest.id FROM hr_salary_component_global_statuses latest
+                         WHERE latest.component_id=s.component_id AND latest.effective_from<=?
+                         ORDER BY latest.effective_from DESC,latest.id DESC LIMIT 1)
+             ORDER BY c.code",
+            $asOf,
+            $asOf
+        ) ?: [];
+        $statuses = [];
+        foreach ($rows as $row) {
+            $row = is_array($row) ? (object) $row : $row;
+            if (!is_object($row)) {
+                continue;
+            }
+            $statuses[(string) $row->code] = [
+                'is_enabled' => (int) $row->is_enabled === 1,
+                'effective_from' => (string) $row->effective_from,
+                'actor_id' => (int) $row->actor_id,
+                'created_at' => (string) $row->created_at,
+            ];
+        }
+
+        return $statuses;
+    }
+
     /** @return list<object> */
     public function effectiveCompensations(int $employeeId, string $periodStart, ?string $periodEnd = null): array
     {

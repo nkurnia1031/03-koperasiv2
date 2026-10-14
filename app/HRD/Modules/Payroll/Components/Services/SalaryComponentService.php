@@ -47,6 +47,7 @@ final class SalaryComponentService
         return [
             'components' => $this->repository->components($includeArchived),
             'levels' => $this->repository->levels(null, $includeArchived),
+            'global_statuses' => $this->repository->globalStatuses(date('Y-m-d')),
             'pending_component_changes' => $pendingComponents,
             'pending_catalog_changes' => $pendingCatalogChanges,
         ];
@@ -131,6 +132,7 @@ final class SalaryComponentService
             if ($baseComponent === null || $baseComponent->deleted_at !== null) {
                 throw new HrValidationException('Komponen dasar persentase tidak ditemukan.', ['base_component_code' => ['Pilih komponen dasar yang tersedia.']]);
             }
+            $this->assertAcyclicPercentageBase($code, $baseComponentCode);
         } elseif ($baseComponentCode !== '') {
             throw new HrValidationException('Rumus ini tidak menggunakan komponen dasar persentase.', ['base_component_code' => ['Kosongkan komponen dasar untuk rumus selain persentase.']]);
         }
@@ -171,18 +173,66 @@ final class SalaryComponentService
         ];
         $key = $this->idempotencyKey($input['idempotency_key'] ?? null);
         $before = $existing ? $this->auditData($existing) : null;
+        $storedIdempotencyKey = $key === null ? null : hash('sha256', $key);
+        $versionPayload = $data;
+        unset($versionPayload['id'], $versionPayload['is_system_default']);
+        $idempotencyHash = hash('sha256', json_encode(
+            [
+                'operation' => $id === null ? 'create' : 'edit',
+                'requested_component_id' => $id,
+                'effective_from' => $effectiveFrom,
+                'component_code' => $code,
+                'payload' => $versionPayload,
+            ],
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
+        ));
 
-        return $this->stageProposal(
-            $existing ? 'catalog_update' : 'catalog_create',
+        return (int) $this->transactions->run(function () use (
             $id,
-            $code,
-            null,
-            $effectiveFrom,
             $data,
+            $effectiveFrom,
             $before,
             $actorId,
-            $key
-        );
+            $key,
+            $storedIdempotencyKey,
+            $idempotencyHash
+        ): int {
+            if ($storedIdempotencyKey !== null) {
+                $previous = $this->changes->byIdempotencyKey($storedIdempotencyKey);
+                if ($previous !== null) {
+                    $previousComponentId = (int) ($previous->component_id ?? 0);
+                    $sameRequest = (string) ($previous->proposal_type ?? '') === 'catalog_version'
+                        && (string) ($previous->component_code ?? '') === (string) $data['code']
+                        && (string) ($previous->effective_from ?? '') === $effectiveFrom
+                        && ($id === null || $previousComponentId === $id)
+                        && $previousComponentId > 0
+                        && hash_equals((string) ($previous->idempotency_hash ?? ''), $idempotencyHash);
+                    if (!$sameRequest) {
+                        throw new HrConflictException('Kunci idempotensi sudah digunakan untuk perubahan komponen yang berbeda.');
+                    }
+
+                    return $previousComponentId;
+                }
+            }
+            if ($this->repository->componentByCode((string) $data['code'], $id)) {
+                throw new HrConflictException('Kode komponen gaji sudah digunakan.');
+            }
+
+            if ($id === null) {
+                unset($data['id']);
+                $data['is_system_default'] = 0;
+                $this->connection->insert('hr_salary_components', $data);
+                $componentId = (int) $this->connection->lastInsertId();
+            } else {
+                unset($data['id'], $data['is_system_default']);
+                $this->connection->update('hr_salary_components', $data, ['id' => $id]);
+                $componentId = $id;
+            }
+
+            $this->saveCatalogVersion($componentId, $effectiveFrom, $before, $data, $actorId, $key, $idempotencyHash);
+
+            return $componentId;
+        });
     }
 
     public function saveLevel(array $input, int $actorId): int
@@ -242,17 +292,26 @@ final class SalaryComponentService
             'deleted_at' => null,
         ];
 
-        return $this->stageProposal(
-            $existing ? 'catalog_level_update' : 'catalog_level_create',
-            $componentId,
-            (string) $component->code,
-            null,
-            $from,
-            $payload,
-            $existing ? $this->auditData($existing) : null,
-            $actorId,
-            $this->idempotencyKey($input['idempotency_key'] ?? null)
-        );
+        if ($this->repository->overlappingLevel($componentId, $code, $from, $until, $id)) {
+            throw new HrConflictException('Rentang tanggal level bertumpang tindih dengan versi yang sudah ada.');
+        }
+        $before = $existing ? $this->auditData($existing) : null;
+
+        return (int) $this->transactions->run(function () use ($id, $payload, $actorId, $before, $from): int {
+            if ($id === null) {
+                unset($payload['id']);
+                $this->connection->insert('hr_salary_component_levels', $payload);
+                $levelId = (int) $this->connection->lastInsertId();
+            } else {
+                unset($payload['id'], $payload['component_id']);
+                $this->connection->update('hr_salary_component_levels', $payload, ['id' => $id]);
+                $levelId = $id;
+            }
+            $after = $payload + ['id' => $levelId];
+            $this->audit($actorId, 'hr.payroll.component.level.saved', $levelId, $before, ['effective_from' => $from, 'level' => $after], 'salary_component_level');
+
+            return $levelId;
+        });
     }
 
     public function archiveComponent(int $id, string $effectiveFrom, int $actorId): int
@@ -266,11 +325,19 @@ final class SalaryComponentService
         }
         $from = $this->date($effectiveFrom, 'effective_from');
 
-        return $this->stageProposal(
-            'catalog_archive', $id, (string) $component->code, null, $from,
-            ['id' => $id, 'active' => 0, 'deleted_at' => 'archived'],
-            $this->auditData($component), $actorId, null
-        );
+        $before = $this->auditData($component);
+        $deletedAt = $from . ' 00:00:00';
+        $after = ['id' => $id, 'active' => 0, 'deleted_at' => $deletedAt];
+
+        return (int) $this->transactions->run(function () use ($id, $component, $from, $deletedAt, $before, $after, $actorId): int {
+            if ($from <= date('Y-m-d')) {
+                $this->connection->update('hr_salary_components', ['active' => 0, 'deleted_at' => $deletedAt], ['id' => $id]);
+            }
+            $this->saveCatalogVersion($id, $from, $before, array_merge($this->auditData($component), $after), $actorId, null);
+            $this->audit($actorId, 'hr.payroll.component.archived', $id, $before, $after + ['effective_from' => $from]);
+
+            return $id;
+        });
     }
 
     public function restoreComponent(int $id, string $effectiveFrom, int $actorId): int
@@ -287,39 +354,56 @@ final class SalaryComponentService
         }
         $from = $this->date($effectiveFrom, 'effective_from');
 
-        return $this->stageProposal(
-            'catalog_restore', $id, (string) $component->code, null, $from,
-            ['id' => $id, 'active' => 1, 'deleted_at' => null],
-            $this->auditData($component), $actorId, null
-        );
+        $before = $this->auditData($component);
+        $after = array_merge($before, ['id' => $id, 'active' => 1, 'deleted_at' => null]);
+
+        return (int) $this->transactions->run(function () use ($id, $from, $before, $after, $actorId): int {
+            if ($from <= date('Y-m-d')) {
+                $this->connection->update('hr_salary_components', ['active' => 1, 'deleted_at' => null], ['id' => $id]);
+            }
+            $this->saveCatalogVersion($id, $from, $before, $after, $actorId, null);
+            $this->audit($actorId, 'hr.payroll.component.restored', $id, $before, $after + ['effective_from' => $from]);
+
+            return $id;
+        });
     }
 
-    public function proposeSystemDefaultActivation(int $id, string $effectiveFrom, int $actorId): int
+    public function setSystemDefaultStatus(int $id, bool $enabled, string $effectiveFrom, int $actorId): int
     {
         $component = $this->repository->component($id);
         if ($component === null || ((int) ($component->is_system_default ?? 0) !== 1 && !in_array((string) $component->code, SalaryComponentFormulaCatalog::protectedComponentCodes(), true))) {
             throw new HrValidationException('Komponen bawaan sistem tidak ditemukan.');
         }
-        if ((int) $component->active === 1 && $component->deleted_at === null) {
-            throw new HrConflictException('Komponen wajib sistem sudah aktif.');
+        if ((string) $component->code === 'base_salary' && !$enabled) {
+            throw new HrConflictException('Gaji Pokok selalu aktif dan tidak dapat dinonaktifkan.');
         }
         $from = $this->date($effectiveFrom, 'effective_from');
-        $draftProposalId = $this->changes->draftSystemActivationProposalId($id);
-        if ($draftProposalId !== null) {
-            return $draftProposalId;
+        $before = $this->repository->globalStatusForDate($id, $from);
+        $beforePayload = $before === null ? null : [
+            'is_enabled' => (int) $before->is_enabled,
+            'effective_from' => (string) $before->effective_from,
+        ];
+        if ($before !== null && (int) $before->is_enabled === (int) $enabled) {
+            throw new HrConflictException('Status global komponen sudah sesuai pada tanggal efektif tersebut.');
         }
 
-        return $this->stageProposal(
-            'catalog_system_activate',
-            $id,
-            (string) $component->code,
-            null,
-            $from,
-            ['id' => $id, 'active' => 1, 'deleted_at' => null],
-            $this->auditData($component),
-            $actorId,
-            null
-        );
+        return (int) $this->transactions->run(function () use ($id, $component, $enabled, $from, $beforePayload, $actorId): int {
+            $this->connection->insert('hr_salary_component_global_statuses', [
+                'component_id' => $id,
+                'is_enabled' => $enabled ? 1 : 0,
+                'effective_from' => $from,
+                'actor_id' => $actorId,
+            ]);
+            $statusId = (int) $this->connection->lastInsertId();
+            $this->audit($actorId, 'hr.payroll.component.global_status.changed', $id, $beforePayload, [
+                'component_code' => (string) $component->code,
+                'is_enabled' => $enabled,
+                'effective_from' => $from,
+                'status_record_id' => $statusId,
+            ]);
+
+            return $statusId;
+        });
     }
 
     public function archiveLevel(int $id, string $effectiveFrom, int $actorId): int
@@ -334,12 +418,18 @@ final class SalaryComponentService
             throw new HrValidationException('Komponen untuk level tidak ditemukan.');
         }
 
-        return $this->stageProposal(
-            'catalog_level_archive', (int) $component->id, (string) $component->code, null,
-            $this->date($effectiveFrom, 'effective_from'),
-            ['id' => $id, 'active' => 0, 'deleted_at' => 'archived'],
-            $this->auditData($level), $actorId, null
-        );
+        $from = $this->date($effectiveFrom, 'effective_from');
+        $before = $this->auditData($level);
+        $after = ['active' => 0, 'deleted_at' => $from . ' 00:00:00'];
+
+        return (int) $this->transactions->run(function () use ($id, $from, $before, $after, $actorId): int {
+            if ($from <= date('Y-m-d')) {
+                $this->connection->update('hr_salary_component_levels', $after, ['id' => $id]);
+            }
+            $this->audit($actorId, 'hr.payroll.component.level.archived', $id, $before, $after + ['effective_from' => $from], 'salary_component_level');
+
+            return $id;
+        });
     }
 
     public function restoreLevel(int $id, string $effectiveFrom, int $actorId): int
@@ -354,12 +444,18 @@ final class SalaryComponentService
             throw new HrValidationException('Komponen untuk level tidak ditemukan.');
         }
 
-        return $this->stageProposal(
-            'catalog_level_restore', (int) $component->id, (string) $component->code, null,
-            $this->date($effectiveFrom, 'effective_from'),
-            ['id' => $id, 'active' => 1, 'deleted_at' => null],
-            $this->auditData($level), $actorId, null
-        );
+        $from = $this->date($effectiveFrom, 'effective_from');
+        $before = $this->auditData($level);
+        $after = ['active' => 1, 'deleted_at' => null];
+
+        return (int) $this->transactions->run(function () use ($id, $from, $before, $after, $actorId): int {
+            if ($from <= date('Y-m-d')) {
+                $this->connection->update('hr_salary_component_levels', $after, ['id' => $id]);
+            }
+            $this->audit($actorId, 'hr.payroll.component.level.restored', $id, $before, $after + ['effective_from' => $from], 'salary_component_level');
+
+            return $id;
+        });
     }
 
     private function audit(int $actorId, string $event, int $aggregateId, ?array $before, array $after, string $aggregateType = 'salary_component'): void
@@ -374,6 +470,55 @@ final class SalaryComponentService
             'after_payload' => json_encode($after, JSON_UNESCAPED_UNICODE),
             'created_at' => date('Y-m-d H:i:s'),
         ]);
+    }
+
+    /** @param array<string,mixed>|null $before @param array<string,mixed> $after */
+    private function saveCatalogVersion(int $componentId, string $effectiveFrom, ?array $before, array $after, int $actorId, ?string $idempotencyKey, ?string $idempotencyHash = null): void
+    {
+        $versionNo = $this->changes->nextCatalogVersion($componentId);
+        $versionPayload = $after;
+        unset($versionPayload['id'], $versionPayload['is_system_default']);
+        $recordedAt = date('Y-m-d H:i:s');
+        $this->connection->insert('hr_salary_component_changes', [
+            'proposal_type' => 'catalog_version',
+            'component_id' => $componentId,
+            'component_code' => (string) ($after['code'] ?? ''),
+            'employee_id' => null,
+            'version_no' => $versionNo,
+            'effective_from' => $effectiveFrom,
+            'before_payload' => $before === null ? null : json_encode($before, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+            'payload' => json_encode($versionPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+            'source_proposal_id' => null,
+            'status' => 'approved',
+            'requested_by' => $actorId,
+            'workflow_request_id' => null,
+            'idempotency_key' => $idempotencyKey === null ? null : hash('sha256', $idempotencyKey),
+            'idempotency_hash' => $idempotencyKey === null ? null : $idempotencyHash,
+            'decided_by' => $actorId,
+            'decided_at' => $recordedAt,
+        ]);
+        $this->audit($actorId, 'hr.payroll.component.catalog.saved', $componentId, $before, [
+            'effective_from' => $effectiveFrom,
+            'version_no' => $versionNo,
+            'component' => $versionPayload,
+        ]);
+    }
+
+    private function assertAcyclicPercentageBase(string $componentCode, string $baseComponentCode): void
+    {
+        $seen = [];
+        $currentCode = $baseComponentCode;
+        while ($currentCode !== '') {
+            if ($currentCode === $componentCode) {
+                throw new HrValidationException('Rumus persentase membentuk siklus.', ['base_component_code' => ['Pilih komponen dasar yang tidak bergantung kembali pada komponen ini.']]);
+            }
+            if (isset($seen[$currentCode])) {
+                throw new HrValidationException('Rantai komponen dasar sudah memiliki siklus.', ['base_component_code' => ['Perbaiki rantai formula komponen dasar sebelum menyimpan.']]);
+            }
+            $seen[$currentCode] = true;
+            $base = $this->repository->componentByCode($currentCode);
+            $currentCode = trim((string) ($base->base_component_code ?? ''));
+        }
     }
 
     /** @param array<string,mixed> $payload */

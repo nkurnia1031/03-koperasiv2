@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace app\HRD\Modules\Payroll\Components\Controllers;
 
 use app\DB;
-use app\HRD\Contracts\HrConflictException;
+use app\HRD\Contracts\HrValidationException;
 use app\HRD\Http\HrdController;
 use app\HRD\Modules\Payroll\Components\SalaryComponentFormulaCatalog;
 use app\HRD\Modules\Payroll\Components\Repositories\SalaryComponentRepository;
-use app\HRD\Modules\Payroll\Components\Repositories\SalaryComponentChangeRepository;
 use app\HRD\Modules\Payroll\Components\Services\SalaryComponentService;
-use app\HRD\Modules\Payroll\Components\Services\SalaryComponentChangeWorkflow;
 use app\HRD\Modules\Payroll\Tax\Repositories\TaxBracketRepository;
 use app\HRD\Modules\Payroll\Tax\Services\TaxBracketService;
 use app\HRD\Modules\Identity\Services\RbacPermissionGate;
@@ -59,6 +57,7 @@ final class SalaryComponentController extends HrdController
         $catalog['client_catalog'] = [
             'components' => $catalog['components'],
             'levels' => $catalog['levels'],
+            'global_statuses' => $catalog['global_statuses'],
             'pending_component_changes' => $catalog['pending_component_changes'],
             'pending_catalog_changes' => $catalog['pending_catalog_changes'],
             'can_access_approval' => $catalog['canAccessApproval'],
@@ -139,114 +138,85 @@ final class SalaryComponentController extends HrdController
     public function SaveComponent(mixed $request = null, mixed $session = null, mixed $blade = null): array
     {
         $actorId = $this->actorId($session);
-        $proposalId = $this->service()->saveComponent($this->input($request), $actorId);
-        $submission = $this->submitChange($proposalId, $actorId);
+        $componentId = $this->service()->saveComponent($this->input($request), $actorId);
 
-        return (new JsonResponder())->success(['proposal_id' => $proposalId] + $submission, $this->submissionMessage($submission['status']));
+        return (new JsonResponder())->success(['component_id' => $componentId], 'Komponen gaji berhasil disimpan langsung.');
     }
 
     public function SaveLevel(mixed $request = null, mixed $session = null, mixed $blade = null): array
     {
         $actorId = $this->actorId($session);
-        $proposalId = $this->service()->saveLevel($this->input($request), $actorId);
-        $submission = $this->submitChange($proposalId, $actorId);
+        $levelId = $this->service()->saveLevel($this->input($request), $actorId);
 
-        return (new JsonResponder())->success(['proposal_id' => $proposalId] + $submission, $this->submissionMessage($submission['status']));
+        return (new JsonResponder())->success(['level_id' => $levelId], 'Level komponen berhasil disimpan langsung.');
     }
 
     public function ArchiveComponent(mixed $request = null, mixed $session = null, mixed $blade = null): array
     {
         $actorId = $this->actorId($session);
-        $proposalId = $this->service()->archiveComponent(
+        $componentId = $this->service()->archiveComponent(
             (int) ($this->value($request, 'id') ?? 0),
             (string) ($this->value($request, 'effective_from') ?? ''),
             $actorId
         );
-        $submission = $this->submitChange($proposalId, $actorId);
-
-        return (new JsonResponder())->success(['proposal_id' => $proposalId] + $submission, $this->submissionMessage($submission['status']));
+        return (new JsonResponder())->success(['component_id' => $componentId], 'Komponen berhasil diarsipkan sesuai tanggal efektif.');
     }
 
     public function RestoreComponent(mixed $request = null, mixed $session = null, mixed $blade = null): array
     {
         $actorId = $this->actorId($session);
-        $proposalId = $this->service()->restoreComponent(
+        $componentId = $this->service()->restoreComponent(
             (int) ($this->value($request, 'id') ?? 0),
             (string) ($this->value($request, 'effective_from') ?? ''),
             $actorId
         );
-        $submission = $this->submitChange($proposalId, $actorId);
-
-        return (new JsonResponder())->success(['proposal_id' => $proposalId] + $submission, $this->submissionMessage($submission['status']));
+        return (new JsonResponder())->success(['component_id' => $componentId], 'Komponen berhasil dipulihkan sesuai tanggal efektif.');
     }
 
     public function ToggleSystemComponent(mixed $request = null, mixed $session = null, mixed $blade = null): array
     {
         $input = $this->input($request);
-        $active = filter_var($input['active'] ?? false, FILTER_VALIDATE_BOOLEAN);
-        if (!$active) {
-            throw new HrConflictException('Komponen wajib sistem selalu aktif dan tidak dapat dinonaktifkan.');
+        if (!array_key_exists('active', $input)) {
+            throw new HrValidationException('Status komponen wajib dipilih.', ['active' => ['Pilih status aktif atau nonaktif.']]);
         }
-
+        $active = filter_var($input['active'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        if (!is_bool($active)) {
+            throw new HrValidationException('Status komponen tidak valid.', ['active' => ['Kirim nilai true atau false.']]);
+        }
         $actorId = $this->actorId($session);
-        $proposalId = $this->service()->proposeSystemDefaultActivation(
+        $statusId = $this->service()->setSystemDefaultStatus(
             (int) ($input['id'] ?? 0),
-            date('Y-m-d'),
+            $active,
+            (string) ($input['effective_from'] ?? ''),
             $actorId
         );
-        $submission = $this->submitChange($proposalId, $actorId);
 
         return (new JsonResponder())->success(
-            ['proposal_id' => $proposalId] + $submission,
-            $this->submissionMessage($submission['status'])
-        );
-    }
-
-    public function SubmitDraftComponentChange(mixed $request = null, mixed $session = null, mixed $blade = null): array
-    {
-        $proposalId = (int) ($this->value($request, 'proposal_id') ?? 0);
-        if ($proposalId <= 0) {
-            throw new HrConflictException('Draf perubahan komponen tidak ditemukan.');
-        }
-        $changes = new SalaryComponentChangeRepository(DB::con());
-        $proposal = $changes->proposal($proposalId);
-        if ($proposal === null || !str_starts_with((string) ($proposal->proposal_type ?? ''), 'catalog_')) {
-            throw new HrConflictException('Proposal bukan perubahan katalog komponen.');
-        }
-
-        $actorId = $this->actorId($session);
-        $submission = $this->submitChange($proposalId, $actorId);
-
-        return (new JsonResponder())->success(
-            ['proposal_id' => $proposalId] + $submission,
-            $this->submissionMessage($submission['status'])
+            ['status_id' => $statusId, 'is_enabled' => $active],
+            $active ? 'Komponen wajib diaktifkan pada tanggal efektif.' : 'Komponen wajib dinonaktifkan pada tanggal efektif.'
         );
     }
 
     public function ArchiveLevel(mixed $request = null, mixed $session = null, mixed $blade = null): array
     {
         $actorId = $this->actorId($session);
-        $proposalId = $this->service()->archiveLevel(
+        $levelId = $this->service()->archiveLevel(
             (int) ($this->value($request, 'id') ?? 0),
             (string) ($this->value($request, 'effective_from') ?? ''),
             $actorId
         );
-        $submission = $this->submitChange($proposalId, $actorId);
-
-        return (new JsonResponder())->success(['proposal_id' => $proposalId] + $submission, $this->submissionMessage($submission['status']));
+        return (new JsonResponder())->success(['level_id' => $levelId], 'Level komponen berhasil diarsipkan sesuai tanggal efektif.');
     }
 
     public function RestoreLevel(mixed $request = null, mixed $session = null, mixed $blade = null): array
     {
         $actorId = $this->actorId($session);
-        $proposalId = $this->service()->restoreLevel(
+        $levelId = $this->service()->restoreLevel(
             (int) ($this->value($request, 'id') ?? 0),
             (string) ($this->value($request, 'effective_from') ?? ''),
             $actorId
         );
-        $submission = $this->submitChange($proposalId, $actorId);
-
-        return (new JsonResponder())->success(['proposal_id' => $proposalId] + $submission, $this->submissionMessage($submission['status']));
+        return (new JsonResponder())->success(['level_id' => $levelId], 'Level komponen berhasil dipulihkan sesuai tanggal efektif.');
     }
 
     private function service(): SalaryComponentService
@@ -258,38 +228,6 @@ final class SalaryComponentController extends HrdController
             new SalaryComponentRepository($connection),
             new TransactionManager($connection)
         );
-    }
-
-    /** @return array{workflow_request_id:int,status:string,proposal_type:string,component_id:?int,component_code:string} */
-    private function submitChange(int $proposalId, int $actorId): array
-    {
-        $connection = DB::con();
-        $changes = new SalaryComponentChangeRepository($connection);
-
-        $requestId = (new SalaryComponentChangeWorkflow(
-            $connection,
-            $changes
-        ))->submit($proposalId, $actorId);
-        $proposal = $changes->proposal($proposalId);
-
-        return [
-            'workflow_request_id' => $requestId,
-            'status' => (string) ($proposal->status ?? 'submitted'),
-            'proposal_type' => (string) ($proposal->proposal_type ?? ''),
-            'component_id' => isset($proposal->component_id) ? (int) $proposal->component_id : null,
-            'component_code' => (string) ($proposal->component_code ?? ''),
-        ];
-    }
-
-    private function submissionMessage(string $status): string
-    {
-        return match ($status) {
-            'submitted' => 'Perubahan menunggu pemeriksaan Bendahara dan persetujuan Pimpinan.',
-            'approved' => 'Perubahan ini sudah disetujui sebelumnya.',
-            'rejected' => 'Perubahan ini sudah ditolak sebelumnya.',
-            'returned' => 'Perubahan ini sudah dikembalikan sebelumnya.',
-            default => 'Status proposal perubahan tercatat.',
-        };
     }
 
     /** @param array<string,array{proposal_id:int,proposal_type:string,status:string,requested_by:int}> $pending */

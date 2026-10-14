@@ -6,6 +6,8 @@
 
     const csrf = page.dataset.csrf || '';
     const catalog = window.KJPPT_SALARY_CATALOG || { components: [], levels: [] };
+    const catalogApi = page.dataset.catalogApi || 'HRD-Payroll-Components-Api';
+    const taxApi = page.dataset.taxApi || 'HRD-Payroll-Tax-Brackets-Api';
     catalog.pending_component_changes = catalog.pending_component_changes || {};
     catalog.pending_catalog_changes = catalog.pending_catalog_changes || [];
     catalog.can_access_approval = Boolean(catalog.can_access_approval);
@@ -199,6 +201,11 @@
         const parsed = new Date(value + 'T00:00:00');
         if (Number.isNaN(parsed.getTime())) return value;
         return new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(parsed);
+    }
+
+    function todayLocal() {
+        const today = new Date();
+        return [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
     }
 
     function showMessage(type, text) {
@@ -431,8 +438,83 @@
             + (details.length ? '<small>' + details.map(escapeHtml).join(' / ') + '</small>' : '');
     }
 
-    function overviewGroup(title, items) {
-        return '<section class="kj-overview-mobile-group"><h4>' + escapeHtml(title) + '</h4>' + overviewComponents(items) + '</section>';
+    function overviewMetric(metric) {
+        metric = metric || {};
+        const count = Number(metric.count || 0);
+        const monthlyCount = Number(metric.monthly_count || 0);
+        const variableCount = Number(metric.variable_count || 0);
+        return '<strong>' + count + ' komponen</strong>'
+            + (monthlyCount ? '<small>' + escapeHtml(money(metric.monthly_total || 0)) + ' nominal bulanan</small>' : '')
+            + (variableCount ? '<small>' + variableCount + ' tarif/formula variabel</small>' : '')
+            + (count === 0 ? '<small class="text-muted">Belum ada</small>' : '');
+    }
+
+    function overviewDetailTarget(employeeId, mobile) {
+        return 'payroll-component-detail-' + Number(employeeId) + (mobile ? '-mobile' : '');
+    }
+
+    function overviewAction(employee) {
+        const id = Number(employee.id);
+        return '<button type="button" class="btn btn-sm btn-outline-secondary toggle-employee-detail" data-employee-id="' + id + '" data-detail-target="' + overviewDetailTarget(id, false) + '" aria-expanded="false">Rincian</button>'
+            + (canManageAssignments ? ' <button type="button" class="btn btn-sm btn-outline-info edit-employee-components" data-employee-id="' + id + '" aria-label="Atur komponen untuk ' + escapeHtml(employee.nama) + '">Atur</button>' : '');
+    }
+
+    function renderEmployeeDetails(employeeId, data) {
+        const employee = data.employee || {};
+        const assignments = Array.isArray(data.assignments) ? data.assignments : [];
+        if (!assignments.length) return '<p class="kj-detail-empty mb-0">Belum ada assignment komponen untuk karyawan ini.</p>';
+        const todayValue = todayLocal();
+        const protectedCodes = ['base_salary', 'position_allowance', 'attendance_allowance', 'overtime_rate'];
+        return '<div class="kj-employee-detail-heading"><div><strong>' + escapeHtml(employee.nama || 'Rincian komponen') + '</strong><small>Rumus, nilai assignment, masa berlaku, dan status.</small></div>'
+            + (canManageAssignments ? '<button type="button" class="btn btn-sm btn-outline-info edit-employee-components" data-employee-id="' + Number(employeeId) + '">Ubah assignment</button>' : '')
+            + '</div><div class="kj-employee-detail-list">' + assignments.map(function (item) {
+                const status = String(item.status || '') === 'active' ? 'Aktif' : 'Diarsipkan';
+                const active = String(item.status || '') === 'active';
+                const canArchive = canManageAssignments && active && protectedCodes.indexOf(String(item.component_code || '')) < 0;
+                const effective = dateLabel(item.effective_from || '') + (item.effective_until ? ' s.d. ' + dateLabel(item.effective_until) : ' seterusnya');
+                const editAction = canManageAssignments && active
+                    ? '<button type="button" class="btn btn-sm btn-outline-info edit-employee-assignment" data-employee-id="' + Number(employeeId) + '" data-assignment-id="' + Number(item.id) + '" aria-label="Ubah ' + escapeHtml(assignmentName(item)) + '">Ubah</button>'
+                    : '';
+                const archiveAction = canArchive
+                    ? '<div class="kj-assignment-archive-action"><label>Tidak berlaku mulai <input class="form-control form-control-sm assignment-archive-date" type="date" value="' + todayValue + '" required></label><button type="button" class="btn btn-sm btn-outline-danger archive-employee-assignment" data-employee-id="' + Number(employeeId) + '" data-assignment-id="' + Number(item.id) + '">Arsipkan</button></div>'
+                    : '';
+                const action = editAction || archiveAction
+                    ? '<div class="kj-assignment-actions">' + editAction + archiveAction + '</div>'
+                    : '';
+                return '<article class="kj-employee-detail-item"><div class="kj-employee-detail-main"><div><strong>' + escapeHtml(assignmentName(item)) + '</strong><small>' + escapeHtml(formulaDescription(item)) + '</small><small>Efektif ' + escapeHtml(effective) + ' · ' + escapeHtml(status) + '</small></div><b>' + escapeHtml(assignmentValue(item)) + '</b></div>' + action + '</article>';
+            }).join('') + '</div>';
+    }
+
+    async function loadEmployeeDetails(employeeId, container) {
+        if (!container || container.dataset.loading === '1') return;
+        container.dataset.loading = '1';
+        container.innerHTML = '<p class="small text-muted mb-0" role="status">Memuat rincian komponen...</p>';
+        try {
+            const payload = await requestJson(assignmentApi + '?employee_id=' + encodeURIComponent(String(employeeId)), {
+                headers: { Accept: 'application/json' }
+            });
+            container.innerHTML = renderEmployeeDetails(employeeId, payload.data || {});
+            container.dataset.loaded = '1';
+        } catch (error) {
+            container.innerHTML = '<p class="small text-danger mb-0" role="alert">' + escapeHtml(error.message || 'Rincian komponen gagal dimuat.') + '</p>';
+            container.dataset.loaded = '0';
+        } finally {
+            container.dataset.loading = '0';
+        }
+    }
+
+    async function toggleEmployeeDetails(button) {
+        const target = document.getElementById(button.dataset.detailTarget || '');
+        if (!target) return;
+        const row = target.closest('.kj-overview-detail-row');
+        const opening = row ? row.hidden : target.hidden;
+        if (row) row.hidden = !opening;
+        else target.hidden = !opening;
+        button.setAttribute('aria-expanded', opening ? 'true' : 'false');
+        button.textContent = opening ? 'Tutup rincian' : 'Rincian';
+        if (opening && target.dataset.loaded !== '1') {
+            await loadEmployeeDetails(button.dataset.employeeId, target);
+        }
     }
 
     function renderOverview(data) {
@@ -444,31 +526,28 @@
 
         if (overviewTableBody) {
             overviewTableBody.innerHTML = items.length ? items.map(function (employee) {
-                const groups = employee.groups || {};
-                const action = canManageAssignments
-                    ? '<button type="button" class="btn btn-sm btn-outline-info edit-employee-components" data-employee-id="' + Number(employee.id) + '" aria-label="Atur komponen untuk ' + escapeHtml(employee.nama) + '">Atur komponen</button>'
-                    : '<span class="text-muted small">Lihat saja</span>';
-                return '<tr><td class="kj-overview-employee">' + overviewIdentity(employee) + '</td>'
-                    + '<td>' + overviewComponents(groups.income) + '</td>'
-                    + '<td>' + overviewComponents(groups.deductions) + '</td>'
-                    + '<td>' + overviewComponents(groups.gross_up) + '</td>'
-                    + '<td>' + overviewComponents(groups.contributions) + '</td>'
-                    + '<td class="kj-overview-action">' + action + '</td></tr>';
+                const summary = employee.summary || {};
+                const id = Number(employee.id);
+                return '<tr><td class="kj-overview-employee">' + overviewIdentity(employee) + '<span class="badge ' + (employee.status === 'Lengkap' ? 'badge-success' : 'badge-warning') + ' mt-1">' + escapeHtml(employee.status || 'Status belum diketahui') + '</span></td>'
+                    + '<td>' + overviewMetric(summary.income) + '</td>'
+                    + '<td>' + overviewMetric(summary.deductions) + '</td>'
+                    + '<td>' + overviewMetric(summary.gross_up) + '</td>'
+                    + '<td>' + overviewMetric(summary.contributions) + '</td>'
+                    + '<td class="kj-overview-action">' + overviewAction(employee) + '</td></tr>'
+                    + '<tr id="' + overviewDetailTarget(id, false) + '-row" class="kj-overview-detail-row" hidden><td colspan="6"><div id="' + overviewDetailTarget(id, false) + '" class="kj-overview-detail-content" data-employee-detail="' + id + '"></div></td></tr>';
             }).join('') : '<tr><td colspan="6" class="kj-empty">' + (state.overview.query ? 'Tidak ada karyawan yang cocok dengan pencarian.' : 'Belum ada karyawan aktif.') + '</td></tr>';
         }
 
         if (overviewCards) {
             overviewCards.innerHTML = items.length ? items.map(function (employee) {
-                const groups = employee.groups || {};
-                const action = canManageAssignments
-                    ? '<button type="button" class="btn btn-sm btn-outline-info edit-employee-components" data-employee-id="' + Number(employee.id) + '" aria-label="Atur komponen untuk ' + escapeHtml(employee.nama) + '">Atur komponen</button>'
-                    : '';
-                return '<article class="kj-overview-card"><header>' + overviewIdentity(employee) + '</header>'
-                    + overviewGroup('Pendapatan', groups.income)
-                    + overviewGroup('Potongan', groups.deductions)
-                    + overviewGroup('Gross-up', groups.gross_up)
-                    + overviewGroup('Kontribusi perusahaan', groups.contributions)
-                    + (action ? '<footer>' + action + '</footer>' : '')
+                const summary = employee.summary || {};
+                const id = Number(employee.id);
+                const detailId = overviewDetailTarget(id, true);
+                return '<article class="kj-overview-card"><header>' + overviewIdentity(employee) + '<span class="badge ' + (employee.status === 'Lengkap' ? 'badge-success' : 'badge-warning') + ' mt-2">' + escapeHtml(employee.status || 'Status belum diketahui') + '</span></header>'
+                    + '<dl class="kj-overview-metrics"><div><dt>Pendapatan</dt><dd>' + overviewMetric(summary.income) + '</dd></div><div><dt>Potongan</dt><dd>' + overviewMetric(summary.deductions) + '</dd></div><div><dt>Gross-up</dt><dd>' + overviewMetric(summary.gross_up) + '</dd></div><div><dt>Kontribusi perusahaan</dt><dd>' + overviewMetric(summary.contributions) + '</dd></div></dl>'
+                    + '<button type="button" class="btn btn-sm btn-outline-secondary toggle-employee-detail" data-employee-id="' + id + '" data-detail-target="' + detailId + '" aria-expanded="false">Rincian</button>'
+                    + (canManageAssignments ? ' <button type="button" class="btn btn-sm btn-outline-info edit-employee-components" data-employee-id="' + id + '">Atur</button>' : '')
+                    + '<div id="' + detailId + '" class="kj-overview-detail-content mt-3" data-employee-detail="' + id + '" hidden></div>'
                     + '</article>';
             }).join('') : '<div class="kj-empty">' + (state.overview.query ? 'Tidak ada karyawan yang cocok dengan pencarian.' : 'Belum ada karyawan aktif.') + '</div>';
         }
@@ -532,13 +611,13 @@
         employeeSelect.disabled = false;
     }
 
-    async function openEmployeeEditor(employee) {
+    async function openEmployeeEditor(employee, assignmentId) {
         if (!canManageAssignments || !employee) return;
         hideMessage();
         ensureEmployeeOption(employee);
         if (overviewContent) overviewContent.hidden = true;
         if (employeeEditor) employeeEditor.hidden = false;
-        const loaded = await loadSummary(employee.id);
+        const loaded = await loadSummary(employee.id, { assignmentId: assignmentId || null });
         if (loaded) page.querySelector('#assignmentEditorTitle')?.focus();
     }
 
@@ -672,7 +751,16 @@
             });
             state.summary = payload.data || null;
             renderSummary(state.summary || {});
-            resetAssignmentRows();
+            const selectedAssignmentId = Number(options && options.assignmentId || 0);
+            const selectedAssignment = selectedAssignmentId > 0
+                ? (Array.isArray(state.summary.assignments) ? state.summary.assignments : []).find(function (item) {
+                    return Number(item.id) === selectedAssignmentId && String(item.status || '') === 'active';
+                })
+                : null;
+            if (selectedAssignmentId > 0 && !selectedAssignment) {
+                showMessage('warning', 'Assignment tidak lagi aktif. Periksa rincian karyawan sebelum mengubah data.');
+            }
+            resetAssignmentRows(selectedAssignment || null);
             return true;
         } catch (error) {
             state.summary = null;
@@ -689,18 +777,22 @@
         const row = document.createElement('div');
         row.className = 'kj-assignment-row';
         row.dataset.rowId = String(state.rowSequence);
-        row.innerHTML = '<div class="kj-row-heading"><span><span class="kj-row-number">' + state.rowSequence + '</span><strong class="ml-2">Komponen baru</strong></span><button type="button" class="btn btn-sm btn-link text-danger remove-assignment" aria-label="Hapus baris komponen">Hapus baris</button></div>'
+        if (selected && Number(selected.id) > 0) row.dataset.assignmentId = String(Number(selected.id));
+        const rowTitle = selected && Number(selected.id) > 0 ? 'Ubah assignment tersimpan' : 'Komponen baru';
+        const removeLabel = selected && Number(selected.id) > 0 ? 'Batalkan edit' : 'Hapus baris';
+        row.innerHTML = '<div class="kj-row-heading"><span><span class="kj-row-number">' + state.rowSequence + '</span><strong class="ml-2">' + rowTitle + '</strong></span><button type="button" class="btn btn-sm btn-link text-danger remove-assignment" aria-label="' + removeLabel + '">' + removeLabel + '</button></div>'
             + '<div class="form-row">'
             + '<div class="form-group col-md-5"><label>Komponen *</label><select class="custom-select assignment-component" name="component_id" required>' + componentOptions(selected && selected.component_id) + '</select><div class="invalid-feedback" data-field-error></div></div>'
             + '<div class="form-group col-md-7 assignment-value-area"><div class="kj-assignment-empty-hint">Pilih komponen untuk menentukan level atau nominal.</div></div>'
             + '</div>'
             + '<div class="form-row assignment-date-area">'
-            + '<div class="form-group col-md-4"><label>Berlaku mulai *</label><input type="date" class="form-control assignment-from" name="effective_from" required value="' + escapeHtml((selected && selected.effective_from) || new Date().toISOString().slice(0, 10)) + '"><div class="invalid-feedback" data-field-error></div></div>'
+            + '<div class="form-group col-md-4"><label>Berlaku mulai *</label><input type="date" class="form-control assignment-from" name="effective_from" required value="' + escapeHtml((selected && selected.effective_from) || todayLocal()) + '"><div class="invalid-feedback" data-field-error></div></div>'
             + '<div class="form-group col-md-4"><label>Berlaku sampai <span class="font-weight-normal text-muted">(opsional)</span></label><input type="date" class="form-control assignment-until" name="effective_until" value="' + escapeHtml((selected && selected.effective_until) || '') + '"><div class="invalid-feedback" data-field-error></div></div>'
             + '<div class="form-group col-md-4"><label>Catatan</label><div class="form-control-plaintext small text-muted assignment-row-hint">Perubahan berlaku untuk periode baru.</div></div>'
             + '</div>';
         assignmentRows.appendChild(row);
         const component = row.querySelector('.assignment-component');
+        if (selected && Number(selected.id) > 0) component.disabled = true;
         component.addEventListener('change', function () { renderValueArea(row); updatePreview(); });
         row.querySelectorAll('input, select').forEach(function (field) {
             field.addEventListener('input', function () { clearFieldErrors(row); updatePreview(); });
@@ -796,9 +888,9 @@
         });
     }
 
-    function resetAssignmentRows() {
+    function resetAssignmentRows(selectedAssignment) {
         assignmentRows.innerHTML = '';
-        createRow();
+        createRow(selectedAssignment || null);
         updatePreview();
     }
 
@@ -810,6 +902,7 @@
             const treatment = row.querySelector('.assignment-treatment');
             return {
                 row: row,
+                assignmentId: row.dataset.assignmentId || '',
                 componentId: component && component.value,
                 levelId: level && level.value,
                 amount: amount && amount.value,
@@ -833,7 +926,7 @@
         preview.querySelector('[data-preview="after"]').textContent = additions.length + ' perubahan disiapkan';
         preview.querySelector('[data-preview="date"]').textContent = additions[0] && additions[0].from ? dateLabel(additions[0].from) : 'Belum diisi';
         preview.querySelector('[data-preview="impact"]').textContent = additions.length
-            ? 'Nilai periode dihitung payroll dari formula dan sumber tervalidasi. Perubahan baru berlaku setelah maker-checker; snapshot payroll lama tetap.'
+            ? 'Nilai periode mengikuti formula dan sumber tervalidasi. Perubahan tersimpan dengan audit; payroll yang sudah dihitung perlu hitung ulang eksplisit.'
             : 'Pilih komponen untuk melihat formula, tarif, dan tanggal efektif.';
     }
 
@@ -882,6 +975,7 @@
         formData.set('idempotency_key', '20e-' + Date.now() + '-' + (++state.requestSequence));
         rowsData().forEach(function (item, index) {
             const prefix = 'assignments[' + index + ']';
+            if (item.assignmentId) formData.set(prefix + '[id]', item.assignmentId);
             formData.set(prefix + '[component_id]', item.componentId || '');
             formData.set(prefix + '[level_id]', item.levelId || '');
             formData.set(prefix + '[amount]', item.amount || '');
@@ -931,81 +1025,110 @@
         }
         body.innerHTML = components.length ? components.map(function (component) {
             const isSystemDefault = Number(component.is_system_default) === 1;
-            const pendingChange = catalog.pending_component_changes[String(component.id)] || null;
+            const status = (catalog.global_statuses || {})[String(component.code)] || { is_enabled: true };
+            const globallyEnabled = !isSystemDefault || component.code === 'base_salary' || status.is_enabled !== false;
             const levelCount = levels.filter(function (level) { return Number(level.component_id) === Number(component.id); }).length;
-            const levelAction = canManageComponents && !pendingChange && !isSystemDefault && component.assignment_mode === 'level'
+            const levelAction = canManageComponents && !isSystemDefault && component.assignment_mode === 'level'
                 ? '<button type="button" class="btn btn-sm btn-outline-info add-level" data-component-id="' + Number(component.id) + '">Tambah level</button>'
                 : isSystemDefault && component.assignment_mode === 'level'
                     ? '<span class="text-muted small">Level bawaan terkunci</span>'
-                    : pendingChange ? '' : '<span class="text-muted small">Nominal karyawan</span>';
-            const editAction = canManageComponents && !pendingChange && !isSystemDefault && Number(component.active) === 1
-                ? '<button type="button" class="btn btn-sm btn-outline-secondary edit-component" data-id="' + Number(component.id) + '">Ubah</button>'
-                : '';
-            const archiveAction = canManageComponents && !pendingChange && !isSystemDefault && Number(component.active) === 1
-                ? '<button type="button" class="btn btn-sm btn-link text-danger archive-component" data-id="' + Number(component.id) + '">Arsipkan</button>'
-                : canManageComponents && !pendingChange && !isSystemDefault ? '<button type="button" class="btn btn-sm btn-link text-success restore-component" data-id="' + Number(component.id) + '">Pulihkan</button>' : '';
-            const approvalNextStep = catalog.can_access_approval
-                ? '<a class="small ml-1" href="HRD-Approval">Buka Approval</a>'
-                : '<span class="small text-muted ml-1">Diproses Bendahara dan Pimpinan</span>';
-            const pendingAction = pendingChange && pendingChange.status === 'submitted'
-                ? '<span class="text-info small">Menunggu keputusan</span>' + approvalNextStep
-                : pendingChange && pendingChange.status === 'draft' && pendingChange.can_retry
-                    ? '<button type="button" class="btn btn-sm btn-outline-info submit-component-draft" data-component-id="' + Number(component.id) + '" data-proposal-id="' + Number(pendingChange.proposal_id) + '">Kirim draf ke Approval</button>'
-                    : pendingChange
-                        ? '<span class="text-warning small">Draf belum dikirim · perlu pembuat pengajuan</span>'
-                        : '';
-            const defaultAction = pendingChange ? pendingAction : !isSystemDefault ? ''
-                : component.code === 'regular_income_gross_up'
-                    ? '<span class="text-muted small">Dihitung otomatis oleh payroll</span>'
-                    : Number(component.active) === 1
-                        ? '<span class="text-muted small">Komponen wajib, selalu aktif</span>'
-                        : canManageComponents
-                                ? '<button type="button" class="btn btn-sm btn-outline-info toggle-system-component" data-id="' + Number(component.id) + '" data-active="1" aria-label="Ajukan aktivasi kembali komponen wajib ' + escapeHtml(component.name) + '">Ajukan aktivasi</button>'
-                                : '<span class="text-muted small">Perlu izin pengelolaan komponen untuk mengajukan aktivasi</span>';
+                    : '<span class="text-muted small">Nominal karyawan</span>';
+            const editAction = canManageComponents && !isSystemDefault && Number(component.active) === 1
+                ? '<button type="button" class="btn btn-sm btn-outline-secondary edit-component" data-id="' + Number(component.id) + '">Ubah</button>' : '';
+            const archiveAction = canManageComponents && !isSystemDefault
+                ? (Number(component.active) === 1
+                    ? '<button type="button" class="btn btn-sm btn-link text-danger archive-component" data-id="' + Number(component.id) + '">Arsipkan</button>'
+                    : '<button type="button" class="btn btn-sm btn-link text-success restore-component" data-id="' + Number(component.id) + '">Pulihkan</button>') : '';
+            const defaultAction = !isSystemDefault ? '' : component.code === 'base_salary'
+                ? '<span class="text-muted small">Selalu aktif · tidak dapat dinonaktifkan</span>'
+                : canManageComponents
+                    ? '<label class="kj-effective-date-label">Efektif mulai<input class="form-control form-control-sm global-status-date" type="date" value="' + todayLocal() + '"></label><button type="button" class="btn btn-sm btn-outline-' + (globallyEnabled ? 'danger' : 'success') + ' toggle-system-component" data-id="' + Number(component.id) + '" data-enabled="' + (globallyEnabled ? '0' : '1') + '">' + (globallyEnabled ? 'Nonaktifkan global' : 'Aktifkan global') + '</button>'
+                    : '<span class="text-muted small">Global ' + (globallyEnabled ? 'aktif' : 'nonaktif') + '</span>';
             const category = categoryFor(component);
-            const grossUpStatus = Number(component.include_in_gross_up) === 1
-                ? '<span class="badge badge-success">Ya</span>'
-                : '<span class="text-muted">Tidak</span>';
-            const stateLabel = Number(component.active) === 1 ? 'Aktif' : (isSystemDefault ? 'Nonaktif' : 'Diarsipkan');
-            const pendingBadge = pendingChange
-                ? '<span class="badge badge-warning d-block mt-1 pending-component-change">' + (pendingChange.status === 'submitted' ? 'Menunggu keputusan' : 'Draf belum dikirim') + '</span>'
-                : '';
+            const grossUpStatus = Number(component.include_in_gross_up) === 1 ? '<span class="badge badge-success">Ya</span>' : '<span class="text-muted">Tidak</span>';
+            const stateLabel = isSystemDefault ? (globallyEnabled ? 'Aktif global' : 'Nonaktif global') : (Number(component.active) === 1 ? 'Aktif' : 'Diarsipkan');
             const lockedBadge = isSystemDefault ? '<span class="badge badge-info mt-1">Bawaan sistem · terkunci</span>' : '';
-            return '<tr><td><strong>' + escapeHtml(component.name) + '</strong><small class="d-block text-muted">' + escapeHtml(component.code) + '</small>' + lockedBadge + '</td><td>' + escapeHtml(componentLabels[category] || category) + '</td><td>' + (component.assignment_mode === 'level' ? levelCount + ' level' : 'Per karyawan') + '</td><td>' + grossUpStatus + '</td><td><span class="kj-status ' + (Number(component.active) === 1 ? 'kj-status-active' : 'kj-status-archived') + '">' + stateLabel + '</span>' + pendingBadge + '</td><td class="text-nowrap">' + editAction + ' ' + levelAction + ' ' + archiveAction + ' ' + defaultAction + '</td></tr>';
+            const effectiveDate = canManageComponents && !isSystemDefault
+                ? '<label class="kj-effective-date-label">Efektif mulai<input class="form-control form-control-sm component-effective-date" type="date" value="' + todayLocal() + '"></label>' : '';
+            return '<tr><td><strong>' + escapeHtml(component.name) + '</strong><small class="d-block text-muted">' + escapeHtml(component.code) + '</small>' + lockedBadge + '</td><td>' + escapeHtml(componentLabels[category] || category) + '</td><td>' + (component.assignment_mode === 'level' ? levelCount + ' level' : 'Per karyawan') + '</td><td>' + grossUpStatus + '</td><td><span class="kj-status ' + (globallyEnabled ? 'kj-status-active' : 'kj-status-archived') + '">' + stateLabel + '</span></td><td>' + effectiveDate + '<div class="kj-component-row-actions">' + editAction + ' ' + levelAction + ' ' + archiveAction + ' ' + defaultAction + '</div></td></tr>';
         }).join('') : '<tr><td colspan="6" class="kj-empty">Belum ada komponen gaji aktif.</td></tr>';
-        renderPendingCatalogChanges(components);
+        const pendingPanel = page.querySelector('#pendingCatalogChangesPanel');
+        if (pendingPanel) pendingPanel.hidden = true;
         initializeCatalogTable();
     }
 
-    function renderPendingCatalogChanges(components) {
-        const panel = page.querySelector('#pendingCatalogChangesPanel');
-        if (!panel) return;
-        const visibleIds = new Set((components || []).map(function (component) { return Number(component.id); }));
-        const unlisted = (catalog.pending_catalog_changes || []).filter(function (change) {
-            const componentId = Number(change.component_id) || 0;
-            return componentId <= 0 || !visibleIds.has(componentId);
-        });
-        if (!unlisted.length) {
-            panel.hidden = true;
-            panel.innerHTML = '';
-            return;
+    function renderTaxBrackets() {
+        const table = page.querySelector('#taxBracketTable');
+        const body = table && table.querySelector('tbody');
+        if (!body) return;
+        if (window.jQuery && window.jQuery.fn.dataTable && window.jQuery.fn.dataTable.isDataTable(table)) {
+            window.jQuery(table).DataTable().destroy();
         }
-        panel.hidden = false;
-        panel.innerHTML = '<strong class="d-block mb-2">Pengajuan katalog yang belum tampil sebagai komponen</strong><ul class="mb-0 pl-3">' + unlisted.map(function (change) {
-            const proposalId = Number(change.proposal_id);
-            const componentId = Number(change.component_id) || 0;
-            const componentCode = String(change.component_code || '').trim();
-            const title = componentId > 0
-                ? 'Perubahan komponen #' + componentId
-                : (componentCode ? 'Pengajuan komponen baru (' + componentCode + ')' : 'Pengajuan komponen baru');
-            const status = change.status === 'submitted' ? 'Menunggu keputusan' : 'Draf belum dikirim';
-            const action = change.status === 'submitted'
-                ? (catalog.can_access_approval ? '<a class="ml-1" href="HRD-Approval">Buka Approval</a>' : '<span class="text-muted ml-1">Diproses Bendahara dan Pimpinan</span>')
-                : change.can_retry
-                    ? '<button type="button" class="btn btn-sm btn-outline-info ml-1 submit-component-draft" data-proposal-id="' + proposalId + '">Kirim draf ke Approval</button>'
-                    : '<span class="text-muted ml-1">Perlu pembuat pengajuan untuk mengirim draf</span>';
-            return '<li class="mb-2">' + escapeHtml(title) + ' · ' + escapeHtml(status) + ' ' + action + '</li>';
-        }).join('') + '</ul>';
+
+        const brackets = Array.isArray(catalog.tax_brackets) ? catalog.tax_brackets : [];
+        const columnCount = canManageTax ? 7 : 6;
+        body.replaceChildren();
+        if (!brackets.length) {
+            const row = document.createElement('tr');
+            const cell = document.createElement('td');
+            cell.colSpan = columnCount;
+            cell.className = 'kj-empty';
+            cell.textContent = 'Belum ada acuan pajak.';
+            row.appendChild(cell);
+            body.appendChild(row);
+        } else {
+            brackets.forEach(function (bracket) {
+                const row = document.createElement('tr');
+                const values = [
+                    bracket.ptkp_status,
+                    money(bracket.gross_min),
+                    bracket.gross_max == null ? 'Tanpa batas' : money(bracket.gross_max),
+                    new Intl.NumberFormat('id-ID', { maximumFractionDigits: 4 }).format(Number(bracket.rate_percent || 0)) + '%',
+                    String(bracket.effective_from || '') + ' s/d ' + (bracket.effective_until || 'selanjutnya')
+                ];
+                values.forEach(function (value) {
+                    const cell = document.createElement('td');
+                    cell.textContent = String(value == null ? '' : value);
+                    row.appendChild(cell);
+                });
+                const statusCell = document.createElement('td');
+                const status = document.createElement('span');
+                const active = Number(bracket.active) === 1;
+                status.className = 'kj-status ' + (active ? 'kj-status-active' : 'kj-status-archived');
+                status.textContent = active ? 'Aktif' : 'Diarsipkan';
+                statusCell.appendChild(status);
+                row.appendChild(statusCell);
+                if (canManageTax) {
+                    const actionCell = document.createElement('td');
+                    const editButton = document.createElement('button');
+                    editButton.type = 'button';
+                    editButton.className = 'btn btn-sm btn-outline-info edit-tax-bracket';
+                    editButton.dataset.id = String(Number(bracket.id));
+                    editButton.textContent = 'Edit';
+                    const archiveButton = document.createElement('button');
+                    archiveButton.type = 'button';
+                    archiveButton.className = 'btn btn-sm btn-outline-danger archive-tax-bracket ml-1';
+                    archiveButton.dataset.id = String(Number(bracket.id));
+                    archiveButton.textContent = 'Arsipkan';
+                    actionCell.append(editButton, archiveButton);
+                    row.appendChild(actionCell);
+                }
+                body.appendChild(row);
+            });
+        }
+        initializeCatalogTable();
+    }
+
+    async function refreshMasterData(refreshTax) {
+        const catalogPayload = await requestJson(catalogApi, { headers: { Accept: 'application/json' } });
+        Object.assign(catalog, catalogPayload.data || {});
+        renderCatalog();
+        syncLevelComponentOptions();
+        if (refreshTax) {
+            const taxPayload = await requestJson(taxApi, { headers: { Accept: 'application/json' } });
+            catalog.tax_brackets = Array.isArray(taxPayload.data) ? taxPayload.data : [];
+            renderTaxBrackets();
+        }
     }
 
     function initializeCatalogTable() {
@@ -1025,6 +1148,20 @@
             }
             });
         });
+    }
+
+    function idempotencyKeyForForm(form, formData) {
+        const fingerprint = JSON.stringify(Array.from(formData.entries())
+            .filter(function (entry) { return entry[0] !== '_hrd_csrf' && entry[0] !== 'idempotency_key'; })
+            .map(function (entry) { return [entry[0], String(entry[1])]; }));
+        if (!form.dataset.idempotencyKey || form.dataset.idempotencyPayload !== fingerprint) {
+            const randomId = window.crypto && typeof window.crypto.randomUUID === 'function'
+                ? window.crypto.randomUUID()
+                : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+            form.dataset.idempotencyKey = 'component-' + randomId;
+            form.dataset.idempotencyPayload = fingerprint;
+        }
+        return form.dataset.idempotencyKey;
     }
 
     if (window.jQuery) {
@@ -1047,14 +1184,18 @@
         try {
             const data = new FormData(form);
             data.set('_hrd_csrf', csrf);
+            if (form.id === 'salaryComponentForm') data.set('idempotency_key', idempotencyKeyForForm(form, data));
             const payload = await requestJson(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
-            showMessage('success', payload.message || 'Data master berhasil disimpan.');
-            if (form.id === 'salaryComponentForm') {
-                updatePendingCatalogState(payload.data || {}, form);
-                if (window.jQuery) window.jQuery('#salaryComponentModal').modal('hide');
-                if (state.employeeId) loadSummary(state.employeeId);
-            } else {
-                window.setTimeout(function () { window.location.reload(); }, 500);
+            if (form.id === 'salaryComponentForm' && window.jQuery) window.jQuery('#salaryComponentModal').modal('hide');
+            try {
+                await refreshMasterData(form.id === 'taxBracketForm');
+                if (form.id === 'salaryComponentForm') {
+                    delete form.dataset.idempotencyKey;
+                    delete form.dataset.idempotencyPayload;
+                }
+                showMessage('success', payload.message || 'Data master berhasil disimpan.');
+            } catch (refreshError) {
+                showMessage('warning', (payload.message || 'Data master berhasil disimpan.') + ' Tampilan belum berhasil diperbarui; muat ulang halaman untuk melihat data terbaru.');
             }
         } catch (error) {
             showMessage('danger', error.message);
@@ -1128,37 +1269,6 @@
         baseGroup?.classList.toggle('d-none', !requiresBase);
     }
 
-    function updatePendingCatalogState(result, form) {
-        const proposalId = Number(result.proposal_id || 0);
-        if (!proposalId) return;
-
-        const componentId = Number(result.component_id || 0);
-        const status = String(result.status || 'draft');
-        const change = {
-            proposal_id: proposalId,
-            component_id: componentId > 0 ? componentId : null,
-            component_code: String(result.component_code || form.elements.code.value.trim()),
-            proposal_type: String(result.proposal_type || (form.elements.id.value ? 'catalog_update' : 'catalog_create')),
-            status: status,
-            can_retry: status === 'draft'
-        };
-        const pending = Array.isArray(catalog.pending_catalog_changes) ? catalog.pending_catalog_changes : [];
-        catalog.pending_catalog_changes = [change].concat(pending.filter(function (item) {
-            return Number(item.proposal_id) !== proposalId;
-        }));
-
-        if (componentId > 0) {
-            catalog.pending_component_changes = catalog.pending_component_changes || {};
-            catalog.pending_component_changes[String(componentId)] = {
-                proposal_id: proposalId,
-                proposal_type: change.proposal_type,
-                status: status,
-                can_retry: change.can_retry
-            };
-        }
-        renderCatalog();
-    }
-
     function openComponentModal(componentId) {
         const form = document.querySelector('#salaryComponentForm');
         if (!form) return;
@@ -1191,7 +1301,7 @@
         if (!form) return;
         form.reset();
         form.elements.component_id.value = componentId || '';
-        form.elements.effective_from.value = new Date().toISOString().slice(0, 10);
+        form.elements.effective_from.value = todayLocal();
         if (window.jQuery) window.jQuery('#salaryLevelModal').modal('show');
     }
 
@@ -1254,7 +1364,7 @@
         const form = document.querySelector('#taxBracketForm');
         if (!form) return;
         form.reset();
-        form.elements.effective_from.value = new Date().toISOString().slice(0, 10);
+        form.elements.effective_from.value = todayLocal();
         if (window.jQuery) window.jQuery('#taxBracketModal').modal('show');
     });
     page.querySelector('#addSalaryComponentButton')?.addEventListener('click', function () {
@@ -1262,6 +1372,56 @@
     });
     page.addEventListener('click', async function (event) {
         const editEmployee = event.target.closest('.edit-employee-components');
+        const editAssignment = canManageAssignments && event.target.closest('.edit-employee-assignment');
+        const detailToggle = event.target.closest('.toggle-employee-detail');
+        if (detailToggle) {
+            await toggleEmployeeDetails(detailToggle);
+            return;
+        }
+        const assignmentArchiveButton = canManageAssignments && event.target.closest('.archive-employee-assignment');
+        if (assignmentArchiveButton) {
+            const detailContainer = assignmentArchiveButton.closest('[data-employee-detail]');
+            const detailId = detailContainer ? detailContainer.id : '';
+            const dateInput = assignmentArchiveButton.closest('.kj-assignment-archive-action')?.querySelector('.assignment-archive-date');
+            if (!dateInput || !dateInput.value) {
+                if (dateInput) dateInput.reportValidity();
+                return;
+            }
+            if (!window.confirm('Arsipkan assignment mulai ' + dateInput.value + '? Snapshot payroll tersimpan tetap utuh; draft hanya berubah setelah hitung ulang eksplisit.')) return;
+            assignmentArchiveButton.disabled = true;
+            try {
+                const form = new FormData();
+                form.set('_hrd_csrf', csrf);
+                form.set('employee_id', assignmentArchiveButton.dataset.employeeId);
+                form.set('id', assignmentArchiveButton.dataset.assignmentId);
+                form.set('effective_from', dateInput.value);
+                const result = await requestJson(assignmentArchive, { method: 'POST', body: form, headers: { Accept: 'application/json' } });
+                showMessage('success', result.message || 'Assignment berhasil diarsipkan.');
+                await loadOverview();
+                const refreshedContainer = document.getElementById(detailId);
+                if (refreshedContainer) {
+                    const refreshedRow = refreshedContainer.closest('.kj-overview-detail-row');
+                    if (refreshedRow) refreshedRow.hidden = false;
+                    else refreshedContainer.hidden = false;
+                    const refreshedButton = Array.from(page.querySelectorAll('.toggle-employee-detail')).find(function (button) { return button.dataset.detailTarget === detailId; });
+                    if (refreshedButton) {
+                        refreshedButton.setAttribute('aria-expanded', 'true');
+                        refreshedButton.textContent = 'Tutup rincian';
+                    }
+                    refreshedContainer.dataset.loaded = '0';
+                    await loadEmployeeDetails(assignmentArchiveButton.dataset.employeeId, refreshedContainer);
+                }
+            } catch (error) {
+                showMessage('danger', error.message || 'Assignment belum berhasil diarsipkan.');
+                assignmentArchiveButton.disabled = false;
+            }
+            return;
+        }
+        if (editAssignment) {
+            const employee = state.overviewItems.find(function (item) { return Number(item.id) === Number(editAssignment.dataset.employeeId); });
+            if (employee) openEmployeeEditor(employee, Number(editAssignment.dataset.assignmentId));
+            return;
+        }
         if (editEmployee) {
             const employee = state.overviewItems.find(function (item) { return Number(item.id) === Number(editEmployee.dataset.employeeId); });
             if (employee) openEmployeeEditor(employee);
@@ -1269,62 +1429,34 @@
         }
         const componentEdit = canManageComponents && event.target.closest('.edit-component');
         if (componentEdit) { openComponentModal(componentEdit.dataset.id); return; }
-        const draftSubmit = canManageComponents && event.target.closest('.submit-component-draft');
-        if (draftSubmit) {
-            const proposalId = Number(draftSubmit.dataset.proposalId);
-            const componentId = Number(draftSubmit.dataset.componentId);
-            if (!proposalId || draftSubmit.disabled) return;
-            if (!window.confirm('Kirim draf perubahan komponen yang sudah disimpan ke Approval? Perubahan baru berlaku setelah diperiksa dan disetujui.')) return;
-            draftSubmit.disabled = true;
-            try {
-                const form = new FormData();
-                form.set('_hrd_csrf', csrf);
-                form.set('proposal_id', String(proposalId));
-                const result = await requestJson('HRD-Payroll-Component-Change-Submit', { method: 'POST', body: form, headers: { Accept: 'application/json' } });
-                showMessage('success', result.message || 'Draf dikirim ke Approval.');
-                const pending = componentId > 0 ? catalog.pending_component_changes[String(componentId)] : null;
-                if (pending && Number(pending.proposal_id) === proposalId) {
-                    pending.status = result.status || 'submitted';
-                    pending.can_retry = false;
-                }
-                const catalogProposal = (catalog.pending_catalog_changes || []).find(function (change) {
-                    return Number(change.proposal_id) === proposalId;
-                });
-                if (catalogProposal) {
-                    catalogProposal.status = result.status || 'submitted';
-                    catalogProposal.can_retry = false;
-                }
-                renderCatalog();
-            } catch (error) {
-                showMessage('danger', error.message || 'Draf belum berhasil dikirim ke Approval.');
-                draftSubmit.disabled = false;
-            }
-            return;
-        }
         const systemToggle = canManageComponents && event.target.closest('.toggle-system-component');
         if (systemToggle) {
             const component = (catalog.components || []).find(function (item) { return Number(item.id) === Number(systemToggle.dataset.id); });
             if (!component || systemToggle.disabled) return;
-            if (Number(component.active) === 1 || systemToggle.dataset.active !== '1') return;
-            const confirmMessage = 'Ajukan aktivasi kembali komponen wajib ini? Komponen baru aktif setelah diperiksa Bendahara dan disetujui Pimpinan; payroll tetap tertahan sampai itu selesai.';
+            const dateInput = systemToggle.closest('td')?.querySelector('.global-status-date');
+            if (!dateInput || !dateInput.value) {
+                if (dateInput) dateInput.reportValidity();
+                return;
+            }
+            const enabled = systemToggle.dataset.enabled === '1';
+            const confirmMessage = (enabled ? 'Aktifkan' : 'Nonaktifkan') + ' ' + component.name + ' secara global mulai ' + dateInput.value + '? Draft payroll tersimpan tidak berubah sampai hitung ulang eksplisit.';
             if (!window.confirm(confirmMessage)) return;
             systemToggle.disabled = true;
             try {
                 const form = new FormData();
                 form.set('_hrd_csrf', csrf);
                 form.set('id', String(component.id));
-                form.set('active', '1');
+                form.set('active', enabled ? '1' : '0');
+                form.set('effective_from', dateInput.value);
                 const result = await requestJson('HRD-Payroll-Component-Toggle-System', { method: 'POST', body: form, headers: { Accept: 'application/json' } });
-                showMessage('success', result.message || 'Permintaan aktivasi komponen wajib menunggu maker-checker.');
-                catalog.pending_component_changes[String(component.id)] = {
-                    proposal_id: Number(result.proposal_id),
-                    proposal_type: 'catalog_system_activate',
-                    status: 'submitted',
-                    can_retry: false
-                };
-                renderCatalog();
+                try {
+                    await refreshMasterData(false);
+                    showMessage('success', result.message || 'Status global komponen berhasil disimpan.');
+                } catch (refreshError) {
+                    showMessage('warning', (result.message || 'Status global komponen berhasil disimpan.') + ' Tampilan belum berhasil diperbarui; muat ulang halaman untuk melihat status terbaru.');
+                }
             } catch (error) {
-                showMessage('danger', error.message || 'Permintaan aktivasi komponen wajib belum dapat diajukan.');
+                showMessage('danger', error.message || 'Status global komponen belum berhasil disimpan.');
                 systemToggle.disabled = false;
             }
             return;
@@ -1349,23 +1481,37 @@
             data.set('id', taxArchive.dataset.id);
             try {
                 const payload = await requestJson('HRD-Payroll-Tax-Bracket-Archive', { method: 'POST', body: data, headers: { Accept: 'application/json' } });
-                showMessage('success', payload.message || 'Acuan pajak diarsipkan.');
-                window.setTimeout(function () { window.location.reload(); }, 500);
+                try {
+                    await refreshMasterData(true);
+                    showMessage('success', payload.message || 'Acuan pajak diarsipkan.');
+                } catch (refreshError) {
+                    showMessage('warning', (payload.message || 'Acuan pajak diarsipkan.') + ' Tampilan belum berhasil diperbarui; muat ulang halaman untuk melihat status terbaru.');
+                }
             } catch (error) { showMessage('danger', error.message); }
             return;
         }
         const archiveButton = canManageComponents && event.target.closest('.archive-component, .restore-component');
         if (!archiveButton) return;
         const isArchive = archiveButton.classList.contains('archive-component');
-        if (isArchive && !window.confirm('Arsipkan komponen ini? Assignment dan histori payroll tetap aman.')) return;
+        const effectiveDate = archiveButton.closest('td')?.querySelector('.component-effective-date');
+        if (!effectiveDate || !effectiveDate.value) {
+            if (effectiveDate) effectiveDate.reportValidity();
+            return;
+        }
+        if (isArchive && !window.confirm('Arsipkan komponen ini mulai ' + effectiveDate.value + '? Assignment dan histori payroll tetap tersimpan.')) return;
         const formData = new FormData();
         formData.set('_hrd_csrf', csrf);
         formData.set('id', archiveButton.dataset.id);
+        formData.set('effective_from', effectiveDate.value);
         try {
             const endpoint = isArchive ? 'HRD-Payroll-Component-Archive' : 'HRD-Payroll-Component-Restore';
             const payload = await requestJson(endpoint, { method: 'POST', body: formData, headers: { Accept: 'application/json' } });
-            showMessage('success', payload.message || 'Status komponen diperbarui.');
-            window.setTimeout(function () { window.location.reload(); }, 500);
+            try {
+                await refreshMasterData(false);
+                showMessage('success', payload.message || 'Status komponen diperbarui.');
+            } catch (refreshError) {
+                showMessage('warning', (payload.message || 'Status komponen diperbarui.') + ' Tampilan belum berhasil diperbarui; muat ulang halaman untuk melihat status terbaru.');
+            }
         } catch (error) {
             showMessage('danger', error.message);
         }
