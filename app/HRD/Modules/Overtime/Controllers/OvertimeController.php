@@ -8,6 +8,7 @@ use app\DB;
 use app\HRD\Http\HrdController;
 use app\HRD\Http\HrdResponse;
 use app\HRD\Modules\Overtime\Repositories\OvertimeRepository;
+use app\HRD\Modules\Overtime\Services\OvertimeExcelExportWorkbookBuilder;
 use app\HRD\Modules\Overtime\Services\OvertimeService;
 use app\HRD\Modules\Workflow\Services\WorkflowServiceFactory;
 use app\HRD\Support\JsonResponder;
@@ -77,6 +78,52 @@ final class OvertimeController extends HrdController
         return (new JsonResponder())->success(
             $this->service()->management($this->actorId($session), $this->input($request)),
             'Data manajemen lembur berhasil dimuat.'
+        );
+    }
+
+    public function ManagementExcelExport(mixed $request=null,mixed $session=null,mixed $blade=null):HrdResponse
+    {
+        // The route guard and management service share the superadmin-aware permission gate.
+        $data = $this->service()->management($this->actorId($session), $this->input($request));
+
+        $employeesById = [];
+        foreach ($data['employees'] as $employee) {
+            $employeesById[(int) ($employee->id ?? 0)] = $employee;
+        }
+        $employeeLabels = [];
+        foreach ($data['employee_ids'] as $employeeId) {
+            $employee = $employeesById[(int) $employeeId] ?? null;
+            if (!$employee) {
+                $employeeLabels[] = 'ID ' . (int) $employeeId;
+                continue;
+            }
+            $number = trim((string) ($employee->employee_number ?? ''));
+            $employeeLabels[] = trim((string) ($employee->employee_name ?? '-'))
+                . ($number !== '' ? ' (' . $number . ')' : '');
+        }
+
+        $justificationCatalog = [];
+        foreach ($data['justifications'] as $justification) {
+            $justificationCatalog[strtolower((string) ($justification->code ?? ''))] = (string) ($justification->label ?? '');
+        }
+        $selectedJustifications = array_map(
+            static fn (string $code): string => $justificationCatalog[$code] ?? $code,
+            $data['justification_codes']
+        );
+
+        $content = (new OvertimeExcelExportWorkbookBuilder())->build($data['records'], [
+            'from' => $data['from'],
+            'to' => $data['to'],
+            'employees' => $employeeLabels,
+            'justifications' => $selectedJustifications,
+            'justification_catalog' => $justificationCatalog,
+        ]);
+        $filename = sprintf('rekap-lembur-%s-%s.xlsx', $data['from'], $data['to']);
+
+        return HrdResponse::file(
+            $content,
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            $filename
         );
     }
 

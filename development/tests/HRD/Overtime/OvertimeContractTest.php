@@ -25,6 +25,9 @@ final class OvertimeContractTest extends TestCase
         self::assertSame('hrd.overtime.manage', $module['routes']['HRD-Overtime-Employee-Summary']['permission']);
         self::assertSame(['GET'], $module['routes']['HRD-Overtime-Management-Data']['methods']);
         self::assertSame('json', $module['routes']['HRD-Overtime-Management-Data']['response']);
+        self::assertSame(['GET'], $module['routes']['HRD-Overtime-Management-XLSX']['methods']);
+        self::assertSame('file', $module['routes']['HRD-Overtime-Management-XLSX']['response']);
+        self::assertSame('hrd.overtime.manage', $module['routes']['HRD-Overtime-Management-XLSX']['permission']);
         self::assertSame('hrd.overtime.manage', $module['routes']['HRD-Overtime-Management-Pdf']['permission']);
         self::assertSame(['GET'], $module['routes']['HRD-Overtime-Management-Pdf']['methods']);
         self::assertSame(['POST'], $module['routes']['HRD-Overtime-Justification-Delete']['methods']);
@@ -45,6 +48,9 @@ final class OvertimeContractTest extends TestCase
         self::assertStringContainsString('js-overtime-select2', $view);
         self::assertStringContainsString('overtimeRecapTable', $view);
         self::assertStringContainsString('HRD-Overtime-Management-Data', $view);
+        self::assertStringContainsString('name="export" value="xlsx"', $view);
+        self::assertStringContainsString('HRD-Overtime-Management-XLSX', $view);
+        self::assertStringContainsString("event.submitter.name==='export'", $view);
         self::assertStringContainsString('delete-justification', $view);
         self::assertStringContainsString('table table-hover mb-0 w-100', $view);
         self::assertStringContainsString('Rekap per pengajuan', $view);
@@ -64,6 +70,16 @@ final class OvertimeContractTest extends TestCase
 
         self::assertSame(['GET'], $metadata['methods']);
         self::assertSame('html', $metadata['response']);
+        self::assertSame('hrd.overtime.manage', $metadata['permission']);
+        self::assertSame('migrated', $metadata['status']);
+    }
+
+    public function testManagementExcelRouteUsesManagerPermissionAndDownloadResponse(): void
+    {
+        $metadata = (new AccessRouteCatalog())->forRoute('HRD-Overtime-Management-XLSX');
+
+        self::assertSame(['GET'], $metadata['methods']);
+        self::assertSame('download', $metadata['response']);
         self::assertSame('hrd.overtime.manage', $metadata['permission']);
         self::assertSame('migrated', $metadata['status']);
     }

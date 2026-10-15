@@ -9,9 +9,9 @@ return array (
   ),
   'summary' =>
   array (
-    'total' => 383,
+    'total' => 384,
     'legacy' => 191,
-    'migrated' => 189,
+    'migrated' => 190,
     'blocked' => 3,
     'public' => 10,
     'critical' => 13,
@@ -13733,6 +13733,38 @@ return array (
       'source' => 'Link.php',
       'legacy_roles' => array (0 => 'Anggota', 1 => 'Ketua', 2 => 'Wakil Ketua', 3 => 'Sekretaris', 4 => 'Bendahara I', 5 => 'Bendahara II', 6 => 'Pengawas'),
       'notes' => 'Only the logged-in cohort member can consent; service enforces open state, signature and one approval.',
+    ),
+    383 =>
+    array (
+      'route' => 'HRD-Overtime-Management-XLSX',
+      'aliases' =>
+      array (
+      ),
+      'controller' => 'app\\HRD\\Modules\\Overtime\\Controllers\\OvertimeController',
+      'handler' => 'ManagementExcelExport',
+      'methods' =>
+      array (
+        0 => 'GET',
+      ),
+      'response' => 'download',
+      'workspace' => 'hrd',
+      'permission' => 'hrd.overtime.manage',
+      'capability' => 'export',
+      'actions' =>
+      array (
+        0 => 'export',
+      ),
+      'risk' => 'medium',
+      'menu' =>
+      array (
+      ),
+      'status' => 'migrated',
+      'rollout_group' => NULL,
+      'source' => 'app/HRD/Modules/*/module.php',
+      'legacy_roles' =>
+      array (
+      ),
+      'notes' => 'Manifest response=file dinormalisasi menjadi download untuk katalog.',
     ),
   ),
 );
