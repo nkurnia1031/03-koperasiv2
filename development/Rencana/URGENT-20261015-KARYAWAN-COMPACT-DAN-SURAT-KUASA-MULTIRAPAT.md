@@ -1,6 +1,6 @@
 # Revisi Urgent: Data Karyawan Compact dan Surat Kuasa Multi-Rapat
 
-`status: implementation-complete; final-review-pending`
+`status: implementation-complete; child-tickets-closed`
 `date: 2026-10-15`
 
 ## Tujuan
@@ -213,15 +213,17 @@ tetap memerlukan izin eksplisit sebelum dijalankan.
 
 ```text
 task: urgent-employee-compact-and-proxy-multi-meeting
-status: PARTIAL
-scope: #20 employee UI, #21 Surat Kuasa foundation, #22 Admin UI and #23 member flow implemented; final review and #23 tracker closure pending
+status: DONE
+scope: #20 employee UI, #21 Surat Kuasa foundation, #22 Admin UI, and #23 member flow implemented; all four child issues closed after acceptance evidence and final reviews
 files_changed: [db/migrations/20261015010000_surat_kuasa_multi_meeting_foundation.php, app/Cooperative/SuratKuasa/SuratKuasaService.php, app/SuratKuasaOnlineController.php, app/Access/route-permission-matrix.php, Link.php, views/Pages/HRD/Identity/Index.blade.php, views/Pages/SuratKuasaOnline/Admin.blade.php, development/tests/Cooperative/SuratKuasaFoundationDatabaseTest.php, development/tests/Access/AccessRolloutConfigTest.php, development/tests/browser/employee-compact.spec.js, development/tests/browser/surat-kuasa-admin.spec.js, development/scripts/uat/ManageSuratKuasaPlaywrightSchema.php, development/tests/browser/fixtures/surat-kuasa-local-router.php]
-tests: #20 Playwright 6/6; #21 foundation PHPUnit 8/8 (isolated synthetic MySQL, `--debug`); #22 Playwright 5 passed/4 skipped; #22 Access PHPUnit 11 tests/93 assertions; Admin Playwright rerun 3/3 desktop; #23 integrated Playwright desktop 2 passed, tablet/mobile 2 passed/2 skipped; full PHPUnit 430 tests/6751 assertions/24 skipped; PHP lint and Node syntax passed; git diff --check passed
-graphify: task-specific queries completed for #22/#23 and wording/debug follow-up; `graphify update .` exit 0; known unrelated parse warning in EmployeeDocumentService.php line 313 and stale community labels notice
+tests: #20 Playwright 6/6; #21 foundation PHPUnit 8/8 after strict-MySQL fix (isolated synthetic MySQL, `--debug`); #22 Playwright 5 passed/4 skipped; #22 Access PHPUnit 11 tests/93 assertions; Admin Playwright rerun 3/3 desktop; #23 integrated Playwright desktop 2 passed, tablet/mobile 2 passed/2 skipped; full PHPUnit 430 tests/6751 assertions/24 skipped; final PHP lint, Node syntax, and `git diff --check` passed. A redundant post-fix PHPUnit rerun sat idle against its isolated DB and was stopped; the prior full 8/8 post-fix run is the passing evidence.
+graphify: task-specific queries completed for #22/#23 and wording/debug follow-up; `graphify update .` exit 0; known unrelated parser warning in EmployeeDocumentService.php line 313 and informational community labels notice
 browser: #22 and #23 used isolated MySQL schema `kjppt_surat_kuasa_multirapat_test_pw_20261015_001` with synthetic fixtures. #22 verified Admin CRUD, edit/audit/progress persistence, archive preservation, CSRF/legacy-write denial and responsive layout. #23 verified Admin-create/member-consent/Admin-edit/member-review/print, request/response, feedback, state, refresh persistence, duplicate consent denial, outside-cohort history denial, archive approval denial, responsive layout, reduced motion, A4 print margins and PDF one-page output. No screenshots/traces retained.
 manual: not needed for #20 or #21; conditional per later Playwright findings, one issue per scenario + explicit approval
 risiko: #21 tested only against a synthetic local MySQL schema; migration was not run on shared/staging/production data. Legacy RAT uses book year approval year - 1; cohort includes current eligible members plus all historic signers, and remaining eligible members stay pending.
 keputusan: approved version remains valid after edit; rendered document/member/signature snapshot and audit are retained. Approved campaigns archive only. Manual UAT requires a separate issue and explicit user approval.
-next: complete final review of the wording correction, then update #23 with verification evidence and close it. No manual UAT was needed.
+cleanup: isolated PHPUnit schema dropped; Playwright schema dropped by guarded helper; local MySQL/PHP test processes stopped. Temp MySQL datadir and logs remain under development/temp because automatic command review rejected the deletion command; no test server/process remains.
+commits: [7041782, 34febfc, e84d191]
+next: none. #20-#23 are closed; parent/spec #19 remains open as the umbrella issue. No manual UAT was needed.
 agy: not used — temporary direct-execution policy
 ```
