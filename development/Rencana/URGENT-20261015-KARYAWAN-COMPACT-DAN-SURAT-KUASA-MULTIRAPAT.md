@@ -1,6 +1,6 @@
 # Revisi Urgent: Data Karyawan Compact dan Surat Kuasa Multi-Rapat
 
-`status: implementation-complete`
+`status: implementation-complete; final-review-pending`
 `date: 2026-10-15`
 
 ## Tujuan
@@ -185,13 +185,15 @@ tetap memerlukan izin eksplisit sebelum dijalankan.
   lulus 6/6; tidak ada UAT manual yang diperlukan.
 - #21 DONE: schema dan layanan campaign, jenis rapat, cohort snapshot, backfill RAT dengan
   cohort pada saat migrasi, nomor retrospektif/tahunan, snapshot dokumen dan tanda tangan,
-  audit edit, serta aturan arsip. Rerun PHPUnit foundation terbaru lulus 7 test / 67 assertions.
+  audit edit, serta aturan arsip. PHPUnit foundation terisolasi lulus 8/8 test, termasuk
+  pemeriksaan wording backfill dan template default.
 - #22 DONE: Admin campaign/jenis rapat, progress, CRUD/audit dan perlindungan endpoint tulis
   lama selesai. Playwright lulus 5/5 test aktif; 4 test proyek tablet/mobile dilewati sesuai
   rancangan (CRUD/security hanya dijalankan sekali di desktop), sedangkan layout diuji pada
   desktop, tablet, dan ponsel. Skenario RAT hasil backfill membuktikan edit setelah persetujuan,
   progress/audit setelah refresh, dan arsip tanpa kehilangan bukti. PHPUnit Access terbaru
-  lulus 11 test / 93 assertions. Tidak perlu UAT manual.
+  lulus 11 test / 93 assertions. Rerun Admin Playwright setelah memastikan aktor synthetic
+  terisolasi lulus 3/3 test desktop. Tidak perlu UAT manual.
 - #23 DONE: anggota melihat campaign dalam cohort, menyetujui dengan consent eksplisit,
   membuka snapshot surat dan nomor yang disetujui, meninjau audit dan catatan menghubungi
   Pengurus, serta mempertahankan akses historis sesudah arsip. Playwright terintegrasi lulus:
@@ -199,22 +201,27 @@ tetap memerlukan izin eksplisit sebelum dijalankan.
   terintegrasi dijalankan serial satu kali. Cakupan termasuk anggota luar cohort ditolak,
   persetujuan tidak ganda, persistence setelah refresh, edit setelah persetujuan, arsip,
   print CSS A4 dan PDF satu halaman. Tidak muncul kebutuhan UAT manual.
-- Suite PHPUnit lengkap lulus 429 test / 6751 assertions / 23 skipped. Metadata katalog route
+- Suite PHPUnit lengkap lulus 430 test / 6751 assertions / 24 skipped. Metadata katalog route
   diperbarui menjadi 383 total (191 legacy, 189 migrated, 3 blocked).
+- Review spec menemukan template surat generik menghilangkan wording RAT lama dan template
+  backfill menggandakan `(RAT)`. Default Admin/service dan backfill kini mempertahankan frasa
+  tahun buku serta Tata Tertib dengan rapat/tahun dinamis; Playwright Admin 3/3 dan PHPUnit
+  foundation 8/8 lulus sesudah koreksi. Review standar tidak menemukan pelanggaran; ada saran
+  refactor non-blocking untuk helper respons JSON Admin/member.
 
 ## Handoff
 
 ```text
 task: urgent-employee-compact-and-proxy-multi-meeting
-status: DONE
-scope: #20 employee UI, #21 Surat Kuasa foundation, #22 Admin UI and #23 member flow complete
+status: PARTIAL
+scope: #20 employee UI, #21 Surat Kuasa foundation, #22 Admin UI and #23 member flow implemented; final review and #23 tracker closure pending
 files_changed: [db/migrations/20261015010000_surat_kuasa_multi_meeting_foundation.php, app/Cooperative/SuratKuasa/SuratKuasaService.php, app/SuratKuasaOnlineController.php, app/Access/route-permission-matrix.php, Link.php, views/Pages/HRD/Identity/Index.blade.php, views/Pages/SuratKuasaOnline/Admin.blade.php, development/tests/Cooperative/SuratKuasaFoundationDatabaseTest.php, development/tests/Access/AccessRolloutConfigTest.php, development/tests/browser/employee-compact.spec.js, development/tests/browser/surat-kuasa-admin.spec.js, development/scripts/uat/ManageSuratKuasaPlaywrightSchema.php, development/tests/browser/fixtures/surat-kuasa-local-router.php]
-tests: #20 Playwright 6/6; #21 foundation PHPUnit 7 tests/67 assertions; #22 Playwright 5 passed/4 skipped; #22 Access PHPUnit 11 tests/93 assertions; #23 integrated Playwright desktop 2 passed, tablet/mobile 2 passed/2 skipped; full PHPUnit 429 tests/6751 assertions/23 skipped; PHP lint and Node syntax passed; git diff --check passed
-graphify: task-specific queries completed for #22/#23; graphify update . exit 0; known unrelated parse warning in EmployeeDocumentService.php line 313 and stale community labels notice
+tests: #20 Playwright 6/6; #21 foundation PHPUnit 8/8 (isolated synthetic MySQL, `--debug`); #22 Playwright 5 passed/4 skipped; #22 Access PHPUnit 11 tests/93 assertions; Admin Playwright rerun 3/3 desktop; #23 integrated Playwright desktop 2 passed, tablet/mobile 2 passed/2 skipped; full PHPUnit 430 tests/6751 assertions/24 skipped; PHP lint and Node syntax passed; git diff --check passed
+graphify: task-specific queries completed for #22/#23 and wording/debug follow-up; `graphify update .` exit 0; known unrelated parse warning in EmployeeDocumentService.php line 313 and stale community labels notice
 browser: #22 and #23 used isolated MySQL schema `kjppt_surat_kuasa_multirapat_test_pw_20261015_001` with synthetic fixtures. #22 verified Admin CRUD, edit/audit/progress persistence, archive preservation, CSRF/legacy-write denial and responsive layout. #23 verified Admin-create/member-consent/Admin-edit/member-review/print, request/response, feedback, state, refresh persistence, duplicate consent denial, outside-cohort history denial, archive approval denial, responsive layout, reduced motion, A4 print margins and PDF one-page output. No screenshots/traces retained.
 manual: not needed for #20 or #21; conditional per later Playwright findings, one issue per scenario + explicit approval
 risiko: #21 tested only against a synthetic local MySQL schema; migration was not run on shared/staging/production data. Legacy RAT uses book year approval year - 1; cohort includes current eligible members plus all historic signers, and remaining eligible members stay pending.
 keputusan: approved version remains valid after edit; rendered document/member/signature snapshot and audit are retained. Approved campaigns archive only. Manual UAT requires a separate issue and explicit user approval.
-next: comment verification evidence and close #23; inspect scoped changes, complete code review, run graphify update and commit only owned feature files. No manual UAT was needed.
+next: complete final review of the wording correction, then update #23 with verification evidence and close it. No manual UAT was needed.
 agy: not used — temporary direct-execution policy
 ```

@@ -376,6 +376,6 @@ SQL,
 
     private static function legacyLetterBody(): string
     {
-        return "Dalam rangka pelaksanaan {{meeting_name}} (RAT) Koperasi Jasa Pekerja Putri Tujuh tahun buku {{campaign_year}}, sebagai pemenuhan persyaratan keanggotaan atas kehadiran yang ditetapkan pada Tata Tertib Rapat Anggota Tahunan, Saya yang bertanda tangan dibawah ini:\n\nMelalui surat kuasa ini menyatakan MENYETUJUI segala Keputusan {{meeting_name}} (RAT) Tahun Buku {{campaign_year}} Koperasi Jasa Pekerja Putri Tujuh.";
+        return "Dalam rangka pelaksanaan {{meeting_name}} Koperasi Jasa Pekerja Putri Tujuh tahun buku {{campaign_year}}, sebagai pemenuhan persyaratan keanggotaan atas kehadiran yang ditetapkan pada Tata Tertib {{meeting_name}}, Saya yang bertanda tangan dibawah ini:\n\nMelalui surat kuasa ini menyatakan MENYETUJUI segala Keputusan {{meeting_name}} Tahun Buku {{campaign_year}} Koperasi Jasa Pekerja Putri Tujuh.";
     }
 }
