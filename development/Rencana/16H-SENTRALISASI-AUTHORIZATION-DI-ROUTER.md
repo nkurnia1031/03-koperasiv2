@@ -159,8 +159,8 @@ Issue induk [#26](https://github.com/nkurnia1031/03-koperasiv2/issues/26) tetap 
 spec dan umbrella. Enam child issue sudah diterbitkan dengan label `enhancement` dan
 `ready-for-agent`; native dependency GitHub membatasi urutan implementasi:
 
-1. [#27 — Auth-1-Router-Foundation](https://github.com/nkurnia1031/03-koperasiv2/issues/27) — fondasi `/router` dan permission gate tunggal; implementasi selesai, review final menunggu.
-2. [#28 — Auth-2-Pisah-Registrasi-dan-CRUD-Anggota](https://github.com/nkurnia1031/03-koperasiv2/issues/28) — menunggu #27.
+1. [#27 — Auth-1-Router-Foundation](https://github.com/nkurnia1031/03-koperasiv2/issues/27) — fondasi `/router` dan permission gate tunggal; implementasi, review independen, dan regresi selesai; issue ditutup.
+2. [#28 — Auth-2-Pisah-Registrasi-dan-CRUD-Anggota](https://github.com/nkurnia1031/03-koperasiv2/issues/28) — blocker #27 ditutup; issue siap dikerjakan.
 3. [#29 — Auth-3-Migrasi-Route-Koperasi-dan-Publik](https://github.com/nkurnia1031/03-koperasiv2/issues/29) — menunggu #28.
 4. [#30 — Auth-4-Migrasi-Route-HRD](https://github.com/nkurnia1031/03-koperasiv2/issues/30) — menunggu #29.
 5. [#31 — Auth-5-Pusatkan-Pemeriksaan-Role-dan-Level](https://github.com/nkurnia1031/03-koperasiv2/issues/31) — menunggu #30.
@@ -172,13 +172,20 @@ izin eksplisit pengguna untuk skenario itu.
 
 ## Progress tiket #27
 
-- Root package `/router` memuat registry route tervalidasi, authorization middleware, evaluator
-  permission, dan resolver superadmin. Adapter lama meneruskan keputusan ke package ini.
-- Middleware mempertahankan autentikasi, menolak route `blocked`/metadata tidak lengkap, memeriksa
-  method dan CSRF termasuk mutasi publik, lalu mengevaluasi permission. Superadmin lolos untuk kode
-  permission baru; status blocked tetap ditolak.
-- PHPUnit penuh: 450 tes, 6.827 assertion, 24 skip. Browser tidak diperlukan untuk fondasi ini;
+- Root package `/router` memuat registry tervalidasi, middleware authorization, evaluator permission,
+  dan resolver superadmin. Middleware kini meminta `RouteRegistry`, memeriksa nama route sebelum
+  permission, lalu menolak route yang tidak terdaftar dengan 404 tanpa memanggil gate.
+- Regression review menghapus bypass arbitrary permission untuk `level=Admin` dan `idAnggota=0`.
+  Superadmin tetap satu-satunya bypass umum; autentikasi, status `blocked`, method, dan CSRF tetap
+  berlaku. Penolakan route JSON mempertahankan format JSON.
+- Transisi live masih melalui `AccessRouteGuard` dan `AccessRouteCatalog`; registry penuh `/router`
+  menjadi sumber runtime saat migrasi route #29–#30. Fallback grant berbasis level tetap sementara
+  untuk baseline dan akan diaudit/dihapus atau diberi disposisi pada #31. Pengecualian bootstrap
+  Admin untuk `coop.system.migration` hanya saat belum ada superadmin aktif juga masuk audit #31.
+- PHPUnit penuh: 453 tes, 6.833 assertion, 24 skip. Browser tidak diperlukan untuk fondasi ini;
   Playwright tetap dijalankan pada tiket route representatif.
 - `Link.php`, manifest runtime HRD, gate legacy pada route yang belum dimigrasikan, dan pemeriksaan
   role/level di controller masih menunggu tiket #29–#32.
-- Berikutnya: #28, pemisahan pendaftaran publik dan CRUD anggota; tiket ini bergantung pada #27.
+- Review independen Standards dan Spec lulus; temuan middleware registry dan bypass Admin/ID 0
+  ditutup. Issue #27 ditutup dengan bukti tes; berikutnya #28 untuk pemisahan pendaftaran publik
+  dan CRUD anggota dalam sesi implementasi baru.
