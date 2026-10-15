@@ -22,11 +22,17 @@ async function expectJsonResponse(response, status) {
   expect(response.headers()['content-type']).toContain('application/json');
 }
 
+async function setSyntheticAdminSession(page) {
+  const response = await page.request.get('/__test/surat-kuasa/session/90');
+  expect(response.status(), 'local fixture accepts only the synthetic Admin actor').toBe(204);
+}
+
 test.describe('Surat Kuasa Admin campaign management', () => {
   test('supports tagged meeting types, campaign CRUD, audit history, archive, and responsive layout', async ({ page }) => {
     test.skip(test.info().project.name !== 'desktop-chrome', 'CRUD data is created once in the serial desktop project.');
 
     const runtimeErrors = monitorRuntimeErrors(page);
+    await setSyntheticAdminSession(page);
     const campaignsLoad = page.waitForResponse(response => matchesRoute(response, campaignReadRoute, 'GET'));
     const meetingTypesLoad = page.waitForResponse(response => response.url().includes('SuratKuasaOnline-AdminMeetingTypes') && response.request().method() === 'GET');
     const navigation = await page.goto(adminRoute, { waitUntil: 'domcontentloaded' });
@@ -42,6 +48,10 @@ test.describe('Surat Kuasa Admin campaign management', () => {
     await expect(page.getByRole('heading', { name: 'Surat Kuasa Online', exact: true })).toBeVisible();
     await expect(page.locator('#letterBody')).toHaveValue(/{{meeting_name}}/);
     await expect(page.locator('#letterBody')).toHaveValue(/{{campaign_year}}/);
+    await expect(page.locator('#letterBody')).toHaveValue(/tahun buku {{campaign_year}}/);
+    await expect(page.locator('#letterBody')).toHaveValue(/Tata Tertib {{meeting_name}}/);
+    await expect(page.locator('#letterBody')).toHaveValue(/MENYETUJUI segala Keputusan {{meeting_name}} Tahun Buku/);
+    await expect(page.locator('#letterBody')).not.toHaveValue(/\(RAT\)/);
 
     const csrf = await page.locator('#campaignForm input[name="_hrd_csrf"]').getAttribute('value');
     const prefix = `QA-PW-${Date.now()}`;
@@ -274,6 +284,7 @@ test.describe('Surat Kuasa Admin campaign management', () => {
       await guestContext.close();
     }
 
+    await setSyntheticAdminSession(page);
     await page.goto(adminRoute, { waitUntil: 'domcontentloaded' });
     const missingCsrf = await page.request.post(campaignWriteRoute, {
       form: { action: 'create', meeting_type_id: '1', campaign_year: '2099', letter_title: 'Invalid', letter_body: 'Invalid' },
@@ -291,6 +302,7 @@ test.describe('Surat Kuasa Admin campaign management', () => {
 
   test('keeps the campaign and meeting-type tables usable at desktop, tablet, and mobile widths', async ({ page }) => {
     const runtimeErrors = monitorRuntimeErrors(page);
+    await setSyntheticAdminSession(page);
     const campaignsLoad = page.waitForResponse(response => matchesRoute(response, campaignReadRoute, 'GET'));
     const meetingTypesLoad = page.waitForResponse(response => response.url().includes('SuratKuasaOnline-AdminMeetingTypes') && response.request().method() === 'GET');
     const response = await page.goto(adminRoute, { waitUntil: 'domcontentloaded' });

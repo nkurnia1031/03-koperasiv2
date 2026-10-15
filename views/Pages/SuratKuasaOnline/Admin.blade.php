@@ -17,6 +17,7 @@
 @section('js')
     <script>
         const { createApp } = Vue;
+        const suratKuasaDefaultLetterBody = 'Dalam rangka pelaksanaan {' + '{meeting_name}} Koperasi Jasa Pekerja Putri Tujuh tahun buku {' + '{campaign_year}}, sebagai pemenuhan persyaratan keanggotaan atas kehadiran yang ditetapkan pada Tata Tertib {' + '{meeting_name}}, Saya yang bertanda tangan dibawah ini:\n\nMelalui surat kuasa ini menyatakan MENYETUJUI segala Keputusan {' + '{meeting_name}} Tahun Buku {' + '{campaign_year}} Koperasi Jasa Pekerja Putri Tujuh.';
 
         createApp({
             data() {
@@ -36,7 +37,7 @@
                         meeting_type_id: '',
                         campaign_year: new Date().getFullYear(),
                         letter_title: 'SURAT KUASA',
-                        letter_body: 'Dalam rangka pelaksanaan {' + '{meeting_name}} Koperasi Jasa Pekerja Putri Tujuh tahun {' + '{campaign_year}}, sebagai pemenuhan persyaratan keanggotaan atas kehadiran yang ditetapkan pada tata tertib rapat anggota, saya yang bertanda tangan di bawah ini:\n\nMelalui surat kuasa ini menyatakan MENYETUJUI segala keputusan {' + '{meeting_name}} tahun {' + '{campaign_year}} Koperasi Jasa Pekerja Putri Tujuh.'
+                        letter_body: suratKuasaDefaultLetterBody
                     },
                     historyCampaign: null,
                     historyEntries: [],
@@ -203,7 +204,7 @@
                         meeting_type_id: '',
                         campaign_year: new Date().getFullYear(),
                         letter_title: 'SURAT KUASA',
-                        letter_body: 'Dalam rangka pelaksanaan {' + '{meeting_name}} Koperasi Jasa Pekerja Putri Tujuh tahun {' + '{campaign_year}}, sebagai pemenuhan persyaratan keanggotaan atas kehadiran yang ditetapkan pada tata tertib rapat anggota, saya yang bertanda tangan di bawah ini:\n\nMelalui surat kuasa ini menyatakan MENYETUJUI segala keputusan {' + '{meeting_name}} tahun {' + '{campaign_year}} Koperasi Jasa Pekerja Putri Tujuh.'
+                        letter_body: suratKuasaDefaultLetterBody
                     };
                     this.setMeetingTypeSelection('');
                 },

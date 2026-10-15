@@ -90,8 +90,21 @@ final class SuratKuasaFoundationDatabaseTest extends TestCase
         self::assertSame(self::RAT_NAME, $snapshot['meeting_name']);
         self::assertSame(2024, $snapshot['campaign_year']);
         self::assertSame('001/SK-A/01/2025', $snapshot['approval_no']);
-        self::assertStringContainsString('Rapat Anggota Tahunan (RAT)', $snapshot['letter_body']);
+        self::assertStringContainsString('tahun buku 2024', $snapshot['letter_body']);
+        self::assertStringContainsString('Tata Tertib Rapat Anggota Tahunan', $snapshot['letter_body']);
+        self::assertStringContainsString('MENYETUJUI segala Keputusan Rapat Anggota Tahunan Tahun Buku 2024', $snapshot['letter_body']);
+        self::assertStringNotContainsString('(RAT)', $snapshot['letter_body']);
         self::assertStringNotContainsString('{{campaign_year}}', $snapshot['letter_body']);
+    }
+
+    public function testDefaultLetterBodyPreservesExistingRATWordingWithDynamicPlaceholders(): void
+    {
+        $template = $this->service()->defaultLetterBody();
+
+        self::assertStringContainsString('tahun buku {{campaign_year}}', $template);
+        self::assertStringContainsString('Tata Tertib {{meeting_name}}', $template);
+        self::assertStringContainsString('MENYETUJUI segala Keputusan {{meeting_name}} Tahun Buku {{campaign_year}}', $template);
+        self::assertStringNotContainsString('(RAT)', $template);
     }
 
     public function testMigrationIsIdempotentAndDoesNotExpandAnExistingLegacyCohort(): void

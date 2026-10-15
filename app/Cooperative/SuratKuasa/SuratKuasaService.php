@@ -18,7 +18,7 @@ use RuntimeException;
 final class SuratKuasaService
 {
     private const DEFAULT_LETTER_TITLE = 'SURAT KUASA';
-    private const DEFAULT_LETTER_BODY = "Dalam rangka pelaksanaan {{meeting_name}} Koperasi Jasa Pekerja Putri Tujuh tahun {{campaign_year}}, sebagai pemenuhan persyaratan keanggotaan atas kehadiran yang ditetapkan pada tata tertib rapat anggota, saya yang bertanda tangan di bawah ini:\n\nMelalui surat kuasa ini menyatakan MENYETUJUI segala keputusan {{meeting_name}} tahun {{campaign_year}} Koperasi Jasa Pekerja Putri Tujuh.";
+    private const DEFAULT_LETTER_BODY = "Dalam rangka pelaksanaan {{meeting_name}} Koperasi Jasa Pekerja Putri Tujuh tahun buku {{campaign_year}}, sebagai pemenuhan persyaratan keanggotaan atas kehadiran yang ditetapkan pada Tata Tertib {{meeting_name}}, Saya yang bertanda tangan dibawah ini:\n\nMelalui surat kuasa ini menyatakan MENYETUJUI segala Keputusan {{meeting_name}} Tahun Buku {{campaign_year}} Koperasi Jasa Pekerja Putri Tujuh.";
     private const MEMBER_OBJECTION_NOTE = 'Jika keberatan dengan perubahan surat, silakan hubungi Pengurus.';
 
     public function __construct(private readonly object $connection)
