@@ -8,6 +8,7 @@ use app\HRD\Contracts\HrAuthorizationException;
 use app\HRD\Contracts\PermissionGate;
 use PHPUnit\Framework\TestCase;
 use router\Authorization\AuthorizationMiddleware;
+use router\RouteRegistry;
 
 final class AuthorizationMiddlewareTest extends TestCase
 {
@@ -20,7 +21,7 @@ final class AuthorizationMiddlewareTest extends TestCase
     {
         $response = (new AuthorizationMiddleware(new TestPermissionGate()))->authorize(
             'PublicRegistration',
-            $this->metadata(['permission' => 'auth: public', 'methods' => ['POST'], 'response' => 'json']),
+            $this->registry('PublicRegistration', ['permission' => 'auth: public', 'methods' => ['POST'], 'response' => 'json']),
             [],
             [],
             'POST'
@@ -35,7 +36,7 @@ final class AuthorizationMiddlewareTest extends TestCase
     {
         $response = (new AuthorizationMiddleware(new TestPermissionGate()))->authorize(
             'PublicPage',
-            $this->metadata(['permission' => 'auth: public']),
+            $this->registry('PublicPage', ['permission' => 'auth: public']),
             [],
             [],
             'GET'
@@ -49,7 +50,7 @@ final class AuthorizationMiddlewareTest extends TestCase
         $gate = new TestPermissionGate(true);
         $response = (new AuthorizationMiddleware($gate))->authorize(
             'BlockedRoute',
-            $this->metadata(['status' => 'blocked']),
+            $this->registry('BlockedRoute', ['status' => 'blocked']),
             [],
             $this->session(),
             'GET'
@@ -64,7 +65,7 @@ final class AuthorizationMiddlewareTest extends TestCase
     {
         $response = (new AuthorizationMiddleware(new TestPermissionGate(true)))->authorize(
             'NewFeature',
-            $this->metadata(['permission' => 'coop.feature.new_permission']),
+            $this->registry('NewFeature', ['permission' => 'coop.feature.new_permission']),
             [],
             $this->session(),
             'GET'
@@ -73,11 +74,27 @@ final class AuthorizationMiddlewareTest extends TestCase
         self::assertNull($response);
     }
 
+    public function testUnregisteredRouteIsRejectedBeforePermissionEvaluation(): void
+    {
+        $gate = new TestPermissionGate(true);
+        $response = (new AuthorizationMiddleware($gate))->authorize(
+            'UnknownFeature',
+            $this->registry('RegisteredFeature'),
+            [],
+            $this->session(),
+            'GET'
+        );
+
+        self::assertNotNull($response);
+        self::assertSame(404, $response->status());
+        self::assertSame(0, $gate->calls);
+    }
+
     public function testGuestCannotReachProtectedRoute(): void
     {
         $response = (new AuthorizationMiddleware(new TestPermissionGate(true)))->authorize(
             'Profile',
-            $this->metadata(),
+            $this->registry('Profile'),
             [],
             [],
             'GET'
@@ -92,7 +109,7 @@ final class AuthorizationMiddlewareTest extends TestCase
         $gate = new TestPermissionGate(true);
         $response = (new AuthorizationMiddleware($gate))->authorize(
             'Profile',
-            $this->metadata(),
+            $this->registry('Profile'),
             [],
             $this->session(),
             'POST'
@@ -103,17 +120,18 @@ final class AuthorizationMiddlewareTest extends TestCase
         self::assertSame(0, $gate->calls);
     }
 
-    /** @param array<string, mixed> $overrides @return array<string, mixed> */
-    private function metadata(array $overrides = []): array
+    /** @param array<string, mixed> $overrides */
+    private function registry(string $routeName, array $overrides = []): RouteRegistry
     {
-        return array_replace([
-            'route' => 'Profile',
+        return new RouteRegistry([array_replace([
+            'route' => $routeName,
+            'handler' => 'TestHandler::handle',
             'methods' => ['GET'],
             'response' => 'html',
             'workspace' => 'cooperative',
             'permission' => 'coop.member.view',
             'status' => 'active',
-        ], $overrides);
+        ], $overrides)]);
     }
 
     /** @return array<string, mixed> */

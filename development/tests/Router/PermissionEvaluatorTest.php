@@ -25,11 +25,29 @@ final class PermissionEvaluatorTest extends TestCase
 
         self::assertFalse((new PermissionEvaluator($connection))->allows(42, 'coop.feature.view'));
     }
+
+    public function testAccountLevelAdminCannotBypassAnUnregisteredPermission(): void
+    {
+        $connection = new PermissionEvaluatorFakeConnection();
+        $connection->legacyAccount = (object) ['level' => 'Admin', 'noAnggota' => ''];
+
+        self::assertFalse((new PermissionEvaluator($connection))->allows(42, 'coop.feature.unregistered'));
+    }
+
+    public function testLegacyZeroIdAdminCannotBypassPermissions(): void
+    {
+        $connection = new PermissionEvaluatorFakeConnection();
+        $connection->zeroIdAdmin = true;
+
+        self::assertFalse((new PermissionEvaluator($connection))->allows(0, 'coop.feature.unregistered'));
+    }
 }
 
 final class PermissionEvaluatorFakeConnection
 {
     public bool $activeAssignment = false;
+    public bool $zeroIdAdmin = false;
+    public ?object $legacyAccount = null;
 
     /** @var list<string> */
     public array $grantedPermissions = [];
@@ -54,6 +72,12 @@ final class PermissionEvaluatorFakeConnection
         }
         if (str_contains($sql, 'FROM hr_account_roles ar JOIN hr_roles r')) {
             return $this->activeAssignment ? [(object) ['found' => 1]] : [];
+        }
+        if (str_contains($sql, "FROM anggota WHERE idAnggota = 0 AND LOWER(level) = 'admin'")) {
+            return $this->zeroIdAdmin ? [(object) ['found' => 1]] : [];
+        }
+        if (str_contains($sql, 'SELECT level, noAnggota FROM anggota WHERE idAnggota = ?')) {
+            return $this->legacyAccount === null ? [] : [$this->legacyAccount];
         }
 
         return [];
