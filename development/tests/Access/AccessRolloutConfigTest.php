@@ -162,6 +162,23 @@ final class AccessRolloutConfigTest extends TestCase
         self::assertSame('coop.proxy.manage', $catalog->forRoute('SuratKuasaOnline-CRUD')['permission']);
         self::assertSame(['POST'], $catalog->forRoute('SuratKuasaOnline-HapusAll')['methods']);
         self::assertSame('coop.proxy.delete', $catalog->forRoute('SuratKuasaOnline-HapusAll')['permission']);
+
+        self::assertSame(['GET'], $catalog->forRoute('SuratKuasaOnline-AdminCampaigns')['methods']);
+        self::assertSame('coop.proxy.view', $catalog->forRoute('SuratKuasaOnline-AdminCampaigns')['permission']);
+        self::assertSame(['POST'], $catalog->forRoute('SuratKuasaOnline-AdminCampaigns-Write')['methods']);
+        self::assertSame('coop.proxy.manage', $catalog->forRoute('SuratKuasaOnline-AdminCampaigns-Write')['permission']);
+        self::assertSame('coop.proxy.view', $catalog->forRoute('SuratKuasaOnline-AdminMeetingTypes')['permission']);
+        self::assertSame('coop.proxy.manage', $catalog->forRoute('SuratKuasaOnline-AdminMeetingTypes-Write')['permission']);
+        self::assertSame('coop.proxy.view', $catalog->forRoute('SuratKuasaOnline-AdminAudit')['permission']);
+        self::assertSame(['GET'], $catalog->forRoute('SuratKuasaOnline-MemberCampaigns')['methods']);
+        self::assertSame('coop.proxy.view', $catalog->forRoute('SuratKuasaOnline-MemberCampaigns')['permission']);
+        self::assertSame(['POST'], $catalog->forRoute('SuratKuasaOnline-MemberApprove')['methods']);
+        self::assertSame('coop.proxy.manage', $catalog->forRoute('SuratKuasaOnline-MemberApprove')['permission']);
+        self::assertSame(['GET'], $catalog->forRoute('SuratKuasaOnline-MemberHistory')['methods']);
+        self::assertSame('coop.proxy.view', $catalog->forRoute('SuratKuasaOnline-MemberHistory')['permission']);
+        self::assertSame('proxy', $catalog->forRoute('SuratKuasaOnline-MemberApprove')['rollout_group']);
+        self::assertTrue(AccessConfig::shouldGuardRoute('SuratKuasaOnline-MemberApprove'));
+        self::assertTrue(AccessConfig::shouldGuardRoute('SuratKuasaOnline-AdminCampaigns-Write'));
     }
 
     public function testPhaseFiveMeetingsCanBeRolledOutWithoutOpeningOtherDomains(): void
