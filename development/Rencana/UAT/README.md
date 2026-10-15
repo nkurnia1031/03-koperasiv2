@@ -4,30 +4,39 @@ Status: **disiapkan, belum menjadi persetujuan go-live**.
 
 ## Runner deterministik dan resume checklist pilot #11–#13
 
-Pilot payroll memakai TesterArmy `e2e` sebagai jalur pass/fail utama untuk langkah yang dapat
-diassert secara deterministik. Runner ada di `development/e2e.config.ts`; aplikasi Laragon harus
-sudah hidup karena runner hanya terhubung ke app. Pada Windows, gunakan WSL dengan Node.js
-24.8+ atau 22.22.3+ dan jalankan dari root repository:
+Playwright menjadi jalur pass/fail utama untuk langkah yang dapat diulang secara deterministik.
+Runner khusus ada di `development/playwright.uat.config.js`, suite mendatang ditempatkan di
+`development/tests/uat/`, dan command-nya `npm --prefix development run uat:playwright`. Runner
+memakai dependency Playwright yang sudah ada, membatasi target ke HTTP localhost, berjalan serial
+dengan satu worker dan tanpa retry, serta menulis artefak ke direktori UAT terpisah. Runner tidak
+menyalakan app Laragon. Di Windows, Playwright berjalan melalui Node.js lokal dan tidak
+memerlukan WSL.
 
-```bash
-npm --prefix development install
-npm --prefix development run uat:e2e
-```
+Penulisan suite UAT #11–#13 masih **ditunda** atas keputusan pengguna. Konfigurasi runner dan
+work order disiapkan, tetapi belum ada script suite baru. Jangan menjalankan command UAT sampai
+pengguna membuka kembali penulisan dan eksekusi UAT. Persiapan runner bukan bukti acceptance.
+Suite browser lama dan command-nya tetap dipertahankan.
 
-Suite harus memakai locator/assertion deterministik dan tidak boleh memakai langkah `agent.*`;
-runner tidak mengonfigurasi provider/model dan command menonaktifkan telemetry. Pemeriksaan
-visual atau penilaian UX yang belum tercakup suite tetap dicatat sebagai langkah `agent-browser`
-terpisah. Suite browser lama tidak ikut dimigrasikan oleh pilot ini.
+Gunakan route relatif tanpa slash awal agar path subfolder Laragon tetap terjaga. Playwright
+menangani pemeriksaan deterministik; jangan menambahkan langkah agent/model sebagai gerbang
+pass/fail.
 
-Base URL default memuat path subfolder Laragon; navigasi suite harus memakai route relatif tanpa
-slash awal, contohnya `app.open('HRD-Payroll')`. Jika WSL atau versi Node yang didukung belum
-tersedia, verifikasi runner berstatus pending. Jangan menjalankannya pada Windows native atau
-mengklaimnya lulus. Runner tidak menyalakan server, sehingga app lokal harus siap lebih dulu.
+### Manual fallback: tiket dan izin wajib
 
-Eksekusi UAT payroll langsung masih **ditunda** sampai tiket implementasi terkait selesai dan
-pengguna membuka kembali UAT. Menyiapkan runner/suite bukan bukti acceptance payroll. Eksekusi
-payroll tetap serial #11 → #12 → #13 karena menggunakan database, session, dan state aplikasi
-bersama.
+Pertimbangkan tes manual kontekstual hanya jika hasil Playwright terasa janggal, konteks perjalanan
+pengguna belum tercakup assertion, atau pertanyaan visual/interaksi membutuhkan penilaian manusia.
+Kegagalan Playwright tidak otomatis mengizinkan tes manual.
+
+Setiap tes manual harus punya satu tiket GitHub khusus yang memuat alasan, skenario, actor/role,
+prasyarat, hasil yang diharapkan, data dan browser scope, langkah, bukti, cleanup, serta kondisi
+berhenti. Sebelum tiket tersebut dijalankan, minta dan catat izin eksplisit pengguna untuk tiket
+itu. Pembuatan tiket atau izin untuk tes lain tidak cukup. Tanpa izin, statusnya
+`AWAITING_USER_APPROVAL` / `NOT_RUN` dan tidak ada interaksi manual yang dijalankan. Jika disetujui,
+gunakan `agent-browser` hanya untuk langkah yang dicakup tiket.
+
+Eksekusi UAT payroll langsung tetap **ditunda** sampai pengguna membukanya kembali. Setelah dibuka,
+jalankan checklist payroll secara serial #11 → #12 → #13 karena menggunakan database, session, dan
+state aplikasi bersama.
 
 ### Sumber status dan cara melanjutkan
 
@@ -42,8 +51,8 @@ bersama.
    Jika bukti tidak mencatat revision atau scope yang cukup untuk menilai relevansinya, tandai
    `BLOCKED`/perlu validasi bukti, jangan menganggapnya otomatis valid atau mengulang seluruh
    checklist.
-4. Jalankan perintah deterministik pada satu scope. Gunakan `agent-browser` hanya untuk langkah
-   visual/manual yang tidak terwakili suite, dengan session bernama sesuai work order.
+4. Jalankan Playwright deterministik pada satu scope setelah UAT dibuka kembali. Untuk gap manual,
+   buat tiket khusus lalu tunggu izin eksplisit pengguna sebelum menggunakan `agent-browser`.
 5. Perbarui checklist issue dengan hasil dan bukti, lalu tambahkan handoff ringkas berisi status,
    perubahan, verifikasi, batas risiko, dan next. Jangan menandai langkah PASS dari screenshot
    saja atau dari laporan agent tanpa pemeriksaan supervisor.

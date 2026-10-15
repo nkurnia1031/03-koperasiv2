@@ -4,10 +4,19 @@
 @section('css')
 <style>
     .hrd-admin-page .employee-table-wrap { position: relative; }
-    .hrd-admin-page .employee-table-wrap table { min-width: 900px; }
-    .hrd-admin-page .employee-table-hint { display: none; }
-    @media (max-width: 767.98px) {
-        .hrd-admin-page .employee-table-hint { color: var(--kj-color-text-muted, #66737f); display: block; font-size: .75rem; padding: .55rem 1rem; }
+    .hrd-admin-page .employee-table-wrap table { min-width: 0; }
+    .hrd-admin-page .employee-identity { min-width: 12rem; }
+    .hrd-admin-page .employee-worker-number { color: var(--kj-color-text-muted, #66737f); display: block; font-size: .75rem; font-variant-numeric: tabular-nums; }
+    .hrd-admin-page .employee-name { display: block; overflow-wrap: anywhere; }
+    .hrd-admin-page .employee-identity-meta { display: block; font-size: .7rem; overflow-wrap: anywhere; }
+    .hrd-admin-page .employee-actions { min-width: 5.75rem; }
+    .hrd-admin-page .employee-actions-toggle { min-height: 2.25rem; }
+    .hrd-admin-page .employee-action-menu { max-height: min(65vh, 24rem); min-width: 12rem; overflow-y: auto; }
+    .hrd-admin-page .employee-action-menu .dropdown-item { align-items: center; display: flex; min-height: 2.5rem; white-space: normal; }
+    @media (max-width: 575.98px) {
+        .hrd-admin-page .employee-identity { min-width: 8.5rem; }
+        .hrd-admin-page .employee-actions { min-width: 5rem; }
+        .hrd-admin-page .employee-actions-toggle { min-height: 2.5rem; }
     }
 </style>
 @endsection
@@ -23,36 +32,40 @@
 <div class="card shadow-sm border-0">
     <div class="card-header bg-white d-flex justify-content-between align-items-center"><strong>Daftar Karyawan</strong><span class="badge badge-info">{{ count($employees ?? []) }} data</span></div>
     @if ($canManageEmployees ?? false)<div class="card-body border-bottom py-2"><div class="form-inline"><div class="custom-control custom-checkbox mr-3"><input class="custom-control-input" type="checkbox" id="selectAllEmployees"><label class="custom-control-label" for="selectAllEmployees">Pilih semua</label></div><select id="bulkEmployeeStatus" class="form-control form-control-sm mr-2"><option value="active">Aktifkan</option><option value="inactive">Nonaktifkan</option></select><button id="bulkEmployeeButton" type="button" class="btn btn-sm btn-info">Terapkan status</button></div></div>@endif
-    <div class="employee-table-hint"><i class="fas fa-arrows-alt-h mr-1" aria-hidden="true"></i>Geser tabel ke samping untuk melihat kolom lainnya.</div>
-    <div class="table-responsive employee-table-wrap"><table class="table table-hover mb-0 w-100 js-hrd-datatable" id="employeeTable">
-        <thead class="thead-light"><tr><th></th><th>No. Pekerja</th><th>No. Karyawan</th><th>Nama</th><th>Organisasi</th><th>Hubungan Kerja</th><th>PTKP</th><th>Status</th><th>Jadwal</th><th>Aksi</th></tr></thead>
+    <div class="table-responsive employee-table-wrap"><table class="table table-sm table-hover mb-0 w-100 js-hrd-datatable" id="employeeTable">
+        <thead class="thead-light"><tr><th class="all" data-priority="5"><span class="sr-only">Pilih</span></th><th class="all" data-priority="1">Identitas karyawan</th><th data-priority="7">Organisasi</th><th data-priority="8">Hubungan kerja</th><th data-priority="9">PTKP</th><th data-priority="2">Status</th><th data-priority="10">Jadwal</th><th class="all" data-action-column>Aksi</th></tr></thead>
         <tbody>
         @forelse (($employees ?? []) as $employee)
             <tr>
-                <td><input class="employee-select" type="checkbox" data-id="{{ (int) $employee->id }}" aria-label="Pilih {{ $employee->nama ?? 'karyawan' }}"></td><td class="font-weight-bold">{{ $employee->nomorPekerja ?? '-' }}</td>
-                <td>{{ $employee->employee_number ?? '-' }}</td>
-                <td>{{ $employee->nama ?? '-' }}<div class="small text-muted">{{ $employee->email ?? '-' }}</div></td>
+                <td class="text-center"><input class="employee-select" type="checkbox" data-id="{{ (int) $employee->id }}" aria-label="Pilih {{ $employee->nama ?? 'karyawan' }}"></td>
+                <td class="employee-identity"><span class="employee-worker-number">No. Pekerja: {{ $employee->nomorPekerja ?? '-' }}</span><strong class="employee-name">{{ $employee->nama ?? '-' }}</strong><span class="employee-identity-meta text-muted">No. Karyawan: {{ $employee->employee_number ?? '-' }}@if (!empty($employee->email))<span aria-hidden="true"> · </span>{{ $employee->email }}@endif</span></td>
                 <td>{{ $employee->position_name ?? 'Belum ada jabatan' }}<div class="small text-muted">{{ $employee->department_name ?? 'Belum ada departemen' }}{{ !empty($employee->grade_name) ? ' · '.$employee->grade_name : '' }}</div></td>
                 <td class="text-capitalize">{{ ['permanent'=>'Tetap','contract'=>'Kontrak','intern'=>'Magang'][$employee->employment_type ?? 'permanent'] ?? ($employee->employment_type ?? '-') }}</td>
                 <td><span class="badge badge-light">{{ $employee->ptkp_status ?? '0' }}</span></td>
                 <td><span class="badge {{ ($employee->employment_status ?? '') === 'active' ? 'badge-success' : 'badge-secondary' }} text-capitalize">{{ str_replace('_', ' ', $employee->employment_status ?? '-') }}</span>@if (($employee->login_status ?? 'active') === 'pending')<div class="mt-1"><span class="badge badge-warning">Menunggu aktivasi</span></div>@endif</td>
                 <td>{{ $employee->schedule_name ?? 'Jadwal belum ditetapkan' }}</td>
-                <td class="text-nowrap">
-                    <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" href="HRD-Karyawan-IDCard?key={{ (int) $employee->id }}" title="Cetak ID card"><i class="fas fa-id-card"></i><span class="sr-only">Cetak ID card</span></a>
+                <td class="employee-actions">
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle employee-actions-toggle" id="employeeActionsToggle-{{ (int) $employee->id }}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-controls="employeeActionsMenu-{{ (int) $employee->id }}" aria-label="Aksi untuk {{ $employee->nama ?? 'karyawan' }}">Aksi</button>
+                        <div class="dropdown-menu dropdown-menu-right employee-action-menu" id="employeeActionsMenu-{{ (int) $employee->id }}" aria-labelledby="employeeActionsToggle-{{ (int) $employee->id }}">
+                            <a class="dropdown-item" target="_blank" rel="noopener" href="HRD-Karyawan-IDCard?key={{ (int) $employee->id }}"><i class="fas fa-id-card fa-fw mr-2" aria-hidden="true"></i>Cetak ID card</a>
                     @if ($canManageEmployees ?? false)
                         @if (!in_array(($employee->employment_status ?? ''), ['resigned', 'retired'], true))
-                            <button type="button" class="btn btn-sm btn-outline-info edit-employee ml-1" data-id="{{ (int) $employee->id }}"><i class="fas fa-edit mr-1"></i>Edit</button>
-                            <button type="button" class="btn btn-sm btn-outline-success salary-employee ml-1" data-id="{{ (int) $employee->id }}" data-name="{{ htmlspecialchars((string) ($employee->nama ?? ''), ENT_QUOTES, 'UTF-8') }}"><i class="fas fa-wallet mr-1"></i>Gaji</button>
-                            <button type="button" class="btn btn-sm btn-outline-warning separate-employee ml-1" data-id="{{ (int) $employee->id }}" data-name="{{ htmlspecialchars((string) ($employee->nama ?? ''), ENT_QUOTES, 'UTF-8') }}" data-join-date="{{ $employee->join_date ?? '' }}"><i class="fas fa-user-minus mr-1"></i>Akhiri</button>
+                            <div class="dropdown-divider"></div>
+                            <button type="button" class="dropdown-item edit-employee" data-id="{{ (int) $employee->id }}"><i class="fas fa-edit fa-fw mr-2" aria-hidden="true"></i>Edit profil</button>
+                            <button type="button" class="dropdown-item salary-employee" data-id="{{ (int) $employee->id }}" data-name="{{ htmlspecialchars((string) ($employee->nama ?? ''), ENT_QUOTES, 'UTF-8') }}"><i class="fas fa-wallet fa-fw mr-2" aria-hidden="true"></i>Kelola gaji</button>
+                            <button type="button" class="dropdown-item separate-employee" data-id="{{ (int) $employee->id }}" data-name="{{ htmlspecialchars((string) ($employee->nama ?? ''), ENT_QUOTES, 'UTF-8') }}" data-join-date="{{ $employee->join_date ?? '' }}"><i class="fas fa-user-minus fa-fw mr-2" aria-hidden="true"></i>Akhiri hubungan kerja</button>
                         @endif
-                        @if (($employee->login_status ?? 'active') === 'pending')<button type="button" class="btn btn-sm btn-outline-primary activate-pending-account ml-1" data-id="{{ (int) $employee->id }}" data-name="{{ htmlspecialchars((string) ($employee->nama ?? ''), ENT_QUOTES, 'UTF-8') }}"><i class="fas fa-user-check mr-1"></i>Lengkapi akun</button>@endif
-                        <button type="button" class="btn btn-sm btn-outline-danger archive-employee ml-1" data-id="{{ (int) $employee->id }}" data-name="{{ htmlspecialchars((string) ($employee->nama ?? ''), ENT_QUOTES, 'UTF-8') }}" aria-label="Hapus karyawan (arsipkan profil HRIS)"><i class="fas fa-archive mr-1"></i>Hapus</button>
+                        @if (($employee->login_status ?? 'active') === 'pending')<button type="button" class="dropdown-item activate-pending-account" data-id="{{ (int) $employee->id }}" data-name="{{ htmlspecialchars((string) ($employee->nama ?? ''), ENT_QUOTES, 'UTF-8') }}"><i class="fas fa-user-check fa-fw mr-2" aria-hidden="true"></i>Lengkapi akun</button>@endif
+                        <button type="button" class="dropdown-item archive-employee text-danger" data-id="{{ (int) $employee->id }}" data-name="{{ htmlspecialchars((string) ($employee->nama ?? ''), ENT_QUOTES, 'UTF-8') }}" aria-label="Arsipkan profil HRIS"><i class="fas fa-archive fa-fw mr-2" aria-hidden="true"></i>Arsipkan profil</button>
                     @endif
-                    @if (($canLoginAsEmployee ?? false) && (($employee->employment_status ?? '') === 'active'))<form method="post" action="HRD-Karyawan-Login-As" class="d-inline ml-1" onsubmit="return confirm('Masuk sebagai karyawan untuk uji coba? OTP akan dilewati dan akun Admin disimpan sementara.');"><input type="hidden" name="employee_id" value="{{ (int) $employee->id }}"><input type="hidden" name="_hrd_csrf" value="{{ (new CsrfGuard())->token() }}"><button type="submit" class="btn btn-sm btn-outline-warning" title="Login sebagai karyawan untuk uji coba"><i class="fas fa-user-secret mr-1"></i>Login as</button></form>@endif
+                    @if (($canLoginAsEmployee ?? false) && (($employee->employment_status ?? '') === 'active'))<div class="dropdown-divider"></div><form method="post" action="HRD-Karyawan-Login-As" class="d-inline" onsubmit="return confirm('Masuk sebagai karyawan untuk uji coba? OTP akan dilewati dan akun Admin disimpan sementara.');"><input type="hidden" name="employee_id" value="{{ (int) $employee->id }}"><input type="hidden" name="_hrd_csrf" value="{{ (new CsrfGuard())->token() }}"><button type="submit" class="dropdown-item text-warning" title="Login sebagai karyawan untuk uji coba"><i class="fas fa-user-secret fa-fw mr-2" aria-hidden="true"></i>Login sebagai karyawan</button></form>@endif
+                        </div>
+                    </div>
                 </td>
             </tr>
         @empty
-            <tr><td colspan="10" class="text-center py-5 text-muted"><i class="fas fa-users fa-2x mb-3 d-block"></i>Belum ada karyawan.</td></tr>
+            <tr><td colspan="8" class="text-center py-5 text-muted"><i class="fas fa-users fa-2x mb-3 d-block"></i>Belum ada karyawan.</td></tr>
         @endforelse
         </tbody>
     </table></div>

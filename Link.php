@@ -2340,15 +2340,48 @@ $route = [
         'class' => "app\SuratKuasaOnlineController",
         '@' => 'HapusAll',
         'akses' => [
-            'Admin',
-            'Ketua',
-            'Wakil Ketua',
-            'Sekretaris',
-            'Bendahara I',
-            'Bendahara II',
-            'Pengawas',
-            'Manajemen'
+            'Admin'
         ]
+    ],
+    'SuratKuasaOnline-AdminCampaigns' => [
+        'class' => "app\SuratKuasaOnlineController",
+        '@' => 'AdminCampaignsApi',
+        'akses' => ['Admin']
+    ],
+    'SuratKuasaOnline-AdminCampaigns-Write' => [
+        'class' => "app\SuratKuasaOnlineController",
+        '@' => 'AdminCampaignsWrite',
+        'akses' => ['Admin']
+    ],
+    'SuratKuasaOnline-AdminMeetingTypes' => [
+        'class' => "app\SuratKuasaOnlineController",
+        '@' => 'AdminMeetingTypesApi',
+        'akses' => ['Admin']
+    ],
+    'SuratKuasaOnline-AdminMeetingTypes-Write' => [
+        'class' => "app\SuratKuasaOnlineController",
+        '@' => 'AdminMeetingTypesWrite',
+        'akses' => ['Admin']
+    ],
+    'SuratKuasaOnline-AdminAudit' => [
+        'class' => "app\SuratKuasaOnlineController",
+        '@' => 'AdminAuditApi',
+        'akses' => ['Admin']
+    ],
+    'SuratKuasaOnline-MemberCampaigns' => [
+        'class' => "app\SuratKuasaOnlineController",
+        '@' => 'MemberCampaignsApi',
+        'akses' => ['Anggota', 'Ketua', 'Wakil Ketua', 'Sekretaris', 'Bendahara I', 'Bendahara II', 'Pengawas']
+    ],
+    'SuratKuasaOnline-MemberHistory' => [
+        'class' => "app\SuratKuasaOnlineController",
+        '@' => 'MemberHistoryApi',
+        'akses' => ['Anggota', 'Ketua', 'Wakil Ketua', 'Sekretaris', 'Bendahara I', 'Bendahara II', 'Pengawas']
+    ],
+    'SuratKuasaOnline-MemberApprove' => [
+        'class' => "app\SuratKuasaOnlineController",
+        '@' => 'MemberApprove',
+        'akses' => ['Anggota', 'Ketua', 'Wakil Ketua', 'Sekretaris', 'Bendahara I', 'Bendahara II', 'Pengawas']
     ],
     'Log' => [
         'class' => "app\LogController",

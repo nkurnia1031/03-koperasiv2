@@ -5,7 +5,13 @@ namespace app;
 use app\Model\AnggotaNew;
 use app\Model\Rekening;
 use app\Model\SuratKuasaOnline;
+use app\Cooperative\SuratKuasa\SuratKuasaService;
 use app\Cooperative\Data\CooperativeDataPolicy;
+use app\HRD\Http\RequestNormalizer;
+use app\HRD\Support\CsrfGuard;
+use InvalidArgumentException;
+use RuntimeException;
+use Throwable;
 
 use app\Fungsi;
 use app\DB;
@@ -47,6 +53,8 @@ class SuratKuasaOnlineController extends Controller
     }
     public function Index($Request, $Session, $blade)
     {
+        $actor = $Session['admin'] ?? null;
+        $isAdmin = is_object($actor) && (string) ($actor->level ?? '') === 'Admin';
         $data = [
             'judul' => $this->judul,
             'induk' => '',
@@ -55,25 +63,309 @@ class SuratKuasaOnlineController extends Controller
             'icon' => 'fas fa-fw fa-home',
 
         ];
-        if ($Session['admin']->level != 'Admin') {
-            $data['path'] = "Pages.$this->Link.Anggota";
-            $data['anggota'] = new AnggotaNew;
-            $data['anggota']->setStatement($data['anggota']->getStatement()->with('idAnggota = ?', $Session['admin']->idAnggota));
-            $data['anggota']->all();
-            $data['anggota']->WithSurat();
-            $data['anggota'] = $data['anggota']->data->first();
-
-            if (!empty($data['anggota']->tglSurat)) {
-                $data['path'] = "Pages.$this->Link.AnggotaSudah";
-            }
+        if ($isAdmin) {
+            $data['path'] = "Pages.$this->Link.Admin";
+            $data['csrf'] = (new CsrfGuard())->token();
+        } else {
+            $data['path'] = "Pages.$this->Link.Member";
+            $data['csrf'] = (new CsrfGuard())->token();
         }
 
 
         return $blade->run($data['path'], [
             'data' => $data,
             'Request' => $Request,
-            'Session' => $Session
+            'Session' => $Session,
+            'csrf' => $data['csrf'] ?? '',
         ]);
+    }
+
+    public function AdminCampaignsApi($Request, $Session, $blade): void
+    {
+        if (!$this->requireAdmin($Session)) {
+            $this->respondAdminJson(['status' => false, 'message' => 'Akses Admin diperlukan.', 'data' => null], 403);
+            return;
+        }
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'GET') {
+            $this->respondAdminJson(['status' => false, 'message' => 'Method request tidak diizinkan.', 'data' => null], 405);
+            return;
+        }
+
+        try {
+            $campaigns = $this->suratKuasaService()->campaignsForAdmin();
+            $this->respondAdminJson([
+                'status' => true,
+                'message' => 'Campaign Surat Kuasa berhasil dimuat.',
+                'data' => ['campaigns' => $campaigns],
+            ]);
+        } catch (Throwable) {
+            $this->respondAdminJson(['status' => false, 'message' => 'Campaign belum dapat dimuat. Coba lagi nanti.', 'data' => null], 500);
+        }
+    }
+
+    public function AdminCampaignsWrite($Request, $Session, $blade): void
+    {
+        $actorId = $this->adminActorId($Session);
+        if ($actorId === null) {
+            $this->respondAdminJson(['status' => false, 'message' => 'Akses Admin diperlukan.', 'data' => null], 403);
+            return;
+        }
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+            $this->respondAdminJson(['status' => false, 'message' => 'Method request tidak diizinkan.', 'data' => null], 405);
+            return;
+        }
+
+        $normalizer = new RequestNormalizer();
+        $input = $normalizer->input($Request);
+        if (!(new CsrfGuard())->valid($normalizer->csrfToken($Request, $this->csrfHeaders()))) {
+            $this->respondAdminJson(['status' => false, 'message' => 'Token keamanan tidak valid atau sudah kedaluwarsa. Muat ulang halaman lalu coba lagi.', 'data' => null], 419);
+            return;
+        }
+        try {
+            $service = $this->suratKuasaService();
+            $action = strtolower(trim((string) ($input['action'] ?? '')));
+            $campaignId = filter_var($input['campaign_id'] ?? null, FILTER_VALIDATE_INT);
+            $result = match ($action) {
+                'create' => ['campaign_id' => $service->createCampaign(
+                    (int) ($input['meeting_type_id'] ?? 0),
+                    (int) ($input['campaign_year'] ?? 0),
+                    (string) ($input['letter_title'] ?? $service->defaultLetterTitle()),
+                    (string) ($input['letter_body'] ?? $service->defaultLetterBody()),
+                    $actorId
+                )],
+                'update' => $this->updateCampaignFromInput($service, $campaignId, $input, $actorId),
+                'archive' => $this->archiveCampaignFromInput($service, $campaignId, $actorId),
+                'delete' => $this->deleteCampaignFromInput($service, $campaignId),
+                default => throw new InvalidArgumentException('Pilih aksi campaign yang valid.'),
+            };
+
+            $message = match ($action) {
+                'create' => 'Campaign berhasil dibuat dan cohort anggota telah dibekukan.',
+                'update' => 'Campaign berhasil diperbarui. Persetujuan lama tetap berlaku dan dapat dilihat di riwayat.',
+                'archive' => 'Campaign berhasil diarsipkan. Cohort dan bukti persetujuan tetap disimpan.',
+                'delete' => 'Campaign tanpa persetujuan berhasil dihapus.',
+                default => 'Campaign berhasil diperbarui.',
+            };
+            $this->respondAdminJson(['status' => true, 'message' => $message, 'data' => $result]);
+        } catch (Throwable $exception) {
+            $this->respondAdminFailure($exception);
+        }
+    }
+
+    public function AdminMeetingTypesApi($Request, $Session, $blade): void
+    {
+        if (!$this->requireAdmin($Session)) {
+            $this->respondAdminJson(['status' => false, 'message' => 'Akses Admin diperlukan.', 'data' => null], 403);
+            return;
+        }
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'GET') {
+            $this->respondAdminJson(['status' => false, 'message' => 'Method request tidak diizinkan.', 'data' => null], 405);
+            return;
+        }
+
+        try {
+            $this->respondAdminJson([
+                'status' => true,
+                'message' => 'Jenis rapat berhasil dimuat.',
+                'data' => ['meeting_types' => $this->suratKuasaService()->meetingTypes(true)],
+            ]);
+        } catch (Throwable) {
+            $this->respondAdminJson(['status' => false, 'message' => 'Jenis rapat belum dapat dimuat. Coba lagi nanti.', 'data' => null], 500);
+        }
+    }
+
+    public function AdminMeetingTypesWrite($Request, $Session, $blade): void
+    {
+        $actorId = $this->adminActorId($Session);
+        if ($actorId === null) {
+            $this->respondAdminJson(['status' => false, 'message' => 'Akses Admin diperlukan.', 'data' => null], 403);
+            return;
+        }
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+            $this->respondAdminJson(['status' => false, 'message' => 'Method request tidak diizinkan.', 'data' => null], 405);
+            return;
+        }
+
+        $normalizer = new RequestNormalizer();
+        $input = $normalizer->input($Request);
+        if (!(new CsrfGuard())->valid($normalizer->csrfToken($Request, $this->csrfHeaders()))) {
+            $this->respondAdminJson(['status' => false, 'message' => 'Token keamanan tidak valid atau sudah kedaluwarsa. Muat ulang halaman lalu coba lagi.', 'data' => null], 419);
+            return;
+        }
+        $meetingTypeId = filter_var($input['meeting_type_id'] ?? null, FILTER_VALIDATE_INT);
+        try {
+            $service = $this->suratKuasaService();
+            $action = strtolower(trim((string) ($input['action'] ?? '')));
+            $result = match ($action) {
+                'create' => ['meeting_type_id' => $service->createMeetingType((string) ($input['name'] ?? ''), $actorId)],
+                'update' => $this->updateMeetingTypeFromInput($service, $meetingTypeId, $input, $actorId),
+                'archive' => $this->archiveMeetingTypeFromInput($service, $meetingTypeId, $actorId),
+                'delete' => $this->deleteMeetingTypeFromInput($service, $meetingTypeId),
+                default => throw new InvalidArgumentException('Pilih aksi jenis rapat yang valid.'),
+            };
+            $message = match ($action) {
+                'create' => 'Jenis rapat berhasil disimpan.',
+                'update' => 'Jenis rapat berhasil diperbarui.',
+                'archive' => 'Jenis rapat berhasil diarsipkan dan tetap tersedia pada riwayat.',
+                'delete' => 'Jenis rapat yang belum dipakai berhasil dihapus.',
+                default => 'Jenis rapat berhasil diperbarui.',
+            };
+            $this->respondAdminJson(['status' => true, 'message' => $message, 'data' => $result]);
+        } catch (Throwable $exception) {
+            $this->respondAdminFailure($exception);
+        }
+    }
+
+    public function AdminAuditApi($Request, $Session, $blade): void
+    {
+        if (!$this->requireAdmin($Session)) {
+            $this->respondAdminJson(['status' => false, 'message' => 'Akses Admin diperlukan.', 'data' => null], 403);
+            return;
+        }
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'GET') {
+            $this->respondAdminJson(['status' => false, 'message' => 'Method request tidak diizinkan.', 'data' => null], 405);
+            return;
+        }
+
+        $input = (new RequestNormalizer())->input($Request);
+        $campaignId = filter_var($input['campaign_id'] ?? null, FILTER_VALIDATE_INT);
+        if ($campaignId === false || $campaignId <= 0) {
+            $this->respondAdminJson(['status' => false, 'message' => 'Campaign tidak ditemukan.', 'data' => null], 404);
+            return;
+        }
+        try {
+            $this->respondAdminJson([
+                'status' => true,
+                'message' => 'Riwayat campaign berhasil dimuat.',
+                'data' => ['history' => $this->suratKuasaService()->historyForAdmin((int) $campaignId)],
+            ]);
+        } catch (Throwable $exception) {
+            $this->respondAdminFailure($exception);
+        }
+    }
+
+    public function MemberCampaignsApi($Request, $Session, $blade): void
+    {
+        $memberId = $this->memberActorId($Session);
+        if ($memberId === null) {
+            $this->respondMemberJson(['status' => false, 'message' => 'Akses anggota tidak tersedia.', 'data' => null], 403);
+            return;
+        }
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'GET') {
+            $this->respondMemberJson(['status' => false, 'message' => 'Method request tidak diizinkan.', 'data' => null], 405);
+            return;
+        }
+
+        try {
+            $service = $this->suratKuasaService();
+            $campaigns = $service->campaignsForMember($memberId);
+            foreach ($campaigns as $campaign) {
+                $campaign->document_snapshot = $this->decodeSnapshot($campaign->document_snapshot ?? null);
+                $campaign->member_snapshot = $this->decodeSnapshot($campaign->member_snapshot ?? null);
+            }
+            $this->respondMemberJson([
+                'status' => true,
+                'message' => 'Surat kuasa anggota berhasil dimuat.',
+                'data' => [
+                    'campaigns' => $campaigns,
+                    'identity' => $service->memberIdentity($memberId),
+                ],
+            ]);
+        } catch (Throwable) {
+            $this->respondMemberJson(['status' => false, 'message' => 'Daftar surat kuasa belum dapat dimuat. Coba lagi nanti.', 'data' => null], 500);
+        }
+    }
+
+    public function MemberHistoryApi($Request, $Session, $blade): void
+    {
+        $memberId = $this->memberActorId($Session);
+        if ($memberId === null) {
+            $this->respondMemberJson(['status' => false, 'message' => 'Akses anggota tidak tersedia.', 'data' => null], 403);
+            return;
+        }
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'GET') {
+            $this->respondMemberJson(['status' => false, 'message' => 'Method request tidak diizinkan.', 'data' => null], 405);
+            return;
+        }
+
+        $input = (new RequestNormalizer())->input($Request);
+        $campaignId = filter_var($input['campaign_id'] ?? null, FILTER_VALIDATE_INT);
+        if ($campaignId === false || $campaignId <= 0) {
+            $this->respondMemberJson(['status' => false, 'message' => 'Campaign tidak ditemukan.', 'data' => null], 404);
+            return;
+        }
+
+        try {
+            $service = $this->suratKuasaService();
+            $history = $service->historyForMember((int) $campaignId, $memberId);
+            $this->respondMemberJson([
+                'status' => true,
+                'message' => 'Riwayat campaign berhasil dimuat.',
+                'data' => [
+                    'history' => $history,
+                    'objection_note' => $service->objectionNoteForMember((int) $campaignId, $memberId),
+                ],
+            ]);
+        } catch (Throwable $exception) {
+            $this->respondMemberFailure($exception);
+        }
+    }
+
+    public function MemberApprove($Request, $Session, $blade): void
+    {
+        $memberId = $this->memberActorId($Session);
+        if ($memberId === null) {
+            $this->respondMemberJson(['status' => false, 'message' => 'Akses anggota tidak tersedia.', 'data' => null], 403);
+            return;
+        }
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+            $this->respondMemberJson(['status' => false, 'message' => 'Method request tidak diizinkan.', 'data' => null], 405);
+            return;
+        }
+
+        $normalizer = new RequestNormalizer();
+        $input = $normalizer->input($Request);
+        if (!(new CsrfGuard())->valid($normalizer->csrfToken($Request, $this->csrfHeaders()))) {
+            $this->respondMemberJson(['status' => false, 'message' => 'Token keamanan tidak valid atau sudah kedaluwarsa. Muat ulang halaman lalu coba lagi.', 'data' => null], 419);
+            return;
+        }
+        if (($input['consent'] ?? '') !== '1') {
+            $this->respondMemberJson(['status' => false, 'message' => 'Centang persetujuan setelah membaca surat.', 'data' => null], 422);
+            return;
+        }
+
+        $campaignId = filter_var($input['campaign_id'] ?? null, FILTER_VALIDATE_INT);
+        if ($campaignId === false || $campaignId <= 0) {
+            $this->respondMemberJson(['status' => false, 'message' => 'Campaign tidak ditemukan.', 'data' => null], 404);
+            return;
+        }
+
+        try {
+            $approval = $this->suratKuasaService()->approveCampaign((int) $campaignId, $memberId, $memberId);
+            $this->respondMemberJson([
+                'status' => true,
+                'message' => 'Persetujuan tersimpan. Nomor surat kuasa Anda: ' . $approval['approval_no'],
+                'data' => $approval,
+            ]);
+        } catch (Throwable $exception) {
+            $this->respondMemberFailure($exception);
+        }
+    }
+
+    public function CRUD($Request, $Session, $blade)
+    {
+        $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+        if (in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
+            $this->respondAdminJson([
+                'status' => false,
+                'message' => 'Penulisan melalui alur surat kuasa lama sudah dinonaktifkan. Gunakan campaign Surat Kuasa Online untuk persetujuan per rapat dan tahun.',
+                'data' => null,
+                'errors' => ['legacy_write_disabled'],
+            ], 410);
+            return;
+        }
+
+        parent::CRUD($Request, $Session, $blade);
     }
     public function prepareFilter($fields, $db, $tb)
     {
@@ -206,37 +498,193 @@ class SuratKuasaOnlineController extends Controller
             'errors' => [],
         ]);
     }
-    public function HapusAll($Request, $Session, $blade)
+
+    private function updateCampaignFromInput(SuratKuasaService $service, mixed $campaignId, array $input, int $actorId): array
     {
-        header('Content-Type: application/json; charset=utf-8');
-        $actor = $Session['admin'] ?? null;
-        $actorLevel = is_object($actor) ? (string) ($actor->level ?? '') : '';
-        if (!CooperativeDataPolicy::canDeleteAllProxyRecords($actorLevel)) {
-            http_response_code(403);
-            header('Content-Type: application/json; charset=utf-8');
-            echo json_encode([
-                'status' => false,
-                'message' => 'Penghapusan seluruh Surat Kuasa hanya dapat dilakukan oleh Admin.',
-                'data' => null,
-                'errors' => ['admin_required'],
-            ]);
-            return;
+        $service->updateCampaign($this->positiveId($campaignId, 'Campaign'), [
+            'meeting_type_id' => $input['meeting_type_id'] ?? null,
+            'campaign_year' => $input['campaign_year'] ?? null,
+            'letter_title' => $input['letter_title'] ?? null,
+            'letter_body' => $input['letter_body'] ?? null,
+        ], $actorId);
+
+        return ['campaign_id' => (int) $campaignId];
+    }
+
+    private function archiveCampaignFromInput(SuratKuasaService $service, mixed $campaignId, int $actorId): array
+    {
+        $id = $this->positiveId($campaignId, 'Campaign');
+        $service->archiveCampaign($id, $actorId);
+
+        return ['campaign_id' => $id];
+    }
+
+    private function deleteCampaignFromInput(SuratKuasaService $service, mixed $campaignId): array
+    {
+        $id = $this->positiveId($campaignId, 'Campaign');
+        $service->deleteCampaignWithoutApprovals($id);
+
+        return ['campaign_id' => $id];
+    }
+
+    private function updateMeetingTypeFromInput(SuratKuasaService $service, mixed $meetingTypeId, array $input, int $actorId): array
+    {
+        $id = $this->positiveId($meetingTypeId, 'Jenis rapat');
+        $service->updateUnusedMeetingType($id, (string) ($input['name'] ?? ''), $actorId);
+
+        return ['meeting_type_id' => $id];
+    }
+
+    private function archiveMeetingTypeFromInput(SuratKuasaService $service, mixed $meetingTypeId, int $actorId): array
+    {
+        $id = $this->positiveId($meetingTypeId, 'Jenis rapat');
+        $service->archiveMeetingType($id, $actorId);
+
+        return ['meeting_type_id' => $id];
+    }
+
+    private function deleteMeetingTypeFromInput(SuratKuasaService $service, mixed $meetingTypeId): array
+    {
+        $id = $this->positiveId($meetingTypeId, 'Jenis rapat');
+        $service->deleteUnusedMeetingType($id);
+
+        return ['meeting_type_id' => $id];
+    }
+
+    private function positiveId(mixed $value, string $label): int
+    {
+        $id = filter_var($value, FILTER_VALIDATE_INT);
+        if ($id === false || $id <= 0) {
+            throw new InvalidArgumentException("{$label} tidak valid.");
         }
 
-        $status = true;
-        try {
-            DB::con()->run('delete from surat_kuasa');
-            $pesan = "Data berhasil dihapus";
-        } catch (\Throwable $th) {
-            $status = false;
-            http_response_code(500);
-            $pesan = 'Data surat kuasa belum dapat dihapus. Silakan coba lagi atau hubungi administrator.';
+        return (int) $id;
+    }
+
+    private function memberActorId(array $Session): ?int
+    {
+        $actor = $Session['admin'] ?? null;
+        if (!is_object($actor)) {
+            return null;
         }
-        echo json_encode([
-            'status' => $status,
-            'message' => $pesan,
-            'data' => ['msg' => $pesan],
-            'errors' => [],
-        ]);
+        $level = strtolower(trim((string) ($actor->level ?? '')));
+        if (in_array($level, ['admin', 'management', 'manajemen'], true)) {
+            return null;
+        }
+        $actorId = (int) ($actor->idAnggota ?? 0);
+
+        return $actorId > 0 ? $actorId : null;
+    }
+
+    /** @return array<string, mixed> */
+    private function decodeSnapshot(mixed $value): array
+    {
+        if (!is_string($value) || trim($value) === '') {
+            return [];
+        }
+        try {
+            $snapshot = json_decode($value, true, 512, JSON_THROW_ON_ERROR);
+        } catch (\JsonException) {
+            return [];
+        }
+
+        return is_array($snapshot) ? $snapshot : [];
+    }
+
+    private function adminActorId(array $Session): ?int
+    {
+        $actor = $Session['admin'] ?? null;
+        if (!is_object($actor) || (string) ($actor->level ?? '') !== 'Admin') {
+            return null;
+        }
+        $actorId = (int) ($actor->idAnggota ?? 0);
+
+        return $actorId > 0 ? $actorId : null;
+    }
+
+    private function requireAdmin(array $Session): bool
+    {
+        return $this->adminActorId($Session) !== null;
+    }
+
+    private function respondMemberFailure(Throwable $exception): void
+    {
+        $status = 500;
+        $message = 'Permintaan surat kuasa belum dapat diproses. Coba lagi nanti.';
+        if ($exception instanceof InvalidArgumentException) {
+            $status = 422;
+            $message = $exception->getMessage();
+        } elseif ($exception instanceof \PDOException) {
+            $status = (string) $exception->getCode() === '23000' ? 409 : 500;
+            if ($status === 409) {
+                $message = 'Persetujuan campaign ini sudah tersimpan.';
+            }
+        } elseif ($exception instanceof RuntimeException) {
+            $detail = strtolower($exception->getMessage());
+            $status = str_contains($detail, 'tidak ditemukan')
+                || str_contains($detail, 'tidak tersedia')
+                || str_contains($detail, 'tidak termasuk cohort')
+                ? 404
+                : 409;
+            $message = $exception->getMessage();
+        }
+
+        $this->respondMemberJson(['status' => false, 'message' => $message, 'data' => null], $status);
+    }
+
+    private function respondMemberJson(array $payload, int $status = 200): void
+    {
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    /** @return array<string, string> */
+    private function csrfHeaders(): array
+    {
+        $token = $_SERVER['HTTP_X_HRD_CSRF'] ?? null;
+        return is_string($token) && $token !== '' ? ['X-HRD-CSRF' => $token] : [];
+    }
+
+    private function suratKuasaService(): SuratKuasaService
+    {
+        return new SuratKuasaService(DB::con());
+    }
+
+    private function respondAdminFailure(Throwable $exception): void
+    {
+        $status = 500;
+        $message = 'Permintaan belum dapat diproses. Coba lagi nanti.';
+        if ($exception instanceof InvalidArgumentException) {
+            $status = 422;
+            $message = $exception->getMessage();
+        } elseif ($exception instanceof \PDOException) {
+            if ((string) $exception->getCode() === '23000') {
+                $status = 409;
+                $message = 'Jenis rapat atau campaign untuk periode tersebut sudah terdaftar.';
+            }
+        } elseif ($exception instanceof RuntimeException) {
+            $status = stripos($exception->getMessage(), 'tidak ditemukan') !== false ? 404 : 409;
+            $message = $exception->getMessage();
+        }
+
+        $this->respondAdminJson(['status' => false, 'message' => $message, 'data' => null], $status);
+    }
+
+    private function respondAdminJson(array $payload, int $status = 200): void
+    {
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    public function HapusAll($Request, $Session, $blade)
+    {
+        $this->respondAdminJson([
+            'status' => false,
+            'message' => 'Data surat kuasa belum dapat dihapus. Penghapusan massal dinonaktifkan; arsipkan campaign satu per satu.',
+            'data' => null,
+            'errors' => ['bulk_delete_disabled'],
+        ], 410);
     }
 }

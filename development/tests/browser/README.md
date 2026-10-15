@@ -1,89 +1,82 @@
-# Browser Test Harness
+# Pengujian Browser
 
-Untuk pilot work order payroll #11–#13, suite deterministik TesterArmy `e2e` menjadi jalur
-pass/fail utama. Test rutin hanya memakai aksi locator dan assertion deterministik; jangan
-menambahkan langkah `agent.*` atau konfigurasi provider/model. `agent-browser` dipakai untuk
-acceptance visual/manual yang belum tercakup oleh assertion, seperti penilaian tata letak,
-keyboard/fokus, atau pemeriksaan UX yang memerlukan keputusan manusia.
+Playwright menjadi runner deterministik utama untuk pilot UAT payroll (#11–#13). Config khususnya
+adalah `development/playwright.uat.config.js`; suite mendatang berada di `development/tests/uat/`.
+Runner dan direktori sudah disiapkan, tetapi penulisan script UAT ditunda sampai pengguna meminta
+untuk melanjutkannya. Suite di `tests/browser/` tetap memakai command dan scope yang ada.
 
-Suite lama di `tests/browser/` tetap mengikuti workflow yang sudah ada sampai migrasi disetujui
-terpisah: gunakan `agent-browser` untuk acceptance interaktif dan Playwright sebagai regresi
-otomatis tambahan. Satu sesi browser mengikuti satu scope rencana. Sesi Admin disimpan di
-`.auth/admin.json` dan tidak boleh masuk version control.
-
-Runner lokal pilot berada di `development/e2e.config.ts`; aplikasi Laragon harus sudah hidup
-karena runner hanya terhubung ke app dan tidak menyalakan server. Jalankan command dari root
-repository di WSL pada Windows (Node.js 24.8+ atau 22.22.3+):
-
-```bash
-npm --prefix development install
-npm --prefix development run uat:e2e
-```
-
-Perintah menonaktifkan telemetry, membatasi target ke HTTP localhost, memakai satu worker,
-mematikan retry dan replay cache, serta menyimpan hasil di `development/test-results/e2e/`.
-Test rutin tidak memerlukan model. Karena base URL memuat path subfolder Laragon, gunakan route
-relatif tanpa slash awal, misalnya `app.open('HRD-Payroll')`. Jika WSL atau versi Node yang
-disyaratkan belum tersedia, runner berstatus pending; jangan menjalankannya dari Windows native
-atau mengklaim suite lulus. Jangan menjalankan UAT payroll langsung sampai tiket implementasi
-pilot selesai dan sesi UAT dibuka kembali.
-
-## Definisi test browser
-
-Untuk action yang dinilai melalui `agent-browser`, browser test bukan screenshot test. Screenshot
-hanya merekam bukti visual dari state yang sudah tercapai. Acceptance membutuhkan action UX nyata
-sampai selesai:
-
-1. buka route HTML dan pastikan actor/permission benar;
-2. click/type/select/submit menggunakan `agent-browser`;
-3. tunggu response dan periksa HTTP status serta content type;
-4. periksa loading, disabled sementara, validasi, toast/inline error, redirect, dan perubahan DOM;
-5. buka detail atau refresh untuk membuktikan data benar-benar tersimpan;
-6. ulangi minimal satu jalur invalid/ditolak, termasuk permission/CSRF/conflict bila tersedia;
-7. simpan screenshot sesudah state final dan catat hasil action secara tekstual.
-
-Jangan mengganti action nyata dengan `fetch`, direct database write, atau screenshot lama. Endpoint
-test dan Playwright boleh membantu diagnosis/regresi, tetapi tidak dapat menggantikan interaksi
-`agent-browser` pada acceptance. Tombol yang terlihat tanpa state berubah adalah `FAIL`.
-
-## Checklist action
-
-Setiap action utama dicatat dengan:
-
-```text
-route, actor, precondition, interaction, request/status/content-type,
-feedback, state result, persistence after refresh, negative path, screenshot, result
-```
-
-Untuk CRUD gunakan marker `E2E-<timestamp>`, verifikasi create/read/update/archive atau delete
-sesuai aturan, lalu cleanup eksplisit. Data finansial, audit, payroll final, dan data production
-tidak boleh dihapus untuk kebutuhan test. Jika fitur belum tersedia, tulis `NOT_AVAILABLE`.
-
-Mulai dari root project:
+Jalankan app Laragon secara lokal sebelum nanti menjalankan suite deterministik dari root repo:
 
 ```powershell
-$env:E2E_ADMIN_USERNAME='000000'
-$env:E2E_ADMIN_PASSWORD='admin'
-npm --prefix development run browser:auth
-powershell -ExecutionPolicy Bypass -File development/scripts/browser/Use-AdminSession.ps1 -Route HRD-Karyawan
+npm --prefix development install
+npm --prefix development run uat:playwright
 ```
 
-Jalankan `npm --prefix development run browser:auth` hanya saat state belum ada atau sudah kedaluwarsa. Kredensial demo
-bersumber dari `development/AkunDemo.md` dan diberikan melalui environment. Setelah helper membuka halaman,
-lanjutkan seluruh alur index sampai mutasi terakhir yang didukung memakai session
-`agent-browser` bernama `kjppt-admin`.
+Runner hanya menerima URL HTTP localhost tanpa kredensial, query, atau fragment. Runner memakai
+setting Playwright yang sudah ada, satu worker tanpa retry, dan direktori output terpisah di
+`development/test-results/uat-playwright/` serta `development/playwright-report/uat-playwright/`.
+Runner tidak menyalakan app. Di Windows, Playwright berjalan dengan Node.js lokal tanpa WSL.
+Jangan menjalankan command UAT sampai pengguna membuka kembali pekerjaan dan script suite tersedia.
 
-Untuk regresi otomatis setelah pemeriksaan interaktif selesai:
+## Gerbang persetujuan untuk tes manual
+
+Gunakan tes end-to-end manual yang kontekstual hanya jika hasil Playwright terasa janggal, ada gap
+alur pengguna yang belum tercakup, atau pertanyaan visual/interaksi membutuhkan penilaian manusia.
+Kegagalan Playwright tidak otomatis mengizinkan tes manual.
+
+Sebelum setiap tes manual:
+
+1. Buat satu issue GitHub khusus untuk tes tersebut. Jangan menggabungkan beberapa skenario manual
+   dalam satu tiket atau memakai issue suite otomatis sebagai tiket persetujuannya.
+2. Catat alasan, skenario, actor/role, prasyarat, hasil yang diharapkan, scope data/browser,
+   langkah, bukti yang dikumpulkan, batas cleanup, dan kondisi berhenti.
+3. Minta izin eksplisit pengguna untuk menjalankan issue itu. Catat persetujuan dan tanggalnya di
+   issue. Pembuatan tiket atau izin untuk tes lain tidak mengizinkan tes ini.
+4. Tanpa izin, biarkan status `NOT_RUN` / `AWAITING_USER_APPROVAL`; jangan buka browser untuk tes itu.
+
+Setelah izin diberikan, `agent-browser` boleh dipakai untuk interaksi kontekstual tersebut. Hasil
+Playwright tidak menggantikan tes manual terpisah yang disetujui untuk tujuan visual/kontekstual.
+Hasil manual juga tidak menggantikan assertion regresi deterministik.
+
+## Bukti untuk pemeriksaan browser yang disetujui
+
+Screenshot adalah bukti visual, bukan bukti bahwa fitur bekerja. Untuk action manual yang sudah
+disetujui, catat dan periksa:
+
+1. actor, role, permission, dan prasyarat;
+2. action click/type/select/submit yang nyata melalui browser;
+3. method, status, dan content type request;
+4. loading, disabled, validasi, toast/pesan inline, redirect, serta state DOM/data;
+5. persistence setelah membuka detail atau refresh;
+6. setidaknya satu jalur invalid atau denied yang relevan;
+7. screenshot aman setelah state akhir tercapai.
+
+Jangan mengganti action pengguna dengan `fetch`, penulisan langsung ke database, atau screenshot
+dari sesi lama. Untuk CRUD, gunakan data sintetis bertanda dan cleanup eksplisit. Jangan menghapus
+data production, keuangan, audit, atau payroll final demi hasil hijau. Jika kemampuan belum ada,
+catat `NOT_AVAILABLE` alih-alih mensimulasikan perubahan yang berhasil.
+
+Session Admin tersimpan di `development/tests/browser/.auth/admin.json` dan tidak boleh di-commit.
+Gunakan kembali melalui `development/scripts/browser/Use-AdminSession.ps1`; jangan login lagi
+selama session masih valid. Jika kedaluwarsa, gunakan login demo dari `development/AkunDemo.md`.
+Jangan menyalin kredensial ke source, log, screenshot, atau handoff.
+
+Untuk issue manual yang sudah disetujui, helper dapat membuka route dalam scope, contohnya:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File development/scripts/browser/Use-AdminSession.ps1 -Route HRD-Payroll
+```
+
+Jalankan `npm --prefix development run browser:auth` hanya jika session tersimpan belum ada atau
+sudah kedaluwarsa; berikan kredensial demo melalui environment lokal. Helper menggunakan session
+browser `kjppt-admin`. Route dan action harus tetap di dalam cakupan issue manual yang disetujui.
+
+Suite browser modular yang sudah ada tetap dapat dijalankan satu per satu, misalnya:
 
 ```powershell
 npm --prefix development run browser:karyawan
 ```
 
-`E2E_BASE_URL` dan `E2E_BROWSER_CHANNEL` dapat diubah melalui environment.
-
-Test menghasilkan screenshot, video, dan trace saat gagal di `development/test-results/`; laporan HTML tersedia melalui `npm --prefix development run browser:report`.
-
-Jangan menambahkan test lintas modul ke file modul. Buat file baru, misalnya `absensi.spec.js`, dan
-command baru di `development/package.json`. Playwright yang lulus tidak boleh digunakan untuk menandai
-acceptance visual atau UX lulus jika `agent-browser` belum menjalankan action dan memverifikasi
-hasilnya.
+`E2E_BASE_URL` dan `E2E_BROWSER_CHANNEL` dapat mengubah default Playwright bersama. Simpan
+screenshot, video, dan trace di direktori test output yang di-ignore; buka laporan HTML dengan
+`npm --prefix development run browser:report`.
