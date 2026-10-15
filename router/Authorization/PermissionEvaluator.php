@@ -126,13 +126,6 @@ final class PermissionEvaluator implements PermissionGate
 
     private function allowsLegacy(int $actorId, string $permission): bool
     {
-        if ($actorId === 0) {
-            $rows = $this->connection->run(
-                "SELECT 1 FROM anggota WHERE idAnggota = 0 AND LOWER(level) = 'admin' LIMIT 1"
-            );
-            return !empty($rows);
-        }
-
         $rows = $this->connection->run(
             'SELECT level, noAnggota FROM anggota WHERE idAnggota = ? LIMIT 1',
             $actorId
@@ -146,10 +139,6 @@ final class PermissionEvaluator implements PermissionGate
         }
 
         $level = strtolower(trim((string) ($account->level ?? '')));
-        if ($level === 'admin') {
-            return true;
-        }
-
         $roleCodes = str_starts_with($permission, 'coop.')
             ? match ($level) {
                 'admin' => ['cooperative_admin'],

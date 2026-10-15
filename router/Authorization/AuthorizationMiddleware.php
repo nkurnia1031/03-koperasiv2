@@ -13,6 +13,7 @@ use app\HRD\Http\RequestNormalizer;
 use app\HRD\Support\CsrfGuard;
 use app\HRD\Support\JsonResponder;
 use app\HRD\Support\SessionAdmin;
+use router\RouteRegistry;
 use RuntimeException;
 use Throwable;
 
@@ -36,12 +37,22 @@ final class AuthorizationMiddleware
      */
     public function authorize(
         string $routeName,
-        array $metadata,
+        RouteRegistry $registry,
         mixed $request,
         array $session,
         string $method,
-        array $headers = []
+        array $headers = [],
+        string $unregisteredResponse = 'html'
     ): ?HrdResponse {
+        $metadata = $registry->resolve($routeName);
+        if ($metadata === null) {
+            return $this->failure(
+                new HrAuthorizationException('Route tidak terdaftar.'),
+                404,
+                $unregisteredResponse === 'json' ? 'json' : 'html'
+            );
+        }
+
         $expected = (string) ($metadata['response'] ?? 'html');
         $method = strtoupper($method);
         $methods = is_array($metadata['methods'] ?? null) ? $metadata['methods'] : [];

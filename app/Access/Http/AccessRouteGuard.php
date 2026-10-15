@@ -53,25 +53,27 @@ final class AccessRouteGuard
         if (!is_string($handlerClass) || trim($handlerClass) === ''
             || !is_string($handlerMethod) || trim($handlerMethod) === '') {
             $metadata['status'] = 'unclassified';
+            $registry = new RouteRegistry([]);
         } else {
             $metadata['handler'] = trim($handlerClass) . '::' . trim($handlerMethod);
             $metadata['aliases'] = is_array($legacyRoute['aliases'] ?? null)
                 ? array_values($legacyRoute['aliases'])
                 : [];
             try {
-                $metadata = (new RouteRegistry([$metadata]))->resolve($routeName) ?? $metadata;
+                $registry = new RouteRegistry([$metadata]);
             } catch (InvalidArgumentException) {
-                $metadata['status'] = 'unclassified';
+                $registry = new RouteRegistry([]);
             }
         }
 
         return $this->middleware->authorize(
             $routeName,
-            $metadata,
+            $registry,
             $request,
             $session,
             $method,
-            $headers
+            $headers,
+            is_string($metadata['response'] ?? null) ? $metadata['response'] : 'html'
         );
     }
 }

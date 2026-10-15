@@ -79,7 +79,7 @@ final class AccessRouteGuardTest extends TestCase
         unset($route['class']);
 
         $response = (new AccessRouteGuard(new AllowGate()))->authorize(
-            'Beranda',
+            'Simpanan-Api',
             $route,
             [],
             $this->session(),
@@ -87,7 +87,8 @@ final class AccessRouteGuardTest extends TestCase
         );
 
         self::assertNotNull($response);
-        self::assertSame(403, $response->status());
+        self::assertSame(404, $response->status());
+        self::assertSame('json', $response->format());
     }
 
     public function testGuestAndWrongMethodUseRealStatuses(): void
