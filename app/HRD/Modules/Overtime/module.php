@@ -19,6 +19,7 @@ return ['name'=>'overtime','workspace'=>'hrd','permissions'=>['hrd.overtime.self
     'HRD-Overtime-Management-Bulk-Decide'=>['class'=>OvertimeController::class,'@'=>'ManagementBulkDecide','methods'=>['POST'],'permission'=>'hrd.overtime.manage','response'=>'json'],
     'HRD-Overtime-Employee-Summary'=>['class'=>OvertimeController::class,'@'=>'ManagementEmployeeSummary','methods'=>['GET'],'permission'=>'hrd.overtime.manage','response'=>'json'],
     'HRD-Overtime-Management-Data'=>['class'=>OvertimeController::class,'@'=>'ManagementData','methods'=>['GET'],'permission'=>'hrd.overtime.manage','response'=>'json'],
+    'HRD-Overtime-Management-XLSX'=>['class'=>OvertimeController::class,'@'=>'ManagementExcelExport','methods'=>['GET'],'permission'=>'hrd.overtime.manage','response'=>'file'],
     'HRD-Overtime-Management'=>['class'=>OvertimeController::class,'@'=>'Recap','methods'=>['GET'],'permission'=>'hrd.overtime.manage','response'=>'html'],
     'HRD-Overtime-Recap'=>['class'=>OvertimeController::class,'@'=>'Recap','methods'=>['GET'],'permission'=>'hrd.overtime.manage','response'=>'html'],
     'HRD-Overtime-Pdf'=>['class'=>OvertimeController::class,'@'=>'Pdf','methods'=>['GET'],'permission'=>'hrd.overtime.view','response'=>'html'],
