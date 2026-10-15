@@ -25,7 +25,8 @@
     },
     "autoload": {
         "psr-4": {
-            "app\\": "app/"
+            "app\\": "app/",
+            "router\\": "router/"
         }
     },
     "autoload-dev": {

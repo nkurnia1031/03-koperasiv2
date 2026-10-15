@@ -119,16 +119,16 @@ final class AccessSecurityRegressionTest extends TestCase
         $guard = new AccessRouteGuard(new RegressionAllowGate());
         $session = ['admin' => (object) ['idAnggota' => 1, 'level' => 'Admin', 'nama' => 'Admin']];
 
-        $wrongMethod = $guard->authorize('Upload-data', [], [], $session, 'POST');
+        $wrongMethod = $guard->authorize('Upload-data', $this->legacyRoute(), [], $session, 'POST');
         self::assertNotNull($wrongMethod);
         self::assertSame(405, $wrongMethod->status());
         self::assertSame('html', $wrongMethod->format());
 
-        $csrfFailure = $guard->authorize('Proses-Upload', [], [], $session, 'POST');
+        $csrfFailure = $guard->authorize('Proses-Upload', $this->legacyRoute(), [], $session, 'POST');
         self::assertNotNull($csrfFailure);
         self::assertSame(419, $csrfFailure->status());
 
-        $denied = (new AccessRouteGuard(new RegressionDenyGate()))->authorize('Upload-data', [], [], $session, 'GET');
+        $denied = (new AccessRouteGuard(new RegressionDenyGate()))->authorize('Upload-data', $this->legacyRoute(), [], $session, 'GET');
         self::assertNotNull($denied);
         self::assertSame(403, $denied->status());
         self::assertSame('html', $denied->format());
@@ -152,7 +152,7 @@ final class AccessSecurityRegressionTest extends TestCase
         $session = ['admin' => (object) ['idAnggota' => 1, 'level' => 'Admin', 'nama' => 'Admin']];
         self::assertNull((new AccessRouteGuard(new RegressionAllowGate()))->authorize(
             'Profil',
-            [],
+            $this->legacyRoute(),
             [],
             $session,
             'GET'
@@ -160,7 +160,7 @@ final class AccessSecurityRegressionTest extends TestCase
 
         $denied = (new AccessRouteGuard(new RegressionDenyGate()))->authorize(
             'Profil',
-            [],
+            $this->legacyRoute(),
             [],
             $session,
             'GET'
@@ -171,7 +171,7 @@ final class AccessSecurityRegressionTest extends TestCase
 
         $csrfFailure = (new AccessRouteGuard(new RegressionAllowGate()))->authorize(
             'Profil-Update',
-            [],
+            $this->legacyRoute(),
             [],
             $session,
             'POST'
@@ -179,6 +179,12 @@ final class AccessSecurityRegressionTest extends TestCase
         self::assertNotNull($csrfFailure);
         self::assertSame(419, $csrfFailure->status());
         self::assertSame('json', $csrfFailure->format());
+    }
+
+    /** @return array<string, string> */
+    private function legacyRoute(): array
+    {
+        return ['class' => 'app\\TestController', '@' => 'handle'];
     }
 }
 
