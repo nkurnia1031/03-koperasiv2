@@ -42,7 +42,7 @@
                         $sourcePeriodLabel = is_array($sourcePeriod) ? implode(' – ', array_map('strval', $sourcePeriod)) : (string) ($sourcePeriod ?? '');
                     @endphp
                     <tr>
-                        <td><strong>{{ $item['description'] ?? 'Komponen payroll' }}</strong></td>
+                        <td><strong>{{ $item['description'] ?? 'Komponen payroll' }}</strong>@if(!empty($metadata['adjustment_reason']))<small class="d-block text-muted">Alasan: {{ $metadata['adjustment_reason'] }}</small>@endif @if(!empty($metadata['adjustment_description']))<small class="d-block">Keterangan: {{ $metadata['adjustment_description'] }}</small>@endif</td>
                         <td>
                             <div>{{ $item['formula_expression'] ?? 'Nilai tersimpan pada snapshot final' }}</div>
                             @if(!empty($metadata['component_version_no']) || !empty($metadata['component_effective_from']))<small class="d-block text-muted">Versi katalog{{ !empty($metadata['component_version_no']) ? ' v' . $metadata['component_version_no'] : '' }}{{ !empty($metadata['component_effective_from']) ? ' · efektif ' . $metadata['component_effective_from'] : '' }}</small>@endif
@@ -78,7 +78,7 @@
                         $sourcePeriodLabel = is_array($sourcePeriod) ? implode(' – ', array_map('strval', $sourcePeriod)) : (string) ($sourcePeriod ?? '');
                     @endphp
                     <tr>
-                        <td><strong>{{ $item['description'] ?? 'Kontribusi perusahaan' }}</strong></td>
+                        <td><strong>{{ $item['description'] ?? 'Kontribusi perusahaan' }}</strong>@if(!empty($metadata['adjustment_reason']))<small class="d-block text-muted">Alasan: {{ $metadata['adjustment_reason'] }}</small>@endif @if(!empty($metadata['adjustment_description']))<small class="d-block">Keterangan: {{ $metadata['adjustment_description'] }}</small>@endif</td>
                         <td>
                             <div>{{ $item['formula_expression'] ?? 'Nilai tersimpan pada snapshot final' }}</div>
                             @if(!empty($metadata['component_version_no']) || !empty($metadata['component_effective_from']))<small class="d-block text-muted">Versi katalog{{ !empty($metadata['component_version_no']) ? ' v' . $metadata['component_version_no'] : '' }}{{ !empty($metadata['component_effective_from']) ? ' · efektif ' . $metadata['component_effective_from'] : '' }}</small>@endif

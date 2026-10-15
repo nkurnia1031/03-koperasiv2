@@ -2,6 +2,7 @@
 
 namespace app;
 
+use app\Access\SuperAdminResolver;
 use app\Model\AnggotaNew;
 use app\Model\Rekening;
 use app\Model\SuratKuasaOnline;
@@ -53,8 +54,7 @@ class SuratKuasaOnlineController extends Controller
     }
     public function Index($Request, $Session, $blade)
     {
-        $actor = $Session['admin'] ?? null;
-        $isAdmin = is_object($actor) && (string) ($actor->level ?? '') === 'Admin';
+        $isAdmin = $this->adminActorId($Session) !== null;
         $data = [
             'judul' => $this->judul,
             'induk' => '',
@@ -601,12 +601,23 @@ class SuratKuasaOnlineController extends Controller
     private function adminActorId(array $Session): ?int
     {
         $actor = $Session['admin'] ?? null;
-        if (!is_object($actor) || (string) ($actor->level ?? '') !== 'Admin') {
+        if (!is_object($actor)) {
             return null;
         }
         $actorId = (int) ($actor->idAnggota ?? 0);
+        if ($actorId < 0) {
+            return null;
+        }
 
-        return $actorId > 0 ? $actorId : null;
+        if ((string) ($actor->level ?? '') === 'Admin' && $actorId > 0) {
+            return $actorId;
+        }
+
+        try {
+            return (new SuperAdminResolver(DB::con()))->isSuperAdmin($actorId) ? $actorId : null;
+        } catch (Throwable) {
+            return null;
+        }
     }
 
     private function requireAdmin(array $Session): bool

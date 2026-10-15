@@ -233,7 +233,25 @@ final class PayrollCalculatorTest extends TestCase
         self::assertNotEmpty($result['warnings']);
     }
 
-    public function testDynamicBpjsAndShortageAreItemized(): void
+    public function testBpjsPolicyRatesDoNotCreateAutomaticDeductions(): void
+    {
+        $result = (new PayrollCalculator())->calculate([
+            'compensation_items' => [$this->item('base_salary', 'Gaji Pokok', 'base_salary', 1000000)],
+            'assigned_contribution_categories' => ['bpjs' => false, 'jamsostek' => false],
+        ], [
+            'bpjs' => ['enabled' => true, 'health_wage_cap' => 12000000, 'health_employee_rate' => 4, 'jht_employee_rate' => 3, 'jp_employee_rate' => 2],
+        ]);
+
+        self::assertSame(0.0, $result['deductions']);
+        self::assertSame(0.0, $result['gross_up']);
+        self::assertSame(1000000.0, $result['net']);
+        self::assertSame([], array_values(array_filter(
+            $result['details'],
+            static fn (array $detail): bool => str_starts_with((string) ($detail['source'] ?? ''), 'bpjs_')
+        )));
+    }
+
+    public function testBpjsPolicyRatesAreIgnoredWhileShortageRemainsItemized(): void
     {
         $result = (new PayrollCalculator())->calculate([
             'compensation_items' => [$this->item('base_salary', 'Gaji Pokok', 'base_salary', 1730000)],
@@ -243,18 +261,57 @@ final class PayrollCalculatorTest extends TestCase
             'shortage_deduction' => ['enabled' => true, 'target_minutes' => 10380, 'hourly_divisor' => 173],
         ]);
 
-        self::assertSame(89200.0, $result['deductions']);
-        self::assertSame(69200.0, $result['gross_up']);
-        self::assertSame(1799200.0, $result['gross']);
+        self::assertSame(20000.0, $result['deductions']);
+        self::assertSame(0.0, $result['gross_up']);
+        self::assertSame(1730000.0, $result['gross']);
         self::assertSame(1710000.0, $result['net']);
-        self::assertCount(6, $result['details']);
+        self::assertCount(2, $result['details']);
+        self::assertSame(['attendance_shortage'], array_values(array_map(
+            static fn (array $detail): string => (string) $detail['source'],
+            array_filter($result['details'], static fn (array $detail): bool => ($detail['source'] ?? '') !== 'salary_compensation')
+        )));
     }
 
-    public function testMarkedEmployeeDeductionAndAutomaticTaxAreAddedBackAsOneGrossUpIncome(): void
+    public function testManualBpjsAssignmentsDriveEmployeeAndEmployerAmounts(): void
     {
-        $tax = new Pph21TerCalculator(new class implements TaxBracketProvider {
+        $result = (new PayrollCalculator())->calculate([
+            'compensation_items' => [
+                $this->item('base_salary', 'Gaji Pokok', 'base_salary', 1730000),
+                array_merge($this->item('bpjs_employee', 'BPJS Karyawan', 'bpjs', 50000), [
+                    'type' => 'deduction',
+                    'treatment' => 'employee_deduction',
+                    'source_type' => 'salary_component_assignment',
+                    'component_id' => 42,
+                    'formula_type' => 'fixed_monthly',
+                ]),
+                array_merge($this->item('bpjs_employer', 'BPJS Perusahaan', 'bpjs', 40000), [
+                    'treatment' => 'employer_contribution',
+                    'source_type' => 'salary_component_assignment',
+                    'component_id' => 43,
+                    'formula_type' => 'fixed_monthly',
+                ]),
+            ],
+            'assigned_contribution_categories' => ['bpjs' => true, 'jamsostek' => false],
+        ], [
+            'bpjs' => ['enabled' => true, 'health_wage_cap' => 12000000, 'health_employee_rate' => 4, 'jht_employee_rate' => 3, 'jp_employee_rate' => 2],
+        ]);
+
+        self::assertSame(1730000.0, $result['gross']);
+        self::assertSame(50000.0, $result['deductions']);
+        self::assertSame(1680000.0, $result['net']);
+        self::assertSame(40000.0, $result['employer_contributions']);
+        self::assertSame(['base_salary', 'bpjs_employee', 'bpjs_employer'], array_column($result['formula_trace'], 'component_code'));
+    }
+
+    public function testGrossUpIncludesOnlyFlaggedDeductionAndDoesNotRecalculateTer(): void
+    {
+        $provider = new class implements TaxBracketProvider {
+            /** @var list<float> */
+            public array $grossValues = [];
+
             public function effective(string $status, float $gross, string $date): ?object
             {
+                $this->grossValues[] = $gross;
                 return (object) [
                     'id' => 17,
                     'rate_percent' => 10,
@@ -264,7 +321,8 @@ final class PayrollCalculatorTest extends TestCase
                     'effective_until' => null,
                 ];
             }
-        });
+        };
+        $tax = new Pph21TerCalculator($provider);
 
         $result = (new PayrollCalculator($tax))->calculate([
             'compensation_items' => [
@@ -283,12 +341,52 @@ final class PayrollCalculatorTest extends TestCase
             'payroll_date' => '2026-10-01',
         ], ['pph21' => ['enabled' => true, 'method' => 'ter_monthly']]);
 
-        self::assertSame(1150000.0, $result['gross']);
+        self::assertSame(1050000.0, $result['gross']);
         self::assertSame(175000.0, $result['deductions']);
-        self::assertSame(975000.0, $result['net']);
-        self::assertSame(150000.0, $result['gross_up']);
+        self::assertSame(875000.0, $result['net']);
+        self::assertSame(50000.0, $result['gross_up']);
+        self::assertSame(100000.0, $result['tax']['amount']);
+        self::assertSame([1000000.0], $provider->grossValues);
         self::assertSame('payroll_gross_up', $result['details'][count($result['details']) - 1]['source']);
-        self::assertSame(2, count($result['details'][count($result['details']) - 1]['metadata']['included_deductions']));
+        self::assertSame(1, count($result['details'][count($result['details']) - 1]['metadata']['included_deductions']));
+        self::assertSame('salary_compensation', $result['details'][count($result['details']) - 1]['metadata']['included_deductions'][0]['source']);
+    }
+
+    public function testNonTaxableOnePeriodEarningDoesNotIncreaseTerTaxBase(): void
+    {
+        $provider = new class implements TaxBracketProvider {
+            /** @var list<float> */
+            public array $grossValues = [];
+
+            public function effective(string $status, float $gross, string $date): ?object
+            {
+                $this->grossValues[] = $gross;
+                return (object) [
+                    'id' => 18,
+                    'rate_percent' => 10,
+                    'gross_min' => 0,
+                    'gross_max' => null,
+                    'effective_from' => '2026-01-01',
+                    'effective_until' => null,
+                ];
+            }
+        };
+        $calculator = new PayrollCalculator(new Pph21TerCalculator($provider));
+
+        $result = $calculator->calculate([
+            'compensation_items' => [
+                array_merge($this->item('base_salary', 'Gaji Pokok', 'base_salary', 1000000), ['taxable' => 1]),
+                array_merge($this->item('reimbursement', 'Penggantian Biaya', 'other', 100000), ['taxable' => 0]),
+            ],
+            'ptkp_status' => 'TK/0',
+            'payroll_date' => '2026-10-01',
+        ], ['pph21' => ['enabled' => true, 'method' => 'ter_monthly']]);
+
+        self::assertSame(1100000.0, $result['gross']);
+        self::assertSame(100000.0, $result['tax']['amount']);
+        self::assertSame(1000000.0, $provider->grossValues[0]);
+        self::assertSame(100000.0, $result['deductions']);
+        self::assertSame(1000000.0, $result['net']);
     }
 
     /** @return array<string,mixed> */

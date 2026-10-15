@@ -16,7 +16,8 @@ final class PayrollAdjustmentReviewContractTest extends TestCase
         self::assertIsArray($payroll);
         self::assertSame('hrd.payroll.review', $payroll['routes']['HRD-Payroll-Review']['permission']);
         self::assertSame(['POST'], $payroll['routes']['HRD-Payroll-Preview']['methods']);
-        self::assertSame('hrd.payroll.adjustment.create', $payroll['routes']['HRD-Payroll-Adjustment-Create']['permission']);
+        self::assertSame('hrd.payroll.adjustment.one_period.create', $payroll['routes']['HRD-Payroll-Adjustment-Create']['permission']);
+        self::assertContains('hrd.payroll.adjustment.one_period.create', $payroll['permissions']);
         self::assertSame('hrd.payroll.adjustment.review', $payroll['routes']['HRD-Payroll-Adjustment-Review']['permission']);
         self::assertSame('hrd.payroll.approve', $payroll['routes']['HRD-Payroll-Approval-Decision']['permission']);
         self::assertSame('hrd.payroll.finalize', $payroll['routes']['HRD-Payroll-Finalize']['permission']);
@@ -44,5 +45,16 @@ final class PayrollAdjustmentReviewContractTest extends TestCase
         self::assertStringContainsString('approval_snapshot', $integrity);
         self::assertStringContainsString('Rollback finalization integrity dihentikan', $integrity);
         self::assertStringContainsString('Slip berasal dari snapshot immutable finalisasi', $slipView);
+    }
+
+    public function testOnePeriodAdjustmentMigrationSnapshotsDetailsAndGrantsBendaharaOnly(): void
+    {
+        $migration = file_get_contents(dirname(__DIR__, 4) . '/db/migrations/20261014020000_hr_payroll_component_adjustment_snapshot.php');
+        self::assertIsString($migration);
+        self::assertStringContainsString('ADD COLUMN description TEXT NULL', $migration);
+        self::assertStringContainsString('ADD COLUMN component_snapshot JSON NULL', $migration);
+        self::assertStringContainsString('hrd.payroll.adjustment.one_period.create', $migration);
+        self::assertStringContainsString("['bendahara', \$permission]", $migration);
+        self::assertStringContainsString('Rollback adjustment komponen dihentikan', $migration);
     }
 }

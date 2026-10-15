@@ -73,7 +73,7 @@
                 <button class="btn btn-outline-danger ml-1 approval-decision" type="button" data-request-id="{{ (int)$approval->id }}" data-decision="rejected">Tolak</button>
             @endif
             @if(!empty($canAdjust))
-                <button class="btn btn-outline-info ml-1" type="button" data-toggle="modal" data-target="#adjustmentModal"><i class="fas fa-plus mr-1"></i>Usul koreksi</button>
+                <button class="btn btn-outline-info ml-1" type="button" data-toggle="modal" data-target="#adjustmentModal"><i class="fas fa-plus mr-1"></i>Adjustment satu periode</button>
             @endif
         </div>
     </div>
@@ -91,7 +91,7 @@
             <div class="col-md-2 mt-2 mt-md-0"><button class="btn btn-outline-secondary btn-block" type="submit">Tampilkan</button></div>
         </div>
     </form>
-    <div id="payrollPeriodStatus" class="alert alert-info small"><strong>status:</strong> {{ $period->status ?? 'belum ada Periode' }}. hanya adjustment <code>accepted</code> masuk preview. net negatif boleh terlihat di draft, tetapi memblokir Finalisasi.</div>
+    <div id="payrollPeriodStatus" class="alert alert-info small"><strong>status:</strong> {{ $period->status ?? 'belum ada Periode' }}. Adjustment komponen yang tersimpan tidak mengubah snapshot; hitung ulang secara eksplisit untuk membuat revisi baru. Net negatif terlihat di draft tetapi memblokir finalisasi.</div>
     <section id="payrollCalculationRun" class="card shadow-sm border-0 mb-3" aria-labelledby="payrollCalculationRunTitle">
         <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center">
             <div><h3 id="payrollCalculationRunTitle" class="h5 mb-1">Snapshot kalkulasi komponen</h3><p class="small text-muted mb-0">Review memakai revisi aktif. Percobaan incomplete tetap tersimpan sebagai riwayat dan tidak mengganti snapshot aktif.</p></div>
@@ -264,7 +264,7 @@
                 <div class="table-responsive">
                     <table class="table table-sm w-100 table-hover mb-0 tb2 js-hrd-datatable"><thead class="thead-light"><tr><th>adjustment</th><th>status</th><th>Nilai</th><th>bukti / Sumber</th><th>Aksi</th></tr></thead><tbody>
                     @foreach($row['adjustments'] as $adjustment)
-                        <tr class="adjustment-row"><td><strong>{{ $adjustment->adjustment_type ?? '-' }}</strong><div class="small text-muted">{{ $adjustment->reason ?? '-' }}</div></td><td><span class="badge badge-light">{{ $adjustment->status ?? '-' }}</span></td><td>{{ $adjustment->minutes_delta !== null ? ((int)$adjustment->minutes_delta).' menit' : number_format((float)$adjustment->amount, 2, ',', '.') }}</td><td><span class="small">{{ $adjustment->evidence_reference ?? '-' }}</span><div class="small text-muted">{{ $adjustment->source_reference ?? 'Tanpa Referensi Sumber' }}</div></td><td>@if(!empty($canReviewAdjustment) && (String)($adjustment->status ?? '') === 'proposed')<button type="button" class="btn btn-sm btn-outline-success adjustment-decision" data-id="{{ (int)$adjustment->id }}" data-version="{{ (int)($adjustment->version ?? 1) }}" data-decision="accepted">Terima</button><button type="button" class="btn btn-sm btn-outline-danger adjustment-decision ml-1" data-id="{{ (int)$adjustment->id }}" data-version="{{ (int)($adjustment->version ?? 1) }}" data-decision="rejected">Tolak</button>@else<span class="text-muted small">Tidak ada Aksi</span>@endif</td></tr>
+                        <tr class="adjustment-row"><td><strong>{{ $adjustment->component_name ?? $adjustment->component_code ?? $adjustment->adjustment_type ?? '-' }}</strong><div class="small text-muted">{{ $adjustment->adjustment_type ?? '-' }} · {{ $adjustment->reason ?? '-' }}</div>@if(!empty($adjustment->description))<div class="small">{{ $adjustment->description }}</div>@endif</td><td><span class="badge badge-light">{{ $adjustment->status ?? '-' }}</span></td><td>{{ $adjustment->minutes_delta !== null ? ((int)$adjustment->minutes_delta).' menit' : number_format((float)$adjustment->amount, 2, ',', '.') }}</td><td><span class="small">{{ $adjustment->evidence_reference ?? '-' }}</span><div class="small text-muted">{{ $adjustment->source_reference ?? 'Tanpa Referensi Sumber' }}</div></td><td>@if(!empty($canReviewAdjustment) && (String)($adjustment->status ?? '') === 'proposed')<button type="button" class="btn btn-sm btn-outline-success adjustment-decision" data-id="{{ (int)$adjustment->id }}" data-version="{{ (int)($adjustment->version ?? 1) }}" data-decision="accepted">Terima</button><button type="button" class="btn btn-sm btn-outline-danger adjustment-decision ml-1" data-id="{{ (int)$adjustment->id }}" data-version="{{ (int)($adjustment->version ?? 1) }}" data-decision="rejected">Tolak</button>@else<span class="text-muted small">Tidak ada Aksi</span>@endif</td></tr>
                     @endforeach
                     </tbody></table>
                 </div>
@@ -282,14 +282,39 @@
 
 @section('modal')
 @if(!empty($canAdjust))
-<div class="modal fade" id="adjustmentModal" tabindex="-1" role="dialog"><div class="modal-dialog modal-lg" role="document"><form class="modal-content" id="adjustmentForm"><div class="modal-header"><h5 class="modal-title">Usul koreksi payroll</h5><button class="close" type="button" data-dismiss="modal"><span>&times;</span></button></div><div class="modal-body">
+<div class="modal fade" id="adjustmentModal" tabindex="-1" role="dialog"><div class="modal-dialog modal-lg" role="document"><form class="modal-content" id="adjustmentForm"><div class="modal-header"><h5 class="modal-title">Adjustment payroll satu periode</h5><button class="close" type="button" data-dismiss="modal" aria-label="Tutup"><span>&times;</span></button></div><div class="modal-body">
     <input type="hidden" name="_hrd_csrf" value="{{ $csrf }}"><input type="hidden" name="period_id" id="adjustmentPeriod" value="{{ (int)($period->id ?? 0) }}">
     <div class="form-row"><div class="form-group col-md-6"><label>karyawan</label><select class="form-control" name="employee_id" required>@foreach($rows as $row)<option value="{{ (int)$row['payroll']->employee_id }}">{{ $row['payroll']->employee_name ?? ('Employee #'.$row['payroll']->employee_id) }}</option>@endforeach</select></div><div class="form-group col-md-6"><label>Jenis</label><select class="form-control" name="adjustment_type" id="adjustmentType" required><option value="paid_minutes_delta">koreksi menit berbayar</option><option value="bonus">bonus one-off</option><option value="allowance_one_off">Tunjangan one-off</option><option value="deduction">Potongan</option><option value="overtime_correction">koreksi lembur</option><option value="claim_correction">koreksi Klaim</option><option value="statutory_recalculation">Hitung Ulang Statutory</option><option value="post_final_correction">koreksi pasca-final / carry-forward</option></select></div></div>
     <div id="postFinalFields" class="border rounded p-2 mb-3 d-none"><div class="small text-info mb-2"><strong>koreksi pasca-final</strong> diposting ke Periode carry-forward dan merujuk Slip final; payroll final tidak diubah.</div><div class="form-row"><div class="form-group col-md-6 mb-2"><label>Periode carry-forward</label><select class="form-control" name="target_period_id" id="targetPeriod">@foreach(($periods ?? []) as $target)<option value="{{ (int)$target->id }}">{{ $target->code }} · {{ $target->status }}</option>@endforeach</select></div><div class="form-group col-md-6 mb-2"><label>payroll/Slip final Sumber</label><select class="form-control" name="reference_payroll_id" id="referencePayroll">@foreach($rows as $row)<option value="{{ (int)$row['payroll']->id }}" data-employee-id="{{ (int)$row['payroll']->employee_id }}">{{ $row['payroll']->employee_name ?? ('Employee #'.$row['payroll']->employee_id) }} · #{{ (int)$row['payroll']->id }} · {{ $row['payroll']->status }}</option>@endforeach</select></div></div></div>
-    <div class="form-group"><label>Komponen</label><select class="form-control" name="component_id"><option value="">Pilih bila Jenis memerlukan Komponen</option>@foreach($components as $component)<option value="{{ (int)$component->id }}">{{ $component->name }} · {{ $component->code }} · {{ (int)$component->taxable === 1 ? 'Taxable' : 'Non-taxable' }}</option>@endforeach</select><small class="form-text text-muted">untuk bonus, tunjangan one-off, atau Potongan, Komponen wajib dipilih.</small></div>
-    <div class="form-row"><div class="form-group col-md-4"><label>menit signed</label><input class="form-control" type="Number" name="minutes_delta" value="0"><small class="form-text text-muted">wajib untuk koreksi menit.</small></div><div class="form-group col-md-4"><label>Nominal</label><input class="form-control" type="Number" step="0.01" name="amount" value="0.00"><small class="form-text text-muted">untuk deduction Gunakan Nominal negatif.</small></div><div class="form-group col-md-4"><label>Arth</label><select class="form-control" name="direction"><option value="earning">earning</option><option value="deduction">deduction</option><option value="neutral">neutral</option></select></div></div>
-    <div class="form-group"><label>Referensi bukti</label><input class="form-control" name="evidence_reference" maxlength="255" required placeholder="Nomor dokumen / Referensi berizin"></div><div class="form-group"><label>Referensi Sumber</label><input class="form-control" name="source_reference" maxlength="255" placeholder="attendance / lembur / Settlement / payroll"></div><div class="form-group"><label>Alasan</label><textarea class="form-control" name="reason" rows="3" maxlength="4000" required></textarea></div><p class="small text-muted mb-0">Usulan dicatat di ledger terpisah dan tidak mengubah Absensi asli.</p>
-</div><div class="modal-footer"><button class="btn btn-light" type="button" data-dismiss="modal">Batal</button><button class="btn btn-info" type="submit">Simpan Usulan</button></div></form></div></div>
+    <div class="form-group" id="adjustmentComponentField">
+        <label for="adjustmentComponent">Komponen katalog</label>
+        <select class="form-control" name="component_id" id="adjustmentComponent">
+            <option value="">Pilih komponen untuk adjustment satu periode</option>
+            @foreach($components as $component)
+                <option value="{{ (int)$component->id }}">{{ $component->name }} - {{ $component->code }} - {{ (int)$component->taxable === 1 ? 'Taxable' : 'Non-taxable' }}</option>
+            @endforeach
+        </select>
+        <small class="form-text text-muted">Jenis, taxable, dan gross-up mengikuti snapshot komponen saat adjustment disimpan.</small>
+    </div>
+    <div class="form-group d-none" id="adjustmentTreatmentField">
+        <label for="adjustmentTreatment">Perlakuan komponen</label>
+        <select class="form-control" name="treatment" id="adjustmentTreatment" disabled>
+            <option value="employee_earning">Pendapatan karyawan</option>
+            <option value="employee_deduction">Potongan karyawan</option>
+            <option value="employer_contribution">Kontribusi perusahaan di luar THP</option>
+        </select>
+        <small class="form-text text-muted">Pilih perlakuan sesuai jenis komponen. Kontribusi perusahaan tidak mengurangi THP.</small>
+    </div>
+    <div class="form-row">
+        <div class="form-group col-md-4"><label for="adjustmentMinutes">Menit delta</label><input id="adjustmentMinutes" class="form-control" type="number" name="minutes_delta" value="0"><small class="form-text text-muted">Dipakai untuk koreksi menit berbayar.</small></div>
+        <div class="form-group col-md-4"><label for="adjustmentAmount">Nominal tetap</label><input id="adjustmentAmount" class="form-control" type="number" step="0.01" name="amount" value="0.00"><small class="form-text text-muted">Potongan karyawan memakai nominal negatif; pendapatan dan kontribusi perusahaan positif.</small></div>
+        <div class="form-group col-md-4"><label for="adjustmentDirection">Arah</label><select class="form-control" name="direction" id="adjustmentDirection"><option value="earning">Pendapatan</option><option value="deduction">Potongan</option><option value="neutral">Netral</option></select></div>
+    </div>
+    <div class="form-group"><label for="adjustmentDescription">Keterangan adjustment</label><textarea class="form-control" name="description" id="adjustmentDescription" rows="2" maxlength="1000"></textarea><small class="form-text text-muted">Keterangan ini tampil bersama nama komponen pada slip.</small></div>
+    <div class="form-group"><label for="adjustmentEvidence">Referensi bukti</label><input id="adjustmentEvidence" class="form-control" name="evidence_reference" maxlength="255" required placeholder="Nomor dokumen / referensi berizin"></div>
+    <div class="form-group"><label for="adjustmentSource">Referensi sumber</label><input id="adjustmentSource" class="form-control" name="source_reference" maxlength="255" placeholder="Attendance / lembur / settlement / payroll"></div>
+    <div class="form-group"><label for="adjustmentReason">Alasan</label><textarea class="form-control" name="reason" id="adjustmentReason" rows="3" maxlength="4000" required></textarea></div>
+    <p class="small text-muted mb-0">Adjustment satu periode masuk ledger audit tanpa mengubah assignment berulang. Snapshot baru dibuat hanya setelah hitung ulang eksplisit.</p></div><div class="modal-footer"><button class="btn btn-light" type="button" data-dismiss="modal">Batal</button><button class="btn btn-info" type="submit">Simpan adjustment</button></div></form></div></div>
 @endif
 @endsection
 
@@ -445,8 +470,49 @@
 })();
 </script>
 <script>
-(function(){const type=document.getElementById('adjustmentType'),minutes=document.querySelector('#adjustmentForm [name="minutes_delta"]'),fields=document.getElementById('postFinalFields'),target=document.getElementById('targetPeriod'),period=document.getElementById('adjustmentPeriod'),reference=document.getElementById('referencePayroll'),Employee=document.querySelector('#adjustmentForm [name="employee_id"]');if(!type||!minutes)return;const basePeriod=period?period.value:'';const sync=function(){const postFinal=type.value==='post_final_correction';if(type.value!=='paid_minutes_delta')minutes.value='';if(fields)fields.classList.toggle('d-none',!postFinal);if(period)period.value=postFinal&&target?target.value:basePeriod;if(postFinal&&reference&&Employee){const option=reference.options[reference.selectedIndex];if(option&&option.dataset.employeeId)Employee.value=option.dataset.employeeId;}};type.addEventListener('change',sync);if(target)target.addEventListener('change',sync);if(reference)reference.addEventListener('change',sync);sync();})();
-</script>
+(function () {
+    const type = document.getElementById('adjustmentType');
+    const minutes = document.querySelector('#adjustmentForm [name="minutes_delta"]');
+    const fields = document.getElementById('postFinalFields');
+    const componentField = document.getElementById('adjustmentComponentField');
+    const component = document.getElementById('adjustmentComponent');
+    const treatmentField = document.getElementById('adjustmentTreatmentField');
+    const treatment = document.getElementById('adjustmentTreatment');
+    const description = document.getElementById('adjustmentDescription');
+    const target = document.getElementById('targetPeriod');
+    const period = document.getElementById('adjustmentPeriod');
+    const reference = document.getElementById('referencePayroll');
+    const employee = document.querySelector('#adjustmentForm [name="employee_id"]');
+    if (!type || !minutes) return;
+    const basePeriod = period ? period.value : '';
+    const componentTypes = ['bonus', 'allowance_one_off', 'other_earning', 'deduction'];
+    const sync = function () {
+        const postFinal = type.value === 'post_final_correction';
+        const onePeriod = componentTypes.includes(type.value);
+        if (type.value !== 'paid_minutes_delta') minutes.value = '';
+        if (fields) fields.classList.toggle('d-none', !postFinal);
+        if (componentField) componentField.classList.toggle('d-none', !onePeriod);
+        if (component) {
+            component.disabled = !onePeriod;
+            component.required = onePeriod;
+        }
+        if (treatmentField) treatmentField.classList.toggle('d-none', !onePeriod);
+        if (treatment) {
+            treatment.disabled = !onePeriod;
+            treatment.required = onePeriod;
+        }
+        if (description) description.required = onePeriod;
+        if (period) period.value = postFinal && target ? target.value : basePeriod;
+        if (postFinal && reference && employee) {
+            const option = reference.options[reference.selectedIndex];
+            if (option && option.dataset.employeeId) employee.value = option.dataset.employeeId;
+        }
+    };
+    type.addEventListener('change', sync);
+    if (target) target.addEventListener('change', sync);
+    if (reference) reference.addEventListener('change', sync);
+    sync();
+})();</script>
 <script>
 (function(){const csrf=@json($csrf),message=document.getElementById('reviewMessage');function show(type,text){KjHrisUi.setMessage(message,type,text);}document.addEventListener('click',async function(event){const button=event.target.closest('.approval-decision');if(!button)return;const decision=button.dataset.decision;let note='';if(decision!=='approved'){note=window.prompt('Catatan wajib untuk keputusan ini:')||'';if(!note.trim()){show('warning','Catatan wajib diisi.');return;}}if(!window.confirm('Simpan keputusan approval '+decision+'?'))return;button.disabled=true;button.setAttribute('aria-busy','true');const data=new FormData();data.set('_hrd_csrf',csrf);data.set('request_id',button.dataset.requestId);data.set('decision',decision);data.set('note',note);try{const response=await fetch('HRD-Payroll-Approval-Decision',{method:'POST',body:data,headers:{Accept:'application/json'}});const payload=await response.json().catch(()=>null);if(!response.ok||!payload||!payload.status)throw new Error(payload&&payload.message?payload.message:'Keputusan approval belum dapat diproses.');try{await KjHrisUi.refreshFragments(['#payrollReviewRows','#payrollReviewActions','#payrollPeriodStatus','#payrollApprovalSummary']);show('success',payload.message||'Keputusan approval tersimpan.');}catch(error){show('warning','Keputusan tersimpan. '+error.message);}}catch(error){show('danger',error.message);button.disabled=false;button.setAttribute('aria-busy','false');}});})();
 </script>

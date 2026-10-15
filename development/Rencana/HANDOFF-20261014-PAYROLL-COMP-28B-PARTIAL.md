@@ -65,3 +65,6 @@ keputusan: 28A remains complete; 28B remains open/partial. Do not mark issue #11
 next: start/verify local web and MySQL services; run the migration DB test only against its guarded disposable schema; then use the existing Admin browser state for the 28B scope and record real valid, invalid/denied, feedback, persistence, and state evidence. Re-check Git diff/ownership and update this handoff after UAT.
 agy: not used — temporary direct-execution policy.
 ```
+## Pointer kelanjutan — 2026-10-14
+
+Catatan ini mempertahankan riwayat implementasi dan percobaan UAT 28B. Arahan `next` di atas sudah disupersede oleh permintaan pengguna untuk meneruskan semua tiket Spec 28 sebelum sesi UAT langsung. Gunakan `HANDOFF-20261014-PAYROLL-COMP-28B-28D-PARTIAL.md` sebagai titik lanjut terkini; #11–#13 tetap OPEN sampai checklist UAT masing-masing selesai.

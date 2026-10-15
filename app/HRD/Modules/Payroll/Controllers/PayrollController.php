@@ -162,7 +162,7 @@ final class PayrollController extends HrdController
             'periods'=>$periods,'review'=>$review,
             'calculationRuns'=>$calculationRuns,
             'lateOvertimeCandidates'=>$periodId>0?$presentation->lateOvertimeCandidatesForPeriod($periodId):[],
-            'canAdjust'=>$gate->allows($this->actorId($session),'hrd.payroll.adjustment.create'),
+            'canAdjust'=>$gate->allows($this->actorId($session),'hrd.payroll.adjustment.one_period.create'),
             'canReviewAdjustment'=>$gate->allows($this->actorId($session),'hrd.payroll.adjustment.review'),
             'canApprove'=>$gate->allows($this->actorId($session),'hrd.payroll.approve'),
             'canRecalculate'=>$gate->allows($this->actorId($session),'hrd.payroll.recalculate'),
@@ -185,9 +185,15 @@ final class PayrollController extends HrdController
     }
     public function CreateAdjustment(mixed $request=null,mixed $session=null,mixed $blade=null):array
     {
-        $id=$this->adjustments()->create($this->input($request),$this->actorId($session));
-        $this->audit($session,'hr.payroll.adjustment.created',$id,null,['status'=>'proposed']);
-        return (new JsonResponder())->success(['id'=>$id],'Usulan penyesuaian payroll berhasil dibuat dan menunggu review.');
+        $input=$this->input($request);
+        $id=$this->adjustments()->create($input,$this->actorId($session));
+        $onePeriodComponent=in_array((string)($input['adjustment_type']??''),['bonus','allowance_one_off','other_earning','deduction'],true);
+        $status=$onePeriodComponent?'accepted':'proposed';
+        $this->audit($session,'hr.payroll.adjustment.created',$id,null,['status'=>$status]);
+        $message=$onePeriodComponent
+            ? 'Adjustment tersimpan. Snapshot payroll belum berubah; minta hitung ulang untuk membuat revisi baru.'
+            : 'Usulan penyesuaian payroll berhasil dibuat dan menunggu review.';
+        return (new JsonResponder())->success(['id'=>$id,'status'=>$status],$message);
     }
     public function ReviewAdjustment(mixed $request=null,mixed $session=null,mixed $blade=null):array
     {
