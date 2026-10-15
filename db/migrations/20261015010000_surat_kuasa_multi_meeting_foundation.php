@@ -187,7 +187,7 @@ SQL,
         $meetingTypeId = $this->meetingTypeId(self::RAT_NAME);
         $this->execute(
             "INSERT IGNORE INTO sk_campaigns (meeting_type_id,campaign_year,letter_title,letter_body,status,source,cohort_snapshot_at,created_at,updated_at)
-             SELECT {$meetingTypeId}, YEAR(s.created_at)-1, 'SURAT KUASA', ?, 'open', 'legacy_backfill', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+             SELECT {$meetingTypeId}, MIN(YEAR(s.created_at))-1, 'SURAT KUASA', ?, 'open', 'legacy_backfill', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
              FROM surat_kuasa s
              WHERE YEAR(s.created_at) BETWEEN 1001 AND 9999
              GROUP BY YEAR(s.created_at)",
@@ -243,7 +243,7 @@ SQL,
             $nextByYear[(int) $sequenceRow['approval_year']] = (int) $sequenceRow['last_serial'];
         }
         $approvalMaxima = $this->query(
-            "SELECT YEAR(approved_at) AS approval_year, MAX(CAST(SUBSTRING_INDEX(approval_no,'/',1) AS UNSIGNED)) AS last_serial
+            "SELECT MIN(YEAR(approved_at)) AS approval_year, MAX(CAST(SUBSTRING_INDEX(approval_no,'/',1) AS UNSIGNED)) AS last_serial
              FROM sk_approvals GROUP BY YEAR(approved_at)"
         )->fetchAll(PDO::FETCH_ASSOC);
         foreach ($approvalMaxima as $approvalMaximum) {

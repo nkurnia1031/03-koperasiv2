@@ -72,12 +72,19 @@ class SuratKuasaOnlineController extends Controller
         }
 
 
-        return $blade->run($data['path'], [
+        $viewData = [
             'data' => $data,
             'Request' => $Request,
             'Session' => $Session,
             'csrf' => $data['csrf'] ?? '',
-        ]);
+        ];
+        if ($isAdmin) {
+            $service = $this->suratKuasaService();
+            $viewData['defaultLetterTitle'] = $service->defaultLetterTitle();
+            $viewData['defaultLetterBody'] = $service->defaultLetterBody();
+        }
+
+        return $blade->run($data['path'], $viewData);
     }
 
     public function AdminCampaignsApi($Request, $Session, $blade): void

@@ -86,11 +86,16 @@ test.describe('Surat Kuasa Admin campaign management', () => {
       await expect(approvedCampaignRow.locator('td').nth(2)).toContainText(/^1\/5/);
       await page.getByRole('button', { name: `Edit ${approvedCampaignLabel}` }).click();
       await page.locator('#letterBody').fill('Perubahan Admin setelah persetujuan tersimpan {{meeting_name}} {{campaign_year}}');
+      const campaignReloadPromise = page.waitForResponse(response => matchesRoute(response, campaignReadRoute, 'GET'));
+      const meetingTypesReloadPromise = page.waitForResponse(response => matchesRoute(response, meetingTypesReadRoute, 'GET'));
       const approvedEditResponsePromise = page.waitForResponse(response => matchesRoute(response, campaignWriteRoute, 'POST'));
       await page.getByRole('button', { name: 'Simpan perubahan' }).click();
       const approvedEditResponse = await approvedEditResponsePromise;
       await expectJsonResponse(approvedEditResponse, 200);
       expect((await approvedEditResponse.json()).status).toBe(true);
+      const [campaignReload, meetingTypesReload] = await Promise.all([campaignReloadPromise, meetingTypesReloadPromise]);
+      await expectJsonResponse(campaignReload, 200);
+      await expectJsonResponse(meetingTypesReload, 200);
       await expect(approvedCampaignRow.locator('td').nth(2)).toContainText(/^1\/5/);
 
       await page.getByRole('button', { name: `Riwayat ${approvedCampaignLabel}` }).click();
