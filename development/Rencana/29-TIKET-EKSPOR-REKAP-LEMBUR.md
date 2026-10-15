@@ -56,6 +56,7 @@ bulan, lengkap dengan rincian pengajuan sumber.
 task: HRD-OVERTIME-EXCEL-EXPORT
 status: DONE
 issue: #25
+commit: 974da90
 phpunit: 12 overtime tests, 105 assertions passed
 playwright: 5 tests passed (download/filter reconciliation, employee denied, guest denied, period limit, malformed date)
 manual: NOT_RUN — Playwright covered the required paths without an unexplained gap
@@ -66,4 +67,5 @@ handoff: development/Rencana/HANDOFF-20261015-OVERTIME-EXCEL-EXPORT.md
 
 Parent issue dibuat lebih dulu dengan label `enhancement` dan `ready-for-agent`; child issue #25
 dibuat dengan relasi native GitHub ke #24. Tidak ada dependency blocker antar-child karena hanya
-ada satu tiket implementasi.
+ada satu tiket implementasi. Issue #25 ditutup setelah acceptance dan verification evidence
+disinkronkan; parent issue #24 tetap terbuka.
