@@ -48,6 +48,7 @@ class, method, URL, atau response type.
   -> 16E Migrasi bertahap Koperasi/HRIS
   -> 16F Regresi keamanan dan handoff
   -> 16G Migrasi Link.php ke route catalog tunggal
+  -> 16H Sentralisasi authorization dan route di /router
   -> 14G Redesign Koperasi Admin
   -> 14H Regresi visual
   -> 99 UAT/Rollout
@@ -113,6 +114,14 @@ route aktif Koperasi. `Link.php` tetap menjadi adapter/fallback karena feature f
 legacy. Handoff berada di `development/Rencana/ACCESS/HANDOFF-16G.md`; pengaktifan group berikutnya tetap
 memerlukan browser scope dan rollback terpisah.
 
+Keputusan terbaru 16 Oktober 2026: tahap `16H-SENTRALISASI-AUTHORIZATION-DI-ROUTER.md` menjadi
+kelanjutan aktif setelah fondasi G1-G3. Spec ini menggantikan rekomendasi sisa G4-G5 untuk
+mempertahankan adapter `Link.php`: target akhir sekarang menghapus `Link.php` dan menjadikan root
+`/router` satu-satunya registry route serta authorization untuk koperasi, HRD, dan route publik.
+Grant role tetap dinamis melalui UI/database. Jangan melanjutkan rollout group G4-G5 secara terpisah;
+issue graph sudah disetujui dan diterbitkan sebagai #26 dengan child #27–#32 yang berjalan serial.
+Fondasi #27 sudah terverifikasi lokal; titik berikutnya adalah #28 setelah #27 ditutup.
+
 ## File tahap
 
 | Tahap | Hasil |
@@ -124,6 +133,7 @@ memerlukan browser scope dan rollback terpisah.
 | `16E-MIGRASI-KOPERASI-DAN-HRIS.md` | Konversi daftar role hardcode secara bertahap. |
 | `16F-REGRESI-KEAMANAN-DAN-HANDOFF.md` | Matriks keamanan, browser test, rollback, dan handoff. |
 | `16G-MIGRASI-LINK-KE-ROUTE-CATALOG.md` | Mengakhiri ketergantungan otorisasi pada format legacy `Link.php`. |
+| `16H-SENTRALISASI-AUTHORIZATION-DI-ROUTER.md` | Menghapus dispatcher/gate legacy dan menempatkan registry route serta authorization seluruh aplikasi di `/router`. |
 
 ## Kontrak umum agent
 

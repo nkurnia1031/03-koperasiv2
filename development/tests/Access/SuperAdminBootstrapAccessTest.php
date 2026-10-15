@@ -120,6 +120,22 @@ final class SuperAdminBootstrapAccessTest extends TestCase
         }
     }
 
+    public function testCentralRouterEvaluatorAllowsSuperAdminUnknownPermissionCode(): void
+    {
+        $connection = new SuperAdminBootstrapFakeConnection();
+        $connection->accounts = [
+            ['idAnggota' => 20, 'nomorPekerja' => '100020', 'level' => 'Karyawan', 'login_status' => 'active'],
+        ];
+        $connection->whitelist = [
+            ['nomorPekerja' => '100020', 'idAnggota' => 20, 'is_active' => 1],
+        ];
+
+        $gate = new \router\Authorization\PermissionEvaluator($connection);
+
+        self::assertTrue($gate->allows(20, 'feature.permission.added_later'));
+        self::assertTrue($gate->allows(20, 'permission_not_in_role_catalog'));
+    }
+
     public function testMissingAccountStatusColumnKeepsLegacyAccountsEligible(): void
     {
         $connection = new SuperAdminBootstrapFakeConnection();

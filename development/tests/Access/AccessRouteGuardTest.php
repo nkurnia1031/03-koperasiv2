@@ -33,7 +33,7 @@ final class AccessRouteGuardTest extends TestCase
         $guard = new AccessRouteGuard(new AllowGate());
         $response = $guard->authorize(
             'Beranda',
-            ['akses' => ['Admin']],
+            $this->legacyRoute(['akses' => ['Admin']]),
             [],
             $this->session(),
             'GET'
@@ -47,7 +47,7 @@ final class AccessRouteGuardTest extends TestCase
         $guard = new AccessRouteGuard(new DenyGate());
         $response = $guard->authorize(
             'Simpanan-Api',
-            [],
+            $this->legacyRoute(),
             [],
             $this->session(),
             'GET'
@@ -63,7 +63,24 @@ final class AccessRouteGuardTest extends TestCase
     {
         $response = (new AccessRouteGuard(new AllowGate()))->authorize(
             'Laporan',
+            $this->legacyRoute(),
             [],
+            $this->session(),
+            'GET'
+        );
+
+        self::assertNotNull($response);
+        self::assertSame(403, $response->status());
+    }
+
+    public function testRouteWithoutHandlerMetadataFailsClosed(): void
+    {
+        $route = $this->legacyRoute();
+        unset($route['class']);
+
+        $response = (new AccessRouteGuard(new AllowGate()))->authorize(
+            'Beranda',
+            $route,
             [],
             $this->session(),
             'GET'
@@ -76,8 +93,8 @@ final class AccessRouteGuardTest extends TestCase
     public function testGuestAndWrongMethodUseRealStatuses(): void
     {
         $guard = new AccessRouteGuard(new AllowGate());
-        $guest = $guard->authorize('Beranda', [], [], [], 'GET');
-        $wrongMethod = $guard->authorize('Beranda', [], [], $this->session(), 'POST');
+        $guest = $guard->authorize('Beranda', $this->legacyRoute(), [], [], 'GET');
+        $wrongMethod = $guard->authorize('Beranda', $this->legacyRoute(), [], $this->session(), 'POST');
 
         self::assertSame(401, $guest?->status());
         self::assertSame(405, $wrongMethod?->status());
@@ -87,6 +104,15 @@ final class AccessRouteGuardTest extends TestCase
     private function session(): array
     {
         return ['admin' => (object) ['idAnggota' => 1, 'level' => 'Admin', 'nama' => 'Admin']];
+    }
+
+    /** @param array<string, mixed> $overrides @return array<string, mixed> */
+    private function legacyRoute(array $overrides = []): array
+    {
+        return array_replace([
+            'class' => 'app\\TestController',
+            '@' => 'handle',
+        ], $overrides);
     }
 }
 

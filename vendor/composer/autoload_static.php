@@ -41,6 +41,10 @@ class ComposerStaticInitc3f0883a4da805feb8ce28048c05562f
     );
 
     public static $prefixLengthsPsr4 = array (
+        'r' =>
+        array (
+            'router\\' => 7,
+        ),
         'e' => 
         array (
             'eftec\\bladeone\\' => 15,
@@ -134,6 +138,10 @@ class ComposerStaticInitc3f0883a4da805feb8ce28048c05562f
     );
 
     public static $prefixDirsPsr4 = array (
+        'router\\' =>
+        array (
+            0 => __DIR__ . '/../..' . '/router',
+        ),
         'eftec\\bladeone\\' => 
         array (
             0 => __DIR__ . '/..' . '/eftec/bladeone/lib',

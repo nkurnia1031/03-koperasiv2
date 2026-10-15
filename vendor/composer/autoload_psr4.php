@@ -6,6 +6,7 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname($vendorDir);
 
 return array(
+    'router\\' => array($baseDir . '/router'),
     'eftec\\bladeone\\' => array($vendorDir . '/eftec/bladeone/lib'),
     'app\\' => array($baseDir . '/app'),
     'ZipStream\\' => array($vendorDir . '/maennchen/zipstream-php/src'),
