@@ -20,6 +20,8 @@ final class PayrollAdjustmentService
         'statutory_recalculation', 'post_final_correction',
     ];
 
+    private const ONE_PERIOD_COMPONENT_TYPES = ['bonus', 'allowance_one_off', 'other_earning', 'deduction'];
+
     private const MUTABLE_PERIOD_STATUSES = ['draft', 'calculating', 'review', 'approved'];
 
     private const FINAL_PAYROLL_STATUSES = ['final', 'locked'];
@@ -35,7 +37,7 @@ final class PayrollAdjustmentService
     public function create(array $input, int $actorId): int
     {
         $this->assertActor($actorId);
-        $this->permissionGate()->assertAllowed($actorId, 'hrd.payroll.adjustment.create');
+        $this->permissionGate()->assertAllowed($actorId, 'hrd.payroll.adjustment.one_period.create');
         $normalized = $this->normalize($input);
 
         return (int) $this->transactions->run(function () use ($normalized, $actorId): int {
@@ -61,6 +63,7 @@ final class PayrollAdjustmentService
             }
 
             $component = $this->resolveComponent($normalized);
+            $componentSnapshot = $component === null ? null : $this->componentSnapshot($component, $normalized);
             $payroll = $this->repository->payrollForEmployee($normalized['period_id'], $normalized['employee_id'], true);
             $referencePayroll = $normalized['reference_payroll_id'] === null
                 ? null
@@ -83,6 +86,7 @@ final class PayrollAdjustmentService
             $now = date('Y-m-d H:i:s');
             $correlationId = $this->uuid();
             $componentCode = $component === null ? ($normalized['component_code'] ?? $normalized['adjustment_type']) : (string) $component->code;
+            $status = $componentSnapshot === null ? 'proposed' : 'accepted';
             $record = [
                 'payroll_id' => $payroll === null ? null : (int) $payroll->id,
                 'period_id' => $normalized['period_id'],
@@ -93,13 +97,15 @@ final class PayrollAdjustmentService
                 'component' => $componentCode,
                 'component_id' => $component === null ? null : (int) $component->id,
                 'component_code' => $componentCode,
+                'component_snapshot' => $componentSnapshot === null ? null : json_encode($componentSnapshot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
                 'amount' => $normalized['amount'],
                 'minutes_delta' => $normalized['minutes_delta'],
                 'reason' => $normalized['reason'],
+                'description' => $normalized['description'],
                 'evidence_reference' => $normalized['evidence_reference'],
                 'source_reference' => $normalized['source_reference'],
                 'reference_payroll_id' => $normalized['reference_payroll_id'],
-                'status' => 'proposed',
+                'status' => $status,
                 'version' => 1,
                 'created_by' => $actorId,
                 'updated_by' => $actorId,
@@ -109,8 +115,8 @@ final class PayrollAdjustmentService
             ];
             $this->connection->insert('hr_payroll_adjustments', $record);
             $id = (int) $this->connection->lastInsertId();
-            $this->event($id, 'created', $actorId, null, 'proposed', null, $record, $normalized['reason'], $correlationId, $now);
-            $this->invalidatePendingApproval((int) $period->id, $actorId, 'Adjustment baru memerlukan review ulang.');
+            $this->event($id, 'created', $actorId, null, $status, null, $record, $normalized['reason'], $correlationId, $now);
+            $this->invalidatePendingApproval((int) $period->id, $actorId, 'Perubahan adjustment memerlukan review payroll ulang.');
             if ((string) $period->status === 'approved') {
                 $this->reopenApprovedPeriod((int) $period->id, (int) ($period->version ?? 0), $actorId);
             }
@@ -281,6 +287,19 @@ final class PayrollAdjustmentService
         if (in_array($type, ['bonus', 'allowance_one_off', 'other_earning', 'deduction'], true) && $componentId === null && $componentCode === null) {
             throw new HrValidationException('Komponen penyesuaian wajib dipilih.', ['component_id' => ['Pilih component ID atau code yang aktif.']]);
         }
+        $description = trim((string) ($input['description'] ?? ''));
+        $treatment = trim((string) ($input['treatment'] ?? ''));
+        if (in_array($type, self::ONE_PERIOD_COMPONENT_TYPES, true)) {
+            if ($description === '' || strlen($description) > 1000) {
+                throw new HrValidationException('Keterangan adjustment wajib diisi.', ['description' => ['Isi keterangan maksimal 1000 karakter.']]);
+            }
+            if (!in_array($treatment, ['employee_earning', 'employee_deduction', 'employer_contribution'], true)) {
+                throw new HrValidationException('Perlakuan adjustment tidak valid.', ['treatment' => ['Pilih perlakuan dari konfigurasi komponen.']]);
+            }
+        } else {
+            $description = $description === '' ? null : substr($description, 0, 1000);
+            $treatment = '';
+        }
 
         return [
             'employee_id' => $employeeId,
@@ -290,6 +309,8 @@ final class PayrollAdjustmentService
             'amount' => $amount,
             'minutes_delta' => $minutesDelta,
             'reason' => $reason,
+            'description' => $description,
+            'treatment' => $treatment,
             'evidence_reference' => $evidence,
             'source_reference' => $source,
             'component_id' => $componentId,
@@ -314,6 +335,51 @@ final class PayrollAdjustmentService
         }
 
         return $component;
+    }
+
+    /** @param array<string,mixed> $normalized @return array<string,mixed>|null */
+    private function componentSnapshot(object $component, array $normalized): ?array
+    {
+        if (!in_array($normalized['adjustment_type'], self::ONE_PERIOD_COMPONENT_TYPES, true)) {
+            return null;
+        }
+
+        $treatment = (string) $normalized['treatment'];
+        $direction = $treatment === 'employee_deduction' ? 'deduction' : 'earning';
+        if ((string) $normalized['direction'] !== $direction) {
+            throw new HrValidationException('Arah nominal tidak sesuai dengan perlakuan komponen.', [
+                'direction' => ['Potongan karyawan memakai nominal negatif; pendapatan atau kontribusi perusahaan memakai nominal positif.'],
+            ]);
+        }
+        $componentType = strtolower((string) ($component->type ?? ''));
+        if (!in_array($componentType, ['earning', 'deduction'], true)
+            || ($treatment === 'employee_earning' && $componentType !== 'earning')
+            || ($treatment === 'employee_deduction' && $componentType !== 'deduction')
+        ) {
+            throw new HrValidationException('Perlakuan tidak sesuai dengan jenis komponen.', [
+                'treatment' => ['Gunakan jenis komponen katalog untuk menentukan pendapatan atau potongan; kontribusi perusahaan tetap dapat dipilih.'],
+            ]);
+        }
+        $includeInGrossUp = (int) ($component->include_in_gross_up ?? 0);
+        if ($includeInGrossUp === 1 && $treatment !== 'employee_deduction') {
+            throw new HrValidationException('Komponen gross-up harus menjadi potongan karyawan.', [
+                'treatment' => ['Pilih perlakuan potongan karyawan untuk komponen ini.'],
+            ]);
+        }
+
+        return [
+            'schema_version' => 1,
+            'component_id' => (int) $component->id,
+            'component_code' => (string) $component->code,
+            'component_name' => (string) ($component->name ?? $component->code),
+            'component_type' => $componentType,
+            'category' => (string) ($component->category ?? 'other'),
+            'taxable' => (int) ($component->taxable ?? 0),
+            'include_in_gross_up' => $includeInGrossUp,
+            'treatment' => $treatment,
+            'formula_type' => 'one_off_adjustment',
+            'calculation_basis' => 'one_off',
+        ];
     }
 
     /** @param array<string,mixed>|null $before @param array<string,mixed> $after */
@@ -348,6 +414,12 @@ final class PayrollAdjustmentService
         }
         if (array_key_exists('amount', $payload)) {
             $result['amount_hash'] = hash('sha256', (string) $payload['amount']);
+        }
+        if (array_key_exists('description', $payload)) {
+            $result['description_hash'] = hash('sha256', (string) $payload['description']);
+        }
+        if (array_key_exists('component_snapshot', $payload) && $payload['component_snapshot'] !== null) {
+            $result['component_snapshot_hash'] = hash('sha256', (string) $payload['component_snapshot']);
         }
 
         return json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: null;

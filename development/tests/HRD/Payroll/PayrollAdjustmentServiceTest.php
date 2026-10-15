@@ -15,10 +15,16 @@ use PHPUnit\Framework\TestCase;
 
 final class PayrollAdjustmentServiceTest extends TestCase
 {
-    public function testCreateStoresProposedAdjustmentAndMaskedEvent(): void
+    public function testCreateStoresAcceptedOnePeriodAdjustmentAndCatalogSnapshot(): void
     {
         $connection = new PayrollAdjustmentFakeConnection();
-        $service = $this->service($connection);
+        $gate = new PayrollAdjustmentFakePermissionGate(true);
+        $service = new PayrollAdjustmentService(
+            $connection,
+            new PayrollAdjustmentRepository($connection),
+            new TransactionManager($connection),
+            $gate
+        );
 
         $id = $service->create([
             'employee_id' => 7,
@@ -28,17 +34,27 @@ final class PayrollAdjustmentServiceTest extends TestCase
             'component_code' => 'bonus',
             'amount' => '500000',
             'reason' => 'Bonus kinerja periode berjalan.',
+            'description' => 'Bonus kinerja September',
+            'treatment' => 'employee_earning',
             'evidence_reference' => 'BONUS-2026-08-001',
             'idempotency_key' => 'bonus-request-1',
         ], 10);
 
         self::assertSame(501, $id);
         self::assertCount(2, $connection->inserts);
-        self::assertSame('proposed', $connection->inserts[0]['data']['status']);
+        self::assertSame('accepted', $connection->inserts[0]['data']['status']);
         self::assertSame(3, $connection->inserts[0]['data']['period_id']);
         self::assertSame(88, $connection->inserts[0]['data']['payroll_id']);
         self::assertSame('bonus', $connection->inserts[0]['data']['component_code']);
+        self::assertSame('Bonus kinerja September', $connection->inserts[0]['data']['description']);
         self::assertSame('created', $connection->inserts[1]['data']['action']);
+        self::assertNull($connection->inserts[1]['data']['from_status']);
+        self::assertSame('accepted', $connection->inserts[1]['data']['to_status']);
+        $snapshot = json_decode((string) $connection->inserts[0]['data']['component_snapshot'], true);
+        self::assertSame('Bonus kinerja', $snapshot['component_name']);
+        self::assertSame('employee_earning', $snapshot['treatment']);
+        self::assertSame(1, $snapshot['taxable']);
+        self::assertSame('hrd.payroll.adjustment.one_period.create', $gate->lastPermission);
         self::assertStringContainsString('amount_hash', (string) $connection->inserts[1]['data']['after_payload']);
         self::assertStringNotContainsString('500000', (string) $connection->inserts[1]['data']['after_payload']);
     }
@@ -67,6 +83,20 @@ final class PayrollAdjustmentServiceTest extends TestCase
         $this->expectException(HrValidationException::class);
         try {
             $service->create($input, 10);
+        } finally {
+            self::assertSame([], $connection->inserts);
+        }
+    }
+
+    public function testTreatmentMustMatchTheCatalogComponentType(): void
+    {
+        $connection = new PayrollAdjustmentFakeConnection();
+        $connection->component->type = 'deduction';
+        $service = $this->service($connection);
+
+        $this->expectException(HrValidationException::class);
+        try {
+            $service->create($this->bonusInput(), 10);
         } finally {
             self::assertSame([], $connection->inserts);
         }
@@ -182,6 +212,7 @@ final class PayrollAdjustmentServiceTest extends TestCase
         self::assertSame(501, $id);
         self::assertSame(90, $connection->inserts[0]['data']['reference_payroll_id']);
         self::assertSame('post_final_correction', $connection->inserts[0]['data']['adjustment_type']);
+        self::assertSame('proposed', $connection->inserts[0]['data']['status']);
     }
 
     public function testPaidMinutesDeltaRejectsManualAmount(): void
@@ -248,6 +279,8 @@ final class PayrollAdjustmentServiceTest extends TestCase
             'component_code' => 'bonus',
             'amount' => '500000',
             'reason' => 'Bonus kinerja periode berjalan.',
+            'description' => 'Bonus kinerja September',
+            'treatment' => 'employee_earning',
             'evidence_reference' => 'BONUS-2026-08-001',
             'idempotency_key' => 'bonus-request-1',
         ];
@@ -286,6 +319,8 @@ final class PayrollAdjustmentServiceTest extends TestCase
 
 final class PayrollAdjustmentFakePermissionGate implements PermissionGate
 {
+    public ?string $lastPermission = null;
+
     public function __construct(private readonly bool $allowed)
     {
     }
@@ -297,6 +332,7 @@ final class PayrollAdjustmentFakePermissionGate implements PermissionGate
 
     public function assertAllowed(int $actorId, string $permission): void
     {
+        $this->lastPermission = $permission;
         if (!$this->allowed) {
             throw new HrAuthorizationException('Tidak berwenang.');
         }
@@ -329,7 +365,19 @@ final class PayrollAdjustmentFakeConnection
         $this->period = (object) ['id' => 3, 'code' => 'PAY-2026-08', 'status' => 'review', 'version' => 1, 'payment_date' => '2026-09-25'];
         $this->employee = (object) ['id' => 7, 'employment_status' => 'active', 'deleted_at' => null];
         $this->payroll = (object) ['id' => 88, 'period_id' => 3, 'employee_id' => 7, 'status' => 'draft', 'gross' => '5000000.00', 'deductions' => '0.00', 'net' => '5000000.00'];
-        $this->component = (object) ['id' => 9, 'code' => 'bonus', 'active' => 1, 'deleted_at' => null];
+        $this->component = (object) [
+            'id' => 9,
+            'code' => 'bonus',
+            'name' => 'Bonus kinerja',
+            'type' => 'earning',
+            'category' => 'other',
+            'taxable' => 1,
+            'include_in_gross_up' => 0,
+            'formula_type' => 'fixed_monthly',
+            'calculation_basis' => 'monthly',
+            'active' => 1,
+            'deleted_at' => null,
+        ];
     }
 
     public function run(string $sql, mixed ...$params): array

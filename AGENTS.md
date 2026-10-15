@@ -22,6 +22,16 @@ plan's dependency order. Before planning, searching, or reading source, run `git
 --short` and a task-specific Graphify query. Follow
 `docs/agents/engineering-flow.md` for the Ask Matt skill gates and tracker workflow.
 
+## CLI fallback after a policy block
+
+If a CLI command returns `blocked by policy`, inspect the rejection. When it names a shell or
+command-form limitation, or gives only a generic block, and the action is authorized, within a
+verified scope, and allowed by repository and platform rules, retry once with another installed
+CLI such as `cmd`. Keep the target and effects unchanged, and perform path validation in the
+CLI that acts.
+If the rejection says the action itself is prohibited, or the alternate CLI is also blocked,
+stop and report the action and stated reason. Do not switch tools to evade an action-level block.
+
 ## Folder boundary — 2026-09-07
 
 - Baca `README.md` untuk batas file production, data server, dan kebutuhan lokal.
@@ -226,10 +236,20 @@ is missing or its hash differs, stop before editing access-management view/CSS f
 
 ## Browser testing
 
-Every task that requires browser, visual, UI, responsive, or end-to-end verification must use
-the repository's `agent-browser` workflow. Do not declare browser verification unavailable
-before checking the installed `agent-browser` command and the helper in
-`development/scripts/browser/Use-AdminSession.ps1`.
+For the payroll UAT pilot issues #11–#13, Playwright is the primary deterministic pass/fail
+runner. Its dedicated config is `development/playwright.uat.config.js`; future UAT specs belong in
+`development/tests/uat/` and run with `npm --prefix development run uat:playwright`. Script
+authoring and UAT execution remain deferred until the user reopens them. Existing modular browser
+suites keep their current commands and scope. For other browser scopes, retain the workflow below.
+Do not declare browser verification unavailable before checking the installed `agent-browser`
+command and the helper in `development/scripts/browser/Use-AdminSession.ps1`.
+
+Manual testing is a fallback for an unexplained Playwright result, a user-journey gap, or a
+visual/interaction question requiring human judgment. Every manual test requires its own GitHub
+issue and explicit user permission for that issue before execution. Record the permission in the
+issue. Creating the ticket or permission for another test is not sufficient. Without permission,
+leave the manual step `NOT_RUN` / `AWAITING_USER_APPROVAL`; do not perform the test. When approved,
+use `agent-browser` for browser interaction and follow the evidence requirements below.
 
 1. Reuse the persistent Admin session in `development/tests/browser/.auth/admin.json` through
    `development/scripts/browser/Use-AdminSession.ps1`. Do not log in again while that session is valid.
@@ -240,12 +260,14 @@ before checking the installed `agent-browser` command and the helper in
    `development/Rencana/14F-REDESIGN-KOPERASI-ANGGOTA.md`, following
    `development/Rencana/15-BROWSER-TEST-PER-MODUL.md`. A scope may cover related routes, but do not mix
    unrelated plan scopes in one session.
-4. Playwright may provide repeatable assertions and artifacts, but it does not replace the
-   mandatory `agent-browser` visual and interaction check.
-5. Screenshot is only visual evidence, not proof that a feature works. Browser acceptance must
-   execute the real user action through `agent-browser`, then verify request method/status/content
-   type, loading and validation feedback, resulting DOM/data state, persistence after refresh,
-   and at least one invalid/denied path. A visible button with no completed state change is not a pass.
+4. For pilot #11–#13, after the user reopens UAT and the scripts exist, run the deterministic suite
+   via `npm --prefix development run uat:playwright`; this is the primary pass/fail result for
+   covered assertions. Use `agent-browser` only for a separately ticketed and explicitly approved
+   manual fallback. For scopes outside the pilot, keep the existing `agent-browser` workflow.
+5. Screenshot is only visual evidence, not proof that a feature works. For `agent-browser` steps,
+   execute the real user action, then verify request method/status/content type, feedback, resulting
+   DOM/data state, persistence after refresh, and at least one invalid/denied path. A visible button
+   with no completed state change is not a pass.
 6. Record `precondition`, `interaction`, `response`, `feedback`, `state result`, `persistence`,
    `negative path`, and screenshot separately. For CRUD use marked test data and cleanup; never
    delete production, financial, audit, or final payroll data just to obtain a green screenshot.

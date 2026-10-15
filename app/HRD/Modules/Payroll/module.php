@@ -6,7 +6,7 @@ use app\HRD\Modules\Payroll\Controllers\PayrollController;
 use app\HRD\Modules\Payroll\Components\Controllers\SalaryComponentController;
 use app\HRD\Modules\Payroll\Components\Assignment\Controllers\SalaryAssignmentController;
 
-return ['name'=>'payroll','workspace'=>'hrd','permissions'=>['hrd.payroll.prepare','hrd.payroll.review','hrd.payroll.recalculate','hrd.payroll.zero.confirm','hrd.payroll.finalize','hrd.payroll.approve','hrd.payroll.policy.manage','hrd.payroll.self','hrd.payroll.sensitive','hrd.payroll.adjustment.view','hrd.payroll.adjustment.create','hrd.payroll.adjustment.review','hrd.payroll.component.view','hrd.payroll.component.manage','hrd.payroll.component.assign'],'shared_permissions'=>['hrd.employee.manage'],'routes'=>[
+return ['name'=>'payroll','workspace'=>'hrd','permissions'=>['hrd.payroll.prepare','hrd.payroll.review','hrd.payroll.recalculate','hrd.payroll.zero.confirm','hrd.payroll.finalize','hrd.payroll.approve','hrd.payroll.policy.manage','hrd.payroll.self','hrd.payroll.sensitive','hrd.payroll.adjustment.view','hrd.payroll.adjustment.create','hrd.payroll.adjustment.one_period.create','hrd.payroll.adjustment.review','hrd.payroll.component.view','hrd.payroll.component.manage','hrd.payroll.component.assign'],'shared_permissions'=>['hrd.employee.manage'],'routes'=>[
  'HRD-Payroll'=>['class'=>PayrollController::class,'@'=>'Index','methods'=>['GET'],'permission'=>'hrd.payroll.prepare','response'=>'html'],
  'HRD-Payroll-Period'=>['class'=>PayrollController::class,'@'=>'CreatePeriod','methods'=>['POST'],'permission'=>'hrd.payroll.prepare','response'=>'json'],
  'HRD-Payroll-Calculate'=>['class'=>PayrollController::class,'@'=>'Calculate','methods'=>['POST'],'permission'=>'hrd.payroll.prepare','response'=>'json'],
@@ -19,7 +19,7 @@ return ['name'=>'payroll','workspace'=>'hrd','permissions'=>['hrd.payroll.prepar
  'HRD-Payroll-Review'=>['class'=>PayrollController::class,'@'=>'ReviewPage','methods'=>['GET'],'permission'=>'hrd.payroll.review','response'=>'html'],
  'HRD-Payroll-Review-Api'=>['class'=>PayrollController::class,'@'=>'ReviewApi','methods'=>['GET'],'permission'=>'hrd.payroll.review','response'=>'json'],
  'HRD-Payroll-Preview'=>['class'=>PayrollController::class,'@'=>'Preview','methods'=>['POST'],'permission'=>'hrd.payroll.review','response'=>'json'],
- 'HRD-Payroll-Adjustment-Create'=>['class'=>PayrollController::class,'@'=>'CreateAdjustment','methods'=>['POST'],'permission'=>'hrd.payroll.adjustment.create','response'=>'json'],
+ 'HRD-Payroll-Adjustment-Create'=>['class'=>PayrollController::class,'@'=>'CreateAdjustment','methods'=>['POST'],'permission'=>'hrd.payroll.adjustment.one_period.create','response'=>'json'],
  'HRD-Payroll-Adjustment-Review'=>['class'=>PayrollController::class,'@'=>'ReviewAdjustment','methods'=>['POST'],'permission'=>'hrd.payroll.adjustment.review','response'=>'json'],
  'HRD-Payroll-Review-Submit'=>['class'=>PayrollController::class,'@'=>'SubmitApproval','methods'=>['POST'],'permission'=>'hrd.payroll.review','response'=>'json'],
  'HRD-Payroll-Approval-Decision'=>['class'=>PayrollController::class,'@'=>'ApprovalDecision','methods'=>['POST'],'permission'=>'hrd.payroll.approve','response'=>'json'],

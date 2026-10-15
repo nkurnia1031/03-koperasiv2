@@ -23,11 +23,56 @@ async function expectJsonResponse(response, status) {
 }
 
 async function setSyntheticAdminSession(page) {
-  const response = await page.request.get('/__test/surat-kuasa/session/90');
-  expect(response.status(), 'local fixture accepts only the synthetic Admin actor').toBe(204);
+  const response = await page.goto('/__test/surat-kuasa/session/90', { waitUntil: 'commit' });
+  expect(response.status(), 'local fixture accepts only the synthetic Admin actor').toBe(200);
+}
+
+async function setSyntheticSuperAdminSession(page) {
+  const response = await page.goto('/__test/surat-kuasa/session/0', { waitUntil: 'commit' });
+  expect(response.status(), 'local fixture accepts only the whitelisted synthetic superadmin id 0').toBe(200);
 }
 
 test.describe('Surat Kuasa Admin campaign management', () => {
+  test('lets an active superadmin load Admin campaigns and meeting types', async ({ page }) => {
+    test.skip(test.info().project.name !== 'desktop-chrome', 'Access regression runs once in the desktop project.');
+
+    await setSyntheticSuperAdminSession(page);
+
+    const campaignsResponse = await page.request.get(campaignReadRoute);
+    const campaigns = await campaignsResponse.json();
+    expect(campaignsResponse.status(), campaigns.message).toBe(200);
+    expect(campaignsResponse.headers()['content-type']).toContain('application/json');
+    expect(campaigns.status).toBe(true);
+    expect(campaigns.data.campaigns.length).toBeGreaterThan(0);
+
+    const meetingTypesResponse = await page.request.get(meetingTypesReadRoute);
+    await expectJsonResponse(meetingTypesResponse, 200);
+    const meetingTypes = await meetingTypesResponse.json();
+    expect(meetingTypes.status).toBe(true);
+    expect(meetingTypes.data.meeting_types.length).toBe(4);
+
+    const navigation = await page.goto(adminRoute, { waitUntil: 'domcontentloaded' });
+    await expectHealthyHtmlPage(page, navigation, /\/SuratKuasaOnline(?:$|[?#])/);
+    await expect(page.locator('#campaignForm')).toBeVisible();
+
+    const memberSession = await page.goto('/__test/surat-kuasa/session/1', { waitUntil: 'commit' });
+    expect(memberSession.status(), 'local fixture accepts the synthetic member actor').toBe(200);
+    await page.goto(adminRoute, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.sk-member')).toBeVisible();
+    await expect(page.locator('#campaignForm')).toHaveCount(0);
+    const memberCampaignsResponse = await page.evaluate(async route => {
+      const response = await fetch(route, { headers: { Accept: 'application/json' } });
+      return {
+        status: response.status,
+        contentType: response.headers.get('content-type'),
+        body: await response.text()
+      };
+    }, campaignReadRoute);
+    expect(memberCampaignsResponse.status).toBe(200);
+    expect(memberCampaignsResponse.contentType).toContain('text/html');
+    expect(memberCampaignsResponse.body).toContain("location.href = 'Logout'");
+  });
+
   test('supports tagged meeting types, campaign CRUD, audit history, archive, and responsive layout', async ({ page }) => {
     test.skip(test.info().project.name !== 'desktop-chrome', 'CRUD data is created once in the serial desktop project.');
 

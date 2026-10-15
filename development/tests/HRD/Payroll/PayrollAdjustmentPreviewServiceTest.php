@@ -61,6 +61,72 @@ final class PayrollAdjustmentPreviewServiceTest extends TestCase
         self::assertSame(2_500_000.0, $result['adjusted']['net']);
     }
 
+    public function testOnePeriodAdjustmentUsesSnapshottedComponentTreatmentAndDescription(): void
+    {
+        $result = (new PayrollAdjustmentPreviewService())->preview($this->input(), [], [
+            (object) [
+                'id' => 31,
+                'status' => 'accepted',
+                'adjustment_type' => 'deduction',
+                'direction' => 'deduction',
+                'amount' => '-50000.00',
+                'reason' => 'Iuran BPJS Oktober.',
+                'description' => 'Iuran BPJS karyawan Oktober',
+                'component_snapshot' => json_encode([
+                    'component_id' => 42,
+                    'component_code' => 'bpjs_employee',
+                    'component_name' => 'BPJS Karyawan',
+                    'component_type' => 'deduction',
+                    'category' => 'bpjs',
+                    'taxable' => 0,
+                    'include_in_gross_up' => 1,
+                    'treatment' => 'employee_deduction',
+                ]),
+            ],
+            (object) [
+                'id' => 32,
+                'status' => 'accepted',
+                'adjustment_type' => 'allowance_one_off',
+                'direction' => 'earning',
+                'amount' => '40000.00',
+                'reason' => 'Kontribusi BPJS perusahaan.',
+                'description' => 'Iuran BPJS perusahaan Oktober',
+                'component_snapshot' => json_encode([
+                    'component_id' => 43,
+                    'component_code' => 'bpjs_employer',
+                    'component_name' => 'BPJS Perusahaan',
+                    'component_type' => 'deduction',
+                    'category' => 'bpjs',
+                    'taxable' => 0,
+                    'include_in_gross_up' => 0,
+                    'treatment' => 'employer_contribution',
+                ]),
+            ],
+        ]);
+
+        self::assertSame(2_550_000.0, $result['adjusted']['gross']);
+        self::assertSame(50_000.0, $result['adjusted']['deductions']);
+        self::assertSame(2_500_000.0, $result['adjusted']['net']);
+        self::assertSame(40_000.0, $result['adjusted']['employer_contributions']);
+        self::assertSame(50_000.0, $result['adjusted']['gross_up']);
+
+        $employeeDeduction = array_values(array_filter(
+            $result['adjusted']['details'],
+            static fn (array $detail): bool => ($detail['source_id'] ?? null) === 31
+        ))[0];
+        self::assertSame('Iuran BPJS karyawan Oktober', $employeeDeduction['metadata']['adjustment_description']);
+        self::assertSame('Iuran BPJS Oktober.', $employeeDeduction['metadata']['adjustment_reason']);
+        self::assertSame('BPJS Karyawan', $employeeDeduction['metadata']['component_name']);
+        self::assertSame('employee_deduction', $employeeDeduction['metadata']['treatment']);
+
+        $employerContribution = array_values(array_filter(
+            $result['adjusted']['details'],
+            static fn (array $detail): bool => ($detail['source_id'] ?? null) === 32
+        ))[0];
+        self::assertSame('employer_contribution', $employerContribution['metadata']['classification']);
+        self::assertSame('BPJS Perusahaan', $employerContribution['metadata']['component_name']);
+    }
+
     /** @return array<string,mixed> */
     private function input(): array
     {

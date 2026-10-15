@@ -104,6 +104,59 @@ final class ComponentPayrollIntegrationTest extends TestCase
         self::assertSame($recalculated['run_id'], $connection->period['active_calculation_run_id']);
     }
 
+    public function testAcceptedAdjustmentEntersOnlyAnExplicitNewRevision(): void
+    {
+        $connection = new ComponentPayrollFakeConnection($this->assignments(true));
+        $service = new PayrollService($connection, new PayrollRepository($connection), new TransactionManager($connection));
+        $initial = $service->calculate(4, 88);
+        $previousSnapshot = $connection->calculationRunEmployees[$initial['run_id']][21];
+        $previousGross = (float) $connection->payroll['gross'];
+        $previousNet = (float) $connection->payroll['net'];
+
+        $connection->acceptedAdjustments = [(object) [
+            'id' => 901,
+            'period_id' => 4,
+            'employee_id' => 21,
+            'adjustment_type' => 'bonus',
+            'direction' => 'earning',
+            'amount' => '250000.00',
+            'reason' => 'Bonus proyek selesai.',
+            'description' => 'Bonus proyek September',
+            'status' => 'accepted',
+            'component_snapshot' => json_encode([
+                'component_id' => 91,
+                'component_code' => 'bonus_proyek',
+                'component_name' => 'Bonus Proyek',
+                'component_type' => 'earning',
+                'category' => 'other',
+                'taxable' => 1,
+                'include_in_gross_up' => 0,
+                'treatment' => 'employee_earning',
+            ]),
+        ]];
+
+        self::assertSame($previousGross, (float) $connection->payroll['gross']);
+        self::assertSame($previousNet, (float) $connection->payroll['net']);
+        self::assertSame($previousSnapshot, $connection->calculationRunEmployees[$initial['run_id']][21]);
+
+        $recalculated = $service->recalculate(4, 88, 1);
+        self::assertSame(2, $recalculated['revision']);
+        self::assertSame($previousGross + 250000, (float) $connection->payroll['gross']);
+        self::assertSame($previousNet + 250000, (float) $connection->payroll['net']);
+        self::assertSame($previousSnapshot, $connection->calculationRunEmployees[$initial['run_id']][21]);
+
+        $currentSnapshot = $connection->calculationRunEmployees[$recalculated['run_id']][21];
+        $currentInput = json_decode((string) $currentSnapshot['input_payload'], true);
+        $adjustmentItem = array_values(array_filter(
+            $currentInput['compensation_items'],
+            static fn (array $item): bool => ($item['source_id'] ?? null) === 901
+        ))[0];
+        self::assertSame('bonus_proyek', $adjustmentItem['component_code']);
+        self::assertSame('Bonus proyek selesai.', $adjustmentItem['adjustment_reason']);
+        self::assertSame('Bonus proyek September', $adjustmentItem['adjustment_description']);
+        self::assertSame('payroll_adjustment', $adjustmentItem['source_type']);
+    }
+
     public function testStaleExpectedRevisionIsRejectedWithoutCreatingAnotherRun(): void
     {
         $connection = new ComponentPayrollFakeConnection($this->assignments(true));
@@ -294,7 +347,7 @@ final class ComponentPayrollIntegrationTest extends TestCase
         self::assertTrue($resolved['missing_base_salary']);
     }
 
-    public function testPolicyContributionIsAppliedPerCategoryWhenOnlyBpjsIsAssigned(): void
+    public function testManualBpjsAssignmentDoesNotEnablePolicyRateFallbackForOtherCategories(): void
     {
         $result = (new PayrollCalculator())->calculate([
             'compensation_items' => [
@@ -306,11 +359,12 @@ final class ComponentPayrollIntegrationTest extends TestCase
             'bpjs' => ['enabled' => true, 'health_employee_rate' => 1, 'jht_employee_rate' => 2, 'jp_employee_rate' => 1],
         ]);
 
-        self::assertSame(130000.0, $result['deductions']);
-        self::assertSame(30000.0, $result['gross_up']);
-        self::assertNotContains('bpjs_health_employee_rate', array_column($result['details'], 'source'));
-        self::assertContains('bpjs_jht_employee_rate', array_column($result['details'], 'source'));
-        self::assertContains('bpjs_jp_employee_rate', array_column($result['details'], 'source'));
+        self::assertSame(100000.0, $result['deductions']);
+        self::assertSame(0.0, $result['gross_up']);
+        self::assertSame([], array_values(array_filter(
+            array_column($result['details'], 'source'),
+            static fn (string $source): bool => str_starts_with($source, 'bpjs_')
+        )));
     }
 
     public function testResolverBlocksWhenNoBaseAssignmentIsEffective(): void
@@ -468,6 +522,8 @@ final class ComponentPayrollFakeConnection
     public array $calculationRunEmployees = [];
     /** @var list<array<string,mixed>> */
     public array $calculationRunDetails = [];
+    /** @var list<object> */
+    public array $acceptedAdjustments = [];
     /** @var array<int,array<string,mixed>> */
     public array $overtimeAllocations = [];
     /** @var array<int,array<string,mixed>> */
@@ -505,6 +561,12 @@ final class ComponentPayrollFakeConnection
             $employeeId = (int) ($params[1] ?? 0);
             $snapshot = $this->calculationRunEmployees[$runId][$employeeId] ?? null;
             return $snapshot === null ? [] : [(object) $snapshot];
+        }
+        if (str_contains($sql, 'FROM hr_payroll_adjustments a') && str_contains($sql, "status='accepted'")) {
+            return array_values(array_filter($this->acceptedAdjustments, static fn (object $adjustment): bool =>
+                (int) ($adjustment->period_id ?? 0) === (int) ($params[0] ?? 0)
+                && (int) ($adjustment->employee_id ?? 0) === (int) ($params[1] ?? 0)
+            ));
         }
         if (str_contains($sql, 'FROM hr_payroll_zero_confirmations')) {
             $runId = (int) ($params[0] ?? 0);

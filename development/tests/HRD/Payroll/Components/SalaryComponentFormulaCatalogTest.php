@@ -19,6 +19,7 @@ final class SalaryComponentFormulaCatalogTest extends TestCase
             'protected_attendance_allowance',
             'protected_overtime_rate',
             'fixed_monthly',
+            'one_off_adjustment',
             'hourly_rate',
             'daily_rate',
             'percentage',

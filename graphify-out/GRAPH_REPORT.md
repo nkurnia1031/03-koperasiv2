@@ -1,17 +1,17 @@
-# Graph Report - panel.koperasi-ppt.com  (2026-10-13)
+# Graph Report - panel.koperasi-ppt.com  (2026-10-15)
 
 ## Corpus Check
-- 1224 files · ~1,438,971 words
+- 1252 files · ~1,471,926 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 434 file(s) not represented in the graph (top: .dat 360, (none) 26, .scss 23)
+- Unclassified: 719 file(s) not represented in the graph (top: .dat 360, .frm 219, (none) 31)
 
 ## Summary
-- 10399 nodes · 18398 edges · 758 communities (347 shown, 189 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 944 edges (avg confidence: 0.85)
+- 10721 nodes · 19070 edges · 798 communities (368 shown, 209 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 954 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a74157ca`
+- Built from commit: `a88f7899`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,8 +22,8 @@
 - TabunganUmrohAdminController
 - require
 - 18B - Capture Screenshot dan Anotasi Baked dengan Python/Pillow
-- SimpananController.php
-- Crud
+- RowIterator
+- ModelNew
 - coop-surat-kuasa/manifest.json
 - Controller
 - 2. Rincian Detail Katalog Panduan per Alur
@@ -34,30 +34,30 @@
 - desktop
 - 16G - Migrasi Link.php ke Route Catalog Tunggal
 - page-health.js
-- HrConflictException
-- EmployeeInputValidator
-- SalaryAssignmentRepository
+- HrdResponse
+- GlobalFunctionsHelper
+- PayrollAdjustmentRepository
 - Kontrak Kerja AGY untuk Repository KJPPT
-- DOMCaster
-- HrdPageContext
+- Crud
+- Rekening
 - Handoff 99 — Paket UAT dan Rollout
-- InternalEntityFactory
-- EnumStub
+- Row
+- Fungsi
 - desktop
-- BusinessTripService
+- HrValidationException
 - html.blade.php
 - Enumerable
-- XMLReader
-- SalaryComponentFormulaCatalog
+- JsonResponder
+- SuratKuasaService
 - PayrollQuantitySourceContext
 - ProvisionCompleteEmployeeFixture.php
-- PayrollClaimDatabaseTest
+- SuratKuasaOnlineController
 - LeaveRepository
-- Fungsi
+- WorkflowRepository
 - LazyCollection
 - Cara Memulai dan Menguji Workspace HRD
-- Expression
-- .empty
+- InternalEntityFactory
+- Arr
 - Orkestrasi Pengembangan Workspace HRD
 - UAT, Rollout, dan Handoff Operasional
 - Repository Agent Policy
@@ -73,10 +73,10 @@
 - ApprovalDecisionSynchronizationDatabaseTest
 - HrSalaryCompensationAssignment
 - Kontrak Bersama Seluruh Modul HRD
-- ApprovalDecision
+- OrganizationService
 - Identitas Bersama, Role, dan Akses HRD
 - desktop
-- GuideCatalog
+- Sheet
 - out2.blade.php
 - out.blade.php
 - Workflow Approval, Audit, dan Notifikasi
@@ -108,7 +108,7 @@
 - 16C — Runtime Route dan Navigasi Berbasis Permission
 - 19I — Aksesibilitas, Regresi, UAT, dan Handoff Koperasi
 - Style
-- PayrollAdjustmentRepository
+- PayrollAdjustmentFakeConnection
 - PHPMailer
 - scripts
 - Master Karyawan dan Organisasi
@@ -121,7 +121,7 @@
 - auth.setup.spec.js
 - Worksheet
 - Str.php
-- WorkspaceContext
+- HrPayrollComponentArchiveCleanup
 - .substr
 - Fondasi Modular Monolith HRD
 - 17A — Migration Web, Backup, Rollback, dan Restore
@@ -138,36 +138,35 @@
 - 20D — Integrasi komponen ke kalkulasi payroll
 - 25D — User Journey: Perjalanan Dinas & Settlement (CLI agent-browser)
 - Audit Akhir Brief Super App Karyawan KJPPT
-- StyleManager
+- HelperFactory
 - desktop
 - Redesign HRIS untuk Admin
-- SalaryComponentChangeRepository
 - 16A — Audit dan Katalog Permission
 - 16E — Migrasi Koperasi dan HRIS ke Permission Dinamis
 - desktop
-- TransactionManager
+- EmployeePrivacyFakeConnection
 - 18A - Audit Konten dan Baseline Panduan
 - 18D - Status Demo dan Copywriting Pengguna
-- EnumeratesValues.php
+- DateTimeImmutable
 - 18F - Regresi Visual dan Handoff Panduan
 - 19B — Fondasi UX dan Shell Koperasi
-- InstalledVersions
+- HrConflictException
 - 19D — Pendaftaran, Onboarding, dan Profil Anggota
 - 19F — Paket dan Tabungan Umroh
 - HrPayrollAdjustmentLedger
-- AttendanceManagementRepository
-- Data
+- PayrollAdjustmentPreviewService
+- Cell
 - 19G — Surat Kuasa dan Dokumen Tata Kelola
 - annotate_screenshots.py
 - 19H — Operasional Admin, Tabel, Form, dan Export
-- PayrollController
+- HrdController
 - OptionsManagerInterface
 - 20F — Regresi, UAT, dan handoff komponen gaji
 - Handoff 16F — Regresi Keamanan dan Akses Dinamis
 - Keputusan Data Koperasi — Gate 19C
 - Audit Baseline UI KJPPT - Tahap 14A
-- AttendanceService
-- OrganizationService
+- TaxBracketService
+- ComponentPayrollFakeConnection
 - ProsesLoginCurlTest
 - AccessRouteCatalog
 - BaseQuery
@@ -181,7 +180,7 @@
 - ExceptionCaster
 - Orkestrasi Role dan Permission Dinamis
 - AccessUmrohPermissionScopes
-- HrValidationException
+- FakeMembershipConnection
 - EnumeratesValues
 - 16F — Regresi Keamanan dan Handoff Akses Dinamis
 - Glosarium Copy Pengguna KJPPT
@@ -223,12 +222,12 @@
 - Crosscheck Super App Karyawan KJPPT
 - MigrationWebSalaryProposalImport
 - development/README.md
-- GlobalFunctionsHelper
+- ModuleRegistry
 - 04A — Koreksi Fondasi Runtime HRD
 - Orkestrasi 17 - Hardening Production dan Status Demo
 - AccessCooperativeRoleMapping
 - Laporan Audit Baseline dan Inventaris Konten Panduan (Tahap 18A)
-- EmployeeDocumentService
+- Data
 - Kontrak API 20C — Assignment Komponen Gaji
 - Rencana 21 — Penyesuaian Payroll Berbasis Jam
 - 21A — Kalender Kerja dan Libur
@@ -245,15 +244,15 @@
 - Handoff 19C — Data Quality dan Schema Gate Koperasi
 - Handoff 19D — Pendaftaran, Onboarding, dan Profil Anggota
 - Handoff 19E — Dashboard Anggota, Simpanan, dan SHU
-- PayrollCalculator
+- Translator_Mysql_Test
 - Handoff 19F — Paket dan Tabungan Umroh
-- BusinessTripRepository
+- ApprovedOvertimeForPayroll
 - Handoff 19G — Surat Kuasa dan Dokumen Tata Kelola
 - Handoff 14H - Aksesibilitas, Regresi, dan Handoff
-- TaxBracketService
+- PayrollCalculator
 - FuseIndex
 - KeyStore
-- AccessPermissionGate
+- HrAuthorizationException
 - Durable session handoff — 2026-09-07
 - Select
 - package.json
@@ -264,18 +263,18 @@
 - Handoff 20C — Assignment Komponen per Karyawan
 - 20E — Kontrak Copy UI Komponen Gaji
 - PayrollCalendarService
-- OptionsManagerAbstract
+- WorkbookManagerAbstract
 - 21B — Upah Pokok per Jam dan Menit Berbayar
 - 21C — Sakit, Dinas, dan Absensi dalam Payroll
 - 21D — Lembur dan Klaim Dinas Periode Berikutnya
 - 21E — Siklus Payroll Tanggal 25 dan Snapshot
 - 21G — Regresi, UAT, dan Handoff Payroll
 - ClassLoader
-- AmqpCaster
-- DB
+- SalaryComponentFormulaCatalog
+- RbacPermissionGate
 - Handoff 16A — Audit Katalog Permission
 - Matriks Route dan Permission (Audit 16A)
-- SalaryComponentChangeApprovalHandler
+- SuratKuasaMultiMeetingFoundation
 - Data quality gate koperasi — 2026-08-17
 - Keputusan Bisnis — Penghapusan Simpanan oleh Admin
 - OvertimeRepository
@@ -285,7 +284,7 @@
 - Handoff 14E - Redesign HRIS Admin
 - Handoff 14F - Redesign Koperasi Anggota
 - Handoff 14G - Redesign Koperasi Admin
-- Paket UAT KJPPT
+- UAT Work Order
 - PayrollRepository
 - phpmailer/composer.json
 - HrPayrollHourlyCalendar
@@ -294,27 +293,27 @@
 - Flag Rollout 16E
 - Matriks Tahap Redesign
 - UAT Sign-off dan Keputusan Go/No-Go
-- Fuse
+- AccessRouteGuard
 - redesign-regression.spec.js
 - 27 - Spec Implementasi Alur Komponen Gaji End-to-End
 - 25B — User Journey: Lembur & Manajemen Lembur (CLI agent-browser)
-- config.php
+- SuratKuasaFoundationDatabaseTest
 - SearchInterface
 - EmployeeLifecycleFakeConnection
-- SalaryProposalImportPlanner
+- SalaryProposalImportApplier
 - 25C — User Journey: Cuti & Izin serta Manajemen Cuti (CLI agent-browser)
 - HrdRuntimeTest
 - SMTP
-- PHPUnit\Framework\TestCase
+- OvertimeService
 - Mbstring
 - Upstream Lock TasteSkill
-- ValidatedAttendanceDaysProvider
-- cooperative-admin.spec.js
+- SuratKuasaOnlineController.php
+- SimpananController.php
 - employee-ess.spec.js
-- hrd-admin.spec.js
+- SheetIterator
 - 1A. Status AGY dan cara kerja saat ini
 - 01-ajukan-dinas
-- Upload
+- OvertimeController
 - Handoff 14A - Audit UI dan Baseline
 - 02-formulir-tugas-dan-tujuan
 - Checklist UAT Admin / Super Admin
@@ -327,7 +326,7 @@
 - UPSTREAM-DRIVERJS.md
 - 17B-DRIVERJS-FONDASI-TOUR.md
 - .file_get_contents
-- WorkbookManagerAbstract
+- WorkspaceContext
 - 17C-DRIVERJS-TOUR-HRIS.md
 - 05-klaim-settlement-biaya
 - desktop
@@ -337,26 +336,26 @@
 - HANDOFF-14D.md
 - CHECKLIST-ESS-DAN-ANGGOTA.md
 - CHECKLIST-FINANCE-AND-GOVERNANCE.md
-- AttendanceRepository
+- 28 - Spec Revisi Alur Komponen Gaji
 - desktop
-- ApprovedOvertimeForPayroll
+- OptionsManagerAbstract
 - QRcode
 - QRinput
 - ReflectionCaster
-- Translator_Mysql_Test
-- AttendanceController
+- PayrollComponentGlobalStatusMigrationDatabaseTest
+- EmployeeInputValidator
 - CellValueFormatter
-- SalaryComponentService
+- TransactionManager
 - BorderPart
 - AbstractCloner
 - VarDumper.php
 - HrPayrollFinalizationIntegrity
-- MemberRegistrationService
+- AttendanceController
 - parse.php
 - ServerDumpCommand.php
 - 25A — User Journey: Absensi & Manajemen Absensi (CLI agent-browser)
-- Rekening
-- CutStub
+- AccessController
+- LeaveController
 - QRspec
 - spout/composer.json
 - Mysql
@@ -364,12 +363,12 @@
 - QRspec
 - Helper Methods
 - var-dumper/composer.json
-- SalaryAssignmentService
+- Upload
 - Builder
 - SplCaster
-- SalaryAssignmentFakeConnection
-- Pph21TerCalculator
-- PayrollService
+- SalaryAssignmentRepository
+- KernelTest
+- DumpServer
 - RdKafkaCaster.php
 - AbstractDumper
 - bladeone/composer.json
@@ -378,43 +377,45 @@
 - QRinput
 - Query_QueryCase
 - polyfill-mbstring/composer.json
-- TaxBracketRepository
+- Revisi Urgent: Data Karyawan Compact dan Surat Kuasa Multi-Rapat
 - Keputusan yang disepakati
 - SelectBase
 - collect/composer.json
 - PayrollPresentationService
 - Handoff 2026-10-08 — Revisi HRIS dan UAT tertunda
-- WorkflowService
+- HigherOrderWhenProxy
+- PayrollAdjustmentService
 - HrPayrollCalculationRevisions
 - FlashMessages
 - CliDumper
-- AttendanceManagementService
-- BusinessTripController
+- PDO
+- Pph21TerCalculator
 - BladeOneCacheRedis
-- PayrollCalendarFakeConnection
+- PayrollService
 - Quick Start (MySQL) ⚡️
 - PHPMailer – A full-featured email creation and transfer class for PHP
 - BitapSearch.php
-- StyleManager
+- SymfonyCaster
 - phpqrcode.php
 - QRmask
 - JadwalUmrohController
 - SQL Select Basics
 - Rencana 24 — UAT Lintas Modul HRD melalui Interface
-- SuratKuasaDocumentContractTest
+- DataUrlImageStorage
 - QRtools
+- EnumStub
 - QRmask
-- Exists
+- XMLReader
 - PaketUmrohController
-- FileSystemHelper
-- Anggota
+- QRsplit
+- BusinessTripRepository
 - hydrahon/composer.json
 - Query_Sql_BaseSql_Test
 - str_split
 - 26-KEPUTUSAN-ALUR-KOMPONEN-GAJI.md
 - HtmlDumper
 - Stub
-- JsonResponder
+- DB
 - BladeOneCache
 - Implementation Decisions
 - Aggregators
@@ -422,18 +423,18 @@
 - 24A — Fondasi Actor, Data, Permission, dan Bukti UAT
 - XMLProcessor
 - self
-- PayrollAdjustmentService
-- PayrollClaimService
+- AnggotaNew
+- PayrollService.php
 - OAuth
 - .table
 - hris-ui-refresh.test.cjs
-- .file_exists
+- SalaryComponentArchiveHistoryFakeConnection
 - DesignSystemContractTest
-- HrBusinessTripSettlementHistory
+- EmployeeDocumentService
 - Input Review 24 - Prasyarat Kamera dan GPS UAT
 - 24B — UAT Absensi: Karyawan dan Review Admin
 - Catatan GitHub issues - Alur komponen gaji
-- PayrollFinalizationExistingConnection
+- SalaryProposalImportPlanner
 - php-flash-messages/composer.json
 - 23G-HANDOFF-IMPLEMENTATION.md
 - autoload
@@ -442,34 +443,36 @@
 - 24D — UAT Izin dan Cuti: Karyawan, Admin, dan Ketua
 - 24E — UAT Dinas dan Settlement Multi-role
 - FFICaster
-- DateTimeImmutable
+- ContextProviderInterface
 - 24F — Regresi Lintas Modul, UI/UX, dan Handoff UAT
 - QRbitstream
 - Spout
-- ContextProviderInterface
+- SharedStringsManager
+- PHPUnit\Framework\TestCase
 - Rencana 23 — Trip Settlement Perjalanan Dinas
 - UuidCaster.php
-- LogController
-- SalaryComponentApprovalFakeConnection
+- config.php
+- Keputusan
 - Psr4Autoloader
 - Basic Join
 - SQL insert
-- XLSX
-- MigrationWebSafetyTest
+- EssRepository
+- GuideCatalog
 - 23G — Regresi, UAT, dan Handoff Trip Settlement
 - QRrsItem
 - POP3
 - HrEmployeeProfileMaternalName
-- QRtools
+- 28-KEPUTUSAN-REVISI-ALUR-KOMPONEN-GAJI.md
 - Handoff 2026-09-24 - SPKL dan Rekap Lembur
 - get_oauth_token.php
 - BladeOneCustom
 - DsCaster.php
-- MemberListStatusFilterContractTest
-- SettlementCalculator
+- AttendanceManagementService
+- ReportingController
 - SQL Update
 - SQL Delete
 - Parameter parsing and escaping
+- SpoutException
 - branch-commit-push.sh
 - Htmlable
 - Tappable
@@ -478,8 +481,9 @@
 - KeyType.php
 - SECURITY.md
 - merge.sh script
-- PayrollSlipRenderTest
+- Fuse
 - 23A — Audit Baseline, Data, dan Typo Perjalanan Dinas
+- DoctrineCaster.php
 - 23E — Edit Beralasan, Pembelaan, Comment History, dan Audit
 - Engineering flow
 - 25 — Orkestrasi User Journey HRIS KJPPT Berbasis CLI agent-browser
@@ -487,21 +491,23 @@
 - HrBusinessTripSettlementManagement
 - 23C — Management Default Expenses dan Rate
 - 23D — Settlement, Expense Summary, dan Attachment
-- Row
+- HrdBootstrap
 - 22G-HANDOFF-20260909.md
-- SessionsController
-- HigherOrderCollectionProxy
-- DoctrineCaster.php
+- AttendanceRepository
+- WorkflowController
+- CutStub
 - AttendanceFakeConnection
-- InternalEntityFactory
+- SheetInterface
 - Handoff UAT 24F - Regresi Lintas Modul HRD
 - EffectiveCompensationResolver
 - 23B — Itinerary dan Workflow Approval
 - 23F — Migration, API, Permission, dan UI Integrasi
 - Domain Docs
-- HrSuperadminWhitelist
+- WorkflowService
 - FileSystemHelper
-- QRsplit
+- ExtendedSearch.php
+- isArray
+- FileSystemHelper
 - 24A-HANDOFF-UAT.md
 - 24B-HANDOFF-UAT.md
 - 24C-HANDOFF-UAT.md
@@ -512,79 +518,114 @@
 - HrSalaryComponentGrossUp
 - HANDOFF-20261008-PAYROLL-GROSS-UP.md
 - Handoff HRIS AJAX — 2026-09-23
+- PayrollFinalizationExistingConnection
+- PayrollFinalizationServiceTest.php
+- BusinessTripController
 - Handoff PAYROLL-COMP-27D
-- HrLeaveOvertimeRevision
+- SuratKuasaDocumentContractTest
 - Agent skills
+- SalaryProposalAssignmentTimeline
 - Handoff — PAYROLL-COMP-27A
 - Handoff - Spec Alur Komponen Gaji
+- StyleManager
 - Handoff — Fixture Karyawan HRIS Lengkap
+- Handoff Payroll Component 28B — 2026-10-14
+- MigrationWebSafetyTest
 - Handoff — Keputusan Alur Komponen Gaji
-- AddBrosurToUmrohPaket
+- StyleManager
 - VarDumperTestTrait
-- HrWorkspacePreferences
-- HrAttendanceDemo
-- HrOvertime
-- HrLeave
+- XLSX
+- stdClass
+- surat-kuasa-admin.spec.js
+- UmrahFlowContractTest
 - Handoff — PAYROLL-COMP-27B
-- DataUrlImageStorage
+- AttendanceManagementFakeConnection
 - Handoff — Import Usulan Gaji dan Tarif Dinas
-- HrPermissionWorkflow
-- MemcachedCaster
-- HrGuidePermission
-- AddCooperativeMemberQueryIndexes
+- MemberRegistrationService
+- GeofenceSettingFakeConnection
+- StyleManager
+- SettlementCalculator
 - Handoff 2026-10-12 — Ask Matt flow dan status komponen gaji
 - Handoff 2026-10-10 — Whitelist Superadmin dan Perbandingan Usulan Gaji
-- StyleManager
+- EncodingHelper
+- HighlightsController
+- BinProxyWrapper
+- SalaryAssignmentController
+- ProxyManagerCaster.php
 - Handoff — Ringkasan Komponen Gaji
 - HrisAccessibilityContractTest
-- HrSalaryComponentMetadataBackfill
+- LogController
 - PaidMinutesResolver
+- HrPayrollComponentAdjustmentSnapshot
 - triage-labels.md
+- LeaveService
+- PermissionGate
+- .basename
+- HANDOFF-20261013-PAYROLL-COMP-28A-IMPLEMENTATION.md
 - .count
-- HrdResponse
-- HrOvertimeRequestedIntervalBackfill
-- Throwable
+- EmployeeProfileService
 - PayrollPeriodListRenderTest
-- HigherOrderWhenProxy
-- AnggotaNew
-- HrMasterData
-- Handoff PAYROLL-COMP-27C
-- ProxyManagerCaster.php
+- PayrollPolicyService
+- guide.spec.js
 - HrPayrollFinalizationSnapshots
-- HrPayrollAdjustmentWorkflow
+- WriterEntityFactory
+- MembershipValidationException
+- AssignmentService
+- NotulenRapatPengurusController
+- IdentityContractTest
+- Handoff PAYROLL-COMP-27C
+- HrIdentityRbac
+- HrdPageContext
+- QRtools
+- Exception
+- surat-kuasa-member.spec.js
+- RbacPermissionGateTest.php
+- HrPayrollComponentGlobalStatus
+- cooperative-admin.spec.js
+- HrOvertimeOrders
+- HrBusinessTrip
+- HANDOFF-20261014-PAYROLL-COMP-28B-28D-PARTIAL.md
+- Member.blade.php
+- HrSuperadminWhitelist
+- uat/README.md
+- HrMasterDataHardening
+- HrWorkspaceBootstrap
+- HrOvertime
+- HrReportingPermissions
+- AddCooperativeMemberQueryIndexes
 
 ## God Nodes (most connected - your core abstractions)
 1. `BladeOne` - 295 edges
-2. `HrValidationException` - 207 edges
-3. `TransactionManager` - 180 edges
+2. `HrValidationException` - 212 edges
+3. `TransactionManager` - 194 edges
 4. `Stub` - 167 edges
-5. `DB` - 164 edges
-6. `JsonResponder` - 152 edges
+5. `DB` - 162 edges
+6. `JsonResponder` - 151 edges
 7. `Enumerable` - 148 edges
-8. `HrConflictException` - 135 edges
+8. `HrConflictException` - 132 edges
 9. `PHPMailer` - 129 edges
 10. `Collection` - 123 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `ensureApproval()` --calls--> `array_key_last()`  [INFERRED]
-  development/scripts/uat/ProvisionCompleteEmployeeFixture.php → vendor/eftec/bladeone/lib/BladeOne.php
+- `parseOptions()` --calls--> `InvalidArgumentException`  [INFERRED]
+  development/scripts/uat/ProvisionSyntheticFinalSlipFixture.php → vendor/box/spout/src/Spout/Common/Exception/InvalidArgumentException.php
 - `fetchById()` --calls--> `InvalidArgumentException`  [INFERRED]
   development/scripts/uat/ProvisionSyntheticFinalSlipFixture.php → vendor/box/spout/src/Spout/Common/Exception/InvalidArgumentException.php
+- `SuratKuasaFoundationDatabaseTest` --references--> `SuratKuasaService`  [EXTRACTED]
+  development/tests/Cooperative/SuratKuasaFoundationDatabaseTest.php → app/Cooperative/SuratKuasa/SuratKuasaService.php
 - `RolloutPermissionGate` --implements--> `PermissionGate`  [EXTRACTED]
   development/tests/Access/AccessRolloutConfigTest.php → app/HRD/Contracts/PermissionGate.php
 - `AllowGate` --implements--> `PermissionGate`  [EXTRACTED]
-  development/tests/Access/AccessRouteGuardTest.php → app/HRD/Contracts/PermissionGate.php
-- `DenyGate` --implements--> `PermissionGate`  [EXTRACTED]
   development/tests/Access/AccessRouteGuardTest.php → app/HRD/Contracts/PermissionGate.php
 
 ## Import Cycles
 - None detected.
 
-## Communities (758 total, 189 thin omitted)
+## Communities (798 total, 209 thin omitted)
 
 ### Community 0 - "StyleBuilder"
 Cohesion: 0.04
-Nodes (17): BukuTamuController, CatatanPengawasController, InventarisController, SuratMasuk, PengawasController, SHUController, SuratKeluarController, SuratMasukController (+9 more)
+Nodes (14): BukuTamuController, CatatanPengawasController, InventarisController, shu, PengurusController, SuratKeluarController, SuratMasukController, ParagonIE\EasyDB\EasyStatement (+6 more)
 
 ### Community 4 - "require"
 Cohesion: 0.07
@@ -594,13 +635,13 @@ Nodes (28): autoload, autoload-dev, psr-4, psr-4, description, homepage, name, a
 Cohesion: 0.05
 Nodes (34): 1. Matriks Kebutuhan Tangkapan Layar per Alur, 2. Standar Anotasi dan Eksekusi (SOP 18B), Inventaris Tangkapan Layar dan Rencana Anotasi (Tahap 18B), Definition of done rangkaian 18, Kontrak bersama, Matriks ownership, Orkestrasi 18 - Panduan Pengguna Berbasis Screenshot, Standar isi panduan detail (+26 more)
 
-### Community 6 - "SimpananController.php"
-Cohesion: 0.22
-Nodes (6): BukuTamu, PhpOffice\PhpSpreadsheet\Cell\Coordinate, PhpOffice\PhpSpreadsheet\Spreadsheet, PhpOffice\PhpSpreadsheet\Style\Alignment, PhpOffice\PhpSpreadsheet\Style\Border, PhpOffice\PhpSpreadsheet\Writer\Xlsx
+### Community 6 - "RowIterator"
+Cohesion: 0.07
+Nodes (6): Iterator, InternalEntityFactory, RowIterator, Sheet, SheetIterator, IteratorInterface
 
-### Community 7 - "Crud"
-Cohesion: 0.03
-Nodes (18): Crud, AnjuranPejabatKoperasi, AnjuranPenjabatKoperasi, AnjuranPenjabatPemerintahLainnya, CatatanKejadianPenting, CatatanPengawas, Inventaris, JadwalUmroh (+10 more)
+### Community 7 - "ModelNew"
+Cohesion: 0.05
+Nodes (8): Inventaris, JadwalUmroh, ModelNew, NotulenRapatAnggota, PaketUmroh, Sessions, SuratKeluar, UserSession
 
 ### Community 8 - "coop-surat-kuasa/manifest.json"
 Cohesion: 0.06
@@ -608,7 +649,7 @@ Nodes (30): expected, if_problem, instruction, target_label, variants, annotatio
 
 ### Community 9 - "Controller"
 Cohesion: 0.04
-Nodes (9): AnjuranPejabatKoperasiController, AnjuranPenjabatPemerintahLainnyaController, CatatanKejadianPentingController, Controller, HighlightsController, NotulenRapatAnggotaController, NotulenRapatPengawasController, NotulenRapatPengurusController (+1 more)
+Nodes (8): AnjuranPejabatKoperasiController, AnjuranPenjabatPemerintahLainnyaController, CatatanKejadianPentingController, Controller, NotulenRapatAnggotaController, NotulenRapatPengawasController, SaranAnggotaController, SessionsController
 
 ### Community 10 - "2. Rincian Detail Katalog Panduan per Alur"
 Cohesion: 0.07
@@ -631,44 +672,48 @@ Cohesion: 0.09
 Nodes (21): 16G - Migrasi Link.php ke Route Catalog Tunggal, Feature flag, G1 - Baseline dan parity, G2 - Catalog sebagai authority, G3 - Dispatcher dan navigation parity, G4 - Migrasi domain tersisa, G5 - Pengurangan legacy, Handoff (+13 more)
 
 ### Community 17 - "page-health.js"
-Cohesion: 0.16
-Nodes (16): { expectHealthyHtmlPage, expectNoHorizontalOverflow, monitorRuntimeErrors }, { test, expect }, {
+Cohesion: 0.12
+Nodes (21): { expectHealthyHtmlPage, expectNoHorizontalOverflow, monitorRuntimeErrors }, { test, expect }, {
   expectHealthyHtmlPage,
   expectNoHorizontalOverflow,
   monitorRuntimeErrors
-}, { test, expect }, { expect }, expectHealthyHtmlPage(), expectInsideViewport(), expectNoHorizontalOverflow() (+8 more)
+}, { test, expect }, {
+  expectHealthyHtmlPage,
+  expectNoHorizontalOverflow,
+  monitorRuntimeErrors
+}, { test, expect }, { expect }, expectHealthyHtmlPage() (+13 more)
 
-### Community 18 - "HrConflictException"
-Cohesion: 0.09
-Nodes (6): AccessAuditLogger, AccessPolicy, AccountRoleService, RoleService, HrConflictException, AssignmentService
+### Community 18 - "HrdResponse"
+Cohesion: 0.08
+Nodes (4): HrdResponse, self, EssController, GuideController
 
-### Community 19 - "EmployeeInputValidator"
-Cohesion: 0.17
-Nodes (3): EmployeeInputValidator, LoginTargetResolver, EmployeeInputValidatorTest
+### Community 19 - "GlobalFunctionsHelper"
+Cohesion: 0.05
+Nodes (10): HelperFactory, GlobalFunctionsHelper, Options, Writer, WriterAlreadyOpenedException, WriterNotOpenedException, Writer, WriterAbstract (+2 more)
 
 ### Community 21 - "Kontrak Kerja AGY untuk Repository KJPPT"
 Cohesion: 0.11
 Nodes (18): 1. Paralel read-only, 2. Paralel implementasi terisolasi, Browser, database, dan production, Efisiensi token dan waktu, Format handoff tambahan, Kebijakan eksekusi saat ini, Keputusan utama, Kontrak Kerja AGY untuk Repository KJPPT (+10 more)
 
-### Community 22 - "DOMCaster"
-Cohesion: 0.08
-Nodes (12): DOMAttr, DOMCharacterData, DOMDocumentType, DOMElement, DOMEntity, DOMException, DOMImplementation, DOMNotation (+4 more)
+### Community 22 - "Crud"
+Cohesion: 0.04
+Nodes (11): Crud, AnjuranPejabatKoperasi, AnjuranPenjabatKoperasi, AnjuranPenjabatPemerintahLainnya, CatatanKejadianPenting, CatatanPengawas, Model, NotulenRapatPengawas (+3 more)
 
-### Community 23 - "HrdPageContext"
-Cohesion: 0.07
-Nodes (7): HrdPageContext, GuideController, GuideRenderTest, MasterDataRenderTest, HrdPageRenderTest, WorkflowRenderTest, WorkspaceRenderTest
+### Community 23 - "Rekening"
+Cohesion: 0.06
+Nodes (8): AnggotaController, Anggota, Rekening, Verifikasi, PegawaiController, Firebase\JWT\JWT, Firebase\JWT\Key, GeoIp2\Database\Reader
 
 ### Community 24 - "Handoff 99 — Paket UAT dan Rollout"
 Cohesion: 0.11
 Nodes (17): Artefak, Blocker go-live, Handoff 99 — Paket UAT dan Rollout, Handoff scope 12 - Dashboard, Laporan, dan Export, Mutation disposable Simpanan — 2026-08-19, Provisioning lokal, Rekomendasi, Retest visual navigasi koperasi (+9 more)
 
-### Community 25 - "InternalEntityFactory"
+### Community 25 - "Row"
 Cohesion: 0.05
-Nodes (7): NoSheetsFoundException, Sheet, SheetInterface, InternalEntityFactory, WorkbookRelationshipsManager, Sheet, SheetIterator
+Nodes (8): Row, InternalEntityFactoryInterface, Options, RowManager, IteratorNotRewindableException, InternalEntityFactory, ManagerFactory, RowIterator
 
-### Community 26 - "EnumStub"
-Cohesion: 0.11
-Nodes (8): PDOStatement, ReflectionFunctionAbstract, ArgsStub, ClassStub, EnumStub, FrameStub, PdoCaster, PDO
+### Community 26 - "Fungsi"
+Cohesion: 0.05
+Nodes (5): Fungsi, Master, MasterControllerTest, PHPUnit\Framework\Attributes\PreserveGlobalState, PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses
 
 ### Community 27 - "desktop"
 Cohesion: 0.05
@@ -678,49 +723,45 @@ Nodes (43): expected, if_problem, instruction, target_label, variants, expected,
 Cohesion: 0.25
 Nodes (7): Layout.sidebar.Admin, Layout.sidebar.Anggota, Layout.sidebar.HRD, Layout.sidebar.MobileCooperative, Layout.sidebar.tamu, Layout.head, Layout.js
 
-### Community 31 - "XMLReader"
-Cohesion: 0.06
-Nodes (7): XMLProcessingException, HelperFactory, InternalEntityFactory, SettingsHelper, SheetIterator, XMLInternalErrorsHelper, XMLReader
+### Community 31 - "JsonResponder"
+Cohesion: 0.11
+Nodes (3): BusinessTripVerificationController, SalaryComponentController, JsonResponder
 
 ### Community 33 - "PayrollQuantitySourceContext"
-Cohesion: 0.12
-Nodes (8): PaidMinutesQuantityProvider, PayrollQuantitySourceContext, PayrollQuantitySourceProvider, PayrollQuantitySourceRegistry, PayrollQuantitySourceResult, self, PayrollQuantitySourceRegistryTest, RegistryTestQuantityProvider
+Cohesion: 0.07
+Nodes (12): ApprovedOvertimeHoursPreviousMonthProvider, PaidMinutesQuantityProvider, PayrollQuantitySourceContext, PayrollQuantitySourceProvider, PayrollQuantitySourceRegistry, PayrollQuantitySourceResult, self, ValidatedAttendanceDaysProvider (+4 more)
 
 ### Community 34 - "ProvisionCompleteEmployeeFixture.php"
 Cohesion: 0.06
 Nodes (56): absolutePath(), assertSchema(), backupDirectory(), createVerifiedBackup(), credentialsFile(), draftPayrollPolicyId(), ensureAccount(), ensureApproval() (+48 more)
 
-### Community 37 - "Fungsi"
-Cohesion: 0.05
-Nodes (5): Fungsi, Master, MasterControllerTest, PHPUnit\Framework\Attributes\PreserveGlobalState, PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses
-
 ### Community 39 - "Cara Memulai dan Menguji Workspace HRD"
 Cohesion: 0.11
 Nodes (19): 10. Menjalankan rangkaian redesign, 11. Hardening production tanpa SSH, 12. Manifest upload production tanpa Git/SSH, 13. Panduan penggunaan dan status demo, 14. Upload release manual melalui FTP atau File Manager, 1. Persiapan, 1B. Kalender libur untuk payroll, 2. Admin melengkapi karyawan (+11 more)
 
-### Community 40 - "Expression"
-Cohesion: 0.08
-Nodes (3): Expression, Expression_Test, Query_Sql_Select_Test
+### Community 40 - "InternalEntityFactory"
+Cohesion: 0.07
+Nodes (8): Box\Spout\Common\Helper\Escaper, StringHelper, InternalEntityFactory, Sheet, ZipHelper, HelperFactory, HelperFactory, ZipArchive
+
+### Community 41 - "Arr"
+Cohesion: 0.04
+Nodes (4): Tightenco\Collect\Support\HigherOrderTapProxy, Arr, collect(), value()
 
 ### Community 42 - "Orkestrasi Pengembangan Workspace HRD"
 Cohesion: 0.11
-Nodes (17): Alur komponen gaji end-to-end — tahap 27, Aturan file pusat, Catatan eksekusi redesign 12 Agustus 2026, Definition of done per agent, Format handoff wajib, Management komponen gaji — tahap 20, Mode eksekusi sementara, Orkestrasi AGY (+9 more)
+Nodes (18): Alur komponen gaji end-to-end — tahap 27, Aturan file pusat, Catatan eksekusi redesign 12 Agustus 2026, Definition of done per agent, Format handoff wajib, Management komponen gaji — tahap 20, Mode eksekusi sementara, Orkestrasi AGY (+10 more)
 
 ### Community 43 - "UAT, Rollout, dan Handoff Operasional"
 Cohesion: 0.12
 Nodes (16): Acceptance criteria, Catatan status eksekusi, Data dan konfigurasi yang harus disetujui, Dependency pre-production, Graphify dan konteks, Hasil akhir, Import dan seed, Kegagalan dan keamanan (+8 more)
 
 ### Community 44 - "Repository Agent Policy"
-Cohesion: 0.15
-Nodes (13): AGY orchestration, AGY status sementara, Browser testing, Dynamic access UI stage 16D, Folder boundary — 2026-09-07, graphify, Post-task workstation sleep, Prinsip UI/UX wajib untuk perubahan baru (+5 more)
-
-### Community 45 - "Collection"
-Cohesion: 0.03
-Nodes (5): Tightenco\Collect\Support\HigherOrderTapProxy, Arr, Collection, collect(), data_get()
+Cohesion: 0.14
+Nodes (14): AGY orchestration, AGY status sementara, Browser testing, CLI fallback after a policy block, Dynamic access UI stage 16D, Folder boundary — 2026-09-07, graphify, Post-task workstation sleep (+6 more)
 
 ### Community 47 - "Phinx\Migration\AbstractMigration"
 Cohesion: 0.03
-Nodes (19): AwalMule, AddDeletedAtToUmrohPaket, AddDeletedAtToUmrohJadwalKeberangkatan, HrIdentityRbac, HrMasterDataHardening, HrWorkflow, HrWorkspaceBootstrap, HrEmployeeAttendanceProfile (+11 more)
+Nodes (25): AwalMule, AddDeletedAtToUmrohPaket, AddDeletedAtToUmrohJadwalKeberangkatan, AddBrosurToUmrohPaket, HrMasterData, HrWorkflow, HrWorkspacePreferences, HrAttendanceDemo (+17 more)
 
 ### Community 49 - "Form2.blade.php"
 Cohesion: 0.50
@@ -746,10 +787,6 @@ Nodes (13): Acceptance criteria, Calculation pipeline, Endpoint, UI, permission,
 Cohesion: 0.15
 Nodes (12): Batas versi pertama, HTTP, validasi, dan error, Identitas, waktu, dan uang, Kontrak Bersama Seluruh Modul HRD, Kontrak manifest, Kontrak tambahan production/UX 17, Mode eksekusi sementara, Pengujian minimum (+4 more)
 
-### Community 58 - "ApprovalDecision"
-Cohesion: 0.08
-Nodes (7): BusinessTripApprovalDecisionHandler, LeaveApprovalDecisionHandler, PermissionApprovalDecisionHandler, OvertimeApprovalDecisionHandler, PayrollApprovalDecisionHandler, ApprovalDecision, ApprovalDecisionHandler
-
 ### Community 59 - "Identitas Bersama, Role, dan Akses HRD"
 Cohesion: 0.15
 Nodes (12): Acceptance criteria, Endpoint dan UI, Graphify dan konteks, Hasil akhir, Identitas Bersama, Role, dan Akses HRD, Kegagalan dan keamanan, Langkah implementasi, Ownership (+4 more)
@@ -758,9 +795,9 @@ Nodes (12): Acceptance criteria, Endpoint dan UI, Graphify dan konteks, Hasil ak
 Cohesion: 0.05
 Nodes (43): expected, if_problem, instruction, target_label, variants, expected, if_problem, instruction (+35 more)
 
-### Community 61 - "GuideCatalog"
-Cohesion: 0.08
-Nodes (3): GuideCatalog, scanLegacyMenus(), GuideCatalogTest
+### Community 61 - "Sheet"
+Cohesion: 0.07
+Nodes (6): Sheet, Workbook, SheetManager, WorkbookManagerInterface, InvalidSheetNameException, SheetNotFoundException
 
 ### Community 64 - "Workflow Approval, Audit, dan Notifikasi"
 Cohesion: 0.15
@@ -803,20 +840,16 @@ Cohesion: 0.15
 Nodes (12): 19I — Aksesibilitas, Regresi, UAT, dan Handoff Koperasi, Acceptance criteria, Batasan browser yang dicatat, Defect visual tercatat 2026-08-19, Gate data dan keamanan, Gate visual dan panduan, Graphify dan konteks, Handoff final (+4 more)
 
 ### Community 174 - "Style"
-Cohesion: 0.02
-Nodes (11): Cell, Style, CellTypeHelper, CellManager, RegisteredStyle, PossiblyUpdatedStyle, StyleManager, StyleManagerInterface (+3 more)
+Cohesion: 0.03
+Nodes (6): Style, CellManager, StyleMerger, StyleRegistry, WriterInterface, StyleRegistry
 
-### Community 175 - "PayrollAdjustmentRepository"
-Cohesion: 0.05
-Nodes (8): PayrollAdjustmentRepository, Throwable, PayrollAdjustmentPreviewService, PayrollReviewService, PayrollAdjustmentPreviewServiceTest, PayrollAdjustmentFakeConnection, PayrollAdjustmentFakePermissionGate, PayrollAdjustmentServiceTest
-
-### Community 176 - "PHPMailer"
-Cohesion: 0.04
-Nodes (3): EmailPasswordChangeNotifier, Exception, PHPMailer
+### Community 175 - "PayrollAdjustmentFakeConnection"
+Cohesion: 0.15
+Nodes (3): PayrollAdjustmentFakeConnection, PayrollAdjustmentFakePermissionGate, PayrollAdjustmentServiceTest
 
 ### Community 177 - "scripts"
-Cohesion: 0.17
-Nodes (12): scripts, browser:14h-regression, browser:access-role, browser:access-security, browser:auth, browser:cooperative-admin, browser:employee-ess, browser:hrd-admin (+4 more)
+Cohesion: 0.13
+Nodes (15): scripts, browser:14h-regression, browser:access-role, browser:access-security, browser:auth, browser:cooperative-admin, browser:employee-ess, browser:hrd-admin (+7 more)
 
 ### Community 178 - "Master Karyawan dan Organisasi"
 Cohesion: 0.17
@@ -835,8 +868,8 @@ Cohesion: 0.17
 Nodes (11): Format handoff, Kontrak data dan schema, Kontrak visual, Orkestrasi Redesign Koperasi Berbasis Alur dan Data, Persona dan arsitektur informasi, Prinsip pengalaman pengguna, Skill dan alat wajib, Status aktual (+3 more)
 
 ### Community 182 - "SuperAdminResolver"
-Cohesion: 0.20
-Nodes (3): SuperAdminResolver, SuperAdminBootstrapAccessTest, SuperAdminBootstrapFakeConnection
+Cohesion: 0.14
+Nodes (4): AccessPermissionGate, SuperAdminResolver, SuperAdminBootstrapAccessTest, SuperAdminBootstrapFakeConnection
 
 ### Community 183 - "Handoff 16E Fase 4"
 Cohesion: 0.17
@@ -856,20 +889,20 @@ Nodes (10): {
 }, fs, { test, expect }, adminAuthFile, authDirectory, ensureAuthDirectory(), fs, isAuthenticated() (+2 more)
 
 ### Community 187 - "Worksheet"
-Cohesion: 0.04
-Nodes (10): parseOptions(), InvalidArgumentException, ODS, FileSystemHelperInterface, Worksheet, CellHelper, FileSystemWithRootFolderHelperInterface, WorksheetManagerInterface (+2 more)
+Cohesion: 0.06
+Nodes (7): ODS, Worksheet, CellHelper, RegisteredStyle, WorksheetManagerInterface, WorksheetManager, WorksheetManager
 
 ### Community 188 - "Str.php"
-Cohesion: 0.05
-Nodes (21): ArgumentCountError, ArrayAccess, BadMethodCallException, Closure, DateTimeInterface, IteratorAggregate, League\CommonMark\Environment\Environment, League\CommonMark\Extension\GithubFlavoredMarkdownExtension (+13 more)
+Cohesion: 0.04
+Nodes (26): ArgumentCountError, ArrayAccess, BadMethodCallException, CachingIterator, Closure, Countable, DateTimeInterface, IteratorAggregate (+18 more)
 
-### Community 190 - "WorkspaceContext"
-Cohesion: 0.15
-Nodes (3): WorkspacePreferenceRepository, WorkspaceContext, WorkspaceContractTest
+### Community 190 - "HrPayrollComponentArchiveCleanup"
+Cohesion: 0.11
+Nodes (4): HrPayrollComponentArchiveCleanup, PayrollComponentArchiveCleanupDatabaseTest, BufferedOutput, PDO
 
 ### Community 191 - ".substr"
-Cohesion: 0.12
-Nodes (16): parseOptions(), assertCompleteFixture(), assertPeriodAvailable(), assertSchema(), cleanupFixture(), demoEmployee(), fetchById(), fixtureDetail() (+8 more)
+Cohesion: 0.08
+Nodes (18): parseOptions(), parseOptions(), assertCompleteFixture(), assertPeriodAvailable(), assertSchema(), cleanupFixture(), demoEmployee(), fetchById() (+10 more)
 
 ### Community 192 - "Fondasi Modular Monolith HRD"
 Cohesion: 0.18
@@ -919,9 +952,9 @@ Nodes (28): 1. Kebijakan Retensi Data & Penandaan Uji, 25D — User Journey: Per
 Cohesion: 0.18
 Nodes (10): Acceptance audit, Audit Akhir Brief Super App Karyawan KJPPT, Gap prioritas, Kesimpulan, Kontradiksi dan keputusan yang harus dikonfirmasi, Matriks kesesuaian, P0 — sebelum proses production diaktifkan, P1 — sebelum dinyatakan setara brief operasional (+2 more)
 
-### Community 210 - "StyleManager"
-Cohesion: 0.04
-Nodes (10): SharedStringNotFoundException, HelperFactory, ManagerFactory, CachingStrategyFactory, CachingStrategyInterface, FileBasedStrategy, InMemoryStrategy, SharedStringsManager (+2 more)
+### Community 210 - "HelperFactory"
+Cohesion: 0.08
+Nodes (6): SharedStringNotFoundException, HelperFactory, CachingStrategyFactory, CachingStrategyInterface, FileBasedStrategy, InMemoryStrategy
 
 ### Community 212 - "desktop"
 Cohesion: 0.06
@@ -930,10 +963,6 @@ Nodes (42): target_label, variants, target_label, variants, target_label, varian
 ### Community 213 - "Redesign HRIS untuk Admin"
 Cohesion: 0.20
 Nodes (9): Batasan, Graphify dan konteks, Handoff, Hasil akhir, Implementasi aktual, Ownership, Redesign HRIS untuk Admin, Status (+1 more)
-
-### Community 215 - "SalaryComponentChangeRepository"
-Cohesion: 0.08
-Nodes (4): SalaryAssignmentController, SalaryComponentController, SalaryComponentChangeRepository, SalaryComponentChangeWorkflow
 
 ### Community 216 - "16A — Audit dan Katalog Permission"
 Cohesion: 0.20
@@ -947,9 +976,9 @@ Nodes (9): 16E — Migrasi Koperasi dan HRIS ke Permission Dinamis, Acceptance c
 Cohesion: 0.05
 Nodes (43): expected, if_problem, instruction, target_label, variants, expected, if_problem, instruction (+35 more)
 
-### Community 220 - "TransactionManager"
-Cohesion: 0.05
-Nodes (13): HrAuthorizationException, PermissionGate, EssRepository, EmployeeProfileService, LoginRedirectIntent, PayrollFinalizationService, TransactionManager, EmployeePrivacyFakeConnection (+5 more)
+### Community 220 - "EmployeePrivacyFakeConnection"
+Cohesion: 0.14
+Nodes (3): EmployeePrivacyFakeConnection, EmployeePrivacyFakePermissionGate, EmployeePrivacyServiceTest
 
 ### Community 222 - "18A - Audit Konten dan Baseline Panduan"
 Cohesion: 0.20
@@ -959,9 +988,9 @@ Nodes (9): 18A - Audit Konten dan Baseline Panduan, Handoff aktual, Hasil akhir 
 Cohesion: 0.20
 Nodes (9): 18D - Status Demo dan Copywriting Pengguna, Contoh gaya bahasa, Hasil akhir dan acceptance criteria, Kegagalan dan keamanan, Kontrak data publik, Langkah implementasi, Owned paths, Prerequisite dan Graphify (+1 more)
 
-### Community 224 - "EnumeratesValues.php"
-Cohesion: 0.14
-Nodes (8): CachingIterator, Countable, Traversable, UnexpectedValueException, UnitEnum, Arrayable, Jsonable, class_basename()
+### Community 224 - "DateTimeImmutable"
+Cohesion: 0.11
+Nodes (9): AttendanceCalculator, AttendanceService, DateTimeImmutable, PayrollCycleService, DateTimeImmutable, DateTimeImmutable, DateTimeZone, AttendanceCalculatorTest (+1 more)
 
 ### Community 225 - "18F - Regresi Visual dan Handoff Panduan"
 Cohesion: 0.20
@@ -971,6 +1000,10 @@ Nodes (9): 18F - Regresi Visual dan Handoff Panduan, Handoff aktual 2026-08-16, 
 Cohesion: 0.20
 Nodes (9): 19B — Fondasi UX dan Shell Koperasi, Acceptance criteria, Graphify dan skill, Hasil akhir, Implementasi aktual 2026-08-16, Kontrak implementasi, Langkah, Ownership (+1 more)
 
+### Community 227 - "HrConflictException"
+Cohesion: 0.07
+Nodes (10): HrConflictException, BusinessTripApprovalDecisionHandler, LeaveApprovalDecisionHandler, PermissionApprovalDecisionHandler, SalaryComponentChangeApprovalHandler, PayrollApprovalDecisionHandler, ApprovalDecision, ApprovalDecisionHandler (+2 more)
+
 ### Community 228 - "19D — Pendaftaran, Onboarding, dan Profil Anggota"
 Cohesion: 0.20
 Nodes (9): 19D — Pendaftaran, Onboarding, dan Profil Anggota, Acceptance criteria, Batasan UAT, Graphify dan skill, Hasil akhir, Implementasi aktual 2026-08-18, Kontrak UX dan data, Ownership (+1 more)
@@ -979,13 +1012,13 @@ Nodes (9): 19D — Pendaftaran, Onboarding, dan Profil Anggota, Acceptance crite
 Cohesion: 0.20
 Nodes (9): 19F — Paket dan Tabungan Umroh, Acceptance criteria, Batasan UAT, Graphify dan skill, Hasil akhir, Implementasi aktual 2026-08-18, Kontrak pengalaman, Ownership (+1 more)
 
-### Community 233 - "AttendanceManagementRepository"
-Cohesion: 0.08
-Nodes (5): AttendanceManagementRepository, AttendanceGeofenceSettingTest, GeofenceSettingFakeConnection, AttendanceManagementFakeConnection, AttendanceManagementServiceTest
+### Community 233 - "PayrollAdjustmentPreviewService"
+Cohesion: 0.16
+Nodes (3): PayrollAdjustmentPreviewService, PayrollReviewService, PayrollAdjustmentPreviewServiceTest
 
-### Community 234 - "Data"
-Cohesion: 0.11
-Nodes (4): Stringable, Data, Traversable, DumperInterface
+### Community 234 - "Cell"
+Cohesion: 0.06
+Nodes (5): Cell, CellTypeHelper, PossiblyUpdatedStyle, StyleManager, StyleManagerInterface
 
 ### Community 235 - "19G — Surat Kuasa dan Dokumen Tata Kelola"
 Cohesion: 0.20
@@ -998,6 +1031,10 @@ Nodes (19): bake_annotation(), bake_callout(), bake_extended_steps(), bake_permi
 ### Community 237 - "19H — Operasional Admin, Tabel, Form, dan Export"
 Cohesion: 0.20
 Nodes (9): 19H — Operasional Admin, Tabel, Form, dan Export, Acceptance criteria, Batasan UAT, Graphify dan skill, Hasil akhir, Implementasi aktual 2026-08-19, Kontrak operasional, Ownership (+1 more)
+
+### Community 238 - "HrdController"
+Cohesion: 0.08
+Nodes (5): HrdController, TaxBracketRepository, WorkflowServiceFactory, WorkspaceController, SessionAdmin
 
 ### Community 240 - "OptionsManagerInterface"
 Cohesion: 0.07
@@ -1019,25 +1056,17 @@ Nodes (9): Accepted candidate, menunggu gate teknis, Accepted untuk menjadi prin
 Cohesion: 0.20
 Nodes (9): Audit Baseline UI KJPPT - Tahap 14A, Batas audit visual, Masalah prioritas, P0 - integritas dan shell, P1 - hierarchy dan state, P2 - area koperasi, Risiko fungsional yang harus dilindungi, Stack aktual (+1 more)
 
-### Community 245 - "AttendanceService"
-Cohesion: 0.23
-Nodes (3): AttendanceService, DateTimeImmutable, DateTimeZone
-
-### Community 246 - "OrganizationService"
-Cohesion: 0.12
-Nodes (3): MasterDataController, MasterDataRepository, OrganizationService
-
 ### Community 248 - "AccessRouteCatalog"
-Cohesion: 0.08
-Nodes (5): AccessConfig, AccessRouteCatalog, NavigationProvider, AccessRolloutConfigTest, RolloutPermissionGate
+Cohesion: 0.06
+Nodes (8): AccessConfig, AccessRouteCatalog, NavigationProvider, AccessRolloutConfigTest, RolloutPermissionGate, AccessSecurityRegressionTest, RegressionAllowGate, RegressionDenyGate
 
 ### Community 249 - "BaseQuery"
-Cohesion: 0.07
-Nodes (11): BaseQuery, Base, Delete, Drop, Insert, Replace, Table, Truncate (+3 more)
+Cohesion: 0.06
+Nodes (12): BaseQuery, Base, Delete, Drop, Exists, Insert, Replace, Table (+4 more)
 
 ### Community 251 - "@playwright/test"
-Cohesion: 0.22
-Nodes (7): authFile, { defineConfig, devices }, path, { expectHealthyHtmlPage, expectNoHorizontalOverflow, monitorRuntimeErrors }, publishedGuides, { test, expect }, @playwright/test
+Cohesion: 0.20
+Nodes (8): authFile, { defineConfig, devices }, path, baseConfig, baseURL, localHosts, { URL }, @playwright/test
 
 ### Community 252 - "04B — Pulihkan Demo Tambah Karyawan"
 Cohesion: 0.22
@@ -1060,16 +1089,12 @@ Cohesion: 0.07
 Nodes (26): 1. Kebijakan Retensi Data & Penandaan Uji, 25E — User Journey: Payroll, Review, Komponen, & Slip Gaji (CLI agent-browser), 2. Persiapan Sesi CLI `agent-browser`, 3.1 Langkah 1: Pengelolaan Kalender Kerja & Override Libur Operasional, 3.2 Langkah 2: Pengaturan Komponen Gaji & Penugasan Karyawan, 3.3 Langkah 3: Pembuatan Periode Penggajian Baru (Cut-Off Tanggal 25), 3.4 Langkah 4: Eksekusi Kalkulasi Otomatis (*Automated Calculation*), 3.5 Langkah 5: Penambahan Usulan Penyesuaian pada Ledger Terpisah (*Create Adjustment*) (+18 more)
 
 ### Community 258 - "ExceptionCaster"
-Cohesion: 0.11
-Nodes (10): Error, FlattenException, Generator, ReflectionGenerator, SilencedErrorContext, Symfony\Component\ErrorHandler\Exception\FlattenException, Symfony\Component\ErrorHandler\Exception\SilencedErrorContext, ExceptionCaster (+2 more)
+Cohesion: 0.10
+Nodes (11): Error, FlattenException, Generator, ReflectionGenerator, SilencedErrorContext, Symfony\Component\ErrorHandler\Exception\FlattenException, Symfony\Component\ErrorHandler\Exception\SilencedErrorContext, ExceptionCaster (+3 more)
 
 ### Community 260 - "Orkestrasi Role dan Permission Dinamis"
 Cohesion: 0.22
 Nodes (8): File tahap, Handoff, Keputusan arsitektur, Kontrak umum agent, Orkestrasi Role dan Permission Dinamis, Temuan awal, Tujuan, Urutan eksekusi
-
-### Community 263 - "HrValidationException"
-Cohesion: 0.11
-Nodes (3): HrValidationException, OvertimeService, PayrollPolicyService
 
 ### Community 265 - "16F — Regresi Keamanan dan Handoff Akses Dinamis"
 Cohesion: 0.22
@@ -1140,8 +1165,8 @@ Cohesion: 0.25
 Nodes (7): Design System dan Komponen Dasar, Graphify dan konteks, Hasil akhir, Hasil implementasi aktual, Implementasi, Ownership, Verifikasi
 
 ### Community 285 - "ConstStub"
-Cohesion: 0.07
-Nodes (14): DateInterval, DatePeriod, DateTime, Firebase\JWT\JWT, Firebase\JWT\Key, GeoIp2\Database\Reader, GMP, Imagine\Image\ImageInterface (+6 more)
+Cohesion: 0.05
+Nodes (17): AMQPChannel, AMQPConnection, AMQPEnvelope, AMQPExchange, AMQPQueue, DateInterval, DatePeriod, GMP (+9 more)
 
 ### Community 286 - "Shell dan Navigasi HRIS"
 Cohesion: 0.25
@@ -1196,8 +1221,8 @@ Cohesion: 0.25
 Nodes (7): Browser dan batasan UAT, File berubah, Handoff 19H — Operasional Admin, Tabel, Form, dan Export, Hasil, Kontrak akses, Rekomendasi berikutnya, Verifikasi
 
 ### Community 305 - "IOException"
-Cohesion: 0.05
-Nodes (11): IOException, SpoutException, FileSystemHelper, InternalEntityFactoryInterface, Options, Reader, ReaderException, ReaderNotOpenedException (+3 more)
+Cohesion: 0.06
+Nodes (7): IOException, FileSystemHelper, Reader, ReaderNotOpenedException, Reader, ReaderAbstract, WorkbookRelationshipsManager
 
 ### Community 306 - "Backup dan Restore Drill"
 Cohesion: 0.25
@@ -1207,13 +1232,17 @@ Nodes (7): Backup dan Restore Drill, Bukti baseline yang tersedia, Bukti drill d
 Cohesion: 0.25
 Nodes (7): Crosscheck Super App Karyawan KJPPT, Keputusan arsitektur yang berbeda dari PDF, Keputusan bisnis yang belum boleh diasumsikan agent, Kesimpulan, Matriks kebutuhan, Ringkasan status kanonis 12 Agustus 2026, Urutan pekerjaan yang dipertahankan
 
+### Community 308 - "MigrationWebSalaryProposalImport"
+Cohesion: 0.09
+Nodes (4): MigrationWebSalaryProposalImport, MigrationWebSalaryProposalStagingTest, PhpOffice\PhpSpreadsheet\IOFactory, RuntimeException
+
 ### Community 309 - "development/README.md"
 Cohesion: 0.29
-Nodes (4): Khusus development lokal, Browser Test Harness, Checklist action, Definisi test browser
+Nodes (4): Khusus development lokal, Bukti untuk pemeriksaan browser yang disetujui, Gerbang persetujuan untuk tes manual, Pengujian Browser
 
-### Community 310 - "GlobalFunctionsHelper"
-Cohesion: 0.04
-Nodes (10): Iterator, HelperFactory, EncodingConversionException, EncodingHelper, GlobalFunctionsHelper, InternalEntityFactory, RowIterator, Sheet (+2 more)
+### Community 310 - "ModuleRegistry"
+Cohesion: 0.06
+Nodes (12): PermissionCatalog, HrManifestException, ModuleRegistry, AttendanceContractTest, BusinessTripContractTest, EssContractTest, LeaveContractTest, MasterDataContractTest (+4 more)
 
 ### Community 311 - "04A — Koreksi Fondasi Runtime HRD"
 Cohesion: 0.29
@@ -1226,6 +1255,10 @@ Nodes (6): Dependency dan ownership, Gate production, Kontrak bersama, Orkestras
 ### Community 314 - "Laporan Audit Baseline dan Inventaris Konten Panduan (Tahap 18A)"
 Cohesion: 0.29
 Nodes (6): 1. Ringkasan Eksekutif, 2. Matriks Pemetaan Modul, Route, dan Kesiapan Bisnis, 3. Validasi terhadap PDF Brief dan Keputusan Bisnis, 4. Gap Analysis dan Batasan Non-Produksi, 5. Rekomendasi Kesiapan untuk Tahap 18B, Laporan Audit Baseline dan Inventaris Konten Panduan (Tahap 18A)
+
+### Community 315 - "Data"
+Cohesion: 0.13
+Nodes (4): Stringable, ClonerInterface, Data, Traversable
 
 ### Community 316 - "Kontrak API 20C — Assignment Komponen Gaji"
 Cohesion: 0.29
@@ -1291,9 +1324,17 @@ Nodes (6): Files changed, Handoff 19D — Pendaftaran, Onboarding, dan Profil An
 Cohesion: 0.29
 Nodes (6): Files changed, Handoff 19E — Dashboard Anggota, Simpanan, dan SHU, Hasil, Rekomendasi berikutnya, Rekonsiliasi dan risiko, Verification
 
+### Community 333 - "Translator_Mysql_Test"
+Cohesion: 0.04
+Nodes (5): ClanCats\Hydrahon\Query\Sql\BaseSql, Expression, Expression_Test, Query_Sql_Select_Test, Translator_Mysql_Test
+
 ### Community 334 - "Handoff 19F — Paket dan Tabungan Umroh"
 Cohesion: 0.29
 Nodes (6): Files changed, Handoff 19F — Paket dan Tabungan Umroh, Hasil, Rekomendasi, Risiko dan batasan, Verification
+
+### Community 335 - "ApprovedOvertimeForPayroll"
+Cohesion: 0.15
+Nodes (4): ApprovedOvertimeForPayroll, self, OvertimePayrollSync, OvertimePayrollSyncService
 
 ### Community 336 - "Handoff 19G — Surat Kuasa dan Dokumen Tata Kelola"
 Cohesion: 0.29
@@ -1308,20 +1349,20 @@ Cohesion: 0.16
 Nodes (4): isBlank(), FuseIndex, self, Norm
 
 ### Community 340 - "KeyStore"
-Cohesion: 0.12
-Nodes (8): Exception, JsonException, JsonSerializable, InvalidKeyWeightValueException, MissingKeyPropertyException, isArray(), isAssoc(), KeyStore
+Cohesion: 0.14
+Nodes (6): Exception, JsonException, JsonSerializable, InvalidKeyWeightValueException, MissingKeyPropertyException, KeyStore
 
-### Community 341 - "AccessPermissionGate"
-Cohesion: 0.08
-Nodes (3): AccessPermissionGate, AccessRepository, AccessController
+### Community 341 - "HrAuthorizationException"
+Cohesion: 0.07
+Nodes (7): AccessAuditLogger, AccessPolicy, AccountRoleService, RoleService, HrAuthorizationException, HrException, PayrollFinalizationService
 
 ### Community 342 - "Durable session handoff — 2026-09-07"
 Cohesion: 0.33
 Nodes (6): Bukti historis, bukan klaim penerimaan otomatis, Durable session handoff — 2026-09-07, Format handoff minimum, Historical baseline and planning context, Kondisi proyek yang perlu diketahui, Protokol memulai sesi baru
 
 ### Community 343 - "Select"
-Cohesion: 0.07
-Nodes (4): Exception, Func, Select, Query_Sql_Func_Test
+Cohesion: 0.08
+Nodes (4): FetchableInterface, Func, Select, Query_Sql_Func_Test
 
 ### Community 344 - "package.json"
 Cohesion: 0.33
@@ -1351,9 +1392,9 @@ Nodes (5): File berubah, Handoff 20C — Assignment Komponen per Karyawan, Hasil
 Cohesion: 0.33
 Nodes (5): 20E — Kontrak Copy UI Komponen Gaji, Aturan fallback data lama, Copy utama, Prinsip bahasa, Status kerja
 
-### Community 353 - "OptionsManagerAbstract"
-Cohesion: 0.05
-Nodes (11): UnsupportedTypeException, OptionsManagerAbstract, Type, OptionsManager, OptionsManager, ReaderInterface, OptionsManager, OptionsManager (+3 more)
+### Community 352 - "PayrollCalendarService"
+Cohesion: 0.10
+Nodes (3): PayrollCalendarService, PayrollCalendarFakeConnection, PayrollCalendarServiceTest
 
 ### Community 354 - "21B — Upah Pokok per Jam dan Menit Berbayar"
 Cohesion: 0.33
@@ -1376,16 +1417,16 @@ Cohesion: 0.33
 Nodes (5): 21G — Regresi, UAT, dan Handoff Payroll, Graphify dan verifikasi, Handoff, Hasil akhir dan acceptance, Matrix UAT minimum
 
 ### Community 360 - "ClassLoader"
-Cohesion: 0.07
-Nodes (3): ComposerAutoloaderInitc3f0883a4da805feb8ce28048c05562f, ComposerStaticInitc3f0883a4da805feb8ce28048c05562f, ClassLoader
-
-### Community 361 - "AmqpCaster"
-Cohesion: 0.15
-Nodes (6): AMQPChannel, AMQPConnection, AMQPEnvelope, AMQPExchange, AMQPQueue, AmqpCaster
-
-### Community 362 - "DB"
 Cohesion: 0.04
-Nodes (12): DB, HrdController, IdentityController, IdentityRepository, EmployeeIdentityService, EmployeeImpersonationService, PasswordChangeNotifier, RbacPermissionGate (+4 more)
+Nodes (5): Composer\Semver\VersionParser, ComposerAutoloaderInitc3f0883a4da805feb8ce28048c05562f, ComposerStaticInitc3f0883a4da805feb8ce28048c05562f, ClassLoader, InstalledVersions
+
+### Community 361 - "SalaryComponentFormulaCatalog"
+Cohesion: 0.08
+Nodes (3): SalaryAssignmentService, SalaryComponentFormulaCatalog, SalaryComponentFormulaCatalogTest
+
+### Community 362 - "RbacPermissionGate"
+Cohesion: 0.06
+Nodes (8): IdentityController, IdentityRepository, EmployeeIdentityService, EmployeeImpersonationService, PasswordChangeNotifier, RbacPermissionGate, EmployeeConnection, EmployeeImpersonationServiceTest
 
 ### Community 363 - "Handoff 16A — Audit Katalog Permission"
 Cohesion: 0.33
@@ -1427,13 +1468,13 @@ Nodes (5): Handoff 14F - Redesign Koperasi Anggota, Known limitations, Rekomenda
 Cohesion: 0.33
 Nodes (5): Batasan, Bukti, Handoff 14G - Redesign Koperasi Admin, Rekomendasi, Status
 
-### Community 375 - "Paket UAT KJPPT"
-Cohesion: 0.33
-Nodes (5): Akun dan browser, Batas keputusan, Paket UAT KJPPT, Provision fixture lokal, Urutan
+### Community 375 - "UAT Work Order"
+Cohesion: 0.10
+Nodes (18): Akun dan browser, Batas keputusan, Executor, biaya model, dan isolasi, Manual fallback: tiket dan izin wajib, Paket UAT KJPPT, Provision fixture lokal, Runner deterministik dan resume checklist pilot #11–#13, Status langkah (+10 more)
 
 ### Community 376 - "PayrollRepository"
 Cohesion: 0.08
-Nodes (5): PayrollRepository, PayrollLateOvertimeCandidateFakeConnection, PayrollLateOvertimeCandidateRepositoryTest, PayrollPresentationFakeConnection, PayrollPresentationServiceTest
+Nodes (4): PayrollRepository, PayrollLateOvertimeCandidateFakeConnection, PayrollLateOvertimeCandidateRepositoryTest, PayrollPeriodValidationTest
 
 ### Community 377 - "phpmailer/composer.json"
 Cohesion: 0.04
@@ -1459,6 +1500,10 @@ Nodes (4): Matriks Tahap Redesign, Ownership lintas tahap, State wajib per halam
 Cohesion: 0.40
 Nodes (4): Alasan, Syarat perubahan menjadi GO, Tanda tangan, UAT Sign-off dan Keputusan Go/No-Go
 
+### Community 384 - "AccessRouteGuard"
+Cohesion: 0.15
+Nodes (5): AccessRouteGuard, RequestNormalizer, AccessRouteGuardTest, AllowGate, DenyGate
+
 ### Community 385 - "redesign-regression.spec.js"
 Cohesion: 0.40
 Nodes (4): { expectNoHorizontalOverflow, expectHealthyHtmlPage, monitorRuntimeErrors }, htmlRoutes, jsonRoutes, { test, expect }
@@ -1471,41 +1516,33 @@ Nodes (12): 27 - Spec Implementasi Alur Komponen Gaji End-to-End, Acceptance lin
 Cohesion: 0.08
 Nodes (25): 1. Kebijakan Retensi Data & Penandaan Uji, 25B — User Journey: Lembur & Manajemen Lembur (CLI agent-browser), 2. Persiapan Sesi CLI `agent-browser`, 3.1 Langkah 1: Masuk Sebagai Karyawan via `Login as`, 3.2 Langkah 2: Membuka Menu Lembur & Memeriksa Kuota, 3.3 Langkah 3: Membuat Pengajuan Lembur Baru, 3.4 Langkah 4: Pembatalan Pengajuan Lembur (*Cancel Action*), 3.5 Langkah 5: Uji Persistensi Data Pasca-Reload (+17 more)
 
-### Community 388 - "config.php"
-Cohesion: 0.16
-Nodes (10): Fuse\Helpers\Types\isArray, Fuse\Helpers\Types\isBlank, Fuse\Helpers\Types\isNumber, computeScore(), config(), format(), LogicalOperator, InvalidConfigKeyException (+2 more)
-
 ### Community 389 - "SearchInterface"
-Cohesion: 0.12
-Nodes (8): Register, IncorrectSearcherTypeException, BitapSearch, ExtendedSearch, FuzzyMatch, IncludeMatch, parseQuery(), SearchInterface
+Cohesion: 0.19
+Nodes (5): Register, IncorrectSearcherTypeException, BitapSearch, FuzzyMatch, SearchInterface
 
-### Community 391 - "SalaryProposalImportPlanner"
-Cohesion: 0.06
-Nodes (11): SalaryProposalAssignmentTimeline, SalaryProposalImportApplier, SalaryProposalImportPlanner, HrSalaryProposalMergeImport, SalaryProposalAssignmentTimelineTest, SalaryProposalImportApplierTest, SalaryProposalImportMigrationFake, SalaryProposalImportMigrationResultFake (+3 more)
+### Community 391 - "SalaryProposalImportApplier"
+Cohesion: 0.11
+Nodes (6): SalaryProposalImportApplier, HrSalaryProposalMergeImport, SalaryProposalImportApplierTest, SalaryProposalImportMigrationFake, SalaryProposalImportMigrationResultFake, ReflectionMethod
 
 ### Community 394 - "25C — User Journey: Cuti & Izin serta Manajemen Cuti (CLI agent-browser)"
 Cohesion: 0.08
 Nodes (24): 1. Kebijakan Retensi Data & Penandaan Uji, 25C — User Journey: Cuti & Izin serta Manajemen Cuti (CLI agent-browser), 2. Persiapan Sesi CLI `agent-browser`, 3.1 Langkah 1: Masuk Sebagai Karyawan via `Login as`, 3.2 Langkah 2: Membuka Menu Cuti & Izin serta Memeriksa Saldo, 3.3 Langkah 3: Pengajuan Cuti Tahunan (*Annual Leave*), 3.4 Langkah 4: Pengajuan Izin Sakit dengan Lampiran Surat Dokter, 3.5 Langkah 5: Pengajuan Izin Tanpa Upah (*Unpaid Leave*) (+16 more)
 
-### Community 397 - "PHPUnit\Framework\TestCase"
-Cohesion: 0.02
-Nodes (40): PermissionCatalog, HrManifestException, NotFoundResponder, HrdBootstrap, ModuleRegistry, ModuleValidator, NavigationRegistry, RouteRegistry (+32 more)
+### Community 397 - "OvertimeService"
+Cohesion: 0.11
+Nodes (4): OvertimeApprovalDecisionHandler, OvertimeCalculator, OvertimeService, OvertimeCalculatorTest
 
 ### Community 399 - "Upstream Lock TasteSkill"
 Cohesion: 0.50
 Nodes (3): Instalasi terpin, Upstream Lock TasteSkill, Verifikasi
 
-### Community 400 - "ValidatedAttendanceDaysProvider"
-Cohesion: 0.14
-Nodes (4): ApprovedOvertimeHoursPreviousMonthProvider, ValidatedAttendanceDaysProvider, PayrollQuantityProviderFakeConnection, PayrollQuantityProvidersTest
+### Community 400 - "SuratKuasaOnlineController.php"
+Cohesion: 0.11
+Nodes (3): CooperativeDataPolicy, SuratKuasaOnline, CooperativeDataPolicyTest
 
-### Community 401 - "cooperative-admin.spec.js"
-Cohesion: 0.50
-Nodes (3): {
-  expectHealthyHtmlPage,
-  expectNoHorizontalOverflow,
-  monitorRuntimeErrors
-}, routes, { test, expect }
+### Community 401 - "SimpananController.php"
+Cohesion: 0.22
+Nodes (6): BukuTamu, PhpOffice\PhpSpreadsheet\Cell\Coordinate, PhpOffice\PhpSpreadsheet\Spreadsheet, PhpOffice\PhpSpreadsheet\Style\Alignment, PhpOffice\PhpSpreadsheet\Style\Border, PhpOffice\PhpSpreadsheet\Writer\Xlsx
 
 ### Community 402 - "employee-ess.spec.js"
 Cohesion: 0.50
@@ -1515,14 +1552,6 @@ Nodes (3): employeeRoutes, {
   monitorRuntimeErrors
 }, { test, expect }
 
-### Community 403 - "hrd-admin.spec.js"
-Cohesion: 0.50
-Nodes (3): {
-  expectHealthyHtmlPage,
-  expectNoHorizontalOverflow,
-  monitorRuntimeErrors
-}, routes, { test, expect }
-
 ### Community 404 - "1A. Status AGY dan cara kerja saat ini"
 Cohesion: 0.67
 Nodes (3): 1A. Status AGY dan cara kerja saat ini, Fixture demo lintas alur HRIS, Jika AGY dipilih
@@ -1530,10 +1559,6 @@ Nodes (3): 1A. Status AGY dan cara kerja saat ini, Fixture demo lintas alur HRIS
 ### Community 407 - "01-ajukan-dinas"
 Cohesion: 0.33
 Nodes (6): expected, if_problem, instruction, target_label, variants, 01-ajukan-dinas
-
-### Community 409 - "Upload"
-Cohesion: 0.11
-Nodes (4): Upload, UploadTest, ReaderEntityFactory, ReaderFactory
 
 ### Community 411 - "02-formulir-tugas-dan-tujuan"
 Cohesion: 0.33
@@ -1549,11 +1574,11 @@ Nodes (6): expected, if_problem, instruction, target_label, variants, 04-riwayat
 
 ### Community 421 - ".file_get_contents"
 Cohesion: 0.05
-Nodes (9): readCredentials(), MemberPrintSignatureContractTest, MemberQueryPerformanceContractTest, NavigationVisualContractTest, MobileToastContractTest, UmrahFlowContractTest, TripSettlementManagementContractTest, OvertimeContractTest (+1 more)
+Nodes (9): readCredentials(), MemberQueryPerformanceContractTest, NavigationVisualContractTest, MobileToastContractTest, BusinessTripDetailPageContractTest, TripSettlementManagementContractTest, OvertimeContractTest, PayrollAdjustmentReviewContractTest (+1 more)
 
-### Community 422 - "WorkbookManagerAbstract"
-Cohesion: 0.05
-Nodes (8): Sheet, Workbook, SheetManager, WorkbookManagerAbstract, WorkbookManagerInterface, InvalidSheetNameException, SheetNotFoundException, WorkbookManager
+### Community 422 - "WorkspaceContext"
+Cohesion: 0.15
+Nodes (3): WorkspacePreferenceRepository, WorkspaceContext, WorkspaceContractTest
 
 ### Community 424 - "05-klaim-settlement-biaya"
 Cohesion: 0.33
@@ -1567,61 +1592,57 @@ Nodes (6): file, height, sha256, source_raw, width, desktop
 Cohesion: 0.33
 Nodes (6): file, height, sha256, source_raw, width, mobile
 
+### Community 432 - "28 - Spec Revisi Alur Komponen Gaji"
+Cohesion: 0.12
+Nodes (16): 28 - Spec Revisi Alur Komponen Gaji, Acceptance criteria, Adjustment satu periode, BPJS, PPh21, dan gross-up, Default terlindungi, Hasil yang diinginkan, Katalog dinamis dan assignment, Kontrak bisnis (+8 more)
+
 ### Community 433 - "desktop"
 Cohesion: 0.05
 Nodes (47): expected, if_problem, instruction, target_label, variants, expected, if_problem, instruction (+39 more)
 
-### Community 435 - "ApprovedOvertimeForPayroll"
-Cohesion: 0.15
-Nodes (4): ApprovedOvertimeForPayroll, self, OvertimePayrollSync, OvertimePayrollSyncService
+### Community 435 - "OptionsManagerAbstract"
+Cohesion: 0.05
+Nodes (12): UnsupportedTypeException, OptionsManagerAbstract, Type, ReaderEntityFactory, ReaderFactory, OptionsManager, OptionsManager, ReaderInterface (+4 more)
 
 ### Community 439 - "ReflectionCaster"
 Cohesion: 0.07
-Nodes (13): SHUControllerTest, ReflectionAttribute, ReflectionClassConstant, ReflectionExtension, ReflectionParameter, ReflectionProperty, ReflectionReference, ReflectionType (+5 more)
+Nodes (13): ReflectionAttribute, ReflectionClassConstant, ReflectionExtension, ReflectionFunctionAbstract, ReflectionParameter, ReflectionReference, ReflectionType, ReflectionZendExtension (+5 more)
+
+### Community 441 - "EmployeeInputValidator"
+Cohesion: 0.17
+Nodes (3): EmployeeInputValidator, LoginTargetResolver, EmployeeInputValidatorTest
 
 ### Community 442 - "CellValueFormatter"
-Cohesion: 0.10
-Nodes (4): InvalidValueException, CellValueFormatter, CellValueFormatter, DateFormatHelper
+Cohesion: 0.09
+Nodes (5): DateTime, InvalidValueException, CellValueFormatter, CellValueFormatter, DateFormatHelper
 
-### Community 443 - "SalaryComponentService"
-Cohesion: 0.11
-Nodes (4): SalaryComponentRepository, SalaryComponentService, SalaryComponentFakeConnection, SalaryComponentServiceTest
+### Community 443 - "TransactionManager"
+Cohesion: 0.07
+Nodes (5): SalaryComponentRepository, SalaryComponentService, TransactionManager, SalaryComponentFakeConnection, SalaryComponentServiceTest
 
 ### Community 444 - "BorderPart"
 Cohesion: 0.10
 Nodes (7): BorderPart, InvalidNameException, InvalidStyleException, InvalidWidthException, WriterException, BorderHelper, BorderHelper
 
 ### Community 445 - "AbstractCloner"
-Cohesion: 0.07
-Nodes (9): ErrorException, __PHP_Incomplete_Class, Caster, ReflectionClass, XmlReaderCaster, AbstractCloner, ClonerInterface, Throwable (+1 more)
+Cohesion: 0.08
+Nodes (8): ErrorException, __PHP_Incomplete_Class, Caster, ReflectionClass, XmlReaderCaster, AbstractCloner, Throwable, ThrowingCasterException
 
 ### Community 446 - "VarDumper.php"
 Cohesion: 0.11
 Nodes (13): ScalarStub, Symfony\Component\ErrorHandler\ErrorRenderer\FileLinkFormatter, Symfony\Component\HttpFoundation\RequestStack, Symfony\Component\HttpKernel\Debug\FileLinkFormatter, Symfony\Component\VarDumper\Caster\ScalarStub, Twig\Template, VarCloner, CliContextProvider (+5 more)
-
-### Community 448 - "MemberRegistrationService"
-Cohesion: 0.10
-Nodes (4): MemberRegistrationService, MembershipValidationException, FakeMembershipConnection, MemberRegistrationServiceTest
 
 ### Community 449 - "parse.php"
 Cohesion: 0.36
 Nodes (8): Fuse\Helpers\Types\isAssoc, convertToExplicit(), isExpression(), isLeaf(), isPath(), parse(), parseNext(), LogicalSearchInvalidQueryForKeyException
 
 ### Community 450 - "ServerDumpCommand.php"
-Cohesion: 0.07
-Nodes (18): LoggerInterface, Psr\Log\LoggerInterface, Symfony\Component\Console\Attribute\AsCommand, Symfony\Component\Console\Command\Command, Symfony\Component\Console\Completion\CompletionInput, Symfony\Component\Console\Completion\CompletionSuggestions, Symfony\Component\Console\Exception\InvalidArgumentException, Symfony\Component\Console\Input\ArrayInput (+10 more)
+Cohesion: 0.11
+Nodes (14): Symfony\Component\Console\Attribute\AsCommand, Symfony\Component\Console\Command\Command, Symfony\Component\Console\Completion\CompletionInput, Symfony\Component\Console\Completion\CompletionSuggestions, Symfony\Component\Console\Exception\InvalidArgumentException, Symfony\Component\Console\Input\ArrayInput, Symfony\Component\Console\Input\InputInterface, Symfony\Component\Console\Input\InputOption (+6 more)
 
 ### Community 451 - "25A — User Journey: Absensi & Manajemen Absensi (CLI agent-browser)"
 Cohesion: 0.09
 Nodes (22): 1. Kebijakan Retensi Data & Penandaan Uji, 25A — User Journey: Absensi & Manajemen Absensi (CLI agent-browser), 2. Persiapan Sesi CLI `agent-browser`, 3.1 Langkah 1: Masuk Sebagai Karyawan via Impersonasi, 3.2 Langkah 2: Membuka Menu Absensi & Memeriksa Kondisi Awal, 3.3 Langkah 3: Eksekusi Check-In (Presensi Masuk), 3.4 Langkah 4: Eksekusi Check-Out (Presensi Pulang), 3.5 Langkah 5: Uji Persistensi Data Pasca-Reload (+14 more)
-
-### Community 452 - "Rekening"
-Cohesion: 0.07
-Nodes (5): AnggotaController, Anggota, Rekening, Verifikasi, PegawaiController
-
-### Community 453 - "CutStub"
-Cohesion: 0.08
-Nodes (12): DOMDocument, DOMNameSpaceNode, DOMNode, IntlCalendar, IntlDateFormatter, IntlTimeZone, MessageFormatter, NumberFormatter (+4 more)
 
 ### Community 455 - "spout/composer.json"
 Cohesion: 0.07
@@ -1640,20 +1661,24 @@ Cohesion: 0.07
 Nodes (27): authors, autoload, exclude-from-classmap, files, psr-4, bin, conflict, symfony/console (+19 more)
 
 ### Community 462 - "Builder"
-Cohesion: 0.15
-Nodes (3): Builder, Builder_Test, TranslatorCase
+Cohesion: 0.11
+Nodes (5): Builder, Exception, Exception, Builder_Test, TranslatorCase
 
 ### Community 463 - "SplCaster"
-Cohesion: 0.08
-Nodes (11): ArrayIterator, ArrayObject, OuterIterator, SplDoublyLinkedList, SplFileObject, SplObjectStorage, CutArrayStub, Iterator (+3 more)
-
-### Community 465 - "Pph21TerCalculator"
-Cohesion: 0.21
-Nodes (3): Pph21TerCalculator, TaxBracketProvider, Pph21TerCalculatorTest
-
-### Community 466 - "PayrollService"
 Cohesion: 0.09
-Nodes (4): PayrollService, Throwable, ComponentPayrollFakeConnection, ComponentPayrollIntegrationTest
+Nodes (10): ArrayIterator, ArrayObject, OuterIterator, SplDoublyLinkedList, SplFileObject, SplObjectStorage, CutArrayStub, Iterator (+2 more)
+
+### Community 464 - "SalaryAssignmentRepository"
+Cohesion: 0.09
+Nodes (3): SalaryAssignmentRepository, SalaryAssignmentFakeConnection, SalaryAssignmentServiceTest
+
+### Community 465 - "KernelTest"
+Cohesion: 0.13
+Nodes (3): ModuleValidator, NavigationRegistry, KernelTest
+
+### Community 466 - "DumpServer"
+Cohesion: 0.23
+Nodes (4): LoggerInterface, Psr\Log\LoggerInterface, includeIfExists(), DumpServer
 
 ### Community 467 - "RdKafkaCaster.php"
 Cohesion: 0.11
@@ -1675,6 +1700,10 @@ Nodes (6): Query_QueryCase, Query_Sql_Delete_Test, Query_Sql_Drop_Test, Query_Sq
 Cohesion: 0.12
 Nodes (15): authors, description, homepage, keywords, license, minimum-stability, name, provide (+7 more)
 
+### Community 476 - "Revisi Urgent: Data Karyawan Compact dan Surat Kuasa Multi-Rapat"
+Cohesion: 0.11
+Nodes (18): Batas dan risiko, Breakdown awal untuk disetujui sebelum tiket implementasi, Daftar karyawan, Design read, Handoff, Jenis rapat, campaign, dan anggota, Keputusan bisnis yang disetujui, Persetujuan, nomor, edit, dan arsip (+10 more)
+
 ### Community 477 - "Keputusan yang disepakati"
 Cohesion: 0.13
 Nodes (15): 1. Empat komponen wajib dan terlindungi, 2. Upah Tetap Awal dan Tunjangan Jabatan, 3. Tunjangan Kehadiran, 4. Lembur bulan sebelumnya, 5. Komponen dinamis, 6. Batas perilaku gross-up, 7. Perubahan, persetujuan, dan snapshot, 8. Presentasi rincian dan slip (+7 more)
@@ -1683,13 +1712,25 @@ Nodes (15): 1. Empat komponen wajib dan terlindungi, 2. Upah Tetap Awal dan Tunj
 Cohesion: 0.09
 Nodes (22): authors, autoload, autoload-dev, files, files, psr-4, description, keywords (+14 more)
 
+### Community 481 - "PayrollPresentationService"
+Cohesion: 0.21
+Nodes (3): PayrollPresentationService, PayrollPresentationFakeConnection, PayrollPresentationServiceTest
+
 ### Community 482 - "Handoff 2026-10-08 — Revisi HRIS dan UAT tertunda"
 Cohesion: 0.14
 Nodes (13): Browser evidence historis, File terkait, Follow-up akses Profil/Unduhan (2026-10-08, percobaan awal), Graphify, Handoff 2026-10-08 — Revisi HRIS dan UAT tertunda, Implementasi revisi, Next, Pembaruan alur QR, login, dan absensi (2026-10-08) (+5 more)
 
-### Community 485 - "WorkflowService"
-Cohesion: 0.06
-Nodes (9): EmployeeSelfServiceFacade, WorkflowRepository, ApprovalDecisionSynchronizer, WorkflowService, EmployeeSelfServiceFacadeTest, EssFakeConnection, SalaryComponentSubmitRetryFakeConnection, SalaryComponentWorkflowContractTest (+1 more)
+### Community 488 - "CliDumper"
+Cohesion: 0.15
+Nodes (3): Cursor, DumperInterface, CliDumper
+
+### Community 489 - "PDO"
+Cohesion: 0.11
+Nodes (9): UmrohPermissionDatabaseTest, EmployeeAttendanceDatabaseTest, PermissionManifestDatabaseTest, PayrollClaimDatabaseTest, ParagonIE\EasyDB\EasyDB, ParagonIE\EasyDB\Factory, PDO, Phinx\Db\Adapter\MysqlAdapter (+1 more)
+
+### Community 490 - "Pph21TerCalculator"
+Cohesion: 0.20
+Nodes (3): Pph21TerCalculator, TaxBracketProvider, Pph21TerCalculatorTest
 
 ### Community 491 - "BladeOneCacheRedis"
 Cohesion: 0.14
@@ -1707,6 +1748,10 @@ Nodes (19): A Simple Example, Changelog, Contributing, Documentation, Features, 
 Cohesion: 0.15
 Nodes (6): PatternLengthTooLargeException, computeScore(), Constants, convertMaskToIndices(), createPatternAlphabet(), search()
 
+### Community 496 - "SymfonyCaster"
+Cohesion: 0.21
+Nodes (5): Symfony\Component\HttpFoundation\Request, Symfony\Component\Uid\Ulid, Symfony\Component\Uid\Uuid, Symfony\Component\VarExporter\Internal\LazyObjectState, SymfonyCaster
+
 ### Community 497 - "phpqrcode.php"
 Cohesion: 0.16
 Nodes (5): FrameFiller, QRrawcode, QRrs, QRrsblock, QRrsItem
@@ -1723,29 +1768,33 @@ Nodes (6): Definition of done rangkaian, Kebijakan data, Kontrak bukti setiap ac
 Cohesion: 0.20
 Nodes (3): QRcode, QRencode, QRtools
 
-### Community 509 - "Anggota"
-Cohesion: 0.07
-Nodes (7): Anggota, MemberFinanceSummaryService, Highlights, Log, shu, FinanceConnection, MemberFinanceSummaryServiceTest
+### Community 504 - "EnumStub"
+Cohesion: 0.10
+Nodes (9): Memcached, NumberFormatter, PDOStatement, ArgsStub, EnumStub, MemcachedCaster, PdoCaster, PDO (+1 more)
+
+### Community 506 - "XMLReader"
+Cohesion: 0.09
+Nodes (5): XMLProcessingException, HelperFactory, SettingsHelper, XMLInternalErrorsHelper, XMLReader
 
 ### Community 510 - "hydrahon/composer.json"
 Cohesion: 0.12
 Nodes (16): authors, autoload, autoload-dev, psr-4, psr-4, description, homepage, keywords (+8 more)
 
 ### Community 512 - "str_split"
-Cohesion: 0.26
+Cohesion: 0.24
 Nodes (3): str_split(), QRinput, QRsplit
 
 ### Community 513 - "26-KEPUTUSAN-ALUR-KOMPONEN-GAJI.md"
-Cohesion: 0.23
-Nodes (4): Development database changes, Handoff PAYROLL-COMP-27E — 2026-10-13, Tracker and code review, Domain Glossary
+Cohesion: 0.29
+Nodes (3): Development database changes, Handoff PAYROLL-COMP-27E — 2026-10-13, Tracker and code review
 
 ### Community 515 - "Stub"
-Cohesion: 0.07
-Nodes (15): CurlHandle, Fiber, mysqli_driver, Symfony\Component\HttpFoundation\Request, Symfony\Component\Uid\Ulid, Symfony\Component\Uid\Uuid, Symfony\Component\VarExporter\Internal\LazyObjectState, FiberCaster (+7 more)
-
-### Community 516 - "JsonResponder"
 Cohesion: 0.06
-Nodes (6): BusinessTripVerificationController, LeaveController, OvertimeController, WorkflowController, WorkflowServiceFactory, JsonResponder
+Nodes (21): CurlHandle, DOMAttr, DOMCharacterData, DOMDocumentType, DOMElement, DOMEntity, DOMException, DOMImplementation (+13 more)
+
+### Community 516 - "DB"
+Cohesion: 0.08
+Nodes (4): DB, MasterDataController, MasterDataRepository, PayrollController
 
 ### Community 518 - "Implementation Decisions"
 Cohesion: 0.10
@@ -1760,11 +1809,15 @@ Cohesion: 0.33
 Nodes (5): 24A — Fondasi Actor, Data, Permission, dan Bukti UAT, Bukti wajib, Checklist, Gate dan input review, Tujuan
 
 ### Community 524 - "XMLProcessor"
-Cohesion: 0.06
-Nodes (5): XMLProcessor, IteratorNotRewindableException, RowIterator, CellHelper, RowIterator
+Cohesion: 0.07
+Nodes (5): XMLProcessor, InternalEntityFactory, CellHelper, RowIterator, Sheet
 
-### Community 528 - "PayrollClaimService"
-Cohesion: 0.21
+### Community 527 - "AnggotaNew"
+Cohesion: 0.07
+Nodes (8): Anggota, MemberFinanceSummaryService, AnggotaNew, EasyStatement, Highlights, Log, FinanceConnection, MemberFinanceSummaryServiceTest
+
+### Community 528 - "PayrollService.php"
+Cohesion: 0.19
 Nodes (3): VerifiedTripClaimForPayroll, PayrollClaimService, PayrollClaimAdapterTest
 
 ### Community 529 - "OAuth"
@@ -1787,9 +1840,9 @@ Nodes (4): 24B — UAT Absensi: Karyawan dan Review Admin, Acceptance, Alur utam
 Cohesion: 0.29
 Nodes (7): Catatan GitHub issues - Alur komponen gaji, Child issue PAYROLL-COMP-27A, Child issue PAYROLL-COMP-27B, Child issue PAYROLL-COMP-27C, Child issue PAYROLL-COMP-27D, Child issue PAYROLL-COMP-27E, Parent issue
 
-### Community 538 - "PayrollFinalizationExistingConnection"
-Cohesion: 0.08
-Nodes (3): PayrollFinalizationExistingConnection, PayrollFinalizationNegativeNetConnection, PayrollFinalizationPolicyConnection
+### Community 538 - "SalaryProposalImportPlanner"
+Cohesion: 0.29
+Nodes (3): SalaryProposalImportPlanner, Closure, SalaryProposalImportPlannerTest
 
 ### Community 539 - "php-flash-messages/composer.json"
 Cohesion: 0.17
@@ -1819,9 +1872,9 @@ Nodes (4): 24E — UAT Dinas dan Settlement Multi-role, Acceptance, Alur utama, 
 Cohesion: 0.44
 Nodes (4): CType, FFI\CData, FFI\CType, FFICaster
 
-### Community 547 - "DateTimeImmutable"
-Cohesion: 0.13
-Nodes (8): AttendanceCalculator, OvertimeCalculator, PayrollCycleService, DateTimeImmutable, DateTimeImmutable, AttendanceCalculatorTest, OvertimeCalculatorTest, PayrollCycleServiceTest
+### Community 547 - "ContextProviderInterface"
+Cohesion: 0.14
+Nodes (5): ContextProviderInterface, ContextualizedDumper, DataDumperInterface, ServerDumper, Connection
 
 ### Community 548 - "24F — Regresi Lintas Modul, UI/UX, dan Handoff UAT"
 Cohesion: 0.33
@@ -1831,13 +1884,25 @@ Nodes (5): 24F — Regresi Lintas Modul, UI/UX, dan Handoff UAT, Handoff wajib, 
 Cohesion: 0.22
 Nodes (7): Copyright and License, Documentation, Requirements, Running tests, Spout, Support, Upgrade guide
 
-### Community 555 - "ContextProviderInterface"
-Cohesion: 0.14
-Nodes (5): ContextProviderInterface, ContextualizedDumper, DataDumperInterface, ServerDumper, Connection
+### Community 554 - "SharedStringsManager"
+Cohesion: 0.08
+Nodes (4): ManagerFactory, SharedStringsManager, SheetManager, Reader
+
+### Community 555 - "PHPUnit\Framework\TestCase"
+Cohesion: 0.07
+Nodes (13): MemberPrintSignatureContractTest, MemberDashboardViewContractTest, MemberListStatusFilterContractTest, SimpananMassAddValidationTest, SuratKuasaPayloadTest, MembershipBoundaryContractTest, TourContractTest, LeaveCalculatorTest (+5 more)
 
 ### Community 556 - "Rencana 23 — Trip Settlement Perjalanan Dinas"
 Cohesion: 0.18
 Nodes (10): Alur bisnis target, Aturan integritas dan keamanan, Baseline yang harus dipakai, Definition of done rangkaian 23, Keputusan bisnis yang menjadi baseline UAT, Ownership dan batasan, Rencana 23 — Trip Settlement Perjalanan Dinas, Tujuan (+2 more)
+
+### Community 558 - "config.php"
+Cohesion: 0.17
+Nodes (8): Fuse\Helpers\Types\isArray, Fuse\Helpers\Types\isBlank, Fuse\Helpers\Types\isNumber, computeScore(), config(), format(), LogicalOperator, InvalidConfigKeyException
+
+### Community 559 - "Keputusan"
+Cohesion: 0.20
+Nodes (10): 1. Komponen default dan status global, 2. Perubahan katalog dan assignment, 3. Adjustment payroll satu periode, 4. BPJS manual dan PPh21 otomatis, 5. Cleanup non-default, 6. UX, Batas, Hubungan dengan keputusan terdahulu (+2 more)
 
 ### Community 561 - "Basic Join"
 Cohesion: 0.29
@@ -1847,13 +1912,17 @@ Nodes (6): Basic Join, Complex Join, Inner Join, Outer Join, Right Join, SQL Sel
 Cohesion: 0.29
 Nodes (6): Bulk inserting data, Ignore, Inserting data, Reset values, SQL insert, Values
 
-### Community 563 - "XLSX"
-Cohesion: 0.07
-Nodes (8): ReportingController, DashboardRepository, XlsxReportBuilder, XlsxReportBuilderTest, MigrationWebSalaryProposalParserTest, CSV, EscaperInterface, XLSX
+### Community 563 - "EssRepository"
+Cohesion: 0.17
+Nodes (4): EssRepository, EmployeeSelfServiceFacade, EmployeeSelfServiceFacadeTest, EssFakeConnection
 
 ### Community 565 - "23G — Regresi, UAT, dan Handoff Trip Settlement"
 Cohesion: 0.20
 Nodes (9): 23G — Regresi, UAT, dan Handoff Trip Settlement, Audit typo regression, Browser acceptance, Endpoint/permission, Gate rollout, Handoff wajib, Migration/data, Test matrix minimum (+1 more)
+
+### Community 569 - "28-KEPUTUSAN-REVISI-ALUR-KOMPONEN-GAJI.md"
+Cohesion: 0.25
+Nodes (5): ADR-0002: Kontrol Komponen Payroll dan BPJS Manual, Keputusan, Konsekuensi, Konteks, Domain Glossary
 
 ### Community 570 - "Handoff 2026-09-24 - SPKL dan Rekap Lembur"
 Cohesion: 0.17
@@ -1867,13 +1936,17 @@ Nodes (4): Greew\OAuth2\Client\Provider\Azure, Hayageek\OAuth2\Client\Provider\Y
 Cohesion: 0.21
 Nodes (6): Ds\Collection, Ds\Map, Ds\Pair, Pair, DsCaster, DsPairStub
 
-### Community 578 - "SettlementCalculator"
-Cohesion: 0.25
-Nodes (3): SettlementCalculator, SettlementCalculatorTest, SettlementTest
+### Community 582 - "SpoutException"
+Cohesion: 0.15
+Nodes (4): SpoutException, NoSheetsFoundException, ReaderException, SheetIterator
 
 ### Community 673 - "23A — Audit Baseline, Data, dan Typo Perjalanan Dinas"
 Cohesion: 0.25
 Nodes (7): 23A — Audit Baseline, Data, dan Typo Perjalanan Dinas, Acceptance criteria, Audit yang harus dibuat, Graphify dan scope baca, Keputusan bisnis yang wajib keluar dari 23A, Ownership dan verifikasi, Tujuan
+
+### Community 674 - "DoctrineCaster.php"
+Cohesion: 0.36
+Nodes (4): Doctrine\Common\Proxy\Proxy, Doctrine\ORM\PersistentCollection, Doctrine\ORM\Proxy\Proxy, DoctrineCaster
 
 ### Community 675 - "23E — Edit Beralasan, Pembelaan, Comment History, dan Audit"
 Cohesion: 0.25
@@ -1899,17 +1972,13 @@ Nodes (6): 23C — Management Default Expenses dan Rate, Acceptance criteria, Mo
 Cohesion: 0.29
 Nodes (6): 23D — Settlement, Expense Summary, dan Attachment, Acceptance criteria, Attachment, Detail settlement, Expense Summary, UI dan DataTables
 
-### Community 682 - "Row"
-Cohesion: 0.04
-Nodes (11): Row, RowManager, ManagerFactory, Options, Writer, WriterAlreadyOpenedException, WriterNotOpenedException, Writer (+3 more)
+### Community 682 - "HrdBootstrap"
+Cohesion: 0.15
+Nodes (4): NotFoundResponder, HrdBootstrap, RouteRegistry, HrdIntegrationContractTest
 
-### Community 687 - "DoctrineCaster.php"
-Cohesion: 0.36
-Nodes (4): Doctrine\Common\Proxy\Proxy, Doctrine\ORM\PersistentCollection, Doctrine\ORM\Proxy\Proxy, DoctrineCaster
-
-### Community 689 - "InternalEntityFactory"
-Cohesion: 0.07
-Nodes (8): Box\Spout\Common\Helper\Escaper, StringHelper, InternalEntityFactory, Sheet, ZipHelper, HelperFactory, HelperFactory, ZipArchive
+### Community 687 - "CutStub"
+Cohesion: 0.09
+Nodes (11): DOMDocument, DOMNameSpaceNode, DOMNode, IntlCalendar, IntlDateFormatter, IntlTimeZone, MessageFormatter, SplFileInfo (+3 more)
 
 ### Community 690 - "Handoff UAT 24F - Regresi Lintas Modul HRD"
 Cohesion: 0.40
@@ -1927,6 +1996,22 @@ Nodes (5): 23F — Migration, API, Permission, dan UI Integrasi, API dan service
 Cohesion: 0.33
 Nodes (5): Before exploring, read these, Domain Docs, File structure, Flag ADR conflicts, Use the glossary's vocabulary
 
+### Community 696 - "WorkflowService"
+Cohesion: 0.06
+Nodes (7): SalaryComponentChangeRepository, SalaryComponentChangeWorkflow, ApprovalDecisionSynchronizer, WorkflowService, SalaryComponentSubmitRetryFakeConnection, SalaryComponentWorkflowContractTest, SalaryComponentWorkflowFakeConnection
+
+### Community 697 - "FileSystemHelper"
+Cohesion: 0.09
+Nodes (3): FileSystemHelperInterface, FileSystemWithRootFolderHelperInterface, FileSystemHelper
+
+### Community 699 - "ExtendedSearch.php"
+Cohesion: 0.22
+Nodes (3): ExtendedSearch, IncludeMatch, parseQuery()
+
+### Community 700 - "isArray"
+Cohesion: 0.33
+Nodes (5): deepGet(), get(), isArray(), isAssoc(), isNumber()
+
 ### Community 706 - "23A — Handoff Audit Initial"
 Cohesion: 0.40
 Nodes (4): 23A — Handoff Audit Initial, Keputusan rate sementara, Scope lanjutan, Temuan awal
@@ -1934,6 +2019,10 @@ Nodes (4): 23A — Handoff Audit Initial, Keputusan rate sementara, Scope lanjut
 ### Community 711 - "Handoff HRIS AJAX — 2026-09-23"
 Cohesion: 0.10
 Nodes (20): Absensi, Bukti browser Admin, Cuti dan izin, Data UAT yang dipertahankan, Dokumen dan rekap per pengajuan, Execution, File penting yang berubah, Handoff HRIS AJAX — 2026-09-23 (+12 more)
+
+### Community 713 - "PayrollFinalizationServiceTest.php"
+Cohesion: 0.10
+Nodes (4): PayrollFinalizationNegativeNetConnection, PayrollFinalizationPermissionGate, PayrollFinalizationPolicyConnection, PayrollFinalizationServiceTest
 
 ### Community 715 - "Handoff PAYROLL-COMP-27D"
 Cohesion: 0.29
@@ -1955,6 +2044,18 @@ Nodes (3): Bukti repository, Design read, Handoff - Spec Alur Komponen Gaji
 Cohesion: 0.50
 Nodes (3): Handoff — Fixture Karyawan HRIS Lengkap, UAT visual lintas role — 2026-10-09, Update — GPS kasar pada absensi (2026-10-09)
 
+### Community 723 - "Handoff Payroll Component 28B — 2026-10-14"
+Cohesion: 0.33
+Nodes (5): Handoff minimum, Handoff Payroll Component 28B — 2026-10-14, Pemulihan sesi, Perubahan 28B yang dipertahankan, Pointer kelanjutan — 2026-10-14
+
+### Community 728 - "XLSX"
+Cohesion: 0.13
+Nodes (4): MigrationWebSalaryProposalParserTest, CSV, EscaperInterface, XLSX
+
+### Community 729 - "stdClass"
+Cohesion: 0.16
+Nodes (4): SHUController, SHUControllerTest, ReflectionProperty, stdClass
+
 ### Community 732 - "Handoff — PAYROLL-COMP-27B"
 Cohesion: 0.40
 Nodes (4): Deferred gates, Delivered, Handoff — PAYROLL-COMP-27B, TDD evidence
@@ -1962,6 +2063,10 @@ Nodes (4): Deferred gates, Delivered, Handoff — PAYROLL-COMP-27B, TDD evidence
 ### Community 734 - "Handoff — Import Usulan Gaji dan Tarif Dinas"
 Cohesion: 0.22
 Nodes (8): Addendum: account picker and cooperative sidebar (2026-10-10), Addendum: assignment timeline false conflicts (2026-10-10), Addendum: fixed brand, scrollable navigation (2026-10-10), Addendum: Nopek ownership conflicts within a merge batch (2026-10-10), Addendum: polished cooperative sidebar scrollbar (2026-10-10), Addendum: scrollbar wrapper width correction (2026-10-10), Addendum: superadmin bootstrap authorization (2026-10-10), Handoff — Import Usulan Gaji dan Tarif Dinas
+
+### Community 738 - "SettlementCalculator"
+Cohesion: 0.23
+Nodes (3): SettlementCalculator, SettlementCalculatorTest, SettlementTest
 
 ### Community 739 - "Handoff 2026-10-12 — Ask Matt flow dan status komponen gaji"
 Cohesion: 0.50
@@ -1971,45 +2076,68 @@ Nodes (3): 27E continuation update (2026-10-12), Handoff 2026-10-12 — Ask Matt
 Cohesion: 0.33
 Nodes (5): Handoff 2026-10-10 — Whitelist Superadmin dan Perbandingan Usulan Gaji, Implementasi dan hasil, Perbandingan workbook dan aplikasi, Risiko dan keputusan, Verifikasi
 
-### Community 758 - ".count"
-Cohesion: 0.14
-Nodes (3): LeaveCalculator, LeaveService, LeaveCalculatorTest
+### Community 759 - "PermissionGate"
+Cohesion: 0.08
+Nodes (7): HrCsrfException, PermissionGate, HrdRuntime, LoginRedirectIntent, CsrfGuard, LoginRedirectIntentTest, Throwable
 
-### Community 759 - "HrdResponse"
-Cohesion: 0.04
-Nodes (14): AccessRouteGuard, HrCsrfException, HrdResponse, self, HrdRuntime, RequestNormalizer, EssController, CsrfGuard (+6 more)
+### Community 762 - ".basename"
+Cohesion: 0.22
+Nodes (3): scanLegacyMenus(), UnexpectedValueException, class_basename()
 
-### Community 765 - "Throwable"
-Cohesion: 0.10
-Nodes (6): SuperAdminWhitelistException, SuperAdminWhitelistService, HrException, PhpOffice\PhpSpreadsheet\IOFactory, RuntimeException, Throwable
+### Community 765 - ".count"
+Cohesion: 0.15
+Nodes (4): SuperAdminWhitelistException, SuperAdminWhitelistService, XlsxReportBuilder, XlsxReportBuilderTest
 
-### Community 771 - "AnggotaNew"
-Cohesion: 0.06
-Nodes (7): CooperativeDataPolicy, AnggotaNew, EasyStatement, SuratKuasaOnline, PengurusController, SuratKuasaOnlineController, CooperativeDataPolicyTest
+### Community 769 - "guide.spec.js"
+Cohesion: 0.50
+Nodes (3): { expectHealthyHtmlPage, expectNoHorizontalOverflow, monitorRuntimeErrors }, publishedGuides, { test, expect }
+
+### Community 771 - "WriterEntityFactory"
+Cohesion: 0.13
+Nodes (3): PengawasController, WriterEntityFactory, WriterFactory
 
 ### Community 776 - "Handoff PAYROLL-COMP-27C"
 Cohesion: 0.50
 Nodes (3): Acceptance limits, Handoff PAYROLL-COMP-27C, Implementation and verification
 
+### Community 778 - "HrdPageContext"
+Cohesion: 0.09
+Nodes (6): HrdPageContext, GuideRenderTest, MasterDataRenderTest, HrdPageRenderTest, WorkflowRenderTest, WorkspaceRenderTest
+
+### Community 782 - "surat-kuasa-member.spec.js"
+Cohesion: 0.29
+Nodes (4): {
+  expectHealthyHtmlPage,
+  expectNoHorizontalOverflow
+}, openSyntheticActor(), setSyntheticActor(), { test, expect }
+
+### Community 785 - "cooperative-admin.spec.js"
+Cohesion: 0.50
+Nodes (3): {
+  expectHealthyHtmlPage,
+  expectNoHorizontalOverflow,
+  monitorRuntimeErrors
+}, routes, { test, expect }
+
 ## Knowledge Gaps
-- **2070 isolated node(s):** `guide_id`, `method`, `annotation_version`, `mobile`, `desktop` (+2065 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4733 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **189 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **2143 isolated node(s):** `guide_id`, `method`, `annotation_version`, `mobile`, `desktop` (+2138 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4836 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **209 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `DB` connect `DB` to `StyleBuilder`, `TabunganUmrohController`, `AnggotaNew`, `JsonResponder`, `TabunganUmrohAdminController`, `SimpananController.php`, `Crud`, `Controller`, `PHPUnit\Framework\TestCase`, `HrConflictException`, `Upload`, `Fungsi`, `SessionsController`, `MigrationWebController`, `XLSX`, `AttendanceController`, `Rekening`, `SimpananController`, `AccessPermissionGate`, `SalaryComponentChangeRepository`, `TransactionManager`, `BusinessTripController`, `PayrollController`, `JadwalUmrohController`, `OrganizationService`, `HrdResponse`, `PaketUmrohController`, `Anggota`?**
+- **Why does `DB` connect `DB` to `StyleBuilder`, `TabunganUmrohController`, `.header`, `TabunganUmrohAdminController`, `ModelNew`, `Controller`, `AnggotaNew`, `SuratKuasaOnlineController.php`, `SimpananController.php`, `HrdResponse`, `Rekening`, `OvertimeController`, `Fungsi`, `JsonResponder`, `SuratKuasaOnlineController`, `WorkflowController`, `MigrationWebController`, `OptionsManagerAbstract`, `AttendanceController`, `ReportingController`, `AccessController`, `LeaveController`, `SimpananController`, `BusinessTripController`, `Upload`, `KeyStore`, `RbacPermissionGate`, `HrdController`, `SalaryAssignmentController`, `JadwalUmrohController`, `PaketUmrohController`?**
   _High betweenness centrality (0.058) - this node is a cross-community bridge._
-- **Why does `GlobalFunctionsHelper` connect `GlobalFunctionsHelper` to `OptionsManagerAbstract`, `ServerDumpCommand.php`, `.header`, `.file_get_contents`, `BladeOneCache`, `Controller`, `Row`, `MigrationDatabaseBackup`, `PHPMailer`, `IOException`, `InternalEntityFactory`, `OptionsManagerInterface`, `.file_exists`, `PaketUmrohController`, `GuideCatalog`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
-- **Why does `BladeOne` connect `BladeOne` to `str_split`, `EnumeratesValues`, `.compileEchoDefaults`, `PHPUnit\Framework\TestCase`, `self`, `HrdPageContext`, `PayrollSlipRenderTest`, `Fungsi`, `.autoruntime`, `static`, `.stopSection`, `Str.php`, `.ipClient`, `.currentComponent`, `.getCurrentUrl`, `PayrollReviewRenderTest`, `.getTags`, `.stripParentheses`, `.showError`, `.format`, `.compileString`, `PayrollPeriodListRenderTest`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+- **Why does `BladeOne` connect `BladeOne` to `str_split`, `EnumeratesValues`, `.compileEchoDefaults`, `HrdPageContext`, `self`, `.stopSection`, `Fungsi`, `ProvisionCompleteEmployeeFixture.php`, `PHPUnit\Framework\TestCase`, `static`, `.compileString`, `Str.php`, `.ipClient`, `.substr`, `.currentComponent`, `.getCurrentUrl`, `PayrollReviewRenderTest`, `.stripParentheses`, `.showError`, `PayrollPeriodListRenderTest`?**
+  _High betweenness centrality (0.050) - this node is a cross-community bridge._
+- **Why does `GlobalFunctionsHelper` connect `GlobalFunctionsHelper` to `.header`, `WriterEntityFactory`, `.file_get_contents`, `BladeOneCache`, `RowIterator`, `Controller`, `SharedStringsManager`, `BinProxyWrapper`, `MigrationDatabaseBackup`, `static`, `PHPMailer`, `IOException`, `DumpServer`, `OptionsManagerInterface`, `AbstractDumper`, `Row`, `.basename`?**
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `HrValidationException` (e.g. with `.period()` and `.DetailApi()`) actually correct?**
   _`HrValidationException` has 7 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 2 inferred relationships involving `Stub` (e.g. with `.getStub()` and `.doClone()`) actually correct?**
   _`Stub` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `guide_id`, `method`, `annotation_version` to the rest of the system?**
-  _2070 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _2143 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `StyleBuilder` be split into smaller, more focused modules?**
-  _Cohesion score 0.03715635738831615 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.044444444444444446 - nodes in this community are weakly interconnected._

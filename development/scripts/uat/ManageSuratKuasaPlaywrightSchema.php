@@ -76,6 +76,7 @@ try {
         $guard = $connection->prepare('INSERT INTO sk_playwright_fixture_guard (marker) VALUES (?)');
         $guard->execute([FIXTURE_MARKER]);
         $connection->exec("CREATE TABLE anggota (idAnggota BIGINT UNSIGNED NOT NULL PRIMARY KEY,nama VARCHAR(120) NOT NULL,noAnggota VARCHAR(40) NULL,nomorPekerja VARCHAR(40) NULL,bagian VARCHAR(120) NULL,alamat VARCHAR(255) NULL,tandaTangan LONGTEXT NULL,status VARCHAR(24) NOT NULL,level VARCHAR(32) NOT NULL,kodePos VARCHAR(10) NULL,noKTP VARCHAR(24) NULL,email VARCHAR(255) NULL,npwp VARCHAR(40) NULL,password VARCHAR(255) NULL,saldoAwal DECIMAL(18,2) NOT NULL DEFAULT 0,simpananPokok DECIMAL(18,2) NOT NULL DEFAULT 0,modalPenyertaan DECIMAL(18,2) NOT NULL DEFAULT 0) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        $connection->exec("CREATE TABLE hr_superadmin_whitelist (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,nomorPekerja VARCHAR(40) NOT NULL,idAnggota BIGINT UNSIGNED NULL,is_active TINYINT(1) NOT NULL DEFAULT 1,KEY idx_pw_superadmin_worker (nomorPekerja),KEY idx_pw_superadmin_member (idAnggota)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
         $connection->exec("CREATE TABLE verifikasi (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,idAnggota BIGINT UNSIGNED NOT NULL,KEY idx_pw_verifikasi_member (idAnggota)) ENGINE=InnoDB");
         $connection->exec("CREATE TABLE surat_kuasa (idAnggota BIGINT UNSIGNED NOT NULL PRIMARY KEY,created_at DATETIME NOT NULL,ttd LONGTEXT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
@@ -88,11 +89,13 @@ try {
             [6, 'QA Member Outside Cohort', 'QA-006', 'QA-WORKER-006', 'QA Unit', 'Synthetic Address', 'qa-signature-006', 'Aktif', 'Anggota'],
             [7, 'QA Management', 'QA-007', 'QA-WORKER-007', 'QA Unit', 'Synthetic Address', 'qa-signature-007', 'Aktif', 'Manajemen'],
             [90, 'QA Admin Actor', 'QA-ADMIN', 'QA-ADMIN', 'QA Unit', 'Synthetic Address', 'qa-signature-admin', 'Aktif', 'Admin'],
+            [0, 'QA Superadmin Actor', 'QA-SUPERADMIN', 'QA-SUPERADMIN', 'QA Unit', 'Synthetic Address', 'qa-signature-superadmin', 'Aktif', 'SuperAdmin'],
         ];
         $memberInsert = $connection->prepare('INSERT INTO anggota (idAnggota,nama,noAnggota,nomorPekerja,bagian,alamat,tandaTangan,status,level) VALUES (?,?,?,?,?,?,?,?,?)');
         foreach ($members as $member) {
             $memberInsert->execute($member);
         }
+        $connection->exec("INSERT INTO hr_superadmin_whitelist (nomorPekerja,idAnggota,is_active) VALUES ('QA-SUPERADMIN',0,1)");
         $connection->exec('INSERT INTO verifikasi (idAnggota) VALUES (1),(2),(3),(4),(5),(7)');
         $connection->exec("INSERT INTO surat_kuasa (idAnggota,created_at,ttd) VALUES (5,'2025-01-02 09:00:00','qa-signature-005')");
 

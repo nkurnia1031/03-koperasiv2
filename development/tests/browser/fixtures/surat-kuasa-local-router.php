@@ -8,7 +8,7 @@ $testSessionMatch = [];
 if (preg_match('#^/__test/surat-kuasa/session/([0-9]+)$#', $requestPath, $testSessionMatch) === 1) {
     $remoteAddress = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
     $memberId = (int) $testSessionMatch[1];
-    if (!in_array($remoteAddress, ['127.0.0.1', '::1'], true) || !in_array($memberId, [1, 2, 6, 7, 90], true)) {
+    if (!in_array($remoteAddress, ['127.0.0.1', '::1'], true) || !in_array($memberId, [0, 1, 2, 6, 7, 90], true)) {
         http_response_code(403);
         exit;
     }
@@ -17,9 +17,11 @@ if (preg_match('#^/__test/surat-kuasa/session/([0-9]+)$#', $requestPath, $testSe
     }
     $_SESSION['admin'] = (object) [
         'idAnggota' => $memberId,
-        'level' => $memberId === 90 ? 'Admin' : ($memberId === 7 ? 'Manajemen' : 'Anggota'),
+        'level' => $memberId === 90 ? 'Admin' : ($memberId === 0 ? 'SuperAdmin' : ($memberId === 7 ? 'Manajemen' : 'Anggota')),
     ];
-    http_response_code(204);
+    http_response_code(200);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo 'Synthetic test session configured.';
     exit;
 }
 $requestedFile = realpath($projectRoot . DIRECTORY_SEPARATOR . ltrim($requestPath, '/\\'));

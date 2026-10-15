@@ -12,7 +12,7 @@ final class PayrollCalculator
     {
     }
 
-    /** @return array{gross:float,deductions:float,net:float,employer_contributions:float,gross_up:float,details:list<array<string,mixed>>,warnings:list<string>,can_finalize:bool,can_review:bool,blockers:list<array<string,mixed>>,formula_trace:list<array<string,mixed>>,shortage_base:float,tax:?array} */
+    /** @return array{gross:float,taxable_gross:float,deductions:float,net:float,employer_contributions:float,gross_up:float,details:list<array<string,mixed>>,warnings:list<string>,can_finalize:bool,can_review:bool,blockers:list<array<string,mixed>>,formula_trace:list<array<string,mixed>>,shortage_base:float,tax:?array} */
     public function calculate(array $input, array $policy): array
     {
         $evaluation = $this->evaluateCompensationItems($input);
@@ -26,39 +26,14 @@ final class PayrollCalculator
         $taxSnapshot = null;
         $items = $evaluation['evaluated_items'];
 
-        $assignedCategories = is_array($input['assigned_contribution_categories'] ?? null)
-            ? $input['assigned_contribution_categories']
-            : [];
-        if (!empty($policy['bpjs']['enabled'])) {
-            if (empty($assignedCategories['bpjs'])) {
-                $healthBase = min($gross, (float) ($policy['bpjs']['health_wage_cap'] ?? $gross));
-                $amount = round($healthBase * (float) ($policy['bpjs']['health_employee_rate'] ?? 0) / 100, 2);
-                $deductions += $amount;
-                $this->includeInGrossUp($grossUpAmount, $grossUpBreakdown, 'bpjs_health_employee_rate', null, 'BPJS Kesehatan', $amount);
-                if ($amount > 0) {
-                    $details[] = ['source' => 'bpjs_health_employee_rate', 'description' => 'BPJS Kesehatan', 'amount' => -$amount];
-                }
-            }
-            if (empty($assignedCategories['jamsostek'])) {
-                foreach ([['jht_employee_rate', 'BPJS JHT'], ['jp_employee_rate', 'BPJS JP']] as [$key, $label]) {
-                    $amount = round($gross * (float) ($policy['bpjs'][$key] ?? 0) / 100, 2);
-                    $deductions += $amount;
-                    $this->includeInGrossUp($grossUpAmount, $grossUpBreakdown, 'bpjs_' . $key, null, $label, $amount);
-                    if ($amount > 0) {
-                        $details[] = ['source' => 'bpjs_' . $key, 'description' => $label, 'amount' => -$amount];
-                    }
-                }
-            }
-        }
         if (!empty($policy['pph21']['enabled']) && ($policy['pph21']['method'] ?? 'ter_monthly') === 'ter_monthly') {
             $tax = ($this->taxCalculator ?? new Pph21TerCalculator())->calculate(
-                $gross,
+                $evaluation['taxable_gross'],
                 (string) ($input['ptkp_status'] ?? PtkpStatus::NONE),
                 (string) ($input['payroll_date'] ?? date('Y-m-d'))
             );
             $taxSnapshot = $tax;
             $deductions += (float) $tax['amount'];
-            $this->includeInGrossUp($grossUpAmount, $grossUpBreakdown, 'pph21_ter', null, 'PPh21 TER ' . $tax['category'] . ' (' . $tax['rate'] . '%)', (float) $tax['amount']);
             if ($tax['amount'] > 0) {
                 $details[] = ['source' => 'pph21_ter', 'description' => 'PPh21 TER ' . $tax['category'] . ' (' . $tax['rate'] . '%)', 'amount' => -$tax['amount'], 'metadata' => ['tax_bracket_id' => $tax['bracket_id'], 'ptkp_status' => $tax['category'], 'rate_percent' => $tax['rate'], 'effective_from' => $tax['effective_from'] ?? null, 'effective_until' => $tax['effective_until'] ?? null]];
             }
@@ -85,8 +60,8 @@ final class PayrollCalculator
         }
 
         if ($grossUpAmount > 0) {
-            // Apply the reimbursement after existing deductions and TER. This keeps
-            // marked deductions and automatic PPh21 from reducing employee take-home.
+            // Apply the reimbursement after TER and all deductions. The TER base
+            // remains the taxable earnings captured before this offset.
             $grossUpAmount = round($grossUpAmount, 2);
             $gross += $grossUpAmount;
             $details[] = [
@@ -104,6 +79,7 @@ final class PayrollCalculator
         $net = round($gross - $deductions, 2);
         return [
             'gross' => round($gross, 2),
+            'taxable_gross' => $evaluation['taxable_gross'],
             'deductions' => round($deductions, 2),
             'net' => $net,
             'employer_contributions' => round($employerContributions, 2),
@@ -197,6 +173,7 @@ final class PayrollCalculator
         $gross = 0.0;
         $deductions = 0.0;
         $employerContributions = 0.0;
+        $taxableGross = 0.0;
         $grossUp = 0.0;
         $grossUpBreakdown = [];
         $quantitySources = is_array($input['quantity_sources'] ?? null) ? $input['quantity_sources'] : [];
@@ -373,6 +350,9 @@ final class PayrollCalculator
                     'effective_until' => $item['effective_until'] ?? null,
                     'calculation_basis' => (string) ($item['calculation_basis'] ?? 'monthly'),
                     'affects_net' => true,
+                    'adjustment_id' => isset($item['adjustment_id']) ? (int) $item['adjustment_id'] : null,
+                    'adjustment_reason' => isset($item['adjustment_reason']) ? (string) $item['adjustment_reason'] : null,
+                    'adjustment_description' => isset($item['adjustment_description']) ? (string) $item['adjustment_description'] : null,
                 ]),
             ];
 
@@ -390,6 +370,9 @@ final class PayrollCalculator
                 $detail['metadata']['classification'] = 'employee_deduction';
             } else {
                 $gross += $amount;
+                if (!array_key_exists('taxable', $item) || (int) $item['taxable'] === 1) {
+                    $taxableGross += $amount;
+                }
                 $detail['metadata']['classification'] = 'employee_earning';
             }
             $details[] = $detail;
@@ -398,6 +381,7 @@ final class PayrollCalculator
         return [
             'details' => $details,
             'gross' => round($gross, 2),
+            'taxable_gross' => round($taxableGross, 2),
             'deductions' => round($deductions, 2),
             'employer_contributions' => round($employerContributions, 2),
             'gross_up' => round($grossUp, 2),

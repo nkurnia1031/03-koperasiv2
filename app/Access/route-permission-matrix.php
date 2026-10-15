@@ -6600,7 +6600,7 @@ return array (
       ),
       'response' => 'json',
       'workspace' => 'hrd',
-      'permission' => 'hrd.payroll.adjustment.create',
+      'permission' => 'hrd.payroll.adjustment.one_period.create',
       'capability' => 'create',
       'actions' =>
       array (

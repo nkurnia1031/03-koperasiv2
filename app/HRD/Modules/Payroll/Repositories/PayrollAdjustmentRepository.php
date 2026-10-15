@@ -82,7 +82,7 @@ final class PayrollAdjustmentRepository
     {
         if ($id !== null) {
             return $this->first($this->connection->run(
-                'SELECT id,code,name,type,taxable,category,active,deleted_at FROM hr_salary_components WHERE id=? LIMIT 1',
+                'SELECT id,code,name,type,taxable,include_in_gross_up,category,active,deleted_at FROM hr_salary_components WHERE id=? LIMIT 1',
                 $id
             ));
         }
@@ -91,7 +91,7 @@ final class PayrollAdjustmentRepository
         }
 
         return $this->first($this->connection->run(
-            'SELECT id,code,name,type,taxable,category,active,deleted_at FROM hr_salary_components WHERE code=? LIMIT 1',
+            'SELECT id,code,name,type,taxable,include_in_gross_up,category,active,deleted_at FROM hr_salary_components WHERE code=? LIMIT 1',
             $code
         ));
     }
@@ -102,7 +102,7 @@ final class PayrollAdjustmentRepository
         try {
             if ($employeeId === null) {
                 return $this->connection->run(
-                    'SELECT a.*, c.name component_name, c.type component_type, c.category component_category, c.taxable taxable
+                    'SELECT a.*, c.name component_name, c.type component_type, c.category component_category, c.taxable taxable, c.include_in_gross_up component_include_in_gross_up
                      FROM hr_payroll_adjustments a
                      LEFT JOIN hr_salary_components c ON c.id=a.component_id
                      WHERE a.period_id=? ORDER BY a.employee_id,a.id',
@@ -111,7 +111,7 @@ final class PayrollAdjustmentRepository
             }
 
             return $this->connection->run(
-                'SELECT a.*, c.name component_name, c.type component_type, c.category component_category, c.taxable taxable
+                'SELECT a.*, c.name component_name, c.type component_type, c.category component_category, c.taxable taxable, c.include_in_gross_up component_include_in_gross_up
                  FROM hr_payroll_adjustments a
                  LEFT JOIN hr_salary_components c ON c.id=a.component_id
                  WHERE a.period_id=? AND a.employee_id=? ORDER BY a.id',
@@ -131,7 +131,10 @@ final class PayrollAdjustmentRepository
     {
         try {
             return $this->connection->run(
-                "SELECT * FROM hr_payroll_adjustments WHERE period_id=? AND employee_id=? AND status='accepted' ORDER BY id",
+                "SELECT a.*, c.name component_name, c.type component_type, c.category component_category, c.taxable component_taxable, c.include_in_gross_up component_include_in_gross_up
+                 FROM hr_payroll_adjustments a
+                 LEFT JOIN hr_salary_components c ON c.id=a.component_id
+                 WHERE a.period_id=? AND a.employee_id=? AND a.status='accepted' ORDER BY a.id",
                 $periodId,
                 $employeeId
             ) ?: [];

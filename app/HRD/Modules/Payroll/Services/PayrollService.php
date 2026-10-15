@@ -9,6 +9,7 @@ use app\HRD\Contracts\HrConflictException;
 use app\HRD\Contracts\HrAuthorizationException;
 use app\HRD\Contracts\HrValidationException;
 use app\HRD\Modules\BusinessTrip\Services\PayrollClaimService;
+use app\HRD\Modules\Payroll\Repositories\PayrollAdjustmentRepository;
 use app\HRD\Modules\Payroll\Repositories\PayrollRepository;
 use app\HRD\Modules\Payroll\Tax\Repositories\TaxBracketRepository;
 use app\HRD\Support\TransactionManager;
@@ -179,12 +180,14 @@ final class PayrollService
         $tripClaimsForPeriod = $tripClaims->getVerifiedForPayroll((string) $period->start_date, (string) $period->end_date, (string) $period->attendance_cutoff);
         $count = 0;
         $calculator = $this->calculator ?? new PayrollCalculator(new Pph21TerCalculator(new TaxBracketRepository($this->connection)));
+        $adjustmentRepository = new PayrollAdjustmentRepository($this->connection);
+        $adjustmentProjection = new PayrollAdjustmentPreviewService($calculator);
         $quantitySources = new PayrollQuantitySourceRegistry([
             new PaidMinutesQuantityProvider($this->connection, $dailyMinutes, $monthlyMinutes),
             new ValidatedAttendanceDaysProvider($this->connection),
             new ApprovedOvertimeHoursPreviousMonthProvider($this->connection),
         ]);
-        $runResult = $this->transactions->run(function () use ($period, $periodId, $actorId, $expectedRevision, $requestedLateIds, $policy, &$count, $quantitySources, $tripClaimsForPeriod, $calculator): array {
+        $runResult = $this->transactions->run(function () use ($period, $periodId, $actorId, $expectedRevision, $requestedLateIds, $policy, &$count, $quantitySources, $tripClaimsForPeriod, $calculator, $adjustmentRepository, $adjustmentProjection): array {
             $lockedPeriod = $this->repository->period($periodId, true);
             if ($lockedPeriod === null || (int) $lockedPeriod->version !== (int) $period->version) {
                 throw new HrConflictException('Periode payroll berubah saat kalkulasi dimulai. Muat ulang lalu coba lagi.');
@@ -280,6 +283,12 @@ final class PayrollService
                     'paid_time_sources' => $paidTime['sources'],
                     'quantity_sources' => $resolvedSources,
                 ];
+                $adjustmentInput = $adjustmentProjection->projectInput(
+                    $input,
+                    $adjustmentRepository->acceptedForPayroll((int) $period->id, (int) $employee->id)
+                );
+                $input = $adjustmentInput['input'];
+                $input['payroll_adjustments'] = $adjustmentInput['accepted_adjustments'];
                 if ($latestRun !== null) {
                     $confirmations = $this->repository->zeroConfirmationsForRun((int) $latestRun->id, (int) $employee->id);
                     $input['zero_quantity_confirmations'] = $this->zeroConfirmationMap($confirmations, $resolvedSources);
