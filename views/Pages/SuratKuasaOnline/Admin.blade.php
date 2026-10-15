@@ -17,7 +17,8 @@
 @section('js')
     <script>
         const { createApp } = Vue;
-        const suratKuasaDefaultLetterBody = 'Dalam rangka pelaksanaan {' + '{meeting_name}} Koperasi Jasa Pekerja Putri Tujuh tahun buku {' + '{campaign_year}}, sebagai pemenuhan persyaratan keanggotaan atas kehadiran yang ditetapkan pada Tata Tertib {' + '{meeting_name}}, Saya yang bertanda tangan dibawah ini:\n\nMelalui surat kuasa ini menyatakan MENYETUJUI segala Keputusan {' + '{meeting_name}} Tahun Buku {' + '{campaign_year}} Koperasi Jasa Pekerja Putri Tujuh.';
+        const suratKuasaDefaultLetterTitle = @json($defaultLetterTitle);
+        const suratKuasaDefaultLetterBody = @json($defaultLetterBody);
 
         createApp({
             data() {
@@ -36,7 +37,7 @@
                     campaignForm: {
                         meeting_type_id: '',
                         campaign_year: new Date().getFullYear(),
-                        letter_title: 'SURAT KUASA',
+                        letter_title: suratKuasaDefaultLetterTitle,
                         letter_body: suratKuasaDefaultLetterBody
                     },
                     historyCampaign: null,
@@ -203,7 +204,7 @@
                     this.campaignForm = {
                         meeting_type_id: '',
                         campaign_year: new Date().getFullYear(),
-                        letter_title: 'SURAT KUASA',
+                        letter_title: suratKuasaDefaultLetterTitle,
                         letter_body: suratKuasaDefaultLetterBody
                     };
                     this.setMeetingTypeSelection('');
