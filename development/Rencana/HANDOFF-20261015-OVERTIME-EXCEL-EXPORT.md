@@ -3,6 +3,7 @@
 ```text
 task: HRD-OVERTIME-EXCEL-EXPORT (#25)
 status: DONE
+commit: 974da90
 scope: ekspor XLSX rekap manajemen lembur dari filter yang sama dengan tabel
 database/browser: HRIS lokal; Playwright desktop-chrome; GET/read-only
 ```
@@ -85,5 +86,5 @@ screenshot: tidak disimpan untuk test yang lulus; unduhan dan isi workbook menja
 
 ## Next
 
-- Sinkronkan bukti dan tutup issue #25. Parent spec #24 tetap menjadi umbrella dan tidak ditutup
-  oleh penyelesaian child ini.
+- Issue #25 sudah ditutup dengan bukti implementasi dan verification. Parent spec #24 tetap
+  terbuka sebagai umbrella untuk permintaan client.
