@@ -123,7 +123,7 @@ final class CooperativePublicRouteRegistryTest extends TestCase
         }
     }
 
-    public function testLegacyDispatchAndAuthorizationAdaptersAreRemoved(): void
+    public function testLegacyDispatcherAndAuthorizationAdapterFilesAreRemoved(): void
     {
         $root = dirname(__DIR__, 3);
         foreach ([
@@ -134,12 +134,6 @@ final class CooperativePublicRouteRegistryTest extends TestCase
         ] as $relativePath) {
             self::assertFileDoesNotExist($root . $relativePath, $relativePath . ' is obsolete after Auth-6.');
         }
-
-        $bootstrap = file_get_contents($root . '/index.php');
-        self::assertIsString($bootstrap);
-        self::assertStringContainsString('new router\\RouteRegistry', $bootstrap);
-        self::assertStringContainsString('new router\\Authorization\\AuthorizationMiddleware', $bootstrap);
-        self::assertStringNotContainsString('AccessRouteGuard', $bootstrap);
     }
 
     public function testRoleUiPermissionCatalogProjectsPermissionsFromTheRootRegistry(): void

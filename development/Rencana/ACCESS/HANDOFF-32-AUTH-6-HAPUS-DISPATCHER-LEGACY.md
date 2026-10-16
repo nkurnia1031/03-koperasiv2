@@ -32,8 +32,13 @@ agy: not used — temporary direct-execution policy.
 
 ## Review
 
-- **Standards:** Tidak ditemukan pelanggaran standar yang terdokumentasi. Catatan rendah: `CooperativePublicRouteRegistryTest` mencocokkan teks bootstrap `index.php` secara literal, sehingga refactor yang tetap ekuivalen bisa memerlukan pembaruan assertion.
+- **Standards:** Tidak ditemukan pelanggaran standar yang terdokumentasi. Catatan rendah terkait assertion literal pada `index.php` ditindaklanjuti: assertion source tersebut dihapus dan test kini hanya memastikan file adapter legacy memang tidak ada.
 - **Spec:** Tidak ditemukan mismatch perilaku. Review awal menandai handoff yang belum ada; dokumen ini melengkapi bukti dan batasan acceptance tersebut.
+
+### Tindak lanjut temuan review
+
+- `CooperativePublicRouteRegistryTest` tidak lagi membaca `index.php` atau mencocokkan nama kelas dari source. Test kontrak middleware tetap menguji keputusan route secara langsung, sedangkan Playwright `browser:access-security` memverifikasi jalur runtime aktual.
+- `php vendor/bin/phpunit development/tests/Access/CooperativePublicRouteRegistryTest.php` — 8 tes / 6.416 assertion lulus. Tidak ada kode runtime yang berubah, jadi bukti Playwright dari run #32 tetap berlaku.
 
 ## Batas dan tindak lanjut
 
