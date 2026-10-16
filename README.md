@@ -10,7 +10,8 @@ Pertahankan susunan berikut pada folder aplikasi di hosting:
 
 | Path | Kegunaan |
 | --- | --- |
-| `app/` | Controller, model, service, modul HRIS/koperasi, dan katalog permission runtime. |
+| `app/` | Controller, model, service, dan modul HRIS/koperasi. |
+| `router/` | Registry route, permission service, dan middleware authorization untuk semua workspace. |
 | `views/` | Template BladeOne. |
 | `assets/` | CSS, JavaScript, font, gambar, dan gambar panduan yang dipakai aplikasi. |
 | `vendor/` | Library PHP. Termasuk `vendor/phpqrcode/` yang dipanggil langsung oleh aplikasi; jangan menganggap seluruh isinya dapat dibangun ulang dari Composer. |
@@ -22,8 +23,8 @@ Pertahankan susunan berikut pada folder aplikasi di hosting:
 | `composer.json`, `composer.lock` | Definisi dan versi library PHP. `require-dev`/`autoload-dev` khusus lokal; manifest ini tidak mengharuskan folder `development/` ada di server. |
 | `LICENSE`, `LICENSE.txt` | Informasi lisensi yang menyertai kode. |
 
-`app/Access/route-permission-matrix.php` wajib ikut bersama `app/`: aplikasi dan migration
-membacanya. Katalog ini sebelumnya berada di `Rencana/ACCESS/` dan telah dipisahkan dari dokumen.
+Folder root `router/` wajib ikut saat deploy. Definisi route ada di `router/routes.php`,
+permission service HRD di `router/permissions.php`, dan request diperiksa oleh middleware pusat.
 
 ## Data dan konfigurasi milik server
 

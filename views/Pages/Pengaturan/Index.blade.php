@@ -4,6 +4,7 @@
 @section('isi')
     <!-- Outer Row -->
     <form class="row " action="Master-Anggota-CRUD" enctype="multipart/form-data" autocomplete="off" method="post">
+        <input type="hidden" name="_hrd_csrf" value="{{ $_SESSION['_hrd_csrf'] ?? '' }}">
         <div class="col-lg-4 col-12 mb-3">
 
             <div class="card o-hidden  border-bottom-info shadow mt-3 ">

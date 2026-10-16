@@ -432,7 +432,7 @@ final class PayrollAdjustmentService
 
     private function assertActor(int $actorId): void
     {
-        if ($actorId <= 0) {
+        if ($actorId < 0) {
             throw new HrAuthorizationException('Aktor payroll tidak valid.');
         }
     }

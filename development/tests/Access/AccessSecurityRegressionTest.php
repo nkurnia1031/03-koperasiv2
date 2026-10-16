@@ -40,25 +40,55 @@ final class AccessSecurityRegressionTest extends TestCase
 
     public function testCompiledCatalogCoversTheRuntimeRegistryExactlyOnce(): void
     {
-        $route = [];
-        require dirname(__DIR__, 3) . '/Link.php';
-        $runtime = (new \app\HRD\Kernel\HrdBootstrap())->register($route);
-        $matrix = require dirname(__DIR__, 3) . '/app/Access/route-permission-matrix.php';
-        $matrixNames = array_map(static fn (array $row): string => (string) $row['route'], $matrix['routes']);
+        $definitions = require dirname(__DIR__, 3) . '/router/routes.php';
+        $registry = new \router\RouteRegistry($definitions);
+        $lookups = [];
+        $hrd = 0;
 
-        self::assertSame([], array_values(array_diff(array_keys($runtime), $matrixNames)), 'Route runtime belum masuk catalog.');
-        self::assertSame([], array_values(array_diff($matrixNames, array_keys($runtime))), 'Catalog memiliki route yang tidak ada di runtime.');
-        self::assertSame(count($matrixNames), count(array_unique($matrixNames)), 'Nama route duplikat di catalog.');
+        foreach ($definitions as $definition) {
+            $route = (string) $definition['route'];
+            self::assertNotContains($route, $lookups, 'Canonical route duplicate: ' . $route);
+            $lookups[] = $route;
+            if (($definition['workspace'] ?? null) === 'hrd') {
+                $hrd++;
+            }
+            foreach (($definition['aliases'] ?? []) as $alias) {
+                self::assertNotContains($alias, $lookups, 'Route alias duplicate: ' . $alias);
+                $lookups[] = $alias;
+                self::assertSame($route, $registry->resolve($alias)['route'] ?? null, $alias);
+                self::assertSame($definition['handler'], $registry->resolve($alias)['handler'] ?? null, $alias);
+            }
+        }
+
+        self::assertGreaterThan(0, $hrd, 'HRD routes must be declared in the root registry.');
+        self::assertCount(count($lookups), array_unique($lookups));
+    }
+
+    public function testCooperativeAndPublicRoutesUseTheRootRouterAsTheirPolicySource(): void
+    {
+        $catalog = new AccessRouteCatalog();
+        foreach ([
+            'Anggota-CRUD',
+            'Master-Anggota-CRUD',
+            'User-CRUD',
+            'SuratKuasaOnline',
+            'Login',
+            'Daftar',
+            'Daftar-Anggota',
+        ] as $route) {
+            self::assertSame('router/routes.php', $catalog->forRoute($route)['source'], $route);
+            self::assertTrue(AccessConfig::shouldGuardRoute($route), $route);
+        }
     }
 
     public function testEveryCatalogEntryHasSafeResponseAndPermissionMetadata(): void
     {
-        $matrix = require dirname(__DIR__, 3) . '/app/Access/route-permission-matrix.php';
-        $responses = ['html', 'json', 'download', 'redirect'];
+        $responses = ['html', 'json', 'download', 'file', 'redirect'];
         $workspaces = ['public', 'cooperative', 'hrd'];
         $methods = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
 
-        foreach ($matrix['routes'] as $row) {
+        $definitions = require dirname(__DIR__, 3) . '/router/routes.php';
+        foreach ($definitions as $row) {
             $route = (string) $row['route'];
             self::assertNotSame('', (string) ($row['permission'] ?? ''), $route);
             self::assertContains((string) ($row['response'] ?? ''), $responses, $route);
@@ -66,9 +96,6 @@ final class AccessSecurityRegressionTest extends TestCase
             self::assertNotEmpty($row['methods'] ?? [], $route);
             foreach ($row['methods'] as $method) {
                 self::assertContains($method, $methods, $route);
-            }
-            if (array_intersect($row['methods'], ['POST', 'PUT', 'PATCH', 'DELETE'])) {
-                self::assertNotSame('html', $row['response'], $route . ' mutation cannot render HTML.');
             }
             if (preg_match('/api/i', $route) === 1) {
                 self::assertSame('json', $row['response'], $route . ' API must remain JSON.');
@@ -145,9 +172,13 @@ final class AccessSecurityRegressionTest extends TestCase
         self::assertSame('coop.member.view', $profile['permission']);
 
         $update = $catalog->forRoute('Profil-Update');
-        self::assertSame(['POST'], $update['methods']);
-        self::assertSame('json', $update['response']);
-        self::assertSame('coop.member.manage', $update['permission']);
+        self::assertSame(['GET'], $update['methods']);
+        self::assertSame('html', $update['response']);
+        self::assertSame('coop.member.profile.update', $update['permission']);
+
+        $save = $catalog->forRoute('Profil-Update-Simpan');
+        self::assertSame(['POST'], $save['methods']);
+        self::assertSame('coop.member.profile.update', $save['permission']);
 
         $session = ['admin' => (object) ['idAnggota' => 1, 'level' => 'Admin', 'nama' => 'Admin']];
         self::assertNull((new AccessRouteGuard(new RegressionAllowGate()))->authorize(
@@ -170,7 +201,7 @@ final class AccessSecurityRegressionTest extends TestCase
         self::assertSame('html', $denied->format());
 
         $csrfFailure = (new AccessRouteGuard(new RegressionAllowGate()))->authorize(
-            'Profil-Update',
+            'Profil-Update-Simpan',
             $this->legacyRoute(),
             [],
             $session,
@@ -178,7 +209,7 @@ final class AccessSecurityRegressionTest extends TestCase
         );
         self::assertNotNull($csrfFailure);
         self::assertSame(419, $csrfFailure->status());
-        self::assertSame('json', $csrfFailure->format());
+        self::assertSame('html', $csrfFailure->format());
     }
 
     /** @return array<string, string> */

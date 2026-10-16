@@ -10,6 +10,8 @@
     "browser:employee-ess": "playwright test tests/browser/employee-ess.spec.js",
     "browser:access-role": "playwright test tests/browser/access-role.spec.js",
     "browser:access-security": "playwright test tests/browser/access-security-regression.spec.js",
+    "browser:access:fixture": "powershell -ExecutionPolicy Bypass -File scripts/uat/run-member-route-28-playwright.ps1",
+    "browser:access-security:fixture": "powershell -ExecutionPolicy Bypass -File scripts/uat/run-member-route-28-playwright.ps1",
     "browser:hrd-admin": "playwright test tests/browser/hrd-admin.spec.js",
     "browser:hrd-overtime-export": "playwright test tests/browser/overtime-excel-export.spec.js --project=desktop-chrome",
     "browser:cooperative-admin": "playwright test tests/browser/cooperative-admin.spec.js",

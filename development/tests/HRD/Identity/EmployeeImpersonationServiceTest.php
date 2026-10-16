@@ -32,7 +32,7 @@ final class EmployeeImpersonationServiceTest extends TestCase
         parent::tearDown();
     }
 
-    public function testAdminCanStartAndEndTemporaryEmployeeSession(): void
+    public function testBeginAndEndRestoresTheOriginalTemporaryEmployeeSession(): void
     {
         $service = new EmployeeImpersonationService(new IdentityRepository(new EmployeeConnection()));
         $context = $service->begin(12, (object) ['idAnggota' => 0, 'level' => 'Admin', 'nama' => 'Admin'], 'production');
@@ -46,9 +46,17 @@ final class EmployeeImpersonationServiceTest extends TestCase
         self::assertSame('Admin', $restored['admin']->level);
     }
 
-    public function testNonAdminCannotUseLoginAs(): void
+    public function testCallerRoleIsNotReinterpretedInsideTheService(): void
     {
         $service = new EmployeeImpersonationService(new IdentityRepository(new EmployeeConnection()));
+        $context = $service->begin(12, (object) ['idAnggota' => 4, 'level' => 'Manager', 'nama' => 'Manager'], 'development');
+
+        self::assertSame(7, $context['admin']->idAnggota);
+    }
+
+    public function testProtectedAdminTargetCannotBeUsedForImpersonation(): void
+    {
+        $service = new EmployeeImpersonationService(new IdentityRepository(new EmployeeConnection('Admin')));
         $this->expectException(HrAuthorizationException::class);
         $service->begin(12, (object) ['idAnggota' => 4, 'level' => 'Manager', 'nama' => 'Manager'], 'development');
     }
@@ -56,6 +64,10 @@ final class EmployeeImpersonationServiceTest extends TestCase
 
 final class EmployeeConnection
 {
+    public function __construct(private readonly string $employeeLevel = 'Karyawan')
+    {
+    }
+
     public function run(string $sql, mixed ...$parameters): array
     {
         return [
@@ -65,7 +77,7 @@ final class EmployeeConnection
                 'nama' => 'Demo Karyawan',
                 'email' => 'demo@example.test',
                 'nomorPekerja' => 'K-007',
-                'level' => 'Karyawan',
+                'level' => $this->employeeLevel,
                 'employment_status' => 'active',
             ],
         ];

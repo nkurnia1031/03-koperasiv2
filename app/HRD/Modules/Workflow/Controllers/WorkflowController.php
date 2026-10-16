@@ -67,10 +67,8 @@ final class WorkflowController extends HrdController
     {
         if ($blade === null) throw new \RuntimeException('Renderer notifikasi tidak tersedia.');
         $session = is_array($session) ? $session : $_SESSION;
-        $admin = SessionAdmin::fromSession($session);
         $context = (new HrdPageContext(new RbacPermissionGate(DB::con())))->forActor(
             $this->actorId($session),
-            (string) ($admin->level ?? ''),
             'HRD-Notifikasi'
         );
         return HrdResponse::html($blade->run('Pages.HRD.Workflow.Notifications', [

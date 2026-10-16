@@ -77,6 +77,24 @@ Suite browser modular yang sudah ada tetap dapat dijalankan satu per satu, misal
 npm --prefix development run browser:karyawan
 ```
 
+## Fixture Playwright route anggota #28
+
+Jalankan alur guest/Admin dan write/persistence anggota pada schema lokal terisolasi:
+
+```powershell
+npm --prefix development run browser:access-security:fixture
+```
+
+Fixture menyalin struktur tabel dari database lokal yang ditentukan `.env`, tanpa menyalin
+record. Setup awal hanya menerima schema lokal dengan prefix khusus issue #28 dan memastikan
+tabel fixture kosong sebelum membuat akun sintetis. Pada pemakaian ulang, helper memeriksa marker,
+ID dan identitas akun sintetis, hash password Admin, kredensial lokal, serta grant superadmin;
+helper tidak mengubah record yang sudah ada. Akun Admin dan anggota bersifat sintetis; kredensial
+serta session browser disimpan di `tests/browser/.auth/` yang di-ignore Git. Runner menyalakan PHP
+built-in server di localhost dengan `DB_NAME` diarahkan ke schema fixture, menyiapkan katalog
+permission dari `/router`, lalu menjalankan setup session, suite `browser:access-role`, dan suite
+`browser:access-security` pada desktop/tablet/mobile. Ini tetap tes otomatis Playwright; tidak menjalankan UAT manual.
+
 `E2E_BASE_URL` dan `E2E_BROWSER_CHANNEL` dapat mengubah default Playwright bersama. Simpan
 screenshot, video, dan trace di direktori test output yang di-ignore; buka laporan HTML dengan
 `npm --prefix development run browser:report`.

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace app\HRD\Modules\ESS\Services;
 
 use app\HRD\Modules\ESS\Repositories\EssRepository;
-use app\HRD\Modules\Workflow\Repositories\WorkflowRepository;
+use app\HRD\Modules\Workflow\Services\WorkflowService;
 
 final class EmployeeSelfServiceFacade
 {
     public function __construct(
         private readonly EssRepository $ess,
-        private readonly WorkflowRepository $workflow
+        private readonly WorkflowService $workflow
     ) {
     }
 
@@ -20,7 +20,6 @@ final class EmployeeSelfServiceFacade
     {
         $employee = $this->ess->employeeForActor($actorId);
         $notifications = $this->workflow->notifications($actorId, true, 5);
-        $roles = $this->workflow->rolesForActor($actorId);
 
         if (!$employee) {
             return [
@@ -29,7 +28,7 @@ final class EmployeeSelfServiceFacade
                 'leaveBalances' => [],
                 'requestCounts' => ['leave' => 0, 'overtime' => 0, 'trip' => 0],
                 'notifications' => $notifications,
-                'approvals' => $this->workflow->inbox($actorId, $roles, 5),
+                'approvals' => $this->workflow->inboxFor($actorId, 5),
                 'payroll' => null,
             ];
         }
@@ -40,7 +39,7 @@ final class EmployeeSelfServiceFacade
             'leaveBalances' => $this->ess->leaveBalances((int) $employee->id, (int) date('Y')),
             'requestCounts' => $this->ess->activeRequestCounts((int) $employee->id),
             'notifications' => $notifications,
-            'approvals' => $this->workflow->inbox($actorId, $roles, 5),
+            'approvals' => $this->workflow->inboxFor($actorId, 5),
             'payroll' => $this->ess->latestPayroll((int) $employee->id),
         ];
     }

@@ -59,6 +59,17 @@ final class PayrollAdjustmentServiceTest extends TestCase
         self::assertStringNotContainsString('500000', (string) $connection->inserts[1]['data']['after_payload']);
     }
 
+    public function testZeroIdSuperAdminKeepsItsActorIdInTheAdjustmentAudit(): void
+    {
+        $connection = new PayrollAdjustmentFakeConnection();
+        $service = $this->service($connection);
+
+        $service->create($this->bonusInput(), 0);
+
+        self::assertSame(0, $connection->inserts[0]['data']['created_by']);
+        self::assertSame(0, $connection->inserts[1]['data']['actor_id']);
+    }
+
     public function testDuplicateIdempotencyKeyIsRejectedBeforeInsert(): void
     {
         $connection = new PayrollAdjustmentFakeConnection();

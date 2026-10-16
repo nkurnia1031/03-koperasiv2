@@ -306,9 +306,9 @@ database.
 
 Peta file yang boleh dipilih untuk upload manual ada di [README root](../README.md). Kode
 aplikasi berada di root repository; seluruh `development/` tetap lokal dan tidak di-upload.
-Runtime wajib mencakup `app/`, `assets/`, `db/`, `views/`, `vendor/`, `Link.php`, `index.php`,
+Runtime wajib mencakup `app/`, `router/`, `assets/`, `db/`, `views/`, `vendor/`, `Link.php`, `index.php`,
 `env.php`, `phinx.php`, `bank.json`, `favicon.svg`, `.htaccess` (bila dipakai), manifest
-Composer, dan lisensi. Katalog permission ada di `app/Access/route-permission-matrix.php`.
+Composer, dan lisensi. Route dan middleware authorization pusat berada di `router/`.
 
 Jangan mengunggah atau menimpa `.env`, `upload/`, `cache/`, `export/`, `ttd.json`, `jum.json`,
 folder konfigurasi hosting, backup production, data user, `.git/`, `.agents/`, `.codex/`,

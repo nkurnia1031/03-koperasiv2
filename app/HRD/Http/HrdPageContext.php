@@ -18,18 +18,18 @@ final class HrdPageContext
     }
 
     /** @return array<string, mixed> */
-    public function forActor(int $actorId, string $legacyLevel, string $activeRoute): array
+    public function forActor(int $actorId, string $activeRoute): array
     {
         $manifests = ($this->modules ?? new ModuleRegistry())->all();
         $navigation = (new NavigationRegistry($this->permissionGate))
-            ->forActor($manifests, WorkspaceContext::HRD, $actorId, $legacyLevel);
+            ->forActor($manifests, WorkspaceContext::HRD, $actorId);
         $workspace = new WorkspaceContext($this->permissionGate);
 
         return [
             'navigation' => $navigation,
             'activeRoute' => $activeRoute,
             'workspace' => $workspace->current(),
-            'availableWorkspaces' => $workspace->availableFor($actorId, $legacyLevel),
+            'availableWorkspaces' => $workspace->availableFor($actorId),
         ];
     }
 }

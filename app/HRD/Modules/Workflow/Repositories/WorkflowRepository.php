@@ -79,15 +79,19 @@ final class WorkflowRepository
         ) ?: [];
     }
 
-    public function rolesForActor(int $actorId): array
+    public function inboxForSuperAdmin(int $limit = 100): array
     {
-        $rows = $this->connection->run(
-            'SELECT r.code FROM hr_account_roles ar JOIN hr_roles r ON r.id=ar.role_id
-             WHERE ar.idAnggota=? AND ar.effective_from<=CURRENT_DATE()
-               AND (ar.effective_until IS NULL OR ar.effective_until>=CURRENT_DATE())',
-            $actorId
-        );
-        return array_values(array_filter(array_map(static fn ($row): string => (string) ($row->code ?? ''), $rows ?: [])));
+        $limit = max(1, min($limit, 200));
+        return $this->connection->run(
+            "SELECT r.id, r.entity_type, r.entity_id, r.status, r.current_sequence, r.submitted_at,
+                    r.requester_id, a.nama requester_name, s.action_label, s.approver_role_code,
+                    d.code definition_code
+             FROM hr_approval_requests r JOIN hr_workflow_definitions d ON d.id=r.definition_id
+             JOIN hr_workflow_steps s ON s.definition_id=r.definition_id AND s.sequence_no=r.current_sequence
+             LEFT JOIN anggota a ON a.idAnggota=r.requester_id
+             WHERE r.status IN ('submitted','in_progress')
+             ORDER BY r.submitted_at ASC LIMIT {$limit}"
+        ) ?: [];
     }
 
     public function notifications(int $recipientId, bool $unreadOnly = false, int $limit = 50): array
@@ -100,12 +104,6 @@ final class WorkflowRepository
     public function notification(int $id, int $recipientId): ?object
     {
         return $this->first($this->connection->run('SELECT * FROM hr_notifications WHERE id=? AND recipient_id=? LIMIT 1', $id, $recipientId));
-    }
-
-    public function actorLevel(int $actorId): string
-    {
-        $row = $this->first($this->connection->run('SELECT level FROM anggota WHERE idAnggota=? LIMIT 1', $actorId));
-        return (string) ($row->level ?? '');
     }
 
     public function accountIdsForRoles(array $roles): array

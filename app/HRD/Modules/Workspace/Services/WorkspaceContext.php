@@ -21,12 +21,11 @@ final class WorkspaceContext
     ) {}
 
     /** @return list<string> */
-    public function availableFor(int $actorId, string $legacyLevel = ''): array
+    public function availableFor(int $actorId): array
     {
-        $available = in_array($legacyLevel, [
-            'Admin', 'Ketua', 'Wakil Ketua', 'Sekretaris', 'Bendahara I',
-            'Bendahara II', 'Pengawas', 'Manajemen', 'Management', 'Anggota',
-        ], true) ? [self::COOPERATIVE] : [];
+        $available = $this->permissionGate->allows($actorId, 'coop.workspace.access')
+            ? [self::COOPERATIVE]
+            : [];
         if ($this->permissionGate->allows($actorId, 'hrd.workspace.access')) {
             $available[] = self::HRD;
         }
@@ -39,9 +38,9 @@ final class WorkspaceContext
         return in_array($current, [self::COOPERATIVE, self::HRD], true) ? $current : self::COOPERATIVE;
     }
 
-    public function defaultFor(int $actorId, string $legacyLevel = ''): string
+    public function defaultFor(int $actorId): string
     {
-        $available = $this->availableFor($actorId, $legacyLevel);
+        $available = $this->availableFor($actorId);
         $current = $this->current();
         if (in_array($current, $available, true)) return $current;
 
@@ -51,12 +50,12 @@ final class WorkspaceContext
         return $available[0] ?? self::COOPERATIVE;
     }
 
-    public function switchTo(string $workspace, int $actorId, string $legacyLevel = ''): string
+    public function switchTo(string $workspace, int $actorId): string
     {
         if (!in_array($workspace, [self::COOPERATIVE, self::HRD], true)) {
             throw new HrValidationException('Workspace yang dipilih tidak dikenal.');
         }
-        if (!in_array($workspace, $this->availableFor($actorId, $legacyLevel), true)) {
+        if (!in_array($workspace, $this->availableFor($actorId), true)) {
             throw new HrAuthorizationException('Anda tidak memiliki akses ke workspace tersebut.');
         }
         $_SESSION['workspace'] = $workspace;

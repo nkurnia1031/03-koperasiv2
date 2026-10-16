@@ -27,9 +27,6 @@ final class EmployeeImpersonationService
     public function begin(int $employeeId, object $actor, string $environment = ''): array
     {
         $this->assertDemoEnabled($environment);
-        if (strcasecmp(trim((string) ($actor->level ?? '')), 'Admin') !== 0) {
-            throw new HrAuthorizationException('Login sebagai karyawan hanya tersedia untuk Admin.');
-        }
 
         $employee = $this->identities->findEmployeeById($employeeId);
         if (!$employee) {

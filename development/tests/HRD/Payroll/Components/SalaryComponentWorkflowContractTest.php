@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\HRD\Payroll\Components;
 
 use app\HRD\Contracts\HrAuthorizationException;
+use app\HRD\Contracts\RoleAuthorizationGate;
 use app\HRD\Modules\Payroll\Components\Repositories\SalaryComponentChangeRepository;
 use app\HRD\Modules\Payroll\Components\Services\SalaryComponentChangeWorkflow;
 use app\HRD\Modules\Workflow\Repositories\WorkflowRepository;
@@ -23,7 +24,8 @@ final class SalaryComponentWorkflowContractTest extends TestCase
             $connection,
             new WorkflowRepository($connection),
             new TransactionManager($connection),
-            new ApprovalDecisionSynchronizer([])
+            new ApprovalDecisionSynchronizer([]),
+            new SalaryComponentRoleAuthorizationGate()
         );
 
         $this->expectException(HrAuthorizationException::class);
@@ -38,7 +40,8 @@ final class SalaryComponentWorkflowContractTest extends TestCase
             $connection,
             new WorkflowRepository($connection),
             new TransactionManager($connection),
-            new ApprovalDecisionSynchronizer([])
+            new ApprovalDecisionSynchronizer([]),
+            new SalaryComponentRoleAuthorizationGate(['ketua'])
         );
 
         $this->expectException(HrAuthorizationException::class);
@@ -71,11 +74,32 @@ final class SalaryComponentWorkflowContractTest extends TestCase
     }
 }
 
+final class SalaryComponentRoleAuthorizationGate implements RoleAuthorizationGate
+{
+    /** @param list<string> $allowedRoleCodes */
+    public function __construct(private readonly array $allowedRoleCodes = [])
+    {
+    }
+
+    public function allowsRole(int $actorId, string $roleCode): bool
+    {
+        return in_array($roleCode, $this->allowedRoleCodes, true);
+    }
+
+    public function isSuperAdmin(int $actorId): bool
+    {
+        return false;
+    }
+
+    public function roleCodesForActor(int $actorId): array
+    {
+        return $this->allowedRoleCodes;
+    }
+}
+
 final class SalaryComponentWorkflowFakeConnection
 {
     public int $requesterId = 101;
-    /** @var list<string> */
-    public array $actorRoles = ['bendahara'];
     private bool $transaction = false;
 
     public function run(string $sql, mixed ...$params): array

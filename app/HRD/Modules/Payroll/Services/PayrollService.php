@@ -82,7 +82,7 @@ final class PayrollService
         string $sourceHash,
         int $actorId
     ): array {
-        if ($actorId <= 0) {
+        if ($actorId < 0) {
             throw new HrAuthorizationException('Aktor konfirmasi kuantitas nol tidak valid.');
         }
 
@@ -154,7 +154,7 @@ final class PayrollService
 
     private function calculateRevision(int $periodId, int $actorId, ?int $expectedRevision, array $lateOvertimeSourceIds): array
     {
-        if ($actorId <= 0) {
+        if ($actorId < 0) {
             throw new HrAuthorizationException('Aktor kalkulasi payroll tidak valid.');
         }
         $requestedLateIds = [];

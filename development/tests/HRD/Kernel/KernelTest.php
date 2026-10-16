@@ -11,7 +11,6 @@ use app\HRD\Contracts\PermissionGate;
 use app\HRD\Kernel\ModuleRegistry;
 use app\HRD\Kernel\ModuleValidator;
 use app\HRD\Kernel\NavigationRegistry;
-use app\HRD\Kernel\RouteRegistry;
 use app\HRD\Support\CsrfGuard;
 use app\HRD\Support\JsonResponder;
 use app\HRD\Support\TransactionManager;
@@ -47,77 +46,48 @@ final class KernelTest extends TestCase
     public function testManifestsAreLoadedSortedAndNormalized(): void
     {
         $root = $this->temporaryDirectory();
-        $this->writeManifest($root, 'zeta', 'hrd.zeta.view', 'HRD-Zeta');
-        $this->writeManifest($root, 'alpha', 'hrd.alpha.view', 'HRD-Alpha');
+        $this->writeManifest($root, 'zeta', 'HRD-Zeta');
+        $this->writeManifest($root, 'alpha', 'HRD-Alpha');
 
-        $modules = (new ModuleRegistry($root))->all();
+        $modules = (new ModuleRegistry($root, [
+            $this->route('zeta', 'HRD-Zeta', 'hrd.zeta.view'),
+            $this->route('alpha', 'HRD-Alpha', 'hrd.alpha.view'),
+        ]))->all();
 
         self::assertSame(['alpha', 'zeta'], array_column($modules, 'name'));
         self::assertSame(['GET'], $modules[0]['routes']['HRD-Alpha']['methods']);
         self::assertSame('hrd.alpha.view', $modules[0]['navigation'][0]['permission']);
     }
 
-    public function testDuplicatePermissionsAcrossModulesAreRejected(): void
+    public function testHrdRouteCannotTargetAnUnknownModule(): void
     {
         $root = $this->temporaryDirectory();
-        $this->writeManifest($root, 'alpha', 'hrd.shared.view', 'HRD-Alpha');
-        $this->writeManifest($root, 'beta', 'hrd.shared.view', 'HRD-Beta');
+        $this->writeManifest($root, 'known', 'HRD-Known');
 
         $this->expectException(HrManifestException::class);
-        (new ModuleRegistry($root))->all();
+        (new ModuleRegistry($root, [$this->route('missing', 'HRD-Missing', 'hrd.known.view')]))->all();
     }
 
-    public function testPostRouteMustDeclareRegisteredPermission(): void
+    public function testRootRouteRequiresPermissionCode(): void
     {
         $root = $this->temporaryDirectory();
-        $directory = $root . DIRECTORY_SEPARATOR . 'broken';
-        mkdir($directory, 0777, true);
-        file_put_contents($directory . DIRECTORY_SEPARATOR . 'module.php', <<<'PHP'
-<?php
-return [
-    'name' => 'broken',
-    'workspace' => 'hrd',
-    'permissions' => [],
-    'routes' => [
-        'HRD-Broken' => [
-            'class' => \app\HRD\Kernel\ModuleRegistry::class,
-            '@' => 'all',
-            'methods' => ['POST'],
-            'permission' => '',
-        ],
-    ],
-    'navigation' => [],
-];
-PHP
-        );
+        $this->writeManifest($root, 'broken', 'HRD-Broken');
 
         $this->expectException(HrManifestException::class);
-        (new ModuleRegistry($root))->all();
+        (new ModuleRegistry($root, [$this->route('broken', 'HRD-Broken', '')]))->all();
     }
 
-    public function testRouteRegistryPreservesLegacyRoutesAndAddsMetadata(): void
+    public function testRootRegistryProjectionPreservesHandlerAndMetadata(): void
     {
-        $manifest = [[
-            'name' => 'sample',
-            'workspace' => 'hrd',
-            'routes' => [
-                'HRD-Sample' => [
-                    'class' => ModuleRegistry::class,
-                    '@' => 'all',
-                    'methods' => ['GET'],
-                    'permission' => 'hrd.sample.view',
-                    'response' => 'html',
-                ],
-            ],
-        ]];
+        $root = $this->temporaryDirectory();
+        $this->writeManifest($root, 'sample', 'HRD-Sample');
+        $modules = (new ModuleRegistry($root, [$this->route('sample', 'HRD-Sample', 'hrd.sample.view')]))->all();
 
-        $routes = (new RouteRegistry())->compile(['Legacy' => ['class' => 'Legacy', '@' => 'index', 'akses' => null]], $manifest);
-
-        self::assertArrayHasKey('Legacy', $routes);
-        self::assertSame('HRD-Sample', $routes['HRD-Sample']['_hrd']['route']);
-        self::assertSame(['GET'], $routes['HRD-Sample']['_hrd']['methods']);
-        self::assertSame('hrd.sample.view', $routes['HRD-Sample']['_hrd']['permission']);
-        self::assertSame('html', $routes['HRD-Sample']['_hrd']['response']);
+        self::assertSame(ModuleRegistry::class, $modules[0]['routes']['HRD-Sample']['class']);
+        self::assertSame('all', $modules[0]['routes']['HRD-Sample']['@']);
+        self::assertSame(['GET'], $modules[0]['routes']['HRD-Sample']['methods']);
+        self::assertSame('hrd.sample.view', $modules[0]['routes']['HRD-Sample']['permission']);
+        self::assertSame('html', $modules[0]['routes']['HRD-Sample']['response']);
     }
 
     public function testNavigationUsesWorkspaceAndPermission(): void
@@ -158,7 +128,7 @@ PHP
         self::assertSame('sample', $items[0]['module']);
     }
 
-    public function testAdminNavigationHidesEmployeeSelfServiceItems(): void
+    public function testNavigationUsesPermissionGateForEmployeeItemsRegardlessOfLegacyLevel(): void
     {
         $gate = new class implements PermissionGate {
             public function allows(int $actorId, string $permission): bool
@@ -181,11 +151,9 @@ PHP
         ]];
 
         $registry = new NavigationRegistry($gate);
-        $adminItems = $registry->forActor($manifests, 'hrd', 7, 'Admin');
-        $employeeItems = $registry->forActor($manifests, 'hrd', 7, 'Karyawan');
+        $items = $registry->forActor($manifests, 'hrd', 7);
 
-        self::assertSame(['Karyawan'], array_column($adminItems, 'label'));
-        self::assertSame(['Beranda Saya', 'Karyawan'], array_column($employeeItems, 'label'));
+        self::assertSame(['Beranda Saya', 'Karyawan'], array_column($items, 'label'));
     }
 
     public function testCsrfTokenRotatesAndRejectsOldValue(): void
@@ -250,30 +218,37 @@ PHP
         return $directory;
     }
 
-    private function writeManifest(string $root, string $name, string $permission, string $routeName): void
+    private function writeManifest(string $root, string $name, string $routeName): void
     {
         $directory = $root . DIRECTORY_SEPARATOR . $name;
         mkdir($directory, 0777, true);
         $contents = "<?php\nreturn " . var_export([
             'name' => $name,
             'workspace' => 'hrd',
-            'permissions' => [$permission],
-            'routes' => [$routeName => [
-                'class' => ModuleRegistry::class,
-                '@' => 'all',
-                'methods' => ['GET'],
-                'permission' => $permission,
-                'response' => 'html',
-            ]],
             'navigation' => [[
                 'label' => ucfirst($name),
                 'route' => $routeName,
                 'icon' => 'fa-test',
-                'permission' => $permission,
                 'order' => 100,
             ]],
         ], true) . ";\n";
         file_put_contents($directory . DIRECTORY_SEPARATOR . 'module.php', $contents);
+    }
+
+    /** @return array<string, mixed> */
+    private function route(string $module, string $name, string $permission): array
+    {
+        return [
+            'route' => $name,
+            'handler' => ModuleRegistry::class . '::all',
+            'methods' => ['GET'],
+            'response' => 'html',
+            'workspace' => 'hrd',
+            'permission' => $permission,
+            'status' => 'migrated',
+            'aliases' => [],
+            'module' => $module,
+        ];
     }
 
     private function removeDirectory(string $directory): void

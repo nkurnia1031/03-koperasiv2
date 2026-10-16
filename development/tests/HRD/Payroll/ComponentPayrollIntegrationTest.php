@@ -86,6 +86,18 @@ final class ComponentPayrollIntegrationTest extends TestCase
         self::assertSame(499950, $positionTrace['amount']);
     }
 
+    public function testZeroIdActorCanBeRecordedForPayrollCalculation(): void
+    {
+        $connection = new ComponentPayrollFakeConnection($this->assignments(true));
+        $service = new PayrollService($connection, new PayrollRepository($connection), new TransactionManager($connection));
+
+        $result = $service->calculate(4, 0);
+
+        self::assertSame(1, $result['employees']);
+        $run = $connection->calculationRuns[array_key_first($connection->calculationRuns)];
+        self::assertSame(0, $run['actor_id']);
+    }
+
     public function testExplicitRecalculationCreatesASecondImmutableRevision(): void
     {
         $connection = new ComponentPayrollFakeConnection($this->assignments(true));

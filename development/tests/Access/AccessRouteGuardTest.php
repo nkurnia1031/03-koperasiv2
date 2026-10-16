@@ -17,15 +17,17 @@ final class AccessRouteGuardTest extends TestCase
         $_SESSION = [];
     }
 
-    public function testCatalogClassifiesPublicAndBlockedRoutes(): void
+    public function testCatalogClassifiesPublicAndMigratedRootRoutes(): void
     {
         $catalog = new AccessRouteCatalog();
         $public = $catalog->forRoute('Login', []);
-        $blocked = $catalog->forRoute('Master-Anggota-CRUD', []);
+        $memberCrud = $catalog->forRoute('Master-Anggota-CRUD', []);
 
         self::assertSame('auth: public', $public['permission']);
-        self::assertSame('blocked', $blocked['status']);
-        self::assertSame('json', $blocked['response']);
+        self::assertSame('active', $memberCrud['status']);
+        self::assertSame('html', $memberCrud['response']);
+        self::assertSame('coop.member.records.manage', $memberCrud['permission']);
+        self::assertSame('router/routes.php', $memberCrud['source']);
     }
 
     public function testAllowedLegacyRoutePassesThrough(): void

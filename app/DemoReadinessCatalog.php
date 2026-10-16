@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace app;
 
+use app\HRD\Contracts\PermissionGate;
+
 final class DemoReadinessCatalog
 {
     /** @return list<array<string, mixed>> */
-    public static function forAudience(string $level): array
+    public static function forAudience(PermissionGate $permissionGate, int $actorId): array
     {
-        if (!self::canView($level)) {
+        if (!self::canView($permissionGate, $actorId)) {
             return [];
         }
 
@@ -88,18 +90,19 @@ final class DemoReadinessCatalog
     }
 
     /** @return array<string, mixed> */
-    public static function summary(string $level): array
+    public static function summary(PermissionGate $permissionGate, int $actorId): array
     {
-        $items = self::forAudience($level);
+        $items = self::forAudience($permissionGate, $actorId);
         $partial = count(array_filter($items, static fn (array $item): bool => $item['status'] === 'partial'));
         $notReady = count(array_filter($items, static fn (array $item): bool => $item['status'] === 'not_ready'));
 
         return ['items' => $items, 'partial' => $partial, 'not_ready' => $notReady, 'total_gap' => $partial + $notReady];
     }
 
-    private static function canView(string $level): bool
+    private static function canView(PermissionGate $permissionGate, int $actorId): bool
     {
-        return in_array($level, ['Admin', 'Ketua', 'Bendahara I', 'Bendahara II', 'Manajemen', 'Manager', 'Auditor'], true);
+        return $permissionGate->allows($actorId, 'coop.demo.readiness.view')
+            || $permissionGate->allows($actorId, 'hrd.demo.readiness.view');
     }
 
     /** @return array<string, mixed> */

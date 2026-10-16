@@ -6,27 +6,23 @@ namespace Tests\HRD\Integration;
 
 use app\HRD\Http\HrdResponse;
 use app\HRD\Http\NotFoundResponder;
-use app\HRD\Kernel\HrdBootstrap;
 use app\HRD\Kernel\ModuleRegistry;
 use PHPUnit\Framework\TestCase;
+use router\RouteRegistry;
 
 final class HrdIntegrationContractTest extends TestCase
 {
-    public function testBootstrapPreservesLegacyRoutesAndRegistersHrdRoutes(): void
+    public function testRootRegistryPublishesHrdRoutesAndAliases(): void
     {
-        $legacy = ['Beranda' => ['class' => 'app\\Anggota', '@' => 'Beranda', 'akses' => ['Admin']]];
-        $compiled = (new HrdBootstrap())->register($legacy);
+        $registry = new RouteRegistry(require dirname(__DIR__, 4) . '/router/routes.php');
 
-        self::assertArrayHasKey('Beranda', $compiled);
-        self::assertArrayHasKey('HRD-Dashboard', $compiled);
-        self::assertArrayHasKey('HRD-ESS', $compiled);
-    }
-
-    public function testBrokenHrdCompilationDoesNotRemoveLegacyApplication(): void
-    {
-        $legacy = ['HRD-ESS' => ['class' => 'Legacy', '@' => 'Index', 'akses' => null]];
-
-        self::assertSame($legacy, (new HrdBootstrap())->register($legacy));
+        foreach (['HRD-Dashboard', 'HRD-ESS'] as $routeName) {
+            $route = $registry->resolve($routeName);
+            self::assertIsArray($route);
+            self::assertSame('hrd', $route['workspace']);
+            self::assertSame('migrated', $route['status']);
+            self::assertSame($routeName, $route['route']);
+        }
     }
 
     public function testUnknownHtmlAndApiRoutesReturnFriendly404(): void
@@ -53,7 +49,7 @@ final class HrdIntegrationContractTest extends TestCase
         self::assertSame('12', $response->headers()['Content-Length']);
     }
 
-    public function testAllManifestRoutesHaveKnownResponseAndMutationProtectionMetadata(): void
+    public function testProjectedHrdRoutesHaveKnownResponseAndMutationMetadata(): void
     {
         foreach ((new ModuleRegistry())->all() as $module) {
             foreach ($module['routes'] as $name => $route) {

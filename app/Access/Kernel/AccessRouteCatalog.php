@@ -61,16 +61,21 @@ final class AccessRouteCatalog
             return self::$routes;
         }
 
-        $path = dirname(__DIR__) . '/route-permission-matrix.php';
-        if (!is_file($path)) {
-            return self::$routes = [];
-        }
-
-        $catalog = require $path;
         $routes = [];
-        foreach (($catalog['routes'] ?? []) as $entry) {
-            if (is_array($entry) && is_string($entry['route'] ?? null)) {
+        $routerPath = dirname(__DIR__, 3) . '/router/routes.php';
+        if (is_file($routerPath)) {
+            $routerRoutes = require $routerPath;
+            foreach ($routerRoutes as $entry) {
+                if (!is_array($entry) || !is_string($entry['route'] ?? null)) {
+                    continue;
+                }
+                $entry['source'] = 'router/routes.php';
                 $routes[$entry['route']] = $entry;
+                foreach (($entry['aliases'] ?? []) as $alias) {
+                    if (is_string($alias) && $alias !== '') {
+                        $routes[$alias] = $entry;
+                    }
+                }
             }
         }
 

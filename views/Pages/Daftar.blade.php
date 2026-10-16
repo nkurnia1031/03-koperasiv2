@@ -919,7 +919,8 @@
             }
         }
     </style>
-    <form id="form-daftar-anggota" class="row registration-page" action="Master-Anggota-CRUD" enctype="multipart/form-data" method="post" autocomplete="off">
+    <form id="form-daftar-anggota" class="row registration-page" action="Daftar-Anggota" enctype="multipart/form-data" method="post" autocomplete="off">
+        <input type="hidden" name="_hrd_csrf" value="{{ $_SESSION['_hrd_csrf'] ?? '' }}">
         <div class="col-lg-4 col-12 mb-3 registration-sidebar">
             <div class="card o-hidden border-bottom-info shadow registration-card">
                 <div class="card-header py-3">

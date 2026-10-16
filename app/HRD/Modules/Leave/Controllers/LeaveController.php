@@ -16,7 +16,6 @@ use app\HRD\Support\TransactionManager;
 
 final class LeaveController extends HrdController
 {
-    protected function isEmployeeSelfServicePage(): bool{return true;}
     protected function pageDefinition():array{return ['title'=>'Cuti dan Izin','view'=>'Pages.HRD.Leave.Index','route'=>'HRD-Leave','icon'=>'fa fa-calendar-minus'];}
     protected function pagePayload(mixed $request,array $session):array{return ['leave'=>$this->service()->status($this->actorId($session))];}
     public function StatusApi(mixed $request=null,mixed $session=null,mixed $blade=null):array{return (new JsonResponder())->success($this->service()->status($this->actorId($session)),'Data cuti dan izin berhasil dimuat.');}

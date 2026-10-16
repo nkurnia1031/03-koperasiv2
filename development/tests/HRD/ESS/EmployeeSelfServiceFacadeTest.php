@@ -6,7 +6,7 @@ namespace Tests\HRD\ESS;
 
 use app\HRD\Modules\ESS\Repositories\EssRepository;
 use app\HRD\Modules\ESS\Services\EmployeeSelfServiceFacade;
-use app\HRD\Modules\Workflow\Repositories\WorkflowRepository;
+use app\HRD\Modules\Workflow\Services\WorkflowServiceFactory;
 use PHPUnit\Framework\TestCase;
 
 final class EmployeeSelfServiceFacadeTest extends TestCase
@@ -14,7 +14,7 @@ final class EmployeeSelfServiceFacadeTest extends TestCase
     public function testEachActorIsMappedToOwnEmployeeBeforeAnyPersonalQuery(): void
     {
         $connection = new EssFakeConnection();
-        $facade = new EmployeeSelfServiceFacade(new EssRepository($connection), new WorkflowRepository($connection));
+        $facade = new EmployeeSelfServiceFacade(new EssRepository($connection), WorkflowServiceFactory::make($connection));
 
         $first = $facade->home(101);
         $second = $facade->home(202);
@@ -30,7 +30,7 @@ final class EmployeeSelfServiceFacadeTest extends TestCase
     public function testActorWithoutActiveEmployeeProfileGetsNoPersonalDomainData(): void
     {
         $connection = new EssFakeConnection();
-        $facade = new EmployeeSelfServiceFacade(new EssRepository($connection), new WorkflowRepository($connection));
+        $facade = new EmployeeSelfServiceFacade(new EssRepository($connection), WorkflowServiceFactory::make($connection));
 
         $home = $facade->home(999);
 

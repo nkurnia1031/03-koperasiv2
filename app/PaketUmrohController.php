@@ -239,10 +239,6 @@ class PaketUmrohController extends Controller
 
     public function ForceDelete($Request, $Session, $blade)
     {
-        if (($Session['admin']->level ?? '') !== 'Admin') {
-            return $this->jsonResponse(false, 'Hanya Admin yang dapat menghapus paket secara permanen.');
-        }
-
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'DELETE') {
             return $this->jsonResponse(false, 'Metode request untuk hapus permanen tidak valid.');
         }

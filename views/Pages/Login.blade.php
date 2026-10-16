@@ -11,6 +11,7 @@
                     user: '',
                     email: '',
                     pass: '',
+                    csrf: '{{ (new \app\HRD\Support\CsrfGuard())->token() }}',
                     token: window.KJPPT_TURNSTILE_BYPASSED ? 'dev_bypass' : '',
                     reset: false,
                     proses: false
@@ -45,6 +46,7 @@
                     this.proses = true;
 
                     axiosInstance.post('/ProsesLogin', {
+                            _hrd_csrf: this.csrf,
                             username: this.user,
                             password: this.pass,
                             token: this.token || 'dev_bypass'
@@ -111,6 +113,7 @@
                 onReset(event) {
                     this.proses = true;
                     axiosInstance.post('/ResetPass', {
+                            _hrd_csrf: this.csrf,
                             email: this.email,
                             token: this.token || 'dev_bypass'
                         })

@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 
 final class PermissionManifestDatabaseTest extends TestCase
 {
-    public function testEveryManifestPermissionWasSeededByMigrations(): void
+    public function testEveryCentralPermissionWasSeededByMigrations(): void
     {
         $databaseName = trim((string) getenv('KJPPT_TEST_DB_NAME'));
         if ($databaseName === '') {
@@ -45,6 +45,6 @@ final class PermissionManifestDatabaseTest extends TestCase
             $db->run("SELECT code FROM hr_permissions WHERE is_active = 1 ORDER BY code") ?: []
         );
 
-        self::assertSame([], array_values(array_diff($declared, $seeded)), 'Ada permission manifest yang belum disediakan migration.');
+        self::assertSame([], array_values(array_diff($declared, $seeded)), 'Ada permission registry yang belum disediakan migration.');
     }
 }

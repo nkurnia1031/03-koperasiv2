@@ -7,6 +7,7 @@ namespace app\HRD\Modules\Workflow\Services;
 use app\HRD\Contracts\HrAuthorizationException;
 use app\HRD\Contracts\HrConflictException;
 use app\HRD\Contracts\HrValidationException;
+use app\HRD\Contracts\RoleAuthorizationGate;
 use app\HRD\Modules\Workflow\Contracts\ApprovalDecision;
 use app\HRD\Modules\Workflow\Repositories\WorkflowRepository;
 use app\HRD\Support\TransactionManager;
@@ -17,14 +18,17 @@ final class WorkflowService
         private readonly object $connection,
         private readonly WorkflowRepository $repository,
         private readonly TransactionManager $transactions,
-        private readonly ApprovalDecisionSynchronizer $decisionSynchronizer
+        private readonly ApprovalDecisionSynchronizer $decisionSynchronizer,
+        private readonly RoleAuthorizationGate $roleAuthorization
     ) {
     }
 
     public function submit(string $entityType, int $entityId, int $requesterId): int
     {
         $entityType = trim($entityType);
-        if ($entityType === '' || $entityId < 1 || $requesterId <= 0) throw new HrValidationException('Data pengajuan approval tidak valid.');
+        $validRequester = $requesterId > 0
+            || ($requesterId === 0 && $this->roleAuthorization->isSuperAdmin($requesterId));
+        if ($entityType === '' || $entityId < 1 || !$validRequester) throw new HrValidationException('Data pengajuan approval tidak valid.');
         if ($this->repository->pendingRequest($entityType, $entityId)) throw new HrConflictException('Pengajuan ini masih memiliki approval yang berjalan.');
         $definition = $this->repository->definition($entityType, date('Y-m-d'));
         if (!$definition) throw new HrValidationException('Workflow untuk jenis pengajuan ini belum tersedia.');
@@ -56,9 +60,7 @@ final class WorkflowService
             $request = $this->repository->request($requestId, true);
             if (!$request || !in_array($request->status, ['submitted', 'in_progress'], true)) throw new HrConflictException('Approval sudah selesai atau tidak ditemukan.');
             if ((int) $request->requester_id === $actorId) throw new HrAuthorizationException('Pembuat pengajuan tidak boleh menyetujui pengajuannya sendiri.');
-            $roles = $this->repository->rolesForActor($actorId);
-            if ($actorId === 0 && strcasecmp($this->repository->actorLevel($actorId), 'Admin') === 0) $roles[] = 'super_admin';
-            if (!in_array((string) $request->approver_role_code, $roles, true) && !in_array('super_admin', $roles, true)) throw new HrAuthorizationException('Anda tidak memiliki role untuk memutuskan langkah approval ini.');
+            if (!$this->roleAuthorization->allowsRole($actorId, (string) $request->approver_role_code)) throw new HrAuthorizationException('Anda tidak memiliki role untuk memutuskan langkah approval ini.');
 
             $before = ['status' => $request->status, 'current_sequence' => (int) $request->current_sequence];
             $now = date('Y-m-d H:i:s');
@@ -95,11 +97,14 @@ final class WorkflowService
         });
     }
 
-    public function inboxFor(int $actorId): array
+    public function inboxFor(int $actorId, int $limit = 100): array
     {
-        $roles = $this->repository->rolesForActor($actorId);
-        if ($actorId === 0 && strcasecmp($this->repository->actorLevel($actorId), 'Admin') === 0) $roles[] = 'super_admin';
-        return $this->repository->inbox($actorId, array_values(array_unique($roles)));
+        if ($this->roleAuthorization->isSuperAdmin($actorId)) {
+            return $this->repository->inboxForSuperAdmin($limit);
+        }
+
+        $roles = $this->roleAuthorization->roleCodesForActor($actorId);
+        return $this->repository->inbox($actorId, $roles, $limit);
     }
 
     public function detail(int $requestId): array

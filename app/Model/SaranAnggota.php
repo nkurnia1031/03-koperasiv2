@@ -2,7 +2,10 @@
 
 namespace app\Model;
 
-use  app\Crud;
+use app\Access\AccessPermissionGate;
+use app\Cooperative\Feedback\SuggestionFieldPolicy;
+use app\DB;
+use app\Crud;
 
 class SaranAnggota extends ModelNew
 {
@@ -44,9 +47,13 @@ class SaranAnggota extends ModelNew
         $input = collect($Request->input)->only($fields)->filter(function ($item) {
             return $item != "";
         });
-        if ($_SESSION['admin']->level == 'Anggota') {
-            $input = $input->except(['idPengurus', 'ttdPengurus', 'tanggapan ']);
-        }
+        $admin = $_SESSION['admin'] ?? null;
+        $actorId = is_object($admin) && isset($admin->idAnggota) ? (int) $admin->idAnggota : null;
+        $input = collect(SuggestionFieldPolicy::withoutUnauthorizedResponseFields(
+            new AccessPermissionGate(DB::con()),
+            $actorId,
+            $input->toArray()
+        ));
         return $input->toArray();;
     }
 }

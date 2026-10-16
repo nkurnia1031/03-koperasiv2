@@ -49,10 +49,42 @@ final class RouteRegistryTest extends TestCase
         new RouteRegistry([$route]);
     }
 
+    public function testHandlerMustProvideAClassAndMethodForDispatch(): void
+    {
+        $route = $this->route();
+        $route['handler'] = 'app\\ProfileController';
+
+        $this->expectException(InvalidArgumentException::class);
+        new RouteRegistry([$route]);
+    }
+
     public function testUnknownStatusIsRejected(): void
     {
         $route = $this->route();
         $route['status'] = 'unclassified';
+
+        $this->expectException(InvalidArgumentException::class);
+        new RouteRegistry([$route]);
+    }
+
+    public function testRootRouteBootstrapRolesAreValidatedAndNormalized(): void
+    {
+        $routes = require dirname(__DIR__, 3) . '/router/routes.php';
+        $registry = new RouteRegistry($routes);
+
+        foreach ($registry->all() as $route) {
+            self::assertIsArray($route['default_role_codes']);
+            self::assertCount(count($route['default_role_codes']), array_unique($route['default_role_codes']));
+            foreach ($route['default_role_codes'] as $roleCode) {
+                self::assertMatchesRegularExpression('/^cooperative_[a-z0-9_]+$/', $roleCode, $route['route']);
+            }
+        }
+    }
+
+    public function testInvalidBootstrapRoleCodeIsRejected(): void
+    {
+        $route = $this->route();
+        $route['default_role_codes'] = ['super_admin'];
 
         $this->expectException(InvalidArgumentException::class);
         new RouteRegistry([$route]);

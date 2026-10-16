@@ -236,7 +236,7 @@ final class SalaryComponentController extends HrdController
         foreach ($pending as &$change) {
             $requestedBy = (int) ($change['requested_by'] ?? 0);
             unset($change['requested_by']);
-            $change['can_retry'] = $canManageComponents && $actorId > 0 && $requestedBy === $actorId;
+            $change['can_retry'] = $canManageComponents && $requestedBy === $actorId;
         }
         unset($change);
 

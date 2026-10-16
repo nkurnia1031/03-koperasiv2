@@ -21,7 +21,7 @@ final class AttendanceController extends HrdController
     public function Index(mixed $request = null, mixed $session = null, mixed $blade = null): HrdResponse
     {
         $actorId = $this->actorId($session);
-        if ($actorId > 0 && (new RbacPermissionGate(DB::con()))->allows($actorId, 'hrd.attendance.view')) {
+        if ((new RbacPermissionGate(DB::con()))->allows($actorId, 'hrd.attendance.view')) {
             return $this->Management($request, $session, $blade);
         }
         return parent::Index($request, $session, $blade);

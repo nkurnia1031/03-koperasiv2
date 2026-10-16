@@ -74,6 +74,21 @@ final class AuthorizationMiddlewareTest extends TestCase
         self::assertNull($response);
     }
 
+    public function testAuthenticatedZeroIdSuperAdminReachesTheCentralPermissionGate(): void
+    {
+        $gate = new TestPermissionGate(true);
+        $response = (new AuthorizationMiddleware($gate))->authorize(
+            'SuperAdminFeature',
+            $this->registry('SuperAdminFeature', ['permission' => 'coop.feature.new_permission']),
+            [],
+            ['admin' => (object) ['idAnggota' => 0, 'level' => 'Superadmin']],
+            'GET'
+        );
+
+        self::assertNull($response);
+        self::assertSame(1, $gate->calls);
+    }
+
     public function testUnregisteredRouteIsRejectedBeforePermissionEvaluation(): void
     {
         $gate = new TestPermissionGate(true);
@@ -118,6 +133,32 @@ final class AuthorizationMiddlewareTest extends TestCase
         self::assertNotNull($response);
         self::assertSame(405, $response->status());
         self::assertSame(0, $gate->calls);
+    }
+
+    public function testPermissionGateRuntimeFailureIsNotMisreportedAsWrongMethod(): void
+    {
+        $gate = new class implements PermissionGate {
+            public function allows(int $actorId, string $permission): bool
+            {
+                throw new \RuntimeException('Database unavailable.');
+            }
+
+            public function assertAllowed(int $actorId, string $permission): void
+            {
+                throw new \RuntimeException('Database unavailable.');
+            }
+        };
+
+        $response = (new AuthorizationMiddleware($gate))->authorize(
+            'Profile',
+            $this->registry('Profile'),
+            [],
+            $this->session(),
+            'GET'
+        );
+
+        self::assertNotNull($response);
+        self::assertSame(500, $response->status());
     }
 
     /** @param array<string, mixed> $overrides */

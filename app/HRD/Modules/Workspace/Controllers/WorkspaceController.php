@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\HRD\Modules\Workspace\Controllers;
 
 use app\DB;
+use app\Access\AccessPermissionGate;
 use app\DemoReadinessCatalog;
 use app\HRD\Http\HrdController;
 use app\HRD\Http\HrdResponse;
@@ -32,22 +33,22 @@ final class WorkspaceController extends HrdController
         $admin = SessionAdmin::fromSession($session);
 
         return [
-            'demoReadiness' => DemoReadinessCatalog::summary((string) ($admin->level ?? '')),
+            'demoReadiness' => DemoReadinessCatalog::summary(
+                new AccessPermissionGate(DB::con()),
+                (int) ($admin->idAnggota ?? 0)
+            ),
         ];
     }
 
     public function switchWorkspace(mixed $request = null, mixed $session = null, mixed $blade = null): HrdResponse
     {
         $session = is_array($session) ? $session : $_SESSION;
-        $admin = SessionAdmin::fromSession($session);
-        $legacyLevel = $admin !== null ? (string) ($admin->level ?? '') : '';
         $connection = DB::con();
         $from = (string) ($_SESSION['workspace'] ?? WorkspaceContext::COOPERATIVE);
         $context = new WorkspaceContext(new RbacPermissionGate($connection), new WorkspacePreferenceRepository($connection));
         $target = $context->switchTo(
             (string) $this->value($request, 'workspace'),
-            $this->actorId($session),
-            $legacyLevel
+            $this->actorId($session)
         );
 
         try {

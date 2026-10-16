@@ -12,7 +12,7 @@ dan adapter HRIS lama. Belum ada migrasi massal route koperasi.
 ## Graphify dan konteks
 
 ```powershell
-graphify query "hr_roles hr_permissions account roles RbacPermissionGate LegacyLevelAdapter audit transaction" --budget 4500
+graphify query "hr_roles hr_permissions account roles RbacPermissionGate audit transaction" --budget 4500
 graphify path "HrIdentityRbac" "RbacPermissionGate"
 ```
 

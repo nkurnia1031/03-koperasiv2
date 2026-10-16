@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Phinx\Migration\AbstractMigration;
+use router\RouteRegistry;
 
 final class AccessDynamicRbacFoundation extends AbstractMigration
 {
@@ -153,13 +154,13 @@ final class AccessDynamicRbacFoundation extends AbstractMigration
 
     private function seedPermissionsFromCatalog(): void
     {
-        $path = dirname(__DIR__, 2) . '/app/Access/route-permission-matrix.php';
+        $path = dirname(__DIR__, 2) . '/router/routes.php';
         if (!is_file($path)) {
-            throw new RuntimeException('Katalog permission tidak ditemukan: app/Access/route-permission-matrix.php');
+            throw new RuntimeException('Registry permission tidak ditemukan: /router/routes.php');
         }
-        $matrix = require $path;
+        $routes = (new RouteRegistry(require $path))->all();
         $catalog = [];
-        foreach (($matrix['routes'] ?? []) as $route) {
+        foreach ($routes as $route) {
             $code = $route['permission'] ?? null;
             if (!is_string($code) || $code === '' || $code === 'auth: public') {
                 continue;
@@ -173,6 +174,27 @@ final class AccessDynamicRbacFoundation extends AbstractMigration
                 'risk_level' => (string) ($route['risk'] ?? 'medium'),
                 'sort_order' => (string) (($route['risk'] ?? '') === 'critical' ? 0 : 100),
             ];
+        }
+        $supplementalPath = dirname(__DIR__, 2) . '/router/permissions.php';
+        if (is_file($supplementalPath)) {
+            foreach (require $supplementalPath as $permission) {
+                $code = $permission['code'] ?? null;
+                if (!is_string($code) || $code === '' || $code === 'auth: public') {
+                    throw new RuntimeException('Permission non-route /router memiliki code tidak valid.');
+                }
+                if (isset($catalog[$code])) {
+                    throw new RuntimeException('Permission non-route duplikat dengan route /router: ' . $code);
+                }
+                $catalog[$code] = [
+                    'name' => ucwords(str_replace(['.', '_', '-'], ' ', $code)),
+                    'description' => 'Permission ' . $code,
+                    'workspace' => (string) ($permission['workspace'] ?? 'hrd'),
+                    'module' => (string) ($permission['module'] ?? (explode('.', $code)[1] ?? 'system')),
+                    'group_label' => ucfirst((string) ($permission['module'] ?? (explode('.', $code)[1] ?? 'system'))),
+                    'risk_level' => (string) ($permission['risk'] ?? 'medium'),
+                    'sort_order' => (string) (($permission['risk'] ?? '') === 'critical' ? 0 : 100),
+                ];
+            }
         }
         foreach ($catalog as $code => $permission) {
             $this->execute(

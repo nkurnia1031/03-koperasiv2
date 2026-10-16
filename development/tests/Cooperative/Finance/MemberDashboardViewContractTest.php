@@ -8,6 +8,14 @@ use PHPUnit\Framework\TestCase;
 
 final class MemberDashboardViewContractTest extends TestCase
 {
+    public function testDashboardSelectionUsesDynamicAggregatePermissionInsteadOfLegacyLevel(): void
+    {
+        $controller = (string) file_get_contents(dirname(__DIR__, 4) . '/app/Anggota.php');
+
+        self::assertStringContainsString('CooperativeDataPolicy::canViewAggregateDashboard', $controller);
+        self::assertStringNotContainsString('$Session[\'admin\']->level == \'Anggota\'', $controller);
+    }
+
     public function testDashboardUsesPreparedFinanceSummaryAndOffersMemberActions(): void
     {
         $view = (string) file_get_contents(dirname(__DIR__, 4) . '/views/Pages/Dashboard/Anggota.blade.php');

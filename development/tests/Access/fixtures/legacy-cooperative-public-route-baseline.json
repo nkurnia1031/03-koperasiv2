@@ -1,0 +1,5551 @@
+{
+    "source": "app/Access/route-permission-matrix.php before issue #29 migration",
+    "captured_on": "2026-10-16",
+    "routes": [
+        {
+            "route": "AgendaSuratKeluar",
+            "aliases": [],
+            "controller": "app\\SuratKeluarController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.correspondence.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "correspondence",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "AgendaSuratKeluar-CRUD",
+            "aliases": [],
+            "controller": "app\\SuratKeluarController",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.correspondence.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "correspondence",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "AgendaSuratKeluar-Cetak",
+            "aliases": [],
+            "controller": "app\\SuratKeluarController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.correspondence.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "correspondence",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "AgendaSuratKeluar-XLSX",
+            "aliases": [],
+            "controller": "app\\SuratKeluarController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.correspondence.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "correspondence",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "AgendaSuratKeluarApi",
+            "aliases": [],
+            "controller": "app\\SuratKeluarController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.correspondence.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "correspondence",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "AgendaSuratMasuk",
+            "aliases": [],
+            "controller": "app\\SuratMasukController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.correspondence.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "correspondence",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "AgendaSuratMasuk-CRUD",
+            "aliases": [],
+            "controller": "app\\SuratMasukController",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.correspondence.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "correspondence",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "AgendaSuratMasuk-Cetak",
+            "aliases": [],
+            "controller": "app\\SuratMasukController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.correspondence.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "correspondence",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "AgendaSuratMasuk-XLSX",
+            "aliases": [],
+            "controller": "app\\SuratMasukController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.correspondence.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "correspondence",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "AgendaSuratMasukApi",
+            "aliases": [],
+            "controller": "app\\SuratMasukController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.correspondence.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "correspondence",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Anggota",
+            "aliases": [],
+            "controller": "app\\AnggotaController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.member.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "members",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Anggota-Api",
+            "aliases": [],
+            "controller": "app\\AnggotaController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.member.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "members",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Anggota-CRUD",
+            "aliases": [],
+            "controller": "app\\AnggotaController",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.member.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "members",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Anggota-Cetak",
+            "aliases": [],
+            "controller": "app\\AnggotaController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.member.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "members",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Anggota-XLSX",
+            "aliases": [],
+            "controller": "app\\AnggotaController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.member.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "members",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "AnjuranPejabatKoperasi",
+            "aliases": [],
+            "controller": "app\\AnjuranPejabatKoperasiController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.governance.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "AnjuranPejabatKoperasi-Api",
+            "aliases": [],
+            "controller": "app\\AnjuranPejabatKoperasiController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.governance.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "AnjuranPejabatKoperasi-CRUD",
+            "aliases": [],
+            "controller": "app\\AnjuranPejabatKoperasiController",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.governance.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "AnjuranPejabatKoperasi-Cetak",
+            "aliases": [],
+            "controller": "app\\AnjuranPejabatKoperasiController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.governance.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "AnjuranPejabatKoperasi-XLSX",
+            "aliases": [],
+            "controller": "app\\AnjuranPejabatKoperasiController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.governance.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "AnjuranPejabatLain",
+            "aliases": [],
+            "controller": "app\\Master",
+            "handler": "Coming",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.governance.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "AnjuranPenjabatPemerintahLainnya",
+            "aliases": [],
+            "controller": "app\\AnjuranPenjabatPemerintahLainnyaController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.governance.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "AnjuranPenjabatPemerintahLainnya-Api",
+            "aliases": [],
+            "controller": "app\\AnjuranPenjabatPemerintahLainnyaController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.governance.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "AnjuranPenjabatPemerintahLainnya-CRUD",
+            "aliases": [],
+            "controller": "app\\AnjuranPenjabatPemerintahLainnyaController",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.governance.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "AnjuranPenjabatPemerintahLainnya-Cetak",
+            "aliases": [],
+            "controller": "app\\AnjuranPenjabatPemerintahLainnyaController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.governance.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "AnjuranPenjabatPemerintahLainnya-XLSX",
+            "aliases": [],
+            "controller": "app\\AnjuranPenjabatPemerintahLainnyaController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.governance.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Beranda",
+            "aliases": [],
+            "controller": "app\\Anggota",
+            "handler": "Beranda",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.member.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "profile",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "BerhasilDaftar",
+            "aliases": [],
+            "controller": "app\\Master",
+            "handler": "BerhasilDaftar",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "public",
+            "permission": "auth: public",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "system",
+            "legacy_roles": []
+        },
+        {
+            "route": "BukuTamu",
+            "aliases": [],
+            "controller": "app\\BukuTamuController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.guestbook.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "guestbook",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "BukuTamu-Api",
+            "aliases": [],
+            "controller": "app\\BukuTamuController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.guestbook.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "guestbook",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "BukuTamu-CRUD",
+            "aliases": [],
+            "controller": "app\\BukuTamuController",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.guestbook.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "guestbook",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "BukuTamu-Cetak",
+            "aliases": [],
+            "controller": "app\\BukuTamuController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.guestbook.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "guestbook",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "BukuTamu-XLSX",
+            "aliases": [],
+            "controller": "app\\BukuTamuController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.guestbook.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "guestbook",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "CatatanKejadianPenting",
+            "aliases": [],
+            "controller": "app\\CatatanKejadianPentingController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.governance.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "CatatanKejadianPenting-Api",
+            "aliases": [],
+            "controller": "app\\CatatanKejadianPentingController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.governance.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "CatatanKejadianPenting-CRUD",
+            "aliases": [],
+            "controller": "app\\CatatanKejadianPentingController",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.governance.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "CatatanKejadianPenting-Cetak",
+            "aliases": [],
+            "controller": "app\\CatatanKejadianPentingController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.governance.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "CatatanKejadianPenting-XLSX",
+            "aliases": [],
+            "controller": "app\\CatatanKejadianPentingController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.governance.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "CatatanPengawas",
+            "aliases": [],
+            "controller": "app\\CatatanPengawasController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.governance.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "CatatanPengawas-Api",
+            "aliases": [],
+            "controller": "app\\CatatanPengawasController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.governance.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "CatatanPengawas-CRUD",
+            "aliases": [],
+            "controller": "app\\CatatanPengawasController",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.governance.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "CatatanPengawas-Cetak",
+            "aliases": [],
+            "controller": "app\\CatatanPengawasController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.governance.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "CatatanPengawas-XLSX",
+            "aliases": [],
+            "controller": "app\\CatatanPengawasController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.governance.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Cetak-Kartu",
+            "aliases": [],
+            "controller": "app\\Anggota",
+            "handler": "CetakAll",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.member.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "members",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Daftar",
+            "aliases": [],
+            "controller": "app\\Master",
+            "handler": "Daftar",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "public",
+            "permission": "auth: public",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "system",
+            "legacy_roles": []
+        },
+        {
+            "route": "Dashboard",
+            "aliases": [],
+            "controller": "app\\Master",
+            "handler": "Dashboard",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.member_self.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "profile",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "ExitManajemen",
+            "aliases": [],
+            "controller": "app\\Master",
+            "handler": "Coming",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.system.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "system",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Highlights",
+            "aliases": [],
+            "controller": "app\\HighlightsController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.content.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "content",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Highlights-Api",
+            "aliases": [],
+            "controller": "app\\HighlightsController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.content.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "content",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Highlights-CRUD",
+            "aliases": [],
+            "controller": "app\\HighlightsController",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.content.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "content",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Highlights-Cetak",
+            "aliases": [],
+            "controller": "app\\HighlightsController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.content.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "content",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Highlights-XLSX",
+            "aliases": [],
+            "controller": "app\\HighlightsController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.content.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "content",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Inventaris",
+            "aliases": [],
+            "controller": "app\\InventarisController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.inventory.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "inventory",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Inventaris-Api",
+            "aliases": [],
+            "controller": "app\\InventarisController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.inventory.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "inventory",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Inventaris-CRUD",
+            "aliases": [],
+            "controller": "app\\InventarisController",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.inventory.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "inventory",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Inventaris-Cetak",
+            "aliases": [],
+            "controller": "app\\InventarisController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.inventory.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "inventory",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Inventaris-XLSX",
+            "aliases": [],
+            "controller": "app\\InventarisController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.inventory.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "inventory",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "JadwalUmroh",
+            "aliases": [],
+            "controller": "app\\JadwalUmrohController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "JadwalUmroh-Api",
+            "aliases": [],
+            "controller": "app\\JadwalUmrohController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "JadwalUmroh-CRUD",
+            "aliases": [],
+            "controller": "app\\JadwalUmrohController",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "JadwalUmroh-Cetak",
+            "aliases": [],
+            "controller": "app\\JadwalUmrohController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "JadwalUmroh-ForceDelete",
+            "aliases": [],
+            "controller": "app\\JadwalUmrohController",
+            "handler": "ForceDelete",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.schedule.hard_delete",
+            "capability": "delete",
+            "actions": [
+                "delete",
+                "hard-delete"
+            ],
+            "risk": "critical",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin"
+            ]
+        },
+        {
+            "route": "JadwalUmroh-Restore",
+            "aliases": [],
+            "controller": "app\\JadwalUmrohController",
+            "handler": "Restore",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.view",
+            "capability": "restore",
+            "actions": [
+                "restore"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "JadwalUmroh-XLSX",
+            "aliases": [],
+            "controller": "app\\JadwalUmrohController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Laporan",
+            "aliases": [],
+            "controller": "app\\Master",
+            "handler": "Laporan",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.system.unclassified",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "critical",
+            "status": "blocked",
+            "rollout_group": "system",
+            "legacy_roles": []
+        },
+        {
+            "route": "Layout",
+            "aliases": [],
+            "controller": "app\\Master",
+            "handler": "Layout",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.system.unclassified",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "critical",
+            "status": "blocked",
+            "rollout_group": "system",
+            "legacy_roles": []
+        },
+        {
+            "route": "Log",
+            "aliases": [],
+            "controller": "app\\LogController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.audit.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "audit",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Log-Api",
+            "aliases": [],
+            "controller": "app\\LogController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.audit.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "audit",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Log-CRUD",
+            "aliases": [],
+            "controller": "app\\LogController",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.audit.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "audit",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Log-Cetak",
+            "aliases": [],
+            "controller": "app\\LogController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.audit.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "audit",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Log-XLSX",
+            "aliases": [],
+            "controller": "app\\LogController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.audit.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "audit",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Login",
+            "aliases": [],
+            "controller": "app\\Master",
+            "handler": "Login",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "public",
+            "permission": "auth: public",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "system",
+            "legacy_roles": []
+        },
+        {
+            "route": "Logout",
+            "aliases": [],
+            "controller": "app\\Master",
+            "handler": "Logout",
+            "methods": [
+                "GET"
+            ],
+            "response": "redirect",
+            "workspace": "public",
+            "permission": "auth: public",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "system",
+            "legacy_roles": []
+        },
+        {
+            "route": "Master-Anggota",
+            "aliases": [],
+            "controller": "app\\Anggota",
+            "handler": "Index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.member.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "members",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Master-Anggota-CRUD",
+            "aliases": [],
+            "controller": "app\\Anggota",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.member.unclassified",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "critical",
+            "status": "blocked",
+            "rollout_group": "members",
+            "legacy_roles": []
+        },
+        {
+            "route": "Master-Anggota-Cetak",
+            "aliases": [],
+            "controller": "app\\Anggota",
+            "handler": "CetakAll",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.member.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "members",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Master-Anggota-Cetak-All",
+            "aliases": [],
+            "controller": "app\\Anggota",
+            "handler": "CetakAll",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.member.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "members",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Master-Anggota-CetakPendaftaran",
+            "aliases": [],
+            "controller": "app\\Anggota",
+            "handler": "CetakAll",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.member.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "members",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Master-Anggota-Form",
+            "aliases": [],
+            "controller": "app\\Anggota",
+            "handler": "Form",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.member.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "members",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Master-Anggota-Kartu-All",
+            "aliases": [],
+            "controller": "app\\Anggota",
+            "handler": "KartuAll",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.member.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "members",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Master-Anggota-Verifikasi",
+            "aliases": [],
+            "controller": "app\\Anggota",
+            "handler": "Verifikasi",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.member.approve",
+            "capability": "approve",
+            "actions": [
+                "approve"
+            ],
+            "risk": "high",
+            "status": "legacy",
+            "rollout_group": "members",
+            "legacy_roles": [
+                "Admin",
+                "Sekretaris"
+            ]
+        },
+        {
+            "route": "Migration-Web",
+            "aliases": [],
+            "controller": "app\\MigrationWebController",
+            "handler": "Index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.system.migration",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "critical",
+            "status": "legacy",
+            "rollout_group": "system",
+            "legacy_roles": [
+                "Admin"
+            ]
+        },
+        {
+            "route": "Migration-Web-Backup",
+            "aliases": [],
+            "controller": "app\\MigrationWebController",
+            "handler": "Backup",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.system.migration",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "critical",
+            "status": "legacy",
+            "rollout_group": "system",
+            "legacy_roles": [
+                "Admin"
+            ]
+        },
+        {
+            "route": "Migration-Web-Backup-Download",
+            "aliases": [],
+            "controller": "app\\MigrationWebController",
+            "handler": "Download",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.system.migration",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "critical",
+            "status": "legacy",
+            "rollout_group": "system",
+            "legacy_roles": [
+                "Admin"
+            ]
+        },
+        {
+            "route": "Migration-Web-Debug",
+            "aliases": [],
+            "controller": "app\\MigrationWebController",
+            "handler": "Debug",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.system.migration",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "critical",
+            "status": "legacy",
+            "rollout_group": "system",
+            "legacy_roles": [
+                "Admin"
+            ]
+        },
+        {
+            "route": "Migration-Web-Import-Preview",
+            "aliases": [],
+            "controller": "app\\MigrationWebController",
+            "handler": "PreviewSalaryProposal",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.system.migration",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "critical",
+            "status": "legacy",
+            "rollout_group": "system",
+            "legacy_roles": [
+                "Admin"
+            ]
+        },
+        {
+            "route": "Migration-Web-Restore",
+            "aliases": [],
+            "controller": "app\\MigrationWebController",
+            "handler": "Restore",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.system.migration",
+            "capability": "restore",
+            "actions": [
+                "restore"
+            ],
+            "risk": "critical",
+            "status": "legacy",
+            "rollout_group": "system",
+            "legacy_roles": [
+                "Admin"
+            ]
+        },
+        {
+            "route": "Migration-Web-Rollback",
+            "aliases": [],
+            "controller": "app\\MigrationWebController",
+            "handler": "Rollback",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.system.migration",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "critical",
+            "status": "legacy",
+            "rollout_group": "system",
+            "legacy_roles": [
+                "Admin"
+            ]
+        },
+        {
+            "route": "Migration-Web-Run",
+            "aliases": [],
+            "controller": "app\\MigrationWebController",
+            "handler": "Run",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.system.migration",
+            "capability": "update",
+            "actions": [
+                "update"
+            ],
+            "risk": "critical",
+            "status": "legacy",
+            "rollout_group": "system",
+            "legacy_roles": [
+                "Admin"
+            ]
+        },
+        {
+            "route": "NotulenRapatAnggota",
+            "aliases": [],
+            "controller": "app\\NotulenRapatAnggotaController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.governance.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "meetings",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "NotulenRapatAnggota-Api",
+            "aliases": [],
+            "controller": "app\\NotulenRapatAnggotaController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.governance.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "meetings",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "NotulenRapatAnggota-CRUD",
+            "aliases": [],
+            "controller": "app\\NotulenRapatAnggotaController",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.governance.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "meetings",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "NotulenRapatAnggota-Cetak",
+            "aliases": [],
+            "controller": "app\\NotulenRapatAnggotaController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.governance.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "meetings",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "NotulenRapatAnggota-XLSX",
+            "aliases": [],
+            "controller": "app\\NotulenRapatAnggotaController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.governance.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "meetings",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "NotulenRapatPengawas",
+            "aliases": [],
+            "controller": "app\\NotulenRapatPengawasController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.governance.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "meetings",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "NotulenRapatPengawas-Api",
+            "aliases": [],
+            "controller": "app\\NotulenRapatPengawasController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.governance.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "meetings",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "NotulenRapatPengawas-CRUD",
+            "aliases": [],
+            "controller": "app\\NotulenRapatPengawasController",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.governance.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "meetings",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "NotulenRapatPengawas-Cetak",
+            "aliases": [],
+            "controller": "app\\NotulenRapatPengawasController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.governance.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "meetings",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "NotulenRapatPengawas-XLSX",
+            "aliases": [],
+            "controller": "app\\NotulenRapatPengawasController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.governance.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "meetings",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "NotulenRapatPengurus",
+            "aliases": [],
+            "controller": "app\\NotulenRapatPengurusController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.governance.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "meetings",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "NotulenRapatPengurus-Api",
+            "aliases": [],
+            "controller": "app\\NotulenRapatPengurusController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.governance.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "meetings",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "NotulenRapatPengurus-CRUD",
+            "aliases": [],
+            "controller": "app\\NotulenRapatPengurusController",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.governance.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "meetings",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "NotulenRapatPengurus-Cetak",
+            "aliases": [],
+            "controller": "app\\NotulenRapatPengurusController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.governance.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "meetings",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "NotulenRapatPengurus-XLSX",
+            "aliases": [],
+            "controller": "app\\NotulenRapatPengurusController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.governance.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "meetings",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "OTPLogin",
+            "aliases": [],
+            "controller": "app\\Master",
+            "handler": "OTPLogin",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "public",
+            "permission": "auth: public",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "system",
+            "legacy_roles": []
+        },
+        {
+            "route": "PaketUmroh",
+            "aliases": [],
+            "controller": "app\\PaketUmrohController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "PaketUmroh-Api",
+            "aliases": [],
+            "controller": "app\\PaketUmrohController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "PaketUmroh-Brosur",
+            "aliases": [],
+            "controller": "app\\PaketUmrohController",
+            "handler": "Brosur",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.brochure.view",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "PaketUmroh-CRUD",
+            "aliases": [],
+            "controller": "app\\PaketUmrohController",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "PaketUmroh-Cetak",
+            "aliases": [],
+            "controller": "app\\PaketUmrohController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "PaketUmroh-ForceDelete",
+            "aliases": [],
+            "controller": "app\\PaketUmrohController",
+            "handler": "ForceDelete",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.package.hard_delete",
+            "capability": "delete",
+            "actions": [
+                "delete",
+                "hard-delete"
+            ],
+            "risk": "critical",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin"
+            ]
+        },
+        {
+            "route": "PaketUmroh-Restore",
+            "aliases": [],
+            "controller": "app\\PaketUmrohController",
+            "handler": "Restore",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.view",
+            "capability": "restore",
+            "actions": [
+                "restore"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "PaketUmroh-XLSX",
+            "aliases": [],
+            "controller": "app\\PaketUmrohController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Pegawai",
+            "aliases": [],
+            "controller": "app\\PegawaiController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.people.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "people",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Pegawai-Api",
+            "aliases": [],
+            "controller": "app\\PegawaiController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.people.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "people",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Pegawai-CRUD",
+            "aliases": [],
+            "controller": "app\\PegawaiController",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.people.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "people",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Pegawai-Cetak",
+            "aliases": [],
+            "controller": "app\\PegawaiController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.people.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "people",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Pegawai-XLSX",
+            "aliases": [],
+            "controller": "app\\PegawaiController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.people.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "people",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Pengaturan",
+            "aliases": [],
+            "controller": "app\\Master",
+            "handler": "Pengaturan",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.settings.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "settings",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Pengawas",
+            "aliases": [],
+            "controller": "app\\PengawasController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.governance.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Pengawas-Api",
+            "aliases": [],
+            "controller": "app\\PengawasController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.governance.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Pengawas-CRUD",
+            "aliases": [],
+            "controller": "app\\PengawasController",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.governance.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Pengawas-Cetak",
+            "aliases": [],
+            "controller": "app\\PengawasController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.governance.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Pengawas-XLSX",
+            "aliases": [],
+            "controller": "app\\PengawasController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.governance.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Pengurus",
+            "aliases": [],
+            "controller": "app\\PengurusController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.governance.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Pengurus-Api",
+            "aliases": [],
+            "controller": "app\\PengurusController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.governance.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Pengurus-CRUD",
+            "aliases": [],
+            "controller": "app\\PengurusController",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.governance.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Pengurus-Cetak",
+            "aliases": [],
+            "controller": "app\\PengurusController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.governance.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Pengurus-XLSX",
+            "aliases": [],
+            "controller": "app\\PengurusController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.governance.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "governance",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Profil",
+            "aliases": [],
+            "controller": "app\\Anggota",
+            "handler": "Profil",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.member.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "profile",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Profil-Update",
+            "aliases": [],
+            "controller": "app\\Anggota",
+            "handler": "Profil",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.member.manage",
+            "capability": "update",
+            "actions": [
+                "update"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "profile",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Proses-Upload",
+            "aliases": [],
+            "controller": "app\\Upload",
+            "handler": "ProsesUpload",
+            "methods": [
+                "POST"
+            ],
+            "response": "redirect",
+            "workspace": "cooperative",
+            "permission": "coop.data_import.manage",
+            "capability": "create",
+            "actions": [
+                "create"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "upload",
+            "legacy_roles": [
+                "Admin",
+                "Sekretaris"
+            ]
+        },
+        {
+            "route": "ProsesLogin",
+            "aliases": [],
+            "controller": "app\\Master",
+            "handler": "ProsesLogin",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "public",
+            "permission": "auth: public",
+            "capability": "update",
+            "actions": [
+                "update"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "system",
+            "legacy_roles": []
+        },
+        {
+            "route": "Rapat",
+            "aliases": [],
+            "controller": "app\\Master",
+            "handler": "Coming",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.governance.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "meetings",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "RapatPengawas",
+            "aliases": [],
+            "controller": "app\\Master",
+            "handler": "Coming",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.governance.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "meetings",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "RapatPengurus",
+            "aliases": [],
+            "controller": "app\\Master",
+            "handler": "Coming",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.governance.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "meetings",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "ReSentOpt",
+            "aliases": [],
+            "controller": "app\\Master",
+            "handler": "ReSentOpt",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "public",
+            "permission": "auth: public",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "system",
+            "legacy_roles": []
+        },
+        {
+            "route": "ResetPass",
+            "aliases": [],
+            "controller": "app\\Master",
+            "handler": "ResetPass",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "public",
+            "permission": "auth: public",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "system",
+            "legacy_roles": []
+        },
+        {
+            "route": "SHU",
+            "aliases": [],
+            "controller": "app\\SHUController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.shu.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "shu",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "SHU-Api",
+            "aliases": [],
+            "controller": "app\\SHUController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.shu.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "shu",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "SHU-CRUD",
+            "aliases": [],
+            "controller": "app\\SHUController",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.shu.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "shu",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "SHU-Cetak",
+            "aliases": [],
+            "controller": "app\\SHUController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.shu.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "shu",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "SHU-XLSX",
+            "aliases": [],
+            "controller": "app\\SHUController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.shu.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "shu",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "SaranAnggota",
+            "aliases": [],
+            "controller": "app\\SaranAnggotaController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.feedback.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "feedback",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "SaranAnggota-Api",
+            "aliases": [],
+            "controller": "app\\SaranAnggotaController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.feedback.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "feedback",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Anggota",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "SaranAnggota-CRUD",
+            "aliases": [],
+            "controller": "app\\SaranAnggotaController",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.feedback.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "feedback",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "SaranAnggota-Cetak",
+            "aliases": [],
+            "controller": "app\\SaranAnggotaController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.feedback.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "feedback",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "SaranAnggota-XLSX",
+            "aliases": [],
+            "controller": "app\\SaranAnggotaController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.feedback.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "feedback",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "SearchBank",
+            "aliases": [],
+            "controller": "app\\Master",
+            "handler": "SearchBank",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "public",
+            "permission": "auth: public",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "system",
+            "legacy_roles": []
+        },
+        {
+            "route": "Sessions",
+            "aliases": [],
+            "controller": "app\\SessionsController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.session.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "session",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Anggota",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Sessions-Api",
+            "aliases": [],
+            "controller": "app\\SessionsController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.session.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "session",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Anggota",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Sessions-Delete",
+            "aliases": [],
+            "controller": "app\\SessionsController",
+            "handler": "Delete",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.session.delete",
+            "capability": "delete",
+            "actions": [
+                "delete"
+            ],
+            "risk": "high",
+            "status": "legacy",
+            "rollout_group": "session",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Anggota",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Simpanan",
+            "aliases": [],
+            "controller": "app\\SimpananController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.savings.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "savings",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Simpanan-Api",
+            "aliases": [],
+            "controller": "app\\SimpananController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.savings.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "savings",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Anggota",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Simpanan-CRUD",
+            "aliases": [],
+            "controller": "app\\SimpananController",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.savings.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "savings",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Simpanan-Cetak",
+            "aliases": [],
+            "controller": "app\\SimpananController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.savings.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "savings",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Simpanan-HapusTahun",
+            "aliases": [],
+            "controller": "app\\SimpananController",
+            "handler": "HapusTahun",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.savings.delete",
+            "capability": "delete",
+            "actions": [
+                "delete"
+            ],
+            "risk": "high",
+            "status": "legacy",
+            "rollout_group": "savings",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Simpanan-MassAdd",
+            "aliases": [],
+            "controller": "app\\SimpananController",
+            "handler": "MassAdd",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.savings.manage",
+            "capability": "create",
+            "actions": [
+                "create"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "savings",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Simpanan-MassDelete",
+            "aliases": [],
+            "controller": "app\\SimpananController",
+            "handler": "MassDelete",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.savings.delete",
+            "capability": "delete",
+            "actions": [
+                "delete"
+            ],
+            "risk": "high",
+            "status": "legacy",
+            "rollout_group": "savings",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "Simpanan-XLSX",
+            "aliases": [],
+            "controller": "app\\SimpananController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.savings.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "savings",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "SuratKuasaOnline",
+            "aliases": [],
+            "controller": "app\\SuratKuasaOnlineController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.proxy.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "proxy",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "SuratKuasaOnline-Api",
+            "aliases": [],
+            "controller": "app\\SuratKuasaOnlineController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.proxy.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "proxy",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "SuratKuasaOnline-CRUD",
+            "aliases": [],
+            "controller": "app\\SuratKuasaOnlineController",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.proxy.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "proxy",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "SuratKuasaOnline-Cetak",
+            "aliases": [],
+            "controller": "app\\SuratKuasaOnlineController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.proxy.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "proxy",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "SuratKuasaOnline-HapusAll",
+            "aliases": [],
+            "controller": "app\\SuratKuasaOnlineController",
+            "handler": "HapusAll",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.proxy.delete",
+            "capability": "delete",
+            "actions": [
+                "delete"
+            ],
+            "risk": "high",
+            "status": "legacy",
+            "rollout_group": "proxy",
+            "legacy_roles": [
+                "Admin"
+            ]
+        },
+        {
+            "route": "SuratKuasaOnline-XLSX",
+            "aliases": [],
+            "controller": "app\\SuratKuasaOnlineController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "download",
+            "workspace": "cooperative",
+            "permission": "coop.proxy.export",
+            "capability": "export",
+            "actions": [
+                "export"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "proxy",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "TabunganUmroh",
+            "aliases": [],
+            "controller": "app\\TabunganUmrohController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "TabunganUmroh-Api",
+            "aliases": [],
+            "controller": "app\\TabunganUmrohController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "TabunganUmroh-Komit",
+            "aliases": [],
+            "controller": "app\\TabunganUmrohController",
+            "handler": "Komit",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.member.manage",
+            "capability": "update",
+            "actions": [
+                "update"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "TabunganUmroh-Progres",
+            "aliases": [],
+            "controller": "app\\TabunganUmrohController",
+            "handler": "Progress",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "TabunganUmroh-Tiket",
+            "aliases": [],
+            "controller": "app\\TabunganUmrohController",
+            "handler": "TiketStore",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.member.manage",
+            "capability": "update",
+            "actions": [
+                "update"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "TabunganUmroh-Tiket-Approval",
+            "aliases": [],
+            "controller": "app\\TabunganUmrohController",
+            "handler": "TiketApproval",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.member.approve",
+            "capability": "approve",
+            "actions": [
+                "approve"
+            ],
+            "risk": "high",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "TabunganUmroh-Tiket-Detail",
+            "aliases": [],
+            "controller": "app\\TabunganUmrohController",
+            "handler": "TiketDetail",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.member.view",
+            "capability": "update",
+            "actions": [
+                "update"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "TabunganUmroh-Tiket-Pesan",
+            "aliases": [],
+            "controller": "app\\TabunganUmrohController",
+            "handler": "TiketPesan",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.member.view",
+            "capability": "update",
+            "actions": [
+                "update"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "TabunganUmrohAdmin",
+            "aliases": [],
+            "controller": "app\\TabunganUmrohAdminController",
+            "handler": "index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "TabunganUmrohAdmin-Api",
+            "aliases": [],
+            "controller": "app\\TabunganUmrohAdminController",
+            "handler": "indexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "TabunganUmrohAdmin-Mutasi",
+            "aliases": [],
+            "controller": "app\\TabunganUmrohAdminController",
+            "handler": "MutasiApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "TabunganUmrohAdmin-Setoran",
+            "aliases": [],
+            "controller": "app\\TabunganUmrohAdminController",
+            "handler": "Setoran",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.manage",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "TabunganUmrohAdmin-Status",
+            "aliases": [],
+            "controller": "app\\TabunganUmrohAdminController",
+            "handler": "Status",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.manage",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "TabunganUmrohAdmin-Tiket",
+            "aliases": [],
+            "controller": "app\\TabunganUmrohAdminController",
+            "handler": "TiketList",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.manage",
+            "capability": "update",
+            "actions": [
+                "update"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "TabunganUmrohAdmin-Tiket-Detail",
+            "aliases": [],
+            "controller": "app\\TabunganUmrohAdminController",
+            "handler": "TiketDetail",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.manage",
+            "capability": "update",
+            "actions": [
+                "update"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "TabunganUmrohAdmin-Tiket-Pesan",
+            "aliases": [],
+            "controller": "app\\TabunganUmrohAdminController",
+            "handler": "TiketPesan",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.manage",
+            "capability": "update",
+            "actions": [
+                "update"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "TabunganUmrohAdmin-Tiket-Proses",
+            "aliases": [],
+            "controller": "app\\TabunganUmrohAdminController",
+            "handler": "TiketProses",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.umroh.manage",
+            "capability": "update",
+            "actions": [
+                "update"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "umroh",
+            "legacy_roles": [
+                "Admin",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "TokenReset",
+            "aliases": [],
+            "controller": "app\\Master",
+            "handler": "TokenReset",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "public",
+            "permission": "auth: public",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "system",
+            "legacy_roles": []
+        },
+        {
+            "route": "Upload-data",
+            "aliases": [],
+            "controller": "app\\Upload",
+            "handler": "Index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "cooperative",
+            "permission": "coop.data_import.manage",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "upload",
+            "legacy_roles": [
+                "Admin",
+                "Sekretaris"
+            ]
+        },
+        {
+            "route": "User-CRUD",
+            "aliases": [],
+            "controller": "app\\Anggota",
+            "handler": "CRUD",
+            "methods": [
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.member.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "delete"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "members",
+            "legacy_roles": [
+                "Admin",
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas",
+                "Manajemen"
+            ]
+        },
+        {
+            "route": "SuratKuasaOnline-AdminCampaigns",
+            "aliases": [],
+            "controller": "app\\SuratKuasaOnlineController",
+            "handler": "AdminCampaignsApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.proxy.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "proxy",
+            "legacy_roles": [
+                "Admin"
+            ]
+        },
+        {
+            "route": "SuratKuasaOnline-AdminCampaigns-Write",
+            "aliases": [],
+            "controller": "app\\SuratKuasaOnlineController",
+            "handler": "AdminCampaignsWrite",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.proxy.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "archive",
+                "delete"
+            ],
+            "risk": "high",
+            "status": "legacy",
+            "rollout_group": "proxy",
+            "legacy_roles": [
+                "Admin"
+            ]
+        },
+        {
+            "route": "SuratKuasaOnline-AdminMeetingTypes",
+            "aliases": [],
+            "controller": "app\\SuratKuasaOnlineController",
+            "handler": "AdminMeetingTypesApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.proxy.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "low",
+            "status": "legacy",
+            "rollout_group": "proxy",
+            "legacy_roles": [
+                "Admin"
+            ]
+        },
+        {
+            "route": "SuratKuasaOnline-AdminMeetingTypes-Write",
+            "aliases": [],
+            "controller": "app\\SuratKuasaOnlineController",
+            "handler": "AdminMeetingTypesWrite",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.proxy.manage",
+            "capability": "update",
+            "actions": [
+                "create",
+                "update",
+                "archive",
+                "delete"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "proxy",
+            "legacy_roles": [
+                "Admin"
+            ]
+        },
+        {
+            "route": "SuratKuasaOnline-AdminAudit",
+            "aliases": [],
+            "controller": "app\\SuratKuasaOnlineController",
+            "handler": "AdminAuditApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.proxy.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "proxy",
+            "legacy_roles": [
+                "Admin"
+            ]
+        },
+        {
+            "route": "SuratKuasaOnline-MemberCampaigns",
+            "aliases": [],
+            "controller": "app\\SuratKuasaOnlineController",
+            "handler": "MemberCampaignsApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.proxy.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "proxy",
+            "legacy_roles": [
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas"
+            ]
+        },
+        {
+            "route": "SuratKuasaOnline-MemberHistory",
+            "aliases": [],
+            "controller": "app\\SuratKuasaOnlineController",
+            "handler": "MemberHistoryApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.proxy.view",
+            "capability": "view",
+            "actions": [
+                "view"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "proxy",
+            "legacy_roles": [
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas"
+            ]
+        },
+        {
+            "route": "SuratKuasaOnline-MemberApprove",
+            "aliases": [],
+            "controller": "app\\SuratKuasaOnlineController",
+            "handler": "MemberApprove",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "cooperative",
+            "permission": "coop.proxy.manage",
+            "capability": "update",
+            "actions": [
+                "update"
+            ],
+            "risk": "medium",
+            "status": "legacy",
+            "rollout_group": "proxy",
+            "legacy_roles": [
+                "Anggota",
+                "Ketua",
+                "Wakil Ketua",
+                "Sekretaris",
+                "Bendahara I",
+                "Bendahara II",
+                "Pengawas"
+            ]
+        }
+    ]
+}

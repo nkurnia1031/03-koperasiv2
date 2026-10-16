@@ -19,6 +19,7 @@ final class ApprovalDecisionSynchronizationDatabaseTest extends TestCase
     private ?int $requesterId = null;
     private ?int $approverId = null;
     private ?int $employeeId = null;
+    private bool $createdSuperAdminWhitelistFixtureTable = false;
 
     /** @var list<int> */
     private array $approvalIds = [];
@@ -38,6 +39,28 @@ final class ApprovalDecisionSynchronizationDatabaseTest extends TestCase
             self::markTestSkipped('Database testing_db atau migration HRD belum tersedia: ' . $exception->getMessage());
         }
 
+        try {
+            $this->connection->run('SELECT 1 FROM hr_superadmin_whitelist LIMIT 1');
+        } catch (\Throwable) {
+            try {
+                $this->connection->run(<<<'SQL'
+CREATE TABLE hr_superadmin_whitelist (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    nomorPekerja VARCHAR(64) NOT NULL UNIQUE,
+    idAnggota BIGINT NULL,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    created_by BIGINT NULL,
+    created_at DATETIME NOT NULL,
+    revoked_by BIGINT NULL,
+    revoked_at DATETIME NULL
+) ENGINE=InnoDB
+SQL);
+                $this->createdSuperAdminWhitelistFixtureTable = true;
+            } catch (\Throwable $exception) {
+                self::markTestSkipped('Fixture superadmin whitelist tidak dapat disiapkan: ' . $exception->getMessage());
+            }
+        }
+
         $suffix = strtoupper(bin2hex(random_bytes(5)));
         $this->requesterId = $this->createAccount('Pemohon ' . $suffix, 'REQ-' . $suffix, 'Karyawan');
         $this->approverId = $this->createAccount('Approver ' . $suffix, 'APR-' . $suffix, 'Admin');
@@ -49,11 +72,13 @@ final class ApprovalDecisionSynchronizationDatabaseTest extends TestCase
             'join_date' => '2026-01-01',
         ]);
         $this->employeeId = (int) $this->connection->lastInsertId();
-        $this->connection->run(
-            "INSERT INTO hr_account_roles (idAnggota, role_id, effective_from)
-             SELECT ?, id, '2026-01-01' FROM hr_roles WHERE code='super_admin'",
-            $this->approverId
-        );
+        $approver = $this->row('SELECT nomorPekerja FROM anggota WHERE idAnggota=?', $this->approverId);
+        $this->connection->insert('hr_superadmin_whitelist', [
+            'nomorPekerja' => $approver->nomorPekerja,
+            'idAnggota' => $this->approverId,
+            'is_active' => 1,
+            'created_at' => date('Y-m-d H:i:s'),
+        ]);
         $this->workflow = WorkflowServiceFactory::make($this->connection);
     }
 
@@ -88,9 +113,13 @@ final class ApprovalDecisionSynchronizationDatabaseTest extends TestCase
                 $this->connection->delete('hr_employees', ['id' => $this->employeeId]);
             }
             foreach (array_filter([$this->requesterId, $this->approverId]) as $accountId) {
+                $this->connection->delete('hr_superadmin_whitelist', ['idAnggota' => $accountId]);
                 $this->connection->delete('hr_notifications', ['recipient_id' => $accountId]);
                 $this->connection->delete('hr_account_roles', ['idAnggota' => $accountId]);
                 $this->connection->delete('anggota', ['idAnggota' => $accountId]);
+            }
+            if ($this->createdSuperAdminWhitelistFixtureTable) {
+                $this->connection->run('DROP TABLE hr_superadmin_whitelist');
             }
         }
         parent::tearDown();
