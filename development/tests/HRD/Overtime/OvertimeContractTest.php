@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\HRD\Overtime;
 
 use app\HRD\Kernel\ModuleRegistry;
-use app\Access\Kernel\AccessRouteCatalog;
 use PHPUnit\Framework\TestCase;
+use router\RouteRegistry;
 
 final class OvertimeContractTest extends TestCase
 {
@@ -66,8 +66,9 @@ final class OvertimeContractTest extends TestCase
 
     public function testManagementDocumentRouteUsesManagementPermissionInRuntimeCatalog(): void
     {
-        $metadata = (new AccessRouteCatalog())->forRoute('HRD-Overtime-Management-Pdf');
+        $metadata = $this->registry()->resolve('HRD-Overtime-Management-Pdf');
 
+        self::assertIsArray($metadata);
         self::assertSame(['GET'], $metadata['methods']);
         self::assertSame('html', $metadata['response']);
         self::assertSame('hrd.overtime.manage', $metadata['permission']);
@@ -76,12 +77,18 @@ final class OvertimeContractTest extends TestCase
 
     public function testManagementExcelRouteUsesManagerPermissionAndFileResponse(): void
     {
-        $metadata = (new AccessRouteCatalog())->forRoute('HRD-Overtime-Management-XLSX');
+        $metadata = $this->registry()->resolve('HRD-Overtime-Management-XLSX');
 
+        self::assertIsArray($metadata);
         self::assertSame(['GET'], $metadata['methods']);
         self::assertSame('file', $metadata['response']);
         self::assertSame('hrd.overtime.manage', $metadata['permission']);
         self::assertSame('migrated', $metadata['status']);
+    }
+
+    private function registry(): RouteRegistry
+    {
+        return new RouteRegistry(require dirname(__DIR__, 4) . '/router/routes.php');
     }
 
     public function testOvertimeDocumentUsesCooperativeLetterheadAndSelectedJustificationState(): void

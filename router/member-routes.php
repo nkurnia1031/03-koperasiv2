@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 /**
- * Incremental member route migration.
+ * Cooperative member route definitions included by the root registry.
  *
- * These definitions are consumed by the root dispatcher before any legacy
- * handler can run. Routes not listed here continue through Link.php until the
- * remaining application routes move into the root router.
+ * These routes are combined with the other workspace definitions in
+ * /router/routes.php and pass through the same dispatcher and authorization
+ * middleware. No legacy route fallback is available.
  *
  * @return list<array<string, mixed>>
  */

@@ -86,38 +86,15 @@ final class SuperAdminBootstrapAccessTest extends TestCase
         self::assertFalse((new SuperAdminResolver($connection))->canUseMigrationAsBootstrapAdmin(10));
     }
 
-    public function testMigrationPermissionUsesBootstrapAdminOnlyForMigrationPermission(): void
+    public function testMigrationPermissionBootstrapExceptionIsScopedToMigrationPermission(): void
     {
         $connection = new SuperAdminBootstrapFakeConnection();
         $connection->accounts = [
             ['idAnggota' => 10, 'nomorPekerja' => '100010', 'level' => 'Admin', 'login_status' => 'active'],
         ];
-        $originalEnv = $_ENV['ACCESS_DYNAMIC_AUTHORIZATION'] ?? null;
-        $originalServer = $_SERVER['ACCESS_DYNAMIC_AUTHORIZATION'] ?? null;
-        $originalProcess = getenv('ACCESS_DYNAMIC_AUTHORIZATION');
-        $_ENV['ACCESS_DYNAMIC_AUTHORIZATION'] = 'true';
-
-        try {
-            $gate = new AccessPermissionGate($connection);
-            self::assertTrue($gate->allows(10, 'coop.system.migration'));
-            self::assertFalse($gate->allows(10, 'coop.members.view'));
-        } finally {
-            if ($originalEnv === null) {
-                unset($_ENV['ACCESS_DYNAMIC_AUTHORIZATION']);
-            } else {
-                $_ENV['ACCESS_DYNAMIC_AUTHORIZATION'] = $originalEnv;
-            }
-            if ($originalServer === null) {
-                unset($_SERVER['ACCESS_DYNAMIC_AUTHORIZATION']);
-            } else {
-                $_SERVER['ACCESS_DYNAMIC_AUTHORIZATION'] = $originalServer;
-            }
-            if ($originalProcess === false) {
-                putenv('ACCESS_DYNAMIC_AUTHORIZATION');
-            } else {
-                putenv('ACCESS_DYNAMIC_AUTHORIZATION=' . $originalProcess);
-            }
-        }
+        $gate = new AccessPermissionGate($connection);
+        self::assertTrue($gate->allows(10, 'coop.system.migration'));
+        self::assertFalse($gate->allows(10, 'coop.members.view'));
     }
 
     public function testCentralRouterEvaluatorAllowsSuperAdminUnknownPermissionCode(): void

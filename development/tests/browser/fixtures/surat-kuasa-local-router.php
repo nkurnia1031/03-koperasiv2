@@ -44,12 +44,6 @@ foreach (['DB_NAME', 'DB_USER', 'DB_PASS'] as $key) {
         $_ENV[$key] = $value;
     }
 }
-$_ENV['ACCESS_DYNAMIC_GROUPS'] = '';
-$_SERVER['ACCESS_DYNAMIC_GROUPS'] = '';
-putenv('ACCESS_DYNAMIC_GROUPS=');
-$_ENV['ACCESS_DYNAMIC_AUTHORIZATION'] = 'false';
-$_SERVER['ACCESS_DYNAMIC_AUTHORIZATION'] = 'false';
-putenv('ACCESS_DYNAMIC_AUTHORIZATION=false');
 $scheme = (string) ($_SERVER['REQUEST_SCHEME'] ?? 'http');
 $host = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
 $_ENV['baseURL'] = $scheme . '://' . $host . '/';

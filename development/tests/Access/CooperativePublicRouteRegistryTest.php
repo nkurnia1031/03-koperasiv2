@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Access;
 
-use app\Access\AccessConfig;
-use app\Access\Kernel\AccessRouteCatalog;
 use app\Access\PermissionCatalog;
 use app\HRD\Contracts\PermissionGate;
 use PHPUnit\Framework\TestCase;
@@ -125,47 +123,36 @@ final class CooperativePublicRouteRegistryTest extends TestCase
         }
     }
 
-    public function testLinkIsOnlyAHandlerBridgeForRootRoutes(): void
+    public function testLegacyDispatchAndAuthorizationAdaptersAreRemoved(): void
     {
         $root = dirname(__DIR__, 3);
-        $definitions = require $root . '/router/routes.php';
-        $route = [];
-        require $root . '/Link.php';
-
-        $expected = [];
-        foreach ($definitions as $definition) {
-            [$class, $method] = explode('::', $definition['handler'], 2);
-            $legacyShape = ['class' => $class, '@' => $method];
-            $expected[$definition['route']] = $legacyShape;
-            foreach (($definition['aliases'] ?? []) as $alias) {
-                $expected[$alias] = $legacyShape;
-            }
+        foreach ([
+            '/Link.php',
+            '/app/Access/AccessConfig.php',
+            '/app/Access/Http/AccessRouteGuard.php',
+            '/app/Access/Kernel/AccessRouteCatalog.php',
+        ] as $relativePath) {
+            self::assertFileDoesNotExist($root . $relativePath, $relativePath . ' is obsolete after Auth-6.');
         }
 
-        ksort($expected, SORT_STRING);
-        ksort($route, SORT_STRING);
-        self::assertSame($expected, $route);
-        foreach ($route as $name => $handler) {
-            self::assertArrayNotHasKey('akses', $handler, $name . ' bridge must not define policy');
-        }
+        $bootstrap = file_get_contents($root . '/index.php');
+        self::assertIsString($bootstrap);
+        self::assertStringContainsString('new router\\RouteRegistry', $bootstrap);
+        self::assertStringContainsString('new router\\Authorization\\AuthorizationMiddleware', $bootstrap);
+        self::assertStringNotContainsString('AccessRouteGuard', $bootstrap);
     }
 
-    public function testRootRoutesRemainBehindTheCentralGateWithoutRolloutFlags(): void
+    public function testRoleUiPermissionCatalogProjectsPermissionsFromTheRootRegistry(): void
     {
-        putenv('ACCESS_DYNAMIC_AUTHORIZATION=false');
-        putenv('ACCESS_DYNAMIC_GROUPS=');
         $root = dirname(__DIR__, 3);
         $definitions = require $root . '/router/routes.php';
-        $catalog = new AccessRouteCatalog();
+        $registry = new RouteRegistry($definitions);
 
         foreach ($definitions as $definition) {
             $name = (string) $definition['route'];
-            $metadata = $catalog->forRoute($name);
-            self::assertSame('router/routes.php', $metadata['source'], $name);
-            self::assertTrue(AccessConfig::shouldGuardRoute($name), $name);
+            self::assertSame($definition['handler'], $registry->resolve($name)['handler'] ?? null, $name);
             foreach (($definition['aliases'] ?? []) as $alias) {
-                self::assertSame('router/routes.php', $catalog->forRoute($alias)['source'], $alias);
-                self::assertTrue(AccessConfig::shouldGuardRoute($alias), $alias);
+                self::assertSame($name, $registry->resolve($alias)['route'] ?? null, $alias);
             }
         }
     }
