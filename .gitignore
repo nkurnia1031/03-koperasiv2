@@ -3,6 +3,13 @@
 /cache
 /graphify-out
 
+# Local agent/editor setup and Graphify project state
+/AGENTS.md
+/.agents/
+/.codex/
+/.vscode/
+/.graphifyignore
+
 # Browser test runtime state (cookies, local/session storage, traces, screenshots)
 /development/tests/browser/.auth/
 /development/tests/browser/artifacts/
@@ -15,6 +22,7 @@
 /development/archive/
 /development/database/2023_03_koperasi_hartas.sql
 /development/scratch/
+/development/Rencana/temp/
 **/__pycache__/
 
 # Graphify local-only state
