@@ -31,13 +31,12 @@ final class IdentityController extends HrdController
     {
         $db = DB::con();
         $repository = new IdentityRepository($db);
-        $admin = SessionAdmin::fromSession($session);
         $canManageEmployees = (new RbacPermissionGate($db))->allows($this->actorId($session), 'hrd.employee.manage');
         return [
             'employees' => $repository->listEmployees(),
             'lookups' => $repository->organizationLookups(),
             'canManageEmployees' => $canManageEmployees,
-            'canLoginAsEmployee' => $canManageEmployees && $admin !== null && strcasecmp((string) ($admin->level ?? ''), 'Admin') === 0,
+            'canLoginAsEmployee' => $canManageEmployees,
         ];
     }
 

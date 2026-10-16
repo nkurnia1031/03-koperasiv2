@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Phinx\Migration\AbstractMigration;
+use router\RouteRegistry;
 
 final class AccessUmrohPermissionScopes extends AbstractMigration
 {
@@ -97,24 +98,19 @@ final class AccessUmrohPermissionScopes extends AbstractMigration
 
     private function seedRoutePermissions(): void
     {
-        $matrixPath = dirname(__DIR__, 2) . '/app/Access/route-permission-matrix.php';
-        if (!is_file($matrixPath)) {
-            throw new RuntimeException('Katalog route-permission Umroh tidak ditemukan.');
+        $routePath = dirname(__DIR__, 2) . '/router/routes.php';
+        if (!is_file($routePath)) {
+            throw new RuntimeException('Registry route-permission Umroh tidak ditemukan.');
         }
 
-        $matrix = require $matrixPath;
-        foreach (($matrix['routes'] ?? []) as $route) {
-            $permission = is_array($route) ? ($route['permission'] ?? null) : null;
+        $routes = (new RouteRegistry(require $routePath))->all();
+        foreach ($routes as $route) {
+            $permission = $route['permission'] ?? null;
             if (!is_string($permission) || !array_key_exists($permission, self::PERMISSIONS)) {
                 continue;
             }
 
-            foreach (($route['legacy_roles'] ?? []) as $legacyRole) {
-                $roleCode = $this->roleCodeForLegacy((string) $legacyRole);
-                if ($roleCode === null) {
-                    continue;
-                }
-
+            foreach (($route['default_role_codes'] ?? []) as $roleCode) {
                 $this->execute(
                     'INSERT IGNORE INTO hr_role_permissions (role_id, permission_id)
                      SELECT r.id, p.id FROM hr_roles r CROSS JOIN hr_permissions p
@@ -136,20 +132,4 @@ final class AccessUmrohPermissionScopes extends AbstractMigration
         );
     }
 
-    private function roleCodeForLegacy(string $legacyRole): ?string
-    {
-        return match (strtolower(trim($legacyRole))) {
-            'admin' => 'cooperative_admin',
-            'ketua' => 'cooperative_ketua',
-            'wakil ketua' => 'cooperative_wakil_ketua',
-            'sekretaris' => 'cooperative_sekretaris',
-            'bendahara i' => 'cooperative_bendahara_1',
-            'bendahara ii' => 'cooperative_bendahara_2',
-            'bendahara' => 'cooperative_bendahara',
-            'pengawas' => 'cooperative_pengawas',
-            'manajemen', 'management' => 'cooperative_management',
-            'anggota' => 'cooperative_member',
-            default => null,
-        };
-    }
 }

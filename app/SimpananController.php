@@ -2,6 +2,7 @@
 
 namespace app;
 
+use app\Access\AccessPermissionGate;
 use app\Model\Simpanan;
 use app\Model\AnggotaNew;
 use app\Model\Settings;
@@ -9,6 +10,7 @@ use app\Cooperative\Data\CooperativeDataPolicy;
 
 use app\Fungsi;
 use app\DB;
+use app\HRD\Contracts\PermissionGate;
 use \ParagonIE\EasyDB\EasyStatement;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
@@ -19,9 +21,12 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 class SimpananController
 {
     protected $judul;
-    public function __construct()
+    private ?PermissionGate $permissionGate;
+
+    public function __construct(?PermissionGate $permissionGate = null)
     {
         $this->judul = "Simpanan Anggota";
+        $this->permissionGate = $permissionGate;
     }
     public function Index($Request, $Session, $blade)
     {
@@ -92,8 +97,10 @@ class SimpananController
 
         $data['data'] = new Simpanan;
         $data['data']->all();
-        if ($Session['admin']->level == 'Anggota') {
-            $where = EasyStatement::open()->with("  idAnggota=?", $Session['admin']->idAnggota);
+        $actorId = (int) ($Session['admin']->idAnggota ?? 0);
+        $permissionGate = $this->permissionGate ?? new AccessPermissionGate(DB::con());
+        if (!CooperativeDataPolicy::canViewAllSimpanan($permissionGate, $actorId)) {
+            $where = EasyStatement::open()->with("  idAnggota=?", $actorId);
             $data['anggota']->setStatement($where);
         }
 
@@ -451,7 +458,7 @@ class SimpananController
     }
     public function MassDelete($Request, $Session, $blade)
     {
-        if (!$this->assertAdminSimpananDeletion($Session)) {
+        if (!$this->assertSimpananDeletionAllowed($Session)) {
             return;
         }
 
@@ -475,7 +482,7 @@ class SimpananController
 
     public function HapusTahun($Request, $Session, $blade)
     {
-        if (!$this->assertAdminSimpananDeletion($Session)) {
+        if (!$this->assertSimpananDeletionAllowed($Session)) {
             return;
         }
 
@@ -494,7 +501,7 @@ class SimpananController
     public function CRUD($Request, $Session, $blade)
     {
         if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? '')) === 'DELETE') {
-            if (!$this->assertAdminSimpananDeletion($Session)) {
+            if (!$this->assertSimpananDeletionAllowed($Session)) {
                 return;
             }
 
@@ -628,15 +635,16 @@ class SimpananController
         );
     }
 
-    private function assertAdminSimpananDeletion($Session): bool
+    private function assertSimpananDeletionAllowed($Session): bool
     {
         $actor = is_array($Session) ? ($Session['admin'] ?? null) : null;
-        $level = is_object($actor) ? (string) ($actor->level ?? '') : '';
-        if (CooperativeDataPolicy::canDeleteSimpanan($level)) {
+        $actorId = is_object($actor) ? (int) ($actor->idAnggota ?? 0) : 0;
+        $gate = $this->permissionGate ?? new AccessPermissionGate(DB::con());
+        if (CooperativeDataPolicy::canDeleteSimpanan($gate, $actorId)) {
             return true;
         }
 
-        $this->jsonResponse(false, CooperativeDataPolicy::simpananDeletionPermissionDenied()['message'], null, ['admin_required'], 403);
+        $this->jsonResponse(false, CooperativeDataPolicy::simpananDeletionPermissionDenied()['message'], null, ['permission_denied'], 403);
         return false;
     }
 

@@ -17,8 +17,8 @@ final class NavigationRegistry
      * @param list<array<string, mixed>> $manifests
      * @return list<array<string, mixed>>
      */
-    public function forActor(array $manifests, string $workspace, int $actorId, string $legacyLevel = ''): array
+    public function forActor(array $manifests, string $workspace, int $actorId): array
     {
-        return (new NavigationProvider($this->permissionGate))->forManifests($manifests, $workspace, $actorId, $legacyLevel);
+        return (new NavigationProvider($this->permissionGate))->forManifests($manifests, $workspace, $actorId);
     }
 }

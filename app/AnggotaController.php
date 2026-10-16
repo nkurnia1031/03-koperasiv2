@@ -2,6 +2,8 @@
 
 namespace app;
 
+use app\Access\AccessPermissionGate;
+use app\Cooperative\Data\CooperativeDataPolicy;
 use app\Model\AnggotaNew;
 use app\Model\Rekening;
 use app\Fungsi;
@@ -250,6 +252,41 @@ class AnggotaController extends Controller
 
     public function CRUD($Request, $Session, $blade)
     {
+        $requestMethod = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+        if (isset($Request->update)) {
+            $requestMethod = 'PUT';
+        }
+        $action = match ($requestMethod) {
+            'POST' => 'insert',
+            'PUT' => 'update',
+            'DELETE' => 'delete',
+            default => '',
+        };
+        $actorId = CooperativeDataPolicy::memberId($Session['admin']->idAnggota ?? null);
+        $targetMemberId = CooperativeDataPolicy::memberId($Request->key ?? null);
+        $memberInput = $Request->input ?? null;
+        CooperativeDataPolicy::stripImmutableMemberFields($memberInput);
+        if (isset($Request->input)) {
+            $Request->input = $memberInput;
+        }
+        $submittedFields = is_object($Request->input ?? null)
+            ? array_keys(get_object_vars($Request->input))
+            : (is_array($Request->input ?? null) ? array_keys($Request->input) : []);
+        if ($actorId === null || !CooperativeDataPolicy::canWriteMemberProfile(
+            new AccessPermissionGate(DB::con()),
+            $actorId,
+            $targetMemberId,
+            $action,
+            $submittedFields
+        )) {
+            http_response_code(403);
+            echo json_encode([
+                'status' => false,
+                'data' => ['msg' => 'Anda tidak memiliki izin untuk perubahan data anggota ini.'],
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            return;
+        }
+
         // sleep(5);
         $status = true;
         $model = new AnggotaNew;
@@ -271,9 +308,7 @@ class AnggotaController extends Controller
                 }
             }
         }
-        if (isset($Request->update)) {
-            $_SERVER['REQUEST_METHOD'] = 'PUT';
-        }
+        $_SERVER['REQUEST_METHOD'] = $requestMethod;
         $aksi = ['PUT' => 'Update Data', 'update' => 'Update Data', 'DELETE' => 'Menghapus Data', 'POST' => 'Menambahkan Data'];
         if ($status) {
             try {

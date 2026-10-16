@@ -17,7 +17,6 @@ use app\HRD\Contracts\HrAuthorizationException;
 
 final class OvertimeController extends HrdController
 {
-    protected function isEmployeeSelfServicePage(): bool{return true;}
     protected function pageDefinition():array{return ['title'=>'Lembur','view'=>'Pages.HRD.Overtime.Index','route'=>'HRD-Overtime','icon'=>'fa fa-business-time'];}
     protected function pagePayload(mixed $request,array $session):array{return ['overtime'=>$this->service()->status($this->actorId($session))];}
     public function StatusApi(mixed $request=null,mixed $session=null,mixed $blade=null):array{return (new JsonResponder())->success($this->service()->status($this->actorId($session)),'Data lembur berhasil dimuat.');}

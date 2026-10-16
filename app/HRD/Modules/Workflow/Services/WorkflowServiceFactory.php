@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace app\HRD\Modules\Workflow\Services;
 
+use app\Access\AccessPermissionGate;
 use app\HRD\Modules\BusinessTrip\Services\BusinessTripApprovalDecisionHandler;
 use app\HRD\Modules\Leave\Services\LeaveApprovalDecisionHandler;
 use app\HRD\Modules\Leave\Services\PermissionApprovalDecisionHandler;
@@ -30,7 +31,8 @@ final class WorkflowServiceFactory
             $connection,
             new WorkflowRepository($connection),
             new TransactionManager($connection),
-            $synchronizer
+            $synchronizer,
+            new AccessPermissionGate($connection)
         );
     }
 }

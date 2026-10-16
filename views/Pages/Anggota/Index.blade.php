@@ -704,10 +704,13 @@
                                         class="btn mr-2 btn-sm btn-dark"><i class="fas fa-print"></i>
                                         Cetak Formulir Daftar Anggota</a>
                                     @if ($Session['admin']->level == 'Admin')
-                                        <a v-if="!a.ver" data-toggle="tooltip" data-original-title="Verifikasi Anggota"
-                                            onclick="return confirm('Anda yakin? ')"
-                                            :href="'Master-Anggota-Verifikasi?key=' + a.idAnggota"
-                                            class="shadow  btn btn-sm btn-primary mx-1">Verifikasi</a>
+                                        <form v-if="!a.ver" method="post" action="Master-Anggota-Verifikasi" class="d-inline"
+                                            onsubmit="return confirm('Anda yakin? ')">
+                                            <input type="hidden" name="_hrd_csrf" value="{{ $_SESSION['_hrd_csrf'] ?? '' }}">
+                                            <input type="hidden" name="key" :value="a.idAnggota">
+                                            <button type="submit" data-toggle="tooltip" data-original-title="Verifikasi Anggota"
+                                                class="shadow btn btn-sm btn-primary mx-1">Verifikasi</button>
+                                        </form>
                                     @endif
                                     <a :href="'Profil?key=' + a.idAnggota" data-toggle="tooltip"
                                         data-original-title="Profil"

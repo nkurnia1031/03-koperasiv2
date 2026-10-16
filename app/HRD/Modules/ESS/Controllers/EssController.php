@@ -13,18 +13,13 @@ use app\HRD\Modules\Identity\Repositories\IdentityRepository;
 use app\HRD\Modules\Identity\Services\RbacPermissionGate;
 use app\HRD\Modules\ESS\Repositories\EssRepository;
 use app\HRD\Modules\ESS\Services\EmployeeSelfServiceFacade;
-use app\HRD\Modules\Workflow\Repositories\WorkflowRepository;
+use app\HRD\Modules\Workflow\Services\WorkflowServiceFactory;
 use app\HRD\Support\JsonResponder;
 use app\HRD\Support\CsrfGuard;
 use app\HRD\Support\TransactionManager;
 
 final class EssController extends HrdController
 {
-    protected function isEmployeeSelfServicePage(): bool
-    {
-        return true;
-    }
-
     protected function pageDefinition(): array
     {
         return ['title' => 'Beranda Saya', 'view' => 'Pages.HRD.ESS.Index', 'route' => 'HRD-ESS', 'icon' => 'fa fa-home'];
@@ -114,7 +109,7 @@ final class EssController extends HrdController
     private function facade(): EmployeeSelfServiceFacade
     {
         $db = DB::con();
-        return new EmployeeSelfServiceFacade(new EssRepository($db), new WorkflowRepository($db));
+        return new EmployeeSelfServiceFacade(new EssRepository($db), WorkflowServiceFactory::make($db));
     }
 
     private function profileService(): EmployeeProfileService

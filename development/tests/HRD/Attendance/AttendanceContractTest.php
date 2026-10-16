@@ -27,4 +27,12 @@ final class AttendanceContractTest extends TestCase
         self::assertSame('employee', $employeeNavigation['audience']);
         self::assertSame('hrd.attendance.self', $employeeNavigation['permission']);
     }
+
+    public function testManagementViewDecisionUsesTheCentralGateForZeroIdSuperAdmin(): void
+    {
+        $source = file_get_contents(dirname(__DIR__, 4) . '/app/HRD/Modules/Attendance/Controllers/AttendanceController.php');
+        self::assertIsString($source);
+        self::assertStringContainsString('->allows($actorId, \'hrd.attendance.view\')', $source);
+        self::assertStringNotContainsString('$actorId > 0 &&', $source);
+    }
 }

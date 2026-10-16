@@ -74,12 +74,12 @@ final class OvertimeContractTest extends TestCase
         self::assertSame('migrated', $metadata['status']);
     }
 
-    public function testManagementExcelRouteUsesManagerPermissionAndDownloadResponse(): void
+    public function testManagementExcelRouteUsesManagerPermissionAndFileResponse(): void
     {
         $metadata = (new AccessRouteCatalog())->forRoute('HRD-Overtime-Management-XLSX');
 
         self::assertSame(['GET'], $metadata['methods']);
-        self::assertSame('download', $metadata['response']);
+        self::assertSame('file', $metadata['response']);
         self::assertSame('hrd.overtime.manage', $metadata['permission']);
         self::assertSame('migrated', $metadata['status']);
     }

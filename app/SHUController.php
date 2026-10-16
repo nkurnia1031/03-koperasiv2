@@ -2,6 +2,7 @@
 
 namespace app;
 
+use app\Access\AccessPermissionGate;
 use app\Model\shu;
 use app\Fungsi;
 use app\DB;
@@ -55,7 +56,8 @@ class SHUController extends Controller
     public function setModelBefore($model)
     {
         $actor = $this->actor ?? null;
-        if (($actor->level ?? '') === 'Anggota') {
+        $actorId = is_object($actor) ? (int) ($actor->idAnggota ?? 0) : 0;
+        if (!(new AccessPermissionGate(DB::con()))->allows($actorId, 'coop.shu.view.all')) {
             $model->setStatement(EasyStatement::open()->with('idAnggota = ?', (int) ($actor->idAnggota ?? 0)));
         }
 

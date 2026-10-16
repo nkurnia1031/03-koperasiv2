@@ -58,21 +58,20 @@ final class HrdPageRenderTest extends TestCase
         self::assertStringNotContainsString($this->cacheDirectory, $html);
     }
 
-    public function testEmployeeSelfServicePageRedirectsManagementOnlyAdmin(): void
+    public function testLegacyAdminLevelDoesNotBlockPageWhenCentralGateAllowsIt(): void
     {
         $gate = new class implements PermissionGate {
             public function allows(int $actorId, string $permission): bool { return true; }
             public function assertAllowed(int $actorId, string $permission): void {}
         };
         $controller = new class(new HrdPageContext($gate)) extends HrdController {
-            protected function isEmployeeSelfServicePage(): bool { return true; }
             protected function pageDefinition(): array
             {
                 return ['title' => 'Beranda Saya', 'view' => 'Pages.HRD.ESS.Index', 'route' => 'HRD-ESS', 'icon' => 'fa fa-home'];
             }
             protected function pagePayload(mixed $request, array $session): array
             {
-                throw new \RuntimeException('Self-service tidak boleh dirender untuk Admin.');
+                return ['summary' => []];
             }
         };
         $blade = new BladeOne(dirname(__DIR__, 4) . DIRECTORY_SEPARATOR . 'views', $this->cacheDirectory, BladeOne::MODE_DEBUG);
@@ -80,9 +79,9 @@ final class HrdPageRenderTest extends TestCase
 
         $response = $controller->Index(null, $session, $blade);
 
-        self::assertSame(303, $response->status());
-        self::assertSame('redirect', $response->format());
-        self::assertSame('HRD-Dashboard', $response->headers()['Location']);
+        self::assertSame(200, $response->status());
+        self::assertSame('html', $response->format());
+        self::assertStringContainsString('Beranda Saya', (string) $response->body());
     }
 
     public function testAttendancePageRendersActionsAndKeepsNavigation(): void

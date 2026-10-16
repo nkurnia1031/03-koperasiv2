@@ -4,35 +4,52 @@ declare(strict_types=1);
 
 namespace app\Access;
 
-use app\HRD\Kernel\ModuleRegistry;
-
 final class PermissionCatalog
 {
     /** @return list<array<string, mixed>> */
-    public static function fromRuntime(?ModuleRegistry $registry = null): array
+    public static function fromRuntime(): array
     {
         $catalog = [];
-        foreach (($registry ?? new ModuleRegistry())->all() as $module) {
-            foreach ($module['permissions'] as $index => $code) {
-                $catalog[$code] = self::record((string) $code, (string) $module['workspace'], (string) $module['name'], $index);
-            }
+        $root = dirname(__DIR__, 2);
+        $routePath = $root . '/router/routes.php';
+        if (!is_file($routePath)) {
+            return [];
         }
 
-        $matrixPath = __DIR__ . '/route-permission-matrix.php';
-        if (is_file($matrixPath)) {
-            $matrix = require $matrixPath;
-            foreach (($matrix['routes'] ?? []) as $route) {
-                $code = $route['permission'] ?? null;
+        foreach ((new \router\RouteRegistry(require $routePath))->all() as $route) {
+            $code = (string) $route['permission'];
+            if ($code === 'auth: public') {
+                continue;
+            }
+            $catalog[$code] = self::record(
+                $code,
+                (string) $route['workspace'],
+                (string) ($route['module'] ?? self::moduleFromCode($code)),
+                (int) (($route['risk'] ?? 'medium') === 'critical' ? 0 : 100),
+                (string) ($route['risk'] ?? 'medium')
+            );
+        }
+
+        $supplementalPath = $root . '/router/permissions.php';
+        if (is_file($supplementalPath)) {
+            $supplemental = require $supplementalPath;
+            if (!is_array($supplemental)) {
+                throw new \UnexpectedValueException('Katalog /router/permissions.php harus mengembalikan daftar.');
+            }
+            foreach ($supplemental as $permission) {
+                $code = $permission['code'] ?? null;
                 if (!is_string($code) || $code === '' || $code === 'auth: public') {
-                    continue;
+                    throw new \UnexpectedValueException('Permission non-route /router harus memiliki code yang valid.');
                 }
-                $workspace = (string) ($route['workspace'] ?? self::workspaceFromCode($code));
+                if (isset($catalog[$code])) {
+                    throw new \UnexpectedValueException('Permission non-route duplikat dengan registry route: ' . $code);
+                }
                 $catalog[$code] = self::record(
                     $code,
-                    $workspace,
-                    self::moduleFromCode($code),
-                    (int) ($route['risk'] === 'critical' ? 0 : 100),
-                    (string) ($route['risk'] ?? 'medium')
+                    (string) ($permission['workspace'] ?? self::workspaceFromCode($code)),
+                    (string) ($permission['module'] ?? self::moduleFromCode($code)),
+                    (int) (($permission['risk'] ?? 'medium') === 'critical' ? 0 : 100),
+                    (string) ($permission['risk'] ?? 'medium')
                 );
             }
         }

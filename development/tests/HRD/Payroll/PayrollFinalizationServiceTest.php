@@ -25,7 +25,7 @@ final class PayrollFinalizationServiceTest extends TestCase
 
         $this->expectException(HrConflictException::class);
         $this->expectExceptionMessage('dinonaktifkan');
-        $service->finalize(3, 9);
+        $service->finalize(3, 0);
 
         self::assertSame([], $connection->writes);
     }

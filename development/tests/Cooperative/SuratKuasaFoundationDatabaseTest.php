@@ -107,6 +107,21 @@ final class SuratKuasaFoundationDatabaseTest extends TestCase
         self::assertStringNotContainsString('(RAT)', $template);
     }
 
+    public function testSuperAdminZeroIdIsStoredAsCampaignAuditActor(): void
+    {
+        $campaignId = $this->service()->createCampaign(
+            $this->meetingTypeId('Rapat Anggota Khusus'),
+            2026,
+            'Surat untuk superadmin',
+            'Isi surat',
+            0
+        );
+
+        self::assertSame(0, (int) $this->scalar(
+            'SELECT actor_id FROM sk_campaign_audits WHERE campaign_id=' . $campaignId . " AND event_type='created'"
+        ));
+    }
+
     public function testMigrationIsIdempotentAndDoesNotExpandAnExistingLegacyCohort(): void
     {
         $campaignId = (int) $this->scalar('SELECT id FROM sk_campaigns WHERE campaign_year=2024');

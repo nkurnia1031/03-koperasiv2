@@ -468,7 +468,7 @@ class Master
                 $decoded = JWT::decode($jwt, new Key($GLOBALS['jwtKey'], 'HS256'));
 
                 $user = (object) $decoded->sub;
-                if (!property_exists($user, 'idAnggota') || (!is_numeric($user->idAnggota) && strcasecmp((string) ($user->level ?? ''), 'Admin') !== 0)) {
+                if (!property_exists($user, 'idAnggota') || !is_numeric($user->idAnggota)) {
                     error_log('[Auth] JWT diabaikan karena idAnggota kosong. Session aktif tidak ditimpa.');
                     return;
                 }
@@ -617,7 +617,10 @@ class Master
             'data' => $data,
             'Request' => $Request,
             'Session' => $Session,
-            'demoReadiness' => \app\DemoReadinessCatalog::summary((string) ($admin->level ?? '')),
+            'demoReadiness' => \app\DemoReadinessCatalog::summary(
+                new \app\Access\AccessPermissionGate(DB::con()),
+                (int) ($admin->idAnggota ?? 0)
+            ),
 
         ]);
     }

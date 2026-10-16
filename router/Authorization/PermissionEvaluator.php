@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace router\Authorization;
 
-use app\Access\AccessConfig;
 use app\HRD\Contracts\HrAuthorizationException;
 use app\HRD\Contracts\PermissionGate;
+use app\HRD\Contracts\RoleAuthorizationGate;
 
 /** Central RBAC evaluator used by cooperative and HRD adapters. */
-final class PermissionEvaluator implements PermissionGate
+final class PermissionEvaluator implements PermissionGate, RoleAuthorizationGate
 {
     public function __construct(private readonly object $connection)
     {
@@ -17,6 +17,10 @@ final class PermissionEvaluator implements PermissionGate
 
     public function allows(int $actorId, string $permission): bool
     {
+        if ($actorId > 0 && $this->isSeparatedEmployeeDeniedFromHris($actorId, $permission)) {
+            return false;
+        }
+
         if ($actorId >= 0) {
             $superAdminResolver = new SuperAdminResolver($this->connection);
             if ($superAdminResolver->isSuperAdmin($actorId)) {
@@ -28,10 +32,6 @@ final class PermissionEvaluator implements PermissionGate
             ) {
                 return true;
             }
-        }
-
-        if ($actorId > 0 && $this->isSeparatedEmployeeDeniedFromHris($actorId, $permission)) {
-            return false;
         }
 
         // Self-service endpoints stay available to active legacy employee accounts without seeded roles.
@@ -59,30 +59,53 @@ final class PermissionEvaluator implements PermissionGate
             return true;
         }
 
-        // An active assignment without this permission is an explicit denial.
-        // Legacy fallback only applies before an account receives any active assignment.
-        $hasAssignment = $this->connection->run(
-            'SELECT 1 FROM hr_account_roles ar JOIN hr_roles r ON r.id = ar.role_id
-             WHERE ar.idAnggota = ? AND r.is_active = 1
-               AND ar.effective_from <= CURRENT_DATE()
-               AND (ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE())
-               AND (r.deleted_at IS NULL OR r.deleted_at = \'0000-00-00 00:00:00\') LIMIT 1',
-            $actorId
-        );
-        if (
-            !empty($hasAssignment)
-            || AccessConfig::dynamicAuthorizationEnabled()
-            || AccessConfig::dynamicAuthorizationGroups() !== []
-        ) {
-            return false;
-        }
-
-        return $this->allowsLegacy($actorId, $permission);
+        return false;
     }
 
     public function isSuperAdmin(int $actorId): bool
     {
         return (new SuperAdminResolver($this->connection))->isSuperAdmin($actorId);
+    }
+
+    public function allowsRole(int $actorId, string $roleCode): bool
+    {
+        $roleCode = trim($roleCode);
+        if ($roleCode === '' || preg_match('/^[a-z0-9_]+$/D', $roleCode) !== 1 || $actorId < 0) {
+            return false;
+        }
+
+        if ($actorId > 0 && $this->isSeparatedEmployeeDeniedFromHris($actorId, 'hrd.workflow.manage')) {
+            return false;
+        }
+
+        if ($this->isSuperAdmin($actorId)) {
+            return true;
+        }
+
+        return in_array($roleCode, $this->roleCodesForActor($actorId), true);
+    }
+
+    public function roleCodesForActor(int $actorId): array
+    {
+        if ($actorId <= 0 || $this->isSeparatedEmployeeDeniedFromHris($actorId, 'hrd.workflow.manage')) {
+            return [];
+        }
+
+        $rows = $this->connection->run(
+            "SELECT r.code
+             FROM hr_account_roles ar
+             JOIN hr_roles r ON r.id = ar.role_id
+             WHERE ar.idAnggota = ?
+               AND r.is_active = 1
+               AND (r.deleted_at IS NULL OR r.deleted_at = '0000-00-00 00:00:00')
+               AND (r.workspace = 'hrd' OR r.workspace = 'global')
+               AND ar.effective_from <= CURRENT_DATE()
+               AND (ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE())",
+            $actorId
+        );
+
+        $codes = array_map(static fn ($row): string => (string) ($row->code ?? ''), $rows ?: []);
+        return array_values(array_unique(array_filter($codes, static fn (string $code): bool => $code !== '')));
     }
 
     private function isSeparatedEmployeeDeniedFromHris(int $actorId, string $permission): bool
@@ -124,58 +147,4 @@ final class PermissionEvaluator implements PermissionGate
         }
     }
 
-    private function allowsLegacy(int $actorId, string $permission): bool
-    {
-        $rows = $this->connection->run(
-            'SELECT level, noAnggota FROM anggota WHERE idAnggota = ? LIMIT 1',
-            $actorId
-        );
-        $account = $rows[0] ?? null;
-        if (is_array($account)) {
-            $account = (object) $account;
-        }
-        if (!is_object($account)) {
-            return false;
-        }
-
-        $level = strtolower(trim((string) ($account->level ?? '')));
-        $roleCodes = str_starts_with($permission, 'coop.')
-            ? match ($level) {
-                'admin' => ['cooperative_admin'],
-                'ketua' => ['cooperative_ketua'],
-                'wakil ketua' => ['cooperative_wakil_ketua'],
-                'sekretaris' => ['cooperative_sekretaris'],
-                'bendahara i' => ['cooperative_bendahara_1', 'cooperative_bendahara'],
-                'bendahara ii' => ['cooperative_bendahara_2', 'cooperative_bendahara'],
-                'bendahara' => ['cooperative_bendahara'],
-                'pengawas' => ['cooperative_pengawas'],
-                'management', 'manajemen' => ['cooperative_management'],
-                'anggota' => !empty($account->noAnggota) ? ['cooperative_member'] : [],
-                default => [],
-            }
-            : match ($level) {
-                'management', 'manajemen' => ['manager'],
-                'karyawan', 'employee' => ['employee'],
-                'ketua' => ['ketua'],
-                'bendahara', 'bendahara i', 'bendahara ii' => ['bendahara'],
-                default => [],
-            };
-        if ($roleCodes === []) {
-            return false;
-        }
-
-        foreach ($roleCodes as $roleCode) {
-            if (!empty($this->connection->run(
-                'SELECT 1 FROM hr_roles r JOIN hr_role_permissions rp ON rp.role_id = r.id
-                 JOIN hr_permissions p ON p.id = rp.permission_id
-                 WHERE r.code = ? AND p.code = ? AND r.is_active = 1 AND p.is_active = 1 LIMIT 1',
-                $roleCode,
-                $permission
-            ))) {
-                return true;
-            }
-        }
-
-        return false;
-    }
 }

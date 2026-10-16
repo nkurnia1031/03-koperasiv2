@@ -6,6 +6,7 @@ namespace Tests\HRD\Payroll\Components\Assignment;
 
 use app\HRD\Kernel\ModuleRegistry;
 use PHPUnit\Framework\TestCase;
+use router\RouteRegistry;
 
 final class SalaryAssignmentContractTest extends TestCase
 {
@@ -45,19 +46,17 @@ final class SalaryAssignmentContractTest extends TestCase
 
     public function testOverviewAliasesAreRegisteredInTheRuntimePermissionCatalog(): void
     {
-        $matrix = require dirname(__DIR__, 6) . '/app/Access/route-permission-matrix.php';
-        $rows = $matrix['routes'] ?? [];
+        $registry = new RouteRegistry(require dirname(__DIR__, 6) . '/router/routes.php');
         $expected = [
             'HRD-Payroll-Employee-Overview-Api' => 'hrd.payroll.component.assign',
             'HRD-Karyawan-Salary-Overview-Api' => 'hrd.payroll.component.assign',
         ];
 
         foreach ($expected as $route => $permission) {
-            $matches = array_values(array_filter($rows, static fn (array $item): bool => ($item['route'] ?? '') === $route));
-            $row = $matches[0] ?? null;
-            self::assertIsArray($row, $route . ' must exist in the runtime permission catalog.');
+            $row = $registry->resolve($route);
+            self::assertIsArray($row, $route . ' must exist in the root route registry.');
             self::assertSame($permission, $row['permission']);
-            self::assertSame('GET', $row['methods'][0]);
+            self::assertSame(['GET'], $row['methods']);
             self::assertSame('json', $row['response']);
         }
     }
@@ -66,8 +65,7 @@ final class SalaryAssignmentContractTest extends TestCase
     {
         $modules = (new ModuleRegistry())->all();
         $payroll = current(array_filter($modules, static fn (array $module): bool => $module['name'] === 'payroll'));
-        $matrix = require dirname(__DIR__, 6) . '/app/Access/route-permission-matrix.php';
-        $rows = $matrix['routes'] ?? [];
+        $registry = new RouteRegistry(require dirname(__DIR__, 6) . '/router/routes.php');
 
         foreach ([
             'HRD-Karyawan-Komponen-Gaji' => 'hrd.payroll.component.assign',
@@ -79,9 +77,7 @@ final class SalaryAssignmentContractTest extends TestCase
             'HRD-Payroll-Component-Toggle-System' => 'hrd.payroll.component.manage',
         ] as $route => $permission) {
             self::assertSame($permission, $payroll['routes'][$route]['permission'], $route . ' must use its dedicated permission.');
-            $matches = array_values(array_filter($rows, static fn (array $item): bool => ($item['route'] ?? '') === $route));
-            self::assertNotEmpty($matches, $route . ' must be in the runtime permission catalog.');
-            self::assertSame($permission, $matches[0]['permission']);
+            self::assertSame($permission, $registry->resolve($route)['permission'] ?? null, $route . ' root permission.');
         }
 
         self::assertArrayNotHasKey('HRD-Payroll-Component-Change-Submit', $payroll['routes']);

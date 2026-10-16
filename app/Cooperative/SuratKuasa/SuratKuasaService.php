@@ -50,7 +50,7 @@ final class SuratKuasaService
     public function createMeetingType(string $name, int $actorId): int
     {
         $name = $this->normalizeText($name, 'Jenis rapat', 255);
-        $this->assertActor($actorId);
+        $this->assertAdminAuditActor($actorId);
 
         $this->connection->run(
             'INSERT INTO sk_meeting_types (name,created_by,updated_by,created_at,updated_at) VALUES (?,?,?,?,?)',
@@ -67,7 +67,7 @@ final class SuratKuasaService
     public function updateUnusedMeetingType(int $meetingTypeId, string $name, int $actorId): void
     {
         $name = $this->normalizeText($name, 'Jenis rapat', 255);
-        $this->assertActor($actorId);
+        $this->assertAdminAuditActor($actorId);
 
         (new TransactionManager($this->connection))->run(function () use ($meetingTypeId, $name, $actorId): void {
             $type = $this->first($this->connection->run(
@@ -96,7 +96,7 @@ final class SuratKuasaService
 
     public function archiveMeetingType(int $meetingTypeId, int $actorId): void
     {
-        $this->assertActor($actorId);
+        $this->assertAdminAuditActor($actorId);
         $this->connection->run(
             'UPDATE sk_meeting_types SET archived_at=COALESCE(archived_at,?),updated_by=?,updated_at=? WHERE id=?',
             $this->nowString(),
@@ -125,7 +125,7 @@ final class SuratKuasaService
 
     public function createCampaign(int $meetingTypeId, int $campaignYear, string $letterTitle, string $letterBody, int $actorId): int
     {
-        $this->assertActor($actorId);
+        $this->assertAdminAuditActor($actorId);
         $this->assertCampaignYear($campaignYear);
         $letterTitle = $this->normalizeText($letterTitle, 'Judul surat', 200);
         $letterBody = $this->normalizeBody($letterBody);
@@ -170,7 +170,7 @@ final class SuratKuasaService
     /** @param array<string, mixed> $changes */
     public function updateCampaign(int $campaignId, array $changes, int $actorId): void
     {
-        $this->assertActor($actorId);
+        $this->assertAdminAuditActor($actorId);
         $allowed = ['meeting_type_id', 'campaign_year', 'letter_title', 'letter_body'];
         if ($changes === [] || array_diff(array_keys($changes), $allowed) !== []) {
             throw new InvalidArgumentException('Perubahan campaign tidak valid.');
@@ -246,7 +246,7 @@ final class SuratKuasaService
 
     public function archiveCampaign(int $campaignId, int $actorId): void
     {
-        $this->assertActor($actorId);
+        $this->assertAdminAuditActor($actorId);
         (new TransactionManager($this->connection))->run(function () use ($campaignId, $actorId): void {
             $campaign = $this->campaignForUpdate($campaignId);
             if ($campaign === null) {
@@ -314,7 +314,7 @@ final class SuratKuasaService
     /** @return list<object> */
     public function campaignsForMember(int $memberId): array
     {
-        $this->assertActor($memberId);
+        $this->assertMemberId($memberId);
 
         $campaigns = $this->asObjects($this->connection->run(
             'SELECT c.id,c.meeting_type_id,t.name AS meeting_name,c.campaign_year,c.letter_title,c.letter_body,c.status,
@@ -342,7 +342,7 @@ final class SuratKuasaService
     /** @return array{idAnggota:int,nama:string,noAnggota:string,nomorPekerja:string,bagian:string,alamat:string,tandaTangan:string} */
     public function memberIdentity(int $memberId): array
     {
-        $this->assertActor($memberId);
+        $this->assertMemberId($memberId);
         $member = $this->first($this->connection->run(
             'SELECT idAnggota,nama,noAnggota,nomorPekerja,bagian,alamat,tandaTangan FROM anggota WHERE idAnggota=? LIMIT 1',
             $memberId
@@ -380,7 +380,7 @@ final class SuratKuasaService
     /** @return list<object> */
     public function historyForMember(int $campaignId, int $memberId): array
     {
-        $this->assertActor($memberId);
+        $this->assertMemberId($memberId);
         if (!$this->isCampaignMember($campaignId, $memberId)) {
             throw new RuntimeException('Riwayat campaign tidak tersedia untuk akun ini.');
         }
@@ -424,7 +424,7 @@ final class SuratKuasaService
         if ($actorId !== $memberId) {
             throw new RuntimeException('Persetujuan hanya dapat dibuat oleh anggota pemilik akun.');
         }
-        $this->assertActor($memberId);
+        $this->assertMemberId($memberId);
 
         return (new TransactionManager($this->connection))->run(function () use ($campaignId, $memberId): array {
             $campaign = $this->campaignForUpdate($campaignId);
@@ -650,10 +650,17 @@ final class SuratKuasaService
         ]);
     }
 
-    private function assertActor(int $actorId): void
+    private function assertAdminAuditActor(int $actorId): void
     {
-        if ($actorId <= 0) {
+        if ($actorId < 0) {
             throw new InvalidArgumentException('Identitas aktor tidak valid.');
+        }
+    }
+
+    private function assertMemberId(int $memberId): void
+    {
+        if ($memberId <= 0) {
+            throw new InvalidArgumentException('Identitas anggota tidak valid.');
         }
     }
 

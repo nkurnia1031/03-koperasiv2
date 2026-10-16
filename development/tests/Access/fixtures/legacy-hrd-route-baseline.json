@@ -1,0 +1,2475 @@
+{
+    "routes": [
+        {
+            "route": "Access-Account-Roles",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Access\\Controllers\\AccessController::AccountRoles",
+            "methods": [
+                "POST",
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "access.assignment.manage",
+            "status": "migrated",
+            "module": "access"
+        },
+        {
+            "route": "Access-Audit-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Access\\Controllers\\AccessController::AuditApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "access.audit.view",
+            "status": "migrated",
+            "module": "access"
+        },
+        {
+            "route": "Access-Permission-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Access\\Controllers\\AccessController::PermissionApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "access.permission.view",
+            "status": "migrated",
+            "module": "access"
+        },
+        {
+            "route": "Access-Role",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Access\\Controllers\\AccessController::Index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "access.role.view",
+            "status": "migrated",
+            "module": "access"
+        },
+        {
+            "route": "Access-Role-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Access\\Controllers\\AccessController::RoleApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "access.role.view",
+            "status": "migrated",
+            "module": "access"
+        },
+        {
+            "route": "Access-Role-Archive",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Access\\Controllers\\AccessController::ArchiveRole",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "access.role.manage",
+            "status": "migrated",
+            "module": "access"
+        },
+        {
+            "route": "Access-Role-CRUD",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Access\\Controllers\\AccessController::RoleCrud",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "access.role.manage",
+            "status": "migrated",
+            "module": "access"
+        },
+        {
+            "route": "Access-Role-Permissions",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Access\\Controllers\\AccessController::RolePermissions",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "access.role.manage",
+            "status": "migrated",
+            "module": "access"
+        },
+        {
+            "route": "Access-Role-Restore",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Access\\Controllers\\AccessController::RestoreRole",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "access.role.manage",
+            "status": "migrated",
+            "module": "access"
+        },
+        {
+            "route": "HRD-Absensi",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Attendance\\Controllers\\AttendanceController::Index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.attendance.self",
+            "status": "migrated",
+            "module": "attendance"
+        },
+        {
+            "route": "HRD-Absensi-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Attendance\\Controllers\\AttendanceController::StatusApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.attendance.self",
+            "status": "migrated",
+            "module": "attendance"
+        },
+        {
+            "route": "HRD-Absensi-CheckIn",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Attendance\\Controllers\\AttendanceController::checkIn",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.attendance.self",
+            "status": "migrated",
+            "module": "attendance"
+        },
+        {
+            "route": "HRD-Absensi-CheckOut",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Attendance\\Controllers\\AttendanceController::checkOut",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.attendance.self",
+            "status": "migrated",
+            "module": "attendance"
+        },
+        {
+            "route": "HRD-Absensi-Location-Check",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Attendance\\Controllers\\AttendanceController::ValidateLocation",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.attendance.self",
+            "status": "migrated",
+            "module": "attendance"
+        },
+        {
+            "route": "HRD-Absensi-Management",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Attendance\\Controllers\\AttendanceController::Management",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.attendance.view",
+            "status": "migrated",
+            "module": "attendance"
+        },
+        {
+            "route": "HRD-Absensi-Management-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Attendance\\Controllers\\AttendanceController::ManagementApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.attendance.view",
+            "status": "migrated",
+            "module": "attendance"
+        },
+        {
+            "route": "HRD-Absensi-Management-Bulk-Validity",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Attendance\\Controllers\\AttendanceController::BulkValidity",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.attendance.manage",
+            "status": "migrated",
+            "module": "attendance"
+        },
+        {
+            "route": "HRD-Absensi-Management-Geofence",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Attendance\\Controllers\\AttendanceController::SaveGeofenceSetting",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.attendance.manage",
+            "status": "migrated",
+            "module": "attendance"
+        },
+        {
+            "route": "HRD-Absensi-Management-Invalidate",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Attendance\\Controllers\\AttendanceController::Invalidate",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.attendance.manage",
+            "status": "migrated",
+            "module": "attendance"
+        },
+        {
+            "route": "HRD-Absensi-Management-Location",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Attendance\\Controllers\\AttendanceController::SaveLocation",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.attendance.manage",
+            "status": "migrated",
+            "module": "attendance"
+        },
+        {
+            "route": "HRD-Absensi-Management-Photo",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Attendance\\Controllers\\AttendanceController::Proof",
+            "methods": [
+                "GET"
+            ],
+            "response": "file",
+            "workspace": "hrd",
+            "permission": "hrd.attendance.view",
+            "status": "migrated",
+            "module": "attendance"
+        },
+        {
+            "route": "HRD-Absensi-Management-Restore",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Attendance\\Controllers\\AttendanceController::Restore",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.attendance.manage",
+            "status": "migrated",
+            "module": "attendance"
+        },
+        {
+            "route": "HRD-Absensi-QR",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Attendance\\Controllers\\AttendanceController::QrPage",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.attendance.manage",
+            "status": "migrated",
+            "module": "attendance"
+        },
+        {
+            "route": "HRD-Approval",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Workflow\\Controllers\\WorkflowController::Index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.approval.inbox",
+            "status": "migrated",
+            "module": "workflow"
+        },
+        {
+            "route": "HRD-Approval-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Workflow\\Controllers\\WorkflowController::InboxApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.approval.inbox",
+            "status": "migrated",
+            "module": "workflow"
+        },
+        {
+            "route": "HRD-Approval-Decide",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Workflow\\Controllers\\WorkflowController::decide",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.approval.decide",
+            "status": "migrated",
+            "module": "workflow"
+        },
+        {
+            "route": "HRD-Approval-Detail-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Workflow\\Controllers\\WorkflowController::DetailApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.approval.inbox",
+            "status": "migrated",
+            "module": "workflow"
+        },
+        {
+            "route": "HRD-Approval-Submit",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Workflow\\Controllers\\WorkflowController::submit",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.approval.decide",
+            "status": "migrated",
+            "module": "workflow"
+        },
+        {
+            "route": "HRD-BusinessTrip",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripController::Index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.trip.self",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripController::StatusApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.trip.self",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Bulk-Approval",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::BulkApproval",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.trip.approve",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Cancel",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripController::Cancel",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.trip.self",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-ClaimCosts",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::SaveClaimCosts",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.trip.expense.manage",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Comment",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::Comment",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.trip.comment",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Default-Expense-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::DefaultExpenseApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.trip.review",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Default-Expense-Archive",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::ArchiveDefaultExpense",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.trip.expense.manage",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Default-Expense-Save",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::SaveDefaultExpense",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.trip.expense.manage",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Default-Expense-Toggle",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::ToggleDefaultExpense",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.trip.expense.manage",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Detail",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripController::DetailPage",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.trip.self",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Detail-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::DetailApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.trip.review",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Document-Download",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::DocumentDownload",
+            "methods": [
+                "GET"
+            ],
+            "response": "file",
+            "workspace": "hrd",
+            "permission": "hrd.trip.self",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Edit",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::EditTrip",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.trip.review",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Expense-Edit",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::EditExpenses",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.trip.review",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Itinerary-Save",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::SaveItinerary",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.trip.review",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Management",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::Index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.trip.review",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Management-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::ManagementApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.trip.review",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Management-Detail",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::DetailPage",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.trip.review",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Management-Document-Download",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::ManagementDocumentDownload",
+            "methods": [
+                "GET"
+            ],
+            "response": "file",
+            "workspace": "hrd",
+            "permission": "hrd.trip.review",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Management-Settlement",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::SettlementPage",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.trip.review",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-PrintSettlement",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripController::PrintSettlement",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.trip.self",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-PrintSppd",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripController::PrintSppd",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.trip.self",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Self-Comment",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::SelfComment",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.trip.self",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Settlement",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripController::Settlement",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.trip.self",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Settlement-Detail",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripController::SettlementPage",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.trip.self",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Submit",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripController::Submit",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.trip.self",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Verification",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::Index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.trip.review",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Verification-PrintSettlement",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripController::PrintSettlement",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.trip.verify",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Verification-PrintSppd",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripController::PrintSppd",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.trip.verify",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Verification-Verify",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::Verify",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.trip.approve",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-Dashboard",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Workspace\\Controllers\\WorkspaceController::Index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.workspace.access",
+            "status": "migrated",
+            "module": "workspace"
+        },
+        {
+            "route": "HRD-ESS",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\ESS\\Controllers\\EssController::Index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.ess.self",
+            "status": "migrated",
+            "module": "ess"
+        },
+        {
+            "route": "HRD-ESS-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\ESS\\Controllers\\EssController::StatusApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.ess.self",
+            "status": "migrated",
+            "module": "ess"
+        },
+        {
+            "route": "HRD-ESS-Document-Admin-Download",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\ESS\\Controllers\\EssController::ManagementDocumentDownload",
+            "methods": [
+                "GET"
+            ],
+            "response": "file",
+            "workspace": "hrd",
+            "permission": "hrd.employee.manage",
+            "status": "migrated",
+            "module": "ess"
+        },
+        {
+            "route": "HRD-ESS-Document-Archive",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\ESS\\Controllers\\EssController::DocumentArchive",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.employee.manage",
+            "status": "migrated",
+            "module": "ess"
+        },
+        {
+            "route": "HRD-ESS-Document-Download",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\ESS\\Controllers\\EssController::DocumentDownload",
+            "methods": [
+                "GET"
+            ],
+            "response": "file",
+            "workspace": "hrd",
+            "permission": "hrd.ess.self",
+            "status": "migrated",
+            "module": "ess"
+        },
+        {
+            "route": "HRD-ESS-Document-Upload",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\ESS\\Controllers\\EssController::DocumentUpload",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.employee.manage",
+            "status": "migrated",
+            "module": "ess"
+        },
+        {
+            "route": "HRD-ESS-Documents-Admin",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\ESS\\Controllers\\EssController::DocumentsAdminPage",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.employee.manage",
+            "status": "migrated",
+            "module": "ess"
+        },
+        {
+            "route": "HRD-ESS-Downloads",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\ESS\\Controllers\\EssController::DownloadsPage",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.ess.self",
+            "status": "migrated",
+            "module": "ess"
+        },
+        {
+            "route": "HRD-ESS-Profile",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\ESS\\Controllers\\EssController::ProfilePage",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.ess.self",
+            "status": "migrated",
+            "module": "ess"
+        },
+        {
+            "route": "HRD-ESS-Profile-Update",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\ESS\\Controllers\\EssController::ProfileUpdate",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.ess.self",
+            "status": "migrated",
+            "module": "ess"
+        },
+        {
+            "route": "HRD-Guide",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Guide\\Controllers\\GuideController::Index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.guide.view",
+            "status": "migrated",
+            "module": "guide"
+        },
+        {
+            "route": "HRD-Guide-Detail",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Guide\\Controllers\\GuideController::detail",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.guide.view",
+            "status": "migrated",
+            "module": "guide"
+        },
+        {
+            "route": "HRD-Identity-Employees",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Identity\\Controllers\\IdentityController::Index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.employee.view",
+            "status": "migrated",
+            "module": "identity"
+        },
+        {
+            "route": "HRD-Identity-Employees-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Identity\\Controllers\\IdentityController::IndexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.employee.view",
+            "status": "migrated",
+            "module": "identity"
+        },
+        {
+            "route": "HRD-Identity-Link",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Identity\\Controllers\\IdentityController::link",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.employee.manage",
+            "status": "migrated",
+            "module": "identity"
+        },
+        {
+            "route": "HRD-Identity-Roles",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Identity\\Controllers\\IdentityController::assignRole",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.role.manage",
+            "status": "migrated",
+            "module": "identity"
+        },
+        {
+            "route": "HRD-Identity-Roles-Revoke",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Identity\\Controllers\\IdentityController::revokeRole",
+            "methods": [
+                "DELETE"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.role.manage",
+            "status": "migrated",
+            "module": "identity"
+        },
+        {
+            "route": "HRD-Karyawan",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Identity\\Controllers\\IdentityController::Index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.employee.view",
+            "status": "migrated",
+            "module": "identity"
+        },
+        {
+            "route": "HRD-Karyawan-Activate-Pending",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Identity\\Controllers\\IdentityController::activatePending",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.employee.manage",
+            "status": "migrated",
+            "module": "identity"
+        },
+        {
+            "route": "HRD-Karyawan-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Identity\\Controllers\\IdentityController::IndexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.employee.view",
+            "status": "migrated",
+            "module": "identity"
+        },
+        {
+            "route": "HRD-Karyawan-Archive",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Identity\\Controllers\\IdentityController::archive",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.employee.manage",
+            "status": "migrated",
+            "module": "identity"
+        },
+        {
+            "route": "HRD-Karyawan-Bulk-Status",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Identity\\Controllers\\IdentityController::bulkStatus",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.employee.manage",
+            "status": "migrated",
+            "module": "identity"
+        },
+        {
+            "route": "HRD-Karyawan-CRUD",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Identity\\Controllers\\IdentityController::create",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.employee.manage",
+            "status": "migrated",
+            "module": "identity"
+        },
+        {
+            "route": "HRD-Karyawan-Detail-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Identity\\Controllers\\IdentityController::DetailApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.employee.manage",
+            "status": "migrated",
+            "module": "identity"
+        },
+        {
+            "route": "HRD-Karyawan-IDCard",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Identity\\Controllers\\IdentityController::IdCard",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.employee.view",
+            "status": "migrated",
+            "module": "identity"
+        },
+        {
+            "route": "HRD-Karyawan-Komponen-Gaji",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Controllers\\SalaryComponentController::Index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.component.assign",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Karyawan-Komponen-Gaji-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Controllers\\SalaryComponentController::IndexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.component.assign",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Karyawan-Komponen-Gaji-Options-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Controllers\\SalaryComponentController::OptionsApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.component.assign",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Karyawan-Login-As",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Identity\\Controllers\\IdentityController::loginAs",
+            "methods": [
+                "POST"
+            ],
+            "response": "redirect",
+            "workspace": "hrd",
+            "permission": "hrd.employee.manage",
+            "status": "migrated",
+            "module": "identity"
+        },
+        {
+            "route": "HRD-Karyawan-Options-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Identity\\Controllers\\IdentityController::OptionsApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.employee.manage",
+            "status": "migrated",
+            "module": "identity"
+        },
+        {
+            "route": "HRD-Karyawan-Salary-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Assignment\\Controllers\\SalaryAssignmentController::EmployeeCompensationApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.component.assign",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Karyawan-Salary-Archive",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Assignment\\Controllers\\SalaryAssignmentController::ArchiveEmployeeCompensation",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.component.assign",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Karyawan-Salary-CRUD",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Assignment\\Controllers\\SalaryAssignmentController::SaveEmployeeCompensation",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.component.assign",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Karyawan-Salary-Options-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Assignment\\Controllers\\SalaryAssignmentController::EmployeeOptionsApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.component.assign",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Karyawan-Salary-Overview-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Assignment\\Controllers\\SalaryAssignmentController::EmployeeOverviewApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.component.assign",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Karyawan-Separate",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Identity\\Controllers\\IdentityController::separate",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.employee.manage",
+            "status": "migrated",
+            "module": "identity"
+        },
+        {
+            "route": "HRD-Karyawan-Stop-Impersonation",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Workspace\\Controllers\\WorkspaceController::stopImpersonation",
+            "methods": [
+                "POST"
+            ],
+            "response": "redirect",
+            "workspace": "hrd",
+            "permission": "hrd.workspace.access",
+            "status": "migrated",
+            "module": "workspace"
+        },
+        {
+            "route": "HRD-Karyawan-Update",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Identity\\Controllers\\IdentityController::update",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.employee.manage",
+            "status": "migrated",
+            "module": "identity"
+        },
+        {
+            "route": "HRD-Leave",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Leave\\Controllers\\LeaveController::Index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.leave.self",
+            "status": "migrated",
+            "module": "leave"
+        },
+        {
+            "route": "HRD-Leave-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Leave\\Controllers\\LeaveController::StatusApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.leave.self",
+            "status": "migrated",
+            "module": "leave"
+        },
+        {
+            "route": "HRD-Leave-Cancel",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Leave\\Controllers\\LeaveController::Cancel",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.leave.self",
+            "status": "migrated",
+            "module": "leave"
+        },
+        {
+            "route": "HRD-Leave-Employee-Summary",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Leave\\Controllers\\LeaveController::ManagementEmployeeSummary",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.leave.manage",
+            "status": "migrated",
+            "module": "leave"
+        },
+        {
+            "route": "HRD-Leave-Management",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Leave\\Controllers\\LeaveController::Management",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.leave.manage",
+            "status": "migrated",
+            "module": "leave"
+        },
+        {
+            "route": "HRD-Leave-Management-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Leave\\Controllers\\LeaveController::ManagementApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.leave.manage",
+            "status": "migrated",
+            "module": "leave"
+        },
+        {
+            "route": "HRD-Leave-Management-Bulk-Decide",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Leave\\Controllers\\LeaveController::ManagementBulkDecide",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.leave.manage",
+            "status": "migrated",
+            "module": "leave"
+        },
+        {
+            "route": "HRD-Leave-Management-Decide",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Leave\\Controllers\\LeaveController::ManagementDecide",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.leave.manage",
+            "status": "migrated",
+            "module": "leave"
+        },
+        {
+            "route": "HRD-Leave-Policy-Save",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Leave\\Controllers\\LeaveController::PolicySave",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.leave.manage",
+            "status": "migrated",
+            "module": "leave"
+        },
+        {
+            "route": "HRD-Leave-Preview-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Leave\\Controllers\\LeaveController::PreviewApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.leave.self",
+            "status": "migrated",
+            "module": "leave"
+        },
+        {
+            "route": "HRD-Leave-Submit",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Leave\\Controllers\\LeaveController::Submit",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.leave.self",
+            "status": "migrated",
+            "module": "leave"
+        },
+        {
+            "route": "HRD-Leave-Update",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Leave\\Controllers\\LeaveController::Update",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.leave.self",
+            "status": "migrated",
+            "module": "leave"
+        },
+        {
+            "route": "HRD-MasterData-Archive",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\MasterData\\Controllers\\MasterDataController::archive",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.master.manage",
+            "status": "migrated",
+            "module": "master-data"
+        },
+        {
+            "route": "HRD-MasterData-Assignment",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\MasterData\\Controllers\\MasterDataController::assignment",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.assignment.manage",
+            "status": "migrated",
+            "module": "master-data"
+        },
+        {
+            "route": "HRD-MasterData-Department",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\MasterData\\Controllers\\MasterDataController::department",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.master.manage",
+            "status": "migrated",
+            "module": "master-data"
+        },
+        {
+            "route": "HRD-MasterData-Index",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\MasterData\\Controllers\\MasterDataController::Index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.master.view",
+            "status": "migrated",
+            "module": "master-data"
+        },
+        {
+            "route": "HRD-MasterData-Index-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\MasterData\\Controllers\\MasterDataController::IndexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.master.view",
+            "status": "migrated",
+            "module": "master-data"
+        },
+        {
+            "route": "HRD-Notifikasi",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Workflow\\Controllers\\WorkflowController::NotificationsPage",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.notification.view",
+            "status": "migrated",
+            "module": "workflow"
+        },
+        {
+            "route": "HRD-Notifikasi-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Workflow\\Controllers\\WorkflowController::notificationsApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.notification.view",
+            "status": "migrated",
+            "module": "workflow"
+        },
+        {
+            "route": "HRD-Notifikasi-Read",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Workflow\\Controllers\\WorkflowController::readNotification",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.notification.view",
+            "status": "migrated",
+            "module": "workflow"
+        },
+        {
+            "route": "HRD-Organisasi",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\MasterData\\Controllers\\MasterDataController::Index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.master.view",
+            "status": "migrated",
+            "module": "master-data"
+        },
+        {
+            "route": "HRD-Organisasi-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\MasterData\\Controllers\\MasterDataController::IndexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.master.view",
+            "status": "migrated",
+            "module": "master-data"
+        },
+        {
+            "route": "HRD-Organisasi-Archive",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\MasterData\\Controllers\\MasterDataController::archive",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.master.manage",
+            "status": "migrated",
+            "module": "master-data"
+        },
+        {
+            "route": "HRD-Organisasi-Assignment",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\MasterData\\Controllers\\MasterDataController::assignment",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.assignment.manage",
+            "status": "migrated",
+            "module": "master-data"
+        },
+        {
+            "route": "HRD-Organisasi-Employee-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\MasterData\\Controllers\\MasterDataController::employeeApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.assignment.view",
+            "status": "migrated",
+            "module": "master-data"
+        },
+        {
+            "route": "HRD-Organisasi-Restore",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\MasterData\\Controllers\\MasterDataController::restore",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.master.manage",
+            "status": "migrated",
+            "module": "master-data"
+        },
+        {
+            "route": "HRD-Organisasi-Save",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\MasterData\\Controllers\\MasterDataController::save",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.master.manage",
+            "status": "migrated",
+            "module": "master-data"
+        },
+        {
+            "route": "HRD-Overtime",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Overtime\\Controllers\\OvertimeController::Index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.overtime.self",
+            "status": "migrated",
+            "module": "overtime"
+        },
+        {
+            "route": "HRD-Overtime-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Overtime\\Controllers\\OvertimeController::StatusApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.overtime.self",
+            "status": "migrated",
+            "module": "overtime"
+        },
+        {
+            "route": "HRD-Overtime-Cancel",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Overtime\\Controllers\\OvertimeController::Cancel",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.overtime.self",
+            "status": "migrated",
+            "module": "overtime"
+        },
+        {
+            "route": "HRD-Overtime-Employee-Summary",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Overtime\\Controllers\\OvertimeController::ManagementEmployeeSummary",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.overtime.manage",
+            "status": "migrated",
+            "module": "overtime"
+        },
+        {
+            "route": "HRD-Overtime-Justification-Delete",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Overtime\\Controllers\\OvertimeController::JustificationDelete",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.overtime.manage",
+            "status": "migrated",
+            "module": "overtime"
+        },
+        {
+            "route": "HRD-Overtime-Justification-Save",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Overtime\\Controllers\\OvertimeController::JustificationSave",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.overtime.manage",
+            "status": "migrated",
+            "module": "overtime"
+        },
+        {
+            "route": "HRD-Overtime-Justification-Toggle",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Overtime\\Controllers\\OvertimeController::JustificationToggle",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.overtime.manage",
+            "status": "migrated",
+            "module": "overtime"
+        },
+        {
+            "route": "HRD-Overtime-Limit",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Overtime\\Controllers\\OvertimeController::UpdateLimit",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.overtime.rule.manage",
+            "status": "migrated",
+            "module": "overtime"
+        },
+        {
+            "route": "HRD-Overtime-Management",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Overtime\\Controllers\\OvertimeController::Recap",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.overtime.manage",
+            "status": "migrated",
+            "module": "overtime"
+        },
+        {
+            "route": "HRD-Overtime-Management-Bulk-Decide",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Overtime\\Controllers\\OvertimeController::ManagementBulkDecide",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.overtime.manage",
+            "status": "migrated",
+            "module": "overtime"
+        },
+        {
+            "route": "HRD-Overtime-Management-Data",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Overtime\\Controllers\\OvertimeController::ManagementData",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.overtime.manage",
+            "status": "migrated",
+            "module": "overtime"
+        },
+        {
+            "route": "HRD-Overtime-Management-Decide",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Overtime\\Controllers\\OvertimeController::ManagementDecide",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.overtime.manage",
+            "status": "migrated",
+            "module": "overtime"
+        },
+        {
+            "route": "HRD-Overtime-Management-Pdf",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Overtime\\Controllers\\OvertimeController::Pdf",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.overtime.manage",
+            "status": "migrated",
+            "module": "overtime"
+        },
+        {
+            "route": "HRD-Overtime-Management-XLSX",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Overtime\\Controllers\\OvertimeController::ManagementExcelExport",
+            "methods": [
+                "GET"
+            ],
+            "response": "file",
+            "workspace": "hrd",
+            "permission": "hrd.overtime.manage",
+            "status": "migrated",
+            "module": "overtime"
+        },
+        {
+            "route": "HRD-Overtime-Order",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Overtime\\Controllers\\OvertimeController::OrderRemoved",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.overtime.manage",
+            "status": "migrated",
+            "module": "overtime"
+        },
+        {
+            "route": "HRD-Overtime-Pdf",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Overtime\\Controllers\\OvertimeController::Pdf",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.overtime.view",
+            "status": "migrated",
+            "module": "overtime"
+        },
+        {
+            "route": "HRD-Overtime-Recap",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Overtime\\Controllers\\OvertimeController::Recap",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.overtime.manage",
+            "status": "migrated",
+            "module": "overtime"
+        },
+        {
+            "route": "HRD-Overtime-Submit",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Overtime\\Controllers\\OvertimeController::Submit",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.overtime.self",
+            "status": "migrated",
+            "module": "overtime"
+        },
+        {
+            "route": "HRD-Overtime-Update",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Overtime\\Controllers\\OvertimeController::Update",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.overtime.self",
+            "status": "migrated",
+            "module": "overtime"
+        },
+        {
+            "route": "HRD-Payroll",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::Index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.prepare",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Adjustment-Create",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::CreateAdjustment",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.adjustment.one_period.create",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Adjustment-Review",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::ReviewAdjustment",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.adjustment.review",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Approval-Decision",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::ApprovalDecision",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.approve",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Calculate",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::Calculate",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.prepare",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Calendar",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::CalendarIndex",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.prepare",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Calendar-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::CalendarApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.prepare",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Calendar-Override",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::CalendarOverride",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.policy.manage",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Calendar-Sync",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::CalendarSync",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.policy.manage",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Component-Archive",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Controllers\\SalaryComponentController::ArchiveComponent",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.component.manage",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Component-CRUD",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Controllers\\SalaryComponentController::SaveComponent",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.component.manage",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Component-Options-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Controllers\\SalaryComponentController::OptionsApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.component.view",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Component-Restore",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Controllers\\SalaryComponentController::RestoreComponent",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.component.manage",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Component-Toggle-System",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Controllers\\SalaryComponentController::ToggleSystemComponent",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.component.manage",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Components",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Controllers\\SalaryComponentController::Index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.component.view",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Components-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Controllers\\SalaryComponentController::IndexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.component.view",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Employee-Compensation-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Assignment\\Controllers\\SalaryAssignmentController::EmployeeCompensationApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.component.assign",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Employee-Compensation-Archive",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Assignment\\Controllers\\SalaryAssignmentController::ArchiveEmployeeCompensation",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.component.assign",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Employee-Compensation-CRUD",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Assignment\\Controllers\\SalaryAssignmentController::SaveEmployeeCompensation",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.component.assign",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Employee-Options-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Assignment\\Controllers\\SalaryAssignmentController::EmployeeOptionsApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.component.assign",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Employee-Overview-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Assignment\\Controllers\\SalaryAssignmentController::EmployeeOverviewApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.component.assign",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Finalize",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::Finalize",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.finalize",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Level-Archive",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Controllers\\SalaryComponentController::ArchiveLevel",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.component.manage",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Level-CRUD",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Controllers\\SalaryComponentController::SaveLevel",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.component.manage",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Level-Restore",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Controllers\\SalaryComponentController::RestoreLevel",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.component.manage",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-My-Slip",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::MySlipPage",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.self",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-My-Slips",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::MySlipsPage",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.self",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Period",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::CreatePeriod",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.prepare",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Policy",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::SavePolicy",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.policy.manage",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Preview",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::Preview",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.review",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Recalculate",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::Recalculate",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.recalculate",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Review",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::ReviewPage",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.review",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Review-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::ReviewApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.review",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Review-Submit",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::SubmitApproval",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.review",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Slip",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::SlipPage",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.review",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Tax-Bracket-Archive",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Controllers\\SalaryComponentController::ArchiveTaxBracket",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.employee.manage",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Tax-Bracket-CRUD",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Controllers\\SalaryComponentController::SaveTaxBracket",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.employee.manage",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Tax-Brackets-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Components\\Controllers\\SalaryComponentController::TaxBracketApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.employee.manage",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Zero-Confirm",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::ConfirmZeroQuantity",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.zero.confirm",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Permission-Cancel",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Leave\\Controllers\\LeaveController::PermissionCancel",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.permission.self",
+            "status": "migrated",
+            "module": "leave"
+        },
+        {
+            "route": "HRD-Permission-Submit",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Leave\\Controllers\\LeaveController::PermissionSubmit",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.permission.self",
+            "status": "migrated",
+            "module": "leave"
+        },
+        {
+            "route": "HRD-Permission-Update",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Leave\\Controllers\\LeaveController::PermissionUpdate",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.permission.self",
+            "status": "migrated",
+            "module": "leave"
+        },
+        {
+            "route": "HRD-Reporting",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Reporting\\Controllers\\ReportingController::Index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.dashboard.view",
+            "status": "migrated",
+            "module": "reporting"
+        },
+        {
+            "route": "HRD-Reporting-Attendance-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Reporting\\Controllers\\ReportingController::AttendanceApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.report.attendance",
+            "status": "migrated",
+            "module": "reporting"
+        },
+        {
+            "route": "HRD-Reporting-Attendance-XLSX",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Reporting\\Controllers\\ReportingController::AttendanceExport",
+            "methods": [
+                "GET"
+            ],
+            "response": "file",
+            "workspace": "hrd",
+            "permission": "hrd.report.export",
+            "status": "migrated",
+            "module": "reporting"
+        },
+        {
+            "route": "Workspace-Switch",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Workspace\\Controllers\\WorkspaceController::switchWorkspace",
+            "methods": [
+                "POST"
+            ],
+            "response": "redirect",
+            "workspace": "hrd",
+            "permission": "hrd.workspace.access",
+            "status": "migrated",
+            "module": "workspace"
+        }
+    ]
+}

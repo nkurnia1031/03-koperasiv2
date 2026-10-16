@@ -41,6 +41,38 @@ class MasterControllerTest extends TestCase
         $this->assertStringContainsString("location.href = 'Login'", $result);
     }
 
+    public function testCekTokenRejectsNonNumericIdentityButKeepsSuperAdminIdZero(): void
+    {
+        $previousSession = $_SESSION ?? [];
+        $hadJwtKey = array_key_exists('jwtKey', $GLOBALS);
+        $previousJwtKey = $GLOBALS['jwtKey'] ?? null;
+        $GLOBALS['jwtKey'] = str_repeat('k', 32);
+
+        try {
+            $_SESSION = ['admin' => (object) ['idAnggota' => 7, 'level' => 'Anggota']];
+            $invalidIdentityToken = \Firebase\JWT\JWT::encode([
+                'sub' => ['idAnggota' => 'not-numeric', 'level' => 'Admin'],
+            ], $GLOBALS['jwtKey'], 'HS256');
+            Master::cekToken($invalidIdentityToken);
+
+            self::assertSame(7, $_SESSION['admin']->idAnggota);
+
+            $superAdminToken = \Firebase\JWT\JWT::encode([
+                'sub' => ['idAnggota' => 0, 'level' => 'Admin'],
+            ], $GLOBALS['jwtKey'], 'HS256');
+            Master::cekToken($superAdminToken);
+
+            self::assertSame(0, $_SESSION['admin']->idAnggota);
+        } finally {
+            $_SESSION = $previousSession;
+            if ($hadJwtKey) {
+                $GLOBALS['jwtKey'] = $previousJwtKey;
+            } else {
+                unset($GLOBALS['jwtKey']);
+            }
+        }
+    }
+
     /** @test */
     public function gagal_jika_token_cloudflare_tidak_dikirim()
     {

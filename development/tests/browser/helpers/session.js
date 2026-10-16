@@ -2,7 +2,9 @@ const fs = require('fs');
 const path = require('path');
 
 const authDirectory = path.resolve(__dirname, '..', '.auth');
-const adminAuthFile = path.join(authDirectory, 'admin.json');
+const adminAuthFile = path.resolve(
+  process.env.E2E_ADMIN_AUTH_FILE || path.join(authDirectory, 'admin.json')
+);
 
 function ensureAuthDirectory() {
   fs.mkdirSync(authDirectory, { recursive: true });
@@ -16,13 +18,17 @@ async function isAuthenticated(page) {
   return !/Silakan login terlebih dahulu|Nomor Pekerja|Masuk ke akun|Permintaan belum dapat diproses|Akses ditolak/i.test(body);
 }
 
-async function loginAsAdmin(page) {
-  const username = process.env.E2E_ADMIN_USERNAME;
-  const password = process.env.E2E_ADMIN_PASSWORD;
+async function loginAsAdmin(page, credentialOverride = null) {
+  const credentialFile = process.env.E2E_ADMIN_CREDENTIALS_FILE;
+  const localCredentials = credentialOverride || (credentialFile && fs.existsSync(path.resolve(credentialFile))
+    ? JSON.parse(fs.readFileSync(path.resolve(credentialFile), 'utf8'))
+    : {});
+  const username = credentialOverride?.username || process.env.E2E_ADMIN_USERNAME || localCredentials.username;
+  const password = credentialOverride?.password || process.env.E2E_ADMIN_PASSWORD || localCredentials.password;
 
   if (!username || !password) {
     throw new Error(
-      'Sesi Admin belum tersedia atau sudah kedaluwarsa. Jalankan browser:auth dengan E2E_ADMIN_USERNAME dan E2E_ADMIN_PASSWORD.'
+      'Kredensial login test belum tersedia. Jalankan fixture browser sesuai scope-nya.'
     );
   }
 
@@ -30,9 +36,75 @@ async function loginAsAdmin(page) {
   await page.locator('#exampleInputEmail').fill(username);
   await page.locator('#exampleInputpass').fill(password);
 
+  const browserDiagnostics = { posts: [], crossOriginLoginTargets: [], pageErrors: [] };
+  page.on('request', request => {
+    if (request.method() !== 'POST') return;
+    try {
+      const url = new URL(request.url());
+      browserDiagnostics.posts.push(`${url.host}${url.pathname}`);
+    } catch (_) {
+      // Ignore malformed or non-HTTP request URLs.
+    }
+  });
+  page.on('pageerror', error => browserDiagnostics.pageErrors.push(`${error.name}: ${error.message}`));
+  const localOrigin = new URL(page.url()).origin;
+  await page.route('**/ProsesLogin', route => {
+    const requestOrigin = new URL(route.request().url()).origin;
+    if (requestOrigin !== localOrigin) {
+      browserDiagnostics.crossOriginLoginTargets.push(requestOrigin);
+      return route.abort('blockedbyclient');
+    }
+    return route.continue();
+  });
+  await page.evaluate(() => {
+    const form = document.querySelector('#exampleInputEmail')?.closest('form');
+    if (form) {
+      window.__loginFormSubmitCount = 0;
+      form.addEventListener('submit', () => { window.__loginFormSubmitCount += 1; });
+    }
+  });
+
+  const turnstileBypassed = await page.evaluate(() => window.KJPPT_TURNSTILE_BYPASSED === true);
+  if (!turnstileBypassed) {
+    throw new Error('Local login fixture did not enable the expected Turnstile bypass.');
+  }
+
   const loginButton = page.getByRole('button', { name: /^Login$/ }).last();
   await loginButton.waitFor({ state: 'visible' });
+  if (!(await loginButton.isEnabled())) {
+    throw new Error('Login button is disabled although the local Turnstile bypass is enabled.');
+  }
+
+  const loginResponsePromise = page.waitForResponse(
+    response => new URL(response.url()).pathname.endsWith('/ProsesLogin'),
+    { timeout: 20_000 }
+  ).catch(() => null);
   await loginButton.click();
+
+  const loginResponse = await loginResponsePromise;
+  if (!loginResponse) {
+    const formSubmitCount = await page.evaluate(() => window.__loginFormSubmitCount || 0);
+    throw new Error(
+      `Login form did not receive a response from ProsesLogin within 20 seconds ` +
+      `(form submits: ${formSubmitCount}; POST targets: ${browserDiagnostics.posts.join(', ') || 'none'}; ` +
+      `cross-origin login targets blocked: ${browserDiagnostics.crossOriginLoginTargets.join(', ') || 'none'}; ` +
+      `page errors: ${browserDiagnostics.pageErrors.join(' | ') || 'none'}).`
+    );
+  }
+
+  let loginPayload = null;
+  try {
+    loginPayload = await loginResponse.json();
+  } catch (_) {
+    // The status and content type below are enough to diagnose a non-JSON response.
+  }
+  if (!loginResponse.ok() || loginPayload?.status !== true) {
+    const message = typeof loginPayload?.data?.msg === 'string'
+      ? loginPayload.data.msg
+      : 'response body was not the expected login JSON';
+    throw new Error(`ProsesLogin returned HTTP ${loginResponse.status()}: ${message}`);
+  }
+
   await page.waitForURL(url => !/\/(Login|OTPLogin)(?:$|[/?#])/i.test(url.pathname), { timeout: 20_000 });
 }
 
@@ -40,5 +112,6 @@ module.exports = {
   adminAuthFile,
   ensureAuthDirectory,
   isAuthenticated,
-  loginAsAdmin
+  loginAsAdmin,
+  loginWithCredentials: loginAsAdmin
 };

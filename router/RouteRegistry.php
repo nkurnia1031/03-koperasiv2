@@ -67,12 +67,17 @@ final class RouteRegistry
         $response = $route['response'] ?? null;
         $methods = $route['methods'] ?? null;
         $aliases = $route['aliases'] ?? [];
+        $defaultRoleCodes = $route['default_role_codes'] ?? [];
 
         if (!is_string($name) || trim($name) === '') {
             throw new InvalidArgumentException('Route wajib memiliki nama yang tidak kosong.');
         }
         if (!is_string($handler) || trim($handler) === '') {
             throw new InvalidArgumentException('Route wajib memiliki handler yang tidak kosong: ' . $name);
+        }
+        $handlerParts = explode('::', trim($handler));
+        if (count($handlerParts) !== 2 || trim($handlerParts[0]) === '' || trim($handlerParts[1]) === '') {
+            throw new InvalidArgumentException('Handler route harus memakai format Class::method: ' . $name);
         }
         if (!is_string($permission) || trim($permission) === '') {
             throw new InvalidArgumentException('Route wajib memiliki permission yang tidak kosong: ' . $name);
@@ -119,8 +124,22 @@ final class RouteRegistry
             $normalizedAliases[] = $alias;
         }
 
+        if (!is_array($defaultRoleCodes)) {
+            throw new InvalidArgumentException('Default role route harus berupa daftar: ' . $name);
+        }
+        $normalizedDefaultRoleCodes = [];
+        foreach ($defaultRoleCodes as $roleCode) {
+            if (!is_string($roleCode) || preg_match('/^cooperative_[a-z0-9_]+$/', $roleCode) !== 1) {
+                throw new InvalidArgumentException('Kode default role route tidak valid: ' . $name);
+            }
+            if (!in_array($roleCode, $normalizedDefaultRoleCodes, true)) {
+                $normalizedDefaultRoleCodes[] = $roleCode;
+            }
+        }
+
         $route['route'] = $name;
         $route['aliases'] = $normalizedAliases;
+        $route['default_role_codes'] = $normalizedDefaultRoleCodes;
         $route['handler'] = trim($handler);
         $route['methods'] = $normalizedMethods;
         $route['response'] = $response;

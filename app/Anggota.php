@@ -9,6 +9,8 @@ namespace app;
 use app\Cooperative\Membership\MemberRegistrationService;
 use app\Cooperative\Membership\MembershipValidationException;
 use app\Cooperative\Finance\MemberFinanceSummaryService;
+use app\Cooperative\Data\CooperativeDataPolicy;
+use app\Access\AccessPermissionGate;
 use app\Model\Anggota as Anggotas;
 use app\Model\AnggotaNew;
 use app\Model\Highlights;
@@ -139,6 +141,8 @@ class Anggota
     }
     public function Profil($Request, $Session, $blade)
     {
+        $actorId = (int) ($Session['admin']->idAnggota ?? 0);
+        $permissionGate = new AccessPermissionGate(DB::con());
         $data = [
             'judul' => 'Profil',
             'induk' => 'Profil',
@@ -150,10 +154,8 @@ class Anggota
         $data['data'] = new AnggotaNew;
         $where        = EasyStatement::open()->with(" idAnggota=?", $Session['admin']->idAnggota);
 
-        if (in_array($Session['admin']->level, ['Admin', 'Sekretaris' , 'Bendahara I','Bendahara II'])) {
-            if (isset($Request->key)) {
-                $where = EasyStatement::open()->with(" idAnggota=?", $Request->key);
-            }
+        if (isset($Request->key) && CooperativeDataPolicy::canViewAllMemberProfiles($permissionGate, $actorId)) {
+            $where = EasyStatement::open()->with(" idAnggota=?", $Request->key);
         }
         $data['data']->setStatement($where);
         $data['data']->all();
@@ -167,7 +169,7 @@ class Anggota
             die();
         } else {
             // The cooperative superadmin identity uses idAnggota 0; other profile reads stay positive-only.
-            $allowZeroId = strcasecmp((string) ($Session['admin']->level ?? ''), 'Admin') === 0;
+            $allowZeroId = $permissionGate->isSuperAdmin($actorId);
             $data['finance'] = (new MemberFinanceSummaryService())->forMember(
                 (int) $data['key']->idAnggota,
                 $allowZeroId
@@ -225,8 +227,11 @@ class Anggota
                 case 'akun':
                     $data['anggota']->fields->password->label = 'Ubah Password';
                     $data['anggota']->fields                  = collect($data['anggota']->fields)->only(['password', 'simpananPokok', 'saldoAwal', 'modalPenyertaan', 'level']);
-                    if (in_array($data['key']->level, ['Admin', 'Management'])) {
-                        $data['anggota']->fields = $data['anggota']->fields->only(['password', 'level']);
+                    $canManagePrivilegedProfile = (int) $data['key']->idAnggota !== $actorId
+                        && $permissionGate->allows($actorId, 'coop.member.records.manage')
+                        && CooperativeDataPolicy::canManagePrivilegedMemberProfileFields($permissionGate, $actorId);
+                    if (!$canManagePrivilegedProfile) {
+                        $data['anggota']->fields = $data['anggota']->fields->only(['password']);
                     }
 
                     $data['shu'] = new shu;
@@ -259,8 +264,7 @@ class Anggota
                 $Request      = (object) [];
                 $Request->key = $Session['admin']->idAnggota;
             }
-            if ($Session['admin']->level == 'Anggota') {
-
+            if (!CooperativeDataPolicy::canManagePrivilegedMemberProfileFields($permissionGate, $actorId)) {
                 $data['anggota']->fields = $data['anggota']->fields->except(['noAnggota', 'level', 'simpananPokok', 'saldoAwal', 'modalPenyertaan']);
             }
         } else {
@@ -337,7 +341,9 @@ class Anggota
         // Fungsi::kirim('');
         // die();
 
-        if ($Session['admin']->level == 'Anggota') {
+        $actorId = (int) ($Session['admin']->idAnggota ?? 0);
+        $permissionGate = new AccessPermissionGate(DB::con());
+        if (!CooperativeDataPolicy::canViewAggregateDashboard($permissionGate, $actorId)) {
             $finance = (new MemberFinanceSummaryService())->forMember((int) $Session['admin']->idAnggota);
             if ($finance === null) {
                 echo "<script>location.href='Profil'</script>";
@@ -516,34 +522,65 @@ class Anggota
 
         ]);
     }
-    public function CRUD($Request, $Session, $blade)
+    public function PublicRegistration($Request, $Session, $blade): void
     {
-        if (! array_key_exists('admin', $Session)) {
-            if (! empty($Request->token)) {
-                $cek = Fungsi::turnstileVerify($Request->token);
-                $cek = json_decode($cek);
-            } else {
-                $cek = (object) ['success' => false];
-            }
-            if (! $cek->success) {
-                $GLOBALS['msg']->error("<strong>Gagal</strong>: Token tidak valid");
-                echo "<script>location.href='Daftar'</script>";
-                die();
-            }
-            if (empty($Request->input->tandaTangan)) {
-                $GLOBALS['msg']->error("<strong>Gagal</strong>: Tanda tangan wajib diisi");
-                echo "<script>location.href='Daftar'</script>";
-                die();
-            }
-
-            if (strtolower((string) ($Request->aksi ?? 'insert')) === 'insert') {
-                $this->handlePublicRegistration($Request);
-                return;
-            }
+        if (! empty($Request->token)) {
+            $cek = Fungsi::turnstileVerify($Request->token);
+            $cek = json_decode($cek);
+        } else {
+            $cek = (object) ['success' => false];
+        }
+        if (! is_object($cek) || empty($cek->success)) {
+            $GLOBALS['msg']->error("<strong>Gagal</strong>: Token tidak valid");
+            echo "<script>location.href='Daftar'</script>";
+            return;
+        }
+        if (!isset($Request->input) || !is_object($Request->input) || empty($Request->input->tandaTangan)) {
+            $GLOBALS['msg']->error("<strong>Gagal</strong>: Tanda tangan wajib diisi");
+            echo "<script>location.href='Daftar'</script>";
+            return;
         }
 
+        // This route is registration-only; submitted action names never select CRUD behavior.
+        $this->handlePublicRegistration($Request);
+    }
+
+    public function CRUD($Request, $Session, $blade)
+    {
         $Anggota  = $this->models->Anggota;
         $Rekening = $this->models->Rekening;
+
+        if (!isset($Request->aksi)) {
+            $Request->aksi = 'insert';
+        }
+        $Request->aksi = strtolower((string) $Request->aksi);
+
+        $actorId = CooperativeDataPolicy::memberId($Session['admin']->idAnggota ?? null);
+        $targetMemberId = CooperativeDataPolicy::memberId($Request->key ?? null);
+        $memberInput = $Request->input ?? null;
+        CooperativeDataPolicy::stripImmutableMemberFields($memberInput);
+        if (isset($Request->input)) {
+            $Request->input = $memberInput;
+        }
+        $submittedFields = is_object($Request->input ?? null)
+            ? array_keys(get_object_vars($Request->input))
+            : (is_array($Request->input ?? null) ? array_keys($Request->input) : []);
+        $permissionGate = new AccessPermissionGate(DB::con());
+        $selfProfileRoute = ($GLOBALS['hal'] ?? '') === 'Profil-Update-Simpan';
+        if ($actorId === null || !CooperativeDataPolicy::canWriteMemberProfile(
+            $permissionGate,
+            $actorId,
+            $targetMemberId,
+            $Request->aksi,
+            $submittedFields,
+            $selfProfileRoute
+        )) {
+            http_response_code(403);
+            $GLOBALS['msg']->error('<strong>Gagal</strong>: Anda tidak memiliki izin untuk perubahan data anggota ini.');
+            echo "<script>location.href='Profil';</script>";
+            return;
+        }
+
         foreach (['noKTP', 'kodePos', 'nomorPekerja'] as $k) {
             if (isset($Request->input->$k)) {
                 $Request->input->$k = Fungsi::HapusHuruf($Request->input->$k);
@@ -581,10 +618,6 @@ class Anggota
         if (isset($Request->link)) {
             $link = $Request->link;
         }
-        if (! isset($Request->aksi)) {
-            $Request->aksi = 'insert';
-        }
-        $Request->aksi = strtolower($Request->aksi);
         try {
 
             switch ($Request->aksi) {

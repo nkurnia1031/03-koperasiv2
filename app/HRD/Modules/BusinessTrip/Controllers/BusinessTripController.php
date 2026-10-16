@@ -18,7 +18,6 @@ use app\HRD\Support\TransactionManager;
 
 final class BusinessTripController extends HrdController
 {
-    protected function isEmployeeSelfServicePage(): bool{return true;}
     protected function pageDefinition():array{return ['title'=>'Perjalanan Dinas','view'=>'Pages.HRD.BusinessTrip.Index','route'=>'HRD-BusinessTrip','icon'=>'fa fa-route'];}
     protected function pagePayload(mixed $request,array $session):array{return ['trip'=>$this->service()->status($this->actorId($session))];}
     public function StatusApi(mixed $request=null,mixed $session=null,mixed $blade=null):array{return (new JsonResponder())->success($this->service()->status($this->actorId($session)),'Data perjalanan berhasil dimuat.');}

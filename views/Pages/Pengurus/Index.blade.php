@@ -571,10 +571,15 @@
                                         <a :href="'Profil-Update?key=' + i.idAnggota" data-toggle="tooltip"
                                             data-original-title="Edit Data"
                                             class="shadow btn text-white btn-sm btn-success mx-1">Edit</a>
-                                        <a data-toggle="tooltip" data-original-title="Hapus Data"
-                                            onclick="return confirm('Anda yakin? ')"
-                                            :href="'Master-Anggota-CRUD?key=' + i.idAnggota + '&aksi=delete'"
-                                            class="shadow  btn btn-sm btn-danger mx-1">Hapus</a>
+                                        <form method="post" action="Master-Anggota-CRUD" class="d-inline"
+                                            onsubmit="return confirm('Anda yakin? ')">
+                                            <input type="hidden" name="_hrd_csrf" value="{{ $_SESSION['_hrd_csrf'] ?? '' }}">
+                                            <input type="hidden" name="key" :value="i.idAnggota">
+                                            <input type="hidden" name="aksi" value="delete">
+                                            <input type="hidden" name="link" value="Pengurus">
+                                            <button type="submit" data-toggle="tooltip" data-original-title="Hapus Data"
+                                                class="shadow btn btn-sm btn-danger mx-1">Hapus</button>
+                                        </form>
                                     @endif
                                 </td>
 

@@ -6,6 +6,7 @@ namespace Tests\HRD\Payroll;
 
 use app\HRD\Kernel\ModuleRegistry;
 use PHPUnit\Framework\TestCase;
+use router\RouteRegistry;
 
 final class PayrollContractTest extends TestCase
 {
@@ -27,11 +28,10 @@ final class PayrollContractTest extends TestCase
 
     public function testRevisionRoutesArePublishedInTheRuntimePermissionCatalog(): void
     {
-        $catalog = require dirname(__DIR__, 4) . '/app/Access/route-permission-matrix.php';
-        $routes = array_column($catalog['routes'], null, 'route');
+        $registry = new RouteRegistry(require dirname(__DIR__, 4) . '/router/routes.php');
 
-        self::assertSame('hrd.payroll.recalculate', $routes['HRD-Payroll-Recalculate']['permission']);
-        self::assertSame('hrd.payroll.zero.confirm', $routes['HRD-Payroll-Zero-Confirm']['permission']);
-        self::assertSame($catalog['summary']['total'], count($catalog['routes']));
+        self::assertSame('hrd.payroll.recalculate', $registry->resolve('HRD-Payroll-Recalculate')['permission']);
+        self::assertSame('hrd.payroll.zero.confirm', $registry->resolve('HRD-Payroll-Zero-Confirm')['permission']);
+        self::assertSame('hrd', $registry->resolve('HRD-Payroll-Recalculate')['workspace']);
     }
 }

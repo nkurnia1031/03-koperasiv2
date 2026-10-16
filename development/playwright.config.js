@@ -2,7 +2,10 @@ const { defineConfig, devices } = require('@playwright/test');
 const path = require('path');
 
 const baseURL = `${(process.env.E2E_BASE_URL || 'http://localhost/2024/panel.koperasi-ppt.com').replace(/\/$/, '')}/`;
-const authFile = path.join(__dirname, 'tests', 'browser', '.auth', 'admin.json');
+const authFile = path.resolve(
+  process.env.E2E_ADMIN_AUTH_FILE || path.join(__dirname, 'tests', 'browser', '.auth', 'admin.json')
+);
+const launchOptions = process.env.E2E_NO_PROXY === 'true' ? { args: ['--no-proxy-server'] } : undefined;
 
 module.exports = defineConfig({
   testDir: './tests/browser',
@@ -23,7 +26,8 @@ module.exports = defineConfig({
     timezoneId: 'Asia/Jakarta',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    video: 'retain-on-failure'
+    video: 'retain-on-failure',
+    ...(launchOptions ? { launchOptions } : {})
   },
   projects: [
     {

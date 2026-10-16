@@ -30,7 +30,7 @@ final class PayrollFinalizationService
     /** @return array{period_id:int,finalization_id:int,slips:int,hash:string} */
     public function finalize(int $periodId, int $actorId): array
     {
-        if ($actorId <= 0) {
+        if ($actorId < 0) {
             throw new HrAuthorizationException('Aktor finalisasi payroll tidak valid.');
         }
         ($this->permissions ?? new RbacPermissionGate($this->connection))->assertAllowed($actorId, 'hrd.payroll.finalize');

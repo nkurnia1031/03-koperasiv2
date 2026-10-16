@@ -51,7 +51,7 @@ akun anggota koperasi (`noAnggota IS NOT NULL`) harus ditolak karena konflik kep
 membuat nomor anggota atau saldo koperasi untuk akun HRIS. `hr_employees` hanya menyimpan atribut
 hubungan kerja. Nama, kontak, KTP, NPWP, foto, rekening, dan tanda tangan dibaca dari account identity/rekening.
 
-Seed role: `super_admin`, `ketua`, `bendahara`, `manager`, `employee`, `auditor`, `payroll_admin`. `LegacyLevelAdapter` harus menangani variasi data lama `Admin`, `Management`, dan `Manajemen` secara eksplisit. Seed permission hanya yang sudah didefinisikan manifest yang terpasang; seeder harus idempotent.
+Seed role: `super_admin`, `ketua`, `bendahara`, `manager`, `employee`, `auditor`, `payroll_admin`. Catatan historis tentang pemetaan level lama ke role diperbarui oleh audit #31: authorization runtime hanya membaca assignment role dan grant permission di RBAC; level akun tidak boleh digunakan untuk menyimpulkan grant.
 
 ## Service dan permission
 
@@ -60,7 +60,7 @@ Seed role: `super_admin`, `ketua`, `bendahara`, `manager`, `employee`, `auditor`
   menghubungkan akun lama yang tetap berstatus nonanggota setelah pencocokan eksplisit.
 - Pencocokan tidak boleh otomatis hanya berdasarkan nama. Gunakan `idAnggota` pilihan admin atau identifier terverifikasi seperti nomor pekerja/KTP dengan konfirmasi konflik.
 - `RbacPermissionGate` mengimplementasikan contract kernel, memeriksa role aktif dan tanggal efektif.
-- `LegacyLevelAdapter` hanya memetakan level lama ke role awal pada migrasi/seed; setelah itu authorization HRD membaca RBAC.
+- `LegacyLevelAdapter` adalah usulan pada rencana lama, tetapi audit #31 menemukan tidak ada pemanggil runtime atau migrasi dan menghapusnya. Jangan menghidupkan kembali konversi level akun menjadi hak akses; gate pusat mengevaluasi assignment role dan grant yang tersimpan.
 - Permission minimum: `hrd.workspace.access`, `hrd.employee.view`, `hrd.employee.manage`, `hrd.employee.sensitive`, `hrd.role.manage`, `hrd.audit.view`.
 - Event: `hr.identity.employee.created`, `hr.identity.employee.linked`, `hr.rbac.role.assigned`, dan `hr.rbac.role.revoked`; payload hanya ID, role code, effective date, dan actor.
 

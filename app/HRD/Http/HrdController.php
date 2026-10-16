@@ -24,12 +24,6 @@ abstract class HrdController extends Controller
     /** @return array{title:string,view:string,route:string,icon:string} */
     abstract protected function pageDefinition(): array;
 
-    /** Self-service pages are not a workspace for management-only Admin accounts. */
-    protected function isEmployeeSelfServicePage(): bool
-    {
-        return false;
-    }
-
     /** @return array<string, mixed> */
     protected function pagePayload(mixed $request, array $session): array
     {
@@ -46,17 +40,12 @@ abstract class HrdController extends Controller
         $definition = $this->pageDefinition();
         $admin = SessionAdmin::fromSession($session);
         $actorId = $admin !== null ? (int) ($admin->idAnggota ?? 0) : 0;
-        $legacyLevel = $admin !== null ? (string) ($admin->level ?? '') : '';
         $status = 200;
-
-        if ($this->isEmployeeSelfServicePage() && strtolower(trim($legacyLevel)) === 'admin') {
-            return HrdResponse::redirect('HRD-Dashboard');
-        }
 
         try {
             $pageContext = $this->pageContext ?? new HrdPageContext(new RbacPermissionGate(DB::con()));
             $context = $pageContext
-                ->forActor($actorId, $legacyLevel, $definition['route']);
+                ->forActor($actorId, $definition['route']);
             $payload = $this->pagePayload($request, $session);
         } catch (Throwable $exception) {
             error_log(sprintf('[HRD page] %s: %s', $exception::class, $exception->getMessage()));
@@ -95,9 +84,8 @@ abstract class HrdController extends Controller
 
         $admin = SessionAdmin::fromSession($session);
         $actorId = $admin !== null ? (int)($admin->idAnggota ?? 0) : 0;
-        $legacyLevel = $admin !== null ? (string)($admin->level ?? '') : '';
         $context = ($this->pageContext ?? new HrdPageContext(new RbacPermissionGate(DB::con())))
-            ->forActor($actorId, $legacyLevel, (string)$definition['route']);
+            ->forActor($actorId, (string)$definition['route']);
 
         $html = $blade->run((string)$definition['view'], array_merge($payload, $context, [
             'data' => [

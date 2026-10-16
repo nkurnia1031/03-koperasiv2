@@ -109,10 +109,13 @@
                                             Cetak Formulir Daftar Anggota</a>
                                         @if ($Session['admin']->level == 'Admin')
                                             @if (empty($e->ver))
-                                                <a data-toggle="tooltip" data-original-title="Verifikasi Anggota"
-                                                    onclick="return confirm('Anda yakin? ')"
-                                                    href="Master-Anggota-Verifikasi?key={{ $e->$id }}"
-                                                    class="shadow  btn btn-sm btn-primary mx-1">Verifikasi</a>
+                                                <form method="post" action="Master-Anggota-Verifikasi" class="d-inline"
+                                                    onsubmit="return confirm('Anda yakin? ')">
+                                                    <input type="hidden" name="_hrd_csrf" value="{{ $_SESSION['_hrd_csrf'] ?? '' }}">
+                                                    <input type="hidden" name="key" value="{{ $e->$id }}">
+                                                    <button type="submit" data-toggle="tooltip" data-original-title="Verifikasi Anggota"
+                                                        class="shadow btn btn-sm btn-primary mx-1">Verifikasi</button>
+                                                </form>
                                             @endif
                                         @endif
                                         <a href="Profil?key={{ $e->$id }}&" data-toggle="tooltip"
@@ -122,10 +125,15 @@
                                             <a href="Profil-Update?key={{ $e->$id }}&" data-toggle="tooltip"
                                                 data-original-title="Edit Data"
                                                 class="shadow btn text-white btn-sm btn-success mx-1">Edit</a>
-                                            <a data-toggle="tooltip" data-original-title="Hapus Data"
-                                                onclick="return confirm('Anda yakin? ')"
-                                                href="Master-Anggota-CRUD?key={{ $e->$id }}&aksi=delete"
-                                                class="shadow  btn btn-sm btn-danger mx-1">Hapus</a>
+                                            <form method="post" action="Master-Anggota-CRUD" class="d-inline"
+                                                onsubmit="return confirm('Anda yakin? ')">
+                                                <input type="hidden" name="_hrd_csrf" value="{{ $_SESSION['_hrd_csrf'] ?? '' }}">
+                                                <input type="hidden" name="key" value="{{ $e->$id }}">
+                                                <input type="hidden" name="aksi" value="delete">
+                                                <input type="hidden" name="link" value="Master-Anggota">
+                                                <button type="submit" data-toggle="tooltip" data-original-title="Hapus Data"
+                                                    class="shadow btn btn-sm btn-danger mx-1">Hapus</button>
+                                            </form>
                                         @endif
 
                                     </td>

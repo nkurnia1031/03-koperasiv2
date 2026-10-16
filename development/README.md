@@ -40,9 +40,9 @@ Audit route read-only dijalankan dengan:
 php development/scripts/access/audit-route-catalog.php
 ```
 
-Opsi `--write` pada tool audit yang sudah ada menulis katalog ke
-`app/Access/route-permission-matrix.php` dan laporan ke `development/Rencana/ACCESS/`.
-Tinjau diff permission sebelum menerima hasilnya. Runtime tidak membaca file dari folder ini.
+Opsi `--write` menulis laporan Markdown ke `development/Rencana/ACCESS/ROUTE-PERMISSION-MATRIX.md`.
+Definisi runtime tetap berada di `router/routes.php` dan `router/permissions.php`; tool audit tidak menulis
+katalog runtime.
 
 Path lama `Rencana/`, `tests/`, `scripts/`, dan `ref/` telah pindah ke folder ini.
 Dokumen dan source aktif menggunakan path baru; log/artefak historis dipertahankan apa adanya.

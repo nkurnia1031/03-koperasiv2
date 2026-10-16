@@ -977,8 +977,9 @@
         }
     </style>
 
-    <form class="row " id="form-all" action="{{ $data['sec'] == 'shu' ? 'Master-SHU-CRUD' : 'Master-Anggota-CRUD' }}"
+    <form class="row " id="form-all" action="{{ $data['sec'] == 'shu' ? 'Master-SHU-CRUD' : ((int) $data['key']->idAnggota === (int) $Session['admin']->idAnggota ? 'Profil-Update-Simpan' : 'Master-Anggota-CRUD') }}"
         enctype="multipart/form-data" autocomplete="off" method="post">
+        <input type="hidden" name="_hrd_csrf" value="{{ $_SESSION['_hrd_csrf'] ?? '' }}">
         <div class="col-lg-4 col-12 mb-3">
             <div class="card o-hidden  border-bottom-info shadow ">
                 <div class="card-body p-0">

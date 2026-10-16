@@ -29,12 +29,6 @@ final class MigrationWebController
             return $this->mutateWhitelist($request, $blade);
         }
 
-        try {
-            $this->requireMigrationAccess();
-        } catch (Throwable) {
-            return $this->deniedPage();
-        }
-
         $runner = $this->runner();
         $status = $this->safeStatus($runner);
 
@@ -53,11 +47,6 @@ final class MigrationWebController
     {
         if ($blade === null) {
             throw new \RuntimeException('Renderer migration tidak tersedia.');
-        }
-        try {
-            $this->requireMigrationAccess();
-        } catch (Throwable) {
-            return $this->deniedPage();
         }
         if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'POST')) !== 'POST') {
             http_response_code(405);
@@ -140,13 +129,6 @@ final class MigrationWebController
 
     public function Download(mixed $request = null, mixed $session = null, mixed $blade = null): string
     {
-        try {
-            $this->requireMigrationAccess();
-        } catch (Throwable) {
-            http_response_code(403);
-            return 'Akses superadmin diperlukan.';
-        }
-
         $input = $this->input($request);
         $backupId = (string) ($input['key'] ?? $input['backup_id'] ?? '');
         try {
@@ -175,11 +157,6 @@ final class MigrationWebController
             throw new \RuntimeException('Renderer diagnosis tidak tersedia.');
         }
 
-        try {
-            $this->requireMigrationAccess();
-        } catch (Throwable) {
-            return $this->deniedPage();
-        }
         if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'POST')) !== 'POST') {
             http_response_code(405);
             return 'Method request tidak diizinkan.';
@@ -215,11 +192,6 @@ final class MigrationWebController
             throw new \RuntimeException('Renderer migration tidak tersedia.');
         }
 
-        try {
-            $this->requireMigrationAccess();
-        } catch (Throwable) {
-            return $this->deniedPage();
-        }
         if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'POST')) !== 'POST') {
             http_response_code(405);
             return 'Method request tidak diizinkan.';
@@ -247,7 +219,7 @@ final class MigrationWebController
     private function mutateWhitelist(mixed $request, mixed $blade): string
     {
         try {
-            $actorId = $this->requireMigrationAccess();
+            $actorId = $this->requireActorId();
         } catch (Throwable) {
             return $this->deniedPage();
         }
@@ -354,11 +326,11 @@ final class MigrationWebController
         }
     }
 
-    private function requireMigrationAccess(): int
+    private function requireActorId(): int
     {
         $actorId = $this->actorId();
-        if ($actorId === null || !(new SuperAdminResolver(DB::con()))->canAccessMigration($actorId)) {
-            throw new MigrationWebException('Akses superadmin diperlukan. Admin hanya dapat mengakses Migration Web sementara jika belum ada superadmin aktif yang terhubung ke akun aktif.', 403);
+        if ($actorId === null) {
+            throw new MigrationWebException('Sesi pengguna tidak dapat diverifikasi untuk mencatat perubahan.', 401);
         }
 
         return $actorId;
@@ -371,7 +343,7 @@ final class MigrationWebController
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'
             . '<title>Akses ditolak</title></head><body>'
             . '<main style="max-width:680px;margin:64px auto;padding:24px;font-family:Arial,sans-serif">'
-            . '<h1>Akses ditolak</h1><p>Migration Web hanya tersedia untuk superadmin. Admin dapat mengakses sementara jika belum ada superadmin aktif yang terhubung ke akun aktif.</p>'
+            . '<h1>Akses ditolak</h1><p>Sesi pengguna tidak dapat diverifikasi. Masuk kembali lalu coba lagi.</p>'
             . '<p><a href="Beranda">Kembali</a></p></main></body></html>';
     }
 

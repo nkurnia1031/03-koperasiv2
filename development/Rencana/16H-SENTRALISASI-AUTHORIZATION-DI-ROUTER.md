@@ -2,7 +2,7 @@
 
 `depends_on: [16F-REGRESI-KEAMANAN-DAN-HANDOFF, 16G-G1-G3-FONDASI-ROUTE-CATALOG]`
 
-**Status:** Implementasi #27 dan verifikasi lokal selesai; review final dilakukan sebelum tiket ditutup.
+**Status:** #27–#30 selesai dengan bukti lokal; #31 menjadi tiket aktif berikutnya.
 **Tanggal:** 2026-10-16.
 **Keputusan arsitektur:** [ADR-0003](../../docs/adr/0003-central-authorization-router.md).
 **Test seams:** disetujui pengguna pada 2026-10-16.
@@ -160,10 +160,10 @@ spec dan umbrella. Enam child issue sudah diterbitkan dengan label `enhancement`
 `ready-for-agent`; native dependency GitHub membatasi urutan implementasi:
 
 1. [#27 — Auth-1-Router-Foundation](https://github.com/nkurnia1031/03-koperasiv2/issues/27) — fondasi `/router` dan permission gate tunggal; implementasi, review independen, dan regresi selesai; issue ditutup.
-2. [#28 — Auth-2-Pisah-Registrasi-dan-CRUD-Anggota](https://github.com/nkurnia1031/03-koperasiv2/issues/28) — blocker #27 ditutup; issue siap dikerjakan.
-3. [#29 — Auth-3-Migrasi-Route-Koperasi-dan-Publik](https://github.com/nkurnia1031/03-koperasiv2/issues/29) — menunggu #28.
-4. [#30 — Auth-4-Migrasi-Route-HRD](https://github.com/nkurnia1031/03-koperasiv2/issues/30) — menunggu #29.
-5. [#31 — Auth-5-Pusatkan-Pemeriksaan-Role-dan-Level](https://github.com/nkurnia1031/03-koperasiv2/issues/31) — menunggu #30.
+2. [#28 — Auth-2-Pisah-Registrasi-dan-CRUD-Anggota](https://github.com/nkurnia1031/03-koperasiv2/issues/28) — ditutup setelah PHPUnit dan Playwright fixture terisolasi memverifikasi pemisahan pendaftaran publik dan CRUD anggota. Lihat [HANDOFF-28](ACCESS/HANDOFF-28-AUTH-2-ANGGOTA.md).
+3. [#29 — Auth-3-Migrasi-Route-Koperasi-dan-Publik](https://github.com/nkurnia1031/03-koperasiv2/issues/29) — ditutup setelah migrasi registry koperasi/publik, parity role, PHPUnit, dan Playwright fixture terisolasi. Lihat [HANDOFF-29](ACCESS/HANDOFF-29-AUTH-3-ROUTE-KOPERASI-PUBLIK.md).
+4. [#30 — Auth-4-Migrasi-Route-HRD](https://github.com/nkurnia1031/03-koperasiv2/issues/30) — ditutup setelah migrasi registry HRD, PHPUnit, Playwright, dan review; lihat [HANDOFF-30](ACCESS/HANDOFF-30-AUTH-4-MIGRASI-ROUTE-HRD.md).
+5. [#31 — Auth-5-Pusatkan-Pemeriksaan-Role-dan-Level](https://github.com/nkurnia1031/03-koperasiv2/issues/31) — selesai dengan PHPUnit, Playwright, audit exception, dan review; lihat [HANDOFF-31](ACCESS/HANDOFF-31-AUTH-5-PUSATKAN-ROLE-PERMISSION.md).
 6. [#32 — Auth-6-Hapus-Link-php-dan-Tutup-Migrasi](https://github.com/nkurnia1031/03-koperasiv2/issues/32) — menunggu #31.
 
 Sesi implementasi mengerjakan satu issue pada satu waktu. Tiket berikutnya actionable setelah
@@ -189,3 +189,83 @@ izin eksplisit pengguna untuk skenario itu.
 - Review independen Standards dan Spec lulus; temuan middleware registry dan bypass Admin/ID 0
   ditutup. Issue #27 ditutup dengan bukti tes; berikutnya #28 untuk pemisahan pendaftaran publik
   dan CRUD anggota dalam sesi implementasi baru.
+
+## Progress tiket #28
+
+- Status implementasi: `DONE`; semua acceptance criteria issue #28 telah diverifikasi dengan
+  PHPUnit dan Playwright pada schema terisolasi. Handoff lengkap berada di
+  `development/Rencana/ACCESS/HANDOFF-28-AUTH-2-ANGGOTA.md`.
+- Pendaftaran publik memakai `Daftar-Anggota` POST-only dengan CSRF, Turnstile, tanda tangan,
+  dan service pendaftaran yang ada. Route baca, CRUD, verifikasi, export, alias, dan API anggota
+  terdaftar di root `/router` serta melewati authorization middleware sebelum dispatch.
+- CRUD publik tidak dapat memilih aksi admin. Verifikasi dan penghapusan memakai POST + CSRF;
+  metadata method mengikuti method yang didukung handler.
+- PHPUnit: 111 tes, 3.577 assertion lulus, 9 skipped. Playwright fixture terisolasi: setup login
+  sintetis 1/1 dan suite `browser:access-security` 15/15 lulus di desktop/tablet/mobile. Admin
+  berhasil mengubah anggota sintetis; respons POST 200 HTML dan perubahan bertahan setelah membuka
+  kembali form serta refresh. Guest, method salah, dan CSRF hilang ditolak sesuai kontrak.
+- Fixture hanya menyalin 108 struktur tabel dari schema `.env` lokal; tidak menyalin record.
+  Runner memeriksa marker, identitas akun, hash password Admin, dan grant superadmin saat dipakai
+  ulang. Manual test tidak dijalankan karena hasil Playwright tidak menyisakan pertanyaan.
+- Reviewer Spec tidak menemukan mismatch fungsional. Reviewer Standards tidak menemukan blocker
+  authorization; metadata route masih dioverlay pada matrix legacy sebagai transisi yang dimiliki
+  tahap #29–#31.
+- Setelah issue #28 ditutup, dependency berikutnya yang siap adalah #29: migrasi route koperasi
+  dan publik dari katalog legacy ke registry `/router`.
+
+## Progress tiket #29
+
+- Status implementasi dan review: `DONE`; handoff bukti lengkap berada di
+  `development/Rencana/ACCESS/HANDOFF-29-AUTH-3-ROUTE-KOPERASI-PUBLIK.md`.
+- Route koperasi/publik kini memakai registry `/router`; katalog, permission, Role & Akses,
+  dan navigasi membaca metadata registry. `Link.php` hanya menjadi jembatan handler sementara;
+  route HRD masih menunggu #30.
+- PHPUnit penuh: 468 tes, 15.271 assertion lulus, 24 skipped. Playwright fixture terisolasi:
+  `browser:access-role` 9/9 dan `browser:access-security` 21/21 pada desktop/tablet/mobile.
+- `git diff --check` dan PHP lint file registry/migration/test lulus. Migration belum diterapkan
+  ke database aplikasi. Tidak ada UAT manual karena hasil Playwright tidak menyisakan pertanyaan.
+- Dengan #29 ditutup, #30 menjadi actionable untuk migrasi route HRD.
+
+## Progress tiket #30
+
+- Status implementasi dan review: `DONE`; handoff bukti lengkap berada di
+  `development/Rencana/ACCESS/HANDOFF-30-AUTH-4-MIGRASI-ROUTE-HRD.md`.
+- Definisi route HRD kini berasal dari registry root `/router`; manifest modul hanya
+  menyediakan metadata/navigasi dan tidak mendaftarkan route saat runtime. Adapter HRD tetap
+  membentuk respons setelah middleware pusat mengizinkan dispatch.
+- Login HRD sekarang mengirim token CSRF sesi pada permintaan masuk dan reset password. Ini
+  menutup respons 419 yang ditemukan saat route diproses oleh middleware pusat. Error runtime
+  middleware juga tidak lagi salah dilaporkan sebagai method 405.
+- PHPUnit penuh: 470 tes, 19.039 assertion lulus, 24 skipped. Playwright fixture terisolasi:
+  `browser:access-role` 9/9 dan `browser:access-security` 24/24 pada desktop/tablet/mobile.
+  Pengguna HRD sintetis dengan hanya `hrd.workspace.access` dapat membuka workspace (200 HTML)
+  dan ditolak dari route karyawan (403 HTML).
+- Fixture menggunakan schema lokal disposable 108 tabel tanpa menyalin data sumber. Tidak ada
+  migration pada database aplikasi, UAT manual, atau perubahan production yang dijalankan.
+  Review Spec dan Standards tidak menemukan isu tersisa untuk cakupan #30.
+- Dengan #30 selesai, #31 actionable untuk memusatkan dan menghapus pemeriksaan role/level
+  hardcoded yang masih tersisa di jalur authorization.
+
+## Progress tiket #31
+
+- Status implementasi dan review: `DONE`; bukti dan klasifikasi audit lengkap ada di
+  [HANDOFF-31](ACCESS/HANDOFF-31-AUTH-5-PUSATKAN-ROLE-PERMISSION.md).
+- Seluruh keputusan permission route melewati middleware dan evaluator pusat `/router`.
+  Pemeriksaan role workflow dan daftar role aktif actor juga memakai contract evaluator yang
+  sama. Query role mengembalikan semua role aktif, termasuk untuk inbox approval multi-role.
+- Superadmin whitelist dapat melewati permission, termasuk actor ID `0` setelah sesi terautentikasi.
+  Status bisnis, method, CSRF, ownership, audit, dan konfirmasi tetap dipertahankan. Pengecualian
+  bootstrap migrasi dan ESS self-service dicatat sebagai aturan sempit di evaluator pusat.
+- Pengajuan workflow menerima requester ID `0` hanya bila evaluator pusat mengenalinya sebagai
+  superadmin; ID `0` biasa dan ID negatif tetap ditolak sebelum query atau penulisan. Request dan
+  audit mencatat actor `0` secara konsisten.
+- Pemeriksaan `level` yang tersisa diklasifikasi sebagai filter data/cohort, jenjang kompensasi,
+  kelayakan employee, atau tujuan workspace login; bukan sumber grant. `LegacyLevelAdapter` mati
+  dihapus dan referensi rencana historisnya diperbarui.
+- PHPUnit penuh: 514 tests, 19.368 assertions, 25 skipped, 1 deprecation. Runner fixture Playwright:
+  setup sesi 1/1, `browser:access-role` 9/9, `browser:access-security` 24/24 di desktop/tablet/mobile.
+  Fixture memakai schema lokal bertanda dan tidak menyalin record sumber. Tidak ada UAT manual.
+- Tidak ada migration pada database aplikasi atau deployment. Diff worktree masih memuat #28-#31;
+  tidak ada staging/commit.
+- #31 ditutup setelah status tracker disinkronkan; #32 sekarang actionable untuk menghapus
+  `Link.php` dan menuntaskan migrasi.

@@ -2,7 +2,7 @@
 
 namespace app;
 
-use app\Access\SuperAdminResolver;
+use app\Access\AccessPermissionGate;
 use app\Model\AnggotaNew;
 use app\Model\Rekening;
 use app\Model\SuratKuasaOnline;
@@ -10,6 +10,7 @@ use app\Cooperative\SuratKuasa\SuratKuasaService;
 use app\Cooperative\Data\CooperativeDataPolicy;
 use app\HRD\Http\RequestNormalizer;
 use app\HRD\Support\CsrfGuard;
+use app\HRD\Support\SessionAdmin;
 use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
@@ -54,7 +55,7 @@ class SuratKuasaOnlineController extends Controller
     }
     public function Index($Request, $Session, $blade)
     {
-        $isAdmin = $this->adminActorId($Session) !== null;
+        $isAdmin = $this->hasPermission($Session, 'coop.proxy.manage');
         $data = [
             'judul' => $this->judul,
             'induk' => '',
@@ -89,10 +90,6 @@ class SuratKuasaOnlineController extends Controller
 
     public function AdminCampaignsApi($Request, $Session, $blade): void
     {
-        if (!$this->requireAdmin($Session)) {
-            $this->respondAdminJson(['status' => false, 'message' => 'Akses Admin diperlukan.', 'data' => null], 403);
-            return;
-        }
         if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'GET') {
             $this->respondAdminJson(['status' => false, 'message' => 'Method request tidak diizinkan.', 'data' => null], 405);
             return;
@@ -112,11 +109,7 @@ class SuratKuasaOnlineController extends Controller
 
     public function AdminCampaignsWrite($Request, $Session, $blade): void
     {
-        $actorId = $this->adminActorId($Session);
-        if ($actorId === null) {
-            $this->respondAdminJson(['status' => false, 'message' => 'Akses Admin diperlukan.', 'data' => null], 403);
-            return;
-        }
+        $actorId = $this->actorId($Session);
         if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
             $this->respondAdminJson(['status' => false, 'message' => 'Method request tidak diizinkan.', 'data' => null], 405);
             return;
@@ -161,10 +154,6 @@ class SuratKuasaOnlineController extends Controller
 
     public function AdminMeetingTypesApi($Request, $Session, $blade): void
     {
-        if (!$this->requireAdmin($Session)) {
-            $this->respondAdminJson(['status' => false, 'message' => 'Akses Admin diperlukan.', 'data' => null], 403);
-            return;
-        }
         if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'GET') {
             $this->respondAdminJson(['status' => false, 'message' => 'Method request tidak diizinkan.', 'data' => null], 405);
             return;
@@ -183,11 +172,7 @@ class SuratKuasaOnlineController extends Controller
 
     public function AdminMeetingTypesWrite($Request, $Session, $blade): void
     {
-        $actorId = $this->adminActorId($Session);
-        if ($actorId === null) {
-            $this->respondAdminJson(['status' => false, 'message' => 'Akses Admin diperlukan.', 'data' => null], 403);
-            return;
-        }
+        $actorId = $this->actorId($Session);
         if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
             $this->respondAdminJson(['status' => false, 'message' => 'Method request tidak diizinkan.', 'data' => null], 405);
             return;
@@ -225,10 +210,6 @@ class SuratKuasaOnlineController extends Controller
 
     public function AdminAuditApi($Request, $Session, $blade): void
     {
-        if (!$this->requireAdmin($Session)) {
-            $this->respondAdminJson(['status' => false, 'message' => 'Akses Admin diperlukan.', 'data' => null], 403);
-            return;
-        }
         if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'GET') {
             $this->respondAdminJson(['status' => false, 'message' => 'Method request tidak diizinkan.', 'data' => null], 405);
             return;
@@ -383,7 +364,7 @@ class SuratKuasaOnlineController extends Controller
         $data['select'] = ['jk', 'kecamatan', 'kelurahan', 'level', 'kota'];
         $data['filter'] = serialize($data['filter']);
         $data['filter'] = unserialize($data['filter']);
-        if ($_SESSION['admin']->level == 'Admin') {
+        if ($this->hasPermission(is_array($_SESSION ?? null) ? $_SESSION : [], 'coop.proxy.manage')) {
             foreach ($data['select'] as $k) {
                 if (isset($data['filter'][$k])) {
 
@@ -451,10 +432,9 @@ class SuratKuasaOnlineController extends Controller
         $idSurat = SuratKuasaOnline::getIds();
         $where->in('idAnggota IN (?*)', $idSurat);
 
-        $actor = $Session['admin'] ?? null;
-        $actorLevel = is_object($actor) ? (string) ($actor->level ?? '') : '';
-        if (!CooperativeDataPolicy::canViewAllProxyRecords($actorLevel)) {
-            $actorId = is_object($actor) ? (int) ($actor->idAnggota ?? 0) : 0;
+        $actorId = $this->actorId(is_array($Session) ? $Session : []);
+        $permissionGate = new AccessPermissionGate(DB::con());
+        if (!CooperativeDataPolicy::canViewAllProxyRecords($permissionGate, $actorId)) {
             $where->with('idAnggota = ?', $actorId);
         }
 
@@ -570,17 +550,14 @@ class SuratKuasaOnlineController extends Controller
 
     private function memberActorId(array $Session): ?int
     {
-        $actor = $Session['admin'] ?? null;
-        if (!is_object($actor)) {
+        $actorId = $this->actorId($Session);
+        if ($actorId <= 0) {
             return null;
         }
-        $level = strtolower(trim((string) ($actor->level ?? '')));
-        if (in_array($level, ['admin', 'management', 'manajemen'], true)) {
+        if ($this->hasPermission($Session, 'coop.proxy.view.all') || $this->hasPermission($Session, 'coop.proxy.manage')) {
             return null;
         }
-        $actorId = (int) ($actor->idAnggota ?? 0);
-
-        return $actorId > 0 ? $actorId : null;
+        return $actorId;
     }
 
     /** @return array<string, mixed> */
@@ -598,31 +575,24 @@ class SuratKuasaOnlineController extends Controller
         return is_array($snapshot) ? $snapshot : [];
     }
 
-    private function adminActorId(array $Session): ?int
+    private function actorId(array $Session): int
     {
-        $actor = $Session['admin'] ?? null;
-        if (!is_object($actor)) {
-            return null;
+        $actor = SessionAdmin::fromSession($Session);
+        if (!SessionAdmin::hasAccountId($actor)) {
+            return 0;
         }
-        $actorId = (int) ($actor->idAnggota ?? 0);
-        if ($actorId < 0) {
-            return null;
-        }
-
-        if ((string) ($actor->level ?? '') === 'Admin' && $actorId > 0) {
-            return $actorId;
-        }
-
-        try {
-            return (new SuperAdminResolver(DB::con()))->isSuperAdmin($actorId) ? $actorId : null;
-        } catch (Throwable) {
-            return null;
-        }
+        return max(0, (int) ($actor->idAnggota ?? 0));
     }
 
-    private function requireAdmin(array $Session): bool
+    private function hasPermission(array $Session, string $permission): bool
     {
-        return $this->adminActorId($Session) !== null;
+        $admin = SessionAdmin::fromSession($Session);
+        if (!SessionAdmin::hasAccountId($admin)) {
+            return false;
+        }
+
+        $actorId = $this->actorId($Session);
+        return (new AccessPermissionGate(DB::con()))->allows($actorId, $permission);
     }
 
     private function respondMemberFailure(Throwable $exception): void
