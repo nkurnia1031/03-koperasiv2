@@ -26,7 +26,7 @@ php vendor/bin/phpunit --bootstrap vendor/autoload.php development/tests
 npm --prefix development ci
 npm --prefix development run browser:karyawan
 powershell -ExecutionPolicy Bypass -File development/scripts/browser/Use-AdminSession.ps1
-graphify query "AccessRouteCatalog PermissionCatalog" --budget 1800
+graphify query "RouteRegistry PermissionCatalog" --budget 1800
 graphify update .
 ```
 

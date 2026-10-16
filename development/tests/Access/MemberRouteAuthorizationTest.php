@@ -96,22 +96,33 @@ final class MemberRouteAuthorizationTest extends TestCase
         self::assertSame('html', $registry->resolve('Master-Anggota-CRUD')['response']);
     }
 
-    public function testAllLegacyMemberRouteNamesResolveThroughTheRootRegistry(): void
+    public function testCapturedMemberRouteNamesResolveThroughTheRootRegistry(): void
     {
-        $route = [];
-        require dirname(__DIR__, 3) . '/Link.php';
+        $path = __DIR__ . '/fixtures/legacy-member-route-names.json';
+        $baseline = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+        self::assertIsArray($baseline['routes'] ?? null);
         $registry = $this->registry();
+        $actual = [];
 
-        foreach ($route as $routeName => $_metadata) {
-            if ($routeName !== 'User-CRUD'
-                && !str_starts_with($routeName, 'Anggota')
-                && !str_starts_with($routeName, 'Master-Anggota')
-            ) {
-                continue;
+        foreach ($registry->all() as $definition) {
+            $names = array_merge([$definition['route']], $definition['aliases']);
+            foreach ($names as $routeName) {
+                if ($routeName !== 'User-CRUD'
+                    && !str_starts_with($routeName, 'Anggota')
+                    && !str_starts_with($routeName, 'Master-Anggota')
+                    && !str_starts_with($routeName, 'Profil')
+                ) {
+                    continue;
+                }
+                $actual[] = $routeName;
+                self::assertNotNull($registry->resolve($routeName), $routeName);
             }
-
-            self::assertNotNull($registry->resolve($routeName), $routeName);
         }
+
+        $expected = $baseline['routes'];
+        sort($expected, SORT_STRING);
+        sort($actual, SORT_STRING);
+        self::assertSame($expected, $actual);
     }
 
     public function testGuestAndOrdinaryMemberAreDeniedFromMemberCrud(): void

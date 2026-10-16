@@ -4,13 +4,27 @@ declare(strict_types=1);
 
 namespace app\Access\Kernel;
 
-use app\Access\AccessConfig;
 use app\HRD\Contracts\PermissionGate;
+use router\RouteRegistry;
 
 final class NavigationProvider
 {
-    public function __construct(private readonly PermissionGate $permissionGate)
-    {
+    private static ?RouteRegistry $rootRegistry = null;
+    private readonly RouteRegistry $routeRegistry;
+
+    public function __construct(
+        private readonly PermissionGate $permissionGate,
+        ?RouteRegistry $routeRegistry = null
+    ) {
+        if ($routeRegistry !== null) {
+            $this->routeRegistry = $routeRegistry;
+            return;
+        }
+
+        self::$rootRegistry ??= new RouteRegistry(
+            require dirname(__DIR__, 3) . '/router/routes.php'
+        );
+        $this->routeRegistry = self::$rootRegistry;
     }
 
     /** @param list<array<string, mixed>> $manifests @return list<array<string, mixed>> */
@@ -34,45 +48,26 @@ final class NavigationProvider
         return $items;
     }
 
-    /** @param list<array<string, mixed>> $items @return list<array<string, mixed>> */
-    public function filterLegacy(array $items, string $workspace, int $actorId): array
-    {
-        $catalog = new AccessRouteCatalog();
-        $visible = [];
-        foreach ($items as $item) {
-            $route = (string) ($item['route'] ?? '');
-            $metadata = $catalog->forRoute($route, []);
-            if (($metadata['workspace'] ?? null) !== $workspace || ($metadata['status'] ?? '') === 'blocked') {
-                continue;
-            }
-            if ($metadata['permission'] === 'auth: public' || $this->permissionGate->allows($actorId, (string) $metadata['permission'])) {
-                $item['workspace'] = $workspace;
-                $visible[] = $item;
-            }
-        }
-        return $visible;
-    }
-
     /**
-     * Keeps legacy navigation intact until its rollout group is enabled.
-     * Once enabled, the same route metadata and gate as the dispatcher decide
-     * whether an item is visible.
+     * Filters a cooperative navigation item using the same route metadata and
+     * permission gate as dispatch. Unknown and blocked routes stay hidden.
      */
     public function allowsCooperativeRoute(string $routeName, int $actorId): bool
     {
-        if (!AccessConfig::shouldGuardRoute($routeName)) {
-            return true;
-        }
-
-        $metadata = (new AccessRouteCatalog())->forRoute($routeName, []);
-        if (($metadata['workspace'] ?? null) !== 'cooperative'
-            || ($metadata['status'] ?? '') === 'blocked'
-            || ($metadata['permission'] ?? '') === ''
-            || ($metadata['permission'] ?? '') === 'auth: public'
+        $route = $this->routeRegistry->resolve($routeName);
+        if ($route === null
+            || ($route['workspace'] ?? null) !== 'cooperative'
+            || ($route['status'] ?? null) === 'blocked'
+            || !is_string($route['permission'] ?? null)
+            || $route['permission'] === ''
         ) {
             return false;
         }
 
-        return $this->permissionGate->allows($actorId, (string) $metadata['permission']);
+        if ($route['permission'] === 'auth: public') {
+            return true;
+        }
+
+        return $this->permissionGate->allows($actorId, $route['permission']);
     }
 }

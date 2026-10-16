@@ -1,0 +1,23 @@
+{
+  "source": "captured legacy member route names before Auth-6",
+  "captured_on": "2026-10-17",
+  "routes": [
+    "Anggota",
+    "Anggota-Api",
+    "Anggota-CRUD",
+    "Anggota-Cetak",
+    "Anggota-XLSX",
+    "Master-Anggota",
+    "Master-Anggota-CRUD",
+    "Master-Anggota-Cetak",
+    "Master-Anggota-Cetak-All",
+    "Master-Anggota-CetakPendaftaran",
+    "Master-Anggota-Form",
+    "Master-Anggota-Kartu-All",
+    "Master-Anggota-Verifikasi",
+    "Profil",
+    "Profil-Update",
+    "Profil-Update-Simpan",
+    "User-CRUD"
+  ]
+}

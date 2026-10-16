@@ -16,15 +16,16 @@ Pertahankan susunan berikut pada folder aplikasi di hosting:
 | `assets/` | CSS, JavaScript, font, gambar, dan gambar panduan yang dipakai aplikasi. |
 | `vendor/` | Library PHP. Termasuk `vendor/phpqrcode/` yang dipanggil langsung oleh aplikasi; jangan menganggap seluruh isinya dapat dibangun ulang dari Composer. |
 | `db/` | Migration Phinx dan `GeoLite2-City.mmdb` yang dipakai pencarian lokasi IP. Folder ini bukan kumpulan dump development. |
-| `index.php`, `Link.php`, `env.php` | Entry point, dispatcher, dan pembacaan konfigurasi aplikasi. |
+| `index.php`, `env.php` | Entry point, dispatcher registry `/router`, dan pembacaan konfigurasi aplikasi. |
 | `phinx.php` | Konfigurasi migration, termasuk kebutuhan Migration Web. |
 | `bank.json`, `favicon.svg` | Referensi bank dan ikon aplikasi. |
 | `.htaccess` | Aturan routing Apache; sesuaikan dengan konfigurasi hosting. |
 | `composer.json`, `composer.lock` | Definisi dan versi library PHP. `require-dev`/`autoload-dev` khusus lokal; manifest ini tidak mengharuskan folder `development/` ada di server. |
 | `LICENSE`, `LICENSE.txt` | Informasi lisensi yang menyertai kode. |
 
-Folder root `router/` wajib ikut saat deploy. Definisi route ada di `router/routes.php`,
-permission service HRD di `router/permissions.php`, dan request diperiksa oleh middleware pusat.
+Folder root `router/` wajib ikut saat deploy. `router/routes.php` menjadi registry runtime seluruh
+route; `router/permissions.php` menambah permission layanan tanpa route langsung. Semua request
+melewati middleware authorization pusat sebelum dispatch.
 
 ## Data dan konfigurasi milik server
 
@@ -49,7 +50,7 @@ bagian dari file aplikasi yang di-upload.
 
 | Path | Isi |
 | --- | --- |
-| **`development/`** | Rencana, handoff, referensi, test, session browser, script bantu, Node/Playwright, SQL lama, arsip, dan percobaan. Seluruh folder ini dikecualikan dari upload. |
+| **`development/`** | Rencana, handoff, referensi, test, session browser, script bantu, Node/Playwright, SQL lama, arsip, dan percobaan. Seluruh folder ini dikecualikan dari upload; bootstrap production tidak membaca folder ini. |
 | `.agents/`, `.codex/`, `AGENTS.md` | Skill dan instruksi AI; tetap di root untuk discovery tool. |
 | `graphify-out/`, `.graphifyignore` | Graph dan konfigurasi Graphify; tetap di root mengikuti workflow repository. |
 | `.vscode/` | Pengaturan editor lokal. |
