@@ -2,7 +2,7 @@
 
 `depends_on: [16F-REGRESI-KEAMANAN-DAN-HANDOFF, 16G-G1-G3-FONDASI-ROUTE-CATALOG]`
 
-**Status:** #27–#30 selesai dengan bukti lokal; #31 menjadi tiket aktif berikutnya.
+**Status:** #27–#32 selesai dengan bukti lokal; implementasi scope 16H ditutup.
 **Tanggal:** 2026-10-16.
 **Keputusan arsitektur:** [ADR-0003](../../docs/adr/0003-central-authorization-router.md).
 **Test seams:** disetujui pengguna pada 2026-10-16.
@@ -164,7 +164,7 @@ spec dan umbrella. Enam child issue sudah diterbitkan dengan label `enhancement`
 3. [#29 — Auth-3-Migrasi-Route-Koperasi-dan-Publik](https://github.com/nkurnia1031/03-koperasiv2/issues/29) — ditutup setelah migrasi registry koperasi/publik, parity role, PHPUnit, dan Playwright fixture terisolasi. Lihat [HANDOFF-29](ACCESS/HANDOFF-29-AUTH-3-ROUTE-KOPERASI-PUBLIK.md).
 4. [#30 — Auth-4-Migrasi-Route-HRD](https://github.com/nkurnia1031/03-koperasiv2/issues/30) — ditutup setelah migrasi registry HRD, PHPUnit, Playwright, dan review; lihat [HANDOFF-30](ACCESS/HANDOFF-30-AUTH-4-MIGRASI-ROUTE-HRD.md).
 5. [#31 — Auth-5-Pusatkan-Pemeriksaan-Role-dan-Level](https://github.com/nkurnia1031/03-koperasiv2/issues/31) — selesai dengan PHPUnit, Playwright, audit exception, dan review; lihat [HANDOFF-31](ACCESS/HANDOFF-31-AUTH-5-PUSATKAN-ROLE-PERMISSION.md).
-6. [#32 — Auth-6-Hapus-Link-php-dan-Tutup-Migrasi](https://github.com/nkurnia1031/03-koperasiv2/issues/32) — menunggu #31.
+6. [#32 — Auth-6-Hapus-Link-php-dan-Tutup-Migrasi](https://github.com/nkurnia1031/03-koperasiv2/issues/32) — selesai dengan PHPUnit, migration disposable, Playwright, dan review; lihat [HANDOFF-32](ACCESS/HANDOFF-32-AUTH-6-HAPUS-DISPATCHER-LEGACY.md).
 
 Sesi implementasi mengerjakan satu issue pada satu waktu. Tiket berikutnya actionable setelah
 blocker sebelumnya ditutup dengan bukti acceptance. Manual test tetap memerlukan issue khusus dan
@@ -269,3 +269,21 @@ izin eksplisit pengguna untuk skenario itu.
   tidak ada staging/commit.
 - #31 ditutup setelah status tracker disinkronkan; #32 sekarang actionable untuk menghapus
   `Link.php` dan menuntaskan migrasi.
+
+## Progress tiket #32
+
+- Status implementasi: `DONE`; handoff dan bukti scoped dicatat di
+  [HANDOFF-32](ACCESS/HANDOFF-32-AUTH-6-HAPUS-DISPATCHER-LEGACY.md).
+- Dispatcher lama, adapter route sementara, katalog fallback, feature flag rollout, dan tes
+  yang hanya memvalidasi jalur transisi dihapus. `index.php` tetap memakai registry root dan
+  middleware authorization pusat. Navigasi koperasi sekarang membaca metadata registry yang
+  sama dan memanggil gate permission pusat; route tak dikenal/blocked tidak mendapat fallback.
+- Daftar route anggota ditambatkan pada fixture nama historis agar parity tetap bisa diuji setelah
+  dispatcher lama dihapus. README upload menyatakan `/router` wajib di production; runtime tidak
+  membaca `development/`.
+- Migration contract + database disposable: 3 tes / 43 assertion lulus. PHPUnit penuh: 498 tes,
+  13.640 assertion, 25 skipped, 1 deprecation. Playwright fixture terisolasi: setup 1/1,
+  `browser:access-role` 9/9, `browser:access-security` 24/24 pada desktop/tablet/mobile.
+- Tes manual tidak dijalankan. Tidak ada migration pada database aplikasi atau deployment.
+- #32 selesai dan parent #26 tetap terbuka sebagai umbrella; tidak ada child issue tersisa dalam
+  rangkaian 16H.

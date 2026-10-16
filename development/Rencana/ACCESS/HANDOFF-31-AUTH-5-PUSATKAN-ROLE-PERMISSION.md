@@ -57,7 +57,7 @@ keputusan:
 review:
   - Standards: tidak menemukan isu tersisa; fake query menghormati SQL LIMIT dan adapter mati tidak punya pemanggil.
   - Spec: temuan ID-0 workflow ditutup; pengajuan ID 0 hanya untuk superadmin pusat, request/audit tetap menyimpan actor 0, dan validasi bisnis dipertahankan.
-next: #32 - Auth-6-Hapus-Link.php-dan-Tutup-Migrasi; sekarang actionable setelah #31 ditutup.
+next: #32 selesai; bukti akhir dan batas verifikasi ada di [HANDOFF-32](HANDOFF-32-AUTH-6-HAPUS-DISPATCHER-LEGACY.md). Parent #26 tetap terbuka sebagai umbrella.
 agy: not used - temporary direct-execution policy.
 ```
 
