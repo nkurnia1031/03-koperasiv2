@@ -5,17 +5,19 @@ Status: **disiapkan, belum menjadi persetujuan go-live**.
 ## Runner deterministik dan resume checklist pilot #11–#13
 
 Playwright menjadi jalur pass/fail utama untuk langkah yang dapat diulang secara deterministik.
-Runner khusus ada di `development/playwright.uat.config.js`, suite mendatang ditempatkan di
+Runner khusus ada di `development/playwright.uat.config.js`, suite berada di
 `development/tests/uat/`, dan command-nya `npm --prefix development run uat:playwright`. Runner
 memakai dependency Playwright yang sudah ada, membatasi target ke HTTP localhost, berjalan serial
 dengan satu worker dan tanpa retry, serta menulis artefak ke direktori UAT terpisah. Runner tidak
 menyalakan app Laragon. Di Windows, Playwright berjalan melalui Node.js lokal dan tidak
 memerlukan WSL.
 
-Penulisan suite UAT #11–#13 masih **ditunda** atas keputusan pengguna. Konfigurasi runner dan
-work order disiapkan, tetapi belum ada script suite baru. Jangan menjalankan command UAT sampai
-pengguna membuka kembali penulisan dan eksekusi UAT. Persiapan runner bukan bukti acceptance.
-Suite browser lama dan command-nya tetap dipertahankan.
+Pada 2026-10-17 pengguna membuka kembali penyiapan suite Playwright. Pekerjaan dimulai dari
+checklist #11 sesuai urutan dependensi; #12–#13 menunggu #11. Suite #11 dan work order ada di
+`development/tests/uat/payroll-components-28b.spec.js` dan `WORK-ORDER-11.md`. UAT #11 belum
+dijalankan; prasyaratnya mencakup schema disposable dengan data sintetis saja serta session role-valid.
+Penyiapan dan penemuan test bukan bukti acceptance. Suite browser lama dan command-nya tetap
+dipertahankan.
 
 Gunakan route relatif tanpa slash awal agar path subfolder Laragon tetap terjaga. Playwright
 menangani pemeriksaan deterministik; jangan menambahkan langkah agent/model sebagai gerbang
@@ -34,9 +36,11 @@ itu. Pembuatan tiket atau izin untuk tes lain tidak cukup. Tanpa izin, statusnya
 `AWAITING_USER_APPROVAL` / `NOT_RUN` dan tidak ada interaksi manual yang dijalankan. Jika disetujui,
 gunakan `agent-browser` hanya untuk langkah yang dicakup tiket.
 
-Eksekusi UAT payroll langsung tetap **ditunda** sampai pengguna membukanya kembali. Setelah dibuka,
-jalankan checklist payroll secara serial #11 → #12 → #13 karena menggunakan database, session, dan
-state aplikasi bersama.
+Penyiapan suite Playwright dibuka kembali untuk checklist #11; jalankan checklist secara serial
+#11 → #12 → #13 karena menggunakan database, session, dan state aplikasi bersama. Persiapan suite
+#11 hanya menggunakan mode discovery dan tidak membuka browser, menghitung payroll, atau mengubah
+database. Manual tetap memerlukan issue khusus dan izin eksplisit pengguna untuk issue itu sebelum
+interaksi.
 
 ### Sumber status dan cara melanjutkan
 
@@ -51,8 +55,10 @@ state aplikasi bersama.
    Jika bukti tidak mencatat revision atau scope yang cukup untuk menilai relevansinya, tandai
    `BLOCKED`/perlu validasi bukti, jangan menganggapnya otomatis valid atau mengulang seluruh
    checklist.
-4. Jalankan Playwright deterministik pada satu scope setelah UAT dibuka kembali. Untuk gap manual,
-   buat tiket khusus lalu tunggu izin eksplisit pengguna sebelum menggunakan `agent-browser`.
+4. Untuk pilot #11–#13, jalankan Playwright deterministik pada satu scope setelah prasyaratnya
+   siap. Jika hasilnya menyisakan gap visual atau perjalanan pengguna yang perlu penilaian manusia,
+   buat tiket khusus dan tunggu izin eksplisit untuk tiket itu sebelum memakai `agent-browser`.
+   Scope lain tetap mengikuti prosedur browser yang tertulis pada work order masing-masing.
 5. Perbarui checklist issue dengan hasil dan bukti, lalu tambahkan handoff ringkas berisi status,
    perubahan, verifikasi, batas risiko, dan next. Jangan menandai langkah PASS dari screenshot
    saja atau dari laporan agent tanpa pemeriksaan supervisor.
@@ -123,7 +129,9 @@ production atau memindahkan file kredensial ke repository.
   `development/scripts/browser/Use-AdminSession.ps1`.
 - Jangan menulis kredensial, cookie, token, password, foto, atau data pribadi ke artefak.
 - Role tanpa akun/fixture resmi dicatat **blocked**, bukan dipaksa dengan mengubah data anggota.
-- Visual wajib memakai `agent-browser` pada `1440x900`, `1024x768`, `390x844`, dan `360x800`.
+- Untuk pilot #11–#13, gunakan assertion Playwright pada `1440x900`, `1024x768`, `390x844`, dan
+  `360x800`. Pemeriksaan visual manual memakai `agent-browser` hanya jika hasil Playwright
+  menunjukkan kebutuhan tersebut, melalui issue tersendiri dan izin eksplisit pengguna.
 
 ## Batas keputusan
 
