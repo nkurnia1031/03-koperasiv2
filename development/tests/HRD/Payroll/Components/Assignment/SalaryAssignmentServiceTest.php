@@ -132,9 +132,79 @@ final class SalaryAssignmentServiceTest extends TestCase
         self::assertSame('75000.00', $savedAssignment['amount']);
         self::assertSame('2026-10-01', $savedAssignment['effective_from']);
         self::assertSame(7, $savedAssignment['created_by']);
-        $events = array_column(array_column($connection->inserts, 'data'), 'event_name');
-        self::assertContains('hr.payroll.compensation.replaced', $events);
-        self::assertContains('hr.payroll.compensation.saved', $events);
+        $auditRows = array_values(array_filter(
+            $connection->inserts,
+            static fn (array $insert): bool => $insert['table'] === 'hr_audit_logs'
+        ));
+        self::assertCount(2, $auditRows);
+        $replacedAudit = array_values(array_filter(
+            $auditRows,
+            static fn (array $insert): bool => $insert['data']['event_name'] === 'hr.payroll.compensation.replaced'
+        ))[0]['data'];
+        $savedAudit = array_values(array_filter(
+            $auditRows,
+            static fn (array $insert): bool => $insert['data']['event_name'] === 'hr.payroll.compensation.saved'
+        ))[0]['data'];
+
+        foreach ([$replacedAudit, $savedAudit] as $audit) {
+            self::assertSame(7, $audit['actor_id']);
+            self::assertSame('salary_compensation', $audit['aggregate_type']);
+            self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $audit['created_at']);
+            self::assertNotEmpty($audit['after_payload']);
+        }
+
+        $replacedBefore = json_decode((string) $replacedAudit['before_payload'], true, 512, JSON_THROW_ON_ERROR);
+        $replacedAfter = json_decode((string) $replacedAudit['after_payload'], true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame('50000.00', $replacedBefore['amount']);
+        self::assertSame('2026-08-01', $replacedBefore['effective_from']);
+        self::assertSame('2026-09-30', $replacedAfter['effective_until']);
+
+        $savedBefore = json_decode((string) $savedAudit['before_payload'], true, 512, JSON_THROW_ON_ERROR);
+        $savedAfter = json_decode((string) $savedAudit['after_payload'], true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame('50000.00', $savedBefore['amount']);
+        self::assertSame('75000.00', $savedAfter['amount']);
+        self::assertSame('2026-10-01', $savedAfter['effective_from']);
+    }
+
+    public function testArchivingAssignmentAuditsActorAndEffectiveDate(): void
+    {
+        $connection = new SalaryAssignmentFakeConnection();
+        $connection->assignment = (object) [
+            'id' => 401,
+            'employee_id' => 21,
+            'component_id' => 9,
+            'component_code' => 'custom_allowance',
+            'amount' => '75000.00',
+            'effective_from' => '2026-10-01',
+            'effective_until' => null,
+            'status' => 'active',
+        ];
+
+        $assignmentId = $this->service($connection)->archive(21, 401, '2026-12-01', 7);
+
+        self::assertSame(401, $assignmentId);
+        self::assertSame([
+            'table' => 'hr_employee_compensations',
+            'data' => ['effective_until' => '2026-11-30'],
+            'where' => ['id' => 401, 'employee_id' => 21],
+        ], $connection->updates[0]);
+
+        $audit = array_values(array_filter(
+            $connection->inserts,
+            static fn (array $insert): bool => $insert['table'] === 'hr_audit_logs'
+        ))[0]['data'];
+        self::assertSame(7, $audit['actor_id']);
+        self::assertSame('hr.payroll.compensation.archived', $audit['event_name']);
+        self::assertSame('salary_compensation', $audit['aggregate_type']);
+        self::assertSame(401, $audit['aggregate_id']);
+        self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $audit['created_at']);
+
+        $before = json_decode((string) $audit['before_payload'], true, 512, JSON_THROW_ON_ERROR);
+        $after = json_decode((string) $audit['after_payload'], true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame('75000.00', $before['amount']);
+        self::assertSame('2026-10-01', $before['effective_from']);
+        self::assertSame('2026-11-30', $after['effective_until']);
+        self::assertSame('2026-12-01', $after['effective_from']);
     }
 
     public function testAppendRejectsOverlappingAssignmentWithoutWriting(): void

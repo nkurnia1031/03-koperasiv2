@@ -31,6 +31,9 @@ module.exports = {
   ],
   use: {
     ...baseConfig.use,
-    baseURL: baseURL.toString()
+    baseURL: baseURL.toString(),
+    screenshot: 'off',
+    video: 'off',
+    trace: 'off'
   }
 };
