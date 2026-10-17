@@ -153,7 +153,7 @@ wait for explicit user permission for that exact issue. Until then manual status
 - Bendahara role verified from trusted role assignment: yes/no; verifier's role only:
 - Fixture identifiers validated locally (do not record identifier values): yes/no:
 - Exact command and exit code:
-- Steps 11-01 through 11-07 and evidence:
+- Steps 11-01 through 11-08 and evidence:
 - Focused service audit assertions: pass/fail + test name, without IDs or compensation values:
 - Existing evidence retained / retest reason:
 - Manual fallback issue and permission reference, or `NOT_NEEDED`:
