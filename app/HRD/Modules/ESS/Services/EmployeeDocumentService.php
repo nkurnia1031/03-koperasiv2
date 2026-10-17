@@ -310,12 +310,12 @@ final class EmployeeDocumentService
         if ($value === '' || $value === '-1') return 0;
         $unit = strtolower(substr($value, -1));
         $number = (float) $value;
-        return (int) match ($unit) {
+        return (int) (match ($unit) {
             'g' => $number * 1024 * 1024 * 1024,
             'm' => $number * 1024 * 1024,
             'k' => $number * 1024,
             default => $number,
-        };
+        });
     }
 
     private function assertPrivateRoot(string $privateRoot): void
