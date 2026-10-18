@@ -103,7 +103,7 @@ final class Payroll28BIsolatedSchemaProvisioner
         $this->connection->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
     }
 
-    /** @return array{table_count:int,source_baseline:string,latest_code_version:string,pending_migration_count:int} */
+    /** @return array{table_count:int,source_baseline:string,latest_code_version:string,pending_migration_count:int,schema_fingerprint:string} */
     public function plan(string $target): array
     {
         if (!Payroll28BProvisioningPolicy::validTarget($target)) {
@@ -148,7 +148,7 @@ final class Payroll28BIsolatedSchemaProvisioner
         }
 
         try {
-            $this->createTargetSchema($target, $plan['table_count']);
+            $this->createTargetSchema($target, $plan['table_count'], $plan['schema_fingerprint']);
             $this->copyMigrationHistory($target);
             $this->seedRoleCatalog($target);
             $this->runPendingMigrations($target);
@@ -172,7 +172,7 @@ final class Payroll28BIsolatedSchemaProvisioner
         }
     }
 
-    /** @return array{table_count:int,source_baseline:string,latest_code_version:string,pending_migration_count:int} */
+    /** @return array{table_count:int,source_baseline:string,latest_code_version:string,pending_migration_count:int,schema_fingerprint:string} */
     private function sourceMetadata(): array
     {
         if ($this->sourceMetadata !== null) {
@@ -227,6 +227,9 @@ final class Payroll28BIsolatedSchemaProvisioner
             throw new RuntimeException('Default charset/collation schema sumber tidak dapat diverifikasi.');
         }
 
+        $schemaFingerprint = $this->physicalSchemaFingerprint($source);
+        Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint($schemaFingerprint);
+
         $this->sourceMetadata = [
             'table_count' => count($tableNames),
             'source_baseline' => $sourceLatest,
@@ -239,9 +242,86 @@ final class Payroll28BIsolatedSchemaProvisioner
             'charset' => $schema['DEFAULT_CHARACTER_SET_NAME'],
             'collation' => $schema['DEFAULT_COLLATION_NAME'],
             'migration_history' => $history,
+            'schema_fingerprint' => $schemaFingerprint,
         ];
 
         return $this->sourceMetadata;
+    }
+
+    private function physicalSchemaFingerprint(string $schema): string
+    {
+        $queries = [
+            'schema' => [
+                'SELECT DEFAULT_CHARACTER_SET_NAME, DEFAULT_COLLATION_NAME
+                 FROM information_schema.SCHEMATA WHERE SCHEMA_NAME=?',
+                [$schema],
+            ],
+            'tables' => [
+                'SELECT TABLE_NAME, ENGINE, ROW_FORMAT, TABLE_COLLATION, CREATE_OPTIONS
+                 FROM information_schema.TABLES
+                 WHERE TABLE_SCHEMA=? AND TABLE_TYPE=? ORDER BY TABLE_NAME',
+                [$schema, 'BASE TABLE'],
+            ],
+            'columns' => [
+                'SELECT TABLE_NAME, ORDINAL_POSITION, COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE,
+                        COLUMN_DEFAULT, EXTRA, COLUMN_KEY, CHARACTER_SET_NAME, COLLATION_NAME,
+                        GENERATION_EXPRESSION
+                 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=?
+                 ORDER BY TABLE_NAME, ORDINAL_POSITION',
+                [$schema],
+            ],
+            'indexes' => [
+                'SELECT TABLE_NAME, INDEX_NAME, NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, COLLATION,
+                        SUB_PART, INDEX_TYPE, COMMENT, INDEX_COMMENT
+                 FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=?
+                 ORDER BY TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX',
+                [$schema],
+            ],
+            'foreign_keys' => [
+                'SELECT k.TABLE_NAME, k.CONSTRAINT_NAME, k.COLUMN_NAME, k.ORDINAL_POSITION,
+                        k.REFERENCED_TABLE_NAME, k.REFERENCED_COLUMN_NAME, r.UPDATE_RULE, r.DELETE_RULE
+                 FROM information_schema.KEY_COLUMN_USAGE k
+                 JOIN information_schema.REFERENTIAL_CONSTRAINTS r
+                   ON r.CONSTRAINT_SCHEMA=k.CONSTRAINT_SCHEMA
+                  AND r.TABLE_NAME=k.TABLE_NAME AND r.CONSTRAINT_NAME=k.CONSTRAINT_NAME
+                 WHERE k.CONSTRAINT_SCHEMA=? AND k.REFERENCED_TABLE_NAME IS NOT NULL
+                 ORDER BY k.TABLE_NAME, k.CONSTRAINT_NAME, k.ORDINAL_POSITION',
+                [$schema],
+            ],
+        ];
+        $metadata = [];
+        foreach ($queries as $key => [$sql, $parameters]) {
+            $statement = $this->connection->prepare($sql);
+            $statement->execute($parameters);
+            $metadata[$key] = $statement->fetchAll(PDO::FETCH_ASSOC);
+        }
+
+        $tableDefinitions = [];
+        foreach ($metadata['tables'] as $tableMetadata) {
+            $tableName = (string) ($tableMetadata['TABLE_NAME'] ?? '');
+            if (preg_match('/^[A-Za-z0-9_]+$/D', $tableName) !== 1) {
+                throw new RuntimeException('Nama tabel metadata tidak aman untuk SHOW CREATE TABLE.');
+            }
+            $statement = $this->connection->query(
+                'SHOW CREATE TABLE ' . $this->quoteIdentifier($schema) . '.' . $this->quoteIdentifier($tableName)
+            );
+            $row = $statement->fetch(PDO::FETCH_NUM);
+            if (!is_array($row) || !isset($row[1]) || !is_string($row[1]) || $row[1] === '') {
+                throw new RuntimeException('Definisi SHOW CREATE TABLE tidak tersedia; schema tidak dapat difingerprint.');
+            }
+            $tableDefinitions[] = [
+                'table' => $tableName,
+                'definition' => Payroll28BProvisioningPolicy::normalizeCreateTableDefinition($row[1]),
+            ];
+        }
+        $metadata['create_table_definitions'] = $tableDefinitions;
+
+        $canonical = json_encode(
+            $metadata,
+            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR
+        );
+
+        return hash('sha256', $canonical);
     }
 
     /** @return list<string> */
@@ -325,10 +405,12 @@ final class Payroll28BIsolatedSchemaProvisioner
         return (int) $this->fetchValue('SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME=?', [$schema]) > 0;
     }
 
-    private function createTargetSchema(string $target, int $tableCount): void
+    private function createTargetSchema(string $target, int $tableCount, string $sourceSchemaFingerprint): void
     {
         $metadata = $this->sourceMetadata();
-        if (count($metadata['tables']) !== $tableCount) {
+        if (count($metadata['tables']) !== $tableCount
+            || $metadata['schema_fingerprint'] !== $sourceSchemaFingerprint
+            || $this->physicalSchemaFingerprint($this->config['name']) !== $sourceSchemaFingerprint) {
             throw new RuntimeException('Metadata schema berubah setelah preflight; target tidak dibuat.');
         }
 
@@ -346,6 +428,9 @@ final class Payroll28BIsolatedSchemaProvisioner
 
         $this->copyForeignKeys($target, $metadata['tables']);
         $this->assertSchemaOnlyTarget($target, $tableCount);
+        if ($this->physicalSchemaFingerprint($target) !== $sourceSchemaFingerprint) {
+            throw new RuntimeException('Fingerprint fisik schema target berbeda dari baseline; target ditahan.');
+        }
     }
 
     /** @param list<string> $tableNames */
@@ -508,10 +593,16 @@ final class Payroll28BIsolatedSchemaProvisioner
 
     private function assertTargetMigrationVersion(string $target): void
     {
+        $targetVersions = array_map('strval', $this->fetchColumn(
+            'SELECT version FROM ' . $this->quoteIdentifier($target) . '.phinxlog ORDER BY version'
+        ));
+        $repositoryVersions = $this->repositoryMigrationVersions();
         $version = (string) $this->fetchValue(
             'SELECT MAX(version) FROM ' . $this->quoteIdentifier($target) . '.phinxlog'
         );
-        if ($version !== Payroll28BProvisioningPolicy::EXPECTED_MIGRATION_VERSION) {
+        if ($version !== Payroll28BProvisioningPolicy::EXPECTED_MIGRATION_VERSION
+            || $targetVersions !== $repositoryVersions
+            || $this->physicalSchemaFingerprint($target) !== Payroll28BProvisioningPolicy::EXPECTED_SOURCE_SCHEMA_FINGERPRINT) {
             throw new RuntimeException('Versi schema target setelah migration catch-up tidak cocok.');
         }
     }

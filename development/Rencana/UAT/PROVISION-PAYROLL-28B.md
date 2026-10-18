@@ -10,8 +10,10 @@ development bersama atau schema yang berisi data nyata.
 - Jalankan dry-run dahulu. Mode tulis hanya menerima nama target baru dengan prefix
   `kjppt_28b_uat_`, memerlukan `PAYROLL_UAT_PROVISION_CONFIRM` yang sama persis dengan target,
   menolak schema target yang sudah ada, dan tidak pernah menjalankan `DROP DATABASE`.
-- Sumber dibaca untuk metadata tabel/kolom, struktur, foreign key, charset/collation, dan riwayat
-  Phinx. Baris aplikasi, akun, sesi, payroll, audit, dan data pengguna sumber tidak disalin.
+- Sumber dibaca untuk metadata tabel/kolom, definisi SHOW CREATE TABLE, foreign key,
+  charset/collation, dan riwayat Phinx. Definisi DDL ikut memverifikasi CHECK dan constraint;
+  hanya angka penghitung AUTO_INCREMENT dinormalisasi karena target clone tidak membawa baris.
+  Baris aplikasi, akun, sesi, payroll, audit, dan data pengguna sumber tidak disalin.
 - Kredensial Admin dan akun synthetic `UAT-BENDAHARA` harus sudah tersedia melalui environment
   lokal yang tidak dilacak. Gunakan `PAYROLL_UAT_ADMIN_LOGIN`, `PAYROLL_UAT_ADMIN_PASSWORD`, dan
   `PAYROLL_UAT_BENDAHARA_PASSWORD`. Jangan menaruh rahasia di command history, file repo, log,
@@ -28,8 +30,9 @@ development bersama atau schema yang berisi data nyata.
    php development/scripts/uat/ProvisionPayroll28BSchema.php --target=$targetSchema
    ```
 
-   Dry-run harus mengonfirmasi endpoint lokal, pemisahan source/target, baseline schema, dan jumlah
-   migration yang tertinggal. Hentikan jika pemeriksaan menolak baseline atau nama target.
+   Dry-run harus mengonfirmasi endpoint lokal, pemisahan source/target, baseline Phinx, fingerprint
+   DDL terhadap baseline yang dikunci, dan jumlah migration yang tertinggal. Hentikan jika salah
+   satu pemeriksaan menolak baseline atau nama target.
 
 2. Setelah environment kredensial lokal siap, izinkan target yang sama secara eksplisit dan jalankan:
 
@@ -60,10 +63,11 @@ development bersama atau schema yang berisi data nyata.
 
 ## Status verifikasi saat ini
 
-Policy PHPUnit, PHP syntax checks, PowerShell parser, dan dry-run sudah lulus pada 2026-10-18.
-Dry-run tersebut lulus sebelum pemeriksaan akhir, tetapi koneksi MySQL lokal kemudian menolak
-koneksi dan tidak ada proses/listener MySQL yang ditemukan. Karena itu provisioning tulis dan
-verifikasi integrasi belum dijalankan. Sumber lokal untuk password `UAT-BENDAHARA` juga belum
-tersedia di environment yang disediakan. Sampai koneksi dan integrasi terverifikasi, issue #33
-tetap parsial dan checklist #11 tetap diblokir. Jangan menafsirkan dry-run sebagai bukti bahwa
-aplikasi berhasil tersambung ke target.
+Focused PHPUnit (8 tests / 42 assertions), PHP syntax checks, dan dry-run lulus pada 2026-10-19.
+Dry-run terbaru memakai MySQL Laragon lokal dan memverifikasi endpoint, baseline Phinx,
+fingerprint DDL lengkap, serta lima migration tertinggal tanpa membuat schema atau menulis baris.
+Fingerprint memakai definisi SHOW CREATE TABLE, sehingga perubahan CHECK/constraint ikut
+terdeteksi. MySQL lokal ditutup normal setelah pemeriksaan. Provisioning tulis, migration
+catch-up, verifikasi fixture, dan koneksi aplikasi belum dijalankan karena password lokal
+UAT-BENDAHARA belum tersedia. Issue #33 tetap parsial dan checklist #11 tetap diblokir;
+dry-run tidak membuktikan integrasi target.
