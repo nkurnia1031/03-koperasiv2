@@ -277,17 +277,6 @@ final class Payroll28BIsolatedSchemaProvisioner
                  ORDER BY TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX',
                 [$schema],
             ],
-            'foreign_keys' => [
-                'SELECT k.TABLE_NAME, k.CONSTRAINT_NAME, k.COLUMN_NAME, k.ORDINAL_POSITION,
-                        k.REFERENCED_TABLE_NAME, k.REFERENCED_COLUMN_NAME, r.UPDATE_RULE, r.DELETE_RULE
-                 FROM information_schema.KEY_COLUMN_USAGE k
-                 JOIN information_schema.REFERENTIAL_CONSTRAINTS r
-                   ON r.CONSTRAINT_SCHEMA=k.CONSTRAINT_SCHEMA
-                  AND r.TABLE_NAME=k.TABLE_NAME AND r.CONSTRAINT_NAME=k.CONSTRAINT_NAME
-                 WHERE k.CONSTRAINT_SCHEMA=? AND k.REFERENCED_TABLE_NAME IS NOT NULL
-                 ORDER BY k.TABLE_NAME, k.CONSTRAINT_NAME, k.ORDINAL_POSITION',
-                [$schema],
-            ],
         ];
         $metadata = [];
         foreach ($queries as $key => [$sql, $parameters]) {
@@ -295,6 +284,7 @@ final class Payroll28BIsolatedSchemaProvisioner
             $statement->execute($parameters);
             $metadata[$key] = $statement->fetchAll(PDO::FETCH_ASSOC);
         }
+        $metadata['foreign_keys'] = $this->foreignKeyMetadata($schema);
 
         $tableDefinitions = [];
         foreach ($metadata['tables'] as $tableMetadata) {
@@ -405,6 +395,23 @@ final class Payroll28BIsolatedSchemaProvisioner
         return (int) $this->fetchValue('SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME=?', [$schema]) > 0;
     }
 
+    /** @return list<array<string, mixed>> */
+    private function foreignKeyMetadata(string $schema): array
+    {
+        $statement = $this->connection->prepare(
+            'SELECT k.TABLE_NAME,k.CONSTRAINT_NAME,k.COLUMN_NAME,k.ORDINAL_POSITION,
+                    k.REFERENCED_TABLE_NAME,k.REFERENCED_COLUMN_NAME,
+                    r.UPDATE_RULE,r.DELETE_RULE
+             FROM information_schema.KEY_COLUMN_USAGE k
+             JOIN information_schema.REFERENTIAL_CONSTRAINTS r
+               ON r.CONSTRAINT_SCHEMA=k.CONSTRAINT_SCHEMA AND r.TABLE_NAME=k.TABLE_NAME AND r.CONSTRAINT_NAME=k.CONSTRAINT_NAME
+             WHERE k.CONSTRAINT_SCHEMA=? AND k.REFERENCED_TABLE_NAME IS NOT NULL
+             ORDER BY k.TABLE_NAME,k.CONSTRAINT_NAME,k.ORDINAL_POSITION'
+        );
+        $statement->execute([$schema]);
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     private function createTargetSchema(string $target, int $tableCount, string $sourceSchemaFingerprint): void
     {
         $metadata = $this->sourceMetadata();
@@ -436,19 +443,8 @@ final class Payroll28BIsolatedSchemaProvisioner
     /** @param list<string> $tableNames */
     private function copyForeignKeys(string $target, array $tableNames): void
     {
-        $statement = $this->connection->prepare(
-            'SELECT k.TABLE_NAME,k.CONSTRAINT_NAME,k.COLUMN_NAME,k.ORDINAL_POSITION,
-                    k.REFERENCED_TABLE_NAME,k.REFERENCED_COLUMN_NAME,
-                    r.UPDATE_RULE,r.DELETE_RULE
-             FROM information_schema.KEY_COLUMN_USAGE k
-             JOIN information_schema.REFERENTIAL_CONSTRAINTS r
-               ON r.CONSTRAINT_SCHEMA=k.CONSTRAINT_SCHEMA AND r.TABLE_NAME=k.TABLE_NAME AND r.CONSTRAINT_NAME=k.CONSTRAINT_NAME
-             WHERE k.CONSTRAINT_SCHEMA=? AND k.REFERENCED_TABLE_NAME IS NOT NULL
-             ORDER BY k.TABLE_NAME,k.CONSTRAINT_NAME,k.ORDINAL_POSITION'
-        );
-        $statement->execute([$this->config['name']]);
         $groups = [];
-        foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        foreach ($this->foreignKeyMetadata($this->config['name']) as $row) {
             $table = (string) $row['TABLE_NAME'];
             $constraint = (string) $row['CONSTRAINT_NAME'];
             if (!in_array($table, $tableNames, true) || !in_array((string) $row['REFERENCED_TABLE_NAME'], $tableNames, true)) {
