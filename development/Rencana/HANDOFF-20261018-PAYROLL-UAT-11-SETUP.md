@@ -80,3 +80,10 @@ The fixture loader clears any inherited disposable-schema opt-in instead of sett
 runner must set that opt-in only after independently confirming its active application connection.
 
 See [`UAT/PROVISION-PAYROLL-28B.md`](UAT/PROVISION-PAYROLL-28B.md) for the safe dry-run and guarded-write workflow. Issue #33 remains open and #11 remains blocked until its isolated schema and role fixture pass integration verification.
+
+## Issue #33 fixed-point review — 2026-10-19
+
+- Spec review: no scope creep or implementation concern found in the two follow-up commits. The ticket remains `PARTIAL` because the required disposable-schema integration must still prove application connectivity and fixture completeness.
+- Standards review: no documented-standard violation or domain conflict. The shared foreign-key metadata reader is used by both clone and fingerprint paths. A repeated `SCHEMATA` defaults query remains in `sourceMetadata()` and `physicalSchemaFingerprint()`; reviewer classifies extracting it as an optional cleanup, so no further code change was made.
+- Next: make the existing `UAT-BENDAHARA` password available to the local process through the documented local-only environment or approved secret store, then run the guarded disposable-schema provisioning and integration verification. Never send or persist the password in chat, Git, issue comments, or handoff.
+- Until integration passes, keep #33 open and #11 blocked. Do not run Playwright or manual testing as part of #33.
