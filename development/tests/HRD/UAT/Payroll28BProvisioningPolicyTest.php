@@ -56,6 +56,7 @@ final class Payroll28BProvisioningPolicyTest extends TestCase
     {
         self::assertSame('20261015010000', \Payroll28BProvisioningPolicy::SOURCE_BASELINE_VERSION);
         self::assertSame('20261016050000', \Payroll28BProvisioningPolicy::EXPECTED_MIGRATION_VERSION);
+        self::assertSame(64, strlen(\Payroll28BProvisioningPolicy::EXPECTED_SOURCE_SCHEMA_FINGERPRINT));
         self::assertSame([
             'base_salary',
             'position_allowance',
@@ -92,6 +93,36 @@ final class Payroll28BProvisioningPolicyTest extends TestCase
             [],
             ['20261015010000', '20261016040000']
         ));
+    }
+
+    public function testPhysicalSchemaMustMatchTheVerifiedFingerprint(): void
+    {
+        \Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint(
+            \Payroll28BProvisioningPolicy::EXPECTED_SOURCE_SCHEMA_FINGERPRINT
+        );
+
+        self::assertGuardRejects(fn () => \Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint(str_repeat('0', 64)));
+        self::assertGuardRejects(fn () => \Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint('not-a-fingerprint'));
+    }
+
+    public function testCreateTableFingerprintKeepsConstraintsAndNormalizesOnlyAutoIncrementCounter(): void
+    {
+        $source = "CREATE TABLE sample (\n  id int NOT NULL AUTO_INCREMENT,\n  value int,\n  CHECK ((value > 0))\n) ENGINE=InnoDB AUTO_INCREMENT=73 DEFAULT CHARSET=utf8mb4 COMMENT='counter AUTO_INCREMENT=99'";
+        $emptyClone = "CREATE TABLE sample (\n  id int NOT NULL AUTO_INCREMENT,\n  value int,\n  CHECK ((value > 0))\n) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COMMENT='counter AUTO_INCREMENT=99'";
+        $changedConstraint = str_replace('value > 0', 'value >= 0', $emptyClone);
+
+        self::assertSame(
+            \Payroll28BProvisioningPolicy::normalizeCreateTableDefinition($source),
+            \Payroll28BProvisioningPolicy::normalizeCreateTableDefinition($emptyClone)
+        );
+        self::assertNotSame(
+            \Payroll28BProvisioningPolicy::normalizeCreateTableDefinition($source),
+            \Payroll28BProvisioningPolicy::normalizeCreateTableDefinition($changedConstraint)
+        );
+        self::assertStringContainsString(
+            "COMMENT='counter AUTO_INCREMENT=99'",
+            \Payroll28BProvisioningPolicy::normalizeCreateTableDefinition($source)
+        );
     }
 
     private static function assertGuardRejects(callable $operation): void

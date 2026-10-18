@@ -42,7 +42,7 @@ try {
         echo "Mode: dry-run (tidak ada schema atau baris yang ditulis).\n";
         echo 'Target yang diperiksa: ' . $options['target'] . "\n";
         echo "Endpoint localhost dan pemisahan source/target: terverifikasi.\n";
-        echo 'Baseline source: cocok; migration target yang tertinggal: ' . $plan['pending_migration_count'] . "\n";
+        echo 'Baseline migration dan fingerprint DDL source: cocok; migration target yang tertinggal: ' . $plan['pending_migration_count'] . "\n";
         echo "Untuk menulis, jalankan ulang dengan --write dan PAYROLL_UAT_PROVISION_CONFIRM yang persis sama dengan target.\n";
         exit(0);
     }

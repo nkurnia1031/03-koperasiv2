@@ -7,6 +7,7 @@ final class Payroll28BProvisioningPolicy
     public const TARGET_PREFIX = 'kjppt_28b_uat_';
     public const SOURCE_BASELINE_VERSION = '20261015010000';
     public const EXPECTED_MIGRATION_VERSION = '20261016050000';
+    public const EXPECTED_SOURCE_SCHEMA_FINGERPRINT = '218ba37eb3d5174bfb8743b32a07ae0d02941627011e7c6f77143d05a92b9169';
     public const FIXTURE_MARKER = 'KJPPT-UAT-28B-PROVISIONER-V1';
 
     /** @var list<string> */
@@ -101,6 +102,100 @@ final class Payroll28BProvisioningPolicy
         if ($sourceHistory !== $expectedHistory || end($repositoryVersions) !== self::EXPECTED_MIGRATION_VERSION) {
             throw new RuntimeException('Riwayat migration sumber atau versi repository tidak cocok; schema target tidak dibuat.');
         }
+    }
+
+    public static function validatePhysicalSchemaFingerprint(string $fingerprint): void
+    {
+        if (preg_match('/^[a-f0-9]{64}$/D', $fingerprint) !== 1
+            || !hash_equals(self::EXPECTED_SOURCE_SCHEMA_FINGERPRINT, $fingerprint)) {
+            throw new RuntimeException('Fingerprint schema fisik sumber tidak cocok; schema target tidak dibuat.');
+        }
+    }
+
+    public static function normalizeCreateTableDefinition(string $definition): string
+    {
+        $length = strlen($definition);
+        $depth = 0;
+        $definitionEnd = null;
+        $quote = null;
+
+        for ($index = 0; $index < $length; $index++) {
+            $character = $definition[$index];
+            if ($quote !== null) {
+                if ($quote !== '`' && $character === '\\') {
+                    $index++;
+                    continue;
+                }
+                if ($character === $quote) {
+                    if ($index + 1 < $length && $definition[$index + 1] === $quote) {
+                        $index++;
+                        continue;
+                    }
+                    $quote = null;
+                }
+                continue;
+            }
+
+            if ($character === "'" || $character === '"' || $character === '`') {
+                $quote = $character;
+                continue;
+            }
+            if ($character === '(') {
+                $depth++;
+                continue;
+            }
+            if ($character === ')' && $depth > 0) {
+                $depth--;
+                if ($depth === 0) {
+                    $definitionEnd = $index + 1;
+                    break;
+                }
+            }
+        }
+
+        if ($definitionEnd === null) {
+            throw new RuntimeException('Definisi SHOW CREATE TABLE tidak lengkap; schema tidak dapat difingerprint.');
+        }
+
+        $tableDefinition = substr($definition, 0, $definitionEnd);
+        $options = substr($definition, $definitionEnd);
+        $normalizedOptions = '';
+        $optionLength = strlen($options);
+        $quote = null;
+
+        for ($index = 0; $index < $optionLength; $index++) {
+            $character = $options[$index];
+            if ($quote !== null) {
+                $normalizedOptions .= $character;
+                if ($quote !== '`' && $character === '\\' && $index + 1 < $optionLength) {
+                    $normalizedOptions .= $options[++$index];
+                    continue;
+                }
+                if ($character === $quote) {
+                    if ($index + 1 < $optionLength && $options[$index + 1] === $quote) {
+                        $normalizedOptions .= $options[++$index];
+                        continue;
+                    }
+                    $quote = null;
+                }
+                continue;
+            }
+
+            if ($character === "'" || $character === '"' || $character === '`') {
+                $quote = $character;
+                $normalizedOptions .= $character;
+                continue;
+            }
+            if (ctype_space($character)
+                && preg_match('/\\G\\s+AUTO_INCREMENT\\s*=\\s*\\d+(?=\\s|$)/i', $options, $match, 0, $index) === 1) {
+                $index += strlen($match[0]) - 1;
+                continue;
+            }
+
+            $normalizedOptions .= $character;
+        }
+
+        return $tableDefinition . ($normalizedOptions === '' ? '' : ' ' . trim($normalizedOptions));
     }
 
     /** @return list<string> */

@@ -53,23 +53,30 @@ files_changed:
   - development/scripts/uat/LoadPayroll28BLocalFixture.ps1
   - development/tests/HRD/UAT/Payroll28BProvisioningPolicyTest.php
   - development/Rencana/UAT/PROVISION-PAYROLL-28B.md
-tests: policy PHPUnit 6 tests / 36 assertions PASS; PHP syntax PASS; PowerShell parse PASS; dry-run PASS
-database: dry-run read local structure/migration metadata only; no schema or row was written; source application rows were not read
+  - development/Rencana/HANDOFF-20261018-PAYROLL-UAT-11-SETUP.md
+tests: focused policy PHPUnit 8 tests / 42 assertions PASS; PHP syntax PASS; latest dry-run PASS
+database: read-only dry-run against configured local Laragon MySQL verified endpoint, Phinx history, full SHOW CREATE TABLE fingerprint, and five pending migrations; local MySQL was started for this check and shut down cleanly afterward; no schema or row was written; source application rows were not read
 fixture: synthetic approved attendance/review and approved previous-month overtime/calculation are seeded and verified for positive payroll quantity sources; the draft period is fixed at 2026-08 to keep setup independent of today's date
 credentials: required local Bendahara password is unavailable; no source account rows or old session logs were inspected; no target schema was created
-graphify: task-specific queries for issue #33 and source-schema/app connection; `graphify update .` must be rerun after the current scoped edits
+graphify: task-specific queries for issue #33, source-schema/app connection, and pending migration effects; `graphify update .` completed after the final code edits
 browser: NOT_OPENED; Playwright #11 NOT_RUN
 manual: NOT_NEEDED / NOT_RUN
-risks: Phinx tail migration, fixture inserts, and app connection are not integration-verified; local MySQL refused the final metadata recheck and no listener/process was found
-next: provide existing UAT-BENDAHARA password through the local process environment/approved secret store (never in chat/repo), then run guarded provision + isolated-schema integration; only afterward resume #11 Playwright
+risks: guarded write, Phinx catch-up, fixture inserts, and app connection are not integration-verified; existing local Bendahara password is unavailable in process environment
+next: make the existing UAT-BENDAHARA password available through local process environment/approved secret store (never in chat/repo), then run guarded provision + isolated-schema integration; only afterward resume #11 Playwright
 agy: not used — temporary direct-execution policy
 ```
 
-The issue #33 review also found two safeguards to carry forward: the source preflight validates
-Phinx history and a required schema subset, but does not yet fingerprint every physical DDL object;
-the isolated-schema write must therefore remain pending until its migration and application
-connection checks are exercised successfully. The fixture loader now clears any inherited disposable
-schema opt-in instead of setting it. A future #11 runner must set that opt-in only after its active
-application connection is independently confirmed to use the disposable target.
+The issue #33 review finding about physical DDL drift is addressed with a pinned SHA-256 fingerprint
+over schema defaults, tables, columns, indexes, foreign keys, and normalized SHOW CREATE TABLE
+definitions. This includes CHECK and other table constraints; only the server-dependent
+AUTO_INCREMENT counter is removed from the definition before hashing because source rows are not
+copied. Focused tests confirm constraint changes remain visible and an auto-increment counter
+difference does not create false drift. Dry-run confirmed the local source matches the new
+fingerprint; target creation rechecks the source and cloned schema before migration, then verifies
+the full migration history and schema fingerprint again. The five pending migrations were inspected
+and are data-only. Write/integration remains pending because the local Bendahara password is
+unavailable.
+The fixture loader clears any inherited disposable-schema opt-in instead of setting it. A future #11
+runner must set that opt-in only after independently confirming its active application connection.
 
 See [`UAT/PROVISION-PAYROLL-28B.md`](UAT/PROVISION-PAYROLL-28B.md) for the safe dry-run and guarded-write workflow. Issue #33 remains open and #11 remains blocked until its isolated schema and role fixture pass integration verification.
