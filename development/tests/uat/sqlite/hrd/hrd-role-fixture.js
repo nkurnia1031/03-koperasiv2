@@ -4,22 +4,40 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '../../../../..');
 const catalogScript = path.join(__dirname, 'hrd-role-catalog.php');
 const provisionScript = path.join(__dirname, 'provision-hrd-role-fixture.php');
+const ownershipScript = path.join(__dirname, 'prepare-hrd-ownership-fixture.php');
 const sessionStateScript = path.join(__dirname, 'read-hrd-session-state.php');
 
-function provisionHrdRoleFixture() {
-  const output = execFileSync('php', [provisionScript], {
+function runFixtureScript(scriptPath) {
+  const output = execFileSync('php', [scriptPath], {
     cwd: root,
     env: process.env,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe']
   });
   const fixture = JSON.parse(output.trim());
+  return fixture;
+}
+
+function provisionHrdRoleFixture() {
+  const fixture = runFixtureScript(provisionScript);
   if (fixture.status !== 'ready'
     || fixture.synthetic_only !== true
     || !Number.isInteger(fixture.active_hrd_roles)
     || fixture.active_hrd_roles < 1
   ) {
     throw new Error('The HRD role fixture did not activate synthetic actors in disposable SQLite.');
+  }
+  return fixture;
+}
+
+function prepareHrdOwnershipFixture() {
+  const fixture = runFixtureScript(ownershipScript);
+  if (fixture.status !== 'ready'
+    || fixture.synthetic_only !== true
+    || !Number.isInteger(fixture.foreign_document_id)
+    || fixture.foreign_document_id < 1
+  ) {
+    throw new Error('The HRD ownership fixture could not be isolated to synthetic SQLite.');
   }
   return fixture;
 }
@@ -66,4 +84,4 @@ function readHrdSessionState(sessionId) {
   return state;
 }
 
-module.exports = { hrdRoleCatalog, provisionHrdRoleFixture, readHrdSessionState };
+module.exports = { hrdRoleCatalog, prepareHrdOwnershipFixture, provisionHrdRoleFixture, readHrdSessionState };

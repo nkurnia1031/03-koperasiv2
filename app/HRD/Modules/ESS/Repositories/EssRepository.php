@@ -24,8 +24,8 @@ final class EssRepository
              JOIN anggota a ON a.idAnggota = e.idAnggota
              LEFT JOIN hr_employee_assignments x ON x.id = (
                 SELECT ax.id FROM hr_employee_assignments ax WHERE ax.employee_id = e.id
-                AND ax.effective_from <= CURRENT_DATE()
-                AND (ax.effective_until IS NULL OR ax.effective_until >= CURRENT_DATE())
+                AND ax.effective_from <= CURRENT_DATE
+                AND (ax.effective_until IS NULL OR ax.effective_until >= CURRENT_DATE)
                 ORDER BY ax.effective_from DESC, ax.id DESC LIMIT 1
              )
              LEFT JOIN hr_departments d ON d.id = x.department_id
@@ -58,8 +58,8 @@ final class EssRepository
              JOIN anggota a ON a.idAnggota = e.idAnggota
              LEFT JOIN hr_employee_assignments x ON x.id = (
                 SELECT ax.id FROM hr_employee_assignments ax WHERE ax.employee_id = e.id
-                AND ax.effective_from <= CURRENT_DATE()
-                AND (ax.effective_until IS NULL OR ax.effective_until >= CURRENT_DATE())
+                AND ax.effective_from <= CURRENT_DATE
+                AND (ax.effective_until IS NULL OR ax.effective_until >= CURRENT_DATE)
                 ORDER BY ax.effective_from DESC, ax.id DESC LIMIT 1
              )
              LEFT JOIN hr_departments d ON d.id = x.department_id

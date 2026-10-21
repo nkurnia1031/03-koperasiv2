@@ -6,18 +6,7 @@ use app\Database\DatabaseConfig;
 
 $root = dirname(__DIR__, 5);
 require $root . '/vendor/autoload.php';
-
-function hrdE2ePathWithin(string $candidate, string $parent): bool
-{
-    $candidate = rtrim(str_replace('\\', '/', $candidate), '/');
-    $parent = rtrim(str_replace('\\', '/', $parent), '/');
-    if (DIRECTORY_SEPARATOR === '\\') {
-        $candidate = strtolower($candidate);
-        $parent = strtolower($parent);
-    }
-
-    return $candidate === $parent || str_starts_with($candidate, $parent . '/');
-}
+require_once __DIR__ . '/hrd-role-test-paths.php';
 
 $runId = (string) (getenv('KJPPT_SQLITE_E2E_RUN_ID') ?: '');
 $runDirectoryValue = (string) (getenv('KJPPT_SQLITE_E2E_RUN_DIR') ?: '');
@@ -38,7 +27,7 @@ if (getenv('KJPPT_SQLITE_E2E') !== '1'
     || $sessionDirectory === false
     || is_link($runDirectoryValue)
     || is_link($sessionDirectoryValue)
-    || !hrdE2ePathWithin($runDirectory, $temporaryRoot)
+    || !hrdRoleTestPathWithin($runDirectory, $temporaryRoot)
     || dirname($runDirectory) !== $temporaryRoot
     || !str_starts_with(basename($runDirectory), 'kjppt-sqlite-e2e-')
     || $sessionDirectory !== $runDirectory . DIRECTORY_SEPARATOR . 'sessions'

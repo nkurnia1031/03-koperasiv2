@@ -306,6 +306,17 @@ SQL) ?: [];
 
     private function systemDefaultExpression(): string
     {
+        if (method_exists($this->connection, 'getDriver') && $this->connection->getDriver() === 'sqlite') {
+            $columns = $this->connection->run('PRAGMA table_info(hr_salary_components)');
+            foreach (is_array($columns) ? $columns : [] as $column) {
+                if (is_object($column) && ($column->name ?? null) === 'is_system_default') {
+                    return 'c.is_system_default';
+                }
+            }
+
+            return '0';
+        }
+
         $rows = $this->connection->run(
             "SELECT COUNT(*) AS total FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='hr_salary_components' AND column_name='is_system_default'"
         );
