@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "roles": {
+    "cooperative_admin": {
+      "allowed": "Anggota",
+      "denied": "Migration-Web"
+    },
+    "cooperative_bendahara": {
+      "allowed": "Profil-Update-Simpan",
+      "denied": "Migration-Web"
+    },
+    "cooperative_bendahara_1": {
+      "allowed": "Anggota",
+      "denied": "Migration-Web"
+    },
+    "cooperative_bendahara_2": {
+      "allowed": "Anggota",
+      "denied": "Migration-Web"
+    },
+    "cooperative_ketua": {
+      "allowed": "Anggota",
+      "denied": "Migration-Web"
+    },
+    "cooperative_management": {
+      "allowed": "Anggota",
+      "denied": "Migration-Web"
+    },
+    "cooperative_pengawas": {
+      "allowed": "Anggota",
+      "denied": "Migration-Web"
+    },
+    "cooperative_sekretaris": {
+      "allowed": "Anggota",
+      "denied": "Migration-Web"
+    },
+    "cooperative_wakil_ketua": {
+      "allowed": "Anggota",
+      "denied": "Migration-Web"
+    }
+  }
+}
