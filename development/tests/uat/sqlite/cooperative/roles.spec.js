@@ -72,6 +72,9 @@ async function submitProfileUpdate(page, actorId, csrfToken, value) {
 
 test('role coverage manifest maps every seeded non-member cooperative role and a protected blocked route', () => {
   expect(catalog.roles).toEqual(expectedRoleCodes);
+  expect(catalog.fixture_role_codes, 'Every seeded cooperative role must exist in the isolated SQLite fixture.').toEqual(
+    expect.arrayContaining(expectedRoleCodes)
+  );
   expect(catalog.super_admin_seeded).toBe(true);
   expect(catalog.blocked_protected_get_route.route).toBeTruthy();
 
@@ -98,6 +101,16 @@ for (const roleCode of expectedRoleCodes) {
       const response = await submitProfileUpdate(page, session.actor_id, csrfToken, changedValue);
       expect(response.status).toBeLessThan(400);
       expect(response.contentType).toContain('text/html');
+      expect(response.body).toMatch(/location\.href=['"][^'"]+['"]/);
+
+      const feedbackPage = await page.goto('/Daftar', { waitUntil: 'domcontentloaded' });
+      expect(feedbackPage).not.toBeNull();
+      expect(feedbackPage.status()).toBe(200);
+      await expect(page.locator('body')).toContainText(/berhasil/i);
+
+      const reopenedPage = await page.reload({ waitUntil: 'domcontentloaded' });
+      expect(reopenedPage).not.toBeNull();
+      expect(reopenedPage.status()).toBe(200);
       const persisted = cooperativeRoleProfileState(roleCode);
       expect(persisted.actor_id).toBe(session.actor_id);
       expect(persisted.namaIbuKandung).toBe(changedValue);
