@@ -6,45 +6,62 @@
 
 namespace app;
 
-use \Exception;
+use app\Database\DatabaseConfig;
+use ParagonIE\EasyDB\EasyDB;
 use \PDO;
 
 class DB
 {
-    private static $_instance = null;
+    private static ?EasyDB $_instance = null;
+    private static ?DatabaseConfig $_config = null;
+
     public $db;
+
     public function __construct()
     {
-        $dbname = $GLOBALS['db'];
-        $user = $GLOBALS['user'];
-        $pass = $GLOBALS['pass'];
-
-        $this->db = \ParagonIE\EasyDB\Factory::fromArray([
-            "mysql:host=localhost;dbname=$dbname",
-            $user,
-            $pass,
-            [
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_OBJ
-            ]
-        ]);
+        $this->db = self::con();
     }
-    static public function con()
+
+    public static function con(): EasyDB
     {
-        $dotenv = \Dotenv\Dotenv::createImmutable(__DIR__ . '/..');
-        $dotenv->safeLoad();
+        if (self::$_instance === null) {
+            $config = self::config();
+            self::$_instance = new EasyDB(
+                $config->connect(),
+                $config->driver,
+                [PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_OBJ]
+            );
+        }
 
-        $dbname = $GLOBALS['db'] ?? $_ENV['DB_NAME'];
-        $user = $GLOBALS['user'] ?? $_ENV['DB_USER'];
-        $pass = $GLOBALS['pass'] ?? $_ENV['DB_PASS'];
+        return self::$_instance;
+    }
 
-        $db = \ParagonIE\EasyDB\Factory::fromArray([
-            "mysql:host=localhost;dbname=$dbname",
-            $user,
-            $pass,
-            [
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_OBJ
-            ]
-        ]);
-        return $db;
+    public static function pdo(): PDO
+    {
+        return self::con()->getPdo();
+    }
+
+    public static function driver(): string
+    {
+        return self::con()->getDriver();
+    }
+
+    private static function config(): DatabaseConfig
+    {
+        if (self::$_config === null) {
+            $dotenv = \Dotenv\Dotenv::createImmutable(dirname(__DIR__));
+            $dotenv->safeLoad();
+
+            self::$_config = DatabaseConfig::fromEnvironment(
+                array_merge($_SERVER, $_ENV),
+                [
+                    'db' => $GLOBALS['db'] ?? null,
+                    'user' => $GLOBALS['user'] ?? null,
+                    'pass' => $GLOBALS['pass'] ?? null,
+                ]
+            );
+        }
+
+        return self::$_config;
     }
 }
