@@ -48,8 +48,8 @@ final class PermissionEvaluator implements PermissionGate, RoleAuthorizationGate
              WHERE ar.idAnggota = ? AND p.code = ?
                AND r.is_active = 1 AND p.is_active = 1
                AND (r.workspace = 'global' OR r.workspace = p.workspace)
-               AND ar.effective_from <= CURRENT_DATE()
-               AND (ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE())
+               AND ar.effective_from <= CURRENT_DATE
+               AND (ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE)
                AND (r.deleted_at IS NULL OR r.deleted_at = '0000-00-00 00:00:00')
              LIMIT 1",
             $actorId,
@@ -99,8 +99,8 @@ final class PermissionEvaluator implements PermissionGate, RoleAuthorizationGate
                AND r.is_active = 1
                AND (r.deleted_at IS NULL OR r.deleted_at = '0000-00-00 00:00:00')
                AND (r.workspace = 'hrd' OR r.workspace = 'global')
-               AND ar.effective_from <= CURRENT_DATE()
-               AND (ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE())",
+               AND ar.effective_from <= CURRENT_DATE
+               AND (ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE)",
             $actorId
         );
 

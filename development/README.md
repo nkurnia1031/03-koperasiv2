@@ -22,7 +22,7 @@ Peta file aplikasi dan data server ada di [README root](../README.md).
 Perintah berikut dijalankan dari **root repository** dengan PHP 8.2:
 
 ```powershell
-php vendor/bin/phpunit --bootstrap vendor/autoload.php development/tests
+php vendor/bin/phpunit --bootstrap development/tests/bootstrap.php development/tests
 npm --prefix development ci
 npm --prefix development run browser:karyawan
 powershell -ExecutionPolicy Bypass -File development/scripts/browser/Use-AdminSession.ps1
@@ -33,6 +33,9 @@ graphify update .
 `npm ci` hanya diperlukan untuk memasang dependency lokal. Helper browser memuat session
 yang sudah ada di `development/tests/browser/.auth/admin.json`. Jangan login ulang selama
 session masih valid. Ikuti [panduan browser](tests/browser/README.md) untuk scope dan bukti uji.
+
+Bootstrap PHPUnit memakai schema fixture sintetis pada SQLite in-memory dan tidak membaca
+database development/production. Lihat [panduan fixture authorization](tests/Access/fixtures/README.md).
 
 Audit route read-only dijalankan dengan:
 
