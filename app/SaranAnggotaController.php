@@ -2,6 +2,9 @@
 
 namespace app;
 
+use app\Access\AccessPermissionGate;
+use app\Cooperative\Feedback\SuggestionFieldPolicy;
+use app\HRD\Contracts\HrAuthorizationException;
 
 
 class SaranAnggotaController extends Controller
@@ -56,6 +59,41 @@ class SaranAnggotaController extends Controller
             return $item;
         });
         return $x;
+    }
+
+    public function update($model, $Request, $out)
+    {
+        $this->assertSuggestionOwnedOrManaged($Request->key ?? null);
+        return parent::update($model, $Request, $out);
+    }
+
+    public function hapus($model, $Request, $out)
+    {
+        $this->assertSuggestionOwnedOrManaged($Request->key ?? null);
+        return parent::hapus($model, $Request, $out);
+    }
+
+    private function assertSuggestionOwnedOrManaged(mixed $suggestionId): void
+    {
+        $actorId = (int) ($_SESSION['admin']->idAnggota ?? 0);
+        $suggestionId = filter_var($suggestionId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($actorId < 1 || !is_int($suggestionId)) {
+            throw new HrAuthorizationException('Saran tidak ditemukan atau Anda tidak memiliki izin.');
+        }
+
+        $connection = DB::con();
+        $rows = $connection->run(
+            'SELECT idAnggota FROM saran_anggota WHERE idSaranAnggota = ? LIMIT 1',
+            $suggestionId
+        );
+        $ownerId = (int) (($rows[0]->idAnggota ?? $rows[0]['idAnggota'] ?? 0));
+        if (!SuggestionFieldPolicy::canModifySuggestion(
+            new AccessPermissionGate($connection),
+            $actorId,
+            $ownerId > 0 ? $ownerId : null
+        )) {
+            throw new HrAuthorizationException('Saran tidak ditemukan atau Anda tidak memiliki izin.');
+        }
     }
 }
 /*
