@@ -1,0 +1,46 @@
+{
+  "roles": {
+    "super_admin": {
+      "allowed": "HRD-Guide",
+      "denied": "__blocked_protected_get__"
+    },
+    "ketua": {
+      "allowed": "HRD-Guide",
+      "denied": "Access-Role"
+    },
+    "bendahara": {
+      "allowed": "HRD-Guide",
+      "denied": "Access-Role"
+    },
+    "manager": {
+      "allowed": "HRD-Guide",
+      "denied": "Access-Role"
+    },
+    "employee": {
+      "allowed": "HRD-Guide",
+      "denied": "Access-Role"
+    },
+    "auditor": {
+      "allowed": "HRD-Guide",
+      "denied": "Access-Role"
+    },
+    "payroll_admin": {
+      "allowed": "HRD-Guide",
+      "denied": "Access-Role"
+    }
+  },
+  "workspace_navigation": {
+    "management": {
+      "route": "HRD-Karyawan",
+      "super_admin_visible": true
+    },
+    "employee_self_service": {
+      "route": "HRD-ESS",
+      "super_admin_visible": false
+    },
+    "payroll": {
+      "route": "HRD-Karyawan-Komponen-Gaji",
+      "super_admin_visible": true
+    }
+  }
+}
