@@ -20,11 +20,14 @@ final class NavigationProviderTest extends TestCase
         $provider = new NavigationProvider($gate, $this->registry());
 
         self::assertTrue($provider->allowsCooperativeRoute('Master-Anggota', 12));
-        self::assertSame([[12, 'coop.member.view']], $gate->checks);
+        self::assertSame([[12, 'coop.member.directory.view']], $gate->checks);
 
         $gate->allowed = false;
         self::assertFalse($provider->allowsCooperativeRoute('Master-Anggota', 12));
-        self::assertSame([[12, 'coop.member.view'], [12, 'coop.member.view']], $gate->checks);
+        self::assertSame(
+            [[12, 'coop.member.directory.view'], [12, 'coop.member.directory.view']],
+            $gate->checks
+        );
     }
 
     public function testUnknownBlockedAndOtherWorkspaceRoutesHaveNoCooperativeFallback(): void

@@ -15,7 +15,7 @@ final class CooperativeDataPolicy
 
     /** @var list<string> */
     private const SELF_SERVICE_PROFILE_FIELDS = [
-        'namaKartu', 'nama', 'nomorPekerja', 'unit', 'bagian', 'pengangkatanKaryawanTetap',
+        'namaKartu', 'nama', 'nomorPekerja', 'directHire', 'unit', 'bagian', 'pengangkatanKaryawanTetap',
         'noTelepon', 'email', 'noKTP', 'npwp', 'alamat', 'kelurahan', 'kecamatan', 'kota', 'kodePos',
         'namaIbuKandung', 'namaAhliWaris', 'statusPerkawinan', 'statusTempatTinggal', 'jk', 'agama',
         'pendidikan', 'tempatLahir', 'tanggalLahir', 'password', 'password2', 'tandaTangan', 'foto',

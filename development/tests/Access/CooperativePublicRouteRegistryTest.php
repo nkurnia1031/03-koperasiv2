@@ -82,6 +82,12 @@ final class CooperativePublicRouteRegistryTest extends TestCase
             if (in_array($name, ['Anggota-CRUD', 'User-CRUD', 'Master-Anggota-CRUD', 'Master-Anggota-Form'], true)) {
                 // #31 gives member-record mutations a scope distinct from self-profile updates.
                 self::assertSame('coop.member.records.manage', $actual['permission']);
+            } elseif (in_array($name, ['Anggota', 'Anggota-Api', 'Master-Anggota'], true)) {
+                // The directory view is distinct from the member's own home permission.
+                self::assertSame('coop.member.directory.view', $actual['permission']);
+            } elseif ($name === 'SuratKuasaOnline-MemberApprove') {
+                // Member approval has a dedicated permission, separate from campaign management.
+                self::assertSame('coop.proxy.approve', $actual['permission']);
             } elseif ($name === 'Profil-Update') {
                 // Self-profile access must not grant the generic member CRUD permission.
                 self::assertSame('coop.member.profile.update', $actual['permission']);
@@ -198,7 +204,7 @@ final class CooperativePublicRouteRegistryTest extends TestCase
         }
     }
 
-    public function testMigratedRouteRoleDefaultsMatchTheLegacyRoleBaseline(): void
+    public function testMigratedRouteRoleDefaultsMatchTheLegacyRoleBaselineWithScopedOverrides(): void
     {
         $root = dirname(__DIR__, 3);
         $registry = new RouteRegistry(require $root . '/router/routes.php');
@@ -221,6 +227,10 @@ final class CooperativePublicRouteRegistryTest extends TestCase
             'management' => 'cooperative_management',
             'anggota' => 'cooperative_member',
         ];
+        $roleOverrides = [
+            // #31 moves campaign CRUD to Admin while members use approval-specific routes.
+            'SuratKuasaOnline-CRUD' => ['cooperative_admin'],
+        ];
 
         foreach ($this->legacyBaseline() as $legacy) {
             $name = (string) $legacy['route'];
@@ -229,7 +239,9 @@ final class CooperativePublicRouteRegistryTest extends TestCase
             }
 
             $expected = [];
-            if (in_array($name, ['Simpanan-HapusTahun', 'Simpanan-MassDelete'], true)) {
+            if (isset($roleOverrides[$name])) {
+                $expected = $roleOverrides[$name];
+            } elseif (in_array($name, ['Simpanan-HapusTahun', 'Simpanan-MassDelete'], true)) {
                 $expected = ['cooperative_admin'];
             } elseif (!str_starts_with($name, 'Migration-Web')) {
                 foreach (($legacy['legacy_roles'] ?? []) as $legacyRole) {

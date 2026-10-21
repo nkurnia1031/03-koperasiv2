@@ -1,8 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { expectHealthyHtmlPage } = require('./helpers/page-health');
 
-test.describe.configure({ mode: 'serial' });
-
 async function loginAsSyntheticMember(page) {
   const memberId = Number(process.env.MEMBER_ROUTE_FIXTURE_MEMBER_ID || 0);
   test.skip(!Number.isSafeInteger(memberId) || memberId <= 0, 'Memerlukan fixture anggota sintetis terisolasi.');
@@ -25,11 +23,15 @@ async function returnToAdmin(page) {
   }
 }
 
-test('anggota dapat menyimpan semua tab profil miliknya sendiri', async ({ page }) => {
+test('anggota dapat menggunakan semua form self-service miliknya', async ({ page }) => {
   const memberId = Number(process.env.MEMBER_ROUTE_FIXTURE_MEMBER_ID || 0);
   test.skip(!Number.isSafeInteger(memberId) || memberId <= 0, 'Memerlukan fixture anggota sintetis terisolasi.');
 
   let impersonating = false;
+  let suggestionCreated = false;
+  let profileRestore = null;
+  const suggestion = `UAT member self-service ${Date.now()}`;
+
   try {
     await loginAsSyntheticMember(page);
     impersonating = true;
@@ -42,15 +44,55 @@ test('anggota dapat menyimpan semua tab profil miliknya sendiri', async ({ page 
       await expect(profileForm.locator('input[name="key"]')).toHaveValue(String(memberId));
       expect(await profileForm.evaluate(form => form.checkValidity()), `Fixture profil ${section} harus valid`).toBe(true);
 
-      const saveResponsePromise = page.waitForResponse(response =>
-        response.request().method() === 'POST'
-        && new URL(response.url()).pathname.endsWith('/Profil-Update-Simpan')
-      );
+      let changedProfileValue = null;
+      let directHireValue = null;
+      if (section === 'pribadi') {
+        const directHire = profileForm.locator('#direct-hire');
+        directHireValue = await directHire.inputValue();
+        expect(directHireValue, 'Nilai Direct Hire fixture harus tetap dipilih').not.toBe('');
+      }
+      if (section === 'tambahan') {
+        const motherName = profileForm.locator('[name="input[namaIbuKandung]"]');
+        const originalValue = await motherName.inputValue();
+        changedProfileValue = `UAT Ibu Kandung Playwright ${Date.now()}`;
+        profileRestore = { section, field: 'namaIbuKandung', value: originalValue };
+        await motherName.fill(changedProfileValue);
+      }
+
+      let saveBody = '';
+      const saveResponsePromise = page.waitForResponse(async response => {
+        const isSave = response.request().method() === 'POST'
+          && new URL(response.url()).pathname.endsWith('/Profil-Update-Simpan');
+        if (isSave) {
+          saveBody = await response.text().catch(() => '');
+        }
+        return isSave;
+      });
       await profileForm.locator('#submitButton').click();
       const saveResponse = await saveResponsePromise;
-      expect(saveResponse.status(), `HTTP simpan profil ${section}`).toBeLessThan(400);
+      const denialMessage = saveBody.match(/Anda tidak memiliki izin[^<.]*(?:\.|<)|Anda tidak memiliki izin untuk tindakan ini|Akses ditolak|Route tidak terdaftar/i)?.[0] || 'pesan penolakan tidak dikenali';
+      const submittedKeys = [...(saveResponse.request().postData() || '').matchAll(/name="input\[([^\]]+)\]"/g)]
+        .map(match => match[1]);
+      expect(saveBody, `Response simpan profil ${section} tidak boleh berisi penolakan: ${denialMessage}`)
+        .not.toMatch(/Anda tidak memiliki izin|tidak memiliki akses|Akses Admin diperlukan|Akses ditolak|Route tidak terdaftar|permission denied|forbidden|CSRF|token tidak valid/i);
+      expect(saveResponse.status(), `HTTP simpan profil ${section}; ${denialMessage}; fields=${[...new Set(submittedKeys)].join(',')}`).toBeLessThan(400);
       expect(saveResponse.headers()['content-type'] || '', `Response profil ${section} harus HTML`).toContain('text/html');
       await page.waitForURL(/\/Profil(?:$|[?#])/);
+
+      if (section === 'pribadi') {
+        const persistedPage = await page.goto(`Profil-Update?sec=${section}`, { waitUntil: 'domcontentloaded' });
+        await expectHealthyHtmlPage(page, persistedPage, /\/Profil-Update(?:$|[?#])/);
+        await expect(page.locator('#direct-hire')).toHaveValue(directHireValue);
+      }
+
+      if (changedProfileValue !== null) {
+        const persistedPage = await page.goto(`Profil-Update?sec=${section}`, { waitUntil: 'domcontentloaded' });
+        await expectHealthyHtmlPage(page, persistedPage, /\/Profil-Update(?:$|[?#])/);
+        const persistedMotherName = page.locator('[name="input[namaIbuKandung]"]');
+        await expect(persistedMotherName).toHaveValue(changedProfileValue);
+        await page.reload({ waitUntil: 'domcontentloaded' });
+        await expect(page.locator('[name="input[namaIbuKandung]"]')).toHaveValue(changedProfileValue);
+      }
     }
 
     const signaturePage = await page.goto('Profil-Update?sec=tanda_tangan', { waitUntil: 'domcontentloaded' });
@@ -68,14 +110,14 @@ test('anggota dapat menyimpan semua tab profil miliknya sendiri', async ({ page 
     await expect(page.locator('#form-all')).toHaveAttribute('action', 'Profil-Update-Simpan');
     await expect(page.locator('#form-all input[name="key"]')).toHaveValue(String(memberId));
 
-    const saveResponsePromise = page.waitForResponse(response =>
+    const signatureSaveResponsePromise = page.waitForResponse(response =>
       response.request().method() === 'POST'
       && new URL(response.url()).pathname.endsWith('/Profil-Update-Simpan')
     );
     await page.locator('#form-all button[name="aksi"][value="update"]').click();
-    const saveResponse = await saveResponsePromise;
-    expect(saveResponse.status()).toBeLessThan(400);
-    expect(saveResponse.headers()['content-type'] || '').toContain('text/html');
+    const signatureSaveResponse = await signatureSaveResponsePromise;
+    expect(signatureSaveResponse.status()).toBeLessThan(400);
+    expect(signatureSaveResponse.headers()['content-type'] || '').toContain('text/html');
     await page.waitForURL(/\/Profil(?:$|[?#])/);
 
     const refreshedSignaturePage = await page.goto('Profil-Update?sec=tanda_tangan', { waitUntil: 'domcontentloaded' });
@@ -83,24 +125,6 @@ test('anggota dapat menyimpan semua tab profil miliknya sendiri', async ({ page 
     await expect(page.locator('#profile-signature-preview img')).toBeVisible();
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('#profile-signature-preview img')).toBeVisible();
-  } finally {
-    if (impersonating) {
-      await returnToAdmin(page);
-    }
-  }
-});
-
-test('anggota dapat membuat saran sendiri dan mengakses tabungan umroh', async ({ page }) => {
-  const memberId = Number(process.env.MEMBER_ROUTE_FIXTURE_MEMBER_ID || 0);
-  test.skip(!Number.isSafeInteger(memberId) || memberId <= 0, 'Memerlukan fixture anggota sintetis terisolasi.');
-
-  let impersonating = false;
-  let suggestionCreated = false;
-  const suggestion = `UAT member self-service ${Date.now()}`;
-
-  try {
-    await loginAsSyntheticMember(page);
-    impersonating = true;
 
     const suggestionApiPromise = page.waitForResponse(response =>
       response.request().method() === 'GET'
@@ -134,6 +158,7 @@ test('anggota dapat membuat saran sendiri dan mengakses tabungan umroh', async (
     const createSuggestionResponse = await createSuggestionResponsePromise;
     expect(createSuggestionResponse.status(), 'HTTP simpan saran anggota').toBeLessThan(400);
     expect(createSuggestionResponse.headers()['content-type'] || '').toContain('application/json');
+    expect(createSuggestionResponse.request().headers()['x-hrd-csrf']).toBeTruthy();
     const createSuggestionBody = await createSuggestionResponse.json();
     suggestionCreated = createSuggestionBody.status === true;
     expect(createSuggestionBody.status).toBe(true);
@@ -163,10 +188,35 @@ test('anggota dapat membuat saran sendiri dan mengakses tabungan umroh', async (
     const invalidCommit = await invalidCommitPromise;
     expect(invalidCommit.status(), 'Validasi komitmen harus dijangkau setelah melewati permission gate').toBe(200);
     expect(invalidCommit.headers()['content-type'] || '').toContain('application/json');
+    expect(invalidCommit.request().headers()['x-hrd-csrf']).toBeTruthy();
     const invalidCommitBody = await invalidCommit.json();
     expect(invalidCommitBody.status).toBe(false);
     expect(invalidCommitBody.message).toContain('Pilih paket');
   } finally {
+    if (profileRestore && !page.isClosed()) {
+      try {
+        const restorePage = await page.goto(`Profil-Update?sec=${profileRestore.section}`, { waitUntil: 'domcontentloaded' });
+        await expectHealthyHtmlPage(page, restorePage, /\/Profil-Update(?:$|[?#])/);
+        await page.locator(`[name="input[${profileRestore.field}]"]`).fill(profileRestore.value);
+        const restoreResponsePromise = page.waitForResponse(response =>
+          response.request().method() === 'POST'
+          && new URL(response.url()).pathname.endsWith('/Profil-Update-Simpan')
+        );
+        await page.locator('#form-all #submitButton').click();
+        const restoreResponse = await restoreResponsePromise;
+        expect(restoreResponse.status(), 'HTTP pemulihan profil sintetis').toBeLessThan(400);
+        await page.waitForURL(/\/Profil(?:$|[?#])/);
+        const verifiedRestorePage = await page.goto(`Profil-Update?sec=${profileRestore.section}`, { waitUntil: 'domcontentloaded' });
+        await expectHealthyHtmlPage(page, verifiedRestorePage, /\/Profil-Update(?:$|[?#])/);
+        await expect(page.locator(`[name="input[${profileRestore.field}]"]`)).toHaveValue(profileRestore.value);
+      } catch (error) {
+        test.info().annotations.push({
+          type: 'fixture-cleanup',
+          description: `Profil sintetis mungkin belum pulih di schema disposable: ${error.message}`
+        });
+      }
+    }
+
     if (suggestionCreated && !page.isClosed()) {
       try {
         const cleanupListPromise = page.waitForResponse(response =>
