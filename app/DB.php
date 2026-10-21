@@ -50,7 +50,12 @@ class DB
     {
         if (self::$_config === null) {
             $dotenv = \Dotenv\Dotenv::createImmutable(dirname(__DIR__));
-            $dotenv->safeLoad();
+            $applicationEnvironment = strtolower(trim((string) (
+                $_SERVER['APP_ENV'] ?? $_ENV['APP_ENV'] ?? getenv('APP_ENV') ?: ''
+            )));
+            if ($applicationEnvironment !== 'testing') {
+                $dotenv->safeLoad();
+            }
 
             self::$_config = DatabaseConfig::fromEnvironment(
                 array_merge($_SERVER, $_ENV),

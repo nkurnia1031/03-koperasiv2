@@ -1,6 +1,11 @@
 <?php
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
-$dotenv->safeLoad();
+$applicationEnvironment = strtolower(trim((string) (
+    $_SERVER['APP_ENV'] ?? $_ENV['APP_ENV'] ?? getenv('APP_ENV') ?: ''
+)));
+if ($applicationEnvironment !== 'testing') {
+    $dotenv->safeLoad();
+}
 $db = $_ENV['DB_NAME'];;
 $user = $_ENV['DB_USER'];
 $pass = $_ENV['DB_PASS'];

@@ -25,6 +25,8 @@ Perintah berikut dijalankan dari **root repository** dengan PHP 8.2:
 php vendor/bin/phpunit --bootstrap development/tests/bootstrap.php development/tests
 npm --prefix development ci
 npm --prefix development run browser:karyawan
+npm --prefix development run test:sqlite:runner
+npm --prefix development run e2e:sqlite
 powershell -ExecutionPolicy Bypass -File development/scripts/browser/Use-AdminSession.ps1
 graphify query "RouteRegistry PermissionCatalog" --budget 1800
 graphify update .
@@ -36,6 +38,16 @@ session masih valid. Ikuti [panduan browser](tests/browser/README.md) untuk scop
 
 Bootstrap PHPUnit memakai schema fixture sintetis pada SQLite in-memory dan tidak membaca
 database development/production. Lihat [panduan fixture authorization](tests/Access/fixtures/README.md).
+
+`npm --prefix development run e2e:sqlite` menjalankan aplikasi nyata melalui `index.php` pada
+SQLite sintetis khusus per-run. Perintah ini tidak memakai Laragon, MySQL, `.env`, kredensial
+akun nyata, atau session Admin tersimpan; Chromium harus sudah dipasang dengan
+`npx --prefix development playwright install chromium`. Database, session PHP, dan cache Blade
+berada di direktori temporary dan selalu dibersihkan. CI mengunggah trace, screenshot, dan
+video Playwright hanya bila suite gagal. Untuk menjalankan tiket tertentu, teruskan hanya path
+di `development/tests/uat/sqlite/`, misalnya
+`npm --prefix development run e2e:sqlite -- tests/uat/sqlite/members`; runner menolak filter
+di luar pohon tersebut dan tetap memakai config SQLite khusus.
 
 Audit route read-only dijalankan dengan:
 
