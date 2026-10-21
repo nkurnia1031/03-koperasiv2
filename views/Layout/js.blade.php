@@ -51,7 +51,8 @@ mermaid.initialize({ startOnLoad: true });
 
     const token = localStorage.getItem('jwt'); // token JWT yang telah disimpan
     const axiosHeaders = {
-        'Content-Type': 'multipart/form-data'
+        'Content-Type': 'multipart/form-data',
+        'X-HRD-CSRF': @json($_SESSION['_hrd_csrf'] ?? '')
     };
 
     if (token && token.length < 3500) {

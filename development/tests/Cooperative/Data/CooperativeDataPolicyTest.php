@@ -100,7 +100,7 @@ final class CooperativeDataPolicyTest extends TestCase
         $sharedBankFields = ['bank', 'noRekening', 'atasNama', 'cabang'];
         $tabFields = [
             'pribadi' => [
-                'namaKartu', 'nama', 'nomorPekerja', 'unit', 'bagian', 'pengangkatanKaryawanTetap',
+                'namaKartu', 'nama', 'nomorPekerja', 'directHire', 'unit', 'bagian', 'pengangkatanKaryawanTetap',
                 'noTelepon', 'email', 'noKTP', 'npwp', 'alamat', 'kelurahan', 'kecamatan', 'kota', 'kodePos',
             ],
             'tambahan' => [

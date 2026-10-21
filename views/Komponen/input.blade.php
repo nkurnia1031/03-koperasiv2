@@ -286,8 +286,11 @@
                         {{-- form-control-sm --}}
                         <label class=" col-form-label ">Direct Hire</label>
                         <select name="input[directHire]" id="direct-hire" class="form-control">
+                            @if (isset($key->directHire) && $key->directHire !== '' && !in_array($key->directHire, AnggotaNew::$directHire, true))
+                                <option value="{{ $key->directHire }}" selected>{{ $key->directHire }}</option>
+                            @endif
                             @foreach (AnggotaNew::$directHire as $item)
-                                <option>{{ $item }}</option>
+                                <option value="{{ $item }}" {{ isset($key->directHire) && $key->directHire === $item ? 'selected' : '' }}>{{ $item }}</option>
                             @endforeach
 
                         </select>
