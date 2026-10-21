@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { expect, test } = require('@playwright/test');
 const { createSyntheticSession, readSyntheticSession } = require('../../../e2e/helpers/synthetic-session');
-const { hrdRoleCatalog, provisionHrdRoleFixture, readHrdSessionState } = require('./hrd-role-fixture');
+const { hrdRoleCatalog, prepareHrdOwnershipFixture, provisionHrdRoleFixture, readHrdSessionState } = require('./hrd-role-fixture');
 
 const coverage = JSON.parse(fs.readFileSync(path.join(__dirname, 'hrd-role-coverage.json'), 'utf8'));
 const expectedRoleCodes = Object.keys(coverage.roles).sort();
@@ -38,11 +38,7 @@ async function readSessionState(page) {
   const cookies = await page.context().cookies(process.env.KJPPT_SQLITE_E2E_BASE_URL);
   const sessionCookie = cookies.find(cookie => cookie.name === 'PHPSESSID');
   expect(sessionCookie, 'The synthetic application session must be present.').toBeDefined();
-  return readPersistedSession(sessionCookie.value);
-}
-
-function readPersistedSession(sessionId) {
-  return readHrdSessionState(sessionId);
+  return readHrdSessionState(sessionCookie.value);
 }
 
 test('coverage manifest follows the live HRD role seed and maps each role to allowed and denied routes', () => {
@@ -55,8 +51,12 @@ test('coverage manifest follows the live HRD role seed and maps each role to all
     const mapping = coverage.roles[roleCode];
     expect(mapping.allowed, roleCode + ' needs one allowed HRD journey.').toBeTruthy();
     expect(mapping.denied, roleCode + ' needs one denied HRD journey.').toBeTruthy();
-    expect(['active', 'migrated']).toContain(catalogRoute(mapping.allowed).status);
-    expect(catalogRoute(mapping.allowed).workspace).toBe('hrd');
+    const allowed = catalogRoute(mapping.allowed);
+    expect(['active', 'migrated']).toContain(allowed.status);
+    expect(allowed.workspace).toBe('hrd');
+    if (roleCode !== 'super_admin') {
+      expect(catalog.permissions[allowed.permission] || []).toContain(roleCode);
+    }
 
     if (mapping.denied === '__blocked_protected_get__') {
       expect(catalog.blocked_protected_get_route.method).toBe('GET');
@@ -71,6 +71,9 @@ test('coverage manifest follows the live HRD role seed and maps each role to all
     const routeName = entry.route;
     expect(catalogRoute(routeName).workspace).toBe('hrd');
     expect(Object.hasOwn(catalog.permissions, catalogRoute(routeName).permission)).toBe(true);
+    const probe = catalogRoute(entry.probe_route);
+    expect(probe.workspace).toBe('hrd');
+    expect(probe.response).toBe('html');
   }
 });
 
@@ -79,11 +82,9 @@ for (const roleCode of expectedRoleCodes) {
 
   test(roleCode + ' enters HRD, sees only granted workspace menus, and receives the expected deny response', async ({ page }) => {
     const session = await startSyntheticSession(page, roleCode);
-
-    const guideResponse = await page.goto('/' + encodeURIComponent(mapping.allowed), { waitUntil: 'domcontentloaded' });
+    const guideResponse = await page.goto('/HRD-Guide', { waitUntil: 'domcontentloaded' });
     expect(guideResponse).not.toBeNull();
     expect(guideResponse.status()).toBe(200);
-    expect(guideResponse.headers()['content-type'] || '').toContain('text/html');
     await expect(page.locator('body')).toContainText(/Panduan Penggunaan/i);
 
     for (const [workspace, entry] of Object.entries(coverage.workspace_navigation)) {
@@ -95,6 +96,16 @@ for (const roleCode of expectedRoleCodes) {
       const link = page.locator('a[href="' + routeName + '"]').first();
       if (expectedVisible) {
         await expect(link, roleCode + ' should see the ' + workspace + ' entry granted by ' + permission + '.').toBeVisible();
+        const probeRoute = entry.probe_route;
+        const probePermission = catalogRoute(probeRoute).permission;
+        if (roleCode !== 'super_admin') {
+          expect(catalog.permissions[probePermission] || []).toContain(roleCode);
+        }
+        const response = await page.goto('/' + encodeURIComponent(probeRoute), { waitUntil: 'domcontentloaded' });
+        expect(response, roleCode + ' should reach the ' + workspace + ' route.').not.toBeNull();
+        expect(response.status()).toBe(200);
+        expect(response.headers()['content-type'] || '').toContain('text/html');
+        await expect(page.locator('body')).toContainText(new RegExp(entry.body_text, 'i'));
       } else {
         await expect(link, roleCode + ' should not see the ungranted ' + workspace + ' entry.').toHaveCount(0);
       }
@@ -189,4 +200,12 @@ test('superadmin bypasses permission while authentication, method, CSRF, session
   expect(persisted.actor_id).toBe(session.actor_id);
   expect(persisted.role_codes).toEqual(['super_admin']);
   expect(persisted.hrd_impersonation).toBe(false);
+
+  const ownershipFixture = prepareHrdOwnershipFixture();
+  const otherEmployeeDocument = await page.request.get(
+    '/HRD-ESS-Document-Download?id=' + encodeURIComponent(String(ownershipFixture.foreign_document_id)),
+    { maxRedirects: 0 }
+  );
+  expect(otherEmployeeDocument.status()).toBe(422);
+  expect(await otherEmployeeDocument.text()).toMatch(/tidak ditemukan atau tidak dapat diakses/i);
 });

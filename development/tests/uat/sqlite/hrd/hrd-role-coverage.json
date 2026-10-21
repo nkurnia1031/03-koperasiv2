@@ -1,45 +1,51 @@
 {
   "roles": {
     "super_admin": {
-      "allowed": "HRD-Guide",
+      "allowed": "HRD-Karyawan",
       "denied": "__blocked_protected_get__"
     },
     "ketua": {
-      "allowed": "HRD-Guide",
-      "denied": "Access-Role"
+      "allowed": "HRD-Karyawan",
+      "denied": "HRD-ESS-Profile"
     },
     "bendahara": {
-      "allowed": "HRD-Guide",
-      "denied": "Access-Role"
+      "allowed": "HRD-Karyawan-Komponen-Gaji",
+      "denied": "HRD-ESS-Profile"
     },
     "manager": {
-      "allowed": "HRD-Guide",
-      "denied": "Access-Role"
+      "allowed": "HRD-Karyawan",
+      "denied": "HRD-Karyawan-Komponen-Gaji"
     },
     "employee": {
-      "allowed": "HRD-Guide",
-      "denied": "Access-Role"
+      "allowed": "HRD-ESS-Profile",
+      "denied": "HRD-Karyawan"
     },
     "auditor": {
-      "allowed": "HRD-Guide",
-      "denied": "Access-Role"
+      "allowed": "HRD-Karyawan",
+      "denied": "HRD-ESS-Profile"
     },
     "payroll_admin": {
-      "allowed": "HRD-Guide",
-      "denied": "Access-Role"
+      "allowed": "HRD-Karyawan-Komponen-Gaji",
+      "denied": "HRD-ESS-Profile"
     }
   },
   "workspace_navigation": {
     "management": {
       "route": "HRD-Karyawan",
+      "probe_route": "HRD-Karyawan",
+      "body_text": "Karyawan",
       "super_admin_visible": true
     },
     "employee_self_service": {
       "route": "HRD-ESS",
+      "probe_route": "HRD-ESS-Profile",
+      "body_text": "Profil Saya",
       "super_admin_visible": false
     },
     "payroll": {
       "route": "HRD-Karyawan-Komponen-Gaji",
+      "probe_route": "HRD-Karyawan-Komponen-Gaji",
+      "body_text": "Komponen gaji",
       "super_admin_visible": true
     }
   }

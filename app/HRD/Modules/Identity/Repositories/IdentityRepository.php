@@ -59,8 +59,8 @@ final class IdentityRepository
              JOIN anggota a ON a.idAnggota = e.idAnggota
              LEFT JOIN hr_employee_assignments x ON x.id = (
                 SELECT ax.id FROM hr_employee_assignments ax WHERE ax.employee_id = e.id
-                AND ax.effective_from <= CURRENT_DATE()
-                AND (ax.effective_until IS NULL OR ax.effective_until >= CURRENT_DATE())
+                AND ax.effective_from <= CURRENT_DATE
+                AND (ax.effective_until IS NULL OR ax.effective_until >= CURRENT_DATE)
                 ORDER BY ax.effective_from DESC, ax.id DESC LIMIT 1
              )
              LEFT JOIN hr_departments d ON d.id = x.department_id
@@ -84,8 +84,8 @@ final class IdentityRepository
              FROM hr_employees e JOIN anggota a ON a.idAnggota = e.idAnggota
              LEFT JOIN hr_employee_assignments x ON x.id = (
                 SELECT ax.id FROM hr_employee_assignments ax WHERE ax.employee_id = e.id
-                AND ax.effective_from <= CURRENT_DATE()
-                AND (ax.effective_until IS NULL OR ax.effective_until >= CURRENT_DATE())
+                AND ax.effective_from <= CURRENT_DATE
+                AND (ax.effective_until IS NULL OR ax.effective_until >= CURRENT_DATE)
                 ORDER BY ax.effective_from DESC, ax.id DESC LIMIT 1
              )
              LEFT JOIN hr_departments d ON d.id = x.department_id
@@ -141,6 +141,17 @@ final class IdentityRepository
 
     private function loginStatusExpression(): string
     {
+        if (method_exists($this->connection, 'getDriver') && $this->connection->getDriver() === 'sqlite') {
+            $columns = $this->connection->run('PRAGMA table_info(anggota)');
+            foreach (is_array($columns) ? $columns : [] as $column) {
+                if (is_object($column) && ($column->name ?? null) === 'login_status') {
+                    return 'a.login_status';
+                }
+            }
+
+            return "'active'";
+        }
+
         $rows = $this->connection->run(
             "SELECT COUNT(*) AS total FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='anggota' AND column_name='login_status'"
         );
