@@ -60,6 +60,7 @@ class TabunganUmrohController
             }
 
             $db = DB::con();
+            $currentDate = DB::driver() === 'sqlite' ? "date('now', 'localtime')" : 'CURDATE()';
 
             $paket = $db->run("
                 SELECT
@@ -81,7 +82,7 @@ class TabunganUmrohController
                 FROM umroh_jadwal_keberangkatan j
                 INNER JOIN umroh_paket p ON p.idPaketUmroh = j.idPaketUmroh
                 WHERE j.status = 'Dibuka'
-                    AND j.tanggalBerangkat >= CURDATE()
+                    AND j.tanggalBerangkat >= {$currentDate}
                     AND j.deleted_at IS NULL
                     AND p.status = 'Aktif'
                     AND p.deleted_at IS NULL
@@ -146,9 +147,10 @@ class TabunganUmrohController
 
             $db = DB::con();
             $db->beginTransaction();
+            $forUpdate = DB::driver() === 'sqlite' ? '' : ' FOR UPDATE';
 
             $existing = $this->firstRow($db->safeQuery(
-                "SELECT idTabunganUmroh FROM umroh_tabungan WHERE idAnggota = ? AND status = 'Aktif' FOR UPDATE",
+                "SELECT idTabunganUmroh FROM umroh_tabungan WHERE idAnggota = ? AND status = 'Aktif'{$forUpdate}",
                 [$idAnggota]
             ));
             if (!empty($existing)) {
@@ -183,14 +185,15 @@ class TabunganUmrohController
 
             $jadwal = null;
             if ($idJadwalUmroh !== null) {
+                $currentDate = DB::driver() === 'sqlite' ? "date('now', 'localtime')" : 'CURDATE()';
                 $jadwal = $this->firstRow($db->safeQuery("
                     SELECT idJadwalUmroh, hargaPaket, deadlinePelunasan
                     FROM umroh_jadwal_keberangkatan
                     WHERE idJadwalUmroh = ?
                         AND idPaketUmroh = ?
                         AND status = 'Dibuka'
-                        AND tanggalBerangkat >= CURDATE()
-                        AND (deadlinePelunasan IS NULL OR deadlinePelunasan >= CURDATE())
+                        AND tanggalBerangkat >= {$currentDate}
+                        AND (deadlinePelunasan IS NULL OR deadlinePelunasan >= {$currentDate})
                         AND deleted_at IS NULL
                 ", [$idJadwalUmroh, $idPaketUmroh]));
 
@@ -550,7 +553,17 @@ class TabunganUmrohController
                 GROUP BY idTiketUmroh
             ) pm ON pm.idTiketUmroh = tk.idTiketUmroh
             WHERE tk.idTabunganUmroh = ? AND tk.idAnggota = ?
-            ORDER BY FIELD(tk.status, 'Menunggu Review', 'Butuh Info Anggota', 'Menunggu Persetujuan Anggota', 'Menunggu Persetujuan Admin', 'Disetujui', 'Diproses', 'Ditolak', 'Selesai'), tk.updated_at DESC
+            ORDER BY CASE tk.status
+                WHEN 'Menunggu Review' THEN 1
+                WHEN 'Butuh Info Anggota' THEN 2
+                WHEN 'Menunggu Persetujuan Anggota' THEN 3
+                WHEN 'Menunggu Persetujuan Admin' THEN 4
+                WHEN 'Disetujui' THEN 5
+                WHEN 'Diproses' THEN 6
+                WHEN 'Ditolak' THEN 7
+                WHEN 'Selesai' THEN 8
+                ELSE 0
+            END, tk.updated_at DESC
         ", [$idTabunganUmroh, $idAnggota]);
     }
 

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "roles": {
+    "cooperative_member": {
+      "allowed": [
+        "Profil-Update",
+        "Profil-Update-Simpan",
+        "TabunganUmroh",
+        "TabunganUmroh-Api",
+        "TabunganUmroh-Komit",
+        "SaranAnggota",
+        "SaranAnggota-Api",
+        "SaranAnggota-CRUD"
+      ],
+      "denied": [
+        "Profil-Update-Simpan:other-member",
+        "SaranAnggota-CRUD:other-member"
+      ]
+    }
+  }
+}

@@ -3,6 +3,7 @@
 use app\Crud;
 use app\DB;
 use app\Database\DatabaseConfig;
+use app\Model\ModelNew;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
@@ -157,6 +158,18 @@ final class DatabaseConnectionTest extends TestCase
         self::assertSame('text', $fields['name']['type']);
         self::assertSame(80, $fields['name']['max']);
         self::assertSame('name', $fields['name']['label']);
+
+        $model = new class extends ModelNew {
+            protected $table = 'crud_connection_probe';
+
+            public function ProsesField($Request)
+            {
+                return $Request;
+            }
+        };
+        self::assertSame('number', $model->fields->id->type);
+        self::assertSame('text', $model->fields->name->type);
+        self::assertSame(80, $model->fields->name->max);
 
         $nextId = (new Crud())->auto('crud_connection_probe')->first();
         self::assertSame(3, (int) $nextId->AUTO_INCREMENT);
