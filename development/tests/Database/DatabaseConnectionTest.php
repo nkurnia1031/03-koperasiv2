@@ -122,6 +122,25 @@ final class DatabaseConnectionTest extends TestCase
         self::assertNotNull($easyDbRow);
         self::assertSame('EasyDB', $easyDbRow->name);
 
+        $pdo->beginTransaction();
+        $transactionId = Crud::table('crud_connection_probe')
+            ->insert(['name' => 'rolled-back'])
+            ->execute();
+        $transactionRow = $easyDb->run(
+            'SELECT name FROM crud_connection_probe WHERE id = ?',
+            $transactionId
+        )[0] ?? null;
+        self::assertNotNull($transactionRow);
+        self::assertSame('rolled-back', $transactionRow->name);
+        $pdo->rollBack();
+        self::assertSame(
+            [],
+            $easyDb->run(
+                'SELECT name FROM crud_connection_probe WHERE id = ?',
+                $transactionId
+            )
+        );
+
         $id = Crud::table('crud_connection_probe')->insert(['name' => 'Ada'])->execute();
         self::assertSame('2', (string) $id);
 
