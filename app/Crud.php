@@ -129,7 +129,7 @@ class Crud
 
                 $hasil[$name] = [
                     'name' => $name,
-                    'label' => '',
+                    'label' => $name,
                     'type' => Fungsi::$type[$dataType] ?? 'text',
                     'max' => $maximumLength,
                     'val' => null,
