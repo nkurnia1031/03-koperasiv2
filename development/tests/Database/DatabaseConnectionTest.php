@@ -156,7 +156,7 @@ final class DatabaseConnectionTest extends TestCase
         self::assertSame('number', $fields['id']['type']);
         self::assertSame('text', $fields['name']['type']);
         self::assertSame(80, $fields['name']['max']);
-        self::assertSame('', $fields['name']['label']);
+        self::assertSame('name', $fields['name']['label']);
 
         $nextId = (new Crud())->auto('crud_connection_probe')->first();
         self::assertSame(3, (int) $nextId->AUTO_INCREMENT);
