@@ -120,6 +120,32 @@ final class AccessCentralCooperativePermissionsMigrationDatabaseTest extends Tes
         self::assertSame(0, $this->grantCount('manager', 'coop.demo.readiness.view'));
     }
 
+    public function testSuratKuasaMemberApprovalDoesNotGrantCampaignManagement(): void
+    {
+        $this->runMigration(20261016010000, 'AccessRootRouterPermissions');
+        $this->runMigration(20261016020000, 'AccessCentralCooperativePermissions');
+        $this->runMigration(20261016030000, 'AccessDataScopePermissions');
+        $this->runMigration(20261016040000, 'AccessMemberCrudProfilePermissions');
+        $this->runMigration(20261016050000, 'AccessCentralizedDashboardAuthorization');
+
+        // These represent the broad grants seeded by the previous shared permission.
+        $this->grant('cooperative_member', 'coop.proxy.manage');
+        $this->grant('cooperative_sekretaris', 'coop.proxy.manage');
+        $this->connection?->exec("INSERT INTO hr_roles (code,workspace) VALUES ('cooperative_custom_manager','cooperative')");
+        $this->grant('cooperative_custom_manager', 'coop.proxy.manage');
+
+        $this->runMigration(20261016060000, 'AccessSuratKuasaMemberApproval');
+
+        self::assertSame(1, (int) $this->scalar("SELECT COUNT(*) FROM hr_permissions WHERE code='coop.proxy.approve' AND workspace='cooperative' AND is_active=1"));
+        self::assertSame(1, $this->grantCount('cooperative_member', 'coop.proxy.approve'));
+        self::assertSame(1, $this->grantCount('cooperative_sekretaris', 'coop.proxy.approve'));
+        self::assertSame(0, $this->grantCount('cooperative_member', 'coop.proxy.manage'));
+        self::assertSame(0, $this->grantCount('cooperative_sekretaris', 'coop.proxy.manage'));
+        self::assertSame(1, $this->grantCount('cooperative_admin', 'coop.proxy.manage'));
+        self::assertSame(1, $this->grantCount('super_admin', 'coop.proxy.manage'));
+        self::assertSame(1, $this->grantCount('cooperative_custom_manager', 'coop.proxy.manage'), 'Custom dynamic role grants remain configurable.');
+    }
+
     private function createFixtureSchema(): void
     {
         foreach ([
@@ -181,6 +207,7 @@ final class AccessCentralCooperativePermissionsMigrationDatabaseTest extends Tes
             20261016030000 => 'data_scope_permissions',
             20261016040000 => 'member_crud_profile_permissions',
             20261016050000 => 'centralized_dashboard_authorization',
+            20261016060000 => 'surat_kuasa_member_approval',
         ];
         $fileSuffix = $migrationFiles[$version] ?? null;
         if ($fileSuffix === null) {

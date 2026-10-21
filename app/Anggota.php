@@ -11,6 +11,7 @@ use app\Cooperative\Membership\MembershipValidationException;
 use app\Cooperative\Finance\MemberFinanceSummaryService;
 use app\Cooperative\Data\CooperativeDataPolicy;
 use app\Access\AccessPermissionGate;
+use app\Access\CooperativeMemberImpersonationService;
 use app\Model\Anggota as Anggotas;
 use app\Model\AnggotaNew;
 use app\Model\Highlights;
@@ -39,6 +40,10 @@ class Anggota
             'path'  => 'Pages.Anggota.Index',
             'link'  => 'Anggota',
             'icon'  => 'fas fa-fw fa-home',
+            'canLoginAsMember' => CooperativeMemberImpersonationService::canStartForSession(
+                is_array($Session) ? $Session : [],
+                DB::con()
+            ),
 
         ];
 

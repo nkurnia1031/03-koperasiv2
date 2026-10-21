@@ -563,6 +563,9 @@
             <div class="card o-hidden  border-bottom-info shadow  ">
                 <div class="card-header member-list-header py-3">
                     <h6 class="m-0 font-weight-bold text-info">Data anggota</h6>
+                    @if (!empty($data['canLoginAsMember']))
+                        <p class="small text-muted mb-0 mt-1">Login-as hanya tersedia di local dev. Pilih anggota aktif-terverifikasi; tombol untuk kembali ke Admin tampil selama mode uji.</p>
+                    @endif
                     <div class="member-list-actions">
                         {{-- <a href="#atas" @click="form=!form"
                             class="btn mr-1 mb-1 btn-sm btn-info"><i class="fa fa-plus"></i>
@@ -655,6 +658,17 @@
                                         <span v-else="a.status=='Berhenti'"
                                             class="badge badge-danger">@{{ a.status }}</span>
                                     </a>
+                                    @if (!empty($data['canLoginAsMember']))
+                                        <form v-if="a.level === 'Anggota' && a.status === 'Aktif' && a.ver"
+                                            method="post" action="Anggota-Login-As" class="d-block mt-1"
+                                            onsubmit="return confirm('Masuk sebagai anggota ini untuk uji coba local dev? Sesi Admin dapat dipulihkan melalui tombol Kembali ke Admin.');">
+                                            <input type="hidden" name="_hrd_csrf" value="{{ (new \app\HRD\Support\CsrfGuard())->token() }}">
+                                            <input type="hidden" name="key" :value="a.idAnggota">
+                                            <button type="submit" class="btn btn-sm btn-outline-warning" title="Uji tampilan sebagai anggota">
+                                                <i class="fas fa-user-secret mr-1" aria-hidden="true"></i>Uji sebagai
+                                            </button>
+                                        </form>
+                                    @endif
 
                                 </td>
                                 <td>
@@ -723,7 +737,6 @@
                                             title="Data Akan dihapus selamanya" href="javascript:;"
                                             class="shadow  btn btn-sm btn-danger mx-1">Hapus</a>
                                     @endif
-
                                 </td>
                             </tr>
                         </tbody>

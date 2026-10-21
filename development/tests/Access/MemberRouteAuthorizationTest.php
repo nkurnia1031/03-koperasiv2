@@ -6,6 +6,7 @@ namespace Tests\Access;
 
 use app\HRD\Contracts\HrAuthorizationException;
 use app\HRD\Contracts\PermissionGate;
+use app\Access\PermissionCatalog;
 use app\Cooperative\Data\CooperativeDataPolicy;
 use PHPUnit\Framework\TestCase;
 use router\Authorization\AuthorizationMiddleware;
@@ -80,8 +81,10 @@ final class MemberRouteAuthorizationTest extends TestCase
     {
         $registry = $this->registry();
 
-        self::assertSame('coop.member.view', $registry->resolve('Anggota')['permission']);
-        self::assertSame('coop.member.view', $registry->resolve('Anggota-Api')['permission']);
+        self::assertSame('coop.member.directory.view', $registry->resolve('Anggota')['permission']);
+        self::assertSame('coop.member.directory.view', $registry->resolve('Anggota-Api')['permission']);
+        self::assertSame('coop.member.view', $registry->resolve('Beranda')['permission']);
+        self::assertSame('coop.member.directory.view', $registry->resolve('Master-Anggota')['permission']);
         self::assertSame(['POST', 'PUT', 'DELETE'], $registry->resolve('Anggota-CRUD')['methods']);
         self::assertSame('coop.member.records.manage', $registry->resolve('Anggota-CRUD')['permission']);
         self::assertSame('json', $registry->resolve('Anggota-CRUD')['response']);
@@ -96,6 +99,47 @@ final class MemberRouteAuthorizationTest extends TestCase
         self::assertSame('html', $registry->resolve('Master-Anggota-CRUD')['response']);
     }
 
+    public function testMemberImpersonationRoutesArePostOnlyAndUseCentralAuthorization(): void
+    {
+        $registry = $this->registry();
+        $start = $registry->resolve('Anggota-Login-As');
+        $stop = $registry->resolve('Anggota-Stop-Login-As');
+
+        self::assertNotNull($start);
+        self::assertSame(['POST'], $start['methods']);
+        self::assertSame('cooperative', $start['workspace']);
+        self::assertSame('coop.member.impersonate', $start['permission']);
+        self::assertSame(['cooperative_admin'], $start['default_role_codes']);
+        self::assertSame('high', $start['risk']);
+        self::assertContains('coop.member.impersonate', array_column(PermissionCatalog::fromRuntime(), 'code'));
+
+        self::assertNotNull($stop);
+        self::assertSame(['POST'], $stop['methods']);
+        self::assertSame('public', $stop['workspace']);
+        self::assertSame('auth: public', $stop['permission']);
+        self::assertSame([], $stop['default_role_codes']);
+
+        $deniedStart = (new AuthorizationMiddleware(new MemberRouteTestPermissionGate(false)))->authorize(
+            'Anggota-Login-As',
+            $registry,
+            [],
+            ['admin' => (object) ['idAnggota' => 44, 'level' => 'Anggota']],
+            'POST'
+        );
+        self::assertNotNull($deniedStart);
+        self::assertSame(403, $deniedStart->status());
+
+        $stopWithoutCsrf = (new AuthorizationMiddleware(new MemberRouteTestPermissionGate(false)))->authorize(
+            'Anggota-Stop-Login-As',
+            $registry,
+            [],
+            [],
+            'POST'
+        );
+        self::assertNotNull($stopWithoutCsrf);
+        self::assertSame(419, $stopWithoutCsrf->status());
+    }
+
     public function testCapturedMemberRouteNamesResolveThroughTheRootRegistry(): void
     {
         $path = __DIR__ . '/fixtures/legacy-member-route-names.json';
@@ -107,6 +151,9 @@ final class MemberRouteAuthorizationTest extends TestCase
         foreach ($registry->all() as $definition) {
             $names = array_merge([$definition['route']], $definition['aliases']);
             foreach ($names as $routeName) {
+                if (!in_array($routeName, $baseline['routes'], true)) {
+                    continue;
+                }
                 if ($routeName !== 'User-CRUD'
                     && !str_starts_with($routeName, 'Anggota')
                     && !str_starts_with($routeName, 'Master-Anggota')
@@ -148,6 +195,20 @@ final class MemberRouteAuthorizationTest extends TestCase
         );
         self::assertNotNull($member);
         self::assertSame(403, $member->status());
+    }
+
+    public function testOrdinaryMemberCannotOpenTheAdminMemberList(): void
+    {
+        $response = (new AuthorizationMiddleware(new MemberRouteTestPermissionGate(false)))->authorize(
+            'Master-Anggota',
+            $this->registry(),
+            [],
+            ['admin' => (object) ['idAnggota' => 44, 'level' => 'Anggota']],
+            'GET'
+        );
+
+        self::assertNotNull($response);
+        self::assertSame(403, $response->status());
     }
 
     public function testAdminGrantAllowsCrudAfterCsrfAndMethodChecks(): void

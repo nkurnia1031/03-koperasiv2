@@ -80,6 +80,20 @@ final class CooperativeDataPolicyTest extends TestCase
         self::assertFalse(CooperativeDataPolicy::canWriteMemberProfile($gate, 42, 42, 'insert', ['nama']));
     }
 
+    public function testOrdinaryMemberCanSaveOwnSignatureAlongWithOwnBankAccountFields(): void
+    {
+        $gate = new CooperativePolicyPermissionGate([]);
+
+        self::assertTrue(CooperativeDataPolicy::canWriteMemberProfile(
+            $gate,
+            42,
+            42,
+            'update',
+            ['tandaTangan', 'bank', 'noRekening', 'atasNama', 'cabang'],
+            true
+        ));
+    }
+
     public function testOrdinaryMemberCannotSubmitPrivilegedOrUnlistedProfileFields(): void
     {
         $gate = new CooperativePolicyPermissionGate([]);

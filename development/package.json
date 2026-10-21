@@ -13,12 +13,18 @@
     "browser:access:fixture": "powershell -ExecutionPolicy Bypass -File scripts/uat/run-member-route-28-playwright.ps1",
     "browser:access-security:fixture": "powershell -ExecutionPolicy Bypass -File scripts/uat/run-member-route-28-playwright.ps1",
     "browser:hrd-admin": "playwright test tests/browser/hrd-admin.spec.js",
+    "browser:hrd-superadmin-navigation": "playwright test tests/browser/hrd-superadmin-navigation.spec.js --project=desktop-chrome",
     "browser:hrd-overtime-export": "playwright test tests/browser/overtime-excel-export.spec.js --project=desktop-chrome",
     "browser:cooperative-admin": "playwright test tests/browser/cooperative-admin.spec.js",
+    "browser:member-impersonation": "playwright test tests/browser/member-impersonation.spec.js --project=desktop-chrome",
+    "browser:member-impersonation:fixture": "powershell -ExecutionPolicy Bypass -File scripts/uat/run-member-route-28-playwright.ps1 -OnlyImpersonation",
+    "browser:member-signature": "playwright test tests/browser/member-signature.spec.js --project=desktop-chrome",
+    "browser:member-signature:fixture": "powershell -ExecutionPolicy Bypass -File scripts/uat/run-member-route-28-playwright.ps1 -OnlySignature",
     "browser:surat-kuasa-admin": "playwright test tests/browser/surat-kuasa-admin.spec.js",
     "browser:surat-kuasa-member": "playwright test tests/browser/surat-kuasa-member.spec.js",
     "browser:14h-regression": "playwright test tests/browser/redesign-regression.spec.js",
     "browser:report": "playwright show-report",
+    "ci:playwright": "playwright test --config=playwright.ci.config.js",
     "uat:playwright": "playwright test --config=playwright.uat.config.js"
   },
   "devDependencies": {

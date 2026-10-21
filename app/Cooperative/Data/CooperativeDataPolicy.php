@@ -19,7 +19,7 @@ final class CooperativeDataPolicy
         'noTelepon', 'email', 'noKTP', 'npwp', 'alamat', 'kelurahan', 'kecamatan', 'kota', 'kodePos',
         'namaIbuKandung', 'namaAhliWaris', 'statusPerkawinan', 'statusTempatTinggal', 'jk', 'agama',
         'pendidikan', 'tempatLahir', 'tanggalLahir', 'password', 'password2', 'tandaTangan', 'foto',
-        'bank', 'noRekening',
+        'bank', 'noRekening', 'atasNama', 'cabang',
     ];
 
     public static function memberId(mixed $id): ?int

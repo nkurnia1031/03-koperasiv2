@@ -123,7 +123,9 @@ $response = $Controller->$hal2($Request, $Session, $blade);
 // Controller HRD menggunakan response envelope array; route lama tetap
 // mengembalikan HTML/string. Jangan mencetak array langsung karena PHP akan
 // menghasilkan warning "Array to string conversion".
-if (is_array($response)) {
+if ($response instanceof app\HRD\Http\HrdResponse) {
+    $response->emit();
+} elseif (is_array($response)) {
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode($response, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 } else {
