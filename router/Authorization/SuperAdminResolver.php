@@ -136,6 +136,17 @@ final class SuperAdminResolver
         $this->loginStatusChecked = true;
 
         try {
+            if ($this->isSqlite()) {
+                $columns = $this->connection->run('PRAGMA table_info(anggota)');
+                foreach ($columns ?: [] as $column) {
+                    if ((string) ($column->name ?? '') === 'login_status') {
+                        return $this->loginStatusColumnExists = true;
+                    }
+                }
+
+                return $this->loginStatusColumnExists = false;
+            }
+
             $rows = $this->connection->run(
                 "SELECT 1 FROM information_schema.columns
                  WHERE table_schema = DATABASE() AND table_name = 'anggota'
@@ -155,6 +166,14 @@ final class SuperAdminResolver
         $this->whitelistTableChecked = true;
 
         try {
+            if ($this->isSqlite()) {
+                $rows = $this->connection->run(
+                    "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ? LIMIT 1",
+                    'hr_superadmin_whitelist'
+                );
+                return $this->whitelistTableExists = !empty($rows);
+            }
+
             $rows = $this->connection->run(
                 "SELECT 1 FROM information_schema.tables
                  WHERE table_schema = DATABASE() AND table_name = 'hr_superadmin_whitelist' LIMIT 1"
@@ -162,6 +181,19 @@ final class SuperAdminResolver
             return $this->whitelistTableExists = !empty($rows);
         } catch (Throwable) {
             return $this->whitelistTableExists = null;
+        }
+    }
+
+    private function isSqlite(): bool
+    {
+        if (!method_exists($this->connection, 'getDriver')) {
+            return false;
+        }
+
+        try {
+            return strtolower((string) $this->connection->getDriver()) === 'sqlite';
+        } catch (Throwable) {
+            return false;
         }
     }
 
