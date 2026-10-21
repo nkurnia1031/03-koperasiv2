@@ -52,6 +52,45 @@ abstract class ModelNew
     public function getFields($tb)
     {
         $hasil = [];
+        if (DB::driver() === 'sqlite') {
+            $table = $this->DB->db->escapeIdentifier($tb);
+            $fields = $this->DB->db->run("PRAGMA table_info($table)");
+            foreach ($fields as $field) {
+                $name = (string) ($field->name ?? '');
+                if ($name === '') {
+                    continue;
+                }
+
+                $declaredType = strtolower(trim((string) ($field->type ?? 'text')));
+                $declaredType = preg_replace('/\s*\(.*$/', '', $declaredType) ?: 'text';
+                $dataType = match (true) {
+                    in_array($declaredType, ['int', 'integer', 'tinyint', 'smallint', 'mediumint', 'bigint'], true) => 'int',
+                    in_array($declaredType, ['real', 'double', 'float'], true) => 'float',
+                    in_array($declaredType, ['numeric', 'decimal'], true) => 'decimal',
+                    in_array($declaredType, ['date'], true) => 'date',
+                    in_array($declaredType, ['time'], true) => 'time',
+                    in_array($declaredType, ['datetime'], true) => 'datetime',
+                    in_array($declaredType, ['timestamp'], true) => 'timestamp',
+                    in_array($declaredType, ['blob'], true) => 'longtext',
+                    default => 'text',
+                };
+                preg_match('/\((\d+)\)/', (string) ($field->type ?? ''), $length);
+                $hasil[$name] = [
+                    'name' => $name,
+                    'label' => '',
+                    'small' => '',
+                    'type' => Fungsi::$type[$dataType] ?? 'text',
+                    'max' => isset($length[1]) ? (int) $length[1] : null,
+                    'pnj' => 12,
+                    'val' => null,
+                    'req' => false,
+                    'red' => '',
+                ];
+            }
+
+            return collect($hasil);
+        }
+
         $db = $GLOBALS['db'];
         $DB2 = new DB;
 
