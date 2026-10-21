@@ -32,6 +32,33 @@ use eftec\bladeone\BladeOne;
 
 $views = __DIR__ . '/views';
 $cache = __DIR__ . '/cache';
+if (getenv('KJPPT_SQLITE_E2E') === '1') {
+    $testEnvironment = strtolower(trim((string) (getenv('APP_ENV') ?: '')));
+    $testCachePath = getenv('KJPPT_SQLITE_E2E_CACHE_DIR');
+    $temporaryRoot = realpath(sys_get_temp_dir());
+    $resolvedTestCache = is_string($testCachePath) ? realpath($testCachePath) : false;
+    $normalizedTemporaryRoot = $temporaryRoot === false
+        ? ''
+        : rtrim(str_replace('\\', '/', $temporaryRoot), '/');
+    $normalizedTestCache = $resolvedTestCache === false
+        ? ''
+        : rtrim(str_replace('\\', '/', $resolvedTestCache), '/');
+    if (DIRECTORY_SEPARATOR === '\\') {
+        $normalizedTemporaryRoot = strtolower($normalizedTemporaryRoot);
+        $normalizedTestCache = strtolower($normalizedTestCache);
+    }
+
+    if ($testEnvironment !== 'testing'
+        || $temporaryRoot === false
+        || $resolvedTestCache === false
+        || !is_dir($resolvedTestCache)
+        || $normalizedTestCache === $normalizedTemporaryRoot
+        || !str_starts_with($normalizedTestCache, $normalizedTemporaryRoot . '/')
+    ) {
+        throw new RuntimeException('SQLite E2E cache must stay inside its temporary run directory.');
+    }
+    $cache = $resolvedTestCache;
+}
 $blade = new BladeOne($views, $cache, BladeOne::MODE_DEBUG);
 $blade->addInclude('Komponen.input', 'input');
 $Session = $_SESSION;
