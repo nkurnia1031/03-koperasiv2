@@ -7,6 +7,7 @@
 namespace app;
 
 use app\Cooperative\Membership\MemberRegistrationService;
+use app\Cooperative\Membership\VerifiedMemberRoleProvisioner;
 use app\Cooperative\Membership\MembershipValidationException;
 use app\Cooperative\Finance\MemberFinanceSummaryService;
 use app\Cooperative\Data\CooperativeDataPolicy;
@@ -765,13 +766,20 @@ class Anggota
     public function Verifikasi($Request, $Session, $blade)
     {
         $Anggota        = $this->models->Verifikasi;
+        $connection = DB::con();
+        $verificationSucceeded = false;
         $Request->input = (object) [
             'idAnggota' => $Request->key,
             'oleh'      => $Session['admin']->idAnggota,
         ];
         try {
+            $connection->beginTransaction();
             $Anggota->addData($Request);
-            DB::con()->insert('log', [
+            (new VerifiedMemberRoleProvisioner($connection))->ensure(
+                (int) $Request->key,
+                (int) ($Session['admin']->idAnggota ?? 0)
+            );
+            $connection->insert('log', [
                 'tipe'        => 'Normal',
                 'entitas '    => 'Anggota',
                 'aksi'        => "Verifikasi",
@@ -788,8 +796,13 @@ class Anggota
                 'created_at ' => date('Y-m-d H:i:s'),
 
             ]);
-        } catch (\Exception $th) {
-            DB::con()->insert('log', [
+            $connection->commit();
+            $verificationSucceeded = true;
+        } catch (\Throwable $th) {
+            if ($connection->inTransaction()) {
+                $connection->rollBack();
+            }
+            $connection->insert('log', [
                 'tipe'        => 'Error',
                 'entitas '    => 'Anggota',
                 'aksi'        => "Verifikasi",
@@ -812,7 +825,11 @@ class Anggota
         if (isset($Request->link)) {
             $link = $Request->link;
         }
-        $GLOBALS['msg']->success('Berhasil');
+        if ($verificationSucceeded) {
+            $GLOBALS['msg']->success('Berhasil');
+        } else {
+            $GLOBALS['msg']->error('<strong>Gagal</strong>: verifikasi anggota belum dapat disimpan.');
+        }
         echo "<script>location.href='$link'</script>";
     }
 }

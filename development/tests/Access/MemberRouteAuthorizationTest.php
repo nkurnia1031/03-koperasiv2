@@ -77,6 +77,32 @@ final class MemberRouteAuthorizationTest extends TestCase
         self::assertSame('coop.member.profile.update', $save['permission']);
     }
 
+    public function testMemberSelfServiceFormsHaveTheirOwnMemberRoleGrants(): void
+    {
+        $registry = $this->registry();
+        $routes = [
+            'Profil-Update' => 'coop.member.profile.update',
+            'Profil-Update-Simpan' => 'coop.member.profile.update',
+            'SaranAnggota' => 'coop.feedback.view',
+            'SaranAnggota-Api' => 'coop.feedback.view',
+            'SaranAnggota-CRUD' => 'coop.feedback.manage',
+            'TabunganUmroh' => 'coop.umroh.view',
+            'TabunganUmroh-Api' => 'coop.umroh.view',
+            'TabunganUmroh-Komit' => 'coop.umroh.member.manage',
+            'TabunganUmroh-Tiket' => 'coop.umroh.member.manage',
+            'TabunganUmroh-Tiket-Approval' => 'coop.umroh.member.approve',
+            'TabunganUmroh-Tiket-Detail' => 'coop.umroh.member.view',
+            'TabunganUmroh-Tiket-Pesan' => 'coop.umroh.member.view',
+        ];
+
+        foreach ($routes as $name => $permission) {
+            $route = $registry->resolve($name);
+            self::assertNotNull($route, $name . ' must be registered.');
+            self::assertSame($permission, $route['permission'], $name . ' must use its scoped permission.');
+            self::assertContains('cooperative_member', $route['default_role_codes'], $name . ' must include the member role.');
+        }
+    }
+
     public function testMemberApiCrudAndExportsAreRegisteredWithSpecificPermissions(): void
     {
         $registry = $this->registry();

@@ -94,6 +94,38 @@ final class CooperativeDataPolicyTest extends TestCase
         ));
     }
 
+    public function testOrdinaryMemberCanSaveAllCurrentSelfServiceProfileTabs(): void
+    {
+        $gate = new CooperativePolicyPermissionGate([]);
+        $sharedBankFields = ['bank', 'noRekening', 'atasNama', 'cabang'];
+        $tabFields = [
+            'pribadi' => [
+                'namaKartu', 'nama', 'nomorPekerja', 'unit', 'bagian', 'pengangkatanKaryawanTetap',
+                'noTelepon', 'email', 'noKTP', 'npwp', 'alamat', 'kelurahan', 'kecamatan', 'kota', 'kodePos',
+            ],
+            'tambahan' => [
+                'namaIbuKandung', 'namaAhliWaris', 'statusPerkawinan', 'statusTempatTinggal', 'jk', 'agama',
+                'pendidikan', 'tempatLahir', 'tanggalLahir',
+            ],
+            'akun' => ['password', 'password2'],
+            'tanda_tangan' => ['tandaTangan'],
+        ];
+
+        foreach ($tabFields as $tab => $fields) {
+            self::assertTrue(
+                CooperativeDataPolicy::canWriteMemberProfile(
+                    $gate,
+                    42,
+                    42,
+                    'update',
+                    array_merge($fields, $sharedBankFields),
+                    true
+                ),
+                'The member should be able to save their own ' . $tab . ' tab and the shared bank form.'
+            );
+        }
+    }
+
     public function testOrdinaryMemberCannotSubmitPrivilegedOrUnlistedProfileFields(): void
     {
         $gate = new CooperativePolicyPermissionGate([]);

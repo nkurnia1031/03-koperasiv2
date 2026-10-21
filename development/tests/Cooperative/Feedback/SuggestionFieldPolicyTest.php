@@ -52,6 +52,24 @@ final class SuggestionFieldPolicyTest extends TestCase
             $input
         ));
     }
+
+    public function testMemberCanModifyOnlyTheirOwnSuggestionWithoutResponderGrant(): void
+    {
+        $gate = new SuggestionFieldPermissionGate(false);
+
+        self::assertTrue(SuggestionFieldPolicy::canModifySuggestion($gate, 42, 42));
+        self::assertFalse(SuggestionFieldPolicy::canModifySuggestion($gate, 42, 84));
+        self::assertFalse(SuggestionFieldPolicy::canModifySuggestion($gate, null, 42));
+    }
+
+    public function testGrantedResponderCanModifyAnotherMembersSuggestion(): void
+    {
+        self::assertTrue(SuggestionFieldPolicy::canModifySuggestion(
+            new SuggestionFieldPermissionGate(true),
+            17,
+            42
+        ));
+    }
 }
 
 final class SuggestionFieldPermissionGate implements PermissionGate
