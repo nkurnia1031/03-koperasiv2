@@ -2,7 +2,9 @@
 param(
     [ValidateRange(1024, 65535)]
     [int] $Port = 8765,
-    [string] $Schema = 'kjppt_auth_2_member_route_28_test_20261016'
+    [string] $Schema = 'kjppt_auth_2_member_route_28_test_20261016',
+    [switch] $OnlyImpersonation,
+    [switch] $OnlySignature
 )
 
 $ErrorActionPreference = 'Stop'
@@ -12,6 +14,7 @@ $credentialFile = Join-Path $repoRoot 'development\tests\browser\.auth\member-ro
 $authFile = Join-Path $repoRoot 'development\tests\browser\.auth\member-route-28-admin.json'
 $provisioner = Join-Path $repoRoot 'development\scripts\uat\PrepareMemberRoute28PlaywrightFixture.php'
 $permissionSeeder = Join-Path $repoRoot 'development\tests\Access\fixtures\SeedRoleUiPlaywrightFixture.php'
+$memberImpersonationSeeder = Join-Path $repoRoot 'development\tests\Access\fixtures\SeedMemberImpersonationPlaywrightFixture.php'
 $hrdRouteSeeder = Join-Path $repoRoot 'development\tests\Access\fixtures\SeedHrdRoutePlaywrightFixture.php'
 $devServerRouter = Join-Path $repoRoot 'development\scripts\uat\member-route-28-dev-server-router.php'
 $serverLogDirectory = Join-Path $repoRoot 'development\test-results\uat'
@@ -38,9 +41,16 @@ if ($LASTEXITCODE -ne 0) {
     throw 'Seed permission sintetis untuk suite Role & Akses gagal.'
 }
 
-& $php $hrdRouteSeeder "--schema=$Schema"
+& $php $memberImpersonationSeeder "--schema=$Schema"
 if ($LASTEXITCODE -ne 0) {
-    throw 'Seed akun sintetis HRD untuk route test gagal.'
+    throw 'Seed role anggota sintetis untuk Login-as gagal.'
+}
+
+if (-not $OnlyImpersonation -and -not $OnlySignature) {
+    & $php $hrdRouteSeeder "--schema=$Schema"
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Seed akun sintetis HRD untuk route test gagal.'
+    }
 }
 
 $fixtureCredentials = Get-Content -LiteralPath $credentialFile -Raw | ConvertFrom-Json
@@ -124,6 +134,24 @@ try {
     $authExitCode = $LASTEXITCODE
     if ($authExitCode -ne 0) {
         throw 'Setup session Playwright Admin sintetis gagal.'
+    }
+
+    if ($OnlyImpersonation) {
+        Write-Host 'Starting Playwright cooperative member impersonation suite.'
+        & npm.cmd run browser:member-impersonation
+        if ($LASTEXITCODE -ne 0) {
+            throw 'Suite Playwright Login-as anggota gagal.'
+        }
+        return
+    }
+
+    if ($OnlySignature) {
+        Write-Host 'Starting Playwright member signature self-service suite.'
+        & npm.cmd run browser:member-signature
+        if ($LASTEXITCODE -ne 0) {
+            throw 'Suite Playwright tanda tangan profil anggota gagal.'
+        }
+        return
     }
 
     Write-Host 'Starting Playwright access-role suite.'

@@ -50,9 +50,18 @@ status behavior, or saved snapshot behavior. Those remain pending below.
    system default initially enabled. Its period must end before today in `Asia/Jakarta`, with the
    day after period end also before today; source data must otherwise permit a complete draft
    calculation.
-3. Use separate, role-valid local Playwright states under `development/tests/browser/.auth/`:
-   Admin, Bendahara, and an employee account without payroll-management permission. Do not use
-   `Login as` to prove the Bendahara role. Session files stay local and are never committed.
+3. Use separate local Playwright states under `development/tests/browser/.auth/`: Admin, a
+   genuine Bendahara account, and an employee account without payroll-management permission.
+   Reuse the existing synthetic `UAT-BENDAHARA` account and its credentials; the user explicitly
+   selected this account, so do not create a duplicate. Credentials are stored outside the
+   repository and must never be copied into this work order, source, logs, or issue comments. The
+   account/role must be present and verified in the isolated test schema before creating its auth
+   state; a state from the shared development app is not reusable for the isolated app.
+   The existing Admin state may be reused only if it is verified to authenticate to this isolated
+   test instance; do not inspect its contents. Otherwise create a separate Admin state for that
+   instance. `Login as` may create the employee-denied state from a marked synthetic employee
+   after the isolated fixture is verified; it cannot create or stand in for Bendahara and does
+   not prove Admin/Bendahara role workflows. Session files stay local and are never committed.
 4. Provide one active, non-system, employee-amount component that is not assigned to the synthetic
    employee. It must be safe to assign at a future date without overlapping a payroll-locked
    period. The desktop scenario creates, revises, and archives this assignment; reruns require a
@@ -62,9 +71,11 @@ status behavior, or saved snapshot behavior. Those remain pending below.
    only in local environment variables; do not place passwords, session contents, employee names,
    IDs, or compensation values in this file, shared logs, or issue comments. Redact any local test
    report before sharing it.
-6. Before execution, verify from the trusted local role assignment that the state configured as
-   Bendahara belongs to a genuine Bendahara account. Verify the Admin and denied-role accounts
-   separately; do not use `Login as` or copy/rename the Admin state. Record only `verified: yes`
+6. Before execution, verify from the trusted role assignment in the isolated fixture that the
+   reused UAT-BENDAHARA account is a genuine Bendahara. Verify the Admin state separately. For the
+   denied employee state, prefer a genuine employee account; if one is unavailable, `Login as`
+   may be used from the Admin state against the marked synthetic employee in the isolated schema.
+   Never copy or rename the Admin state to represent another role. Record only `verified: yes`
    and the verifier's role, never a name, account ID, or session content.
 7. Keep Playwright screenshot, video, and trace capture disabled. The runner writes normal
    reports/results under ignored `development/` test output paths. Keep raw reports local; do not
@@ -110,6 +121,40 @@ service-level protected-default guards are covered by
 `testBaseSalaryCannotBeDisabledGlobally()` in
 `development/tests/HRD/Payroll/Components/SalaryComponentServiceTest.php`. No deliberately
 successful protected-default mutation is allowed.
+
+## Latest Playwright attempt — 2026-10-17
+
+Status: `BLOCKED` at the suite's fail-closed fixture precondition. The exact command was run;
+Playwright started three viewport projects, but the first test in each stopped before creating a
+browser context. Eighteen dependent cases did not run. Missing prerequisites were the isolated
+schema confirmation, period/employee/component fixture values, distinct synthetic amounts, and
+the Bendahara and denied-role session states. A read-only check found no fresh schema matching the
+dedicated 28B UAT naming pattern. The existing Admin state was preserved and not inspected.
+
+No application page was opened, no database request or mutation was made, and no payroll data was
+read or changed. Do not interpret this setup block as a product failure or a passing UAT. The
+denied employee state may be created with `Login as` only after the marked employee is present in
+the verified isolated schema; the Bendahara state must come from a genuine Bendahara account.
+Manual fallback remains `NOT_NEEDED` / `NOT_RUN`.
+
+## Isolated fixture bootstrap probe — 2026-10-18
+
+Status: `BLOCKED` before Playwright. A metadata-only check found two existing schemas with the
+related migration-test prefix; each contains only the five-table protected-default migration
+fixture and neither has the payroll UAT data model or a 28B fixture marker. They were not used.
+
+An empty task-prefixed schema was created, but the normal migration chain stopped at
+`HrIdentityRbac` because the legacy `anggota` table is not created by the initial migration. A
+separate schema-only clone of the current local schema contained 108 table definitions and copied
+zero rows. Running the historical migration chain against that current schema stopped at
+`HrMasterData` with a duplicate-key error because the migration tries to add an index already
+present in the cloned schema. The clone is therefore not a ready fixture. No application rows,
+payroll data, or credentials were copied; no browser or auth state was opened or created.
+
+The isolated setup still needs a supported bootstrap for a synthetic-only 28B schema, including
+the selected `UAT-BENDAHARA` identity/role, one payroll employee and draft snapshot, and role-valid
+local states. Keep #11 open and all unverified acceptance steps pending until that setup is ready.
+Manual fallback remains `NOT_NEEDED` / `NOT_RUN`.
 
 ## Exact command
 

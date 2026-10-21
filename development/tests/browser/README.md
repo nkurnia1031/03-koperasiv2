@@ -1,5 +1,26 @@
 # Pengujian Browser
 
+## CI quality gates
+
+GitHub Actions menjalankan dua gate otomatis pada push, pull request, dan workflow dispatch:
+
+- PHPUnit seluruh `development/tests/` dengan PHP 8.2, tanpa koneksi database aplikasi.
+- Playwright Chromium untuk kontrak browser helper HRIS pada HTML dan respons sintetis.
+
+Gate Playwright ini memeriksa DOM browser sungguhan untuk refresh tabel/fragment, penolakan saat
+respons menandai redirect login, pemulihan state loading, dan prioritas kolom aksi. Ia tidak
+menjalankan login atau halaman aplikasi penuh. Suite yang membutuhkan Laragon, database lokal,
+atau sesi admin tetap memakai alur modular di bawah; hasil CI tidak menggantikan verifikasi
+aplikasi atau UAT manual.
+
+Padanan lokal untuk gate browser:
+
+```powershell
+npm --prefix development ci
+npx --prefix development playwright install chromium
+npm --prefix development run ci:playwright
+```
+
 Playwright menjadi runner deterministik utama untuk pilot UAT payroll (#11–#13). Config khususnya
 adalah `development/playwright.uat.config.js`; suite mendatang berada di `development/tests/uat/`.
 Runner dan direktori sudah disiapkan, tetapi penulisan script UAT ditunda sampai pengguna meminta
@@ -98,3 +119,18 @@ permission dari `/router`, lalu menjalankan setup session, suite `browser:access
 `E2E_BASE_URL` dan `E2E_BROWSER_CHANNEL` dapat mengubah default Playwright bersama. Simpan
 screenshot, video, dan trace di direktori test output yang di-ignore; buka laporan HTML dengan
 `npm --prefix development run browser:report`.
+
+## Login-as anggota koperasi
+
+Verifikasi alur Login-as memakai akun Admin dan anggota sintetis pada schema disposable yang
+sama, tanpa menyalin record dari database sumber:
+
+```powershell
+npm --prefix development run browser:member-impersonation:fixture
+```
+
+Runner memakai prefix schema issue #28, seeder role anggota yang dibatasi pada fixture itu, serta
+session Playwright sintetis tersendiri. Tes memeriksa tombol lokal, penolakan host non-lokal,
+peralihan ke Beranda anggota, larangan membuka daftar Admin sebagai anggota, persistensi banner,
+pemulihan sesi Admin, keyboard, dan viewport mobile. Runner tidak membuka atau mengubah database
+development aktif dan tidak menjalankan UAT manual.

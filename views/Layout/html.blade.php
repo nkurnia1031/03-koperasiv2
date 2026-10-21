@@ -106,6 +106,24 @@
                 </div>
                 @endif
 
+                @if (\app\Access\CooperativeMemberImpersonationService::enabledForCurrentRequest()
+                    && !empty($Session['cooperative_impersonation']))
+                <div class="alert alert-warning cooperative-impersonation-banner d-flex flex-column flex-md-row align-items-md-center justify-content-between" role="status">
+                    <div class="mr-md-3 mb-2 mb-md-0">
+                        <i class="fas fa-user-secret mr-1" aria-hidden="true"></i>
+                        <strong>Mode uji local dev:</strong> Anda sedang melihat aplikasi sebagai anggota
+                        <strong>{{ $Session['cooperative_impersonation']['member']['nama'] ?? 'koperasi' }}</strong>.
+                        Izin aplikasi mengikuti akun anggota.
+                    </div>
+                    <form method="post" action="Anggota-Stop-Login-As" class="m-0">
+                        <input type="hidden" name="_hrd_csrf" value="{{ (new CsrfGuard())->token() }}">
+                        <button type="submit" class="btn btn-sm btn-warning text-nowrap">
+                            <i class="fas fa-undo mr-1" aria-hidden="true"></i>Kembali ke Admin
+                        </button>
+                    </form>
+                </div>
+                @endif
+
                 @if ($isHrdWorkspace)
                 <main id="main-content" class="container-fluid hris-main-content" tabindex="-1">
                     {{ $GLOBALS['msg']->display() }}

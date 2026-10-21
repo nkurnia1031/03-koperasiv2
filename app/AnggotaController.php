@@ -3,7 +3,10 @@
 namespace app;
 
 use app\Access\AccessPermissionGate;
+use app\Access\CooperativeMemberImpersonationService;
 use app\Cooperative\Data\CooperativeDataPolicy;
+use app\HRD\Contracts\HrAuthorizationException;
+use app\HRD\Http\HrdResponse;
 use app\Model\AnggotaNew;
 use app\Model\Rekening;
 use app\Fungsi;
@@ -43,6 +46,10 @@ class AnggotaController extends Controller
                    SELECT 1 FROM verifikasi AS v WHERE v.idAnggota = a.idAnggota
                )"
         );
+        $data['canLoginAsMember'] = CooperativeMemberImpersonationService::canStartForSession(
+            is_array($Session) ? $Session : [],
+            DB::con()
+        );
         // $data['data'] = new Tahun;
         // $where = EasyStatement::open()->with("ORDER BY `tahun`.`tahun` DESC");
         // $data['data']->setStatement($where);
@@ -54,6 +61,81 @@ class AnggotaController extends Controller
             'Request' => $Request,
             'Session' => $Session
         ]);
+    }
+
+    public function loginAsMember($Request, $Session, $blade): HrdResponse
+    {
+        $session = is_array($Session) ? $Session : (is_array($_SESSION ?? null) ? $_SESSION : []);
+        $rawMemberId = is_object($Request) ? ($Request->key ?? null) : null;
+        $memberId = is_scalar($rawMemberId) ? (int) $rawMemberId : 0;
+        $environment = (string) ($_ENV['ENV'] ?? getenv('ENV') ?: '');
+        $remoteAddress = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
+
+        try {
+            $context = (new CooperativeMemberImpersonationService(DB::con()))->begin(
+                $memberId,
+                $session,
+                $environment,
+                $remoteAddress,
+                $host
+            );
+        } catch (HrAuthorizationException $exception) {
+            return $this->impersonationDenied($exception);
+        }
+
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_regenerate_id(true);
+        }
+        $_SESSION['admin'] = $context['admin'];
+        $_SESSION['workspace'] = $context['workspace'];
+        $_SESSION['cooperative_impersonation'] = $context['cooperative_impersonation'];
+
+        return HrdResponse::redirect('Beranda');
+    }
+
+    public function stopLoginAsMember($Request, $Session, $blade): HrdResponse
+    {
+        $session = is_array($Session) ? $Session : (is_array($_SESSION ?? null) ? $_SESSION : []);
+        $environment = (string) ($_ENV['ENV'] ?? getenv('ENV') ?: '');
+        $remoteAddress = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
+
+        try {
+            $context = (new CooperativeMemberImpersonationService(DB::con()))->end(
+                $session,
+                $environment,
+                $remoteAddress,
+                $host
+            );
+        } catch (HrAuthorizationException $exception) {
+            return $this->impersonationDenied($exception);
+        }
+
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_regenerate_id(true);
+        }
+        $_SESSION['admin'] = $context['admin'];
+        if ($context['workspace_present']) {
+            $_SESSION['workspace'] = $context['workspace'];
+        } else {
+            unset($_SESSION['workspace']);
+        }
+        unset($_SESSION['cooperative_impersonation']);
+
+        return HrdResponse::redirect('Master-Anggota');
+    }
+
+    private function impersonationDenied(HrAuthorizationException $exception): HrdResponse
+    {
+        $message = htmlspecialchars($exception->getMessage(), ENT_QUOTES, 'UTF-8');
+        return HrdResponse::html(
+            '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Login-as ditolak</title></head>'
+            . '<body><main style="max-width:680px;margin:64px auto;font-family:sans-serif">'
+            . '<h1>Login-as belum dapat diproses</h1><p>' . $message . '</p>'
+            . '<p><a href="Master-Anggota">Kembali ke data anggota</a></p></main></body></html>',
+            403
+        );
     }
     public function prepareFilter($fields, $db, $tb)
     {

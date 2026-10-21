@@ -23,7 +23,8 @@ async function expectJsonResponse(response, status) {
 
 async function setSyntheticActor(context, origin, memberId) {
   const response = await context.request.get(origin + '/__test/surat-kuasa/session/' + memberId);
-  expect(response.status(), 'local fixture accepts only scoped synthetic actors').toBe(204);
+  expect(response.status(), 'local fixture accepts only scoped synthetic actors').toBe(200);
+  await expect(response.text()).resolves.toBe('Synthetic test session configured.');
 }
 
 async function openSyntheticActor(browser, origin, memberId, viewport = { width: 1440, height: 900 }) {
@@ -112,6 +113,7 @@ test.describe('Surat Kuasa member consent and history', () => {
       );
       const memberNavigation = await page.goto(origin + '/SuratKuasaOnline', { waitUntil: 'domcontentloaded' });
       await expectHealthyHtmlPage(page, memberNavigation, /\/SuratKuasaOnline(?:$|[?#])/);
+      await expect(page.locator('.sk-member')).toBeVisible();
       const memberListResponse = await memberListPromise;
       await expectJsonResponse(memberListResponse, 200);
       const memberList = await memberListResponse.json();

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\Access\Kernel;
 
 use app\HRD\Contracts\PermissionGate;
+use app\HRD\Contracts\RoleAuthorizationGate;
 use router\RouteRegistry;
 
 final class NavigationProvider
@@ -31,11 +32,18 @@ final class NavigationProvider
     public function forManifests(array $manifests, string $workspace, int $actorId): array
     {
         $items = [];
+        $isSuperAdmin = $workspace === 'hrd'
+            && $this->permissionGate instanceof RoleAuthorizationGate
+            && $this->permissionGate->isSuperAdmin($actorId);
+
         foreach ($manifests as $manifest) {
             if (($manifest['workspace'] ?? null) !== $workspace) {
                 continue;
             }
             foreach (($manifest['navigation'] ?? []) as $item) {
+                if ($isSuperAdmin && ($item['audience'] ?? null) === 'employee') {
+                    continue;
+                }
                 if ($this->permissionGate->allows($actorId, (string) ($item['permission'] ?? ''))) {
                     $item['module'] = $manifest['name'];
                     $item['workspace'] = $workspace;

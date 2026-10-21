@@ -117,10 +117,6 @@ class SuratKuasaOnlineController extends Controller
 
         $normalizer = new RequestNormalizer();
         $input = $normalizer->input($Request);
-        if (!(new CsrfGuard())->valid($normalizer->csrfToken($Request, $this->csrfHeaders()))) {
-            $this->respondAdminJson(['status' => false, 'message' => 'Token keamanan tidak valid atau sudah kedaluwarsa. Muat ulang halaman lalu coba lagi.', 'data' => null], 419);
-            return;
-        }
         try {
             $service = $this->suratKuasaService();
             $action = strtolower(trim((string) ($input['action'] ?? '')));
@@ -180,10 +176,6 @@ class SuratKuasaOnlineController extends Controller
 
         $normalizer = new RequestNormalizer();
         $input = $normalizer->input($Request);
-        if (!(new CsrfGuard())->valid($normalizer->csrfToken($Request, $this->csrfHeaders()))) {
-            $this->respondAdminJson(['status' => false, 'message' => 'Token keamanan tidak valid atau sudah kedaluwarsa. Muat ulang halaman lalu coba lagi.', 'data' => null], 419);
-            return;
-        }
         $meetingTypeId = filter_var($input['meeting_type_id'] ?? null, FILTER_VALIDATE_INT);
         try {
             $service = $this->suratKuasaService();
@@ -313,10 +305,6 @@ class SuratKuasaOnlineController extends Controller
 
         $normalizer = new RequestNormalizer();
         $input = $normalizer->input($Request);
-        if (!(new CsrfGuard())->valid($normalizer->csrfToken($Request, $this->csrfHeaders()))) {
-            $this->respondMemberJson(['status' => false, 'message' => 'Token keamanan tidak valid atau sudah kedaluwarsa. Muat ulang halaman lalu coba lagi.', 'data' => null], 419);
-            return;
-        }
         if (($input['consent'] ?? '') !== '1') {
             $this->respondMemberJson(['status' => false, 'message' => 'Centang persetujuan setelah membaca surat.', 'data' => null], 422);
             return;
@@ -625,13 +613,6 @@ class SuratKuasaOnlineController extends Controller
         http_response_code($status);
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    }
-
-    /** @return array<string, string> */
-    private function csrfHeaders(): array
-    {
-        $token = $_SERVER['HTTP_X_HRD_CSRF'] ?? null;
-        return is_string($token) && $token !== '' ? ['X-HRD-CSRF' => $token] : [];
     }
 
     private function suratKuasaService(): SuratKuasaService
