@@ -7,9 +7,20 @@
         .sk-admin .history-value { white-space: pre-wrap; overflow-wrap: anywhere; }
         .sk-admin summary { cursor: pointer; }
         .sk-admin .form-note { max-width: 70rem; }
+        .sk-admin .approval-roster td { vertical-align: middle; }
+        .sk-admin .approval-document-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+        .sk-admin .approval-preview-frame { display: block; width: 100%; height: 70vh; min-height: 24rem; border: 0; background: #eef0f3; }
+        .sk-admin .approval-preview-modal .modal-content { overflow: hidden; }
+        .sk-admin .approval-preview-modal .modal-body { min-height: 0; overflow: auto; }
         @media (max-width: 575.98px) {
             .sk-admin .campaign-actions { min-width: 12rem; }
             .sk-admin .form-actions .btn { width: 100%; }
+            .sk-admin .approval-preview-modal .modal-dialog { width: auto; max-width: none; height: calc(100dvh - 16px); margin: 8px; }
+            .sk-admin .approval-preview-modal .modal-content { display: flex; height: 100%; max-height: 100%; }
+            .sk-admin .approval-preview-modal .modal-header,
+            .sk-admin .approval-preview-modal .modal-footer { flex: 0 0 auto; }
+            .sk-admin .approval-preview-modal .modal-body { display: flex; flex: 1 1 auto; padding: 4px; overflow: hidden; }
+            .sk-admin .approval-preview-frame { height: 100%; min-height: 0; }
         }
     </style>
 @endsection
@@ -43,16 +54,43 @@
                     historyCampaign: null,
                     historyEntries: [],
                     historyLoading: false,
+                    approvalsCampaign: null,
+                    approvals: [],
+                    approvalsLoading: false,
+                    approvalsError: '',
+                    previewApproval: null,
+                    previewUrl: '',
+                    previewLoading: false,
+                    previewReturnFocus: null,
+                    revokingApprovalId: null,
+                    revocationReason: '',
+                    revocationError: '',
                     fieldLabels: {
                         meeting_name: 'Jenis rapat',
                         campaign_year: 'Tahun',
                         letter_title: 'Judul surat',
                         letter_body: 'Isi surat',
-                        status: 'Status'
+                        status: 'Status',
+                        approval_no: 'Nomor surat',
+                        member_name: 'Anggota',
+                        revocation_reason: 'Alasan pencabutan'
                     }
                 };
             },
             mounted() {
+                $('#approval-preview-modal').on('shown.bs.modal', () => {
+                    document.getElementById('approval-preview-close')?.focus();
+                });
+                $('#approval-preview-modal').on('hidden.bs.modal', () => {
+                    this.previewApproval = null;
+                    this.previewUrl = '';
+                    this.previewLoading = false;
+                    const returnFocus = this.previewReturnFocus;
+                    this.previewReturnFocus = null;
+                    if (returnFocus instanceof HTMLElement && returnFocus.isConnected) {
+                        this.$nextTick(() => returnFocus.focus());
+                    }
+                });
                 this.loadData();
             },
             methods: {
@@ -257,6 +295,92 @@
                         this.historyLoading = false;
                     }
                 },
+                async openApprovals(campaign) {
+                    this.approvalsCampaign = campaign;
+                    this.approvals = [];
+                    this.approvalsError = '';
+                    this.approvalsLoading = true;
+                    try {
+                        const result = await this.request('SuratKuasaOnline-AdminApprovals?campaign_id=' + encodeURIComponent(campaign.id));
+                        if (!result.status) throw new Error(result.message || 'Daftar anggota belum dapat dimuat.');
+                        this.approvals = result.data.approvals || [];
+                    } catch (error) {
+                        this.approvalsError = error.message;
+                    } finally {
+                        this.approvalsLoading = false;
+                    }
+                    await this.$nextTick();
+                    document.getElementById('campaign-approvals')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                },
+                closeApprovals() {
+                    this.approvalsCampaign = null;
+                    this.approvals = [];
+                    this.approvalsError = '';
+                    this.cancelApprovalRevocation();
+                },
+                openApprovalPreview(approval) {
+                    this.previewReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+                    this.previewApproval = approval;
+                    this.previewUrl = 'SuratKuasaOnline-AdminApprovalPrint?approval_id='
+                        + encodeURIComponent(approval.approval_id) + '&mode=modal';
+                    this.previewLoading = true;
+                    this.$nextTick(() => $('#approval-preview-modal').modal('show'));
+                },
+                closeApprovalPreview() {
+                    $('#approval-preview-modal').modal('hide');
+                },
+                printApprovalPreview() {
+                    const frame = document.getElementById('approval-preview-frame');
+                    if (!frame || !frame.contentWindow || !frame.contentDocument?.querySelector('[data-testid="approved-letter"]')) {
+                        this.showError('Pratinjau surat belum siap dicetak. Tunggu sampai surat selesai dimuat.');
+                        return;
+                    }
+                    frame.contentWindow.focus();
+                    frame.contentWindow.print();
+                },
+                approvalPreviewLoaded() {
+                    this.previewLoading = false;
+                },
+                beginApprovalRevocation(approval) {
+                    this.revokingApprovalId = Number(approval.approval_id);
+                    this.revocationReason = '';
+                    this.revocationError = '';
+                },
+                cancelApprovalRevocation() {
+                    this.revokingApprovalId = null;
+                    this.revocationReason = '';
+                    this.revocationError = '';
+                },
+                async submitApprovalRevocation(approval) {
+                    const form = document.getElementById('approval-revoke-form-' + approval.approval_id);
+                    if (!form || !form.reportValidity() || this.saving) return;
+                    const campaign = this.approvalsCampaign;
+                    if (!window.confirm(`Cabut persetujuan ${approval.approval_no} atas nama ${approval.member_name}? Anggota kembali menunggu. Bukti dan nomor lama tetap tersimpan; nomor dapat dipakai lagi dalam bulan dan tahun yang sama.`)) return;
+
+                    this.saving = true;
+                    this.revocationError = '';
+                    try {
+                        const result = await this.request('SuratKuasaOnline-AdminApprovalRevoke', {
+                            campaign_id: campaign.id,
+                            approval_id: approval.approval_id,
+                            reason: this.revocationReason
+                        });
+                        if (!result.status) throw new Error(result.message || 'Persetujuan belum dapat dicabut.');
+                        this.showSuccess(result.message);
+                        this.cancelApprovalRevocation();
+                        await this.loadData();
+                        await this.openApprovals(campaign);
+                        if (this.historyCampaign && Number(this.historyCampaign.id) === Number(campaign.id)) {
+                            const historyCampaign = this.campaigns.find(item => Number(item.id) === Number(campaign.id)) || campaign;
+                            await this.openHistory(historyCampaign);
+                        }
+                    } catch (error) {
+                        this.revocationError = error.message;
+                        this.showError(error.message);
+                    } finally {
+                        this.saving = false;
+                    }
+                },
                 async saveMeetingType(type) {
                     if (this.saving) return;
                     this.saving = true;
@@ -374,6 +498,9 @@
             <h2 id="campaign-list-title" class="h6 m-0 font-weight-bold text-info">Daftar campaign</h2>
             <span class="badge badge-light">@{{ campaigns.length }} campaign</span>
         </div>
+        <p class="small text-muted px-3 pt-3 mb-0" role="note" data-testid="campaign-archive-note">
+            <strong>Arsipkan</strong> menutup persetujuan baru tanpa menghapus cohort, nomor surat, persetujuan, atau riwayat. Campaign yang sudah memiliki persetujuan tidak dapat dihapus permanen.
+        </p>
         <div v-if="loading" class="card-body text-muted" role="status" aria-live="polite">Memuat campaign…</div>
         <div v-else-if="campaigns.length === 0" class="card-body text-center text-muted py-5">
             <p class="mb-1">Belum ada campaign Surat Kuasa.</p>
@@ -395,17 +522,93 @@
                     <tr v-for="campaign in campaigns" :key="campaign.id" :data-campaign-id="campaign.id">
                         <td class="font-weight-bold">@{{ campaign.meeting_name }}</td>
                         <td>@{{ campaign.campaign_year }}</td>
-                        <td><span class="font-weight-bold">@{{ campaign.approved_total }}/@{{ campaign.member_total }}</span> <span class="small text-muted">anggota</span></td>
+                        <td>
+                            <span class="font-weight-bold">@{{ campaign.approved_total }}/@{{ campaign.member_total }}</span> <span class="small text-muted">anggota</span>
+                            <button type="button" class="btn btn-link btn-sm p-0 ml-1" data-testid="campaign-approvals-open"
+                                @click="openApprovals(campaign)" :disabled="approvalsLoading"
+                                :aria-label="'Lihat anggota yang menyetujui ' + campaign.meeting_name + ' ' + campaign.campaign_year">
+                                Lihat anggota
+                            </button>
+                        </td>
                         <td><span class="badge" :class="campaign.status === 'open' ? 'badge-success' : 'badge-secondary'">@{{ campaign.status === 'open' ? 'Aktif' : 'Diarsipkan' }}</span></td>
                         <td class="text-nowrap">@{{ campaign.updated_at }}</td>
                         <td class="campaign-actions">
                             <div class="d-flex flex-wrap" style="gap:.35rem">
                                 <button type="button" class="btn btn-sm btn-outline-primary" @click="editCampaign(campaign)" :disabled="saving" :aria-label="'Edit ' + campaign.meeting_name + ' ' + campaign.campaign_year">Edit</button>
                                 <button type="button" class="btn btn-sm btn-outline-info" @click="openHistory(campaign)" :disabled="saving" :aria-label="'Riwayat ' + campaign.meeting_name + ' ' + campaign.campaign_year">Riwayat</button>
-                                <button v-if="campaign.status === 'open'" type="button" class="btn btn-sm btn-outline-secondary" @click="archiveCampaign(campaign)" :disabled="saving" :aria-label="'Arsipkan ' + campaign.meeting_name + ' ' + campaign.campaign_year">Arsip</button>
-                                <button v-if="Number(campaign.approved_total) === 0" type="button" class="btn btn-sm btn-outline-danger" @click="deleteCampaign(campaign)" :disabled="saving" :aria-label="'Hapus ' + campaign.meeting_name + ' ' + campaign.campaign_year">Hapus</button>
-                                <span v-else class="small text-muted align-self-center">Arsip saja</span>
+                                <button v-if="campaign.status === 'open'" type="button" class="btn btn-sm btn-outline-secondary" @click="archiveCampaign(campaign)" :disabled="saving" :aria-label="'Arsipkan ' + campaign.meeting_name + ' ' + campaign.campaign_year">Arsipkan</button>
+                                <button v-if="Number(campaign.approval_history_total) === 0" type="button" class="btn btn-sm btn-outline-danger" @click="deleteCampaign(campaign)" :disabled="saving" :aria-label="'Hapus ' + campaign.meeting_name + ' ' + campaign.campaign_year">Hapus</button>
                             </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section v-if="approvalsCampaign" id="campaign-approvals" class="card shadow-sm border-left-info mb-4"
+        :aria-label="'Anggota yang sudah menyetujui ' + approvalsCampaign.meeting_name + ' ' + approvalsCampaign.campaign_year"
+        aria-live="polite" data-testid="campaign-approvals">
+        <div class="card-header py-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center">
+            <h2 class="h6 m-0 font-weight-bold text-info">
+                Anggota yang menyetujui @{{ approvalsCampaign.meeting_name }} · @{{ approvalsCampaign.campaign_year }}
+            </h2>
+            <button type="button" class="btn btn-sm btn-outline-secondary mt-2 mt-sm-0" @click="closeApprovals">Tutup daftar</button>
+        </div>
+        <div v-if="approvalsLoading" class="card-body text-muted" role="status" aria-live="polite">Memuat persetujuan…</div>
+        <div v-else-if="approvalsError" class="card-body text-danger" role="alert">@{{ approvalsError }}</div>
+        <div v-else-if="approvals.length === 0" class="card-body text-muted" role="status">Belum ada anggota yang menyetujui surat ini.</div>
+        <div v-else class="table-responsive" role="region" aria-label="Daftar anggota yang menyetujui" tabindex="0">
+            <table class="table table-striped table-hover mb-0 approval-roster">
+                <thead>
+                    <tr>
+                        <th scope="col">No. surat</th>
+                        <th scope="col">Nama anggota</th>
+                        <th scope="col">No. anggota</th>
+                        <th scope="col">Disetujui</th>
+                        <th scope="col">Dokumen</th>
+                        <th scope="col">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="approval in approvals" :key="approval.approval_id">
+                        <td class="text-nowrap">@{{ approval.approval_no }}</td>
+                        <td>@{{ approval.member_name || 'Nama tidak tersedia' }}</td>
+                        <td>@{{ approval.member_number || '—' }}</td>
+                        <td class="text-nowrap">@{{ approval.approved_at }}</td>
+                        <td>
+                            <div class="approval-document-actions">
+                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                    :data-testid="'approval-preview-open-' + approval.approval_id"
+                                    @click="openApprovalPreview(approval)" :aria-label="'Cetak ' + approval.approval_no">
+                                    Cetak
+                                </button>
+                                <a class="btn btn-sm btn-outline-success"
+                                    :href="'SuratKuasaOnline-AdminApprovalPdf?approval_id=' + encodeURIComponent(approval.approval_id)"
+                                    :data-testid="'approval-pdf-download-' + approval.approval_id"
+                                    :aria-label="'Unduh PDF ' + approval.approval_no">
+                                    Unduh PDF
+                                </a>
+                            </div>
+                        </td>
+                        <td class="approval-revoke-cell">
+                            <button v-if="Number(revokingApprovalId) !== Number(approval.approval_id)" type="button" class="btn btn-sm btn-outline-danger"
+                                :data-testid="'approval-revoke-open-' + approval.approval_id" @click="beginApprovalRevocation(approval)" :disabled="saving">
+                                Cabut
+                            </button>
+                            <form v-if="Number(revokingApprovalId) === Number(approval.approval_id)" :id="'approval-revoke-form-' + approval.approval_id"
+                                class="mt-2" :data-testid="'approval-revoke-form-' + approval.approval_id" @submit.prevent="submitApprovalRevocation(approval)">
+                                <label class="small font-weight-bold mb-1" :for="'approval-revoke-reason-' + approval.approval_id">Alasan pencabutan <span class="text-danger">(wajib)</span></label>
+                                <textarea :id="'approval-revoke-reason-' + approval.approval_id" class="form-control form-control-sm" rows="2" maxlength="1000" required
+                                    v-model.trim="revocationReason" :disabled="saving" :aria-describedby="'approval-revoke-note-' + approval.approval_id"
+                                    :aria-invalid="revocationError ? 'true' : 'false'" :data-testid="'approval-revoke-reason-' + approval.approval_id"></textarea>
+                                <small :id="'approval-revoke-note-' + approval.approval_id" class="form-text text-muted">Anggota kembali menunggu. Snapshot, tanda tangan, nomor lama, dan jejak pencabutan tetap tersimpan. Nomor yang dilepas dapat digunakan lagi dalam bulan/tahun yang sama.</small>
+                                <p v-if="revocationError" class="small text-danger mt-1 mb-1" role="alert">@{{ revocationError }}</p>
+                                <div class="d-flex flex-wrap mt-2" style="gap:.35rem">
+                                    <button type="submit" class="btn btn-sm btn-danger" :disabled="saving" :data-testid="'approval-revoke-submit-' + approval.approval_id">Konfirmasi cabut</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" @click="cancelApprovalRevocation" :disabled="saving">Batal</button>
+                                </div>
+                            </form>
                         </td>
                     </tr>
                 </tbody>
@@ -423,17 +626,29 @@
         <ol v-else class="list-group list-group-flush">
             <li v-for="entry in historyEntries" :key="entry.id" class="list-group-item py-3">
                 <div class="d-flex flex-column flex-md-row justify-content-between mb-2">
-                    <strong>@{{ entry.event_type === 'created' ? 'Campaign dibuat' : (entry.event_type === 'archived' ? 'Campaign diarsipkan' : 'Campaign diperbarui') }}</strong>
+                    <strong>@{{ entry.event_type === 'created' ? 'Campaign dibuat' : (entry.event_type === 'archived' ? 'Campaign diarsipkan' : (entry.event_type === 'approval_created' ? 'Persetujuan anggota diberikan' : (entry.event_type === 'approval_revoked' ? 'Persetujuan anggota dicabut' : 'Campaign diperbarui'))) }}</strong>
                     <span class="small text-muted">@{{ entry.created_at }} · @{{ entry.actor_name || ('Akun #' + entry.actor_id) }}</span>
                 </div>
+                <dl v-if="entry.event_type === 'approval_created'" class="row mb-0" :data-testid="'approval-history-event-' + entry.approval_id">
+                    <dt class="col-12 col-md-3">ID event</dt><dd class="col-12 col-md-9">@{{ entry.event_id }}</dd>
+                    <dt class="col-12 col-md-3">Nomor surat</dt><dd class="col-12 col-md-9">@{{ entry.fields.approval_no?.after || '—' }}</dd>
+                    <dt class="col-12 col-md-3">Anggota</dt><dd class="col-12 col-md-9">@{{ entry.fields.member_name?.after || 'Nama tidak tersedia' }}</dd>
+                    <dt class="col-12 col-md-3">Status saat ini</dt>
+                    <dd class="col-12 col-md-9"><span class="badge" :class="entry.current_status === 'revoked' ? 'badge-secondary' : 'badge-success'" :data-testid="'approval-history-status-' + entry.approval_id">@{{ entry.current_status === 'revoked' ? 'Dicabut' : 'Aktif' }}</span></dd>
+                </dl>
                 <dl v-if="entry.event_type === 'updated'" class="row mb-0">
                     <template v-for="(change, field) in entry.fields" :key="field">
                         <dt class="col-12 col-md-3">@{{ fieldLabels[field] || field }}</dt>
                         <dd class="col-12 col-md-9 mb-2 history-value"><span class="text-muted">Sebelum:</span> @{{ formatAuditValue(change.before) }}<br><span class="text-muted">Sesudah:</span> @{{ formatAuditValue(change.after) }}</dd>
                     </template>
                 </dl>
+                <dl v-else-if="entry.event_type === 'approval_revoked'" class="row mb-0">
+                    <dt class="col-12 col-md-3">Nomor surat</dt><dd class="col-12 col-md-9">@{{ entry.fields.approval_no?.before || '—' }} · @{{ entry.fields.member_name?.before || 'Nama tidak tersedia' }}</dd>
+                    <dt class="col-12 col-md-3">Alasan pencabutan</dt><dd class="col-12 col-md-9 mb-0 history-value">@{{ entry.fields.revocation_reason?.after || 'Tidak ada alasan tercatat' }}</dd>
+                </dl>
                 <p v-else-if="entry.event_type === 'created'" class="small text-muted mb-0">Campaign dan cohort anggota dibuka.</p>
-                <p v-else class="small text-muted mb-0">Campaign tidak menerima persetujuan baru.</p>
+                <p v-else-if="entry.event_type === 'archived'" class="small text-muted mb-0">Campaign diarsipkan.</p>
+                <p v-else-if="entry.event_type !== 'approval_created'" class="small text-muted mb-0">Detail perubahan tidak tersedia.</p>
             </li>
         </ol>
     </section>
@@ -465,5 +680,34 @@
             </table>
         </div>
     </details>
+
+    <div id="approval-preview-modal" class="modal fade approval-preview-modal" tabindex="-1" role="dialog"
+        aria-labelledby="approval-preview-title" aria-modal="true" data-testid="approval-preview-modal">
+        <div class="modal-dialog modal-dialog-centered modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h2 id="approval-preview-title" class="modal-title h6 mb-1">Pratinjau surat kuasa</h2>
+                        <p v-if="previewApproval" class="small text-muted mb-0">@{{ previewApproval.approval_no }} · @{{ previewApproval.member_name }}</p>
+                    </div>
+                    <button id="approval-preview-close" type="button" class="close" aria-label="Tutup pratinjau" @click="closeApprovalPreview">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div v-if="previewLoading" class="sr-only" role="status" aria-live="polite">Memuat pratinjau surat…</div>
+                    <iframe v-if="previewUrl" id="approval-preview-frame" class="approval-preview-frame"
+                        :src="previewUrl" title="Pratinjau surat kuasa yang disetujui" @load="approvalPreviewLoaded"></iframe>
+                </div>
+                <div class="modal-footer d-flex justify-content-between">
+                    <span class="small text-muted d-none d-sm-inline">Isi dan tanda tangan mengikuti snapshot persetujuan.</span>
+                    <div class="d-flex" style="gap:.5rem">
+                        <button type="button" class="btn btn-primary" data-testid="approval-preview-print" @click="printApprovalPreview" :disabled="previewLoading">Cetak surat</button>
+                        <button type="button" class="btn btn-outline-secondary" data-testid="approval-preview-close" @click="closeApprovalPreview">Tutup</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </main>
 @endsection

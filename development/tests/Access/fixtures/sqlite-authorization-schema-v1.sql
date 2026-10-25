@@ -33,6 +33,11 @@ CREATE TABLE hr_permissions (
     name TEXT NOT NULL,
     description TEXT NULL,
     workspace TEXT NOT NULL,
+    module TEXT NOT NULL DEFAULT '',
+    group_label TEXT NOT NULL DEFAULT '',
+    risk_level TEXT NOT NULL DEFAULT 'medium',
+    sort_order INTEGER NOT NULL DEFAULT 100,
+    is_system INTEGER NOT NULL DEFAULT 1,
     is_active INTEGER NOT NULL DEFAULT 1
 );
 
@@ -71,6 +76,21 @@ CREATE TABLE hr_superadmin_whitelist (
     nomorPekerja TEXT NOT NULL UNIQUE,
     idAnggota INTEGER NULL,
     is_active INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE access_audit_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    workspace TEXT NOT NULL,
+    actor_id INTEGER NOT NULL,
+    action TEXT NOT NULL,
+    target_type TEXT NOT NULL,
+    target_id INTEGER NOT NULL,
+    before_payload TEXT NULL,
+    after_payload TEXT NULL,
+    ip_address TEXT NULL,
+    user_agent TEXT NULL,
+    correlation_id TEXT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE user_session (

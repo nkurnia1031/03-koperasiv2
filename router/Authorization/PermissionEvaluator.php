@@ -23,6 +23,10 @@ final class PermissionEvaluator implements PermissionGate, RoleAuthorizationGate
 
         if ($actorId >= 0) {
             $superAdminResolver = new SuperAdminResolver($this->connection);
+            if ($permission === 'coop.access.manage') {
+                return $superAdminResolver->isSuperAdmin($actorId)
+                    || $this->hasActiveRole($actorId, 'cooperative_access_manager');
+            }
             if ($superAdminResolver->isSuperAdmin($actorId)) {
                 return true;
             }
@@ -50,6 +54,15 @@ final class PermissionEvaluator implements PermissionGate, RoleAuthorizationGate
                AND (r.workspace = 'global' OR r.workspace = p.workspace)
                AND ar.effective_from <= CURRENT_DATE
                AND (ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE)
+               AND (
+                    p.workspace <> 'cooperative'
+                    OR NOT EXISTS (
+                        SELECT 1 FROM access_audit_logs revoked
+                        WHERE revoked.target_type = 'account_role'
+                          AND revoked.target_id = ar.id
+                          AND revoked.action = 'assignment.revoked'
+                    )
+               )
                AND (r.deleted_at IS NULL OR r.deleted_at = '0000-00-00 00:00:00')
              LIMIT 1",
             $actorId,
@@ -122,6 +135,28 @@ final class PermissionEvaluator implements PermissionGate, RoleAuthorizationGate
         );
 
         return !empty($blocked);
+    }
+
+    private function hasActiveRole(int $actorId, string $roleCode): bool
+    {
+        if ($actorId <= 0) {
+            return false;
+        }
+        $rows = $this->connection->run(
+            'SELECT 1 FROM hr_account_roles ar JOIN hr_roles r ON r.id = ar.role_id
+             WHERE ar.idAnggota = ? AND r.code = ? AND r.workspace = \'cooperative\'
+               AND r.is_active = 1 AND r.deleted_at IS NULL AND ar.effective_from <= CURRENT_DATE
+               AND (ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE)
+               AND NOT EXISTS (
+                   SELECT 1 FROM access_audit_logs revoked
+                   WHERE revoked.target_type = \'account_role\'
+                     AND revoked.target_id = ar.id
+                     AND revoked.action = \'assignment.revoked\'
+               ) LIMIT 1',
+            $actorId,
+            $roleCode
+        );
+        return !empty($rows);
     }
 
     private function isHrisEmployee(int $actorId): bool

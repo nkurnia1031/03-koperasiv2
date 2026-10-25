@@ -150,6 +150,13 @@
             </div>
         </div>
     </li>
+    @if ($canCooperativeRoute('Koperasi-Access-Role'))
+    <li class="nav-item py-0 {{ (($data['link'] ?? '') === 'Koperasi-Access-Role') ? 'active' : '' }}">
+        <a class="nav-link" href="Koperasi-Access-Role">
+            <i class="fas fa-user-shield" aria-hidden="true"></i><span>Role &amp; Akses Koperasi</span>
+        </a>
+    </li>
+    @endif
     @if (!empty($Session['hrdCanAccess']))
     <li class="nav-item cooperative-workspace-switch-item">
         <form method="post" action="Workspace-Switch" class="cooperative-workspace-switch-form">

@@ -135,6 +135,19 @@ final class AuthorizationMiddlewareTest extends TestCase
         self::assertSame(0, $gate->calls);
     }
 
+    public function testPublicAuthenticationPostRequestsReachCsrfCheckInsteadOfReturning405(): void
+    {
+        $registry = new RouteRegistry(require dirname(__DIR__, 3) . '/router/routes.php');
+        $middleware = new AuthorizationMiddleware(new TestPermissionGate());
+
+        foreach (['OTPLogin', 'ReSentOpt', 'ResetPass', 'TokenReset'] as $routeName) {
+            $response = $middleware->authorize($routeName, $registry, [], [], 'POST');
+
+            self::assertNotNull($response, $routeName . ' should reach the CSRF check without a token.');
+            self::assertSame(419, $response->status(), $routeName . ' must not be rejected with 405.');
+        }
+    }
+
     public function testPermissionGateRuntimeFailureIsNotMisreportedAsWrongMethod(): void
     {
         $gate = new class implements PermissionGate {

@@ -53,6 +53,40 @@ final class MemberRouteAuthorizationTest extends TestCase
         self::assertSame(419, $response->status());
     }
 
+    public function testMemberListActionVisibilityFollowsEffectivePermissionGrants(): void
+    {
+        $limitedRole = new MemberActionPermissionGate(['coop.member.directory.view']);
+        self::assertSame([
+            'canCreateMemberRecords' => false,
+            'canManageMemberRecords' => false,
+            'canEditMemberProfiles' => false,
+            'canApproveMembers' => false,
+            'canExportMemberData' => false,
+        ], CooperativeDataPolicy::memberPageActionAccess($limitedRole, 44));
+
+        $manager = new MemberActionPermissionGate([
+            'coop.member.records.manage',
+            'coop.member.profile.update',
+            'coop.member.view.all',
+            'coop.member.approve',
+            'coop.member.export',
+        ]);
+        self::assertSame([
+            'canCreateMemberRecords' => true,
+            'canManageMemberRecords' => true,
+            'canEditMemberProfiles' => true,
+            'canApproveMembers' => true,
+            'canExportMemberData' => true,
+        ], CooperativeDataPolicy::memberPageActionAccess($manager, 44));
+        self::assertSame([
+            'canCreateMemberRecords' => false,
+            'canManageMemberRecords' => false,
+            'canEditMemberProfiles' => false,
+            'canApproveMembers' => false,
+            'canExportMemberData' => false,
+        ], CooperativeDataPolicy::memberPageActionAccess($manager, null));
+    }
+
     public function testCrudAliasAndCanonicalRouteUseAdminPermission(): void
     {
         $registry = $this->registry();
@@ -360,6 +394,26 @@ final class MemberRouteTestPermissionGate implements PermissionGate
     {
         $this->calls++;
         return $this->allowed;
+    }
+
+    public function assertAllowed(int $actorId, string $permission): void
+    {
+        if (!$this->allows($actorId, $permission)) {
+            throw new HrAuthorizationException('Tidak diizinkan.');
+        }
+    }
+}
+
+final class MemberActionPermissionGate implements PermissionGate
+{
+    /** @param list<string> $permissions */
+    public function __construct(private readonly array $permissions)
+    {
+    }
+
+    public function allows(int $actorId, string $permission): bool
+    {
+        return in_array($permission, $this->permissions, true);
     }
 
     public function assertAllowed(int $actorId, string $permission): void

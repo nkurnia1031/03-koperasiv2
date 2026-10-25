@@ -62,9 +62,19 @@
 
 - Nomor berbentuk `NNN/SK-A/MM/YYYY`, contoh `001/SK-A/10/2026`: serial minimal tiga digit,
   `SK-A` tetap, bulan angka dua digit, dan tahun tanggal persetujuan.
-- Serial unik meningkat untuk semua surat kuasa pada tahun kalender yang sama dan reset
-  setiap Januari. Nomor dialokasikan secara atomik saat anggota menyetujui, tidak boleh
-  digunakan ulang, termasuk jika campaign kemudian ditutup.
+- Serial surat berjalan berurutan dalam satu tahun kalender dan reset setiap Januari.
+  Alokasi setiap persetujuan dilakukan secara atomik.
+- Saat persetujuan dicabut, nomor hilang dari daftar persetujuan aktif, tetapi event lama,
+  snapshot surat, tanda tangan, dan nomor tetap tersimpan di riwayat audit. Slot nomor yang
+  dilepas boleh dipakai kembali hanya selama bulan dan tahun penerbitan pada nomor itu masih
+  berjalan (`MM/YYYY` yang sama), termasuk untuk anggota atau campaign lain. Dalam bulan itu,
+  allocator memakai nomor terlepas dengan serial terkecil terlebih dahulu sebelum menerbitkan
+  serial berikutnya. Satu nomor lengkap hanya boleh dimiliki satu persetujuan aktif pada satu
+  waktu; event historis yang dicabut dapat berbagi nomor dengan event aktif baru.
+- Pemakaian ulang slot hanya berlaku selama `MM/YYYY` nomor yang dilepas masih berjalan.
+  Setelah bulan berganti, alokasi melanjutkan serial tahunan berikutnya dan memakai segmen
+  bulan/tahun yang baru, sehingga nomor lengkapnya berbeda secara alami. Serial reset setiap
+  Januari.
 - Surat lama diberi nomor retroaktif berdasarkan timestamp persetujuan. Urutkan berdasarkan
   `created_at` menaik, lalu `idAnggota` sebagai pemecah seri timestamp yang sama.
 - Rekaman lama dipetakan ke jenis rapat hardcoded `Rapat Anggota Tahunan (RAT)`. Tahun
@@ -109,8 +119,9 @@
 - Migrasi backfill RAT, tahun buku, urutan nomor retroaktif, dan idempotensi migration.
 - Keunikan campaign jenis+tahun, cohort snapshot, progress, serta perubahan anggota setelah
   campaign dibuka.
-- Alokasi nomor aman terhadap persetujuan bersamaan, reset tahunan, format bulan angka, dan
-  larangan memakai ulang nomor.
+- Alokasi nomor aman terhadap persetujuan bersamaan, reset tahunan, format bulan angka,
+  pemakaian ulang slot yang dicabut pada `MM/YYYY` yang sama untuk anggota/campaign lain,
+  dan larangan memakai ulang slot setelah pergantian bulan.
 - Permission Admin/anggota, kepemilikan dokumen, tanda tangan dari server, edit/audit,
   persetujuan yang tetap valid setelah edit, dan arsip tanpa kehilangan bukti.
 

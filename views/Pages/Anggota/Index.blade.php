@@ -570,10 +570,11 @@
                         {{-- <a href="#atas" @click="form=!form"
                             class="btn mr-1 mb-1 btn-sm btn-info"><i class="fa fa-plus"></i>
                             Tambah Data</a> --}}
-                        @if (in_array($Session['admin']->level, ['Admin', 'Sekretaris' , 'Bendahara I','Bendahara II']))
+                        @if (!empty($data['canCreateMemberRecords']))
                             <a href="Master-Anggota-Form" class="btn btn-sm btn-info">
                                 <i class="fas fa-plus mr-1"></i>Tambah data
                             </a>
+                        @endif
 
                             <div class="dropdown member-view-dropdown">
                                 <button type="button" class="btn btn-sm btn-warning dropdown-toggle"
@@ -605,17 +606,14 @@
                                     </a>
                                 </div>
                             </div>
+                        @if (!empty($data['canExportMemberData']))
                             <a :href="baseURL + '-Cetak?' + lastQuery" target="_blank"
                                 class="btn btn-sm btn-dark"><i class="fa fa-print mr-1"></i>Cetak</a>
                             <a href="Master-Anggota-Cetak-All" target="_blank" class="btn btn-sm btn-dark"><i
                                     class="fa fa-print"></i> Cetak Surat Kuasa Potong Gaji Anggota
                                 Kolektif</a>
                             <a href="Master-Anggota-Kartu-All" target="_blank" class="btn btn-sm btn-dark"><i
-                                    class="fa fa-print"></i> Cetak
-                                Kartu
-                                Anggota
-                                Kolektif</a>
-
+                                    class="fa fa-print"></i> Cetak Kartu Anggota Kolektif</a>
                             <a :href="baseURL + '-XLSX?' + lastQuery" target="_blank"
                                 class="btn btn-sm btn-success"><i class="fa fa-file-excel mr-1"></i>Export XLSX</a>
                         @endif
@@ -648,16 +646,19 @@
                                     <br>
                                     <small class="text-muted">No. Anggota: @{{ a.noAnggota }}</small>
                                     <br>
-                                    <a :onclick="'app.updateStatus(' + a.idAnggota + ',\'' + a.status + '\')'"
-                                        href="#modal-status" data-toggle="modal">
-
-                                        <span v-if="a.status=='Aktif'"
-                                            class="badge badge-success">@{{ a.status }}</span>
-                                        <span v-else-if="a.status=='Pensiun'"
-                                            class="badge badge-warning">@{{ a.status }}</span>
-                                        <span v-else="a.status=='Berhenti'"
-                                            class="badge badge-danger">@{{ a.status }}</span>
-                                    </a>
+                                    @if (!empty($data['canManageMemberRecords']))
+                                        <a :onclick="'app.updateStatus(' + a.idAnggota + ',\'' + a.status + '\')'"
+                                            href="#modal-status" data-toggle="modal">
+                                    @endif
+                                    <span v-if="a.status=='Aktif'"
+                                        class="badge badge-success">@{{ a.status }}</span>
+                                    <span v-else-if="a.status=='Pensiun'"
+                                        class="badge badge-warning">@{{ a.status }}</span>
+                                    <span v-else="a.status=='Berhenti'"
+                                        class="badge badge-danger">@{{ a.status }}</span>
+                                    @if (!empty($data['canManageMemberRecords']))
+                                        </a>
+                                    @endif
                                     @if (!empty($data['canLoginAsMember']))
                                         <form v-if="a.level === 'Anggota' && a.status === 'Aktif' && a.ver"
                                             method="post" action="Anggota-Login-As" class="d-block mt-1"
@@ -711,13 +712,15 @@
                                 </td>
 
                                 <td>
-                                    <a :href="'Master-Anggota-CetakPendaftaran?key=' + a.idAnggota" target="_blank"
-                                        class="btn mr-2 btn-sm btn-dark"><i class="fas fa-print"></i>
-                                        Cetak Surat Kuasa Potong Gaji</a>
-                                    <a :href="'Master-Anggota-Cetak?key=' + a.idAnggota" target="_blank"
-                                        class="btn mr-2 btn-sm btn-dark"><i class="fas fa-print"></i>
-                                        Cetak Formulir Daftar Anggota</a>
-                                    @if ($Session['admin']->level == 'Admin')
+                                    @if (!empty($data['canExportMemberData']))
+                                        <a :href="'Master-Anggota-CetakPendaftaran?key=' + a.idAnggota" target="_blank"
+                                            class="btn mr-2 btn-sm btn-dark"><i class="fas fa-print"></i>
+                                            Cetak Surat Kuasa Potong Gaji</a>
+                                        <a :href="'Master-Anggota-Cetak?key=' + a.idAnggota" target="_blank"
+                                            class="btn mr-2 btn-sm btn-dark"><i class="fas fa-print"></i>
+                                            Cetak Formulir Daftar Anggota</a>
+                                    @endif
+                                    @if (!empty($data['canApproveMembers']))
                                         <form v-if="!a.ver" method="post" action="Master-Anggota-Verifikasi" class="d-inline"
                                             onsubmit="return confirm('Anda yakin? ')">
                                             <input type="hidden" name="_hrd_csrf" value="{{ $_SESSION['_hrd_csrf'] ?? '' }}">
@@ -729,10 +732,12 @@
                                     <a :href="'Profil?key=' + a.idAnggota" data-toggle="tooltip"
                                         data-original-title="Profil"
                                         class="shadow btn text-white btn-sm btn-primary mx-1">Profil</a>
-                                        @if (in_array($Session['admin']->level, ['Admin', 'Sekretaris' , 'Bendahara I','Bendahara II']))
+                                    @if (!empty($data['canEditMemberProfiles']))
                                         <a :href="'Profil-Update?key=' + a.idAnggota" data-toggle="tooltip"
                                             data-original-title="Edit Data"
                                             class="shadow btn text-white btn-sm btn-success mx-1">Edit</a>
+                                    @endif
+                                    @if (!empty($data['canManageMemberRecords']))
                                         <a :onclick="'app.HapusData(' + index + ')'" data-placement="top"
                                             title="Data Akan dihapus selamanya" href="javascript:;"
                                             class="shadow  btn btn-sm btn-danger mx-1">Hapus</a>
