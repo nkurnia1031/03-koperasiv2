@@ -89,4 +89,6 @@ closure, acceptance criteria, required tests/review, tracker state, parent check
 evidence, and Graphify update (when source changed) must agree. Record `PARTIAL` when a required
 browser, database, role, or persistence path remains unverified, and name the first remaining
 action. Re-read the published issue and latest handoff before closing to catch stale links,
-missing native blockers, or contradictory status.
+missing native blockers, or contradictory status. Cross-check all task-linked specs, run
+instructions, and handoffs for superseded decisions or test results; mark replaced behavior as
+historical rather than current acceptance.
