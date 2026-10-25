@@ -50,6 +50,12 @@ class AnggotaController extends Controller
             is_array($Session) ? $Session : [],
             DB::con()
         );
+        $admin = \app\HRD\Support\SessionAdmin::fromSession($Session);
+        $actorId = CooperativeDataPolicy::memberId($admin->idAnggota ?? null);
+        $data = array_merge($data, CooperativeDataPolicy::memberPageActionAccess(
+            new AccessPermissionGate(DB::con()),
+            $actorId
+        ));
         // $data['data'] = new Tahun;
         // $where = EasyStatement::open()->with("ORDER BY `tahun`.`tahun` DESC");
         // $data['data']->setStatement($where);

@@ -9,5 +9,6 @@ declare(strict_types=1);
 return array_merge(
     require __DIR__ . '/member-routes.php',
     require __DIR__ . '/cooperative-public-routes.php',
+    require __DIR__ . '/cooperative-access-routes.php',
     require __DIR__ . '/hrd-routes.php'
 );

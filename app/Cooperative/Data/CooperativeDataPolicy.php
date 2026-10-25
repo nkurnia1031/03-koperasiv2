@@ -67,6 +67,24 @@ final class CooperativeDataPolicy
         return $permissionGate->allows($actorId, 'coop.member.profile.manage');
     }
 
+    /** @return array{canCreateMemberRecords:bool,canManageMemberRecords:bool,canEditMemberProfiles:bool,canApproveMembers:bool,canExportMemberData:bool} */
+    public static function memberPageActionAccess(PermissionGate $permissionGate, ?int $actorId): array
+    {
+        $allows = static fn (string $permission): bool => $actorId !== null
+            && $permissionGate->allows($actorId, $permission);
+        $canManageMemberRecords = $allows('coop.member.records.manage');
+
+        return [
+            'canCreateMemberRecords' => $canManageMemberRecords,
+            'canManageMemberRecords' => $canManageMemberRecords,
+            'canEditMemberProfiles' => $canManageMemberRecords
+                && $allows('coop.member.profile.update')
+                && $allows('coop.member.view.all'),
+            'canApproveMembers' => $allows('coop.member.approve'),
+            'canExportMemberData' => $allows('coop.member.export'),
+        ];
+    }
+
     public static function stripImmutableMemberFields(mixed &$input): void
     {
         foreach (['idAnggota', 'created_at', 'updated_at'] as $field) {

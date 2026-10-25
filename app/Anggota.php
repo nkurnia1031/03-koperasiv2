@@ -47,6 +47,12 @@ class Anggota
             ),
 
         ];
+        $admin = \app\HRD\Support\SessionAdmin::fromSession($Session);
+        $actorId = CooperativeDataPolicy::memberId($admin->idAnggota ?? null);
+        $data = array_merge($data, CooperativeDataPolicy::memberPageActionAccess(
+            new AccessPermissionGate(DB::con()),
+            $actorId
+        ));
 
         // dd(collect($data['data']->fields)->pluck('label')->toJson());
         $data['data'] = $this->models->Anggota;

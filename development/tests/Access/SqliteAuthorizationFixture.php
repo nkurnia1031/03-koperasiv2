@@ -192,11 +192,13 @@ final class SqliteAuthorizationFixture
             }
         }
 
-        // The root router migration gives the cooperative admin the active
-        // cooperative catalog, excluding the bootstrap-only migration action.
+        // The root router migration gives cooperative administrators the
+        // active cooperative catalog, excluding management and bootstrap-only
+        // capabilities from the delegable menu/action catalog.
         foreach (array_keys($cooperativePermissionCodes) as $permissionCode) {
-            if ($permissionCode !== 'coop.system.migration') {
+            if (!in_array($permissionCode, ['coop.access.manage', 'coop.system.migration', 'coop.member.impersonate'], true)) {
                 $grant('cooperative_admin', $permissionCode);
+                $grant('cooperative_access_manager', $permissionCode);
             }
         }
 
@@ -256,8 +258,9 @@ final class SqliteAuthorizationFixture
         }
 
         foreach (array_keys($rolePolicy) as $permissionCode) {
-            if ($permissionCode !== 'coop.system.migration') {
+            if (!in_array($permissionCode, ['coop.access.manage', 'coop.system.migration', 'coop.member.impersonate'], true)) {
                 $rolePolicy[$permissionCode][] = 'cooperative_admin';
+                $rolePolicy[$permissionCode][] = 'cooperative_access_manager';
                 $rolePolicy[$permissionCode] = array_values(array_unique($rolePolicy[$permissionCode]));
             }
         }

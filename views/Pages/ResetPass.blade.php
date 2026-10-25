@@ -35,6 +35,7 @@
     </div>
     @if (isset($Request->token))
         <form class="row " enctype="multipart/form-data" method="post">
+            <input type="hidden" name="_hrd_csrf" value="{{ (new \app\HRD\Support\CsrfGuard())->token() }}">
 
             <div class="col-lg-12 col-12 ">
                 <div class="card o-hidden  border-bottom-info shadow  ">

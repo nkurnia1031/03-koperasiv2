@@ -7,7 +7,10 @@ use app\Model\AnggotaNew;
 use app\Model\Rekening;
 use app\Model\SuratKuasaOnline;
 use app\Cooperative\SuratKuasa\SuratKuasaService;
+use app\Cooperative\SuratKuasa\SuratKuasaPdfService;
+use app\Cooperative\SuratKuasa\SuratKuasaSnapshotImage;
 use app\Cooperative\Data\CooperativeDataPolicy;
+use app\HRD\Http\HrdResponse;
 use app\HRD\Http\RequestNormalizer;
 use app\HRD\Support\CsrfGuard;
 use app\HRD\Support\SessionAdmin;
@@ -221,6 +224,133 @@ class SuratKuasaOnlineController extends Controller
             ]);
         } catch (Throwable $exception) {
             $this->respondAdminFailure($exception);
+        }
+    }
+
+    public function AdminApprovalsApi($Request, $Session, $blade): void
+    {
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'GET') {
+            $this->respondAdminJson(['status' => false, 'message' => 'Method request tidak diizinkan.', 'data' => null], 405);
+            return;
+        }
+
+        $input = (new RequestNormalizer())->input($Request);
+        $campaignId = filter_var($input['campaign_id'] ?? null, FILTER_VALIDATE_INT);
+        if ($campaignId === false || $campaignId <= 0) {
+            $this->respondAdminJson(['status' => false, 'message' => 'Campaign tidak ditemukan.', 'data' => null], 404);
+            return;
+        }
+
+        try {
+            $approvals = $this->suratKuasaService()->approvedMembersForAdmin((int) $campaignId);
+            $this->respondAdminJson([
+                'status' => true,
+                'message' => 'Daftar anggota yang menyetujui berhasil dimuat.',
+                'data' => ['approvals' => $approvals],
+            ]);
+        } catch (\OutOfBoundsException $exception) {
+            $this->respondAdminJson(['status' => false, 'message' => $exception->getMessage(), 'data' => null], 404);
+        } catch (Throwable $exception) {
+            $this->respondAdminFailure($exception);
+        }
+    }
+
+    public function AdminApprovalRevoke($Request, $Session, $blade): void
+    {
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+            $this->respondAdminJson(['status' => false, 'message' => 'Method request tidak diizinkan.', 'data' => null], 405);
+            return;
+        }
+
+        $input = (new RequestNormalizer())->input($Request);
+        try {
+            $revocation = $this->suratKuasaService()->revokeApproval(
+                $this->positiveId($input['campaign_id'] ?? null, 'Campaign'),
+                $this->positiveId($input['approval_id'] ?? null, 'Persetujuan'),
+                $this->actorId($Session),
+                (string) ($input['reason'] ?? '')
+            );
+            $this->respondAdminJson([
+                'status' => true,
+                'message' => 'Persetujuan dicabut. Anggota kembali berstatus menunggu; bukti lama dan nomor surat tetap tersimpan di riwayat.',
+                'data' => ['revocation' => $revocation],
+            ]);
+        } catch (Throwable $exception) {
+            $this->respondAdminFailure($exception);
+        }
+    }
+
+    public function AdminApprovalPrint($Request, $Session, $blade)
+    {
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'GET') {
+            http_response_code(405);
+            header('Content-Type: text/plain; charset=utf-8');
+            return 'Method request tidak diizinkan.';
+        }
+
+        $input = (new RequestNormalizer())->input($Request);
+        $approvalId = filter_var($input['approval_id'] ?? null, FILTER_VALIDATE_INT);
+        if ($approvalId === false || $approvalId <= 0) {
+            http_response_code(404);
+
+            return $blade->run('Pages.SuratKuasaOnline.AdminPrint', [
+                'letter' => null,
+                'errorMessage' => 'Persetujuan surat tidak ditemukan.',
+            ]);
+        }
+
+        try {
+            $letter = $this->suratKuasaService()->approvedLetterForAdmin((int) $approvalId);
+            $letter['signature'] = SuratKuasaSnapshotImage::normalizeOptional((string) $letter['signature'], dirname(__DIR__));
+            $letter['letterhead']['left_logo'] = SuratKuasaSnapshotImage::normalizeOptional((string) $letter['letterhead']['left_logo'], dirname(__DIR__));
+            $letter['letterhead']['right_logo'] = SuratKuasaSnapshotImage::normalizeOptional((string) $letter['letterhead']['right_logo'], dirname(__DIR__));
+
+            return $blade->run('Pages.SuratKuasaOnline.AdminPrint', [
+                'letter' => $letter,
+                'errorMessage' => '',
+            ]);
+        } catch (\OutOfBoundsException $exception) {
+            http_response_code(404);
+            return $blade->run('Pages.SuratKuasaOnline.AdminPrint', [
+                'letter' => null,
+                'errorMessage' => $exception->getMessage(),
+            ]);
+        } catch (\UnexpectedValueException $exception) {
+            http_response_code(409);
+            return $blade->run('Pages.SuratKuasaOnline.AdminPrint', [
+                'letter' => null,
+                'errorMessage' => $exception->getMessage(),
+            ]);
+        } catch (Throwable) {
+            http_response_code(500);
+            return $blade->run('Pages.SuratKuasaOnline.AdminPrint', [
+                'letter' => null,
+                'errorMessage' => 'Surat belum dapat dimuat untuk dicetak. Coba lagi nanti.',
+            ]);
+        }
+    }
+
+    public function AdminApprovalPdf($Request, $Session, $blade): HrdResponse
+    {
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'GET') {
+            return HrdResponse::html('Method request tidak diizinkan.', 405);
+        }
+
+        $input = (new RequestNormalizer())->input($Request);
+        $approvalId = filter_var($input['approval_id'] ?? null, FILTER_VALIDATE_INT);
+        if ($approvalId === false || $approvalId <= 0) {
+            return HrdResponse::html('Persetujuan surat tidak ditemukan.', 404);
+        }
+
+        try {
+            $letter = $this->suratKuasaService()->approvedLetterForAdmin((int) $approvalId);
+            return (new SuratKuasaPdfService())->download($letter);
+        } catch (\OutOfBoundsException) {
+            return HrdResponse::html('Persetujuan surat tidak ditemukan.', 404);
+        } catch (\UnexpectedValueException $exception) {
+            return HrdResponse::html($exception->getMessage(), 409);
+        } catch (Throwable) {
+            return HrdResponse::html('Surat belum dapat diunduh. Coba lagi nanti.', 500);
         }
     }
 

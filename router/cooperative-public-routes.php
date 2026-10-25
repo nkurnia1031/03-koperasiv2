@@ -1837,6 +1837,7 @@ return array (
     'methods' =>
     array (
       0 => 'GET',
+      1 => 'POST',
     ),
     'response' => 'html',
     'workspace' => 'public',
@@ -2487,6 +2488,7 @@ return array (
     'methods' =>
     array (
       0 => 'GET',
+      1 => 'POST',
     ),
     'response' => 'html',
     'workspace' => 'public',
@@ -2506,6 +2508,7 @@ return array (
     'methods' =>
     array (
       0 => 'GET',
+      1 => 'POST',
     ),
     'response' => 'html',
     'workspace' => 'public',
@@ -3596,6 +3599,7 @@ return array (
     'methods' =>
     array (
       0 => 'GET',
+      1 => 'POST',
     ),
     'response' => 'html',
     'workspace' => 'public',
@@ -3624,5 +3628,85 @@ return array (
     'rollout_group' => 'upload',
     'capability' => 'view',
     'risk' => 'low',
+  ),
+  178 =>
+  array (
+    'route' => 'SuratKuasaOnline-AdminApprovals',
+    'aliases' =>
+    array (
+    ),
+    'handler' => 'app\\SuratKuasaOnlineController::AdminApprovalsApi',
+    'methods' =>
+    array (
+      0 => 'GET',
+    ),
+    'response' => 'json',
+    'workspace' => 'cooperative',
+    'permission' => 'coop.proxy.manage',
+    'default_role_codes' => ['cooperative_admin'],
+    'status' => 'migrated',
+    'rollout_group' => 'proxy',
+    'capability' => 'view',
+    'risk' => 'high',
+  ),
+  179 =>
+  array (
+    'route' => 'SuratKuasaOnline-AdminApprovalPrint',
+    'aliases' =>
+    array (
+    ),
+    'handler' => 'app\\SuratKuasaOnlineController::AdminApprovalPrint',
+    'methods' =>
+    array (
+      0 => 'GET',
+    ),
+    'response' => 'html',
+    'workspace' => 'cooperative',
+    'permission' => 'coop.proxy.manage',
+    'default_role_codes' => ['cooperative_admin'],
+    'status' => 'migrated',
+    'rollout_group' => 'proxy',
+    'capability' => 'export',
+    'risk' => 'high',
+  ),
+  180 =>
+  array (
+    'route' => 'SuratKuasaOnline-AdminApprovalRevoke',
+    'aliases' =>
+    array (
+    ),
+    'handler' => 'app\\SuratKuasaOnlineController::AdminApprovalRevoke',
+    'methods' =>
+    array (
+      0 => 'POST',
+    ),
+    'response' => 'json',
+    'workspace' => 'cooperative',
+    'permission' => 'coop.proxy.manage',
+    'default_role_codes' => ['cooperative_admin'],
+    'status' => 'migrated',
+    'rollout_group' => 'proxy',
+    'capability' => 'update',
+    'risk' => 'high',
+  ),
+  181 =>
+  array (
+    'route' => 'SuratKuasaOnline-AdminApprovalPdf',
+    'aliases' =>
+    array (
+    ),
+    'handler' => 'app\\SuratKuasaOnlineController::AdminApprovalPdf',
+    'methods' =>
+    array (
+      0 => 'GET',
+    ),
+    'response' => 'file',
+    'workspace' => 'cooperative',
+    'permission' => 'coop.proxy.manage',
+    'default_role_codes' => ['cooperative_admin'],
+    'status' => 'migrated',
+    'rollout_group' => 'proxy',
+    'capability' => 'export',
+    'risk' => 'high',
   ),
 );

@@ -16,10 +16,21 @@ final class AccountRoleService
     ) {
     }
 
-    public function assign(int $actorId, int $targetId, string $roleCode, string $effectiveFrom, ?string $effectiveUntil = null): int
+    public function assign(
+        int $actorId,
+        int $targetId,
+        string $roleCode,
+        string $effectiveFrom,
+        ?string $effectiveUntil = null,
+        ?string $requiredWorkspace = null,
+        string $managementPermission = 'access.assignment.manage'
+    ): int
     {
-        (new AccessPolicy($this->connection))->assertCanManage($actorId, 'access.assignment.manage');
-        (new AccessPolicy($this->connection))->assertAssignmentAllowed($actorId, $targetId, $roleCode);
+        if ($managementPermission === 'coop.access.manage' && $requiredWorkspace !== 'cooperative') {
+            throw new \app\HRD\Contracts\HrAuthorizationException('Permission pengelolaan Koperasi hanya berlaku pada workspace Koperasi.');
+        }
+        (new AccessPolicy($this->connection))->assertCanManage($actorId, $managementPermission);
+        (new AccessPolicy($this->connection))->assertAssignmentAllowed($actorId, $targetId, $roleCode, $requiredWorkspace);
         if ($effectiveUntil !== null && $effectiveUntil < $effectiveFrom) {
             throw new HrConflictException('Tanggal akhir assignment tidak boleh sebelum tanggal mulai.');
         }
@@ -52,19 +63,65 @@ final class AccountRoleService
         });
     }
 
-    public function revoke(int $actorId, int $assignmentId): void
+    public function revoke(
+        int $actorId,
+        int $assignmentId,
+        ?string $requiredWorkspace = null,
+        string $managementPermission = 'access.assignment.manage'
+    ): void
     {
-        (new AccessPolicy($this->connection))->assertCanManage($actorId, 'access.assignment.manage');
+        if ($managementPermission === 'coop.access.manage' && $requiredWorkspace !== 'cooperative') {
+            throw new \app\HRD\Contracts\HrAuthorizationException('Permission pengelolaan Koperasi hanya berlaku pada workspace Koperasi.');
+        }
+        (new AccessPolicy($this->connection))->assertCanManage($actorId, $managementPermission);
         $assignment = $this->first($this->connection->run(
-            'SELECT ar.id, ar.idAnggota, r.code, r.workspace FROM hr_account_roles ar JOIN hr_roles r ON r.id = ar.role_id WHERE ar.id = ? LIMIT 1',
+            'SELECT ar.id, ar.idAnggota, ar.effective_from, ar.effective_until, r.code, r.workspace
+             FROM hr_account_roles ar JOIN hr_roles r ON r.id = ar.role_id WHERE ar.id = ? LIMIT 1',
             $assignmentId
         ));
         if ($assignment === null) {
             throw new HrConflictException('Assignment tidak ditemukan.');
         }
-        (new AccessPolicy($this->connection))->assertAssignmentRevocable($assignmentId);
-        $this->connection->update('hr_account_roles', ['effective_until' => date('Y-m-d')], ['id' => $assignmentId]);
-        $this->audit?->record($actorId, (string) $assignment->workspace, 'assignment.revoked', 'account_role', $assignmentId, ['account_id' => (int) $assignment->idAnggota, 'role' => $assignment->code], ['effective_until' => date('Y-m-d')]);
+        if ($requiredWorkspace !== null && (string) ($assignment->workspace ?? '') !== $requiredWorkspace) {
+            throw new \app\HRD\Contracts\HrAuthorizationException('Assignment di luar workspace Koperasi tidak dapat dicabut dari konteks ini.');
+        }
+
+        $today = date('Y-m-d');
+        $isCooperativeAssignment = (string) ($assignment->workspace ?? '') === 'cooperative';
+        $effectiveFrom = (string) ($assignment->effective_from ?? '');
+        $currentEffectiveUntil = $assignment->effective_until === null
+            ? null
+            : (string) $assignment->effective_until;
+        $revocationAudit = $isCooperativeAssignment
+            ? $this->connection->run(
+                "SELECT 1 FROM access_audit_logs
+                 WHERE target_type = 'account_role' AND target_id = ? AND action = 'assignment.revoked'
+                 LIMIT 1",
+                (string) $assignmentId
+            )
+            : [];
+        $alreadyEnded = $effectiveFrom <= $today
+            && $currentEffectiveUntil !== null
+            && $currentEffectiveUntil < $today;
+        if ($isCooperativeAssignment && (!empty($revocationAudit) || $alreadyEnded)) {
+            throw new HrConflictException('Assignment sudah tidak aktif.');
+        }
+
+        (new AccessPolicy($this->connection))->assertAssignmentRevocable($assignmentId, $actorId, $requiredWorkspace);
+
+        if ($isCooperativeAssignment) {
+            // Date-only Koperasi assignments remain active through effective_until.
+            // End active assignments yesterday so revoke takes effect immediately;
+            // cancel future assignments the day before they would start.
+            $effectiveUntil = $effectiveFrom > $today
+                ? date('Y-m-d', strtotime($effectiveFrom . ' -1 day'))
+                : date('Y-m-d', strtotime('yesterday'));
+        } else {
+            // Keep the existing HRIS/global period semantics outside this scope.
+            $effectiveUntil = $today;
+        }
+        $this->connection->update('hr_account_roles', ['effective_until' => $effectiveUntil], ['id' => $assignmentId]);
+        $this->audit?->record($actorId, (string) $assignment->workspace, 'assignment.revoked', 'account_role', $assignmentId, ['account_id' => (int) $assignment->idAnggota, 'role' => $assignment->code], ['effective_until' => $effectiveUntil]);
     }
 
     private function first(mixed $rows): ?object

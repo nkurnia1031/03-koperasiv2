@@ -16,24 +16,25 @@ repository task; this document defines the engineering stages after that reposit
 
 ## Choose the path
 
-- New work in a repository starts with `/grill-with-docs`. Use the existing conversation and
-  decisions; ask only about unresolved choices that would change scope or behavior.
-- A raw incoming issue goes through `/triage`. A difficult, demonstrably broken behavior goes
-  through `/diagnosing-bugs` and its regression-test loop.
-- Use `/prototype` only when a runnable UI or behavior would answer an open design question.
-  Record the result and return to the main flow.
-- After grilling, use `/to-spec` for work that spans sessions or modules, has material business
-  or data risk, or needs multiple tickets. For a bounded task that fits one session, use
-  `/implement` in the same context.
+- Every new or resumed change follows the stages below in order. Use `/grill-with-docs` to
+  clarify the request from the existing conversation and records; ask only about unresolved
+  choices that would change scope or behavior. A raw incoming issue may be triaged first, and a
+  difficult, demonstrably broken behavior may use `/diagnosing-bugs` during this stage.
+- Write a lightweight or full spec after grilling. Use `/prototype` only when a runnable UI or
+  behavior would answer an open design question; record the result in the spec and return to the
+  sequence.
+- Create or confirm a GitHub ticket after the spec. Even a bounded change needs a ticket; it may
+  be a concise issue for a single-session task. An existing approved ticket can serve this stage.
 
 ## Spec and ticket gates
 
 - `/to-spec` captures the agreed user problem, solution, stories, implementation decisions,
-  seams, tests, and out-of-scope items. Publish the spec to GitHub with `ready-for-agent` only
-  after its proposed test seams are approved by the user.
-- `/to-tickets` proposes vertical slices in dependency order. The user approves ticket scope,
-  granularity, and blocking edges before publication. Publish one issue per ticket, create native
-  GitHub dependency edges, and apply `ready-for-agent` to fully specified tickets.
+  seams, tests, and out-of-scope items. Keep the spec proportionate to the work. Publish it to
+  GitHub with `ready-for-agent` only after its proposed test seams are approved by the user.
+- `/to-tickets` proposes the implementation ticket or vertical slices in dependency order. The
+  user approves scope, granularity, and blocking edges before publication. Publish one issue per
+  ticket, create native GitHub dependency edges when needed, and apply `ready-for-agent` to fully
+  specified tickets.
 - Keep the parent issue open as the umbrella and published spec. Its `ready-for-agent` label means
   the spec is ready; child blockers determine which implementation ticket is actionable. During
   ticket publication, do not rewrite or close the parent. Update its progress checklist only when
@@ -45,13 +46,31 @@ repository task; this document defines the engineering stages after that reposit
   or UAT evidence lives in the dated handoff. A status summary points to those records rather than
   copying their full contents.
 
-## Implement and close
+## Run instructions and implementation
 
-- Work one approved ticket at a time from a fresh context using `/implement`. Follow `/tdd` for
-  behavior changes, then `/code-review` against both project standards and the approved spec.
-  Use `/implement-spec` only when the user wants orchestration across a complete ticket graph.
+- After the ticket is approved and actionable, prepare concise run instructions for the
+  implementation: ticket and spec links, goal, owned and forbidden paths, acceptance criteria,
+  required unit-test commands, and any database or browser scope. Resolve dependencies and
+  prerequisites before editing. Use `/implement` for the approved ticket and `/tdd` for behavior
+  changes. Use `/implement-spec` only when the user asks to orchestrate a complete ticket graph.
 - Keep each ticket's owned paths and forbidden paths. Before source edits, inspect the dirty
   worktree and Graphify scope; preserve unrelated changes.
+- Finish code changes and required unit tests, then report changed files, test commands/results,
+  remaining limits, and the next stage. This is the **user-feedback gate**: stop and wait for the
+  user's feedback before starting review. Give the user at least five minutes to respond when
+  review or behavior feedback is required. If no response arrives, keep dependent work pending;
+  elapsed time is not approval. If the user requests changes, make them, rerun affected unit
+  tests, and return to this gate. A message to continue or proceed releases the gate.
+
+## Review and optional E2E
+
+- After the user-feedback gate is released, run `/code-review` against both project standards and
+  the approved spec. Resolve findings and rerun affected unit tests. If review changes behavior or
+  scope, report the updated result and wait at the user-feedback gate again before resuming.
+- End-to-end testing is optional and happens after review. Run it when the approved ticket calls
+  for it, review identifies a gap that requires it, or the user requests it; record a clear
+  `NOT_RUN` reason when omitted. Manual tests remain subject to their separate ticket and explicit
+  user permission requirements.
 - Close a ticket only when its own acceptance criteria have evidence. Leave role-level or
   cross-ticket acceptance to the ticket that owns that UAT; do not imply it passed from unit tests.
 - For role acceptance, verify with the role's valid session and permissions. `Login as` can verify
@@ -64,8 +83,10 @@ repository task; this document defines the engineering stages after that reposit
 
 ## Completion check
 
-The current stage is complete only when its acceptance criteria, required tests/review, tracker
-state, parent checklist, handoff evidence, and Graphify update (when source changed) agree. Record
-`PARTIAL` when a required browser, database, role, or persistence path remains unverified, and
-name the first remaining action. Re-read the published issue and latest handoff before closing to
-catch stale links, missing native blockers, or contradictory status.
+The current stage is complete only when its stage-specific acceptance criteria and evidence are
+recorded. A code-and-unit-test handoff is not a completed review or ticket closure. At final
+closure, acceptance criteria, required tests/review, tracker state, parent checklist, handoff
+evidence, and Graphify update (when source changed) must agree. Record `PARTIAL` when a required
+browser, database, role, or persistence path remains unverified, and name the first remaining
+action. Re-read the published issue and latest handoff before closing to catch stale links,
+missing native blockers, or contradictory status.

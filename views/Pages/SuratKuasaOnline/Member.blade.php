@@ -37,7 +37,6 @@
             .sk-member .pending-reminder { animation: none; }
         }
         @media print {
-            @page { size: A4; margin: 2.5cm 2cm 2.5cm 3cm; }
             body * { visibility: hidden !important; }
             .sk-member .letter-sheet,
             .sk-member .letter-sheet * { visibility: visible !important; }
@@ -50,16 +49,20 @@
                 padding: 0 !important;
                 border: 0 !important;
                 box-shadow: none !important;
-                font-size: 11pt;
-                line-height: 1.45;
+                font-size: 12pt;
+                line-height: 1.5;
             }
-            .sk-member .letter-sheet .tes2 {
-                zoom: .65 !important;
+            .sk-member .letter-sheet .letter-number { font-size: 12pt; }
+            .sk-member .letter-sheet .sk-letterhead > .col-12,
+            .sk-member .letter-sheet .sk-letterhead .tes2 {
+                zoom: 1 !important;
+            }
+            .sk-member .letter-sheet .sk-letterhead .tes2 {
                 margin-top: 0 !important;
                 margin-bottom: .3rem !important;
                 padding-bottom: .25rem !important;
             }
-            .sk-member .letter-sheet .tes2 img { max-height: 95px; }
+            .sk-member .letter-sheet .sk-letterhead .tes2 img { max-height: 95px; }
             .sk-member .letter-heading { margin-top: .5rem !important; }
             .sk-member .signature-block { break-inside: avoid; page-break-inside: avoid; }
             .sk-member .screen-only { display: none !important; }
@@ -345,7 +348,7 @@
             </div>
             <div class="card-body">
                 <div class="letter-sheet border rounded p-3 p-md-4 mx-auto" id="member-letter-preview">
-                    <div class="mb-4">
+                    <div class="mb-4 sk-letterhead">
                         @include('Komponen.Kop')
                     </div>
                     <div class="letter-heading">

@@ -38,21 +38,30 @@ abstract class HrdController extends Controller
 
         $session = is_array($session) ? $session : $_SESSION;
         $definition = $this->pageDefinition();
+        $workspace = ($definition['workspace'] ?? 'hrd') === 'cooperative' ? 'cooperative' : 'hrd';
         $admin = SessionAdmin::fromSession($session);
         $actorId = $admin !== null ? (int) ($admin->idAnggota ?? 0) : 0;
         $status = 200;
 
         try {
-            $pageContext = $this->pageContext ?? new HrdPageContext(new RbacPermissionGate(DB::con()));
-            $context = $pageContext
-                ->forActor($actorId, $definition['route']);
+            if ($workspace === 'hrd') {
+                $pageContext = $this->pageContext ?? new HrdPageContext(new RbacPermissionGate(DB::con()));
+                $context = $pageContext->forActor($actorId, $definition['route']);
+            } else {
+                $context = [
+                    'navigation' => [],
+                    'activeRoute' => $definition['route'],
+                    'workspace' => 'cooperative',
+                    'availableWorkspaces' => [],
+                ];
+            }
             $payload = $this->pagePayload($request, $session);
         } catch (Throwable $exception) {
             error_log(sprintf('[HRD page] %s: %s', $exception::class, $exception->getMessage()));
             $context = [
                 'navigation' => [],
                 'activeRoute' => $definition['route'],
-                'workspace' => 'hrd',
+                'workspace' => $workspace,
                 'availableWorkspaces' => [],
             ];
             $payload = ['error' => 'Halaman HRD belum dapat dimuat. Silakan coba lagi.'];
@@ -65,8 +74,8 @@ abstract class HrdController extends Controller
                 'path' => $definition['view'],
                 'link' => $definition['route'],
                 'icon' => $definition['icon'],
-                'induk' => 'HRD',
-                'workspace' => 'hrd',
+                'induk' => $workspace === 'hrd' ? 'HRD' : 'Access',
+                'workspace' => $workspace,
             ],
             'Request' => $request,
             'Session' => $session,

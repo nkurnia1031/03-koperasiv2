@@ -26,12 +26,41 @@ final class AccessRepository
         $sql = 'SELECT r.id, r.code, r.name, r.workspace, r.is_system, r.is_active, r.deleted_at,
                        (SELECT COUNT(*) FROM hr_account_roles ar
                         WHERE ar.role_id = r.id AND ar.effective_from <= CURRENT_DATE()
-                          AND (ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE())) active_accounts
+                          AND (ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE())
+                          AND (r.workspace <> \'cooperative\' OR NOT EXISTS (
+                              SELECT 1 FROM access_audit_logs revoked
+                              WHERE revoked.target_type = \'account_role\'
+                                AND revoked.target_id = ar.id
+                                AND revoked.action = \'assignment.revoked\'
+                          ))) active_accounts
                 FROM hr_roles r'
             . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
             . ' ORDER BY r.is_system DESC, r.name ASC';
 
         return $this->connection->run($sql, ...$parameters) ?: [];
+    }
+
+    /** @return list<object> Cooperative roles only; management roles remain appointment-only. */
+    public function listCooperativeRoles(bool $includeArchived = false): array
+    {
+        $where = ["r.workspace = 'cooperative'", "r.code <> 'cooperative_access_manager'"];
+        if (!$includeArchived) {
+            $where[] = 'r.is_active = 1 AND r.deleted_at IS NULL';
+        }
+
+        return $this->connection->run(
+            'SELECT r.id, r.code, r.name, r.workspace, r.is_system, r.is_active, r.deleted_at,
+                    (SELECT COUNT(*) FROM hr_account_roles ar
+                     WHERE ar.role_id = r.id AND ar.effective_from <= CURRENT_DATE
+                       AND (ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE)
+                       AND NOT EXISTS (
+                           SELECT 1 FROM access_audit_logs revoked
+                           WHERE revoked.target_type = \'account_role\'
+                             AND revoked.target_id = ar.id
+                             AND revoked.action = \'assignment.revoked\'
+                       )) active_accounts
+             FROM hr_roles r WHERE ' . implode(' AND ', $where) . ' ORDER BY r.is_system DESC, r.name ASC'
+        ) ?: [];
     }
 
     public function findRole(int $roleId): ?object
@@ -49,6 +78,19 @@ final class AccessRepository
         return array_values(array_map(static fn (mixed $row): string => (string) (is_object($row) ? ($row->code ?? '') : ($row['code'] ?? '')), $rows));
     }
 
+    /** @return list<string> */
+    public function cooperativePermissionCodesForRole(int $roleId): array
+    {
+        $rows = $this->connection->run(
+            "SELECT p.code FROM hr_role_permissions rp JOIN hr_permissions p ON p.id = rp.permission_id
+             WHERE rp.role_id = ? AND p.is_active = 1 AND p.workspace = 'cooperative'
+               AND p.code NOT IN ('coop.access.manage', 'coop.system.migration', 'coop.member.impersonate')
+             ORDER BY p.sort_order, p.code",
+            $roleId
+        ) ?: [];
+        return array_values(array_map(static fn (mixed $row): string => (string) (is_object($row) ? ($row->code ?? '') : ($row['code'] ?? '')), $rows));
+    }
+
     /** @return list<object> */
     public function listPermissions(int $actorId, ?string $workspace = null, string $search = ''): array
     {
@@ -57,7 +99,7 @@ final class AccessRepository
             return [];
         }
 
-        $where = ['p.is_active = 1'];
+        $where = ['p.is_active = 1', "p.code <> 'coop.access.manage'"];
         $parameters = [];
         if (in_array($workspace, ['cooperative', 'hrd'], true)) {
             $where[] = '(p.workspace = ? OR p.workspace = \'global\')';
@@ -82,6 +124,39 @@ final class AccessRepository
         }));
     }
 
+    /** @return list<object> */
+    public function listCooperativePermissions(int $actorId, string $search = ''): array
+    {
+        $allowed = $this->actorPermissionCodes($actorId);
+        if ($allowed === []) {
+            return [];
+        }
+
+        $where = [
+            "p.is_active = 1",
+            "p.workspace = 'cooperative'",
+            "p.code NOT IN ('coop.access.manage', 'coop.system.migration', 'coop.member.impersonate')",
+        ];
+        $parameters = [];
+        $search = trim($search);
+        if ($search !== '') {
+            $where[] = '(p.code LIKE ? OR p.name LIKE ? OR p.group_label LIKE ?)';
+            $like = '%' . $search . '%';
+            array_push($parameters, $like, $like, $like);
+        }
+
+        $rows = $this->connection->run(
+            'SELECT p.id, p.code, p.name, p.description, p.workspace, p.module, p.group_label, p.risk_level, p.sort_order, p.is_system
+             FROM hr_permissions p WHERE ' . implode(' AND ', $where) . ' ORDER BY p.sort_order, p.group_label, p.name',
+            ...$parameters
+        ) ?: [];
+
+        return array_values(array_filter($rows, static function (mixed $row) use ($allowed): bool {
+            $code = (string) (is_object($row) ? ($row->code ?? '') : ($row['code'] ?? ''));
+            return in_array($code, $allowed, true);
+        }));
+    }
+
     /** @return list<string> */
     public function actorPermissionCodes(int $actorId): array
     {
@@ -91,8 +166,14 @@ final class AccessRepository
              JOIN hr_role_permissions rp ON rp.role_id = r.id
              JOIN hr_permissions p ON p.id = rp.permission_id
              WHERE ar.idAnggota = ? AND r.is_active = 1 AND r.deleted_at IS NULL AND p.is_active = 1
-               AND ar.effective_from <= CURRENT_DATE()
-               AND (ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE())',
+               AND ar.effective_from <= CURRENT_DATE
+               AND (ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE)
+               AND (p.workspace <> \'cooperative\' OR NOT EXISTS (
+                   SELECT 1 FROM access_audit_logs revoked
+                   WHERE revoked.target_type = \'account_role\'
+                     AND revoked.target_id = ar.id
+                     AND revoked.action = \'assignment.revoked\'
+               ))',
             $actorId
         ) ?: [];
         return array_values(array_unique(array_map(static fn (mixed $row): string => (string) (is_object($row) ? ($row->code ?? '') : ($row['code'] ?? '')), $rows)));
@@ -121,12 +202,32 @@ final class AccessRepository
         ) ?: [];
     }
 
+    /** @return list<object> Shared identities without exposing HRIS employee fields. */
+    public function listCooperativeAccounts(string $search = ''): array
+    {
+        $parameters = [];
+        $where = [];
+        $search = trim($search);
+        if ($search !== '') {
+            $where[] = '(a.nama LIKE ? OR a.noAnggota LIKE ?)';
+            $like = '%' . $search . '%';
+            array_push($parameters, $like, $like);
+        }
+
+        return $this->connection->run(
+            'SELECT a.idAnggota, a.nama FROM anggota a'
+            . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
+            . ' ORDER BY a.nama ASC LIMIT 100',
+            ...$parameters
+        ) ?: [];
+    }
+
     /** @return list<object> */
     public function listAssignments(?string $workspace = null, ?int $roleId = null): array
     {
         $where = [
-            'ar.effective_from <= CURRENT_DATE()',
-            '(ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE())',
+            'ar.effective_from <= CURRENT_DATE',
+            '(ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE)',
             'r.is_active = 1',
             'r.deleted_at IS NULL',
         ];
@@ -153,6 +254,51 @@ final class AccessRepository
         ) ?: [];
     }
 
+    /** @return list<object> Cooperative assignments without HRIS identity fields or access-manager appointments. */
+    public function listCooperativeAssignments(?int $roleId = null): array
+    {
+        $where = [
+            "r.workspace = 'cooperative'",
+            "r.code <> 'cooperative_access_manager'",
+            'r.is_active = 1',
+            'r.deleted_at IS NULL',
+        ];
+        $parameters = [];
+        if ($roleId !== null && $roleId > 0) {
+            $where[] = 'r.id = ?';
+            $parameters[] = $roleId;
+        }
+
+        return $this->connection->run(
+            "SELECT ar.id, ar.idAnggota, ar.effective_from, ar.effective_until,
+                    CASE
+                        WHEN EXISTS (
+                            SELECT 1 FROM access_audit_logs revoked
+                            WHERE revoked.target_type = 'account_role'
+                              AND revoked.target_id = ar.id
+                              AND revoked.action = 'assignment.revoked'
+                        ) AND ar.effective_from <= CURRENT_DATE THEN 'ended'
+                        WHEN EXISTS (
+                            SELECT 1 FROM access_audit_logs revoked
+                            WHERE revoked.target_type = 'account_role'
+                              AND revoked.target_id = ar.id
+                              AND revoked.action = 'assignment.revoked'
+                        ) THEN 'cancelled'
+                        WHEN ar.effective_from > CURRENT_DATE
+                             AND ar.effective_until IS NOT NULL
+                             AND ar.effective_until < ar.effective_from THEN 'cancelled'
+                        WHEN ar.effective_from > CURRENT_DATE THEN 'scheduled'
+                        WHEN ar.effective_until IS NOT NULL AND ar.effective_until < CURRENT_DATE THEN 'ended'
+                        ELSE 'active'
+                    END assignment_status,
+                    r.id role_id, r.code role_code, r.name role_name, r.workspace, a.nama
+             FROM hr_account_roles ar JOIN hr_roles r ON r.id = ar.role_id
+             JOIN anggota a ON a.idAnggota = ar.idAnggota
+             WHERE " . implode(' AND ', $where) . ' ORDER BY a.nama, r.name, ar.effective_from DESC, ar.id DESC',
+            ...$parameters
+        ) ?: [];
+    }
+
     /** @return list<object> */
     public function listAudit(?string $workspace = null, int $limit = 50): array
     {
@@ -170,6 +316,19 @@ final class AccessRepository
             . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
             . ' ORDER BY l.created_at DESC, l.id DESC LIMIT ' . $limit,
             ...$parameters
+        ) ?: [];
+    }
+
+    /** @return list<object> */
+    public function listCooperativeAudit(int $limit = 50): array
+    {
+        $limit = max(1, min($limit, 200));
+        return $this->connection->run(
+            "SELECT l.id, l.workspace, l.actor_id, l.action, l.target_type, l.target_id,
+                    l.before_payload, l.after_payload, l.created_at, a.nama actor_name
+             FROM access_audit_logs l LEFT JOIN anggota a ON a.idAnggota = l.actor_id
+             WHERE l.workspace = 'cooperative'
+             ORDER BY l.created_at DESC, l.id DESC LIMIT " . $limit
         ) ?: [];
     }
 

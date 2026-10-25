@@ -10,13 +10,25 @@ use app\Access\AccountRoleService;
 use app\Access\Repositories\AccessRepository;
 use app\Access\RoleService;
 use app\DB;
+use app\HRD\Contracts\HrAuthorizationException;
+use app\HRD\Contracts\HrConflictException;
 use app\HRD\Contracts\HrValidationException;
 use app\HRD\Http\HrdController;
+use app\HRD\Http\HrdPageContext;
+use app\HRD\Http\RequestNormalizer;
 use app\HRD\Support\CsrfGuard;
 use app\HRD\Support\JsonResponder;
 
-final class AccessController extends HrdController
+class AccessController extends HrdController
 {
+    public function __construct(
+        ?HrdPageContext $pageContext = null,
+        ?RequestNormalizer $requestNormalizer = null,
+        private readonly ?RoleService $roleServiceOverride = null
+    ) {
+        parent::__construct($pageContext, $requestNormalizer);
+    }
+
     protected function pageDefinition(): array
     {
         return [
@@ -35,10 +47,11 @@ final class AccessController extends HrdController
 
         return [
             'csrf' => (new CsrfGuard())->token(),
-            'canManageRoles' => $gate->allows($actorId, 'access.role.manage'),
-            'canAssignRoles' => $gate->allows($actorId, 'access.assignment.manage'),
-            'canViewAudit' => $gate->allows($actorId, 'access.audit.view'),
-            'initialWorkspace' => 'cooperative',
+            'canManageRoles' => $gate->allows($actorId, $this->managementPermission()),
+            'canAssignRoles' => $gate->allows($actorId, $this->assignmentManagementPermission()),
+            'canViewAudit' => $gate->allows($actorId, $this->auditViewPermission()),
+            'initialWorkspace' => $this->lockedWorkspace() ?? 'cooperative',
+            'workspaceLocked' => $this->lockedWorkspace() !== null,
         ];
     }
 
@@ -47,13 +60,18 @@ final class AccessController extends HrdController
         $input = $this->input($request);
         $workspace = $this->workspace($input['workspace'] ?? null);
         $repository = new AccessRepository(DB::con());
-        $canAssign = (new AccessPermissionGate(DB::con()))->allows($this->actorId($session), 'access.assignment.manage');
-        $roles = $repository->listRoles($workspace, $this->boolean($input['include_archived'] ?? false));
-        $assignments = $repository->listAssignments($workspace);
+        $canAssign = (new AccessPermissionGate(DB::con()))->allows($this->actorId($session), $this->assignmentManagementPermission());
+        $strictCooperative = $this->lockedWorkspace() === 'cooperative';
+        $roles = $strictCooperative
+            ? $repository->listCooperativeRoles($this->boolean($input['include_archived'] ?? false))
+            : $repository->listRoles($workspace, $this->boolean($input['include_archived'] ?? false));
+        $assignments = $strictCooperative ? $repository->listCooperativeAssignments() : $repository->listAssignments($workspace);
         $rolePermissions = [];
         foreach ($roles as $role) {
             $roleId = (int) ($role->id ?? 0);
-            $rolePermissions[$roleId] = $repository->permissionCodesForRole($roleId);
+            $rolePermissions[$roleId] = $strictCooperative
+                ? $repository->cooperativePermissionCodesForRole($roleId)
+                : $repository->permissionCodesForRole($roleId);
         }
 
         $data = [
@@ -64,7 +82,7 @@ final class AccessController extends HrdController
                 return $row;
             }, $roles),
             'assignments' => $assignments,
-            'accounts' => $canAssign ? $repository->listAccounts($workspace) : [],
+            'accounts' => !$canAssign ? [] : ($strictCooperative ? $repository->listCooperativeAccounts() : $repository->listAccounts($workspace)),
         ];
 
         return (new JsonResponder())->success($data, 'Data role berhasil dimuat.');
@@ -74,11 +92,10 @@ final class AccessController extends HrdController
     {
         $input = $this->input($request);
         $workspace = $this->workspace($input['workspace'] ?? null);
-        $rows = (new AccessRepository(DB::con()))->listPermissions(
-            $this->actorId($session),
-            $workspace,
-            (string) ($input['q'] ?? '')
-        );
+        $repository = new AccessRepository(DB::con());
+        $rows = $this->lockedWorkspace() === 'cooperative'
+            ? $repository->listCooperativePermissions($this->actorId($session), (string) ($input['q'] ?? ''))
+            : $repository->listPermissions($this->actorId($session), $workspace, (string) ($input['q'] ?? ''));
 
         return (new JsonResponder())->success([
             'workspace' => $workspace,
@@ -88,24 +105,46 @@ final class AccessController extends HrdController
 
     public function RoleCrud(mixed $request = null, mixed $session = null, mixed $blade = null): array
     {
-        $input = $this->input($request);
-        $service = $this->roleService();
-        $id = (int) ($input['id'] ?? $input['role_id'] ?? 0);
-        $workspace = $this->workspace($input['workspace'] ?? null);
-        if ($id > 0) {
-            $expectedCode = isset($input['original_code']) && is_string($input['original_code']) ? $input['original_code'] : null;
-            $expectedName = isset($input['original_name']) && is_string($input['original_name']) ? $input['original_name'] : null;
-            $service->updateCustom($this->actorId($session), $id, (string) ($input['code'] ?? ''), (string) ($input['name'] ?? ''), $workspace, $expectedCode, $expectedName);
-            return (new JsonResponder())->success(['role_id' => $id], 'Role berhasil diperbarui.');
-        }
+        try {
+            $input = $this->input($request);
+            $service = $this->roleService();
+            $id = (int) ($input['id'] ?? $input['role_id'] ?? 0);
+            $workspace = $this->workspace($input['workspace'] ?? null);
+            if ($id > 0) {
+                $expectedCode = isset($input['original_code']) && is_string($input['original_code']) ? $input['original_code'] : null;
+                $expectedName = isset($input['original_name']) && is_string($input['original_name']) ? $input['original_name'] : null;
+                $service->updateCustom(
+                    $this->actorId($session),
+                    $id,
+                    (string) ($input['code'] ?? ''),
+                    (string) ($input['name'] ?? ''),
+                    $workspace,
+                    $expectedCode,
+                    $expectedName,
+                    $this->managementPermission(),
+                    $this->lockedWorkspace()
+                );
+                return (new JsonResponder())->success(['role_id' => $id], 'Role berhasil diperbarui.');
+            }
 
-        $roleId = $service->create($this->actorId($session), (string) ($input['code'] ?? ''), (string) ($input['name'] ?? ''), $workspace);
-        return (new JsonResponder())->success(['role_id' => $roleId], 'Role berhasil dibuat.');
+            $roleId = $service->create(
+                $this->actorId($session),
+                (string) ($input['code'] ?? ''),
+                (string) ($input['name'] ?? ''),
+                $workspace,
+                $this->managementPermission(),
+                $this->lockedWorkspace()
+            );
+            return (new JsonResponder())->success(['role_id' => $roleId], 'Role berhasil dibuat.');
+        } catch (HrConflictException|HrValidationException $exception) {
+            return (new JsonResponder())->failure($exception);
+        }
     }
 
     public function RolePermissions(mixed $request = null, mixed $session = null, mixed $blade = null): array
     {
         $input = $this->input($request);
+        $workspace = $this->workspace($input['workspace'] ?? null);
         $roleId = (int) ($input['role_id'] ?? $input['id'] ?? 0);
         if ($roleId < 1) {
             throw new HrValidationException('Role tujuan belum dipilih.', ['role_id' => ['Pilih role terlebih dahulu.']]);
@@ -129,26 +168,42 @@ final class AccessController extends HrdController
             $expectedCodes = null;
         }
         $repository = new AccessRepository(DB::con());
-        $allowed = array_column(array_map(static fn (mixed $row): array => is_object($row) ? get_object_vars($row) : (array) $row, $repository->listPermissions($this->actorId($session), null)), 'code');
+        $permissionRows = $this->lockedWorkspace() === 'cooperative'
+            ? $repository->listCooperativePermissions($this->actorId($session))
+            : $repository->listPermissions($this->actorId($session), $workspace);
+        $allowed = array_column(array_map(static fn (mixed $row): array => is_object($row) ? get_object_vars($row) : (array) $row, $permissionRows), 'code');
         $unknown = array_values(array_diff($codes, $allowed));
         if ($unknown !== []) {
             throw new HrValidationException('Ada permission yang tidak boleh Anda delegasikan.', ['permissions' => $unknown]);
         }
 
-        $this->roleService()->replacePermissions($this->actorId($session), $roleId, $codes, $expectedCodes);
+        $this->roleService()->replacePermissions(
+            $this->actorId($session),
+            $roleId,
+            $codes,
+            $expectedCodes,
+            $this->managementPermission(),
+            $this->lockedWorkspace()
+        );
         return (new JsonResponder())->success(['role_id' => $roleId, 'permissions' => $codes], 'Permission role berhasil disimpan.');
     }
 
     public function AccountRoles(mixed $request = null, mixed $session = null, mixed $blade = null): array
     {
         $input = $this->input($request);
+        $this->workspace($input['workspace'] ?? null);
         $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'POST'));
         if ($method === 'DELETE') {
             $assignmentId = (int) ($input['assignment_id'] ?? $input['id'] ?? 0);
             if ($assignmentId < 1) {
                 throw new HrValidationException('Assignment belum dipilih.', ['assignment_id' => ['Pilih assignment yang akan dicabut.']]);
             }
-            $this->accountRoleService()->revoke($this->actorId($session), $assignmentId);
+            $this->accountRoleService()->revoke(
+                $this->actorId($session),
+                $assignmentId,
+                $this->lockedWorkspace(),
+                $this->assignmentManagementPermission()
+            );
             return (new JsonResponder())->success(['assignment_id' => $assignmentId], 'Assignment berhasil dicabut.');
         }
 
@@ -165,7 +220,9 @@ final class AccessController extends HrdController
             $targetId,
             $roleCode,
             (string) ($input['effective_from'] ?: date('Y-m-d')),
-            (($input['effective_until'] ?? '') !== '') ? (string) $input['effective_until'] : null
+            (($input['effective_until'] ?? '') !== '') ? (string) $input['effective_until'] : null,
+            $this->lockedWorkspace(),
+            $this->assignmentManagementPermission()
         );
 
         return (new JsonResponder())->success(['assignment_id' => $id], 'Role berhasil diberikan kepada akun.');
@@ -173,15 +230,19 @@ final class AccessController extends HrdController
 
     public function ArchiveRole(mixed $request = null, mixed $session = null, mixed $blade = null): array
     {
-        $id = (int) ($this->value($request, 'role_id') ?? $this->value($request, 'id') ?? 0);
-        $this->roleService()->archive($this->actorId($session), $id);
+        $input = $this->input($request);
+        $this->workspace($input['workspace'] ?? null);
+        $id = (int) ($input['role_id'] ?? $input['id'] ?? 0);
+        $this->roleService()->archive($this->actorId($session), $id, $this->managementPermission(), $this->lockedWorkspace());
         return (new JsonResponder())->success(['role_id' => $id], 'Role berhasil diarsipkan.');
     }
 
     public function RestoreRole(mixed $request = null, mixed $session = null, mixed $blade = null): array
     {
-        $id = (int) ($this->value($request, 'role_id') ?? $this->value($request, 'id') ?? 0);
-        $this->roleService()->restore($this->actorId($session), $id);
+        $input = $this->input($request);
+        $this->workspace($input['workspace'] ?? null);
+        $id = (int) ($input['role_id'] ?? $input['id'] ?? 0);
+        $this->roleService()->restore($this->actorId($session), $id, $this->managementPermission(), $this->lockedWorkspace());
         return (new JsonResponder())->success(['role_id' => $id], 'Role berhasil dipulihkan.');
     }
 
@@ -191,12 +252,18 @@ final class AccessController extends HrdController
         $workspace = $this->workspace($input['workspace'] ?? null);
         return (new JsonResponder())->success([
             'workspace' => $workspace,
-            'logs' => (new AccessRepository(DB::con()))->listAudit($workspace, (int) ($input['limit'] ?? 50)),
+            'logs' => $this->lockedWorkspace() === 'cooperative'
+                ? (new AccessRepository(DB::con()))->listCooperativeAudit((int) ($input['limit'] ?? 50))
+                : (new AccessRepository(DB::con()))->listAudit($workspace, (int) ($input['limit'] ?? 50)),
         ], 'Audit akses berhasil dimuat.');
     }
 
     private function roleService(): RoleService
     {
+        if ($this->roleServiceOverride !== null) {
+            return $this->roleServiceOverride;
+        }
+
         $db = DB::con();
         return new RoleService($db, null, new AccessAuditLogger($db));
     }
@@ -207,9 +274,49 @@ final class AccessController extends HrdController
         return new AccountRoleService($db, null, new AccessAuditLogger($db));
     }
 
-    private function workspace(mixed $workspace): string
+    protected function workspace(mixed $workspace): string
     {
+        $lockedWorkspace = $this->lockedWorkspace();
+        $queryWorkspace = $_GET['workspace'] ?? null;
+        if ($lockedWorkspace !== null) {
+            foreach ([$workspace, $queryWorkspace] as $requestedWorkspace) {
+                if ($requestedWorkspace === null) {
+                    continue;
+                }
+                if (!is_string($requestedWorkspace) && !is_numeric($requestedWorkspace)) {
+                    throw new HrAuthorizationException('Konteks akses Koperasi menolak workspace lain.');
+                }
+                $requestedWorkspace = (string) $requestedWorkspace;
+                if (trim($requestedWorkspace) !== '' && $requestedWorkspace !== $lockedWorkspace) {
+                    throw new HrAuthorizationException('Konteks akses Koperasi menolak workspace lain.');
+                }
+            }
+            return $lockedWorkspace;
+        }
+        if ($workspace === null || $workspace === '') {
+            $workspace = $queryWorkspace;
+        }
         return in_array($workspace, ['cooperative', 'hrd'], true) ? (string) $workspace : 'cooperative';
+    }
+
+    protected function lockedWorkspace(): ?string
+    {
+        return null;
+    }
+
+    protected function managementPermission(): string
+    {
+        return 'access.role.manage';
+    }
+
+    protected function assignmentManagementPermission(): string
+    {
+        return 'access.assignment.manage';
+    }
+
+    protected function auditViewPermission(): string
+    {
+        return 'access.audit.view';
     }
 
     private function boolean(mixed $value): bool

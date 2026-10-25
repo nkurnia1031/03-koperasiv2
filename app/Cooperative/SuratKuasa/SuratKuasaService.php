@@ -292,7 +292,9 @@ final class SuratKuasaService
     {
         $campaigns = $this->asObjects($this->connection->run(
             'SELECT c.id,c.meeting_type_id,t.name AS meeting_name,c.campaign_year,c.letter_title,c.letter_body,c.status,c.source,c.created_at,c.updated_at,c.archived_at,
-                    COUNT(DISTINCT m.idAnggota) AS member_total,COUNT(DISTINCT p.id) AS approved_total
+                    COUNT(DISTINCT m.idAnggota) AS member_total,
+                    COUNT(DISTINCT CASE WHEN p.revoked_at IS NULL THEN p.id END) AS approved_total,
+                    COUNT(DISTINCT p.id) AS approval_history_total
              FROM sk_campaigns c JOIN sk_meeting_types t ON t.id=c.meeting_type_id
              LEFT JOIN sk_campaign_members m ON m.campaign_id=c.id
              LEFT JOIN sk_approvals p ON p.campaign_id=c.id
@@ -322,7 +324,7 @@ final class SuratKuasaService
              FROM sk_campaign_members m
              JOIN sk_campaigns c ON c.id=m.campaign_id
              JOIN sk_meeting_types t ON t.id=c.meeting_type_id
-             LEFT JOIN sk_approvals p ON p.campaign_id=c.id AND p.idAnggota=m.idAnggota
+             LEFT JOIN sk_approvals p ON p.campaign_id=c.id AND p.idAnggota=m.idAnggota AND p.revoked_at IS NULL
              WHERE m.idAnggota=?
              ORDER BY c.campaign_year DESC,c.id DESC',
             $memberId
@@ -367,7 +369,7 @@ final class SuratKuasaService
     {
         $row = $this->first($this->connection->run(
             'SELECT COUNT(DISTINCT m.idAnggota) AS total,COUNT(DISTINCT p.idAnggota) AS approved
-             FROM sk_campaign_members m LEFT JOIN sk_approvals p ON p.campaign_id=m.campaign_id AND p.idAnggota=m.idAnggota
+             FROM sk_campaign_members m LEFT JOIN sk_approvals p ON p.campaign_id=m.campaign_id AND p.idAnggota=m.idAnggota AND p.revoked_at IS NULL
              WHERE m.campaign_id=?',
             $campaignId
         ));
@@ -385,7 +387,7 @@ final class SuratKuasaService
             throw new RuntimeException('Riwayat campaign tidak tersedia untuk akun ini.');
         }
 
-        return $this->campaignHistory($campaignId);
+        return $this->campaignHistory($campaignId, true);
     }
 
     /** Admin routes must authorize the caller before using this method. */
@@ -398,15 +400,164 @@ final class SuratKuasaService
         return $this->campaignHistory($campaignId);
     }
 
-    /** @return list<object> */
-    private function campaignHistory(int $campaignId): array
+    /** @return list<array{approval_id:int,approval_no:string,approved_at:string,member_name:string,member_number:string}> */
+    public function approvedMembersForAdmin(int $campaignId): array
     {
-        return $this->asObjects($this->connection->run(
-            'SELECT h.id,h.actor_id,a.nama AS actor_name,h.event_type,h.changes_payload,h.created_at
-             FROM sk_campaign_audits h LEFT JOIN anggota a ON a.idAnggota=h.actor_id
-             WHERE h.campaign_id=? ORDER BY h.created_at ASC,h.id ASC',
+        if ($this->first($this->connection->run('SELECT id FROM sk_campaigns WHERE id=? LIMIT 1', $campaignId)) === null) {
+            throw new \OutOfBoundsException('Campaign tidak ditemukan.');
+        }
+
+        $rows = $this->asObjects($this->connection->run(
+            'SELECT p.id AS approval_id,p.approval_no,p.approved_at,p.member_snapshot,
+                    a.nama AS current_member_name,a.noAnggota AS current_member_number
+             FROM sk_approvals p LEFT JOIN anggota a ON a.idAnggota=p.idAnggota
+             WHERE p.campaign_id=? AND p.revoked_at IS NULL ORDER BY p.approved_at ASC,p.id ASC',
             $campaignId
         ));
+
+        return array_map(static function (object $row): array {
+            $snapshot = self::decodeSnapshot($row->member_snapshot ?? null);
+
+            return [
+                'approval_id' => (int) $row->approval_id,
+                'approval_no' => (string) ($row->approval_no ?? ''),
+                'approved_at' => (string) ($row->approved_at ?? ''),
+                'member_name' => (string) ($snapshot['nama'] ?? $row->current_member_name ?? ''),
+                'member_number' => (string) ($snapshot['noAnggota'] ?? $row->current_member_number ?? ''),
+            ];
+        }, $rows);
+    }
+
+    /** Admin print views must authorize the caller before using this method. @return array<string,mixed> */
+    public function approvedLetterForAdmin(int $approvalId): array
+    {
+        $approval = $this->first($this->connection->run(
+            'SELECT p.id,p.idAnggota,p.approval_no,p.approved_at,p.document_snapshot,p.member_snapshot,p.signature_snapshot,p.is_legacy,
+                    l.snapshot_json AS letterhead_snapshot
+             FROM sk_approvals p
+             LEFT JOIN sk_approval_letterhead_snapshots l ON l.id=p.letterhead_snapshot_id
+             WHERE p.id=? AND p.revoked_at IS NULL LIMIT 1',
+            $approvalId
+        ));
+        if ($approval === null) {
+            throw new \OutOfBoundsException('Persetujuan surat tidak ditemukan.');
+        }
+
+        $document = self::decodeSnapshot($approval->document_snapshot ?? null);
+        $member = self::decodeSnapshot($approval->member_snapshot ?? null);
+        $letterhead = self::decodeSnapshot($approval->letterhead_snapshot ?? null);
+        $isLegacyApproval = (int) ($approval->is_legacy ?? 0) === 1;
+        $document = array_merge(['letter_title' => '', 'letter_body' => ''], $document);
+        $member = array_merge([
+            'idAnggota' => (int) ($approval->idAnggota ?? 0),
+            'nama' => '',
+            'noAnggota' => '',
+            'nomorPekerja' => '',
+            'bagian' => '',
+            'alamat' => '',
+        ], $member);
+        $letterhead = array_merge([
+            'cooperative_name' => '',
+            'address_line' => '',
+            'left_logo' => '',
+            'right_logo' => '',
+        ], $letterhead);
+
+        $letter = [
+            'approval_id' => (int) $approval->id,
+            'approval_no' => (string) ($approval->approval_no ?? $document['approval_no'] ?? ''),
+            'approved_at' => (string) ($approval->approved_at ?? $document['approved_at'] ?? ''),
+            'document' => $document,
+            'member' => $member,
+            'signature' => (string) ($approval->signature_snapshot ?? ''),
+            'letterhead' => $letterhead,
+            'legacy_approval' => $isLegacyApproval,
+        ];
+        $letter['letterhead']['address_lines'] = SuratKuasaLetterheadSnapshotStore::addressLines(
+            (string) ($letter['letterhead']['address_line'] ?? '')
+        );
+        SuratKuasaApprovalSnapshotValidator::assertRenderable($letter);
+
+        return $letter;
+    }
+
+    /** @return list<object> */
+    private function campaignHistory(int $campaignId, bool $forMember = false): array
+    {
+        $visibilityFilter = $forMember ? " AND h.event_type <> 'approval_revoked'" : '';
+        $history = $this->asObjects($this->connection->run(
+            'SELECT h.id,h.actor_id,a.nama AS actor_name,h.event_type,h.changes_payload,h.created_at
+             FROM sk_campaign_audits h LEFT JOIN anggota a ON a.idAnggota=h.actor_id
+             WHERE h.campaign_id=?' . $visibilityFilter . ' ORDER BY h.created_at ASC,h.id ASC',
+            $campaignId
+        ));
+
+        if ($forMember) {
+            return $history;
+        }
+
+        foreach ($history as $entry) {
+            $entry->id = 'audit-' . $entry->id;
+            $entry->event_id = $entry->id;
+            $payload = self::decodeSnapshot($entry->changes_payload ?? null);
+            $approvalId = $payload['fields']['approval_id']['before'] ?? $payload['fields']['approval_id']['after'] ?? null;
+            $entry->related_approval_id = is_numeric($approvalId) ? (int) $approvalId : null;
+        }
+
+        $approvalRows = $this->asObjects($this->connection->run(
+            'SELECT p.id AS approval_id,p.actor_id,a.nama AS actor_name,p.approval_no,p.approved_at,p.revoked_at,p.member_snapshot
+             FROM sk_approvals p LEFT JOIN anggota a ON a.idAnggota=p.actor_id
+             WHERE p.campaign_id=? ORDER BY p.approved_at ASC,p.id ASC',
+            $campaignId
+        ));
+        foreach ($approvalRows as $approval) {
+            $approvalId = (int) $approval->approval_id;
+            $snapshot = self::decodeSnapshot($approval->member_snapshot ?? null);
+            $eventId = 'approval-' . $approvalId;
+            $entry = (object) [
+                'id' => $eventId,
+                'event_id' => $eventId,
+                'approval_id' => $approvalId,
+                'related_approval_id' => $approvalId,
+                'actor_id' => (int) $approval->actor_id,
+                'actor_name' => (string) ($approval->actor_name ?? ''),
+                'event_type' => 'approval_created',
+                'changes_payload' => $this->encode(['fields' => [
+                    'approval_id' => ['before' => null, 'after' => $approvalId],
+                    'approval_no' => ['before' => null, 'after' => (string) $approval->approval_no],
+                    'member_name' => ['before' => null, 'after' => (string) ($snapshot['nama'] ?? 'Nama tidak tersedia')],
+                    'status' => ['before' => null, 'after' => $approval->revoked_at === null ? 'active' : 'revoked'],
+                ]]),
+                'created_at' => (string) $approval->approved_at,
+                'current_status' => $approval->revoked_at === null ? 'active' : 'revoked',
+                'member_name' => (string) ($snapshot['nama'] ?? 'Nama tidak tersedia'),
+            ];
+            $history[] = $entry;
+        }
+
+        usort($history, static function (object $left, object $right): int {
+            $timeOrder = strcmp((string) $left->created_at, (string) $right->created_at);
+            if ($timeOrder !== 0) {
+                return $timeOrder;
+            }
+
+            $leftApprovalId = $left->related_approval_id ?? null;
+            $rightApprovalId = $right->related_approval_id ?? null;
+            if ($leftApprovalId !== null && $rightApprovalId !== null && $leftApprovalId === $rightApprovalId) {
+                $leftPhase = $left->event_type === 'approval_revoked' ? 1 : 0;
+                $rightPhase = $right->event_type === 'approval_revoked' ? 1 : 0;
+                if ($leftPhase !== $rightPhase) {
+                    return $leftPhase <=> $rightPhase;
+                }
+            }
+            if ($leftApprovalId !== null && $rightApprovalId !== null && $leftApprovalId !== $rightApprovalId) {
+                return $leftApprovalId <=> $rightApprovalId;
+            }
+
+            return strcmp((string) $left->event_id, (string) $right->event_id);
+        });
+
+        return $history;
     }
 
     public function objectionNoteForMember(int $campaignId, int $memberId): string
@@ -432,7 +583,7 @@ final class SuratKuasaService
                 throw new RuntimeException('Campaign tidak tersedia untuk persetujuan.');
             }
             $cohortMember = $this->first($this->connection->run(
-                'SELECT status FROM sk_campaign_members WHERE campaign_id=? AND idAnggota=? LIMIT 1 FOR UPDATE',
+                'SELECT status FROM sk_campaign_members WHERE campaign_id=? AND idAnggota=? LIMIT 1' . $this->forUpdateClause(),
                 $campaignId,
                 $memberId
             ));
@@ -444,7 +595,7 @@ final class SuratKuasaService
             }
 
             $member = $this->first($this->connection->run(
-                'SELECT idAnggota,nama,noAnggota,nomorPekerja,bagian,alamat,tandaTangan FROM anggota WHERE idAnggota=? LIMIT 1 FOR UPDATE',
+                'SELECT idAnggota,nama,noAnggota,nomorPekerja,bagian,alamat,tandaTangan FROM anggota WHERE idAnggota=? LIMIT 1' . $this->forUpdateClause(),
                 $memberId
             ));
             if ($member === null) {
@@ -454,6 +605,7 @@ final class SuratKuasaService
             if ($signature === '') {
                 throw new RuntimeException('Tanda tangan belum tersedia pada profil anggota.');
             }
+            $letterheadSnapshotId = (new SuratKuasaLetterheadSnapshotStore($this->connection))->ensureCurrentSnapshot();
 
             $approvedAt = new DateTimeImmutable();
             $timestamp = $approvedAt->format('Y-m-d H:i:s');
@@ -483,7 +635,7 @@ final class SuratKuasaService
             ];
 
             $this->connection->run(
-                'INSERT INTO sk_approvals (campaign_id,idAnggota,approval_no,approved_at,actor_id,document_snapshot,member_snapshot,signature_snapshot,is_legacy,created_at) VALUES (?,?,?,?,?,?,?,?,0,?)',
+                'INSERT INTO sk_approvals (campaign_id,idAnggota,approval_no,approved_at,actor_id,document_snapshot,member_snapshot,signature_snapshot,letterhead_snapshot_id,is_legacy,created_at) VALUES (?,?,?,?,?,?,?,?,?,0,?)',
                 $campaignId,
                 $memberId,
                 $approvalNumber,
@@ -492,6 +644,7 @@ final class SuratKuasaService
                 $this->encode($documentSnapshot),
                 $this->encode($memberSnapshot),
                 $signature,
+                $letterheadSnapshotId,
                 $timestamp
             );
             $this->connection->run(
@@ -505,6 +658,70 @@ final class SuratKuasaService
                 'approved_at' => $timestamp,
                 'document_snapshot' => $documentSnapshot,
                 'member_snapshot' => $memberSnapshot,
+            ];
+        });
+    }
+
+    /** Admin route authorization is handled by the central router before this method is called. */
+    public function revokeApproval(int $campaignId, int $approvalId, int $actorId, string $reason): array
+    {
+        $this->assertAdminAuditActor($actorId);
+        if ($campaignId <= 0 || $approvalId <= 0) {
+            throw new InvalidArgumentException('Campaign atau persetujuan tidak valid.');
+        }
+
+        $reason = trim($reason);
+        if ($reason === '' || mb_strlen($reason) > 1000) {
+            throw new InvalidArgumentException('Alasan pencabutan wajib diisi dan maksimal 1000 karakter.');
+        }
+
+        return (new TransactionManager($this->connection))->run(function () use ($campaignId, $approvalId, $actorId, $reason): array {
+            if ($this->campaignForUpdate($campaignId) === null) {
+                throw new RuntimeException('Campaign tidak ditemukan.');
+            }
+
+            $approval = $this->first($this->connection->run(
+                'SELECT id,idAnggota,approval_no,member_snapshot,revoked_at
+                 FROM sk_approvals WHERE id=? AND campaign_id=? LIMIT 1' . $this->forUpdateClause(),
+                $approvalId,
+                $campaignId
+            ));
+            if ($approval === null) {
+                throw new RuntimeException('Persetujuan tidak ditemukan pada campaign ini.');
+            }
+            if ($approval->revoked_at !== null) {
+                throw new RuntimeException('Persetujuan ini sudah dicabut.');
+            }
+
+            $revokedAt = $this->nowString();
+            $this->connection->run(
+                'UPDATE sk_approvals SET revoked_at=?,revoked_by=?,revocation_reason=? WHERE id=? AND revoked_at IS NULL',
+                $revokedAt,
+                $actorId,
+                $reason,
+                $approvalId
+            );
+            $this->connection->run(
+                "UPDATE sk_campaign_members SET status='pending' WHERE campaign_id=? AND idAnggota=?",
+                $campaignId,
+                (int) $approval->idAnggota
+            );
+
+            $memberSnapshot = self::decodeSnapshot($approval->member_snapshot ?? null);
+            $this->appendAudit($campaignId, $actorId, 'approval_revoked', [
+                'approval_id' => ['before' => $approvalId, 'after' => null],
+                'approval_no' => ['before' => (string) $approval->approval_no, 'after' => null],
+                'member_name' => ['before' => (string) ($memberSnapshot['nama'] ?? ''), 'after' => null],
+                'revocation_reason' => ['before' => null, 'after' => $reason],
+                'status' => ['before' => 'approved', 'after' => 'pending'],
+            ], [], $revokedAt);
+
+            return [
+                'approval_id' => $approvalId,
+                'approval_no' => (string) $approval->approval_no,
+                'revoked_at' => $revokedAt,
+                'revoked_by' => $actorId,
+                'reason' => $reason,
             ];
         });
     }
@@ -526,17 +743,46 @@ final class SuratKuasaService
 
     private function allocateApprovalNumber(int $year, int $month): string
     {
-        $this->connection->run(
-            'INSERT INTO sk_annual_sequences (approval_year,last_serial,updated_at) VALUES (?,0,?) ON DUPLICATE KEY UPDATE approval_year=VALUES(approval_year)',
-            $year,
-            $this->nowString()
-        );
+        if ($this->databaseDriver() === 'sqlite') {
+            $this->connection->run(
+                'INSERT INTO sk_annual_sequences (approval_year,last_serial,updated_at) VALUES (?,0,?) ON CONFLICT(approval_year) DO NOTHING',
+                $year,
+                $this->nowString()
+            );
+        } else {
+            $this->connection->run(
+                'INSERT INTO sk_annual_sequences (approval_year,last_serial,updated_at) VALUES (?,0,?) ON DUPLICATE KEY UPDATE approval_year=VALUES(approval_year)',
+                $year,
+                $this->nowString()
+            );
+        }
         $sequence = $this->first($this->connection->run(
-            'SELECT last_serial FROM sk_annual_sequences WHERE approval_year=? LIMIT 1 FOR UPDATE',
+            'SELECT last_serial FROM sk_annual_sequences WHERE approval_year=? LIMIT 1' . $this->forUpdateClause(),
             $year
         ));
         if ($sequence === null) {
             throw new RuntimeException('Urutan nomor surat tidak dapat dikunci.');
+        }
+
+        $periodSuffix = sprintf('/%02d/%04d', $month, $year);
+        $releasedNumbers = $this->asObjects($this->connection->run(
+            'SELECT DISTINCT released.approval_no
+             FROM sk_approvals released
+             WHERE released.revoked_at IS NOT NULL AND released.approval_no LIKE ?
+               AND NOT EXISTS (
+                   SELECT 1 FROM sk_approvals active
+                   WHERE active.approval_no=released.approval_no AND active.revoked_at IS NULL
+               )',
+            '%' . $periodSuffix
+        ));
+        $availableSerials = [];
+        foreach ($releasedNumbers as $released) {
+            if (preg_match('/^(\d+)\/SK-A\/' . sprintf('%02d', $month) . '\/' . sprintf('%04d', $year) . '$/', (string) $released->approval_no, $matches) === 1) {
+                $availableSerials[] = (int) $matches[1];
+            }
+        }
+        if ($availableSerials !== []) {
+            return sprintf('%03d/SK-A/%02d/%04d', min($availableSerials), $month, $year);
         }
 
         $serial = (int) $sequence->last_serial + 1;
@@ -550,7 +796,7 @@ final class SuratKuasaService
         return sprintf('%03d/SK-A/%02d/%04d', $serial, $month, $year);
     }
 
-    private function appendAudit(int $campaignId, int $actorId, string $eventType, array $changes, array $createdState): void
+    private function appendAudit(int $campaignId, int $actorId, string $eventType, array $changes, array $createdState, ?string $createdAt = null): void
     {
         $payload = $eventType === 'created'
             ? ['after' => $createdState]
@@ -561,16 +807,28 @@ final class SuratKuasaService
             $actorId,
             $eventType,
             $this->encode($payload),
-            $this->nowString()
+            $createdAt ?? $this->nowString()
         );
     }
 
     private function campaignForUpdate(int $campaignId): ?object
     {
         return $this->first($this->connection->run(
-            'SELECT c.*,t.name AS meeting_name FROM sk_campaigns c JOIN sk_meeting_types t ON t.id=c.meeting_type_id WHERE c.id=? LIMIT 1 FOR UPDATE',
+            'SELECT c.*,t.name AS meeting_name FROM sk_campaigns c JOIN sk_meeting_types t ON t.id=c.meeting_type_id WHERE c.id=? LIMIT 1' . $this->forUpdateClause(),
             $campaignId
         ));
+    }
+
+    private function databaseDriver(): string
+    {
+        return method_exists($this->connection, 'getDriver')
+            ? strtolower((string) $this->connection->getDriver())
+            : 'mysql';
+    }
+
+    private function forUpdateClause(): string
+    {
+        return $this->databaseDriver() === 'sqlite' ? '' : ' FOR UPDATE';
     }
 
     private function hasCampaignForType(int $meetingTypeId): bool
@@ -676,6 +934,22 @@ final class SuratKuasaService
         } catch (JsonException $exception) {
             throw new RuntimeException('Snapshot Surat Kuasa tidak dapat disimpan.', 0, $exception);
         }
+    }
+
+    /** @return array<string,mixed> */
+    private static function decodeSnapshot(mixed $snapshot): array
+    {
+        if (!is_string($snapshot) || trim($snapshot) === '') {
+            return [];
+        }
+
+        try {
+            $decoded = json_decode($snapshot, true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            return [];
+        }
+
+        return is_array($decoded) ? $decoded : [];
     }
 
     private function first(array|false $rows): ?object
