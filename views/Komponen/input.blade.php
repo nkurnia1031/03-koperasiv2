@@ -346,7 +346,7 @@
             <div class="form-group col-12 col-lg-12">
                 {{-- col-form-label-sm --}}
                 {{-- form-control-sm --}}
-                <label class=" col-form-label ">{{ $e->label }}</label>
+                <label class=" col-form-label " for="{{ $v }}1">{{ $e->label }}</label>
                 <input type="{{ $e->type }}" {!! $e->red !!} value="{{ $e->val }}"
                     maxlength="{{ $e->max }}" name="input[{{ $v }}]" class="form-control "
                     id="{{ $v }}1" placeholder="{{ $e->label }}"

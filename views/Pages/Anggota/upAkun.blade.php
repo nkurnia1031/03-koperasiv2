@@ -22,6 +22,13 @@
                 <small class="form-text text-muted">Gambar tanda tangan baru jika ingin mengganti tanda tangan lama.</small>
             </div>
         @else
+            @if ($data['sec'] === 'tambahan')
+                <div class="col-12">
+                    <p class="small text-muted mb-3" data-profile-required-note>
+                        Semua kolom pada tab Informasi Tambahan wajib diisi untuk menyimpan profil.
+                    </p>
+                </div>
+            @endif
             @foreach ($data['anggota']->fields->chunk(1) as $v2 => $e2)
                 @include('Komponen.input', [
                     'e2' => $e2,
