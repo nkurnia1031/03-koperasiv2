@@ -230,6 +230,10 @@ class Anggota
                     break;
                 case 'tambahan':
                     $data['anggota']->fields = collect($data['anggota']->fields)->only(['namaIbuKandung', 'namaAhliWaris', 'statusPerkawinan', 'statusTempatTinggal', 'jk', 'agama', 'pendidikan', 'tempatLahir', 'tanggalLahir']);
+                    $motherNameField = $data['anggota']->fields->get('namaIbuKandung');
+                    if ($motherNameField !== null) {
+                        $motherNameField->label = 'Nama Ibu Kandung';
+                    }
 
                     break;
                 case 'tanda_tangan':

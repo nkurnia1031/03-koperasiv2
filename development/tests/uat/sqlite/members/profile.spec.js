@@ -32,9 +32,13 @@ test('cooperative member can update their profile and cannot update another memb
   expect(profileResponse.headers()['content-type'] || '').toContain('text/html');
   expect(await page.locator('body').innerText()).toContain('Update Profil');
   await expect(page.locator('#form-all input[name="key"]')).toHaveValue(String(session.actor_id));
+  await expect(page.locator('[data-profile-required-note]')).toHaveText(
+    'Semua kolom pada tab Informasi Tambahan wajib diisi untuk menyimpan profil.'
+  );
+  const field = page.getByLabel('Nama Ibu Kandung');
+  await expect(field).toHaveAttribute('required', '');
 
   const changedValue = `Synthetic mother ${Date.now()}`;
-  const field = page.locator('[name="input[namaIbuKandung]"]');
   await field.fill(changedValue);
   const invalidControls = await page.locator('#form-all').evaluate(form =>
     [...form.elements].filter(control => !control.checkValidity()).map(control => ({
