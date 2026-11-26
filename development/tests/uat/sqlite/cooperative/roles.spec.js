@@ -114,6 +114,12 @@ for (const roleCode of expectedRoleCodes) {
       const persisted = cooperativeRoleProfileState(roleCode);
       expect(persisted.actor_id).toBe(session.actor_id);
       expect(persisted.namaIbuKandung).toBe(changedValue);
+    } else if (roleCode === 'cooperative_access_manager') {
+      const response = await page.goto('/' + encodeURIComponent(mapping.allowed), { waitUntil: 'domcontentloaded' });
+      expect(response).not.toBeNull();
+      expect(response.status()).toBe(200);
+      expect(response.headers()['content-type'] || '').toContain('text/html');
+      await expect(page.locator('body')).toContainText(/role\s*&\s*akses koperasi|peran\s*&\s*akses koperasi/i);
     } else {
       const response = await page.goto('/' + encodeURIComponent(mapping.allowed), { waitUntil: 'domcontentloaded' });
       expect(response).not.toBeNull();

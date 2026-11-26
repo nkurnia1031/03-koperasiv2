@@ -297,6 +297,12 @@ jobs:
       - name: Generate ephemeral synthetic fixture credentials
         run: node scripts/uat/create-payroll-ci-credentials.cjs
 
+      - name: Generate ephemeral synthetic login signing key
+        run: |
+          key="$(openssl rand -hex 32)"
+          printf 'JWT_KEY=%s\n' "$key" >> "$GITHUB_ENV"
+          unset key
+
       - name: Prepare synthetic letterhead assets for payroll CI
         run: php scripts/uat/PreparePayroll28BCiLetterheadAssets.php create
 

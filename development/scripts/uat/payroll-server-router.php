@@ -28,7 +28,7 @@ try {
     require_once $root . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php';
     foreach ([
         'APP_ENV', 'DB_DRIVER', 'DB_NAME', 'DB_USER', 'DB_PASS', 'DB_HOST', 'DB_PORT',
-        'AUTH_BYPASS_LOGIN_CHALLENGES', 'HRD_DEMO_FIXTURES_ENABLED', 'PAYROLL_UAT_TARGET_SCHEMA',
+        'AUTH_BYPASS_LOGIN_CHALLENGES', 'HRD_DEMO_FIXTURES_ENABLED', 'PAYROLL_UAT_TARGET_SCHEMA', 'JWT_KEY',
     ] as $environmentName) {
         $environmentValue = getenv($environmentName);
         if ($environmentValue !== false) {
