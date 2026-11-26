@@ -32,7 +32,10 @@ final class CooperativeAccessManager extends AbstractMigration
             [self::ROLE_CODE]
         );
         $this->getOutput()?->writeln('[DEBUG-payroll-2501] phase=role_validation');
-        $role = $this->fetchRow('SELECT workspace, is_system FROM hr_roles WHERE code = ?', [self::ROLE_CODE]);
+        $role = $this->query(
+            'SELECT workspace, is_system FROM hr_roles WHERE code = ?',
+            [self::ROLE_CODE]
+        )->fetch();
         if ($role === false || (string) $role['workspace'] !== 'cooperative' || (int) $role['is_system'] !== 1) {
             throw new RuntimeException('Kode role cooperative_access_manager sudah dipakai oleh role yang bukan sistem Koperasi.');
         }
