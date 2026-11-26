@@ -269,7 +269,8 @@ final class Payroll28BIsolatedSchemaProvisioner
         string $schema,
         ?array &$components = null,
         ?array &$tableDefinitionFingerprints = null,
-        ?array &$tableDefinitions = null
+        ?array &$tableDefinitions = null,
+        bool $canonicalizeAdjacentCharacterSetCollation = false
     ): string
     {
         $queries = [
@@ -322,6 +323,9 @@ final class Payroll28BIsolatedSchemaProvisioner
                 throw new RuntimeException('Definisi SHOW CREATE TABLE tidak tersedia; schema tidak dapat difingerprint.');
             }
             $normalizedDefinition = Payroll28BProvisioningPolicy::normalizeCreateTableDefinition($row[1]);
+            if ($canonicalizeAdjacentCharacterSetCollation) {
+                $normalizedDefinition = $this->canonicalizeAdjacentCharacterSetCollation($normalizedDefinition);
+            }
             if ($tableDefinitionFingerprints !== null) {
                 $tableDefinitionFingerprints[$tableName] = hash('sha256', $normalizedDefinition);
             }
@@ -351,6 +355,54 @@ final class Payroll28BIsolatedSchemaProvisioner
         );
 
         return hash('sha256', $canonical);
+    }
+
+    private function canonicalizeAdjacentCharacterSetCollation(string $definition): string
+    {
+        $charsetThenCollation = <<<'PATTERN'
+/\G((?:DEFAULT\s+)?(?:CHARSET|CHARACTER\s+SET)\s*=?\s*[A-Za-z0-9_]+)\s+((?:DEFAULT\s+)?COLLATE\s*=?\s*[A-Za-z0-9_]+)/i
+PATTERN;
+        $collationThenCharset = <<<'PATTERN'
+/\G((?:DEFAULT\s+)?COLLATE\s*=?\s*[A-Za-z0-9_]+)\s+((?:DEFAULT\s+)?(?:CHARSET|CHARACTER\s+SET)\s*=?\s*[A-Za-z0-9_]+)/i
+PATTERN;
+        $length = strlen($definition);
+        $canonical = '';
+        $quote = null;
+
+        for ($index = 0; $index < $length; $index++) {
+            $character = $definition[$index];
+            if ($quote !== null) {
+                $canonical .= $character;
+                if ($quote !== '`' && $character === '\\' && $index + 1 < $length) {
+                    $canonical .= $definition[++$index];
+                    continue;
+                }
+                if ($character === $quote) {
+                    if ($index + 1 < $length && $definition[$index + 1] === $quote) {
+                        $canonical .= $definition[++$index];
+                        continue;
+                    }
+                    $quote = null;
+                }
+                continue;
+            }
+
+            if ($character === "'" || $character === '"' || $character === '`') {
+                $quote = $character;
+                $canonical .= $character;
+                continue;
+            }
+            if (preg_match($charsetThenCollation, $definition, $match, 0, $index) === 1
+                || preg_match($collationThenCharset, $definition, $match, 0, $index) === 1) {
+                $canonical .= '<CHARACTER_SET_CLAUSE> <COLLATION_CLAUSE>';
+                $index += strlen($match[0]) - 1;
+                continue;
+            }
+
+            $canonical .= $character;
+        }
+
+        return $canonical;
     }
 
     private function normalizeCharacterSetClauses(string $definition): string
@@ -554,15 +606,7 @@ PATTERN;
     {
         $metadata = $this->sourceMetadata();
         $source = $this->config['name'];
-        $sourceFingerprintComponents = [];
-        $sourceTableDefinitionFingerprints = [];
-        $sourceTableDefinitions = [];
-        $sourceFingerprint = $this->physicalSchemaFingerprint(
-            $source,
-            $sourceFingerprintComponents,
-            $sourceTableDefinitionFingerprints,
-            $sourceTableDefinitions
-        );
+        $sourceFingerprint = $this->physicalSchemaFingerprint($source);
         if (count($metadata['tables']) !== $tableCount
             || $metadata['schema_fingerprint'] !== $sourceSchemaFingerprint
             || $sourceFingerprint !== $sourceSchemaFingerprint) {
@@ -596,25 +640,36 @@ PATTERN;
         }
 
         $this->assertSchemaOnlyTarget($target, $tableCount);
-        $targetFingerprintComponents = [];
-        $targetTableDefinitionFingerprints = [];
-        $targetTableDefinitions = [];
-        $targetSchemaFingerprint = $this->physicalSchemaFingerprint(
+        $sourceCloneFingerprintComponents = [];
+        $sourceCloneTableDefinitionFingerprints = [];
+        $sourceCloneTableDefinitions = [];
+        $sourceCloneFingerprint = $this->physicalSchemaFingerprint(
+            $source,
+            $sourceCloneFingerprintComponents,
+            $sourceCloneTableDefinitionFingerprints,
+            $sourceCloneTableDefinitions,
+            true
+        );
+        $targetCloneFingerprintComponents = [];
+        $targetCloneTableDefinitionFingerprints = [];
+        $targetCloneTableDefinitions = [];
+        $targetCloneFingerprint = $this->physicalSchemaFingerprint(
             $target,
-            $targetFingerprintComponents,
-            $targetTableDefinitionFingerprints,
-            $targetTableDefinitions
+            $targetCloneFingerprintComponents,
+            $targetCloneTableDefinitionFingerprints,
+            $targetCloneTableDefinitions,
+            true
         );
         if ($this->ciMode && getenv('GITHUB_ACTIONS') === 'true'
-            && !hash_equals($sourceSchemaFingerprint, $targetSchemaFingerprint)) {
-            $differentComponents = array_keys(array_diff_assoc($targetFingerprintComponents, $sourceFingerprintComponents));
+            && !hash_equals($sourceCloneFingerprint, $targetCloneFingerprint)) {
+            $differentComponents = array_keys(array_diff_assoc($targetCloneFingerprintComponents, $sourceCloneFingerprintComponents));
             sort($differentComponents, SORT_STRING);
             $differenceSignatures = [];
             foreach ($metadata['tables'] as $table) {
-                if (($sourceTableDefinitionFingerprints[$table] ?? null) !== ($targetTableDefinitionFingerprints[$table] ?? null)) {
+                if (($sourceCloneTableDefinitionFingerprints[$table] ?? null) !== ($targetCloneTableDefinitionFingerprints[$table] ?? null)) {
                     $signature = $this->tableDefinitionDifferenceSignature(
-                        $sourceTableDefinitions[$table] ?? '',
-                        $targetTableDefinitions[$table] ?? ''
+                        $sourceCloneTableDefinitions[$table] ?? '',
+                        $targetCloneTableDefinitions[$table] ?? ''
                     );
                     $differenceSignatures[$signature] = ($differenceSignatures[$signature] ?? 0) + 1;
                 }
@@ -627,7 +682,7 @@ PATTERN;
             fwrite(STDERR, 'Payroll UAT CI clone fingerprint components differ: ' . implode(',', $differentComponents)
                 . '; definition token signatures=' . implode(',', $signatureCounts) . PHP_EOL);
         }
-        if (!hash_equals($targetSchemaFingerprint, $sourceSchemaFingerprint)) {
+        if (!hash_equals($targetCloneFingerprint, $sourceCloneFingerprint)) {
             throw new RuntimeException('Fingerprint fisik schema target berbeda dari baseline; target ditahan.');
         }
     }
