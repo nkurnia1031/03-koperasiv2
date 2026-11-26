@@ -375,7 +375,13 @@ jobs:
           if [[ ! -r "$server_log" ]]; then
             echo 'payroll_uat_server_failure=diagnostic_unavailable'
           elif grep -Eq 'Uncaught PDOException|SQLSTATE\[[A-Z0-9]+\]' "$server_log"; then
-            echo 'payroll_uat_server_failure=database_exception'
+            sqlstate="$(grep -oE 'SQLSTATE\[[A-Z0-9]+\]' "$server_log" | head -n 1 | sed -E 's/SQLSTATE\[([A-Z0-9]+)\]/\1/' || true)"
+            if [[ "$sqlstate" =~ ^[A-Z0-9]{5}$ ]]; then
+              echo "payroll_uat_server_failure=database_sqlstate_$sqlstate"
+            else
+              echo 'payroll_uat_server_failure=database_exception'
+            fi
+            unset sqlstate
           elif grep -Eq 'Uncaught TypeError' "$server_log"; then
             echo 'payroll_uat_server_failure=php_type_error'
           elif grep -Eq 'Uncaught (RuntimeException|Error|Exception)' "$server_log"; then
