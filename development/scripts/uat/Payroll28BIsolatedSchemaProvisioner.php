@@ -260,8 +260,15 @@ final class Payroll28BIsolatedSchemaProvisioner
         return $this->sourceMetadata;
     }
 
-    /** @param array<string, string>|null $components */
-    private function physicalSchemaFingerprint(string $schema, ?array &$components = null): string
+    /**
+     * @param array<string, string>|null $components
+     * @param array<string, string>|null $tableDefinitionFingerprints
+     */
+    private function physicalSchemaFingerprint(
+        string $schema,
+        ?array &$components = null,
+        ?array &$tableDefinitionFingerprints = null
+    ): string
     {
         $queries = [
             'schema' => [
@@ -312,9 +319,13 @@ final class Payroll28BIsolatedSchemaProvisioner
             if (!is_array($row) || !isset($row[1]) || !is_string($row[1]) || $row[1] === '') {
                 throw new RuntimeException('Definisi SHOW CREATE TABLE tidak tersedia; schema tidak dapat difingerprint.');
             }
+            $normalizedDefinition = Payroll28BProvisioningPolicy::normalizeCreateTableDefinition($row[1]);
+            if ($tableDefinitionFingerprints !== null) {
+                $tableDefinitionFingerprints[$tableName] = hash('sha256', $normalizedDefinition);
+            }
             $tableDefinitions[] = [
                 'table' => $tableName,
-                'definition' => Payroll28BProvisioningPolicy::normalizeCreateTableDefinition($row[1]),
+                'definition' => $normalizedDefinition,
             ];
         }
         $metadata['create_table_definitions'] = $tableDefinitions;
@@ -440,7 +451,12 @@ final class Payroll28BIsolatedSchemaProvisioner
         $metadata = $this->sourceMetadata();
         $source = $this->config['name'];
         $sourceFingerprintComponents = [];
-        $sourceFingerprint = $this->physicalSchemaFingerprint($source, $sourceFingerprintComponents);
+        $sourceTableDefinitionFingerprints = [];
+        $sourceFingerprint = $this->physicalSchemaFingerprint(
+            $source,
+            $sourceFingerprintComponents,
+            $sourceTableDefinitionFingerprints
+        );
         if (count($metadata['tables']) !== $tableCount
             || $metadata['schema_fingerprint'] !== $sourceSchemaFingerprint
             || $sourceFingerprint !== $sourceSchemaFingerprint) {
@@ -475,12 +491,24 @@ final class Payroll28BIsolatedSchemaProvisioner
 
         $this->assertSchemaOnlyTarget($target, $tableCount);
         $targetFingerprintComponents = [];
-        $targetSchemaFingerprint = $this->physicalSchemaFingerprint($target, $targetFingerprintComponents);
+        $targetTableDefinitionFingerprints = [];
+        $targetSchemaFingerprint = $this->physicalSchemaFingerprint(
+            $target,
+            $targetFingerprintComponents,
+            $targetTableDefinitionFingerprints
+        );
         if ($this->ciMode && getenv('GITHUB_ACTIONS') === 'true'
             && !hash_equals($sourceSchemaFingerprint, $targetSchemaFingerprint)) {
             $differentComponents = array_keys(array_diff_assoc($targetFingerprintComponents, $sourceFingerprintComponents));
             sort($differentComponents, SORT_STRING);
-            fwrite(STDERR, 'Payroll UAT CI clone fingerprint components differ: ' . implode(',', $differentComponents) . PHP_EOL);
+            $differentDefinitionIndexes = [];
+            foreach ($metadata['tables'] as $index => $table) {
+                if (($sourceTableDefinitionFingerprints[$table] ?? null) !== ($targetTableDefinitionFingerprints[$table] ?? null)) {
+                    $differentDefinitionIndexes[] = (string) $index;
+                }
+            }
+            fwrite(STDERR, 'Payroll UAT CI clone fingerprint components differ: ' . implode(',', $differentComponents)
+                . '; definition slots=' . implode(',', $differentDefinitionIndexes) . PHP_EOL);
         }
         if (!hash_equals($targetSchemaFingerprint, $sourceSchemaFingerprint)) {
             throw new RuntimeException('Fingerprint fisik schema target berbeda dari baseline; target ditahan.');
