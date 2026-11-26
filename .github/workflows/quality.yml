@@ -368,6 +368,30 @@ jobs:
             kill "$(cat "$RUNNER_TEMP/payroll-uat-server.pid")" 2>/dev/null || true
           fi
 
+      - name: Summarize payroll UAT server failure safely
+        if: failure()
+        run: |
+          server_log="$RUNNER_TEMP/payroll-uat-server.log"
+          if [[ ! -r "$server_log" ]]; then
+            echo 'payroll_uat_server_failure=diagnostic_unavailable'
+          elif grep -Eq 'Uncaught PDOException|SQLSTATE\[[A-Z0-9]+\]' "$server_log"; then
+            echo 'payroll_uat_server_failure=database_exception'
+          elif grep -Eq 'Uncaught TypeError' "$server_log"; then
+            echo 'payroll_uat_server_failure=php_type_error'
+          elif grep -Eq 'Uncaught (RuntimeException|Error|Exception)' "$server_log"; then
+            echo 'payroll_uat_server_failure=php_exception'
+          elif grep -Eq 'PHP (Warning|Notice|Deprecated):' "$server_log"; then
+            echo 'payroll_uat_server_failure=php_diagnostic'
+          elif grep -q 'PHP Fatal error:' "$server_log"; then
+            echo 'payroll_uat_server_failure=php_fatal'
+          else
+            echo 'payroll_uat_server_failure=unclassified'
+          fi
+
+      - name: Remove payroll UAT server diagnostics
+        if: always()
+        run: rm -f "$RUNNER_TEMP/payroll-uat-server.log" "$RUNNER_TEMP/payroll-uat-server.pid"
+
       - name: Remove synthetic letterhead assets
         if: always()
         run: php scripts/uat/PreparePayroll28BCiLetterheadAssets.php cleanup
