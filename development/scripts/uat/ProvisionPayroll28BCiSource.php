@@ -14,12 +14,15 @@ const PAYROLL_CI_PRE_IMPORT_VERSION = '20261010010000';
 $stagingDirectory = null;
 $workbookPath = null;
 $failed = false;
+$phase = 'validate CI database environment';
 
 try {
     assertPayrollCiSourceEnvironment();
+    $phase = 'create private staging directory';
     $stagingDirectory = createPayrollCiStagingDirectory();
     configurePayrollCiStaging($stagingDirectory);
 
+    $phase = 'connect to the disposable MySQL service';
     $host = (string) getenv('DB_HOST');
     $port = (int) (getenv('DB_PORT') ?: 3306);
     $user = (string) getenv('DB_USER');
@@ -37,6 +40,7 @@ try {
         throw new RuntimeException('Schema source CI sudah ada; runner harus memakai service database baru.');
     }
 
+    $phase = 'create disposable payroll source schema';
     $server->exec('CREATE DATABASE `payroll_ci_source` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
     $source = new PDO(
         "mysql:host={$host};port={$port};dbname=" . PAYROLL_CI_SOURCE_SCHEMA . ';charset=utf8mb4',
@@ -44,18 +48,33 @@ try {
         $password,
         [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false]
     );
+    $phase = 'create synthetic legacy schema';
     createLegacySchemaBaseline($source);
+    $phase = 'migrate synthetic schema to pre-import version';
     runBaselineMigrations(PAYROLL_CI_PRE_IMPORT_VERSION);
 
+    $phase = 'generate synthetic import workbook';
     $bootstrapWorkerNumber = 'UAT-CI-BOOTSTRAP-' . strtoupper(bin2hex(random_bytes(8)));
     $workbookPath = createSyntheticPayrollBootstrapWorkbook($stagingDirectory, $bootstrapWorkerNumber);
+    $phase = 'stage synthetic import workbook';
     stageSyntheticPayrollImport($workbookPath, $stagingDirectory);
+    $phase = 'migrate to pinned payroll source baseline';
     runBaselineMigrations(Payroll28BProvisioningPolicy::SOURCE_BASELINE_VERSION);
+    $phase = 'verify synthetic payroll source baseline';
     verifySyntheticPayrollCiSource($source, $bootstrapWorkerNumber);
 
     fwrite(STDOUT, "Synthetic payroll CI source baseline siap pada versi migration terverifikasi; tidak ada payroll period atau payroll run.");
     fwrite(STDOUT, PHP_EOL);
-} catch (Throwable) {
+} catch (Throwable $exception) {
+    if (getenv('GITHUB_ACTIONS') === 'true' && getenv('PAYROLL_UAT_CI') === '1') {
+        $cause = get_debug_type($exception);
+        $code = $exception instanceof PDOException ? (string) $exception->getCode() : 'non-pdo';
+        $exceptionCode = $exception->getCode();
+        if (!$exception instanceof PDOException && is_int($exceptionCode) && $exceptionCode >= 1 && $exceptionCode <= 127) {
+            $code = 'process-' . $exceptionCode;
+        }
+        fwrite(STDERR, 'Payroll CI bootstrap diagnostic: phase=' . $phase . '; cause=' . $cause . '; code=' . $code . PHP_EOL);
+    }
     fwrite(STDERR, "Bootstrap schema payroll CI berhenti aman. Service database runner dibuang saat job berakhir.\n");
     $failed = true;
 } finally {
@@ -355,8 +374,10 @@ function runPayrollCiCurl(array $command): string
     stream_get_contents($pipes[2]);
     fclose($pipes[1]);
     fclose($pipes[2]);
-    if (proc_close($process) !== 0 || !is_string($response)) {
-        throw new RuntimeException('Permintaan staging sintetis CI gagal.');
+    $exitCode = proc_close($process);
+    if ($exitCode !== 0 || !is_string($response)) {
+        $safeCode = is_int($exitCode) && $exitCode >= 1 && $exitCode <= 127 ? $exitCode : 0;
+        throw new RuntimeException('Permintaan staging sintetis CI gagal.', $safeCode);
     }
 
     return $response;
