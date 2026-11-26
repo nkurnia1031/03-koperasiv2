@@ -399,34 +399,57 @@ final class Payroll28BIsolatedSchemaProvisioner
         return $normalized;
     }
 
-    private function guessTableDefinitionDifferenceCategory(string $source, string $target): string
+    /** @return list<array{value:string,type:string,keyword:?string}> */
+    private function tableDefinitionTokens(string $definition): array
+    {
+        $pattern = <<<'PATTERN'
+/`(?:``|[^`])*`|'(?:''|\\.|[^'])*'|"(?:""|\\.|[^"])*"|[A-Za-z_][A-Za-z0-9_$]*|\d+(?:\.\d+)?|[^\s]/s
+PATTERN;
+        preg_match_all($pattern, $definition, $matches);
+
+        $keywords = [
+            'AUTO_INCREMENT', 'CHARACTER', 'CHARSET', 'CHECK', 'COLLATE', 'COMMENT', 'CONSTRAINT',
+            'DEFAULT', 'DELETE', 'ENGINE', 'FOREIGN', 'GENERATED', 'INDEX', 'KEY', 'NOT', 'NULL',
+            'ON', 'PRIMARY', 'REFERENCES', 'ROW_FORMAT', 'UNIQUE', 'UPDATE',
+        ];
+        $tokens = [];
+        foreach ($matches[0] as $value) {
+            $firstCharacter = $value[0];
+            $keyword = strtoupper($value);
+            $tokens[] = [
+                'value' => $value,
+                'type' => $firstCharacter === '`' ? 'quoted_identifier'
+                    : (($firstCharacter === "'" || $firstCharacter === '"') ? 'string_literal'
+                        : (ctype_digit($firstCharacter) ? 'number'
+                            : (preg_match('/^[A-Za-z_]/', $value) === 1 ? 'word' : 'symbol'))),
+                'keyword' => in_array($keyword, $keywords, true) ? strtolower($keyword) : null,
+            ];
+        }
+
+        return $tokens;
+    }
+
+    private function tableDefinitionDifferenceSignature(string $source, string $target): string
     {
         if ($this->normalizeCharacterSetClauses($source) === $this->normalizeCharacterSetClauses($target)) {
             return 'character_set_or_collation_clause';
         }
 
-        $commonLength = min(strlen($source), strlen($target));
+        $sourceTokens = $this->tableDefinitionTokens($source);
+        $targetTokens = $this->tableDefinitionTokens($target);
+        $commonLength = min(count($sourceTokens), count($targetTokens));
         $offset = 0;
-        while ($offset < $commonLength && $source[$offset] === $target[$offset]) {
+        while ($offset < $commonLength && $sourceTokens[$offset]['value'] === $targetTokens[$offset]['value']) {
             $offset++;
         }
-        $context = substr($source, max(0, $offset - 48), 96)
-            . ' ' . substr($target, max(0, $offset - 48), 96);
+        $sourceToken = $sourceTokens[$offset] ?? null;
+        $targetToken = $targetTokens[$offset] ?? null;
+        $sourceKeyword = $sourceToken['keyword'] ?? null;
+        $targetKeyword = $targetToken['keyword'] ?? null;
+        $sourceType = $sourceKeyword !== null ? 'keyword_' . $sourceKeyword : ($sourceToken['type'] ?? 'end');
+        $targetType = $targetKeyword !== null ? 'keyword_' . $targetKeyword : ($targetToken['type'] ?? 'end');
 
-        if (preg_match('/\bCHECK\b/i', $context) === 1) {
-            return 'check_clause';
-        }
-        if (preg_match('/\b(CONSTRAINT|FOREIGN\s+KEY)\b/i', $context) === 1) {
-            return 'constraint_clause';
-        }
-        if (preg_match('/\b(ENGINE|ROW_FORMAT|COMMENT)\b/i', $context) === 1) {
-            return 'table_option';
-        }
-        if (preg_match('/\b(DEFAULT|GENERATED)\b/i', $context) === 1) {
-            return 'column_default_or_generation';
-        }
-
-        return 'other_definition';
+        return 'token_' . $sourceType . '_to_' . $targetType;
     }
 
     /** @return list<string> */
@@ -586,23 +609,23 @@ final class Payroll28BIsolatedSchemaProvisioner
             && !hash_equals($sourceSchemaFingerprint, $targetSchemaFingerprint)) {
             $differentComponents = array_keys(array_diff_assoc($targetFingerprintComponents, $sourceFingerprintComponents));
             sort($differentComponents, SORT_STRING);
-            $differenceCategories = [];
+            $differenceSignatures = [];
             foreach ($metadata['tables'] as $table) {
                 if (($sourceTableDefinitionFingerprints[$table] ?? null) !== ($targetTableDefinitionFingerprints[$table] ?? null)) {
-                    $category = $this->guessTableDefinitionDifferenceCategory(
+                    $signature = $this->tableDefinitionDifferenceSignature(
                         $sourceTableDefinitions[$table] ?? '',
                         $targetTableDefinitions[$table] ?? ''
                     );
-                    $differenceCategories[$category] = ($differenceCategories[$category] ?? 0) + 1;
+                    $differenceSignatures[$signature] = ($differenceSignatures[$signature] ?? 0) + 1;
                 }
             }
-            ksort($differenceCategories, SORT_STRING);
-            $categoryCounts = [];
-            foreach ($differenceCategories as $category => $count) {
-                $categoryCounts[] = $category . ':' . $count;
+            ksort($differenceSignatures, SORT_STRING);
+            $signatureCounts = [];
+            foreach ($differenceSignatures as $signature => $count) {
+                $signatureCounts[] = $signature . ':' . $count;
             }
             fwrite(STDERR, 'Payroll UAT CI clone fingerprint components differ: ' . implode(',', $differentComponents)
-                . '; heuristic definition categories=' . implode(',', $categoryCounts) . PHP_EOL);
+                . '; definition token signatures=' . implode(',', $signatureCounts) . PHP_EOL);
         }
         if (!hash_equals($targetSchemaFingerprint, $sourceSchemaFingerprint)) {
             throw new RuntimeException('Fingerprint fisik schema target berbeda dari baseline; target ditahan.');
