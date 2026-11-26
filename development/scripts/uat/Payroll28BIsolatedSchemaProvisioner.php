@@ -225,9 +225,9 @@ final class Payroll28BIsolatedSchemaProvisioner
         $sourceLatest = $sourceVersions === [] ? '' : max($sourceVersions);
         Payroll28BProvisioningPolicy::validateMigrationBaseline($sourceLatest, $sourceVersions, $versions);
         $this->assertForeignKeysAreLocal($source, $tableNames);
-        $roleCodes = $this->requiredRouterRoleCodes();
+        $roleCodes = $this->requiredProvisioningRoleCodes();
         if (array_diff($roleCodes, array_keys(self::ROLE_CATALOG)) !== []) {
-            throw new RuntimeException('Registry role baru belum memiliki definisi scope UAT 28B.');
+            throw new RuntimeException('Registry atau fixture role belum memiliki definisi scope UAT 28B.');
         }
 
         $schema = $this->fetchRow(
@@ -633,6 +633,18 @@ PATTERN;
         return array_values(array_unique(array_map('strval', $codes)));
     }
 
+    /** @return list<string> */
+    private function requiredProvisioningRoleCodes(): array
+    {
+        return array_values(array_unique(array_map(
+            'strval',
+            array_merge(
+                $this->requiredRouterRoleCodes(),
+                Payroll28BProvisioningPolicy::fixtureContract()['roles']
+            )
+        )));
+    }
+
     private function schemaExists(string $schema): bool
     {
         return (int) $this->fetchValue('SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME=?', [$schema]) > 0;
@@ -794,7 +806,7 @@ PATTERN;
         $insert = $connection->prepare(
             'INSERT INTO hr_roles (code,name,workspace,is_system,is_active,deleted_at) VALUES (?,?,?,?,1,NULL)'
         );
-        foreach ($this->requiredRouterRoleCodes() as $code) {
+        foreach ($this->requiredProvisioningRoleCodes() as $code) {
             $definition = self::ROLE_CATALOG[$code] ?? null;
             if (!is_array($definition)) {
                 throw new RuntimeException('Registry role berubah setelah preflight; target tidak dapat dimigrasi.');
