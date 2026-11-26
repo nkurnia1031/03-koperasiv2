@@ -21,7 +21,51 @@ final class DatabaseConnectionTest extends TestCase
         ]);
 
         self::assertSame('mysql', $config->driver);
-        self::assertSame('mysql:host=localhost;dbname=cooperative_test;charset=utf8mb4', $config->dsn);
+        self::assertSame('mysql:host=localhost;port=3306;dbname=cooperative_test;charset=utf8mb4', $config->dsn);
+    }
+
+    public function test_mysql_uses_the_configured_host_and_port(): void
+    {
+        $config = DatabaseConfig::fromEnvironment([
+            'DB_HOST' => '127.0.0.1',
+            'DB_PORT' => '3307',
+            'DB_NAME' => 'cooperative_test',
+            'DB_USER' => 'synthetic-user',
+            'DB_PASS' => 'synthetic-password',
+        ]);
+
+        self::assertSame('mysql:host=127.0.0.1;port=3307;dbname=cooperative_test;charset=utf8mb4', $config->dsn);
+    }
+
+    public function test_mysql_defaults_blank_host_and_port_to_the_legacy_connection_values(): void
+    {
+        $config = DatabaseConfig::fromEnvironment([
+            'DB_HOST' => '',
+            'DB_PORT' => '',
+            'DB_NAME' => 'cooperative_test',
+        ]);
+
+        self::assertSame('mysql:host=localhost;port=3306;dbname=cooperative_test;charset=utf8mb4', $config->dsn);
+    }
+
+    public function test_mysql_rejects_a_host_that_can_inject_dsn_options(): void
+    {
+        $this->expectException(\RuntimeException::class);
+
+        DatabaseConfig::fromEnvironment([
+            'DB_HOST' => 'localhost;dbname=unexpected',
+            'DB_NAME' => 'cooperative_test',
+        ]);
+    }
+
+    public function test_mysql_rejects_an_invalid_port(): void
+    {
+        $this->expectException(\RuntimeException::class);
+
+        DatabaseConfig::fromEnvironment([
+            'DB_PORT' => '3306;unix_socket=/tmp/mysql.sock',
+            'DB_NAME' => 'cooperative_test',
+        ]);
     }
 
     public function test_sqlite_is_rejected_outside_the_testing_environment(): void
