@@ -1,8 +1,10 @@
 # 22A - Kamus Kasus, Matriks Keputusan, dan Crosscheck Payroll
 
-Status tahap: **DONE untuk audit dan keputusan desain**. Nilai tarif, batas waktu,
-perlakuan pajak/BPJS, dan jumlah reviewer yang masih memerlukan keputusan bisnis ditandai
-`UAT_PENDING`. Dokumen ini tidak mengubah source, schema, permission, atau data payroll.
+Status tahap: **DONE untuk audit awal**. Status awal keputusan bisnis dicatat sebagai
+`UAT_PENDING`; lihat addendum 2026-11-26 untuk keputusan terbaru yang masih berupa draft.
+Dokumen ini tidak mengubah source, schema, permission, atau data payroll.
+
+> Keputusan bisnis terbaru untuk rancangan produksi ada pada [addendum 2026-11-26](#addendum-keputusan-produksi-dan-pembayaran-manual-draft-2026-11-26). Addendum itu menandai keputusan yang berubah dari default historis; bukti test lama tetap historis dan tidak menjadi bukti kesiapan produksi.
 
 ## Tujuan dan batas aman
 
@@ -102,7 +104,10 @@ carry-forward dicatat sebagai `UAT_PENDING` pada bagian berikut.
 | Net draft negatif | Preview menampilkan warning; finalisasi tetap ditolak. |
 | Pencipta mencoba approve record sendiri | Request ditolak sebagai authorization/conflict, meskipun actor mempunyai permission review. |
 
-## Keputusan UAT yang belum dikunci
+## Keputusan UAT yang belum dikunci pada audit awal
+
+Tabel berikut merekam status pada saat audit awal. Keputusan terbaru yang mengganti default
+atau menyelesaikan item tersebut dicatat pada addendum 2026-11-26.
 
 | ID | Keputusan yang diperlukan | Default aman sebelum UAT |
 | --- | --- | --- |
@@ -124,4 +129,71 @@ carry-forward dicatat sebagai `UAT_PENDING` pada bagian berikut.
    setelah lock, dan nominal yang tidak valid.
 4. Jangan menambahkan formula pajak/BPJS pada migration. 22C membaca adjustment accepted dan
    policy snapshot melalui calculator yang sudah ada.
+
+## Addendum keputusan produksi dan pembayaran manual — draft 2026-11-26
+
+Status: **DRAFT**. Scope dan keputusan di bawah dikonfirmasi pengguna dalam wawancara Ask
+Matt; dokumen ini menunggu review artefak. Ini keputusan bisnis untuk rancangan berikutnya,
+bukan klaim bahwa kode, migration, UAT produksi, atau finalisasi sudah tersedia/diaktifkan.
+Sampai draft ini direview dan dimasukkan ke kontrak implementasi yang disetujui, keputusan
+terdahulu tetap menjadi kontrak aktif untuk runtime.
+
+### Cakupan yang disepakati
+
+- Rancangan mencakup hitung payroll untuk slip dan gross-up, persetujuan, finalisasi, slip
+  karyawan, dan pembayaran bank manual.
+- PPh21 mengikuti aturan pajak resmi yang berlaku. HR/Keuangan menyetujui sumber dan setiap
+  perubahan parameter bertanggal efektif; tidak ada override pajak internal sebagai angka
+  bebas. BPJS tetap nominal komponen manual per karyawan.
+- Dokumen pajak dan rekonsiliasi PPh21 akhir tahun berada di luar cakupan saat ini dan dapat
+  dirancang pada tahap terpisah.
+- Pembayaran dijalankan di bank di luar aplikasi. Aplikasi menyediakan ekspor CSV/XLSX
+  untuk Bendahara dengan permission sensitif, lalu mencatat hasil per karyawan sebagai
+  `paid` atau `unpaid`, nominal, tanggal aktual, referensi transaksi, dan bukti.
+- Tidak ada batas tanggal atau cutoff sistem yang tetap. Tanggal pembayaran aktual tetap
+  dicatat per karyawan; tanggal 25 tidak menjadi deadline aplikasi.
+- Slip revisi final tersedia untuk karyawan setelah Pimpinan menyetujui revisi, dengan
+  status pembayaran ditampilkan terpisah.
+- Dokumen payroll disimpan permanen di aplikasi. Admin/Bendahara mengakses dokumen sensitif
+  sesuai permission; Pimpinan/Auditor read-only; karyawan hanya melihat slip final miliknya.
+  Payload audit menyimpan referensi bukti, bukan salinan isi file.
+
+### Koreksi, persetujuan, dan revisi
+
+- Koreksi menit dibayar dapat melebihi target periode bila memperbaiki waktu kerja terjadwal
+  yang terbukti. Catatan wajib berisi tanggal, jumlah menit, alasan, dan konfirmasi atasan;
+  Bendahara memutus koreksi tersebut. Lembur tetap berasal dari sumber lembur yang disetujui
+  dan tidak boleh dihitung ulang sebagai menit dibayar.
+- Bendahara memutus koreksi, termasuk koreksi yang dibuat Bendahara sendiri. Keputusan
+  koreksi tidak memerlukan approval koreksi kedua; seluruh actor, alasan, nilai sebelum/
+  sesudah, dan bukti tetap tercatat. Pimpinan tetap menyetujui payroll keseluruhan sebelum
+  finalisasi.
+- Koreksi atas payroll final membuat revisi baru pada periode yang sama. Revisi final lama
+  tetap read-only; revisi baru memerlukan persetujuan Pimpinan.
+- Jika revisi terjadi setelah transfer, nominal selisih lebih dibayar atau pengembalian
+  dicatat dan diselesaikan manual pada periode yang sama. Koreksi tidak dibawa ke periode
+  berikutnya.
+- Koreksi tidak mengubah absensi, lembur, cuti, dinas, transaksi sumber, audit, atau revisi
+  final terdahulu.
+
+### Keputusan yang berubah dari default historis
+
+| Keputusan lama / default audit | Keputusan draft 2026-11-26 |
+| --- | --- |
+| Menit dibayar tidak boleh melewati target; self-approval adjustment dilarang. | Menit dapat melebihi target untuk waktu kerja terjadwal yang terbukti; Bendahara memutus tanpa approval koreksi kedua, sementara Pimpinan tetap menyetujui payroll final. |
+| Koreksi pasca-final menunggu pilihan reversal atau carry-forward; final tidak diubah. | Buat revisi baru di periode yang sama, simpan final terdahulu read-only, dan selesaikan selisih pembayaran pada periode yang sama. |
+| Simpan referensi bukti saja dan tidak menyalin dokumen pribadi ke payload audit. | Dokumen payroll asli disimpan permanen di storage aplikasi dengan akses terbatas; audit tetap hanya menyimpan referensi. |
+| Tenggat dan cutoff configurable per periode. | Tidak ada deadline/cutoff sistem tetap; tanggal aktual dicatat. |
+| PPh21/BPJS dibahas sebagai policy efektif. | PPh21 memakai aturan resmi dengan sumber/perubahan disetujui HR/Keuangan; BPJS nominal manual; dokumen pajak akhir tahun belum termasuk. |
+
+Keputusan sumber pajak mengikuti rujukan resmi seperti [PMK 168 Tahun 2023 pada
+DJP](https://pajak.go.id/id/peraturan/xlNYQtbpPd). Rujukan dan parameter yang berlaku untuk
+setiap masa pajak harus dikonfirmasi HR/Keuangan sebelum dipakai untuk payroll produksi.
+
+### Status dan prasyarat berikutnya
+
+Addendum ini menyelesaikan pertanyaan bisnis 22A untuk scope di atas. Rancangan tetap
+**NO-GO untuk penggunaan produksi** sampai implementasi yang disetujui, UAT role-valid,
+backup/restore, rekonsiliasi parallel run, dan persetujuan HR/Keuangan atas aturan pajak
+memiliki bukti. `finalization_enabled` tetap `false` sampai gate release tersebut terpenuhi.
 
