@@ -124,7 +124,7 @@ jobs:
           retention-days: 7
 
   payroll-uat:
-    name: Payroll 28B UAT (MySQL disposable)
+    name: Payroll 28B → 28C UAT (MySQL disposable)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     services:
@@ -218,10 +218,34 @@ jobs:
         env:
           CI: true
 
+      - name: Prepare synthetic payroll 28C draft and historical slip
+        run: php scripts/uat/PreparePayroll28CUatFixture.php --operation=prepare
+
+      - name: Create isolated 28C Admin, Bendahara, and employee-denied sessions
+        run: node scripts/uat/create-payroll-ci-auth-states.cjs
+        env:
+          PAYROLL_UAT_AUTH_SCOPE: 28c
+          PAYROLL_UAT_ADMIN_AUTH_FILE: tests/browser/.auth/payroll-28c-admin.json
+          PAYROLL_UAT_BENDAHARA_AUTH_FILE: tests/browser/.auth/payroll-28c-bendahara.json
+          PAYROLL_UAT_DENIED_AUTH_FILE: tests/browser/.auth/payroll-28c-employee-denied.json
+
+      - name: Run payroll 28C Playwright UAT
+        run: npm run uat:playwright -- --grep=@28c
+        env:
+          CI: true
+          PAYROLL_UAT_AUTH_SCOPE: 28c
+          PAYROLL_UAT_ADMIN_AUTH_FILE: tests/browser/.auth/payroll-28c-admin.json
+          PAYROLL_UAT_BENDAHARA_AUTH_FILE: tests/browser/.auth/payroll-28c-bendahara.json
+          PAYROLL_UAT_DENIED_AUTH_FILE: tests/browser/.auth/payroll-28c-employee-denied.json
+
+      - name: Verify payroll 28C leaves draft and historical snapshots unchanged
+        run: php scripts/uat/PreparePayroll28CUatFixture.php --operation=verify
+
       - name: Remove generated payroll UAT sessions and reports
         if: always()
         run: |
           rm -f tests/browser/.auth/admin.json tests/browser/.auth/payroll-28b-bendahara.json tests/browser/.auth/payroll-28b-employee-denied.json
+          rm -f tests/browser/.auth/payroll-28c-admin.json tests/browser/.auth/payroll-28c-bendahara.json tests/browser/.auth/payroll-28c-employee-denied.json
           rm -rf test-results/uat-playwright playwright-report/uat-playwright
           if [ -s "$RUNNER_TEMP/payroll-uat-server.pid" ]; then
             kill "$(cat "$RUNNER_TEMP/payroll-uat-server.pid")" 2>/dev/null || true

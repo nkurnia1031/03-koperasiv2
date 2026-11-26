@@ -8,24 +8,38 @@ const { loginWithCredentials } = require('../../tests/browser/helpers/session');
 const developmentRoot = fs.realpathSync(path.resolve(__dirname, '../..'));
 const authRoot = path.join(developmentRoot, 'tests', 'browser', '.auth');
 const baseUrl = process.env.E2E_BASE_URL;
+const authScope = process.env.PAYROLL_UAT_AUTH_SCOPE || '28b';
+const stateFilesByScope = {
+  '28b': {
+    admin: 'admin.json',
+    bendahara: 'payroll-28b-bendahara.json',
+    denied: 'payroll-28b-employee-denied.json'
+  },
+  '28c': {
+    admin: 'payroll-28c-admin.json',
+    bendahara: 'payroll-28c-bendahara.json',
+    denied: 'payroll-28c-employee-denied.json'
+  }
+};
+const stateFiles = stateFilesByScope[authScope];
 const identities = [
   {
     username: process.env.PAYROLL_UAT_ADMIN_LOGIN,
     password: process.env.PAYROLL_UAT_ADMIN_PASSWORD,
     environmentPath: 'PAYROLL_UAT_ADMIN_AUTH_FILE',
-    file: 'admin.json'
+    file: stateFiles?.admin
   },
   {
     username: process.env.PAYROLL_UAT_BENDAHARA_LOGIN,
     password: process.env.PAYROLL_UAT_BENDAHARA_PASSWORD,
     environmentPath: 'PAYROLL_UAT_BENDAHARA_AUTH_FILE',
-    file: 'payroll-28b-bendahara.json'
+    file: stateFiles?.bendahara
   },
   {
     username: 'UAT-EMP-EMPLOYEE',
     password: process.env.PAYROLL_UAT_EMPLOYEE_PASSWORD,
     environmentPath: 'PAYROLL_UAT_DENIED_AUTH_FILE',
-    file: 'payroll-28b-employee-denied.json'
+    file: stateFiles?.denied
   }
 ];
 
@@ -44,6 +58,7 @@ try {
 if (process.env.GITHUB_ACTIONS !== 'true' || process.env.PAYROLL_UAT_CI !== '1') {
   throw new Error('Payroll UAT auth states can only be created by the GitHub Actions fixture job.');
 }
+if (!stateFiles) throw new Error('Payroll UAT auth-state scope is not an approved fixture.');
 if (
   !parsedBaseUrl ||
   parsedBaseUrl.protocol !== 'http:' ||
@@ -54,7 +69,7 @@ if (
 }
 for (const identity of identities) {
   if (!identity.username || !identity.password) throw new Error('A generated synthetic payroll identity is missing.');
-  if (process.env[identity.environmentPath] !== `tests/browser/.auth/${identity.file}`) {
+  if (!identity.file || process.env[identity.environmentPath] !== `tests/browser/.auth/${identity.file}`) {
     throw new Error('A payroll UAT auth-state path is outside the fixed fixture contract.');
   }
 }
