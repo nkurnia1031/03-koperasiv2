@@ -157,6 +157,25 @@ final class Payroll28BProvisioningPolicyTest extends TestCase
         self::assertStringNotContainsString('migration_version=20261016010000', $summary);
         self::assertStringNotContainsString('sensitive-value', $summary);
         self::assertStringContainsString('wrong_value_type=datetime', $summary);
+
+        $syntaxSummary = \Payroll28BMigrationFailureSummary::fromProcessOutput(
+            'PDOException: SQLSTATE[42000]: Syntax error or access violation: 1064 SQL statement: amount: 4500',
+            '',
+            1
+        );
+
+        self::assertStringContainsString('driver_code=1064', $syntaxSummary);
+        self::assertStringNotContainsString('driver_code=4500', $syntaxSummary);
+        self::assertStringNotContainsString('amount: 4500', $syntaxSummary);
+
+        $unrecognizedSummary = \Payroll28BMigrationFailureSummary::fromProcessOutput(
+            'PDOException: SQLSTATE[HY000]: Vendor diagnostic: error: 4500 confidential amount',
+            '',
+            1
+        );
+
+        self::assertStringNotContainsString('driver_code=', $unrecognizedSummary);
+        self::assertStringNotContainsString('confidential amount', $unrecognizedSummary);
     }
 
     public function testPhysicalSchemaMustMatchTheVerifiedFingerprint(): void

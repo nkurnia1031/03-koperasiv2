@@ -1569,7 +1569,9 @@ final class Payroll28BMigrationFailureSummary
             $summary[] = 'sqlstate=' . strtoupper($match[1]);
         }
         if (preg_match('/SQLSTATE\\[[0-9A-Z]{5}\\]\\s*\\[(\\d{1,6})\\]/i', $output, $match) === 1
-            || preg_match('/\\b(?:error|code)\\s*:\\s*(\\d{1,6})\\b/i', $output, $match) === 1) {
+            || preg_match('/SQLSTATE\\[42000\\]:\\s*Syntax error or access violation:\\s*(\\d{4})\\b/i', $output, $match) === 1
+            || preg_match('/SQLSTATE\\[HY000\\]:\\s*General error:\\s*(\\d{4})\\b/i', $output, $match) === 1
+            || preg_match('/SQLSTATE\\[23000\\]:\\s*Integrity constraint violation:\\s*(\\d{4})\\b/i', $output, $match) === 1) {
             $summary[] = 'driver_code=' . $match[1];
         }
         if (preg_match('/Incorrect\\s+(DATE|DATETIME|TIME|TIMESTAMP|DECIMAL|INTEGER|BIGINT|DOUBLE|FLOAT|CHAR|BINARY|ENUM|JSON)\\s+value:/i', $output, $match) === 1) {
