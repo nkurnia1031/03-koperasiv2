@@ -240,6 +240,10 @@ final class Payroll28BIsolatedSchemaProvisioner
         }
 
         $schemaFingerprint = $this->physicalSchemaFingerprint($source);
+        if ($this->ciMode && getenv('GITHUB_ACTIONS') === 'true'
+            && !hash_equals(Payroll28BProvisioningPolicy::EXPECTED_SOURCE_SCHEMA_FINGERPRINT, $schemaFingerprint)) {
+            fwrite(STDERR, 'Payroll UAT CI synthetic source schema fingerprint: ' . $schemaFingerprint . PHP_EOL);
+        }
         Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint($schemaFingerprint);
 
         $this->sourceMetadata = [
