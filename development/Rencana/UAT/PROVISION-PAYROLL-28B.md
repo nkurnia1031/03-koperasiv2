@@ -84,9 +84,11 @@ DDL baseline yang dikunci di policy; hash berbentuk valid saja tidak cukup untuk
 Password Admin, Bendahara, dan karyawan dibuat acak untuk satu percobaan Actions. Nilainya hanya
 diteruskan lewat file environment GitHub di direktori temporary runner; password hash saja yang
 masuk ke schema fixture. Tidak diperlukan secret GitHub atau kredensial lokal. Schema target
-menggunakan run ID dan attempt pada nama disposable. Job ini hanya memverifikasi provisioning
-untuk #33; ia tidak menjalankan UAT browser #11. Service database dan file temporary dibuang
-bersama runner setelah job selesai, tanpa perintah penghapusan schema.
+menggunakan run ID dan attempt pada nama disposable. Setelah provisioning #33 lolos, job yang
+sama menjalankan UAT Playwright #11 menggunakan fixture dan service yang sama. Job memakai
+config UAT khusus, membuat auth state sintetis, dan menghapus state serta laporan UAT saat cleanup.
+Screenshot, video, trace, dan artifact upload dimatikan. Service database dan file temporary
+dibuang bersama runner setelah job selesai, tanpa perintah penghapusan schema.
 
 Status jalur CI pada 2026-11-26: implementasi disiapkan, belum dijalankan. Menurut kontrak sesi,
 test suite baru akan dieksekusi lewat GitHub Actions setelah seluruh tiket dalam dependency order

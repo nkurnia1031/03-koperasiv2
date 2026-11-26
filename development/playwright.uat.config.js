@@ -31,6 +31,7 @@ module.exports = {
   ],
   use: {
     ...baseConfig.use,
+    channel: undefined,
     baseURL: baseURL.toString(),
     screenshot: 'off',
     video: 'off',

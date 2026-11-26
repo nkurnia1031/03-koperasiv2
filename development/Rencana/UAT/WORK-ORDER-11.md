@@ -34,6 +34,13 @@ Bendahara CRUD, and payroll mutation scenarios run only in `desktop-chrome`; the
 entries are skipped. The state test stubs only the overview response to verify deterministic UI
 feedback. This is test discovery evidence, not UAT acceptance.
 
+The `payroll-uat` job in `.github/workflows/quality.yml` provisions the fixture first, then starts
+the guarded PHP app, creates separate Admin/Bendahara/employee-denied states, and invokes
+`npm run uat:playwright -- --grep=@28b`. It uses the dedicated UAT config and bundled Chromium.
+Screenshot, video, trace, and artifact uploads are disabled; the job removes the exact generated
+session files and UAT reports even when a step fails. This setup has not been run yet; the final
+Actions result is pending.
+
 ## Evidence still valid from the October 14 handoff
 
 - Admin created, edited, and archived a marked dynamic component and recurring assignment; audit

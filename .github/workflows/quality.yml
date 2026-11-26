@@ -124,9 +124,9 @@ jobs:
           retention-days: 7
 
   payroll-uat:
-    name: Payroll UAT fixture provisioning (MySQL disposable)
+    name: Payroll 28B UAT (MySQL disposable)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     services:
       mysql:
         image: mysql:8.4
@@ -152,6 +152,9 @@ jobs:
       AUTH_BYPASS_LOGIN_CHALLENGES: 'true'
       PAYROLL_UAT_CI: '1'
       LOCALAPPDATA: ${{ runner.temp }}
+      E2E_BASE_URL: http://127.0.0.1:8080
+      E2E_NO_PROXY: 'true'
+      PAYROLL_UAT_SESSION_DIRECTORY: ${{ runner.temp }}/payroll-uat-sessions
     defaults:
       run:
         working-directory: development
@@ -168,9 +171,22 @@ jobs:
           extensions: dom, fileinfo, gd, mbstring, pdo_mysql, pdo_sqlite, zip
           coverage: none
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: development/package-lock.json
+
       - name: Install Composer dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
         working-directory: .
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Install Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
 
       - name: Create the empty payroll source baseline
         run: php scripts/uat/ProvisionPayroll28BCiSource.php
@@ -180,3 +196,33 @@ jobs:
 
       - name: Provision and verify the disposable payroll fixture
         run: php scripts/uat/ProvisionPayroll28BSchema.php --target="$PAYROLL_UAT_TARGET_SCHEMA" --write --ci
+
+      - name: Start the guarded payroll UAT app server
+        run: |
+          mkdir -m 700 -p "$PAYROLL_UAT_SESSION_DIRECTORY"
+          php -d "session.save_path=$PAYROLL_UAT_SESSION_DIRECTORY" -S 127.0.0.1:8080 -t .. scripts/uat/payroll-server-router.php > "$RUNNER_TEMP/payroll-uat-server.log" 2>&1 &
+          printf '%s\n' "$!" > "$RUNNER_TEMP/payroll-uat-server.pid"
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --output /dev/null "$E2E_BASE_URL/Login"; then
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
+
+      - name: Create isolated Admin, Bendahara, and employee-denied sessions
+        run: node scripts/uat/create-payroll-ci-auth-states.cjs
+
+      - name: Run payroll 28B Playwright UAT
+        run: npm run uat:playwright -- --grep=@28b
+        env:
+          CI: true
+
+      - name: Remove generated payroll UAT sessions and reports
+        if: always()
+        run: |
+          rm -f tests/browser/.auth/admin.json tests/browser/.auth/payroll-28b-bendahara.json tests/browser/.auth/payroll-28b-employee-denied.json
+          rm -rf test-results/uat-playwright playwright-report/uat-playwright
+          if [ -s "$RUNNER_TEMP/payroll-uat-server.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/payroll-uat-server.pid")" 2>/dev/null || true
+          fi
