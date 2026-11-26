@@ -260,7 +260,8 @@ final class Payroll28BIsolatedSchemaProvisioner
         return $this->sourceMetadata;
     }
 
-    private function physicalSchemaFingerprint(string $schema): string
+    /** @param array<string, string>|null $components */
+    private function physicalSchemaFingerprint(string $schema, ?array &$components = null): string
     {
         $queries = [
             'schema' => [
@@ -317,6 +318,16 @@ final class Payroll28BIsolatedSchemaProvisioner
             ];
         }
         $metadata['create_table_definitions'] = $tableDefinitions;
+
+        if ($components !== null) {
+            foreach ($metadata as $key => $value) {
+                $componentCanonical = json_encode(
+                    $value,
+                    JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR
+                );
+                $components[$key] = hash('sha256', $componentCanonical);
+            }
+        }
 
         $canonical = json_encode(
             $metadata,
@@ -427,9 +438,12 @@ final class Payroll28BIsolatedSchemaProvisioner
     private function createTargetSchema(string $target, int $tableCount, string $sourceSchemaFingerprint): void
     {
         $metadata = $this->sourceMetadata();
+        $source = $this->config['name'];
+        $sourceFingerprintComponents = [];
+        $sourceFingerprint = $this->physicalSchemaFingerprint($source, $sourceFingerprintComponents);
         if (count($metadata['tables']) !== $tableCount
             || $metadata['schema_fingerprint'] !== $sourceSchemaFingerprint
-            || $this->physicalSchemaFingerprint($this->config['name']) !== $sourceSchemaFingerprint) {
+            || $sourceFingerprint !== $sourceSchemaFingerprint) {
             throw new RuntimeException('Metadata schema berubah setelah preflight; target tidak dibuat.');
         }
 
@@ -438,7 +452,6 @@ final class Payroll28BIsolatedSchemaProvisioner
             . ' CHARACTER SET ' . $metadata['charset'] . ' COLLATE ' . $metadata['collation']
         );
 
-        $source = $this->config['name'];
         $previousForeignKeyChecks = (int) $this->fetchValue('SELECT @@SESSION.foreign_key_checks');
         $this->connection->exec('SET SESSION foreign_key_checks=0');
         try {
@@ -461,10 +474,13 @@ final class Payroll28BIsolatedSchemaProvisioner
         }
 
         $this->assertSchemaOnlyTarget($target, $tableCount);
-        $targetSchemaFingerprint = $this->physicalSchemaFingerprint($target);
+        $targetFingerprintComponents = [];
+        $targetSchemaFingerprint = $this->physicalSchemaFingerprint($target, $targetFingerprintComponents);
         if ($this->ciMode && getenv('GITHUB_ACTIONS') === 'true'
             && !hash_equals($sourceSchemaFingerprint, $targetSchemaFingerprint)) {
-            fwrite(STDERR, 'Payroll UAT CI cloned target schema fingerprint: ' . $targetSchemaFingerprint . PHP_EOL);
+            $differentComponents = array_keys(array_diff_assoc($targetFingerprintComponents, $sourceFingerprintComponents));
+            sort($differentComponents, SORT_STRING);
+            fwrite(STDERR, 'Payroll UAT CI clone fingerprint components differ: ' . implode(',', $differentComponents) . PHP_EOL);
         }
         if (!hash_equals($targetSchemaFingerprint, $sourceSchemaFingerprint)) {
             throw new RuntimeException('Fingerprint fisik schema target berbeda dari baseline; target ditahan.');
