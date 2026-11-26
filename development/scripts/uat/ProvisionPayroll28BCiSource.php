@@ -141,6 +141,7 @@ CREATE TABLE anggota (
     nama VARCHAR(255) NULL,
     email VARCHAR(255) NULL,
     nomorPekerja VARCHAR(255) NULL,
+    pendidikan VARCHAR(255) NULL,
     password VARCHAR(255) NULL,
     level VARCHAR(32) NOT NULL,
     login_status VARCHAR(24) NOT NULL DEFAULT 'active',
