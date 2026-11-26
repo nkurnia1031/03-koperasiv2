@@ -33,9 +33,12 @@
 /upload/*
 !/upload/.gitkeep
 /development/output/
+/development/temp/
+/ref/
 
 # Sensitive local reference documents
 /development/ref/Draft usulan Kenaikan Gaji Pekerja Koperasi rev 2 (FINAL).xlsx
+/development/ref/~$Draft usulan Kenaikan Gaji Pekerja Koperasi rev 2 (FINAL).xlsx
 /development/ref/Trip_Settlement_REQ202604150130_0000038541.pdf
 /development/ref/lembur.pdf
 
