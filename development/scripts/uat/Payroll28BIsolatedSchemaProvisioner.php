@@ -447,7 +447,12 @@ final class Payroll28BIsolatedSchemaProvisioner
 
         $this->copyForeignKeys($target, $metadata['tables']);
         $this->assertSchemaOnlyTarget($target, $tableCount);
-        if ($this->physicalSchemaFingerprint($target) !== $sourceSchemaFingerprint) {
+        $targetSchemaFingerprint = $this->physicalSchemaFingerprint($target);
+        if ($this->ciMode && getenv('GITHUB_ACTIONS') === 'true'
+            && !hash_equals($sourceSchemaFingerprint, $targetSchemaFingerprint)) {
+            fwrite(STDERR, 'Payroll UAT CI cloned target schema fingerprint: ' . $targetSchemaFingerprint . PHP_EOL);
+        }
+        if (!hash_equals($targetSchemaFingerprint, $sourceSchemaFingerprint)) {
             throw new RuntimeException('Fingerprint fisik schema target berbeda dari baseline; target ditahan.');
         }
     }
