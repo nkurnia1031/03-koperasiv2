@@ -16,6 +16,13 @@ final class PayrollPresentationSlipTest extends TestCase
         $presentation = $service->finalSlipDetails([
             'source' => [
                 'input' => [
+                    'compensation_items' => [
+                        ['component_code' => 'base_salary', 'type' => 'earning', 'treatment' => 'employee_earning', 'taxable' => 1],
+                        ['component_code' => 'bpjs_employee', 'type' => 'deduction', 'treatment' => 'employee_deduction', 'taxable' => 0],
+                        ['component_code' => 'bpjs_employer', 'type' => 'earning', 'treatment' => 'employer_contribution', 'taxable' => 0],
+                        ['component_code' => 'earning_correction', 'type' => 'earning', 'treatment' => 'employee_earning', 'taxable' => 1],
+                        ['component_code' => 'legacy_taxable', 'type' => 'earning', 'treatment' => 'employee_earning'],
+                    ],
                     'formula_trace' => [[
                         'component_code' => 'base_salary',
                         'component_name' => 'Gaji Pokok',
@@ -53,9 +60,15 @@ final class PayrollPresentationSlipTest extends TestCase
                     'metadata' => ['component_code' => 'earning_correction', 'component_name' => 'Koreksi pendapatan', 'classification' => 'employee_earning', 'taxable' => 1],
                 ],
                 [
+                    'source' => 'salary_compensation',
+                    'description' => 'Komponen lama tanpa flag taxable',
+                    'amount' => 10,
+                    'metadata' => ['component_code' => 'legacy_taxable', 'component_name' => 'Komponen lama', 'classification' => 'employee_earning', 'taxable' => 0],
+                ],
+                [
                     'source' => 'pph21_ter',
                     'description' => 'PPh21 TER TK0 (2%)',
-                    'amount' => -20,
+                    'amount' => -19.7,
                     'metadata' => ['rate_percent' => 2],
                 ],
                 [
@@ -67,12 +80,12 @@ final class PayrollPresentationSlipTest extends TestCase
             ],
         ]);
 
-        self::assertCount(3, $presentation['employee_earnings']);
+        self::assertCount(4, $presentation['employee_earnings']);
         self::assertCount(2, $presentation['employee_deductions']);
         self::assertCount(1, $presentation['employer_contributions']);
         self::assertSame(['base_salary', 'pph21_ter', 'payroll_gross_up'], array_column($presentation['formula_trace'], 'component_code'));
         self::assertStringContainsString('Rp 1.000,00 × 100,00 / 100,00 menit', $presentation['formula_trace'][0]['formula_expression']);
-        self::assertStringContainsString('Rp 975,00 × 2,00%', $presentation['formula_trace'][1]['formula_expression']);
+        self::assertStringContainsString('Rp 985,00 × 2,00% = Rp 19,70', $presentation['formula_trace'][1]['formula_expression']);
         self::assertStringContainsString('setelah TER', $presentation['formula_trace'][2]['formula_expression']);
     }
 }
