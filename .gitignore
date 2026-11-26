@@ -25,6 +25,20 @@
 /development/Rencana/temp/
 **/__pycache__/
 
+# Server-owned data and locally generated exports
+/jum.json
+/ttd.json
+/export/*
+!/export/.gitkeep
+/upload/*
+!/upload/.gitkeep
+/development/output/
+
+# Sensitive local reference documents
+/development/ref/Draft usulan Kenaikan Gaji Pekerja Koperasi rev 2 (FINAL).xlsx
+/development/ref/Trip_Settlement_REQ202604150130_0000038541.pdf
+/development/ref/lembur.pdf
+
 # Graphify local-only state
 graphify-out/cost.json
 graphify-out/20*/
