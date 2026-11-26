@@ -183,6 +183,9 @@ jobs:
       - name: Generate ephemeral synthetic fixture credentials
         run: node scripts/uat/create-payroll-ci-credentials.cjs
 
+      - name: Prepare synthetic letterhead assets for payroll CI
+        run: php scripts/uat/PreparePayroll28BCiLetterheadAssets.php create
+
       - name: Provision and verify the disposable payroll fixture
         run: php scripts/uat/ProvisionPayroll28BSchema.php --target="$PAYROLL_UAT_TARGET_SCHEMA" --write --ci
         env:
@@ -219,6 +222,10 @@ jobs:
           fi
           rm -rf "$RUNNER_TEMP/payroll-33-sessions"
           rm -f "$RUNNER_TEMP/payroll-33-server.log" "$RUNNER_TEMP/payroll-33-server.pid"
+
+      - name: Remove synthetic letterhead assets
+        if: always()
+        run: php scripts/uat/PreparePayroll28BCiLetterheadAssets.php cleanup
 
   payroll-uat:
     name: Payroll 28B → 28C UAT (MySQL disposable)
@@ -290,6 +297,9 @@ jobs:
       - name: Generate ephemeral synthetic fixture credentials
         run: node scripts/uat/create-payroll-ci-credentials.cjs
 
+      - name: Prepare synthetic letterhead assets for payroll CI
+        run: php scripts/uat/PreparePayroll28BCiLetterheadAssets.php create
+
       - name: Provision and verify the disposable payroll fixture
         run: php scripts/uat/ProvisionPayroll28BSchema.php --target="$PAYROLL_UAT_TARGET_SCHEMA" --write --ci
         env:
@@ -351,3 +361,7 @@ jobs:
           if [ -s "$RUNNER_TEMP/payroll-uat-server.pid" ]; then
             kill "$(cat "$RUNNER_TEMP/payroll-uat-server.pid")" 2>/dev/null || true
           fi
+
+      - name: Remove synthetic letterhead assets
+        if: always()
+        run: php scripts/uat/PreparePayroll28BCiLetterheadAssets.php cleanup

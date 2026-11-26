@@ -834,7 +834,7 @@ PATTERN;
         fclose($pipes[2]);
         $exitCode = proc_close($process);
         if ($exitCode !== 0) {
-            $summary = $this->safeMigrationFailureSummary(
+            $summary = Payroll28BMigrationFailureSummary::fromProcessOutput(
                 is_string($stdout) ? $stdout : '',
                 is_string($stderr) ? $stderr : '',
                 $exitCode
@@ -845,32 +845,6 @@ PATTERN;
             );
         }
         unset($stdout, $stderr);
-    }
-
-    private function safeMigrationFailureSummary(string $stdout, string $stderr, int $exitCode): string
-    {
-        $output = $stdout . "\n" . $stderr;
-        $summary = ['exit_code=' . $exitCode];
-
-        if (preg_match('/SQLSTATE\\[([0-9A-Z]{5})\\]/i', $output, $match) === 1) {
-            $summary[] = 'sqlstate=' . strtoupper($match[1]);
-        }
-        if (preg_match('/SQLSTATE\\[[0-9A-Z]{5}\\]\\s*\\[(\\d{1,6})\\]/i', $output, $match) === 1
-            || preg_match('/\\b(?:error|code)\\s*:\\s*(\\d{1,6})\\b/i', $output, $match) === 1) {
-            $summary[] = 'driver_code=' . $match[1];
-        }
-        if (preg_match('/Incorrect\\s+(DATE|DATETIME|TIME|TIMESTAMP|DECIMAL|INTEGER|BIGINT|DOUBLE|FLOAT|CHAR|BINARY|ENUM|JSON)\\s+value:/i', $output, $match) === 1) {
-            $summary[] = 'wrong_value_type=' . strtolower($match[1]);
-        }
-        if (preg_match('/\\b(PDOException|mysqli_sql_exception|RuntimeException|TypeError|Error|Exception)\\b/i', $output, $match) === 1) {
-            $summary[] = 'exception=' . $match[1];
-        }
-        if (preg_match_all('/==\\s*(\\d{14})\\s+[A-Za-z0-9_]+:\\s*migrating/i', $output, $matches) > 0) {
-            $versions = $matches[1];
-            $summary[] = 'migration_version=' . $versions[array_key_last($versions)];
-        }
-
-        return implode(', ', $summary);
     }
 
     private function assertTargetMigrationVersion(string $target): void
@@ -1581,5 +1555,34 @@ PATTERN;
         $statement->execute($parameters);
         $row = $statement->fetch(PDO::FETCH_ASSOC);
         return is_array($row) ? $row : null;
+    }
+}
+
+final class Payroll28BMigrationFailureSummary
+{
+    public static function fromProcessOutput(string $stdout, string $stderr, int $exitCode): string
+    {
+        $output = $stdout . "\n" . $stderr;
+        $summary = ['exit_code=' . $exitCode];
+
+        if (preg_match('/SQLSTATE\\[([0-9A-Z]{5})\\]/i', $output, $match) === 1) {
+            $summary[] = 'sqlstate=' . strtoupper($match[1]);
+        }
+        if (preg_match('/SQLSTATE\\[[0-9A-Z]{5}\\]\\s*\\[(\\d{1,6})\\]/i', $output, $match) === 1
+            || preg_match('/\\b(?:error|code)\\s*:\\s*(\\d{1,6})\\b/i', $output, $match) === 1) {
+            $summary[] = 'driver_code=' . $match[1];
+        }
+        if (preg_match('/Incorrect\\s+(DATE|DATETIME|TIME|TIMESTAMP|DECIMAL|INTEGER|BIGINT|DOUBLE|FLOAT|CHAR|BINARY|ENUM|JSON)\\s+value:/i', $output, $match) === 1) {
+            $summary[] = 'wrong_value_type=' . strtolower($match[1]);
+        }
+        if (preg_match('/\\b(PDOException|mysqli_sql_exception|RuntimeException|TypeError|Error|Exception)\\b/i', $output, $match) === 1) {
+            $summary[] = 'exception=' . $match[1];
+        }
+        if (preg_match_all('/==\\s*(\\d{14})\\s+[A-Za-z0-9_]+:\\s*migrating/i', $output, $matches) > 0) {
+            $versions = $matches[1];
+            $summary[] = 'migration_version=' . $versions[array_key_last($versions)];
+        }
+
+        return implode(', ', $summary);
     }
 }

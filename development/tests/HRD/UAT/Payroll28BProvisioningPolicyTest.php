@@ -143,15 +143,9 @@ final class Payroll28BProvisioningPolicyTest extends TestCase
         ));
     }
 
-    public function testMigrationFailureDiagnosticReportsLastStartedVersionAndRedactsRawValue(): void
+    public function testMigrationFailureSummaryReportsLastStartedVersionAndRedactsRawValue(): void
     {
-        $reflection = new \ReflectionClass(\Payroll28BIsolatedSchemaProvisioner::class);
-        $instance = $reflection->newInstanceWithoutConstructor();
-        $diagnostic = $reflection->getMethod('safeMigrationFailureSummary');
-        $diagnostic->setAccessible(true);
-
-        $summary = $diagnostic->invoke(
-            $instance,
+        $summary = \Payroll28BMigrationFailureSummary::fromProcessOutput(
             "== 20261016010000 AccessRootRouterPermissions: migrating\n"
                 . "== 20261017010000 AffectedPayrollMigration: migrating\n"
                 . "PDOException: SQLSTATE[HY000] [1525] Incorrect DATETIME value: 'sensitive-value'",
