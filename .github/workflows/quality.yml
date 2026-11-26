@@ -151,10 +151,8 @@ jobs:
       HRD_DEMO_FIXTURES_ENABLED: 'false'
       AUTH_BYPASS_LOGIN_CHALLENGES: 'true'
       PAYROLL_UAT_CI: '1'
-      LOCALAPPDATA: ${{ runner.temp }}
       E2E_BASE_URL: http://127.0.0.1:8080
       E2E_NO_PROXY: 'true'
-      PAYROLL_UAT_SESSION_DIRECTORY: ${{ runner.temp }}/payroll-uat-sessions
     defaults:
       run:
         working-directory: development
@@ -196,19 +194,24 @@ jobs:
 
       - name: Provision and verify the disposable payroll fixture
         run: php scripts/uat/ProvisionPayroll28BSchema.php --target="$PAYROLL_UAT_TARGET_SCHEMA" --write --ci
+        env:
+          LOCALAPPDATA: ${{ runner.temp }}
 
       - name: Start the guarded payroll UAT app server
         run: |
-          mkdir -m 700 -p "$PAYROLL_UAT_SESSION_DIRECTORY"
+          mkdir -m 700 "$PAYROLL_UAT_SESSION_DIRECTORY"
           php -d "session.save_path=$PAYROLL_UAT_SESSION_DIRECTORY" -S 127.0.0.1:8080 -t .. scripts/uat/payroll-server-router.php > "$RUNNER_TEMP/payroll-uat-server.log" 2>&1 &
           printf '%s\n' "$!" > "$RUNNER_TEMP/payroll-uat-server.pid"
-          for attempt in $(seq 1 30); do
+          for _ in {1..30}; do
             if curl --fail --silent --output /dev/null "$E2E_BASE_URL/Login"; then
               exit 0
             fi
             sleep 1
           done
           exit 1
+        env:
+          LOCALAPPDATA: ${{ runner.temp }}
+          PAYROLL_UAT_SESSION_DIRECTORY: ${{ runner.temp }}/payroll-uat-sessions
 
       - name: Create isolated Admin, Bendahara, and employee-denied sessions
         run: node scripts/uat/create-payroll-ci-auth-states.cjs
