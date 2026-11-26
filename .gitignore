@@ -4,7 +4,6 @@
 /graphify-out
 
 # Local agent/editor setup and Graphify project state
-/AGENTS.md
 /.agents/
 /.codex/
 /.vscode/
