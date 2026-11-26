@@ -458,8 +458,9 @@ function verifySyntheticPayrollCiSource(PDO $connection, string $workerNumber): 
         throw new RuntimeException('Source CI tidak berisi tepat satu akun bootstrap sintetis.', PAYROLL_CI_VERIFY_ACCOUNT);
     }
 
+    $expectedEmployeeNumber = 'HRIS-' . $workerNumber;
     $syntheticEmployee = $connection->prepare('SELECT COUNT(*) FROM hr_employees WHERE employee_number=?');
-    $syntheticEmployee->execute([$workerNumber]);
+    $syntheticEmployee->execute([$expectedEmployeeNumber]);
     $employeeCount = (int) $connection->query('SELECT COUNT(*) FROM hr_employees')->fetchColumn();
     if ($employeeCount !== 1 || (int) $syntheticEmployee->fetchColumn() !== 1) {
         throw new RuntimeException('Source CI tidak berisi tepat satu profil karyawan bootstrap sintetis.', PAYROLL_CI_VERIFY_EMPLOYEE);
