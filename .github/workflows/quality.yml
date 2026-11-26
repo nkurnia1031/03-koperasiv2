@@ -123,10 +123,108 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  payroll-fixture-33:
+    name: 'Payroll #33 isolated fixture integration'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      APP_ENV: development
+      ENV: development
+      DB_DRIVER: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_USER: root
+      DB_PASS: ''
+      DB_NAME: payroll_ci_source
+      HRD_DEMO_FIXTURES_ENABLED: 'false'
+      AUTH_BYPASS_LOGIN_CHALLENGES: 'true'
+      PAYROLL_UAT_CI: '1'
+      E2E_BASE_URL: http://127.0.0.1:8080
+    defaults:
+      run:
+        working-directory: development
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: dom, fileinfo, gd, mbstring, pdo_mysql, pdo_sqlite, zip
+          coverage: none
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+        working-directory: .
+
+      - name: Create the synthetic payroll source baseline
+        run: php scripts/uat/ProvisionPayroll28BCiSource.php
+
+      - name: Generate ephemeral synthetic fixture credentials
+        run: node scripts/uat/create-payroll-ci-credentials.cjs
+
+      - name: Provision and verify the disposable payroll fixture
+        run: php scripts/uat/ProvisionPayroll28BSchema.php --target="$PAYROLL_UAT_TARGET_SCHEMA" --write --ci
+        env:
+          LOCALAPPDATA: ${{ runner.temp }}
+
+      - name: Start the guarded payroll fixture app server
+        run: |
+          mkdir -m 700 "$PAYROLL_UAT_SESSION_DIRECTORY"
+          php -d "session.save_path=$PAYROLL_UAT_SESSION_DIRECTORY" -S 127.0.0.1:8080 -t .. scripts/uat/payroll-server-router.php > "$RUNNER_TEMP/payroll-33-server.log" 2>&1 &
+          printf '%s\n' "$!" > "$RUNNER_TEMP/payroll-33-server.pid"
+          for _ in {1..30}; do
+            if curl --noproxy '*' --fail --silent --output /dev/null "$E2E_BASE_URL/Login"; then
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
+        env:
+          LOCALAPPDATA: ${{ runner.temp }}
+          PAYROLL_UAT_SESSION_DIRECTORY: ${{ runner.temp }}/payroll-33-sessions
+
+      - name: Verify application access to the synthetic fixture
+        run: |
+          response="$(curl --noproxy '*' --fail --silent --show-error --output /dev/null --write-out '%{http_code} %{content_type}' "$E2E_BASE_URL/Login")"
+          [[ "$response" == 200\ text/html* ]]
+        env:
+          PAYROLL_UAT_SESSION_DIRECTORY: ${{ runner.temp }}/payroll-33-sessions
+
+      - name: Remove the temporary payroll fixture server
+        if: always()
+        run: |
+          if [ -s "$RUNNER_TEMP/payroll-33-server.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/payroll-33-server.pid")" 2>/dev/null || true
+          fi
+          rm -rf "$RUNNER_TEMP/payroll-33-sessions"
+          rm -f "$RUNNER_TEMP/payroll-33-server.log" "$RUNNER_TEMP/payroll-33-server.pid"
+
   payroll-uat:
     name: Payroll 28B → 28C UAT (MySQL disposable)
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    needs: payroll-fixture-33
     services:
       mysql:
         image: mysql:8.4
@@ -186,7 +284,7 @@ jobs:
       - name: Install Chromium and system dependencies
         run: npx playwright install --with-deps chromium
 
-      - name: Create the empty payroll source baseline
+      - name: Create the synthetic payroll source baseline
         run: php scripts/uat/ProvisionPayroll28BCiSource.php
 
       - name: Generate ephemeral synthetic fixture credentials
@@ -203,7 +301,7 @@ jobs:
           php -d "session.save_path=$PAYROLL_UAT_SESSION_DIRECTORY" -S 127.0.0.1:8080 -t .. scripts/uat/payroll-server-router.php > "$RUNNER_TEMP/payroll-uat-server.log" 2>&1 &
           printf '%s\n' "$!" > "$RUNNER_TEMP/payroll-uat-server.pid"
           for _ in {1..30}; do
-            if curl --fail --silent --output /dev/null "$E2E_BASE_URL/Login"; then
+            if curl --noproxy '*' --fail --silent --output /dev/null "$E2E_BASE_URL/Login"; then
               exit 0
             fi
             sleep 1
