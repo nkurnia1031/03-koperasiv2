@@ -92,17 +92,26 @@ async function loginAsAdmin(page, credentialOverride = null) {
     );
   }
 
+  const responseContentType = loginResponse.headers()['content-type'] || '';
+  const responseBody = await loginResponse.text();
   let loginPayload = null;
   try {
-    loginPayload = await loginResponse.json();
+    loginPayload = JSON.parse(responseBody);
   } catch (_) {
     // The status and content type below are enough to diagnose a non-JSON response.
   }
   if (!loginResponse.ok() || loginPayload?.status !== true) {
-    const message = typeof loginPayload?.data?.msg === 'string'
-      ? loginPayload.data.msg
-      : 'response body was not the expected login JSON';
-    throw new Error(`ProsesLogin returned HTTP ${loginResponse.status()}: ${message}`);
+    const responseMediaType = responseContentType.split(';', 1)[0].trim().toLowerCase();
+    const safeMediaType = ['application/json', 'text/html', 'text/plain'].includes(responseMediaType)
+      ? responseMediaType
+      : 'other';
+    const exceptionType = responseBody.match(/\bUncaught\s+(TypeError|PDOException|RuntimeException|Error|Exception)\b/i)?.[1];
+    const failureCategory = exceptionType
+      ? `server exception type ${exceptionType}`
+      : /\bSQLSTATE\[[A-Z0-9]+\]/i.test(responseBody)
+        ? 'server database failure'
+        : `unexpected ${safeMediaType} response`;
+    throw new Error(`ProsesLogin returned HTTP ${loginResponse.status()}: login response was not accepted (${failureCategory})`);
   }
 
   await page.waitForURL(url => !/\/(Login|OTPLogin)(?:$|[/?#])/i.test(url.pathname), { timeout: 20_000 });
