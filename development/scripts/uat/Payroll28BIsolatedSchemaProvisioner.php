@@ -438,14 +438,28 @@ final class Payroll28BIsolatedSchemaProvisioner
             . ' CHARACTER SET ' . $metadata['charset'] . ' COLLATE ' . $metadata['collation']
         );
 
-        foreach ($metadata['tables'] as $table) {
-            $this->connection->exec(
-                'CREATE TABLE ' . $this->quoteIdentifier($target) . '.' . $this->quoteIdentifier($table)
-                . ' LIKE ' . $this->quoteIdentifier($this->config['name']) . '.' . $this->quoteIdentifier($table)
-            );
+        $source = $this->config['name'];
+        $previousForeignKeyChecks = (int) $this->fetchValue('SELECT @@SESSION.foreign_key_checks');
+        $this->connection->exec('SET SESSION foreign_key_checks=0');
+        try {
+            $this->connection->exec('USE ' . $this->quoteIdentifier($target));
+            foreach ($metadata['tables'] as $table) {
+                $statement = $this->connection->query(
+                    'SHOW CREATE TABLE ' . $this->quoteIdentifier($source) . '.' . $this->quoteIdentifier($table)
+                );
+                $definition = $statement->fetch(PDO::FETCH_NUM);
+                if (!is_array($definition) || ($definition[0] ?? null) !== $table
+                    || !isset($definition[1]) || !is_string($definition[1]) || $definition[1] === '') {
+                    throw new RuntimeException('Definisi tabel sumber tidak tersedia untuk clone schema target.');
+                }
+                $cloneDefinition = Payroll28BProvisioningPolicy::normalizeCreateTableDefinition($definition[1]);
+                $this->connection->exec($cloneDefinition);
+            }
+        } finally {
+            $this->connection->exec('SET SESSION foreign_key_checks=' . ($previousForeignKeyChecks === 0 ? '0' : '1'));
+            $this->connection->exec('USE ' . $this->quoteIdentifier($source));
         }
 
-        $this->copyForeignKeys($target, $metadata['tables']);
         $this->assertSchemaOnlyTarget($target, $tableCount);
         $targetSchemaFingerprint = $this->physicalSchemaFingerprint($target);
         if ($this->ciMode && getenv('GITHUB_ACTIONS') === 'true'
@@ -455,69 +469,6 @@ final class Payroll28BIsolatedSchemaProvisioner
         if (!hash_equals($targetSchemaFingerprint, $sourceSchemaFingerprint)) {
             throw new RuntimeException('Fingerprint fisik schema target berbeda dari baseline; target ditahan.');
         }
-    }
-
-    /** @param list<string> $tableNames */
-    private function copyForeignKeys(string $target, array $tableNames): void
-    {
-        $groups = [];
-        foreach ($this->foreignKeyMetadata($this->config['name']) as $row) {
-            $table = (string) $row['TABLE_NAME'];
-            $constraint = (string) $row['CONSTRAINT_NAME'];
-            if (!in_array($table, $tableNames, true) || !in_array((string) $row['REFERENCED_TABLE_NAME'], $tableNames, true)) {
-                throw new RuntimeException('Foreign key schema berubah setelah preflight; target ditahan.');
-            }
-            $groupKey = $table . "\0" . $constraint;
-            $groups[$groupKey]['table'] = $table;
-            $groups[$groupKey]['constraint'] = $constraint;
-            $groups[$groupKey]['reference_table'] = (string) $row['REFERENCED_TABLE_NAME'];
-            $groups[$groupKey]['update'] = $this->safeForeignKeyAction((string) $row['UPDATE_RULE']);
-            $groups[$groupKey]['delete'] = $this->safeForeignKeyAction((string) $row['DELETE_RULE']);
-            $groups[$groupKey]['columns'][] = (string) $row['COLUMN_NAME'];
-            $groups[$groupKey]['reference_columns'][] = (string) $row['REFERENCED_COLUMN_NAME'];
-        }
-
-        foreach ($groups as $group) {
-            $exists = (int) $this->fetchValue(
-                'SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS
-                 WHERE CONSTRAINT_SCHEMA=? AND TABLE_NAME=? AND CONSTRAINT_NAME=? AND CONSTRAINT_TYPE=?',
-                [$target, $group['table'], $group['constraint'], 'FOREIGN KEY']
-            ) > 0;
-            if ($exists) {
-                continue;
-            }
-            $columns = implode(',', array_map($this->quoteIdentifier(...), $group['columns']));
-            $referenceColumns = implode(',', array_map($this->quoteIdentifier(...), $group['reference_columns']));
-            $this->connection->exec(
-                'ALTER TABLE ' . $this->quoteIdentifier($target) . '.' . $this->quoteIdentifier($group['table'])
-                . ' ADD CONSTRAINT ' . $this->quoteIdentifier($group['constraint'])
-                . ' FOREIGN KEY (' . $columns . ') REFERENCES '
-                . $this->quoteIdentifier($target) . '.' . $this->quoteIdentifier($group['reference_table'])
-                . ' (' . $referenceColumns . ') ON UPDATE ' . $group['update'] . ' ON DELETE ' . $group['delete']
-            );
-        }
-
-        $sourceCount = (int) $this->fetchValue(
-            'SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=? AND CONSTRAINT_TYPE=?',
-            [$this->config['name'], 'FOREIGN KEY']
-        );
-        $targetCount = (int) $this->fetchValue(
-            'SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=? AND CONSTRAINT_TYPE=?',
-            [$target, 'FOREIGN KEY']
-        );
-        if ($sourceCount !== $targetCount) {
-            throw new RuntimeException('Foreign key schema target tidak lengkap.');
-        }
-    }
-
-    private function safeForeignKeyAction(string $action): string
-    {
-        $action = strtoupper(trim($action));
-        if (!in_array($action, ['RESTRICT', 'CASCADE', 'SET NULL', 'NO ACTION'], true)) {
-            throw new RuntimeException('Aksi foreign key sumber tidak dikenali; bootstrap ditolak.');
-        }
-
-        return $action;
     }
 
     private function assertSchemaOnlyTarget(string $target, int $expectedTableCount): void
