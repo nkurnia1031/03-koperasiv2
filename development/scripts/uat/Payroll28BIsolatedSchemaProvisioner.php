@@ -859,6 +859,9 @@ PATTERN;
             || preg_match('/\\b(?:error|code)\\s*:\\s*(\\d{1,6})\\b/i', $output, $match) === 1) {
             $summary[] = 'driver_code=' . $match[1];
         }
+        if (preg_match('/Incorrect\\s+(DATE|DATETIME|TIME|TIMESTAMP|DECIMAL|INTEGER|BIGINT|DOUBLE|FLOAT|CHAR|BINARY|ENUM|JSON)\\s+value:/i', $output, $match) === 1) {
+            $summary[] = 'wrong_value_type=' . strtolower($match[1]);
+        }
         if (preg_match('/\\b(PDOException|mysqli_sql_exception|RuntimeException|TypeError|Error|Exception)\\b/i', $output, $match) === 1) {
             $summary[] = 'exception=' . $match[1];
         }
