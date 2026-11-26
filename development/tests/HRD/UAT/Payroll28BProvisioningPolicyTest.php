@@ -7,6 +7,7 @@ namespace Tests\HRD\UAT;
 use PHPUnit\Framework\TestCase;
 
 require_once dirname(__DIR__, 3) . '/scripts/uat/Payroll28BProvisioningPolicy.php';
+require_once dirname(__DIR__, 3) . '/scripts/uat/Payroll28BIsolatedSchemaProvisioner.php';
 
 final class Payroll28BProvisioningPolicyTest extends TestCase
 {
@@ -140,6 +141,28 @@ final class Payroll28BProvisioningPolicyTest extends TestCase
             [],
             ['20261015010000', '20261016040000']
         ));
+    }
+
+    public function testMigrationFailureDiagnosticReportsLastStartedVersionAndRedactsRawValue(): void
+    {
+        $reflection = new \ReflectionClass(\Payroll28BIsolatedSchemaProvisioner::class);
+        $instance = $reflection->newInstanceWithoutConstructor();
+        $diagnostic = $reflection->getMethod('safeMigrationFailureSummary');
+        $diagnostic->setAccessible(true);
+
+        $summary = $diagnostic->invoke(
+            $instance,
+            "== 20261016010000 AccessRootRouterPermissions: migrating\n"
+                . "== 20261017010000 AffectedPayrollMigration: migrating\n"
+                . "PDOException: SQLSTATE[HY000] [1525] Incorrect DATETIME value: 'sensitive-value'",
+            '',
+            1
+        );
+
+        self::assertStringContainsString('migration_version=20261017010000', $summary);
+        self::assertStringNotContainsString('migration_version=20261016010000', $summary);
+        self::assertStringNotContainsString('sensitive-value', $summary);
+        self::assertStringContainsString('wrong_value_type=datetime', $summary);
     }
 
     public function testPhysicalSchemaMustMatchTheVerifiedFingerprint(): void

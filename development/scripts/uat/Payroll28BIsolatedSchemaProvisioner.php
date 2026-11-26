@@ -865,8 +865,9 @@ PATTERN;
         if (preg_match('/\\b(PDOException|mysqli_sql_exception|RuntimeException|TypeError|Error|Exception)\\b/i', $output, $match) === 1) {
             $summary[] = 'exception=' . $match[1];
         }
-        if (preg_match('/==\\s*(\\d{14})\\s+[A-Za-z0-9_]+:\\s*migrating/i', $output, $match) === 1) {
-            $summary[] = 'migration_version=' . $match[1];
+        if (preg_match_all('/==\\s*(\\d{14})\\s+[A-Za-z0-9_]+:\\s*migrating/i', $output, $matches) > 0) {
+            $versions = $matches[1];
+            $summary[] = 'migration_version=' . $versions[array_key_last($versions)];
         }
 
         return implode(', ', $summary);
