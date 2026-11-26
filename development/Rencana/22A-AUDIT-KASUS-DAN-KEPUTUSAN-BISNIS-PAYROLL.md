@@ -94,3 +94,11 @@ Forbidden: source code, migration, `.env`, data produksi, dan view.
 
 Handoff menyebut daftar kasus, status keputusan, konflik dengan rencana 21, dan rekomendasi
 22B. `agy: not used — temporary direct-execution policy`.
+
+## Update keputusan produksi — 2026-11-26
+
+Pengguna mengonfirmasi rancangan payroll produksi sampai finalisasi dan pembayaran manual.
+Keputusan yang dikonfirmasi dan perubahan terhadap default historis dicatat sebagai draft di
+[`22A-DECISION-MATRIX-DAN-CROSSCHECK.md`](22A-DECISION-MATRIX-DAN-CROSSCHECK.md#addendum-keputusan-produksi-dan-pembayaran-manual-draft-2026-11-26).
+Status dokumen ini untuk audit lama tetap historis; addendum draft belum mengaktifkan
+finalisasi atau menyatakan UAT/production lulus.

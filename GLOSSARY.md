@@ -23,5 +23,9 @@ yang melengkapi keputusan awal di
 | **Gross-up draft** | Offset pasca-TER untuk potongan karyawan yang ditandai pada komponen eligible agar potongan tersebut tidak mengurangi THP pada kalkulasi draft. TER tidak dihitung ulang atas nilai gross-up. Ini bukan persetujuan formula pajak final. |
 | **THP (take-home pay)** | Nominal bersih yang menjadi hak karyawan setelah earning dan potongan karyawan. Kontribusi perusahaan yang ditampilkan terpisah tidak menambah atau mengurangi THP. |
 | **Snapshot payroll** | Salinan berversi atas input, assignment, policy, sumber transaksi, dan hasil kalkulasi untuk satu payroll. Hitung ulang eksplisit membuat snapshot baru; snapshot lama dan payroll final tidak ditimpa. |
+| **Revisi final payroll** | Versi baru hasil payroll yang disetujui Pimpinan untuk periode yang sama; revisi sebelumnya tetap sebagai riwayat. |
+| **Pembayaran manual payroll** | Pembayaran hak karyawan melalui transfer yang dijalankan di luar aplikasi. |
+| **Selisih pembayaran payroll** | Perbedaan antara nominal yang telah dibayar dan nominal bersih pada revisi final terbaru; diselesaikan pada periode payroll yang sama. |
+| **Tanggal pembayaran aktual** | Tanggal dana benar-benar ditransfer kepada karyawan; berbeda dari periode payroll. |
 | **Konfirmasi kuantitas nol** | Persetujuan manual Bendahara bahwa sumber tervalidasi memang menghasilkan kuantitas nol; actor, waktu, sumber, karyawan, komponen, dan revisi dicatat. |
 | **Jejak hitung** | Rincian input dan formula yang menjelaskan nominal komponen, misalnya `tarif × kuantitas` atau `persentase × komponen dasar`. |
