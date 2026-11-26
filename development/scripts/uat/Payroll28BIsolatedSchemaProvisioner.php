@@ -270,9 +270,16 @@ final class Payroll28BIsolatedSchemaProvisioner
         ?array &$components = null,
         ?array &$tableDefinitionFingerprints = null,
         ?array &$tableDefinitions = null,
-        bool $canonicalizeAdjacentCharacterSetCollation = false
+        bool $normalizeCharacterMetadata = false
     ): string
     {
+        $indexMetadataSql = 'SELECT TABLE_NAME, INDEX_NAME, NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, COLLATION,
+                                    SUB_PART, INDEX_TYPE, COMMENT, INDEX_COMMENT';
+        if ($normalizeCharacterMetadata) {
+            $indexMetadataSql .= ', EXPRESSION';
+        }
+        $indexMetadataSql .= ' FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=?
+                               ORDER BY TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX';
         $queries = [
             'schema' => [
                 'SELECT DEFAULT_CHARACTER_SET_NAME, DEFAULT_COLLATION_NAME
@@ -293,13 +300,7 @@ final class Payroll28BIsolatedSchemaProvisioner
                  ORDER BY TABLE_NAME, ORDINAL_POSITION',
                 [$schema],
             ],
-            'indexes' => [
-                'SELECT TABLE_NAME, INDEX_NAME, NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, COLLATION,
-                        SUB_PART, INDEX_TYPE, COMMENT, INDEX_COMMENT
-                 FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=?
-                 ORDER BY TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX',
-                [$schema],
-            ],
+            'indexes' => [$indexMetadataSql, [$schema]],
         ];
         $metadata = [];
         foreach ($queries as $key => [$sql, $parameters]) {
@@ -308,6 +309,9 @@ final class Payroll28BIsolatedSchemaProvisioner
             $metadata[$key] = $statement->fetchAll(PDO::FETCH_ASSOC);
         }
         $metadata['foreign_keys'] = $this->foreignKeyMetadata($schema);
+        if ($normalizeCharacterMetadata) {
+            $metadata['check_constraints'] = $this->checkConstraintMetadata($schema);
+        }
 
         $tableDefinitionRows = [];
         foreach ($metadata['tables'] as $tableMetadata) {
@@ -323,8 +327,8 @@ final class Payroll28BIsolatedSchemaProvisioner
                 throw new RuntimeException('Definisi SHOW CREATE TABLE tidak tersedia; schema tidak dapat difingerprint.');
             }
             $normalizedDefinition = Payroll28BProvisioningPolicy::normalizeCreateTableDefinition($row[1]);
-            if ($canonicalizeAdjacentCharacterSetCollation) {
-                $normalizedDefinition = $this->canonicalizeAdjacentCharacterSetCollation($normalizedDefinition);
+            if ($normalizeCharacterMetadata) {
+                $normalizedDefinition = $this->normalizeCreateTableForCloneComparison($normalizedDefinition);
             }
             if ($tableDefinitionFingerprints !== null) {
                 $tableDefinitionFingerprints[$tableName] = hash('sha256', $normalizedDefinition);
@@ -357,29 +361,30 @@ final class Payroll28BIsolatedSchemaProvisioner
         return hash('sha256', $canonical);
     }
 
-    private function canonicalizeAdjacentCharacterSetCollation(string $definition): string
+    private function normalizeCreateTableForCloneComparison(string $definition): string
     {
-        $charsetThenCollation = <<<'PATTERN'
-/\G((?:DEFAULT\s+)?(?:CHARSET|CHARACTER\s+SET)\s*=?\s*[A-Za-z0-9_]+)\s+((?:DEFAULT\s+)?COLLATE\s*=?\s*[A-Za-z0-9_]+)/i
+        // Charset and collation values are verified from schema, table, and column metadata.
+        $charsetClause = <<<'PATTERN'
+/\G(?:DEFAULT\s+)?(?:CHARSET|CHARACTER\s+SET)\s*=?\s*[A-Za-z0-9_]+/i
 PATTERN;
-        $collationThenCharset = <<<'PATTERN'
-/\G((?:DEFAULT\s+)?COLLATE\s*=?\s*[A-Za-z0-9_]+)\s+((?:DEFAULT\s+)?(?:CHARSET|CHARACTER\s+SET)\s*=?\s*[A-Za-z0-9_]+)/i
+        $collationClause = <<<'PATTERN'
+/\G(?:DEFAULT\s+)?COLLATE\s*=?\s*[A-Za-z0-9_]+/i
 PATTERN;
         $length = strlen($definition);
-        $canonical = '';
+        $withoutCharacterMetadata = '';
         $quote = null;
 
         for ($index = 0; $index < $length; $index++) {
             $character = $definition[$index];
             if ($quote !== null) {
-                $canonical .= $character;
+                $withoutCharacterMetadata .= $character;
                 if ($quote !== '`' && $character === '\\' && $index + 1 < $length) {
-                    $canonical .= $definition[++$index];
+                    $withoutCharacterMetadata .= $definition[++$index];
                     continue;
                 }
                 if ($character === $quote) {
                     if ($index + 1 < $length && $definition[$index + 1] === $quote) {
-                        $canonical .= $definition[++$index];
+                        $withoutCharacterMetadata .= $definition[++$index];
                         continue;
                     }
                     $quote = null;
@@ -389,20 +394,68 @@ PATTERN;
 
             if ($character === "'" || $character === '"' || $character === '`') {
                 $quote = $character;
-                $canonical .= $character;
+                $withoutCharacterMetadata .= $character;
                 continue;
             }
-            if (preg_match($charsetThenCollation, $definition, $match, 0, $index) === 1
-                || preg_match($collationThenCharset, $definition, $match, 0, $index) === 1) {
-                $canonical .= '<CHARACTER_SET_CLAUSE> <COLLATION_CLAUSE>';
+            if (preg_match($charsetClause, $definition, $match, 0, $index) === 1
+                || preg_match($collationClause, $definition, $match, 0, $index) === 1) {
                 $index += strlen($match[0]) - 1;
                 continue;
             }
 
-            $canonical .= $character;
+            $withoutCharacterMetadata .= $character;
         }
 
-        return $canonical;
+        return $this->normalizeSqlWhitespace($withoutCharacterMetadata);
+    }
+
+    private function normalizeSqlWhitespace(string $sql): string
+    {
+        $length = strlen($sql);
+        $normalized = '';
+        $quote = null;
+        $pendingSpace = false;
+
+        for ($index = 0; $index < $length; $index++) {
+            $character = $sql[$index];
+            if ($quote !== null) {
+                $normalized .= $character;
+                if ($quote !== '`' && $character === '\\' && $index + 1 < $length) {
+                    $normalized .= $sql[++$index];
+                    continue;
+                }
+                if ($character === $quote) {
+                    if ($index + 1 < $length && $sql[$index + 1] === $quote) {
+                        $normalized .= $sql[++$index];
+                        continue;
+                    }
+                    $quote = null;
+                }
+                continue;
+            }
+
+            if (ctype_space($character)) {
+                $pendingSpace = true;
+                continue;
+            }
+            if ($character === "'" || $character === '"' || $character === '`') {
+                if ($pendingSpace && $normalized !== '' && !str_ends_with($normalized, '(')) {
+                    $normalized .= ' ';
+                }
+                $pendingSpace = false;
+                $quote = $character;
+                $normalized .= $character;
+                continue;
+            }
+            if ($pendingSpace && $normalized !== '' && !str_ends_with($normalized, '(')
+                && !in_array($character, [',', ')', ';', '.'], true)) {
+                $normalized .= ' ';
+            }
+            $pendingSpace = false;
+            $normalized .= $character;
+        }
+
+        return trim($normalized);
     }
 
     private function normalizeCharacterSetClauses(string $definition): string
@@ -599,6 +652,21 @@ PATTERN;
              ORDER BY k.TABLE_NAME,k.CONSTRAINT_NAME,k.ORDINAL_POSITION'
         );
         $statement->execute([$schema]);
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function checkConstraintMetadata(string $schema): array
+    {
+        $statement = $this->connection->prepare(
+            'SELECT t.TABLE_NAME,t.CONSTRAINT_NAME,c.CHECK_CLAUSE,t.ENFORCED
+             FROM information_schema.TABLE_CONSTRAINTS t
+             JOIN information_schema.CHECK_CONSTRAINTS c
+               ON c.CONSTRAINT_SCHEMA=t.CONSTRAINT_SCHEMA AND c.CONSTRAINT_NAME=t.CONSTRAINT_NAME
+             WHERE t.CONSTRAINT_SCHEMA=? AND t.CONSTRAINT_TYPE=?
+             ORDER BY t.TABLE_NAME,t.CONSTRAINT_NAME'
+        );
+        $statement->execute([$schema, 'CHECK']);
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
