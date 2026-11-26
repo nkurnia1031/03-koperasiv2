@@ -32,6 +32,7 @@ final class Payroll28BIsolatedSchemaProvisioner
     /** @var list<string> */
     private const REQUIRED_SOURCE_TABLES = [
         'anggota',
+        'log',
         'hr_roles',
         'hr_permissions',
         'hr_role_permissions',
@@ -63,6 +64,7 @@ final class Payroll28BIsolatedSchemaProvisioner
     /** @var array<string, list<string>> */
     private const REQUIRED_COLUMNS = [
         'anggota' => ['idAnggota', 'noAnggota', 'nama', 'email', 'nomorPekerja', 'password', 'level', 'login_status'],
+        'log' => ['idLog', 'tipe', 'entitas', 'aksi', 'tambahan', 'idAnggota', 'created_at'],
         'hr_roles' => ['code', 'name', 'workspace', 'is_system', 'is_active', 'deleted_at'],
         'hr_permissions' => ['code', 'name', 'workspace', 'is_active'],
         'hr_role_permissions' => ['role_id', 'permission_id'],
@@ -241,6 +243,11 @@ final class Payroll28BIsolatedSchemaProvisioner
         }
 
         $schemaFingerprint = $this->physicalSchemaFingerprint($source);
+        if ($this->ciMode && getenv('GITHUB_ACTIONS') === 'true'
+            && !hash_equals(Payroll28BProvisioningPolicy::EXPECTED_CI_SOURCE_SCHEMA_FINGERPRINT, $schemaFingerprint)) {
+            $this->writeCiSchemaFingerprintArtifact('source', $schemaFingerprint);
+            fwrite(STDERR, 'Payroll UAT CI source schema fingerprint mismatch.' . PHP_EOL);
+        }
         Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint($schemaFingerprint, $this->ciMode);
 
         $this->sourceMetadata = [
@@ -259,6 +266,37 @@ final class Payroll28BIsolatedSchemaProvisioner
         ];
 
         return $this->sourceMetadata;
+    }
+
+    private function writeCiSchemaFingerprintArtifact(string $kind, string $fingerprint): void
+    {
+        if (!in_array($kind, ['source', 'target'], true)
+            || preg_match('/^[a-f0-9]{64}$/D', $fingerprint) !== 1) {
+            return;
+        }
+
+        $runnerTemp = getenv('RUNNER_TEMP');
+        if (!is_string($runnerTemp) || $runnerTemp === '') {
+            return;
+        }
+
+        $directory = realpath($runnerTemp);
+        if (!is_string($directory) || !is_dir($directory) || !is_writable($directory)) {
+            return;
+        }
+
+        $path = $directory . DIRECTORY_SEPARATOR . 'payroll-33-schema-fingerprint.txt';
+        if (file_exists($path) || is_link($path)) {
+            return;
+        }
+
+        $contents = $kind . '=' . $fingerprint . PHP_EOL;
+        if (file_put_contents($path, $contents, LOCK_EX) !== strlen($contents)) {
+            @unlink($path);
+            return;
+        }
+
+        @chmod($path, 0600);
     }
 
     /**
@@ -872,7 +910,8 @@ PATTERN;
         $targetFingerprint = $this->physicalSchemaFingerprint($target);
         if ($this->ciMode && getenv('GITHUB_ACTIONS') === 'true'
             && !hash_equals(Payroll28BProvisioningPolicy::EXPECTED_CI_TARGET_SCHEMA_FINGERPRINT, $targetFingerprint)) {
-            fwrite(STDERR, 'Payroll UAT CI migrated target schema fingerprint: ' . $targetFingerprint . PHP_EOL);
+            $this->writeCiSchemaFingerprintArtifact('target', $targetFingerprint);
+            fwrite(STDERR, 'Payroll UAT CI migrated target schema fingerprint mismatch.' . PHP_EOL);
         }
         Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint($targetFingerprint, $this->ciMode, true);
         $expectedFingerprint = $this->ciMode

@@ -187,9 +187,19 @@ jobs:
         run: php scripts/uat/PreparePayroll28BCiLetterheadAssets.php create
 
       - name: Provision and verify the disposable payroll fixture
+        id: provision_payroll_fixture
         run: php scripts/uat/ProvisionPayroll28BSchema.php --target="$PAYROLL_UAT_TARGET_SCHEMA" --write --ci
         env:
           LOCALAPPDATA: ${{ runner.temp }}
+
+      - name: Upload temporary CI schema fingerprint
+        if: failure() && steps.provision_payroll_fixture.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: payroll-33-schema-fingerprint
+          path: ${{ runner.temp }}/payroll-33-schema-fingerprint.txt
+          if-no-files-found: ignore
+          retention-days: 1
 
       - name: Start the guarded payroll fixture app server
         run: |
@@ -226,6 +236,10 @@ jobs:
       - name: Remove synthetic letterhead assets
         if: always()
         run: php scripts/uat/PreparePayroll28BCiLetterheadAssets.php cleanup
+
+      - name: Remove temporary CI schema fingerprint
+        if: always()
+        run: rm -f "$RUNNER_TEMP/payroll-33-schema-fingerprint.txt"
 
   payroll-uat:
     name: Payroll 28B → 28C UAT (MySQL disposable)
@@ -307,9 +321,19 @@ jobs:
         run: php scripts/uat/PreparePayroll28BCiLetterheadAssets.php create
 
       - name: Provision and verify the disposable payroll fixture
+        id: provision_payroll_fixture
         run: php scripts/uat/ProvisionPayroll28BSchema.php --target="$PAYROLL_UAT_TARGET_SCHEMA" --write --ci
         env:
           LOCALAPPDATA: ${{ runner.temp }}
+
+      - name: Upload temporary UAT schema fingerprint
+        if: failure() && steps.provision_payroll_fixture.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: payroll-uat-schema-fingerprint
+          path: ${{ runner.temp }}/payroll-33-schema-fingerprint.txt
+          if-no-files-found: ignore
+          retention-days: 1
 
       - name: Start the guarded payroll UAT app server
         run: |
@@ -397,6 +421,10 @@ jobs:
       - name: Remove payroll UAT server diagnostics
         if: always()
         run: rm -f "$RUNNER_TEMP/payroll-uat-server.log" "$RUNNER_TEMP/payroll-uat-server.pid"
+
+      - name: Remove temporary UAT schema fingerprint
+        if: always()
+        run: rm -f "$RUNNER_TEMP/payroll-33-schema-fingerprint.txt"
 
       - name: Remove synthetic letterhead assets
         if: always()
