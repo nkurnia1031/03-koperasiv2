@@ -263,11 +263,13 @@ final class Payroll28BIsolatedSchemaProvisioner
     /**
      * @param array<string, string>|null $components
      * @param array<string, string>|null $tableDefinitionFingerprints
+     * @param array<string, string>|null $tableDefinitions
      */
     private function physicalSchemaFingerprint(
         string $schema,
         ?array &$components = null,
-        ?array &$tableDefinitionFingerprints = null
+        ?array &$tableDefinitionFingerprints = null,
+        ?array &$tableDefinitions = null
     ): string
     {
         $queries = [
@@ -306,7 +308,7 @@ final class Payroll28BIsolatedSchemaProvisioner
         }
         $metadata['foreign_keys'] = $this->foreignKeyMetadata($schema);
 
-        $tableDefinitions = [];
+        $tableDefinitionRows = [];
         foreach ($metadata['tables'] as $tableMetadata) {
             $tableName = (string) ($tableMetadata['TABLE_NAME'] ?? '');
             if (preg_match('/^[A-Za-z0-9_]+$/D', $tableName) !== 1) {
@@ -323,12 +325,15 @@ final class Payroll28BIsolatedSchemaProvisioner
             if ($tableDefinitionFingerprints !== null) {
                 $tableDefinitionFingerprints[$tableName] = hash('sha256', $normalizedDefinition);
             }
-            $tableDefinitions[] = [
+            if ($tableDefinitions !== null) {
+                $tableDefinitions[$tableName] = $normalizedDefinition;
+            }
+            $tableDefinitionRows[] = [
                 'table' => $tableName,
                 'definition' => $normalizedDefinition,
             ];
         }
-        $metadata['create_table_definitions'] = $tableDefinitions;
+        $metadata['create_table_definitions'] = $tableDefinitionRows;
 
         if ($components !== null) {
             foreach ($metadata as $key => $value) {
@@ -346,6 +351,35 @@ final class Payroll28BIsolatedSchemaProvisioner
         );
 
         return hash('sha256', $canonical);
+    }
+
+    private function guessTableDefinitionDifferenceCategory(string $source, string $target): string
+    {
+        $commonLength = min(strlen($source), strlen($target));
+        $offset = 0;
+        while ($offset < $commonLength && $source[$offset] === $target[$offset]) {
+            $offset++;
+        }
+        $context = substr($source, max(0, $offset - 48), 96)
+            . ' ' . substr($target, max(0, $offset - 48), 96);
+
+        if (preg_match('/\bCHECK\b/i', $context) === 1) {
+            return 'check_clause';
+        }
+        if (preg_match('/\b(CONSTRAINT|FOREIGN\s+KEY)\b/i', $context) === 1) {
+            return 'constraint_clause';
+        }
+        if (preg_match('/\b(CHARSET|COLLATE)\b/i', $context) === 1) {
+            return 'character_set_option';
+        }
+        if (preg_match('/\b(ENGINE|ROW_FORMAT|COMMENT)\b/i', $context) === 1) {
+            return 'table_option';
+        }
+        if (preg_match('/\b(DEFAULT|GENERATED)\b/i', $context) === 1) {
+            return 'column_default_or_generation';
+        }
+
+        return 'other_definition';
     }
 
     /** @return list<string> */
@@ -452,10 +486,12 @@ final class Payroll28BIsolatedSchemaProvisioner
         $source = $this->config['name'];
         $sourceFingerprintComponents = [];
         $sourceTableDefinitionFingerprints = [];
+        $sourceTableDefinitions = [];
         $sourceFingerprint = $this->physicalSchemaFingerprint(
             $source,
             $sourceFingerprintComponents,
-            $sourceTableDefinitionFingerprints
+            $sourceTableDefinitionFingerprints,
+            $sourceTableDefinitions
         );
         if (count($metadata['tables']) !== $tableCount
             || $metadata['schema_fingerprint'] !== $sourceSchemaFingerprint
@@ -492,23 +528,34 @@ final class Payroll28BIsolatedSchemaProvisioner
         $this->assertSchemaOnlyTarget($target, $tableCount);
         $targetFingerprintComponents = [];
         $targetTableDefinitionFingerprints = [];
+        $targetTableDefinitions = [];
         $targetSchemaFingerprint = $this->physicalSchemaFingerprint(
             $target,
             $targetFingerprintComponents,
-            $targetTableDefinitionFingerprints
+            $targetTableDefinitionFingerprints,
+            $targetTableDefinitions
         );
         if ($this->ciMode && getenv('GITHUB_ACTIONS') === 'true'
             && !hash_equals($sourceSchemaFingerprint, $targetSchemaFingerprint)) {
             $differentComponents = array_keys(array_diff_assoc($targetFingerprintComponents, $sourceFingerprintComponents));
             sort($differentComponents, SORT_STRING);
-            $differentDefinitionIndexes = [];
-            foreach ($metadata['tables'] as $index => $table) {
+            $differenceCategories = [];
+            foreach ($metadata['tables'] as $table) {
                 if (($sourceTableDefinitionFingerprints[$table] ?? null) !== ($targetTableDefinitionFingerprints[$table] ?? null)) {
-                    $differentDefinitionIndexes[] = (string) $index;
+                    $category = $this->guessTableDefinitionDifferenceCategory(
+                        $sourceTableDefinitions[$table] ?? '',
+                        $targetTableDefinitions[$table] ?? ''
+                    );
+                    $differenceCategories[$category] = ($differenceCategories[$category] ?? 0) + 1;
                 }
             }
+            ksort($differenceCategories, SORT_STRING);
+            $categoryCounts = [];
+            foreach ($differenceCategories as $category => $count) {
+                $categoryCounts[] = $category . ':' . $count;
+            }
             fwrite(STDERR, 'Payroll UAT CI clone fingerprint components differ: ' . implode(',', $differentComponents)
-                . '; definition slots=' . implode(',', $differentDefinitionIndexes) . PHP_EOL);
+                . '; heuristic definition categories=' . implode(',', $categoryCounts) . PHP_EOL);
         }
         if (!hash_equals($targetSchemaFingerprint, $sourceSchemaFingerprint)) {
             throw new RuntimeException('Fingerprint fisik schema target berbeda dari baseline; target ditahan.');
