@@ -95,8 +95,10 @@ async function loginAsAdmin(page, credentialOverride = null) {
   const responseContentType = loginResponse.headers()['content-type'] || '';
   const responseBody = await loginResponse.text();
   let loginPayload = null;
+  let responseParsedAsJson = false;
   try {
     loginPayload = JSON.parse(responseBody);
+    responseParsedAsJson = true;
   } catch (_) {
     // The status and content type below are enough to diagnose a non-JSON response.
   }
@@ -110,7 +112,13 @@ async function loginAsAdmin(page, credentialOverride = null) {
       ? `server exception type ${exceptionType}`
       : /\bSQLSTATE\[[A-Z0-9]+\]/i.test(responseBody)
         ? 'server database failure'
-        : `unexpected ${safeMediaType} response`;
+        : /\b(?:Warning|Notice|Deprecated|Fatal error)\b/i.test(responseBody)
+          ? 'PHP diagnostic in response'
+          : safeMediaType === 'application/json' && !responseParsedAsJson
+            ? 'malformed JSON response'
+            : !responseParsedAsJson
+              ? `unexpected ${safeMediaType} response`
+              : 'application response rejected';
     throw new Error(`ProsesLogin returned HTTP ${loginResponse.status()}: login response was not accepted (${failureCategory})`);
   }
 
