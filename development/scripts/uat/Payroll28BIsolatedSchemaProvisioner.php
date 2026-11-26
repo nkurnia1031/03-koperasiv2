@@ -833,10 +833,39 @@ PATTERN;
         fclose($pipes[1]);
         fclose($pipes[2]);
         $exitCode = proc_close($process);
-        unset($stdout, $stderr);
         if ($exitCode !== 0) {
-            throw new RuntimeException('Migration catch-up gagal pada target. Schema tidak dihapus; gunakan target baru setelah diagnosis.');
+            $summary = $this->safeMigrationFailureSummary(
+                is_string($stdout) ? $stdout : '',
+                is_string($stderr) ? $stderr : '',
+                $exitCode
+            );
+            unset($stdout, $stderr);
+            throw new RuntimeException(
+                'Migration catch-up gagal pada target (' . $summary . '). Schema tidak dihapus; gunakan target baru setelah diagnosis.'
+            );
         }
+        unset($stdout, $stderr);
+    }
+
+    private function safeMigrationFailureSummary(string $stdout, string $stderr, int $exitCode): string
+    {
+        $output = $stdout . "\n" . $stderr;
+        $summary = ['exit_code=' . $exitCode];
+
+        if (preg_match('/SQLSTATE\\[([0-9A-Z]{5})\\]/i', $output, $match) === 1) {
+            $summary[] = 'sqlstate=' . strtoupper($match[1]);
+        }
+        if (preg_match('/\\b(?:error|code)\\s*:\\s*(\\d{1,6})\\b/i', $output, $match) === 1) {
+            $summary[] = 'driver_code=' . $match[1];
+        }
+        if (preg_match('/\\b(PDOException|mysqli_sql_exception|RuntimeException|TypeError|Error|Exception)\\b/i', $output, $match) === 1) {
+            $summary[] = 'exception=' . $match[1];
+        }
+        if (preg_match('/==\\s*(\\d{14})_[A-Za-z0-9_-]+:\\s*migrating/i', $output, $match) === 1) {
+            $summary[] = 'migration_version=' . $match[1];
+        }
+
+        return implode(', ', $summary);
     }
 
     private function assertTargetMigrationVersion(string $target): void
