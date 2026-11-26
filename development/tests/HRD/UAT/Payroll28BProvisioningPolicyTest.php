@@ -25,6 +25,53 @@ final class Payroll28BProvisioningPolicyTest extends TestCase
         self::assertFalse(\Payroll28BProvisioningPolicy::validTarget('kjppt_28b_uat_run_20261018;DROP_DATABASE'));
     }
 
+    public function testCiProvisioningRequiresTheGitHubRunnerAndExactSyntheticScope(): void
+    {
+        $target = 'kjppt_28b_uat_ci_123456789_2';
+        self::assertTrue(\Payroll28BProvisioningPolicy::validCiTarget($target));
+        self::assertTrue(\Payroll28BProvisioningPolicy::ciProvisioningAllowed(
+            $target,
+            'payroll_ci_source',
+            '127.0.0.1',
+            3306,
+            'development',
+            'true'
+        ));
+
+        self::assertFalse(\Payroll28BProvisioningPolicy::ciProvisioningAllowed(
+            $target,
+            'development_db',
+            '127.0.0.1',
+            3306,
+            'development',
+            'true'
+        ));
+        self::assertFalse(\Payroll28BProvisioningPolicy::ciProvisioningAllowed(
+            $target,
+            'payroll_ci_source',
+            'db.example.invalid',
+            3306,
+            'development',
+            'true'
+        ));
+        self::assertFalse(\Payroll28BProvisioningPolicy::ciProvisioningAllowed(
+            'kjppt_28b_uat_other_123456789_2',
+            'payroll_ci_source',
+            '127.0.0.1',
+            3306,
+            'development',
+            'true'
+        ));
+        self::assertFalse(\Payroll28BProvisioningPolicy::ciProvisioningAllowed(
+            $target,
+            'payroll_ci_source',
+            '127.0.0.1',
+            3306,
+            'development',
+            null
+        ));
+    }
+
     public function testOnlyLocalNonproductionEndpointsAreAllowed(): void
     {
         foreach (['localhost', '127.0.0.1', '::1'] as $host) {
@@ -55,7 +102,7 @@ final class Payroll28BProvisioningPolicyTest extends TestCase
     public function testCurrentSchemaAndSyntheticFixtureContractArePinned(): void
     {
         self::assertSame('20261015010000', \Payroll28BProvisioningPolicy::SOURCE_BASELINE_VERSION);
-        self::assertSame('20261016050000', \Payroll28BProvisioningPolicy::EXPECTED_MIGRATION_VERSION);
+        self::assertSame('20261025010000', \Payroll28BProvisioningPolicy::EXPECTED_MIGRATION_VERSION);
         self::assertSame(64, strlen(\Payroll28BProvisioningPolicy::EXPECTED_SOURCE_SCHEMA_FINGERPRINT));
         self::assertSame([
             'base_salary',
@@ -80,13 +127,13 @@ final class Payroll28BProvisioningPolicyTest extends TestCase
         \Payroll28BProvisioningPolicy::validateMigrationBaseline(
             '20261015010000',
             ['20261015010000'],
-            ['20261015010000', '20261016050000']
+            ['20261015010000', '20261016050000', '20261025010000']
         );
 
         self::assertGuardRejects(fn () => \Payroll28BProvisioningPolicy::validateMigrationBaseline(
             '20261014010000',
             ['20261014010000'],
-            ['20261014010000', '20261016050000']
+            ['20261014010000', '20261025010000']
         ));
         self::assertGuardRejects(fn () => \Payroll28BProvisioningPolicy::validateMigrationBaseline(
             '20261015010000',

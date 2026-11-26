@@ -6,7 +6,7 @@ final class Payroll28BProvisioningPolicy
 {
     public const TARGET_PREFIX = 'kjppt_28b_uat_';
     public const SOURCE_BASELINE_VERSION = '20261015010000';
-    public const EXPECTED_MIGRATION_VERSION = '20261016050000';
+    public const EXPECTED_MIGRATION_VERSION = '20261025010000';
     public const EXPECTED_SOURCE_SCHEMA_FINGERPRINT = '218ba37eb3d5174bfb8743b32a07ae0d02941627011e7c6f77143d05a92b9169';
     public const FIXTURE_MARKER = 'KJPPT-UAT-28B-PROVISIONER-V1';
 
@@ -46,6 +46,27 @@ final class Payroll28BProvisioningPolicy
     {
         return preg_match('/prod(?:uction)?|live|staging|testing|uat/i', trim($source)) !== 1
             && preg_match('/^[A-Za-z0-9_]+$/', $source) === 1;
+    }
+
+    public static function validCiTarget(string $target): bool
+    {
+        return preg_match('/^kjppt_28b_uat_ci_[0-9]{1,16}_[0-9]{1,3}$/D', $target) === 1
+            && self::validTarget($target);
+    }
+
+    public static function ciProvisioningAllowed(
+        string $target,
+        string $source,
+        string $host,
+        int $port,
+        string $environment,
+        ?string $githubActions
+    ): bool {
+        return $githubActions === 'true'
+            && $source === 'payroll_ci_source'
+            && self::validCiTarget($target)
+            && self::localEndpointAllowed($host, $environment, $port)
+            && self::developmentSourceSchemaAllowed($source);
     }
 
     public static function validateWrite(

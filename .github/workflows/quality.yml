@@ -122,3 +122,61 @@ jobs:
           path: development/test-results/sqlite-e2e/**
           if-no-files-found: ignore
           retention-days: 7
+
+  payroll-uat:
+    name: Payroll UAT fixture provisioning (MySQL disposable)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      APP_ENV: development
+      ENV: development
+      DB_DRIVER: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_USER: root
+      DB_PASS: ''
+      DB_NAME: payroll_ci_source
+      HRD_DEMO_FIXTURES_ENABLED: 'false'
+      AUTH_BYPASS_LOGIN_CHALLENGES: 'true'
+      PAYROLL_UAT_CI: '1'
+      LOCALAPPDATA: ${{ runner.temp }}
+    defaults:
+      run:
+        working-directory: development
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: dom, fileinfo, gd, mbstring, pdo_mysql, pdo_sqlite, zip
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+        working-directory: .
+
+      - name: Create the empty payroll source baseline
+        run: php scripts/uat/ProvisionPayroll28BCiSource.php
+
+      - name: Generate ephemeral synthetic fixture credentials
+        run: node scripts/uat/create-payroll-ci-credentials.cjs
+
+      - name: Provision and verify the disposable payroll fixture
+        run: php scripts/uat/ProvisionPayroll28BSchema.php --target="$PAYROLL_UAT_TARGET_SCHEMA" --write --ci

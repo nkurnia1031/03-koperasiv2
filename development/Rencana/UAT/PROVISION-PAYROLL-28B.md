@@ -71,3 +71,23 @@ terdeteksi. MySQL lokal ditutup normal setelah pemeriksaan. Provisioning tulis, 
 catch-up, verifikasi fixture, dan koneksi aplikasi belum dijalankan karena password lokal
 UAT-BENDAHARA belum tersedia. Issue #33 tetap parsial dan checklist #11 tetap diblokir;
 dry-run tidak membuktikan integrasi target.
+
+## Jalur GitHub Actions untuk fixture sintetis
+
+Job `payroll-uat` di `.github/workflows/quality.yml` memakai service MySQL baru khusus runner.
+Job membuat source dari tiga tabel legacy kosong lalu menerapkan migration hanya sampai baseline
+terverifikasi. Provisioner mengkloning struktur, mengejar migration sampai versi repository,
+membuat fixture, dan memverifikasi koneksi aplikasi pada schema target. Source dan target tidak
+berisi akun atau payroll sebelum seeding fixture. Fingerprint source dan target harus sama dengan
+DDL baseline yang dikunci di policy; hash berbentuk valid saja tidak cukup untuk melanjutkan.
+
+Password Admin, Bendahara, dan karyawan dibuat acak untuk satu percobaan Actions. Nilainya hanya
+diteruskan lewat file environment GitHub di direktori temporary runner; password hash saja yang
+masuk ke schema fixture. Tidak diperlukan secret GitHub atau kredensial lokal. Schema target
+menggunakan run ID dan attempt pada nama disposable. Job ini hanya memverifikasi provisioning
+untuk #33; ia tidak menjalankan UAT browser #11. Service database dan file temporary dibuang
+bersama runner setelah job selesai, tanpa perintah penghapusan schema.
+
+Status jalur CI pada 2026-11-26: implementasi disiapkan, belum dijalankan. Menurut kontrak sesi,
+test suite baru akan dieksekusi lewat GitHub Actions setelah seluruh tiket dalam dependency order
+selesai. Jangan mengklaim provisioning terintegrasi sampai job tersebut benar-benar lulus.

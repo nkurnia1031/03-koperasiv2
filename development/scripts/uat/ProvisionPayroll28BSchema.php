@@ -34,7 +34,8 @@ try {
     $provisioner = new Payroll28BIsolatedSchemaProvisioner(
         $connection,
         ['host' => $host, 'port' => $port, 'name' => $schema, 'user' => $user, 'pass' => $password, 'environment' => $environment],
-        $root
+        $root,
+        $options['ci']
     );
     $plan = $provisioner->plan($options['target']);
 
@@ -52,15 +53,19 @@ try {
         'admin_password' => (string) (getenv('PAYROLL_UAT_ADMIN_PASSWORD') ?: ''),
         'bendahara_login' => (string) (getenv('PAYROLL_UAT_BENDAHARA_LOGIN') ?: 'UAT-BENDAHARA'),
         'bendahara_password' => (string) (getenv('PAYROLL_UAT_BENDAHARA_PASSWORD') ?: ''),
+        'employee_password' => (string) (getenv('PAYROLL_UAT_EMPLOYEE_PASSWORD') ?: ''),
     ];
-    $provisioner->provision(
+    $fixture = $provisioner->provision(
         $options['target'],
         getenv('PAYROLL_UAT_PROVISION_CONFIRM') ?: null,
         $credentials
     );
+    if ($options['ci']) {
+        writePayrollUatGithubEnvironment($options['target'], $fixture, $root);
+    }
     unset($credentials, $password);
     echo "Provisioning selesai: schema baru, role, dan fixture sintetis terverifikasi.\n";
-    echo "Input runner lokal tersimpan di luar repository; ID fixture, nominal, dan kredensial tidak ditampilkan.\n";
+    echo "Konfigurasi runner tersimpan di luar repository; detail fixture dan kredensial tidak ditampilkan.\n";
 } catch (InvalidArgumentException | RuntimeException $exception) {
     fwrite(STDERR, 'Provisioning berhenti aman: ' . $exception->getMessage() . "\n");
     exit(1);
@@ -69,16 +74,21 @@ try {
     exit(1);
 }
 
-/** @param list<string> $arguments @return array{target:string,write:bool} */
+/** @param list<string> $arguments @return array{target:string,write:bool,ci:bool} */
 function parseProvisionerArguments(array $arguments): array
 {
     $target = '';
+    $ciMode = false;
     foreach ($arguments as $argument) {
         if (str_starts_with($argument, '--target=')) {
             $target = substr($argument, strlen('--target='));
             continue;
         }
         if ($argument === '--write') {
+            continue;
+        }
+        if ($argument === '--ci') {
+            $ciMode = true;
             continue;
         }
         throw new InvalidArgumentException('Argumen tidak dikenal. Gunakan --target=<nama-schema> dan opsional --write.');
@@ -88,5 +98,68 @@ function parseProvisionerArguments(array $arguments): array
         throw new InvalidArgumentException('Nama schema target wajib diberikan dengan --target=<nama-schema>.');
     }
 
-    return ['target' => $target, 'write' => Payroll28BProvisioningPolicy::writeRequested($arguments)];
+    if ($ciMode && (getenv('GITHUB_ACTIONS') !== 'true' || getenv('PAYROLL_UAT_CI') !== '1')) {
+        throw new RuntimeException('Mode --ci hanya diizinkan oleh job UAT payroll GitHub Actions.');
+    }
+
+    return [
+        'target' => $target,
+        'write' => Payroll28BProvisioningPolicy::writeRequested($arguments),
+        'ci' => $ciMode,
+    ];
+}
+
+/** @param array{period_id:int,employee_id:int,component_id:int,create_amount:string,edit_amount:string} $fixture */
+function writePayrollUatGithubEnvironment(string $target, array $fixture, string $root): void
+{
+    $path = getenv('GITHUB_ENV');
+    $runnerTemp = getenv('RUNNER_TEMP');
+    if (!is_string($path) || !is_file($path) || !is_string($runnerTemp) || realpath($runnerTemp) === false) {
+        throw new RuntimeException('File environment GitHub Actions tidak tersedia untuk fixture payroll.');
+    }
+
+    $runnerRoot = rtrim((string) realpath($runnerTemp), DIRECTORY_SEPARATOR);
+    $parent = realpath(dirname($path));
+    $environmentFile = realpath($path);
+    $repositoryRoot = realpath($root);
+    if ($parent === false
+        || $environmentFile === false
+        || is_link($path)
+        || strncasecmp($parent, $runnerRoot . DIRECTORY_SEPARATOR, strlen($runnerRoot . DIRECTORY_SEPARATOR)) !== 0
+        || strncasecmp($environmentFile, $runnerRoot . DIRECTORY_SEPARATOR, strlen($runnerRoot . DIRECTORY_SEPARATOR)) !== 0
+        || !Payroll28BProvisioningPolicy::validCiTarget($target)
+        || $repositoryRoot === false
+        || strncasecmp($parent, rtrim($repositoryRoot, DIRECTORY_SEPARATOR), strlen(rtrim($repositoryRoot, DIRECTORY_SEPARATOR))) === 0
+        || strncasecmp($environmentFile, rtrim($repositoryRoot, DIRECTORY_SEPARATOR), strlen(rtrim($repositoryRoot, DIRECTORY_SEPARATOR))) === 0) {
+        throw new RuntimeException('File environment CI atau target schema tidak lolos pemeriksaan path.');
+    }
+
+    $values = [
+        'DB_NAME' => $target,
+        'PAYROLL_UAT_TARGET_SCHEMA' => $target,
+        'PAYROLL_UAT_CONFIRM_DISPOSABLE_SCHEMA' => 'KJPPT_28B_DISPOSABLE_ONLY',
+        'PAYROLL_UAT_PERIOD_ID' => (string) $fixture['period_id'],
+        'PAYROLL_UAT_EMPLOYEE_ID' => (string) $fixture['employee_id'],
+        'PAYROLL_UAT_COMPONENT_ID' => (string) $fixture['component_id'],
+        'PAYROLL_UAT_EMPLOYEE_QUERY' => 'UAT-EMP-EMPLOYEE',
+        'PAYROLL_UAT_SYNTHETIC_AMOUNT' => $fixture['create_amount'],
+        'PAYROLL_UAT_SYNTHETIC_EDIT_AMOUNT' => $fixture['edit_amount'],
+        'PAYROLL_UAT_ADMIN_AUTH_FILE' => 'tests/browser/.auth/admin.json',
+        'PAYROLL_UAT_BENDAHARA_AUTH_FILE' => 'tests/browser/.auth/payroll-28b-bendahara.json',
+        'PAYROLL_UAT_DENIED_AUTH_FILE' => 'tests/browser/.auth/payroll-28b-employee-denied.json',
+    ];
+    foreach ($values as $name => $value) {
+        if (preg_match('/^[A-Z0-9_]+$/D', $name) !== 1 || str_contains($value, "\n") || str_contains($value, "\r")) {
+            throw new RuntimeException('Environment fixture payroll CI berisi nilai tidak valid.');
+        }
+    }
+
+    $lines = implode('', array_map(
+        static fn (string $name, string $value): string => $name . '=' . $value . "\n",
+        array_keys($values),
+        array_values($values)
+    ));
+    if (file_put_contents($path, $lines, FILE_APPEND | LOCK_EX) === false) {
+        throw new RuntimeException('Environment fixture payroll tidak dapat diteruskan ke job berikutnya.');
+    }
 }

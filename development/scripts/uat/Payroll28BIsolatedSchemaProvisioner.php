@@ -97,7 +97,8 @@ final class Payroll28BIsolatedSchemaProvisioner
     public function __construct(
         private readonly PDO $connection,
         private readonly array $config,
-        private readonly string $root
+        private readonly string $root,
+        private readonly bool $ciMode = false
     ) {
         $this->connection->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         $this->connection->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
@@ -118,6 +119,16 @@ final class Payroll28BIsolatedSchemaProvisioner
         if (strcasecmp($target, $this->config['name']) === 0) {
             throw new RuntimeException('Schema sumber dan target harus berbeda.');
         }
+        if ($this->ciMode && !Payroll28BProvisioningPolicy::ciProvisioningAllowed(
+            $target,
+            $this->config['name'],
+            $this->config['host'],
+            $this->config['port'],
+            $this->config['environment'],
+            getenv('GITHUB_ACTIONS') ?: null
+        )) {
+            throw new RuntimeException('Mode CI hanya menerima source, target, dan endpoint UAT yang dibuat khusus untuk GitHub Actions.');
+        }
         if ($this->schemaExists($target)) {
             throw new RuntimeException('Schema target sudah ada; pilih nama target baru.');
         }
@@ -126,7 +137,7 @@ final class Payroll28BIsolatedSchemaProvisioner
     }
 
     /**
-     * @param array{admin_login:string,admin_password:string,bendahara_login:string,bendahara_password:string} $credentials
+     * @param array{admin_login:string,admin_password:string,bendahara_login:string,bendahara_password:string,employee_password?:string} $credentials
      * @return array{period_id:int,employee_id:int,component_id:int,create_amount:string,edit_amount:string}
      */
     public function provision(string $target, ?string $confirmation, array $credentials): array
@@ -596,14 +607,16 @@ final class Payroll28BIsolatedSchemaProvisioner
         $version = (string) $this->fetchValue(
             'SELECT MAX(version) FROM ' . $this->quoteIdentifier($target) . '.phinxlog'
         );
+        $targetFingerprint = $this->physicalSchemaFingerprint($target);
+        Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint($targetFingerprint);
         if ($version !== Payroll28BProvisioningPolicy::EXPECTED_MIGRATION_VERSION
             || $targetVersions !== $repositoryVersions
-            || $this->physicalSchemaFingerprint($target) !== Payroll28BProvisioningPolicy::EXPECTED_SOURCE_SCHEMA_FINGERPRINT) {
+            || !hash_equals(Payroll28BProvisioningPolicy::EXPECTED_SOURCE_SCHEMA_FINGERPRINT, $targetFingerprint)) {
             throw new RuntimeException('Versi schema target setelah migration catch-up tidak cocok.');
         }
     }
 
-    /** @param array{admin_login:string,admin_password:string,bendahara_login:string,bendahara_password:string} $credentials
+    /** @param array{admin_login:string,admin_password:string,bendahara_login:string,bendahara_password:string,employee_password?:string} $credentials
      * @return array{period_id:int,employee_id:int,component_id:int,create_amount:string,edit_amount:string}
      */
     private function seedFixture(PDO $connection, array $credentials): array
@@ -612,7 +625,8 @@ final class Payroll28BIsolatedSchemaProvisioner
         try {
             $adminId = $this->createAccount($connection, $credentials['admin_login'], 'UAT 28B Admin', 'Admin', $credentials['admin_password']);
             $bendaharaId = $this->createAccount($connection, $credentials['bendahara_login'], 'UAT 28B Bendahara', 'Karyawan', $credentials['bendahara_password']);
-            $employeeAccountId = $this->createAccount($connection, 'UAT-EMP-EMPLOYEE', 'UAT 28B Employee', 'Karyawan', bin2hex(random_bytes(32)));
+            $employeePassword = $credentials['employee_password'] ?? bin2hex(random_bytes(32));
+            $employeeAccountId = $this->createAccount($connection, 'UAT-EMP-EMPLOYEE', 'UAT 28B Employee', 'Karyawan', $employeePassword);
 
             $this->addAccountRole($connection, $adminId, 'super_admin', $adminId);
             $this->addAccountRole($connection, $bendaharaId, 'bendahara', $adminId);
@@ -643,7 +657,7 @@ final class Payroll28BIsolatedSchemaProvisioner
             $this->seedSavedCompensationSnapshot($connection, $employeeId, $periodId, $periodStart, $periodEnd, $policyId);
 
             $connection->commit();
-            unset($credentials['admin_password'], $credentials['bendahara_password']);
+            unset($credentials['admin_password'], $credentials['bendahara_password'], $credentials['employee_password']);
 
             return [
                 'period_id' => $periodId,
@@ -1217,6 +1231,12 @@ final class Payroll28BIsolatedSchemaProvisioner
         }
         if (strcasecmp($credentials['admin_login'], $credentials['bendahara_login']) === 0) {
             throw new RuntimeException('Identitas Admin dan Bendahara harus berbeda.');
+        }
+        if ($this->ciMode) {
+            $employeePassword = $credentials['employee_password'] ?? null;
+            if (!is_string($employeePassword) || strlen($employeePassword) < 32 || preg_match('/[\r\n\0]/', $employeePassword) === 1) {
+                throw new RuntimeException('Kredensial employee sintetis CI belum dibuat dengan format yang aman.');
+            }
         }
     }
 

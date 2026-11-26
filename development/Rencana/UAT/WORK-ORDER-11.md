@@ -17,6 +17,16 @@ Issue #11 is the first pending payroll checklist. Reuse the valid October 14 evi
 start with the first `NOT_RUN` step. Do not rerun earlier Admin CRUD or migration checks unless
 one of their inputs or source files changed. Keep execution serial and scoped to this checklist.
 
+### GitHub Actions fixture update — 2026-11-26
+
+The disposable Actions fixture creates fresh synthetic Admin, Bendahara, and employee identities
+with random one-run passwords. The trusted fixture grant assigns the Bendahara role and payroll
+component permissions. Ticket #33 currently provisions these identities; generating browser
+session states and running this UAT remain #11 work. This supersedes the older requirement to reuse
+the pre-existing local `UAT-BENDAHARA` credential for the CI path. The local path below remains
+historical guidance and is not the payroll CI acceptance runner. Passwords and session state stay
+in the ephemeral runner and are never stored in this work order.
+
 The suite was prepared without opening the application, calculating payroll, or writing to a
 database. A Playwright `--list` check found twenty-one listed entries: seven scenarios across the
 desktop, tablet, and mobile projects. Loading/empty/error states, protected-default, invalid-form,
