@@ -526,8 +526,8 @@ final class PayrollPresentationService
             if ($code === '' || !isset($taxableCodes[$code])) {
                 continue;
             }
-            if (($earningMetadata['classification'] ?? '') === 'employer_contribution'
-                || ($earningMetadata['treatment'] ?? '') === 'employee_deduction') {
+            if (in_array((string) ($earningMetadata['classification'] ?? ''), ['employee_deduction', 'employer_contribution'], true)
+                || in_array((string) ($earningMetadata['treatment'] ?? ''), ['employee_deduction', 'employer_contribution'], true)) {
                 return null;
             }
             $taxableBase += (float) ($earning['amount'] ?? 0);

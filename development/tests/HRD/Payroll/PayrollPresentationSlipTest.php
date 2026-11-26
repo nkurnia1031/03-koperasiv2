@@ -88,4 +88,43 @@ final class PayrollPresentationSlipTest extends TestCase
         self::assertStringContainsString('Rp 985,00 × 2,00% = Rp 19,70', $presentation['formula_trace'][1]['formula_expression']);
         self::assertStringContainsString('setelah TER', $presentation['formula_trace'][2]['formula_expression']);
     }
+
+    public function testFinalSlipMarksTerBasisUnavailableWhenCapturedDetailConflictsWithTaxableInput(): void
+    {
+        $service = new PayrollPresentationService(new PayrollRepository(new \stdClass()));
+        $presentation = $service->finalSlipDetails([
+            'source' => [
+                'input' => [
+                    'compensation_items' => [[
+                        'component_code' => 'mismatched_component',
+                        'type' => 'earning',
+                        'treatment' => 'employee_earning',
+                        'taxable' => 1,
+                    ]],
+                ],
+            ],
+            'details' => [
+                [
+                    'source' => 'salary_compensation',
+                    'description' => 'Komponen dengan snapshot tidak konsisten',
+                    'amount' => -50,
+                    'metadata' => ['component_code' => 'mismatched_component', 'classification' => 'employee_deduction'],
+                ],
+                [
+                    'source' => 'pph21_ter',
+                    'description' => 'PPh21 TER',
+                    'amount' => -5,
+                    'metadata' => ['rate_percent' => 10],
+                ],
+            ],
+        ]);
+
+        $taxTrace = array_values(array_filter(
+            $presentation['formula_trace'],
+            static fn (array $trace): bool => ($trace['component_code'] ?? '') === 'pph21_ter'
+        ))[0];
+        self::assertSame('basis_unavailable', $taxTrace['source_summary']['status']);
+        self::assertStringContainsString('Basis TER tidak tersedia', $taxTrace['formula_expression']);
+        self::assertSame(5.0, $taxTrace['amount']);
+    }
 }
