@@ -353,8 +353,58 @@ final class Payroll28BIsolatedSchemaProvisioner
         return hash('sha256', $canonical);
     }
 
+    private function normalizeCharacterSetClauses(string $definition): string
+    {
+        $length = strlen($definition);
+        $normalized = '';
+        $quote = null;
+
+        for ($index = 0; $index < $length; $index++) {
+            $character = $definition[$index];
+            if ($quote !== null) {
+                $normalized .= $character;
+                if ($quote !== '`' && $character === '\\' && $index + 1 < $length) {
+                    $normalized .= $definition[++$index];
+                    continue;
+                }
+                if ($character === $quote) {
+                    if ($index + 1 < $length && $definition[$index + 1] === $quote) {
+                        $normalized .= $definition[++$index];
+                        continue;
+                    }
+                    $quote = null;
+                }
+                continue;
+            }
+
+            if ($character === "'" || $character === '"' || $character === '`') {
+                $quote = $character;
+                $normalized .= $character;
+                continue;
+            }
+            if (preg_match('/\\G(?:DEFAULT\\s+)?(?:CHARSET|CHARACTER\\s+SET)\\s*=?\\s*[A-Za-z0-9_]+/i', $definition, $match, 0, $index) === 1) {
+                $normalized .= '<CHARACTER_SET_CLAUSE>';
+                $index += strlen($match[0]) - 1;
+                continue;
+            }
+            if (preg_match('/\\GCOLLATE\\s*=?\\s*[A-Za-z0-9_]+/i', $definition, $match, 0, $index) === 1) {
+                $normalized .= '<COLLATION_CLAUSE>';
+                $index += strlen($match[0]) - 1;
+                continue;
+            }
+
+            $normalized .= $character;
+        }
+
+        return $normalized;
+    }
+
     private function guessTableDefinitionDifferenceCategory(string $source, string $target): string
     {
+        if ($this->normalizeCharacterSetClauses($source) === $this->normalizeCharacterSetClauses($target)) {
+            return 'character_set_or_collation_clause';
+        }
+
         $commonLength = min(strlen($source), strlen($target));
         $offset = 0;
         while ($offset < $commonLength && $source[$offset] === $target[$offset]) {
@@ -368,9 +418,6 @@ final class Payroll28BIsolatedSchemaProvisioner
         }
         if (preg_match('/\b(CONSTRAINT|FOREIGN\s+KEY)\b/i', $context) === 1) {
             return 'constraint_clause';
-        }
-        if (preg_match('/\b(CHARSET|COLLATE)\b/i', $context) === 1) {
-            return 'character_set_option';
         }
         if (preg_match('/\b(ENGINE|ROW_FORMAT|COMMENT)\b/i', $context) === 1) {
             return 'table_option';
