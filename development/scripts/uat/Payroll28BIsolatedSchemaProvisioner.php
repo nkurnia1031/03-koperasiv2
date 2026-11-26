@@ -26,6 +26,7 @@ final class Payroll28BIsolatedSchemaProvisioner
         'cooperative_pengawas' => ['name' => 'Pengawas Koperasi', 'workspace' => 'cooperative', 'system' => 1],
         'cooperative_management' => ['name' => 'Manajemen Koperasi', 'workspace' => 'cooperative', 'system' => 0],
         'cooperative_member' => ['name' => 'Anggota Koperasi', 'workspace' => 'cooperative', 'system' => 0],
+        'cooperative_access_manager' => ['name' => 'Admin Pengelola Akses Koperasi', 'workspace' => 'cooperative', 'system' => 1],
     ];
 
     /** @var list<string> */
