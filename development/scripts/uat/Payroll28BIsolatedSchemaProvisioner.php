@@ -240,10 +240,6 @@ final class Payroll28BIsolatedSchemaProvisioner
         }
 
         $schemaFingerprint = $this->physicalSchemaFingerprint($source);
-        if ($this->ciMode && getenv('GITHUB_ACTIONS') === 'true'
-            && !hash_equals(Payroll28BProvisioningPolicy::EXPECTED_CI_SOURCE_SCHEMA_FINGERPRINT, $schemaFingerprint)) {
-            fwrite(STDERR, 'Payroll UAT CI source schema fingerprint mismatch: sha256=' . $schemaFingerprint . PHP_EOL);
-        }
         Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint($schemaFingerprint, $this->ciMode);
 
         $this->sourceMetadata = [
@@ -862,13 +858,13 @@ PATTERN;
         );
         $targetFingerprint = $this->physicalSchemaFingerprint($target);
         if ($this->ciMode && getenv('GITHUB_ACTIONS') === 'true'
-            && !hash_equals(Payroll28BProvisioningPolicy::EXPECTED_CI_SOURCE_SCHEMA_FINGERPRINT, $targetFingerprint)) {
+            && !hash_equals(Payroll28BProvisioningPolicy::EXPECTED_CI_TARGET_SCHEMA_FINGERPRINT, $targetFingerprint)) {
             fwrite(STDERR, 'Payroll UAT CI migrated target schema fingerprint: ' . $targetFingerprint . PHP_EOL);
         }
-        Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint($targetFingerprint, $this->ciMode);
+        Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint($targetFingerprint, $this->ciMode, true);
         $expectedFingerprint = $this->ciMode
-            ? Payroll28BProvisioningPolicy::EXPECTED_CI_SOURCE_SCHEMA_FINGERPRINT
-            : Payroll28BProvisioningPolicy::EXPECTED_SOURCE_SCHEMA_FINGERPRINT;
+            ? Payroll28BProvisioningPolicy::EXPECTED_CI_TARGET_SCHEMA_FINGERPRINT
+            : Payroll28BProvisioningPolicy::EXPECTED_TARGET_SCHEMA_FINGERPRINT;
         if ($version !== Payroll28BProvisioningPolicy::EXPECTED_MIGRATION_VERSION
             || $targetVersions !== $repositoryVersions
             || !hash_equals($expectedFingerprint, $targetFingerprint)) {

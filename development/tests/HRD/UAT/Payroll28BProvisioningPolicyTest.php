@@ -105,6 +105,9 @@ final class Payroll28BProvisioningPolicyTest extends TestCase
         self::assertSame('20261015010000', \Payroll28BProvisioningPolicy::SOURCE_BASELINE_VERSION);
         self::assertSame('20261025010000', \Payroll28BProvisioningPolicy::EXPECTED_MIGRATION_VERSION);
         self::assertSame(64, strlen(\Payroll28BProvisioningPolicy::EXPECTED_SOURCE_SCHEMA_FINGERPRINT));
+        self::assertSame(64, strlen(\Payroll28BProvisioningPolicy::EXPECTED_CI_SOURCE_SCHEMA_FINGERPRINT));
+        self::assertSame(64, strlen(\Payroll28BProvisioningPolicy::EXPECTED_TARGET_SCHEMA_FINGERPRINT));
+        self::assertSame(64, strlen(\Payroll28BProvisioningPolicy::EXPECTED_CI_TARGET_SCHEMA_FINGERPRINT));
         self::assertSame([
             'base_salary',
             'position_allowance',
@@ -197,6 +200,16 @@ final class Payroll28BProvisioningPolicyTest extends TestCase
             \Payroll28BProvisioningPolicy::EXPECTED_CI_SOURCE_SCHEMA_FINGERPRINT,
             true
         );
+        \Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint(
+            \Payroll28BProvisioningPolicy::EXPECTED_TARGET_SCHEMA_FINGERPRINT,
+            false,
+            true
+        );
+        \Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint(
+            \Payroll28BProvisioningPolicy::EXPECTED_CI_TARGET_SCHEMA_FINGERPRINT,
+            true,
+            true
+        );
 
         self::assertGuardRejects(fn () => \Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint(str_repeat('0', 64)));
         self::assertGuardRejects(fn () => \Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint(
@@ -204,6 +217,15 @@ final class Payroll28BProvisioningPolicyTest extends TestCase
         ));
         self::assertGuardRejects(fn () => \Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint(
             \Payroll28BProvisioningPolicy::EXPECTED_SOURCE_SCHEMA_FINGERPRINT,
+            true
+        ));
+        self::assertGuardRejects(fn () => \Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint(
+            \Payroll28BProvisioningPolicy::EXPECTED_CI_TARGET_SCHEMA_FINGERPRINT,
+            true
+        ));
+        self::assertGuardRejects(fn () => \Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint(
+            \Payroll28BProvisioningPolicy::EXPECTED_CI_SOURCE_SCHEMA_FINGERPRINT,
+            true,
             true
         ));
         self::assertGuardRejects(fn () => \Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint('not-a-fingerprint'));
