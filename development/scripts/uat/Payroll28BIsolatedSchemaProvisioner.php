@@ -167,6 +167,7 @@ final class Payroll28BIsolatedSchemaProvisioner
             $this->assertTargetMigrationVersion($target);
 
             $targetConnection = $this->targetConnection($target);
+            $this->seedFixturePermissions($targetConnection);
             $fixture = $this->seedFixture($targetConnection, $credentials);
             $this->createFixtureMarker($targetConnection);
             $this->verifyFixture($targetConnection);
@@ -971,6 +972,26 @@ PATTERN;
         }
     }
 
+    private function seedFixturePermissions(PDO $connection): void
+    {
+        $contract = Payroll28BProvisioningPolicy::fixtureContract();
+        $permission = $connection->prepare('INSERT IGNORE INTO hr_permissions (code,name) VALUES (?,?)');
+        foreach ($contract['permissions'] as $code => $name) {
+            $permission->execute([$code, $name]);
+        }
+
+        $grant = $connection->prepare(
+            'INSERT IGNORE INTO hr_role_permissions (role_id,permission_id)
+             SELECT r.id,p.id FROM hr_roles r CROSS JOIN hr_permissions p
+             WHERE r.code=? AND p.code=?'
+        );
+        foreach ($contract['role_permission_codes'] as $roleCode => $permissionCodes) {
+            foreach ($permissionCodes as $permissionCode) {
+                $grant->execute([$roleCode, $permissionCode]);
+            }
+        }
+    }
+
     private function addSuperAdminWhitelist(PDO $connection, int $adminId, string $workerNumber): void
     {
         $statement = $connection->prepare(
@@ -982,7 +1003,8 @@ PATTERN;
 
     private function assertBendaharaPermissionGrant(PDO $connection): void
     {
-        foreach (['hrd.workspace.access', 'hrd.payroll.component.manage', 'hrd.payroll.component.assign'] as $permission) {
+        $permissions = Payroll28BProvisioningPolicy::fixtureContract()['role_permission_codes']['bendahara'];
+        foreach ($permissions as $permission) {
             $statement = $connection->prepare(
                 'SELECT COUNT(*) FROM hr_role_permissions rp
                  JOIN hr_roles r ON r.id=rp.role_id JOIN hr_permissions p ON p.id=rp.permission_id

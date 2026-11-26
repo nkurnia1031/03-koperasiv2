@@ -123,6 +123,16 @@ final class Payroll28BProvisioningPolicyTest extends TestCase
         self::assertTrue($contract['assignment_component_is_active_non_system_unassigned']);
         self::assertSame(['paid_minutes', 'validated_attendance_days', 'approved_overtime_hours_previous_month'], $contract['valid_quantity_sources']);
         self::assertSame(['super_admin', 'bendahara', 'employee'], $contract['roles']);
+        self::assertSame([
+            'hrd.workspace.access' => 'Akses workspace HRD',
+            'hrd.payroll.component.manage' => 'Kelola komponen gaji',
+            'hrd.payroll.component.assign' => 'Tetapkan komponen gaji karyawan',
+        ], $contract['permissions']);
+        self::assertSame([
+            'super_admin' => ['hrd.workspace.access', 'hrd.payroll.component.manage', 'hrd.payroll.component.assign'],
+            'bendahara' => ['hrd.workspace.access', 'hrd.payroll.component.manage', 'hrd.payroll.component.assign'],
+            'employee' => ['hrd.workspace.access'],
+        ], $contract['role_permission_codes']);
         self::assertFalse($contract['reads_source_application_rows']);
     }
 
