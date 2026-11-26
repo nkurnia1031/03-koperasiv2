@@ -240,11 +240,7 @@ final class Payroll28BIsolatedSchemaProvisioner
         }
 
         $schemaFingerprint = $this->physicalSchemaFingerprint($source);
-        if ($this->ciMode && getenv('GITHUB_ACTIONS') === 'true'
-            && !hash_equals(Payroll28BProvisioningPolicy::EXPECTED_SOURCE_SCHEMA_FINGERPRINT, $schemaFingerprint)) {
-            fwrite(STDERR, 'Payroll UAT CI synthetic source schema fingerprint: ' . $schemaFingerprint . PHP_EOL);
-        }
-        Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint($schemaFingerprint);
+        Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint($schemaFingerprint, $this->ciMode);
 
         $this->sourceMetadata = [
             'table_count' => count($tableNames),
@@ -613,10 +609,17 @@ final class Payroll28BIsolatedSchemaProvisioner
             'SELECT MAX(version) FROM ' . $this->quoteIdentifier($target) . '.phinxlog'
         );
         $targetFingerprint = $this->physicalSchemaFingerprint($target);
-        Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint($targetFingerprint);
+        if ($this->ciMode && getenv('GITHUB_ACTIONS') === 'true'
+            && !hash_equals(Payroll28BProvisioningPolicy::EXPECTED_CI_SOURCE_SCHEMA_FINGERPRINT, $targetFingerprint)) {
+            fwrite(STDERR, 'Payroll UAT CI migrated target schema fingerprint: ' . $targetFingerprint . PHP_EOL);
+        }
+        Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint($targetFingerprint, $this->ciMode);
+        $expectedFingerprint = $this->ciMode
+            ? Payroll28BProvisioningPolicy::EXPECTED_CI_SOURCE_SCHEMA_FINGERPRINT
+            : Payroll28BProvisioningPolicy::EXPECTED_SOURCE_SCHEMA_FINGERPRINT;
         if ($version !== Payroll28BProvisioningPolicy::EXPECTED_MIGRATION_VERSION
             || $targetVersions !== $repositoryVersions
-            || !hash_equals(Payroll28BProvisioningPolicy::EXPECTED_SOURCE_SCHEMA_FINGERPRINT, $targetFingerprint)) {
+            || !hash_equals($expectedFingerprint, $targetFingerprint)) {
             throw new RuntimeException('Versi schema target setelah migration catch-up tidak cocok.');
         }
     }

@@ -147,8 +147,19 @@ final class Payroll28BProvisioningPolicyTest extends TestCase
         \Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint(
             \Payroll28BProvisioningPolicy::EXPECTED_SOURCE_SCHEMA_FINGERPRINT
         );
+        \Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint(
+            \Payroll28BProvisioningPolicy::EXPECTED_CI_SOURCE_SCHEMA_FINGERPRINT,
+            true
+        );
 
         self::assertGuardRejects(fn () => \Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint(str_repeat('0', 64)));
+        self::assertGuardRejects(fn () => \Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint(
+            \Payroll28BProvisioningPolicy::EXPECTED_CI_SOURCE_SCHEMA_FINGERPRINT
+        ));
+        self::assertGuardRejects(fn () => \Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint(
+            \Payroll28BProvisioningPolicy::EXPECTED_SOURCE_SCHEMA_FINGERPRINT,
+            true
+        ));
         self::assertGuardRejects(fn () => \Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint('not-a-fingerprint'));
     }
 

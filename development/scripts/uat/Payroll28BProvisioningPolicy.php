@@ -8,6 +8,7 @@ final class Payroll28BProvisioningPolicy
     public const SOURCE_BASELINE_VERSION = '20261015010000';
     public const EXPECTED_MIGRATION_VERSION = '20261025010000';
     public const EXPECTED_SOURCE_SCHEMA_FINGERPRINT = '218ba37eb3d5174bfb8743b32a07ae0d02941627011e7c6f77143d05a92b9169';
+    public const EXPECTED_CI_SOURCE_SCHEMA_FINGERPRINT = '3e86a200e06b855286e202972fbe09ec74ff273ff35e34b18580b9f8a667749b';
     public const FIXTURE_MARKER = 'KJPPT-UAT-28B-PROVISIONER-V1';
 
     /** @var list<string> */
@@ -125,10 +126,13 @@ final class Payroll28BProvisioningPolicy
         }
     }
 
-    public static function validatePhysicalSchemaFingerprint(string $fingerprint): void
+    public static function validatePhysicalSchemaFingerprint(string $fingerprint, bool $ciMode = false): void
     {
+        $expectedFingerprint = $ciMode
+            ? self::EXPECTED_CI_SOURCE_SCHEMA_FINGERPRINT
+            : self::EXPECTED_SOURCE_SCHEMA_FINGERPRINT;
         if (preg_match('/^[a-f0-9]{64}$/D', $fingerprint) !== 1
-            || !hash_equals(self::EXPECTED_SOURCE_SCHEMA_FINGERPRINT, $fingerprint)) {
+            || !hash_equals($expectedFingerprint, $fingerprint)) {
             throw new RuntimeException('Fingerprint schema fisik sumber tidak cocok; schema target tidak dibuat.');
         }
     }
