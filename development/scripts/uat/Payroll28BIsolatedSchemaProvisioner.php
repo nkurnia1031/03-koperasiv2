@@ -1584,6 +1584,10 @@ final class Payroll28BMigrationFailureSummary
             $versions = $matches[1];
             $summary[] = 'migration_version=' . $versions[array_key_last($versions)];
         }
+        if (preg_match_all('/\\[DEBUG-payroll-2501\\] phase=(permission_upsert|role_seed|role_validation|cooperative_grants|manager_grant)\\b/', $output, $matches) > 0) {
+            $phases = $matches[1];
+            $summary[] = 'migration_phase=' . $phases[array_key_last($phases)];
+        }
 
         return implode(', ', $summary);
     }

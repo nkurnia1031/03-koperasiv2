@@ -17,6 +17,7 @@ final class CooperativeAccessManager extends AbstractMigration
             }
         }
 
+        $this->getOutput()?->writeln('[DEBUG-payroll-2501] phase=permission_upsert');
         $this->execute(
             "INSERT INTO hr_permissions (code, name, description, workspace, module, group_label, risk_level, sort_order, is_system, is_active)
              VALUES (?, ?, ?, 'cooperative', 'access', 'Role & Akses Koperasi', 'critical', 10, 1, 1)
@@ -24,16 +25,19 @@ final class CooperativeAccessManager extends AbstractMigration
             [self::PERMISSION_CODE, 'Kelola Akses Koperasi', 'Membuka pengelolaan role, permission, assignment, dan audit Koperasi.']
         );
 
+        $this->getOutput()?->writeln('[DEBUG-payroll-2501] phase=role_seed');
         $this->execute(
             "INSERT IGNORE INTO hr_roles (code, name, workspace, is_system, is_active, deleted_at)
              VALUES (?, 'Admin Pengelola Akses Koperasi', 'cooperative', 1, 1, NULL)",
             [self::ROLE_CODE]
         );
+        $this->getOutput()?->writeln('[DEBUG-payroll-2501] phase=role_validation');
         $role = $this->fetchRow('SELECT workspace, is_system FROM hr_roles WHERE code = ?', [self::ROLE_CODE]);
         if ($role === false || (string) $role['workspace'] !== 'cooperative' || (int) $role['is_system'] !== 1) {
             throw new RuntimeException('Kode role cooperative_access_manager sudah dipakai oleh role yang bukan sistem Koperasi.');
         }
 
+        $this->getOutput()?->writeln('[DEBUG-payroll-2501] phase=cooperative_grants');
         $this->execute(
             "INSERT IGNORE INTO hr_role_permissions (role_id, permission_id)
              SELECT r.id, p.id FROM hr_roles r CROSS JOIN hr_permissions p
@@ -41,6 +45,7 @@ final class CooperativeAccessManager extends AbstractMigration
                AND p.code NOT IN ('coop.access.manage', 'coop.system.migration', 'coop.member.impersonate')",
             [self::ROLE_CODE]
         );
+        $this->getOutput()?->writeln('[DEBUG-payroll-2501] phase=manager_grant');
         $this->execute(
             "INSERT IGNORE INTO hr_role_permissions (role_id, permission_id)
              SELECT r.id, p.id FROM hr_roles r CROSS JOIN hr_permissions p

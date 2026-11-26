@@ -176,6 +176,16 @@ final class Payroll28BProvisioningPolicyTest extends TestCase
 
         self::assertStringNotContainsString('driver_code=', $unrecognizedSummary);
         self::assertStringNotContainsString('confidential amount', $unrecognizedSummary);
+
+        $phaseSummary = \Payroll28BMigrationFailureSummary::fromProcessOutput(
+            "[DEBUG-payroll-2501] phase=cooperative_grants\nPDOException: SQLSTATE[42000]: Syntax error or access violation: 1064 sensitive-query-text",
+            '',
+            1
+        );
+
+        self::assertStringContainsString('migration_phase=cooperative_grants', $phaseSummary);
+        self::assertStringNotContainsString('[DEBUG-payroll-2501]', $phaseSummary);
+        self::assertStringNotContainsString('sensitive-query-text', $phaseSummary);
     }
 
     public function testPhysicalSchemaMustMatchTheVerifiedFingerprint(): void
