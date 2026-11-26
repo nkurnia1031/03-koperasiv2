@@ -29,6 +29,7 @@
                         <div class="col-md-4 mb-2"><div class="small text-muted">Potongan</div><strong>{{ number_format((float)$slip->deductions, 2, ',', '.') }}</strong></div>
                         <div class="col-md-4 mb-2"><div class="small text-muted">Net diterima</div><strong class="text-success">{{ number_format((float)$slip->net, 2, ',', '.') }}</strong></div>
                     </div>
+                    @include('Pages.HRD.Payroll.SlipDetails', ['slipPresentation' => $slip->presentation ?? [], 'slip' => $slip])
                     <div class="small text-muted mt-2">Slip hash: {{ substr((string)$slip->slip_hash, 0, 16) }}&hellip;</div>
                 </div>
             </div>

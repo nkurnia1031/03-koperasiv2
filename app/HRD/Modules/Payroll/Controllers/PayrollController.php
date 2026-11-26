@@ -124,6 +124,11 @@ final class PayrollController extends HrdController
         $repository=new PayrollAdjustmentRepository(DB::con());
         $finalization=$repository->finalizationForPeriod($periodId);
         $slips=$finalization===null?[]:$repository->slipsForPeriod($periodId,$employeeId);
+        $presentation=$this->presentationService();
+        foreach($slips as $slip) {
+            $snapshot=json_decode((string)($slip->snapshot??''))?:new \stdClass();
+            $slip->presentation=$presentation->finalSlipDetails($snapshot);
+        }
         return $this->renderCustomPage($blade,$session,['title'=>'Slip Payroll','view'=>'Pages.HRD.Payroll.Slip','route'=>'HRD-Payroll-Slip','icon'=>'fa fa-file-invoice-dollar'],[
             'periodId'=>$periodId,'finalization'=>$finalization,'slips'=>$slips,'masked'=>$employeeId!==null,
         ]);
