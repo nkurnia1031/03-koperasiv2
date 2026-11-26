@@ -805,7 +805,7 @@ PATTERN;
 
     private function runPendingMigrations(string $target): void
     {
-        $environment = $this->childEnvironment($target);
+        $environment = $this->childEnvironment($target, true);
         $command = [
             PHP_BINARY,
             $this->root . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'bin' . DIRECTORY_SEPARATOR . 'phinx',
@@ -855,7 +855,8 @@ PATTERN;
         if (preg_match('/SQLSTATE\\[([0-9A-Z]{5})\\]/i', $output, $match) === 1) {
             $summary[] = 'sqlstate=' . strtoupper($match[1]);
         }
-        if (preg_match('/\\b(?:error|code)\\s*:\\s*(\\d{1,6})\\b/i', $output, $match) === 1) {
+        if (preg_match('/SQLSTATE\\[[0-9A-Z]{5}\\]\\s*\\[(\\d{1,6})\\]/i', $output, $match) === 1
+            || preg_match('/\\b(?:error|code)\\s*:\\s*(\\d{1,6})\\b/i', $output, $match) === 1) {
             $summary[] = 'driver_code=' . $match[1];
         }
         if (preg_match('/\\b(PDOException|mysqli_sql_exception|RuntimeException|TypeError|Error|Exception)\\b/i', $output, $match) === 1) {
@@ -1417,18 +1418,25 @@ PATTERN;
     }
 
     /** @return array<string, string> */
-    private function childEnvironment(string $target): array
+    private function childEnvironment(string $target, bool $preserveCiMigrationHost = false): array
     {
         $environment = getenv();
         if (!is_array($environment)) {
             $environment = [];
         }
+        $useCiMigrationHost = $preserveCiMigrationHost
+            && $this->ciMode
+            && getenv('GITHUB_ACTIONS') === 'true'
+            && getenv('PAYROLL_UAT_CI') === '1';
         foreach (array_keys($environment) as $key) {
             if (str_starts_with(strtoupper((string) $key), 'PAYROLL_UAT_')) {
                 unset($environment[$key]);
             }
         }
         $environment['DB_NAME'] = $target;
+        if ($useCiMigrationHost) {
+            $environment['PAYROLL_UAT_CI'] = '1';
+        }
 
         return $environment;
     }
