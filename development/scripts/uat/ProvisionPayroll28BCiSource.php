@@ -10,6 +10,11 @@ require_once __DIR__ . '/Payroll28BProvisioningPolicy.php';
 
 const PAYROLL_CI_SOURCE_SCHEMA = 'payroll_ci_source';
 const PAYROLL_CI_PRE_IMPORT_VERSION = '20261010010000';
+const PAYROLL_CI_VERIFY_ACCOUNT = 201;
+const PAYROLL_CI_VERIFY_EMPLOYEE = 202;
+const PAYROLL_CI_VERIFY_EMPTY_PAYROLL = 203;
+const PAYROLL_CI_VERIFY_VERSION = 204;
+const PAYROLL_CI_VERIFY_STAGING_CLEANUP = 205;
 
 $stagingDirectory = null;
 $workbookPath = null;
@@ -70,7 +75,16 @@ try {
         $cause = get_debug_type($exception);
         $code = $exception instanceof PDOException ? (string) $exception->getCode() : 'non-pdo';
         $exceptionCode = $exception->getCode();
-        if (!$exception instanceof PDOException && is_int($exceptionCode) && $exceptionCode >= 1 && $exceptionCode <= 127) {
+        $verificationCodes = [
+            PAYROLL_CI_VERIFY_ACCOUNT => 'verify-account',
+            PAYROLL_CI_VERIFY_EMPLOYEE => 'verify-employee',
+            PAYROLL_CI_VERIFY_EMPTY_PAYROLL => 'verify-empty-payroll',
+            PAYROLL_CI_VERIFY_VERSION => 'verify-version',
+            PAYROLL_CI_VERIFY_STAGING_CLEANUP => 'verify-staging-cleanup',
+        ];
+        if (!$exception instanceof PDOException && isset($verificationCodes[$exceptionCode])) {
+            $code = $verificationCodes[$exceptionCode];
+        } elseif (!$exception instanceof PDOException && is_int($exceptionCode) && $exceptionCode >= 1 && $exceptionCode <= 127) {
             $code = 'process-' . $exceptionCode;
         }
         fwrite(STDERR, 'Payroll CI bootstrap diagnostic: phase=' . $phase . '; cause=' . $cause . '; code=' . $code . PHP_EOL);
@@ -441,29 +455,29 @@ function verifySyntheticPayrollCiSource(PDO $connection, string $workerNumber): 
     $syntheticAccount->execute(['CI Synthetic Payroll Bootstrap', $workerNumber, 'Karyawan']);
     $accountCount = (int) $connection->query('SELECT COUNT(*) FROM anggota')->fetchColumn();
     if ($accountCount !== 1 || (int) $syntheticAccount->fetchColumn() !== 1) {
-        throw new RuntimeException('Source CI tidak berisi tepat satu akun bootstrap sintetis.');
+        throw new RuntimeException('Source CI tidak berisi tepat satu akun bootstrap sintetis.', PAYROLL_CI_VERIFY_ACCOUNT);
     }
 
     $syntheticEmployee = $connection->prepare('SELECT COUNT(*) FROM hr_employees WHERE employee_number=?');
     $syntheticEmployee->execute([$workerNumber]);
     $employeeCount = (int) $connection->query('SELECT COUNT(*) FROM hr_employees')->fetchColumn();
     if ($employeeCount !== 1 || (int) $syntheticEmployee->fetchColumn() !== 1) {
-        throw new RuntimeException('Source CI tidak berisi tepat satu profil karyawan bootstrap sintetis.');
+        throw new RuntimeException('Source CI tidak berisi tepat satu profil karyawan bootstrap sintetis.', PAYROLL_CI_VERIFY_EMPLOYEE);
     }
 
     foreach (['hr_payroll_periods', 'hr_payrolls', 'hr_payroll_slips'] as $table) {
         $count = (int) $connection->query('SELECT COUNT(*) FROM `' . $table . '`')->fetchColumn();
         if ($count !== 0) {
-            throw new RuntimeException('Source CI berisi data payroll yang tidak diizinkan.');
+            throw new RuntimeException('Source CI berisi data payroll yang tidak diizinkan.', PAYROLL_CI_VERIFY_EMPTY_PAYROLL);
         }
     }
 
     $latest = (string) $connection->query('SELECT MAX(version) FROM phinxlog')->fetchColumn();
     if ($latest !== Payroll28BProvisioningPolicy::SOURCE_BASELINE_VERSION) {
-        throw new RuntimeException('Versi migration source CI tidak sama dengan baseline terverifikasi.');
+        throw new RuntimeException('Versi migration source CI tidak sama dengan baseline terverifikasi.', PAYROLL_CI_VERIFY_VERSION);
     }
     if (app\MigrationWebSalaryProposalImport::status()['staged']) {
-        throw new RuntimeException('Payload import sintetis belum dibersihkan setelah migration.');
+        throw new RuntimeException('Payload import sintetis belum dibersihkan setelah migration.', PAYROLL_CI_VERIFY_STAGING_CLEANUP);
     }
 }
 
