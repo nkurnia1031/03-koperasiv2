@@ -187,19 +187,9 @@ jobs:
         run: php scripts/uat/PreparePayroll28BCiLetterheadAssets.php create
 
       - name: Provision and verify the disposable payroll fixture
-        id: provision_payroll_fixture
         run: php scripts/uat/ProvisionPayroll28BSchema.php --target="$PAYROLL_UAT_TARGET_SCHEMA" --write --ci
         env:
           LOCALAPPDATA: ${{ runner.temp }}
-
-      - name: Upload temporary CI schema fingerprint
-        if: failure() && steps.provision_payroll_fixture.outcome == 'failure'
-        uses: actions/upload-artifact@v4
-        with:
-          name: payroll-33-schema-fingerprint
-          path: ${{ runner.temp }}/payroll-33-schema-fingerprint.txt
-          if-no-files-found: ignore
-          retention-days: 1
 
       - name: Start the guarded payroll fixture app server
         run: |
@@ -236,10 +226,6 @@ jobs:
       - name: Remove synthetic letterhead assets
         if: always()
         run: php scripts/uat/PreparePayroll28BCiLetterheadAssets.php cleanup
-
-      - name: Remove temporary CI schema fingerprint
-        if: always()
-        run: rm -f "$RUNNER_TEMP/payroll-33-schema-fingerprint.txt"
 
   payroll-uat:
     name: Payroll 28B → 28C UAT (MySQL disposable)
@@ -321,19 +307,9 @@ jobs:
         run: php scripts/uat/PreparePayroll28BCiLetterheadAssets.php create
 
       - name: Provision and verify the disposable payroll fixture
-        id: provision_payroll_fixture
         run: php scripts/uat/ProvisionPayroll28BSchema.php --target="$PAYROLL_UAT_TARGET_SCHEMA" --write --ci
         env:
           LOCALAPPDATA: ${{ runner.temp }}
-
-      - name: Upload temporary UAT schema fingerprint
-        if: failure() && steps.provision_payroll_fixture.outcome == 'failure'
-        uses: actions/upload-artifact@v4
-        with:
-          name: payroll-uat-schema-fingerprint
-          path: ${{ runner.temp }}/payroll-33-schema-fingerprint.txt
-          if-no-files-found: ignore
-          retention-days: 1
 
       - name: Start the guarded payroll UAT app server
         run: |
@@ -350,13 +326,11 @@ jobs:
         env:
           LOCALAPPDATA: ${{ runner.temp }}
           PAYROLL_UAT_SESSION_DIRECTORY: ${{ runner.temp }}/payroll-uat-sessions
-          PAYROLL_UAT_PAGE_DEBUG: '1'
 
       - name: Create isolated Admin, Bendahara, and employee-denied sessions
         run: node scripts/uat/create-payroll-ci-auth-states.cjs
 
       - name: Run payroll 28B Playwright UAT
-        id: run_payroll_28b_uat
         run: npm run uat:playwright -- --grep=@28b
         env:
           CI: true
@@ -393,255 +367,6 @@ jobs:
           if [ -s "$RUNNER_TEMP/payroll-uat-server.pid" ]; then
             kill "$(cat "$RUNNER_TEMP/payroll-uat-server.pid")" 2>/dev/null || true
           fi
-
-      - name: Summarize payroll UAT server failure safely
-        if: failure()
-        run: |
-          server_log="$RUNNER_TEMP/payroll-uat-server.log"
-          if [[ ! -r "$server_log" ]]; then
-            echo 'payroll_uat_server_failure=diagnostic_unavailable'
-          elif grep -Eq 'Uncaught PDOException|SQLSTATE\[[A-Z0-9]+\]' "$server_log"; then
-            db_error_signature="$(grep -oE 'SQLSTATE\[[A-Z0-9]{5}\]:[^[:cntrl:]]{0,240}' "$server_log" | tail -n 1 || true)"
-            sqlstate="$(sed -nE 's/^SQLSTATE\[([A-Z0-9]{5})\].*/\1/p' <<< "$db_error_signature")"
-            native_code="$(grep -oE ': [0-9]{1,5}([[:space:]]|$)' <<< "$db_error_signature" | head -n 1 | grep -oE '[0-9]{1,5}' || true)"
-            case "$sqlstate:$native_code" in
-              42S22:1054|HY000:1054) echo 'payroll_uat_server_failure=database_unknown_column' ;;
-              23000:1062|HY000:1062) echo 'payroll_uat_server_failure=database_duplicate_key' ;;
-              42S02:1146|HY000:1146) echo 'payroll_uat_server_failure=database_missing_table' ;;
-              HY000:1205) echo 'payroll_uat_server_failure=database_lock_timeout' ;;
-              40001:1213|HY000:1213) echo 'payroll_uat_server_failure=database_deadlock' ;;
-              HY000:1364) echo 'payroll_uat_server_failure=database_required_value_missing' ;;
-              HY000:1366) echo 'payroll_uat_server_failure=database_invalid_value' ;;
-              *)
-                if grep -Eiq '^SQLSTATE\[[A-Z0-9]{5}\]:.{0,120}Unknown column([[:space:]]|$)' <<< "$db_error_signature"; then
-                  echo 'payroll_uat_server_failure=database_unknown_column'
-                elif grep -Eiq '^SQLSTATE\[[A-Z0-9]{5}\]:.{0,120}(Base table or view not found|Table .{0,80}(does not exist|doesn.t exist))' <<< "$db_error_signature"; then
-                  echo 'payroll_uat_server_failure=database_missing_table'
-                elif grep -Eiq '^SQLSTATE\[[A-Z0-9]{5}\]:.{0,120}Duplicate entry([[:space:]]|$)' <<< "$db_error_signature"; then
-                  echo 'payroll_uat_server_failure=database_duplicate_key'
-                elif grep -Eiq '^SQLSTATE\[[A-Z0-9]{5}\]:.{0,120}Field .{0,80}(does not|doesn.t) have a default value' <<< "$db_error_signature"; then
-                  echo 'payroll_uat_server_failure=database_required_value_missing'
-                elif grep -Eiq '^SQLSTATE\[[A-Z0-9]{5}\]:.{0,120}(Data too long|Incorrect .{0,80} value|out of range)' <<< "$db_error_signature"; then
-                  echo 'payroll_uat_server_failure=database_invalid_value'
-                elif grep -Eiq '^SQLSTATE\[[A-Z0-9]{5}\]:.{0,120}SQL syntax' <<< "$db_error_signature"; then
-                  echo 'payroll_uat_server_failure=database_sql_syntax'
-                else
-                  echo 'payroll_uat_server_failure=database_exception'
-                fi
-                ;;
-            esac
-            unset db_error_signature native_code sqlstate
-          elif grep -Eq 'Uncaught TypeError' "$server_log"; then
-            echo 'payroll_uat_server_failure=php_type_error'
-          elif grep -Eq 'Uncaught (RuntimeException|Error|Exception)' "$server_log"; then
-            echo 'payroll_uat_server_failure=php_exception'
-          elif grep -Eq 'PHP (Warning|Notice|Deprecated):' "$server_log"; then
-            echo 'payroll_uat_server_failure=php_diagnostic'
-          elif grep -q 'PHP Fatal error:' "$server_log"; then
-            echo 'payroll_uat_server_failure=php_fatal'
-          else
-            echo 'payroll_uat_server_failure=unclassified'
-          fi
-
-      - name: Summarize temporary 28B page failure stage
-        if: failure() && steps.run_payroll_28b_uat.outcome == 'failure'
-        run: |
-          server_log="$RUNNER_TEMP/payroll-uat-server.log"
-          if [[ ! -r "$server_log" ]]; then
-            echo 'payroll_uat_28b_page_failure_stage=unavailable'
-            exit 0
-          fi
-          page_failure_stage="$(awk '
-            BEGIN {
-              in_target = 0
-              saw_server_error = 0
-              failed_stage = "unavailable"
-              index_stage = "unavailable"
-              router_stage = "unavailable"
-              error_category = "unavailable"
-            }
-            index($0, "[DEBUG-P28B-20261127] request_begin") > 0 {
-              in_target = 1
-              request_page_stage = "unavailable"
-              request_page_failure = "unavailable"
-              request_index_stage = "unavailable"
-              request_router_stage = "unavailable"
-              request_error_category = "unavailable"
-              next
-            }
-            in_target && index($0, "[DEBUG-P28B-20261127] page_failure_stage=") > 0 {
-              marker = "[DEBUG-P28B-20261127] page_failure_stage="
-              request_page_failure = substr($0, index($0, marker) + length(marker))
-              sub(/[^[:alnum:]_].*$/, "", request_page_failure)
-              if (request_page_failure !~ /^(page_context|page_payload)$/) request_page_failure = "unavailable"
-              next
-            }
-            in_target && index($0, "[DEBUG-P28B-20261127] page_stage=") > 0 {
-              marker = "[DEBUG-P28B-20261127] page_stage="
-              request_page_stage = substr($0, index($0, marker) + length(marker))
-              sub(/[^[:alnum:]_].*$/, "", request_page_stage)
-              if (request_page_stage !~ /^(page_context_start|page_context_complete|page_payload_start|page_payload_complete|view_render_start|view_render_complete)$/) {
-                request_page_stage = "unavailable"
-              }
-              next
-            }
-            in_target && index($0, "[DEBUG-P28B-20261127] index_stage=") > 0 {
-              marker = "[DEBUG-P28B-20261127] index_stage="
-              request_index_stage = substr($0, index($0, marker) + length(marker))
-              sub(/[^[:alnum:]_].*$/, "", request_index_stage)
-              if (request_index_stage !~ /^(index_start|session_started|autoload_loaded|environment_loaded|helpers_loaded|blade_initialized|session_identity_resolved|workspace_access_check_start|workspace_access_check_complete|workspace_access_check_failed|route_parsed|route_registry_ready|route_resolved|route_unregistered|authorization_start|authorization_complete|authorization_rejected|controller_initialization_start|controller_initialized|hrd_handler_dispatch_start|hrd_handler_dispatch_complete|response_emitted)$/) {
-                request_index_stage = "unavailable"
-              }
-              next
-            }
-            in_target && index($0, "[DEBUG-P28B-20261127] router_stage=") > 0 {
-              marker = "[DEBUG-P28B-20261127] router_stage="
-              request_router_stage = substr($0, index($0, marker) + length(marker))
-              sub(/[^[:alnum:]_].*$/, "", request_router_stage)
-              if (request_router_stage !~ /^application_dispatch_start$/) {
-                request_router_stage = "unavailable"
-              }
-              next
-            }
-            in_target && index($0, "[DEBUG-P28B-20261127] request_error_category=") > 0 {
-              marker = "[DEBUG-P28B-20261127] request_error_category="
-              request_error_category = substr($0, index($0, marker) + length(marker))
-              sub(/[^[:alnum:]_].*$/, "", request_error_category)
-              if (request_error_category !~ /^(uncaught_pdo_exception|uncaught_type_error|uncaught_php_exception|fatal_php_error|unavailable)$/) {
-                request_error_category = "unavailable"
-              }
-              next
-            }
-            in_target && index($0, "[DEBUG-P28B-20261127] request_end=server_error") > 0 {
-              failed_stage = request_page_failure != "unavailable" ? request_page_failure : request_page_stage
-              index_stage = request_index_stage
-              router_stage = request_router_stage
-              error_category = request_error_category
-              saw_server_error = 1
-              in_target = 0
-              next
-            }
-            in_target && index($0, "[DEBUG-P28B-20261127] request_end=") > 0 { in_target = 0 }
-            END {
-              if (saw_server_error) {
-                printf "%s|%s|%s|%s", failed_stage, index_stage, router_stage, error_category
-              } else {
-                printf "unavailable|unavailable|unavailable|unavailable"
-              }
-            }
-          ' "$server_log")"
-          index_failure_stage="${page_failure_stage#*|}"
-          router_failure_stage="${index_failure_stage#*|}"
-          request_error_category="${router_failure_stage#*|}"
-          router_failure_stage="${router_failure_stage%%|*}"
-          index_failure_stage="${index_failure_stage%%|*}"
-          page_failure_stage="${page_failure_stage%%|*}"
-          case "$page_failure_stage" in
-            page_context_start|page_context_complete|page_payload_start|page_payload_complete|view_render_start|view_render_complete)
-              echo "payroll_uat_28b_page_failure_stage=$page_failure_stage"
-              ;;
-            page_context|page_payload)
-              echo "payroll_uat_28b_page_failure_stage=$page_failure_stage"
-              ;;
-            *) echo 'payroll_uat_28b_page_failure_stage=unavailable' ;;
-          esac
-          case "$index_failure_stage" in
-            index_start|session_started|autoload_loaded|environment_loaded|helpers_loaded|blade_initialized|session_identity_resolved|workspace_access_check_start|workspace_access_check_complete|workspace_access_check_failed|route_parsed|route_registry_ready|route_resolved|route_unregistered|authorization_start|authorization_complete|authorization_rejected|controller_initialization_start|controller_initialized|hrd_handler_dispatch_start|hrd_handler_dispatch_complete|response_emitted)
-              echo "payroll_uat_28b_index_failure_stage=$index_failure_stage"
-              ;;
-            *) echo 'payroll_uat_28b_index_failure_stage=unavailable' ;;
-          esac
-          case "$request_error_category" in
-            uncaught_pdo_exception|uncaught_type_error|uncaught_php_exception|fatal_php_error|unavailable)
-              echo "payroll_uat_28b_request_error_category=$request_error_category"
-              ;;
-            *) echo 'payroll_uat_28b_request_error_category=unavailable' ;;
-          esac
-          case "$router_failure_stage" in
-            application_dispatch_start)
-              echo "payroll_uat_28b_router_stage=$router_failure_stage"
-              ;;
-            *) echo 'payroll_uat_28b_router_stage=unavailable' ;;
-          esac
-          unset page_failure_stage index_failure_stage router_failure_stage request_error_category
-
-      - name: Summarize temporary 28B authorization failure
-        if: failure() && steps.run_payroll_28b_uat.outcome == 'failure'
-        run: |
-          server_log="$RUNNER_TEMP/payroll-uat-server.log"
-          if [[ ! -r "$server_log" ]]; then
-            echo 'payroll_uat_28b_authorization_failure=unavailable'
-            exit 0
-          fi
-          authorization_failure="$(awk '
-            BEGIN { in_target = 0; saw_server_error = 0; failed_stage = "unavailable"; permission_stage = "unavailable" }
-            index($0, "[DEBUG-P28B-20261127] request_begin") > 0 {
-              in_target = 1
-              request_stage = "unavailable"
-              request_permission_stage = "unavailable"
-              next
-            }
-            in_target && index($0, "[DEBUG-P28B-20261127] authorization_terminal=") > 0 {
-              marker = "[DEBUG-P28B-20261127] authorization_terminal="
-              request_stage = substr($0, index($0, marker) + length(marker))
-              sub(/[^[:alnum:]_].*$/, "", request_stage)
-              if (request_stage !~ /^(route_unregistered|route_unavailable|session_denied|method_denied|csrf_denied|permission_denied|authorization_conflict|unexpected_exception)$/) {
-                request_stage = "unavailable"
-              }
-              next
-            }
-            in_target && index($0, "[DEBUG-P28B-20261127] permission_evaluator_stage=") > 0 {
-              marker = "[DEBUG-P28B-20261127] permission_evaluator_stage="
-              request_permission_stage = substr($0, index($0, marker) + length(marker))
-              sub(/[^[:alnum:]_].*$/, "", request_permission_stage)
-              if (request_permission_stage !~ /^(evaluation_start|employee_separation_check_start|employee_separation_check_complete|superadmin_check_start|superadmin_check_complete|role_permission_query_start|role_permission_query_complete|evaluation_allowed_superadmin|evaluation_allowed_role|evaluation_denied)$/) {
-                request_permission_stage = "unavailable"
-              }
-              next
-            }
-            in_target && index($0, "[DEBUG-P28B-20261127] request_end=server_error") > 0 {
-              failed_stage = request_stage
-              permission_stage = request_permission_stage
-              saw_server_error = 1
-              in_target = 0
-              next
-            }
-            in_target && index($0, "[DEBUG-P28B-20261127] request_end=") > 0 { in_target = 0 }
-            END {
-              if (saw_server_error) {
-                printf "%s|%s", failed_stage, permission_stage
-              } else {
-                printf "unavailable|unavailable"
-              }
-            }
-          ' "$server_log")"
-          authorization_permission_stage="${authorization_failure#*|}"
-          authorization_failure="${authorization_failure%%|*}"
-          case "$authorization_failure" in
-            route_unregistered|route_unavailable|session_denied|method_denied|csrf_denied|permission_denied|authorization_conflict|unexpected_exception)
-              echo "payroll_uat_28b_authorization_failure=$authorization_failure"
-              ;;
-            *) echo 'payroll_uat_28b_authorization_failure=unavailable' ;;
-          esac
-          if [[ "$authorization_failure" == 'unexpected_exception' ]]; then
-            case "$authorization_permission_stage" in
-              evaluation_start|employee_separation_check_start|employee_separation_check_complete|superadmin_check_start|superadmin_check_complete|role_permission_query_start|role_permission_query_complete|evaluation_allowed_superadmin|evaluation_allowed_role|evaluation_denied)
-                echo "payroll_uat_28b_permission_evaluator_stage=$authorization_permission_stage"
-                ;;
-              *) echo 'payroll_uat_28b_permission_evaluator_stage=unavailable' ;;
-            esac
-          else
-            echo 'payroll_uat_28b_permission_evaluator_stage=unavailable'
-          fi
-          unset authorization_failure authorization_permission_stage
-
-      - name: Remove payroll UAT server diagnostics
-        if: always()
-        run: rm -f "$RUNNER_TEMP/payroll-uat-server.log" "$RUNNER_TEMP/payroll-uat-server.pid"
-
-      - name: Remove temporary UAT schema fingerprint
-        if: always()
-        run: rm -f "$RUNNER_TEMP/payroll-33-schema-fingerprint.txt"
 
       - name: Remove synthetic letterhead assets
         if: always()

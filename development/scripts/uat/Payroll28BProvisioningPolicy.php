@@ -249,12 +249,13 @@ final class Payroll28BProvisioningPolicy
             'roles' => ['super_admin', 'bendahara', 'employee'],
             'permissions' => [
                 'hrd.workspace.access' => 'Akses workspace HRD',
+                'hrd.payroll.component.view' => 'Lihat komponen gaji',
                 'hrd.payroll.component.manage' => 'Kelola komponen gaji',
                 'hrd.payroll.component.assign' => 'Tetapkan komponen gaji karyawan',
             ],
             'role_permission_codes' => [
                 'super_admin' => ['hrd.workspace.access', 'hrd.payroll.component.manage', 'hrd.payroll.component.assign'],
-                'bendahara' => ['hrd.workspace.access', 'hrd.payroll.component.manage', 'hrd.payroll.component.assign'],
+                'bendahara' => ['hrd.workspace.access', 'hrd.payroll.component.view', 'hrd.payroll.component.manage', 'hrd.payroll.component.assign'],
                 'employee' => ['hrd.workspace.access'],
             ],
             'reads_source_application_rows' => false,

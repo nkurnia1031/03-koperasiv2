@@ -45,18 +45,14 @@ final class AuthorizationMiddleware
         array $headers = [],
         string $unregisteredResponse = 'html'
     ): ?HrdResponse {
-        $this->recordPayrollUatAuthorizationStage($routeName, 'authorization_start');
         $metadata = $registry->resolve($routeName);
         if ($metadata === null) {
-            $this->recordPayrollUatAuthorizationStage($routeName, 'route_unregistered');
-            $this->recordPayrollUatAuthorizationTerminal($routeName, 'route_unregistered');
             return $this->failure(
                 new HrAuthorizationException('Route tidak terdaftar.'),
                 404,
                 $unregisteredResponse === 'json' ? 'json' : 'html'
             );
         }
-        $this->recordPayrollUatAuthorizationStage($routeName, 'route_resolved');
 
         $expected = (string) ($metadata['response'] ?? 'html');
         $method = strtoupper($method);
@@ -70,7 +66,6 @@ final class AuthorizationMiddleware
             if (!$isPublic) {
                 $admin = SessionAdmin::fromSession($session);
                 if (!SessionAdmin::hasAccountId($admin)) {
-                    $this->recordPayrollUatAuthorizationTerminal($routeName, 'session_denied');
                     if ($workspace === 'hrd') {
                         if (isset($_SESSION) && is_array($_SESSION)) {
                             (new LoginRedirectIntent())->capture(
@@ -91,32 +86,17 @@ final class AuthorizationMiddleware
                         $workspace
                     );
                 }
-                $this->recordPayrollUatAuthorizationStage($routeName, 'session_resolved');
             }
 
             if ($status === 'blocked') {
-                $this->recordPayrollUatAuthorizationTerminal($routeName, 'route_unavailable');
-                return $this->failure(
-                    new HrAuthorizationException('Route ini belum tersedia untuk akses dinamis.'),
-                    403,
-                    $expected,
-                    $workspace
-                );
+                throw new HrAuthorizationException('Route ini belum tersedia untuk akses dinamis.');
             }
 
             if ($status === 'unclassified') {
-                $this->recordPayrollUatAuthorizationTerminal($routeName, 'route_unavailable');
-                return $this->failure(
-                    new HrAuthorizationException('Route ini belum tersedia untuk akses dinamis.'),
-                    403,
-                    $expected,
-                    $workspace
-                );
+                throw new HrAuthorizationException('Route ini belum tersedia untuk akses dinamis.');
             }
 
             if (!in_array($method, $methods, true)) {
-                $this->recordPayrollUatAuthorizationStage($routeName, 'method_denied');
-                $this->recordPayrollUatAuthorizationTerminal($routeName, 'method_denied');
                 return $this->failure(
                     new RuntimeException('Method request tidak diizinkan.'),
                     405,
@@ -126,82 +106,23 @@ final class AuthorizationMiddleware
             }
 
             if ($isPublic) {
-                $this->recordPayrollUatAuthorizationStage($routeName, 'public_route_validated');
                 $this->assertCsrfForMutation($request, $headers, $method);
                 return null;
             }
 
-            $this->recordPayrollUatAuthorizationStage($routeName, 'permission_check_start');
             $this->permissionGate->assertAllowed((int) $admin->idAnggota, (string) ($metadata['permission'] ?? ''));
-            $this->recordPayrollUatAuthorizationStage($routeName, 'permission_check_complete');
             $this->assertCsrfForMutation($request, $headers, $method);
 
-            $this->recordPayrollUatAuthorizationStage($routeName, 'authorization_complete');
             return null;
         } catch (HrCsrfException $exception) {
-            $this->recordPayrollUatAuthorizationStage($routeName, 'csrf_denied');
-            $this->recordPayrollUatAuthorizationTerminal($routeName, 'csrf_denied');
             return $this->failure($exception, 419, $expected, $workspace);
         } catch (HrAuthorizationException $exception) {
-            $this->recordPayrollUatAuthorizationStage($routeName, 'permission_denied');
-            $this->recordPayrollUatAuthorizationTerminal($routeName, 'permission_denied');
             return $this->failure($exception, 403, $expected, $workspace);
         } catch (HrConflictException $exception) {
-            $this->recordPayrollUatAuthorizationStage($routeName, 'authorization_conflict');
-            $this->recordPayrollUatAuthorizationTerminal($routeName, 'authorization_conflict');
             return $this->failure($exception, 409, $expected, $workspace);
         } catch (Throwable $exception) {
-            $this->recordPayrollUatAuthorizationStage($routeName, 'unexpected_exception');
-            $this->recordPayrollUatAuthorizationTerminal($routeName, 'unexpected_exception');
             return $this->failure($exception, 500, $expected, $workspace);
         }
-    }
-
-    private function recordPayrollUatAuthorizationTerminal(string $routeName, string $result): void
-    {
-        if ($routeName !== 'HRD-Payroll-Components'
-            || getenv('PAYROLL_UAT_CI') !== '1'
-            || getenv('PAYROLL_UAT_PAGE_DEBUG') !== '1'
-            || !in_array($result, [
-                'route_unregistered',
-                'route_unavailable',
-                'session_denied',
-                'method_denied',
-                'csrf_denied',
-                'permission_denied',
-                'authorization_conflict',
-                'unexpected_exception',
-            ], true)) {
-            return;
-        }
-
-        error_log('[DEBUG-P28B-20261127] authorization_terminal=' . $result);
-    }
-
-    private function recordPayrollUatAuthorizationStage(string $routeName, string $stage): void
-    {
-        if ($routeName !== 'HRD-Payroll-Components'
-            || getenv('PAYROLL_UAT_CI') !== '1'
-            || getenv('PAYROLL_UAT_PAGE_DEBUG') !== '1'
-            || !in_array($stage, [
-                'authorization_start',
-                'route_unregistered',
-                'route_resolved',
-                'session_resolved',
-                'method_denied',
-                'public_route_validated',
-                'permission_check_start',
-                'permission_check_complete',
-                'authorization_complete',
-                'csrf_denied',
-                'permission_denied',
-                'authorization_conflict',
-                'unexpected_exception',
-            ], true)) {
-            return;
-        }
-
-        error_log('[DEBUG-P28B-20261127] authorization_stage=' . $stage);
     }
 
     /** @param array<string, string> $headers */

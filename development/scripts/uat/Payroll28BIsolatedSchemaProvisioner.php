@@ -245,7 +245,6 @@ final class Payroll28BIsolatedSchemaProvisioner
         $schemaFingerprint = $this->physicalSchemaFingerprint($source);
         if ($this->ciMode && getenv('GITHUB_ACTIONS') === 'true'
             && !hash_equals(Payroll28BProvisioningPolicy::EXPECTED_CI_SOURCE_SCHEMA_FINGERPRINT, $schemaFingerprint)) {
-            $this->writeCiSchemaFingerprintArtifact('source', $schemaFingerprint);
             fwrite(STDERR, 'Payroll UAT CI source schema fingerprint mismatch.' . PHP_EOL);
         }
         Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint($schemaFingerprint, $this->ciMode);
@@ -266,37 +265,6 @@ final class Payroll28BIsolatedSchemaProvisioner
         ];
 
         return $this->sourceMetadata;
-    }
-
-    private function writeCiSchemaFingerprintArtifact(string $kind, string $fingerprint): void
-    {
-        if (!in_array($kind, ['source', 'target'], true)
-            || preg_match('/^[a-f0-9]{64}$/D', $fingerprint) !== 1) {
-            return;
-        }
-
-        $runnerTemp = getenv('RUNNER_TEMP');
-        if (!is_string($runnerTemp) || $runnerTemp === '') {
-            return;
-        }
-
-        $directory = realpath($runnerTemp);
-        if (!is_string($directory) || !is_dir($directory) || !is_writable($directory)) {
-            return;
-        }
-
-        $path = $directory . DIRECTORY_SEPARATOR . 'payroll-33-schema-fingerprint.txt';
-        if (file_exists($path) || is_link($path)) {
-            return;
-        }
-
-        $contents = $kind . '=' . $fingerprint . PHP_EOL;
-        if (file_put_contents($path, $contents, LOCK_EX) !== strlen($contents)) {
-            @unlink($path);
-            return;
-        }
-
-        @chmod($path, 0600);
     }
 
     /**
@@ -910,7 +878,6 @@ PATTERN;
         $targetFingerprint = $this->physicalSchemaFingerprint($target);
         if ($this->ciMode && getenv('GITHUB_ACTIONS') === 'true'
             && !hash_equals(Payroll28BProvisioningPolicy::EXPECTED_CI_TARGET_SCHEMA_FINGERPRINT, $targetFingerprint)) {
-            $this->writeCiSchemaFingerprintArtifact('target', $targetFingerprint);
             fwrite(STDERR, 'Payroll UAT CI migrated target schema fingerprint mismatch.' . PHP_EOL);
         }
         Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint($targetFingerprint, $this->ciMode, true);
@@ -1354,7 +1321,7 @@ PATTERN;
              JOIN hr_roles r ON r.id=ar.role_id JOIN anggota a ON a.idAnggota=ar.idAnggota
              JOIN hr_role_permissions rp ON rp.role_id=r.id JOIN hr_permissions p ON p.id=rp.permission_id
              WHERE r.code='bendahara' AND a.nomorPekerja='UAT-BENDAHARA'
-               AND p.code IN ('hrd.workspace.access','hrd.payroll.component.manage','hrd.payroll.component.assign')"
+               AND p.code IN ('hrd.workspace.access','hrd.payroll.component.view','hrd.payroll.component.manage','hrd.payroll.component.assign')"
         )->fetchColumn();
         $adminWhitelistQuery = $connection->prepare(
             'SELECT COUNT(*) FROM hr_superadmin_whitelist w JOIN anggota a ON a.idAnggota=w.idAnggota
@@ -1368,7 +1335,7 @@ PATTERN;
         )->fetchColumn();
         $quantitySources = $this->verifyQuantitySources($connection);
         if ($positionEnabled !== 1 || $unassigned !== 1 || $snapshotHasPosition !== 1
-            || $bendaharaGrant !== 3 || $adminWhitelist !== 1 || $employeeRole !== 1 || !$quantitySources) {
+            || $bendaharaGrant !== 4 || $adminWhitelist !== 1 || $employeeRole !== 1 || !$quantitySources) {
             throw new RuntimeException('Role, snapshot, atau komponen fixture target gagal diverifikasi.');
         }
 
