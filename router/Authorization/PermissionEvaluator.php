@@ -17,17 +17,28 @@ final class PermissionEvaluator implements PermissionGate, RoleAuthorizationGate
 
     public function allows(int $actorId, string $permission): bool
     {
-        if ($actorId > 0 && $this->isSeparatedEmployeeDeniedFromHris($actorId, $permission)) {
-            return false;
+        $this->recordPayrollUatPermissionStage($permission, 'evaluation_start');
+        if ($actorId > 0) {
+            $this->recordPayrollUatPermissionStage($permission, 'employee_separation_check_start');
+            $separatedEmployeeDenied = $this->isSeparatedEmployeeDeniedFromHris($actorId, $permission);
+            $this->recordPayrollUatPermissionStage($permission, 'employee_separation_check_complete');
+            if ($separatedEmployeeDenied) {
+                $this->recordPayrollUatPermissionStage($permission, 'evaluation_denied');
+                return false;
+            }
         }
 
         if ($actorId >= 0) {
             $superAdminResolver = new SuperAdminResolver($this->connection);
+            $this->recordPayrollUatPermissionStage($permission, 'superadmin_check_start');
+            $isSuperAdmin = $superAdminResolver->isSuperAdmin($actorId);
+            $this->recordPayrollUatPermissionStage($permission, 'superadmin_check_complete');
             if ($permission === 'coop.access.manage') {
-                return $superAdminResolver->isSuperAdmin($actorId)
+                return $isSuperAdmin
                     || $this->hasActiveRole($actorId, 'cooperative_access_manager');
             }
-            if ($superAdminResolver->isSuperAdmin($actorId)) {
+            if ($isSuperAdmin) {
+                $this->recordPayrollUatPermissionStage($permission, 'evaluation_allowed_superadmin');
                 return true;
             }
             if (
@@ -43,6 +54,7 @@ final class PermissionEvaluator implements PermissionGate, RoleAuthorizationGate
             return true;
         }
 
+        $this->recordPayrollUatPermissionStage($permission, 'role_permission_query_start');
         $assignment = $this->connection->run(
             "SELECT ar.id, r.code role_code, r.workspace role_workspace, p.workspace permission_workspace
              FROM hr_account_roles ar
@@ -68,11 +80,37 @@ final class PermissionEvaluator implements PermissionGate, RoleAuthorizationGate
             $actorId,
             $permission
         );
+        $this->recordPayrollUatPermissionStage($permission, 'role_permission_query_complete');
         if (!empty($assignment)) {
+            $this->recordPayrollUatPermissionStage($permission, 'evaluation_allowed_role');
             return true;
         }
 
+        $this->recordPayrollUatPermissionStage($permission, 'evaluation_denied');
         return false;
+    }
+
+    private function recordPayrollUatPermissionStage(string $permission, string $stage): void
+    {
+        if ($permission !== 'hrd.payroll.component.view'
+            || getenv('PAYROLL_UAT_CI') !== '1'
+            || getenv('PAYROLL_UAT_PAGE_DEBUG') !== '1'
+            || !in_array($stage, [
+                'evaluation_start',
+                'employee_separation_check_start',
+                'employee_separation_check_complete',
+                'superadmin_check_start',
+                'superadmin_check_complete',
+                'role_permission_query_start',
+                'role_permission_query_complete',
+                'evaluation_allowed_superadmin',
+                'evaluation_allowed_role',
+                'evaluation_denied',
+            ], true)) {
+            return;
+        }
+
+        error_log('[DEBUG-P28B-20261127] permission_evaluator_stage=' . $stage);
     }
 
     public function isSuperAdmin(int $actorId): bool
