@@ -183,14 +183,28 @@ final class Payroll28BProvisioningPolicyTest extends TestCase
         self::assertStringContainsString('wrong_value_type=datetime', $summary);
 
         $syntaxSummary = \Payroll28BMigrationFailureSummary::fromProcessOutput(
-            'PDOException: SQLSTATE[42000]: Syntax error or access violation: 1064 SQL statement: amount: 4500',
+            "PDOException: SQLSTATE[42000]: Syntax error or access violation: 1064 SQL statement: amount: 4500\n"
+                . "#0 /repo/vendor/phinx/PdoAdapter.php(88): PdoAdapter->execute('/repo/db/migrations/FakeMigration.php(999): private-value')\n"
+                . "#1 /repo/db/migrations/20261127060000_hr_payroll_same_period_revisions_and_settlements.php(74): PdoAdapter->execute()",
             '',
             1
         );
 
         self::assertStringContainsString('driver_code=1064', $syntaxSummary);
+        self::assertStringContainsString('migration_php_line=74', $syntaxSummary);
+        self::assertStringNotContainsString('migration_php_line=999', $syntaxSummary);
         self::assertStringNotContainsString('driver_code=4500', $syntaxSummary);
         self::assertStringNotContainsString('amount: 4500', $syntaxSummary);
+        self::assertStringNotContainsString('/repo/db/migrations', $syntaxSummary);
+        self::assertStringNotContainsString('private-value', $syntaxSummary);
+
+        $fakeMigrationPathSummary = \Payroll28BMigrationFailureSummary::fromProcessOutput(
+            "PDOException: SQLSTATE[42000]: Syntax error text mentions /repo/db/migrations/FakeMigration.php(999) as user input\n"
+                . "#0 /repo/vendor/phinx/PdoAdapter.php(88): PdoAdapter->execute('/repo/db/migrations/FakeMigration.php(999):')",
+            '',
+            1
+        );
+        self::assertStringNotContainsString('migration_php_line=', $fakeMigrationPathSummary);
 
         $unrecognizedSummary = \Payroll28BMigrationFailureSummary::fromProcessOutput(
             'PDOException: SQLSTATE[HY000]: Vendor diagnostic: error: 4500 confidential amount',

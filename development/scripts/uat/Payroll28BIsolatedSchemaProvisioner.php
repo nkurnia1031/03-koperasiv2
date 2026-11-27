@@ -1635,6 +1635,14 @@ final class Payroll28BMigrationFailureSummary
         if (preg_match('/\\b(?:Error|TypeError):.*?\\s+in\\s+[^:\\r\\n]+:(\\d+)/', $output, $match) === 1) {
             $summary[] = 'php_error_line=' . $match[1];
         }
+        if (preg_match_all('~^#\\d+\\s+(\\S+)\\((\\d+)\\):~m', $output, $frames, PREG_SET_ORDER) > 0) {
+            foreach ($frames as $frame) {
+                if (preg_match('~[/\\\\]db[/\\\\]migrations[/\\\\][A-Za-z0-9_-]+\\.php$~i', $frame[1]) === 1) {
+                    $summary[] = 'migration_php_line=' . $frame[2];
+                    break;
+                }
+            }
+        }
         if ($lastMigrationVersion !== null) {
             $summary[] = 'migration_version=' . $lastMigrationVersion;
         }

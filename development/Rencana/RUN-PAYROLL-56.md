@@ -1,6 +1,6 @@
 # Run instructions — Payroll issue #56
 
-**Status:** implementation complete; payroll unit contracts pass; latest Actions run stopped on migration `20261127020000` before the light smoke; reviewed follow-up awaits commit and rerun
+**Status:** implementation complete; payroll unit contracts pass; latest Actions run stopped on migration `20261127060000` with MySQL `1064` before the light smoke; sanitized diagnostic follow-up is in progress
 **Ticket:** [#56 — Light E2E smoke untuk jalur minimum payroll sampai pembayaran](https://github.com/nkurnia1031/03-koperasiv2/issues/56)
 **Parent contract:** #48, updated 2026-11-27
 
@@ -97,6 +97,11 @@ Run 46038626840 passed the payroll unit and focused cross-module jobs. Disposabl
 advanced past migration `20261127010000` and stopped at `20261127020000` (`exception=Error`, line 11)
 because that audit-context migration also lacked its table/column helpers. The smoke did not start;
 UAT #11–#13 and broad suites remained skipped.
+
+Run 46039937640 passed 271 payroll unit tests (1,290 assertions, 1 deprecation, 2 skipped) and
+all six focused cross-module contracts (48 tests, 5,126 assertions). Schema provisioning reached
+migration `20261127060000` and failed with MySQL `1064`; sanitized output did not include a source
+line. The smoke did not start. UAT suites remained skipped.
 
 **Database/browser scope:** no database or browser execution during this implementation turn;
 future smoke uses one disposable MySQL schema and ephemeral role-valid CI identities.
