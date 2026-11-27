@@ -75,6 +75,9 @@ $_SERVER['DOCUMENT_ROOT'] = $root;
 $_SERVER['SCRIPT_FILENAME'] = $root . DIRECTORY_SEPARATOR . 'index.php';
 $_SERVER['SCRIPT_NAME'] = '/index.php';
 $_SERVER['PHP_SELF'] = '/index.php';
+if ($isPayrollComponentsDebugRequest) {
+    error_log('[DEBUG-P28B-20261127] router_stage=application_dispatch_start');
+}
 require $root . DIRECTORY_SEPARATOR . 'index.php';
 
 function assertPayrollUatRequestScope(string $root): void

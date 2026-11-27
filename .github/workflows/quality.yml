@@ -457,6 +457,7 @@ jobs:
               saw_server_error = 0
               failed_stage = "unavailable"
               index_stage = "unavailable"
+              router_stage = "unavailable"
               error_category = "unavailable"
             }
             index($0, "[DEBUG-P28B-20261127] request_begin") > 0 {
@@ -464,6 +465,7 @@ jobs:
               request_page_stage = "unavailable"
               request_page_failure = "unavailable"
               request_index_stage = "unavailable"
+              request_router_stage = "unavailable"
               request_error_category = "unavailable"
               next
             }
@@ -492,6 +494,15 @@ jobs:
               }
               next
             }
+            in_target && index($0, "[DEBUG-P28B-20261127] router_stage=") > 0 {
+              marker = "[DEBUG-P28B-20261127] router_stage="
+              request_router_stage = substr($0, index($0, marker) + length(marker))
+              sub(/[^[:alnum:]_].*$/, "", request_router_stage)
+              if (request_router_stage !~ /^application_dispatch_start$/) {
+                request_router_stage = "unavailable"
+              }
+              next
+            }
             in_target && index($0, "[DEBUG-P28B-20261127] request_error_category=") > 0 {
               marker = "[DEBUG-P28B-20261127] request_error_category="
               request_error_category = substr($0, index($0, marker) + length(marker))
@@ -504,6 +515,7 @@ jobs:
             in_target && index($0, "[DEBUG-P28B-20261127] request_end=server_error") > 0 {
               failed_stage = request_page_failure != "unavailable" ? request_page_failure : request_page_stage
               index_stage = request_index_stage
+              router_stage = request_router_stage
               error_category = request_error_category
               saw_server_error = 1
               in_target = 0
@@ -512,14 +524,16 @@ jobs:
             in_target && index($0, "[DEBUG-P28B-20261127] request_end=") > 0 { in_target = 0 }
             END {
               if (saw_server_error) {
-                printf "%s|%s|%s", failed_stage, index_stage, error_category
+                printf "%s|%s|%s|%s", failed_stage, index_stage, router_stage, error_category
               } else {
-                printf "unavailable|unavailable|unavailable"
+                printf "unavailable|unavailable|unavailable|unavailable"
               }
             }
           ' "$server_log")"
           index_failure_stage="${page_failure_stage#*|}"
-          request_error_category="${index_failure_stage#*|}"
+          router_failure_stage="${index_failure_stage#*|}"
+          request_error_category="${router_failure_stage#*|}"
+          router_failure_stage="${router_failure_stage%%|*}"
           index_failure_stage="${index_failure_stage%%|*}"
           page_failure_stage="${page_failure_stage%%|*}"
           case "$page_failure_stage" in
@@ -543,7 +557,13 @@ jobs:
               ;;
             *) echo 'payroll_uat_28b_request_error_category=unavailable' ;;
           esac
-          unset page_failure_stage index_failure_stage request_error_category
+          case "$router_failure_stage" in
+            application_dispatch_start)
+              echo "payroll_uat_28b_router_stage=$router_failure_stage"
+              ;;
+            *) echo 'payroll_uat_28b_router_stage=unavailable' ;;
+          esac
+          unset page_failure_stage index_failure_stage router_failure_stage request_error_category
 
       - name: Summarize temporary 28B authorization failure
         if: failure() && steps.run_payroll_28b_uat.outcome == 'failure'
