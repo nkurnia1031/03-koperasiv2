@@ -56,7 +56,7 @@ final class HrdRouteRegistryTest extends TestCase
 
         usort($actual, static fn (array $left, array $right): int => strcmp($left['route'], $right['route']));
 
-        self::assertCount(198, $actual, 'Every HRD route must be owned by the root registry.');
+        self::assertCount(200, $actual, 'Every HRD route must be owned by the root registry.');
         self::assertSame($this->baseline(), $actual);
     }
 

@@ -226,7 +226,7 @@ final class PayrollAdjustmentServiceTest extends TestCase
         self::assertSame('proposed', $connection->inserts[0]['data']['status']);
     }
 
-    public function testPaidMinutesDeltaRejectsManualAmount(): void
+    public function testGenericAdjustmentFlowRejectsPaidMinutesDeltaEvenWithoutManualAmount(): void
     {
         $connection = new PayrollAdjustmentFakeConnection();
         $service = $this->service($connection);
@@ -239,13 +239,34 @@ final class PayrollAdjustmentServiceTest extends TestCase
                 'adjustment_type' => 'paid_minutes_delta',
                 'direction' => 'earning',
                 'minutes_delta' => 31,
-                'amount' => '16145.83',
+                'amount' => '0.00',
                 'reason' => 'Koreksi menit kerja dengan bukti atasan.',
                 'evidence_reference' => 'ATT-MEMO-2026-08-001',
                 'source_reference' => 'ATT-2026-08-001',
             ], 10);
         } finally {
             self::assertSame([], $connection->inserts);
+        }
+    }
+
+    public function testGenericReviewCannotDecideScheduledWorkMinuteCorrections(): void
+    {
+        $connection = new PayrollAdjustmentFakeConnection();
+        $connection->adjustment = (object) [
+            'id' => 501,
+            'period_id' => 3,
+            'adjustment_type' => 'paid_minutes_delta',
+            'status' => 'proposed',
+            'version' => 1,
+            'created_by' => 11,
+        ];
+        $service = $this->service($connection);
+
+        $this->expectException(HrAuthorizationException::class);
+        try {
+            $service->review(501, 12, 'accepted', 'Terkonfirmasi.');
+        } finally {
+            self::assertSame([], $connection->updates);
         }
     }
 

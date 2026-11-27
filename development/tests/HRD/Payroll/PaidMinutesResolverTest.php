@@ -15,6 +15,17 @@ final class PaidMinutesResolverTest extends TestCase
             'leaves' => [
                 (object) ['leave_day_id' => 41, 'leave_request_id' => 12, 'leave_date' => '2026-09-01', 'minutes' => 480],
             ],
+            'schedules' => [
+                (object) [
+                    'assignment_id' => 71,
+                    'schedule_id' => 19,
+                    'location_id' => 4,
+                    'is_workday' => 1,
+                    'start_time' => '08:00:00',
+                    'end_time' => '17:00:00',
+                    'break_minutes' => 60,
+                ],
+            ],
         ]);
 
         $result = (new PaidMinutesResolver($connection))->resolve(21, '2026-09-01', '2026-09-01');
@@ -22,6 +33,8 @@ final class PaidMinutesResolverTest extends TestCase
         self::assertSame(480, $result['paid_minutes']);
         self::assertSame(480, $result['sources']['leave']);
         self::assertSame(480, $result['days'][0]['leave_minutes']);
+        self::assertSame(71, $result['days'][0]['schedule_assignment_id']);
+        self::assertSame(19, $result['days'][0]['schedule_id']);
         self::assertContains(41, $result['source_ids']);
         self::assertContains(12, $result['source_ids']);
         self::assertStringContainsString("r.status='approved'", $connection->queries['leaves']['sql']);
@@ -119,6 +132,69 @@ final class PaidMinutesResolverTest extends TestCase
         self::assertStringContainsString("t.category='annual'", $sql);
         self::assertStringContainsString('JOIN hr_leave_requests r', $sql);
         self::assertStringContainsString('JOIN hr_leave_types t', $sql);
+    }
+
+    public function testCorrectionScheduleRequiresAnExplicitActiveAssignment(): void
+    {
+        $connection = new PaidMinutesResolverFakeConnection([
+            'schedules' => [
+                (object) [
+                    'assignment_id' => 71,
+                    'schedule_id' => 19,
+                    'location_id' => 4,
+                    'is_workday' => 1,
+                    'start_time' => '08:00:00',
+                    'end_time' => '17:00:00',
+                    'break_minutes' => 60,
+                ],
+            ],
+        ]);
+
+        $scheduled = (new PaidMinutesResolver($connection))->scheduledWorkForDate(21, '2026-09-01');
+
+        self::assertSame([
+            'assignment_id' => 71,
+            'schedule_id' => 19,
+            'scheduled_minutes' => 480,
+            'location_id' => 4,
+        ], $scheduled);
+        self::assertStringContainsString('s.id schedule_id', $connection->queries['schedules']['sql']);
+    }
+
+    public function testWeekdayFallbackIsNotAcceptedAsCorrectionEvidence(): void
+    {
+        $scheduled = (new PaidMinutesResolver(new PaidMinutesResolverFakeConnection()))
+            ->scheduledWorkForDate(21, '2026-09-01');
+
+        self::assertNull($scheduled);
+    }
+
+    public function testPeriodScheduleCapacityIncludesDatesAfterAttendanceCutoff(): void
+    {
+        $connection = new PaidMinutesResolverFakeConnection([
+            'schedules' => [
+                (object) [
+                    'assignment_id' => 71,
+                    'schedule_id' => 19,
+                    'location_id' => 4,
+                    'is_workday' => 1,
+                    'start_time' => '08:00:00',
+                    'end_time' => '17:00:00',
+                    'break_minutes' => 60,
+                ],
+            ],
+        ]);
+
+        $result = (new PaidMinutesResolver($connection))->resolve(
+            21,
+            '2026-09-01',
+            '2026-09-02',
+            '2026-09-01 23:59:59'
+        );
+
+        self::assertCount(1, $result['days']);
+        self::assertSame(960, $result['scheduled_minutes_total']);
+        self::assertSame(0, $result['uncapped_paid_minutes']);
     }
 }
 

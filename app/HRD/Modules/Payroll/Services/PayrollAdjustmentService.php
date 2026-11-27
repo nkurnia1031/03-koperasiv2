@@ -15,7 +15,7 @@ use app\HRD\Support\TransactionManager;
 final class PayrollAdjustmentService
 {
     private const TYPES = [
-        'paid_minutes_delta', 'bonus', 'allowance_one_off', 'other_earning',
+        'bonus', 'allowance_one_off', 'other_earning',
         'overtime_correction', 'claim_correction', 'deduction',
         'statutory_recalculation', 'post_final_correction',
     ];
@@ -143,6 +143,9 @@ final class PayrollAdjustmentService
             if ($adjustment === null) {
                 throw new HrValidationException('Penyesuaian payroll tidak ditemukan.');
             }
+            if ((string) ($adjustment->adjustment_type ?? '') === 'paid_minutes_delta') {
+                throw new HrAuthorizationException('Koreksi menit kerja harus diproses melalui alur koreksi terjadwal khusus.');
+            }
             $currentStatus = (string) ($adjustment->status ?? 'legacy');
             $currentVersion = (int) ($adjustment->version ?? 1);
             if ($expectedVersion !== null && $expectedVersion !== $currentVersion) {
@@ -225,6 +228,9 @@ final class PayrollAdjustmentService
         }
 
         $type = trim((string) ($input['adjustment_type'] ?? ''));
+        if ($type === 'paid_minutes_delta') {
+            throw new HrValidationException('Gunakan alur koreksi menit kerja terjadwal.', ['adjustment_type' => ['Pilih alur koreksi terjadwal yang meminta tanggal, konfirmasi supervisor, dan bukti.']]);
+        }
         if (!in_array($type, self::TYPES, true)) {
             throw new HrValidationException('Jenis penyesuaian tidak valid.', ['adjustment_type' => ['Pilih jenis penyesuaian yang tersedia.']]);
         }

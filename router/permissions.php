@@ -124,6 +124,8 @@ return [
     ['code' => 'hrd.payroll.sensitive', 'workspace' => 'hrd', 'module' => 'payroll', 'risk' => 'critical'],
     ['code' => 'hrd.payroll.adjustment.view', 'workspace' => 'hrd', 'module' => 'payroll', 'risk' => 'high'],
     ['code' => 'hrd.payroll.adjustment.create', 'workspace' => 'hrd', 'module' => 'payroll', 'risk' => 'high'],
+    ['code' => 'hrd.payroll.correction.create', 'workspace' => 'hrd', 'module' => 'payroll', 'risk' => 'high'],
+    ['code' => 'hrd.payroll.correction.decide', 'workspace' => 'hrd', 'module' => 'payroll', 'risk' => 'high'],
     ['code' => 'hrd.report.leave', 'workspace' => 'hrd', 'module' => 'reporting', 'risk' => 'medium'],
     ['code' => 'hrd.report.overtime', 'workspace' => 'hrd', 'module' => 'reporting', 'risk' => 'medium'],
     ['code' => 'hrd.report.trip', 'workspace' => 'hrd', 'module' => 'reporting', 'risk' => 'medium'],

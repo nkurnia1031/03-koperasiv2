@@ -10,6 +10,7 @@ use app\HRD\Modules\Payroll\Repositories\PayrollRepository;
 use app\HRD\Modules\Payroll\Repositories\PayrollAdjustmentRepository;
 use app\HRD\Modules\Payroll\Services\PayrollAdjustmentService;
 use app\HRD\Modules\Payroll\Services\PayrollAdjustmentPreviewService;
+use app\HRD\Modules\Payroll\Services\PayrollWorkTimeCorrectionService;
 use app\HRD\Modules\Payroll\Services\PayrollReviewService;
 use app\HRD\Modules\Payroll\Services\PayrollService;
 use app\HRD\Modules\Payroll\Services\PayrollPolicyService;
@@ -20,6 +21,7 @@ use app\HRD\Modules\Payroll\Tax\Repositories\TaxBracketRepository;
 use app\HRD\Modules\Workflow\Services\WorkflowServiceFactory;
 use app\HRD\Support\JsonResponder;
 use app\HRD\Support\TransactionManager;
+use app\HRD\Support\AuditContext;
 
 final class PayrollController extends HrdController
 {
@@ -160,15 +162,26 @@ final class PayrollController extends HrdController
         $periods=$this->service()->periods();
         if($periodId<1 && $periods!==[])$periodId=(int)($periods[0]->id??0);
         $review=$periodId>0?$this->reviewService()->review($periodId):['period'=>null,'rows'=>[],'policy'=>[],'components'=>[]];
+        foreach($review['rows']??[] as &$reviewRow){
+            $reviewRow['adjustments']=array_values(array_filter($reviewRow['adjustments']??[],static fn(object $adjustment):bool=>(string)($adjustment->adjustment_type??'')!=='paid_minutes_delta'));
+        }
+        unset($reviewRow);
         $presentation=$this->presentationService();
         $calculationRuns=$periodId>0?$presentation->calculationRunsForPeriod($periodId):[];
         $gate=new \app\HRD\Modules\Identity\Services\RbacPermissionGate(DB::con());
+        $workTimeCorrections=$periodId>0?array_values(array_filter(
+            $this->adjustments()->forPeriod($periodId),
+            static fn(object $adjustment):bool=>(string)($adjustment->adjustment_type??'')==='paid_minutes_delta'
+        )):[];
         return $this->renderCustomPage($blade,$session,['title'=>'Review dan Penyesuaian Payroll','view'=>'Pages.HRD.Payroll.Review','route'=>'HRD-Payroll-Review','icon'=>'fa fa-clipboard-check'],[
             'periods'=>$periods,'review'=>$review,
             'calculationRuns'=>$calculationRuns,
             'lateOvertimeCandidates'=>$periodId>0?$presentation->lateOvertimeCandidatesForPeriod($periodId):[],
+            'workTimeCorrections'=>$workTimeCorrections,
             'canAdjust'=>$gate->allows($this->actorId($session),'hrd.payroll.adjustment.one_period.create'),
             'canReviewAdjustment'=>$gate->allows($this->actorId($session),'hrd.payroll.adjustment.review'),
+            'canCreateWorkTimeCorrection'=>$gate->allows($this->actorId($session),'hrd.payroll.correction.create'),
+            'canDecideWorkTimeCorrection'=>$gate->allows($this->actorId($session),'hrd.payroll.correction.decide'),
             'canApprove'=>$gate->allows($this->actorId($session),'hrd.payroll.approve'),
             'canRecalculate'=>$gate->allows($this->actorId($session),'hrd.payroll.recalculate'),
             'canConfirmZero'=>$gate->allows($this->actorId($session),'hrd.payroll.zero.confirm'),
@@ -209,6 +222,25 @@ final class PayrollController extends HrdController
         $this->audit($session,'hr.payroll.adjustment.'.$decision,$id,null,['decision'=>$decision]);
         return (new JsonResponder())->success(null,'Keputusan penyesuaian payroll berhasil disimpan.');
     }
+    public function CreateWorkTimeCorrection(mixed $request=null,mixed $session=null,mixed $blade=null):array
+    {
+        $input=$this->input($request);
+        $id=$this->workTimeCorrections()->create($input,$this->actorId($session));
+        return (new JsonResponder())->success(['id'=>$id],'Koreksi menit kerja tersimpan. Periksa status pada daftar; attendance tetap utuh dan koreksi baru berlaku setelah diterima lalu payroll dihitung ulang.');
+    }
+    public function DecideWorkTimeCorrection(mixed $request=null,mixed $session=null,mixed $blade=null):array
+    {
+        $input=$this->input($request);
+        $decision=(string)($input['decision']??'');
+        $this->workTimeCorrections()->decide(
+            (int)($input['id']??$input['adjustment_id']??0),
+            $this->actorId($session),
+            $decision,
+            isset($input['reason'])?(string)$input['reason']:null,
+            isset($input['version'])?(int)$input['version']:null
+        );
+        return (new JsonResponder())->success(['decision'=>$decision],'Keputusan koreksi tersimpan. Jika diterima, buat recalculation eksplisit untuk menghasilkan revisi payroll baru.');
+    }
     public function SubmitApproval(mixed $request=null,mixed $session=null,mixed $blade=null):array
     {
         $periodId=(int)($this->value($request,'period_id')??0);
@@ -226,6 +258,7 @@ final class PayrollController extends HrdController
     private function audit(mixed $session,string $event,int $aggregateId,?array $before,array $after):void { try { DB::con()->insert('hr_audit_logs',['actor_id'=>$this->actorId($session),'event_name'=>$event,'aggregate_type'=>'payroll_period','aggregate_id'=>$aggregateId,'correlation_id'=>null,'before_payload'=>$before===null?null:json_encode($before,JSON_UNESCAPED_UNICODE),'after_payload'=>json_encode($after,JSON_UNESCAPED_UNICODE),'created_at'=>date('Y-m-d H:i:s')]); } catch (\Throwable $exception) { error_log('[HRD payroll] audit gagal: '.$exception->getMessage()); } }
     private function service():PayrollService { $db=DB::con(); return new PayrollService($db,new PayrollRepository($db),new TransactionManager($db)); }
     private function adjustments():PayrollAdjustmentService { $db=DB::con(); return new PayrollAdjustmentService($db,new PayrollAdjustmentRepository($db),new TransactionManager($db)); }
+    private function workTimeCorrections():PayrollWorkTimeCorrectionService { $db=DB::con(); return new PayrollWorkTimeCorrectionService($db,new PayrollAdjustmentRepository($db),new TransactionManager($db),null,AuditContext::fromServer('hrd')); }
     private function reviewService():PayrollReviewService { $db=DB::con(); return new PayrollReviewService(new PayrollAdjustmentRepository($db),new PayrollAdjustmentPreviewService(new PayrollCalculator(new Pph21TerCalculator(new TaxBracketRepository($db))))); }
     private function presentationService():\app\HRD\Modules\Payroll\Services\PayrollPresentationService { return new \app\HRD\Modules\Payroll\Services\PayrollPresentationService(new PayrollRepository(DB::con())); }
     private function finalization():PayrollFinalizationService { $db=DB::con(); return new PayrollFinalizationService($db,new PayrollAdjustmentRepository($db),new TransactionManager($db)); }

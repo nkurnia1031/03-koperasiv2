@@ -23,6 +23,16 @@ final class PayrollCalculator
         $grossUpAmount = $evaluation['gross_up'];
         $grossUpBreakdown = $evaluation['gross_up_breakdown'];
         $blockers = $evaluation['blockers'];
+        $invalidCorrectionIds = is_array($input['paid_time_sources']['invalid_scheduled_work_correction_ids'] ?? null)
+            ? $input['paid_time_sources']['invalid_scheduled_work_correction_ids']
+            : [];
+        if (!empty($input['paid_time_sources']['invalid_scheduled_work_correction'])
+            || (is_array($invalidCorrectionIds) && $invalidCorrectionIds !== [])) {
+            $blockers[] = ['code' => 'scheduled_work_correction_evidence_invalid', 'adjustment_ids' => array_values($invalidCorrectionIds)];
+        }
+        if (!empty($input['paid_minutes_correction_clamped'])) {
+            $blockers[] = ['code' => 'scheduled_work_correction_clamped'];
+        }
         $taxSnapshot = null;
         $items = $evaluation['evaluated_items'];
 
@@ -223,8 +233,22 @@ final class PayrollCalculator
                 $monthlyNominal = $nominal;
                 if (array_key_exists('paid_minutes', $input)) {
                     $targetMinutes = max(1, (int) ($input['paid_minutes_target'] ?? PaidMinutesResolver::MONTHLY_MINUTES));
-                    $paidMinutes = min(max(0, (int) $input['paid_minutes']), $targetMinutes);
                     $paidSource = $quantitySources['paid_minutes'] ?? null;
+                    $maximumPaidMinutes = $targetMinutes;
+                    if (is_array($paidSource)) {
+                        $paidTimeMetadata = $paidSource['source_metadata']['paid_time'] ?? [];
+                        if (is_array($paidTimeMetadata)) {
+                            $scheduledCapacity = isset($paidTimeMetadata['scheduled_minutes_total'])
+                                ? max(0, (int) $paidTimeMetadata['scheduled_minutes_total'])
+                                : $targetMinutes;
+                            $maximumPaidMinutes = min($targetMinutes, $scheduledCapacity);
+                            $netCorrectionMinutes = $this->verifiedNetCorrectionMinutes($paidTimeMetadata);
+                            if ($netCorrectionMinutes > 0) {
+                                $maximumPaidMinutes = min($targetMinutes + $netCorrectionMinutes, $scheduledCapacity);
+                            }
+                        }
+                    }
+                    $paidMinutes = min(max(0, (int) $input['paid_minutes']), $maximumPaidMinutes);
                     if (is_array($paidSource)) {
                         if (($paidSource['status'] ?? '') !== 'valid' || ($paidSource['unit'] ?? '') !== 'minute'
                             || (float) ($paidSource['quantity'] ?? -1) !== (float) $paidMinutes
@@ -417,6 +441,97 @@ final class PayrollCalculator
             return $formula;
         }
         return SalaryComponentFormulaCatalog::defaultPayrollTypeForCategory((string) ($item['category'] ?? ''));
+    }
+
+    /** @param array<string,mixed> $paidTimeMetadata */
+    private function verifiedNetCorrectionMinutes(array $paidTimeMetadata): int
+    {
+        $daysByDate = [];
+        $duplicateDays = [];
+        foreach (($paidTimeMetadata['days'] ?? []) as $day) {
+            if (!is_array($day)) {
+                continue;
+            }
+            $date = (string) ($day['date'] ?? '');
+            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1
+                || !checkdate((int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4))) {
+                continue;
+            }
+            if (array_key_exists($date, $daysByDate)) {
+                unset($daysByDate[$date]);
+                $duplicateDays[$date] = true;
+                continue;
+            }
+            if (isset($duplicateDays[$date])) {
+                continue;
+            }
+            $daysByDate[$date] = $day;
+        }
+
+        $correctionsByDate = [];
+        foreach (($paidTimeMetadata['scheduled_work_corrections'] ?? []) as $correction) {
+            if (!is_array($correction)) {
+                continue;
+            }
+            $workDate = (string) ($correction['work_date'] ?? '');
+            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $workDate) !== 1
+                || !checkdate((int) substr($workDate, 5, 2), (int) substr($workDate, 8, 2), (int) substr($workDate, 0, 4))) {
+                continue;
+            }
+            $correctionsByDate[$workDate][] = $correction;
+        }
+
+        $minutes = 0;
+        foreach ($correctionsByDate as $workDate => $dateCorrections) {
+            if (isset($duplicateDays[$workDate])) {
+                continue;
+            }
+            $day = $daysByDate[$workDate] ?? null;
+            if ($day === null || !array_key_exists('paid_minutes_before_corrections', $day)) {
+                continue;
+            }
+            $scheduled = (int) ($day['scheduled_minutes'] ?? 0);
+            $assignmentId = (int) ($day['schedule_assignment_id'] ?? 0);
+            $scheduleId = (int) ($day['schedule_id'] ?? 0);
+            $expectedPaid = (int) $day['paid_minutes_before_corrections'];
+            $expectedIds = [];
+            $netMinutes = 0;
+            $valid = $scheduled > 0 && $assignmentId > 0 && $expectedPaid >= 0 && $expectedPaid <= $scheduled;
+
+            foreach ($dateCorrections as $correction) {
+                $delta = (int) ($correction['minutes_delta'] ?? 0);
+                $correctionScheduled = (int) ($correction['scheduled_minutes'] ?? 0);
+                $correctionAssignment = (int) ($correction['schedule_assignment_id'] ?? 0);
+                $correctionSchedule = (int) ($correction['schedule_id'] ?? 0);
+                $correctionId = (int) ($correction['id'] ?? 0);
+                $paidBefore = (int) ($correction['paid_minutes_before'] ?? -1);
+                $paidAfter = (int) ($correction['paid_minutes_after'] ?? -1);
+                if (empty($correction['verified']) || $delta === 0 || $correctionId < 1
+                    || $correctionScheduled !== $scheduled || $correctionAssignment !== $assignmentId
+                    || $correctionSchedule < 1 || $correctionSchedule !== $scheduleId
+                    || $paidBefore !== $expectedPaid || $paidAfter !== $paidBefore + $delta
+                    || $paidAfter < 0 || $paidAfter > $scheduled
+                    || trim((string) ($correction['supervisor_confirmation_reference'] ?? '')) === ''
+                    || trim((string) ($correction['evidence_reference'] ?? '')) === ''
+                    || trim((string) ($correction['reason'] ?? '')) === '') {
+                    $valid = false;
+                    break;
+                }
+                $expectedPaid = $paidAfter;
+                $expectedIds[] = $correctionId;
+                $netMinutes += $delta;
+            }
+
+            $dayCorrectionIds = array_map('intval', is_array($day['scheduled_work_correction_ids'] ?? null) ? $day['scheduled_work_correction_ids'] : []);
+            if (!$valid || (int) ($day['paid_minutes'] ?? -1) !== $expectedPaid
+                || array_diff($expectedIds, $dayCorrectionIds) !== []) {
+                continue;
+            }
+            $minutes += $netMinutes;
+        }
+
+        $capacity = max(0, (int) ($paidTimeMetadata['scheduled_minutes_total'] ?? 0));
+        return min(max(0, $minutes), $capacity);
     }
 
     /** @param mixed $items */

@@ -40,9 +40,22 @@ final class PayrollAdjustmentRepository
         return $this->first($this->connection->run($sql, $employeeId, $periodId, $reference));
     }
 
+    public function activeWorkTimeCorrectionForDate(int $periodId, int $employeeId, string $workDate, bool $lock = false): ?object
+    {
+        $sql = "SELECT id,status,version FROM hr_payroll_adjustments
+                WHERE period_id=? AND employee_id=? AND adjustment_type='paid_minutes_delta'
+                  AND work_date=? AND status IN ('proposed','accepted')
+                ORDER BY id DESC LIMIT 1";
+        if ($lock) {
+            $sql .= ' FOR UPDATE';
+        }
+
+        return $this->first($this->connection->run($sql, $periodId, $employeeId, $workDate));
+    }
+
     public function period(int $id, bool $lock = false): ?object
     {
-        $sql = 'SELECT id,code,status,version,payment_date FROM hr_payroll_periods WHERE id=? LIMIT 1';
+        $sql = 'SELECT id,code,status,version,payment_date,start_date,end_date,attendance_cutoff FROM hr_payroll_periods WHERE id=? LIMIT 1';
         if ($lock) {
             $sql .= ' FOR UPDATE';
         }
@@ -285,6 +298,28 @@ final class PayrollAdjustmentRepository
                  ORDER BY r.id DESC LIMIT 1',
                 'payroll_period',
                 $periodId
+            ));
+        } catch (\Throwable $exception) {
+            if ($this->isMissingLedgerSchema($exception)) {
+                return null;
+            }
+            throw $exception;
+        }
+    }
+
+    public function blockingApprovalForPeriod(int $periodId): ?object
+    {
+        try {
+            return $this->first($this->connection->run(
+                'SELECT r.id, r.status
+                 FROM hr_approval_requests r
+                 WHERE r.entity_type=? AND r.entity_id=? AND r.status IN (?, ?, ?)
+                 ORDER BY r.id DESC LIMIT 1',
+                'payroll_period',
+                $periodId,
+                'submitted',
+                'in_progress',
+                'approved'
             ));
         } catch (\Throwable $exception) {
             if ($this->isMissingLedgerSchema($exception)) {

@@ -36,6 +36,13 @@ final class WorkflowService
         $correlationId = $this->uuid();
         $now = date('Y-m-d H:i:s');
         return (int) $this->transactions->run(function () use ($definition, $entityType, $entityId, $requesterId, $correlationId, $now): int {
+            if ($entityType === 'payroll_period') {
+                $this->assertPayrollPeriodReadyForApproval($entityId);
+                if ($this->repository->pendingRequest($entityType, $entityId)) {
+                    throw new HrConflictException('Pengajuan ini masih memiliki approval yang berjalan.');
+                }
+            }
+
             $this->connection->insert('hr_approval_requests', [
                 'entity_type' => $entityType, 'entity_id' => $entityId, 'definition_id' => (int) $definition->definition_id,
                 'requester_id' => $requesterId, 'status' => 'in_progress', 'current_sequence' => 1,
@@ -48,6 +55,88 @@ final class WorkflowService
             $this->notifyRoles([$definition->approver_role_code], 'approval.submitted', 'Approval baru menunggu tindakan', "Pengajuan {$entityType} #{$entityId} menunggu persetujuan Anda.", 'HRD-Approval', $payload, $now);
             return $requestId;
         });
+    }
+
+    private function assertPayrollPeriodReadyForApproval(int $periodId): void
+    {
+        $periodRows = $this->connection->run(
+            'SELECT id,status,active_calculation_run_id FROM hr_payroll_periods WHERE id=? LIMIT 1 FOR UPDATE',
+            $periodId
+        ) ?: [];
+        $period = $periodRows[0] ?? null;
+        if (!is_object($period) || (string) ($period->status ?? '') !== 'review') {
+            throw new HrConflictException('Periode payroll harus berada pada status review sebelum dikirim untuk approval.');
+        }
+
+        $proposed = $this->connection->run(
+            "SELECT id FROM hr_payroll_adjustments
+             WHERE period_id=? AND adjustment_type='paid_minutes_delta' AND status='proposed'
+             ORDER BY id LIMIT 1 FOR UPDATE",
+            $periodId
+        ) ?: [];
+        if (isset($proposed[0])) {
+            throw new HrConflictException('Tentukan koreksi menit kerja yang masih menunggu sebelum mengirim payroll untuk approval.');
+        }
+
+        $activeRunId = (int) ($period->active_calculation_run_id ?? 0);
+        if ($activeRunId < 1) {
+            throw new HrConflictException('Periode payroll memerlukan revisi kalkulasi aktif sebelum dikirim untuk approval.');
+        }
+        $runRows = $this->connection->run(
+            'SELECT id,status FROM hr_payroll_calculation_runs WHERE id=? AND period_id=? LIMIT 1 FOR UPDATE',
+            $activeRunId,
+            $periodId
+        ) ?: [];
+        $activeRun = $runRows[0] ?? null;
+        if (!is_object($activeRun) || (string) ($activeRun->status ?? '') !== 'complete') {
+            throw new HrConflictException('Revisi payroll aktif harus berstatus lengkap sebelum dikirim untuk approval.');
+        }
+
+        $runEmployees = $this->connection->run(
+            'SELECT employee_id,input_payload FROM hr_payroll_calculation_run_employees WHERE run_id=?',
+            $activeRunId
+        ) ?: [];
+        if ($runEmployees === []) {
+            throw new HrConflictException('Revisi payroll aktif belum memiliki snapshot karyawan untuk dikirim ke approval.');
+        }
+
+        $acceptedCorrections = $this->connection->run(
+            "SELECT id,employee_id FROM hr_payroll_adjustments
+             WHERE period_id=? AND adjustment_type='paid_minutes_delta' AND status='accepted'
+             ORDER BY id",
+            $periodId
+        ) ?: [];
+        if ($acceptedCorrections === []) {
+            return;
+        }
+        $appliedCorrectionIdsByEmployee = [];
+        foreach ($runEmployees as $runEmployee) {
+            if (!is_object($runEmployee)) {
+                continue;
+            }
+            $payload = json_decode((string) ($runEmployee->input_payload ?? ''), true);
+            if (!is_array($payload) || !is_array($payload['payroll_adjustments'] ?? null)) {
+                continue;
+            }
+            $employeeId = (int) ($runEmployee->employee_id ?? 0);
+            foreach ($payload['payroll_adjustments'] as $adjustment) {
+                if (!is_array($adjustment) || ($adjustment['adjustment_type'] ?? '') !== 'paid_minutes_delta'
+                    || ($adjustment['applied'] ?? false) !== true) {
+                    continue;
+                }
+                $correctionId = (int) ($adjustment['id'] ?? 0);
+                if ($employeeId > 0 && $correctionId > 0) {
+                    $appliedCorrectionIdsByEmployee[$employeeId][$correctionId] = true;
+                }
+            }
+        }
+        foreach ($acceptedCorrections as $correction) {
+            $employeeId = (int) ($correction->employee_id ?? 0);
+            $correctionId = (int) ($correction->id ?? 0);
+            if (!isset($appliedCorrectionIdsByEmployee[$employeeId][$correctionId])) {
+                throw new HrConflictException('Koreksi menit kerja yang diterima belum masuk ke revisi payroll aktif. Hitung ulang sebelum mengirim untuk approval.');
+            }
+        }
     }
 
     public function decide(int $requestId, int $actorId, string $decision, ?string $note = null): void

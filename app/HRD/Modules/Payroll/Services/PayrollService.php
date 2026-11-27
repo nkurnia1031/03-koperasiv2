@@ -192,6 +192,9 @@ final class PayrollService
             if ($lockedPeriod === null || (int) $lockedPeriod->version !== (int) $period->version) {
                 throw new HrConflictException('Periode payroll berubah saat kalkulasi dimulai. Muat ulang lalu coba lagi.');
             }
+            if ($adjustmentRepository->blockingApprovalForPeriod($periodId) !== null) {
+                throw new HrConflictException('Revisi payroll tidak dapat diganti selama approval masih berjalan atau sudah disetujui.');
+            }
             $latestRun = $this->repository->latestCalculationRun($periodId, true);
             if ($expectedRevision === null && $latestRun !== null) {
                 throw new HrConflictException('Periode sudah pernah dihitung. Gunakan recalculate eksplisit dengan expected revision terbaru.');
@@ -285,10 +288,15 @@ final class PayrollService
                 ];
                 $adjustmentInput = $adjustmentProjection->projectInput(
                     $input,
-                    $adjustmentRepository->acceptedForPayroll((int) $period->id, (int) $employee->id)
+                    $adjustmentRepository->acceptedForPayroll((int) $period->id, (int) $employee->id),
+                    $expectedRevision !== null
                 );
                 $input = $adjustmentInput['input'];
                 $input['payroll_adjustments'] = $adjustmentInput['accepted_adjustments'];
+                $adjustedPaidTime = $input['quantity_sources']['paid_minutes']['source_metadata']['paid_time'] ?? null;
+                if (is_array($adjustedPaidTime)) {
+                    $paidTime = $adjustedPaidTime;
+                }
                 if ($latestRun !== null) {
                     $confirmations = $this->repository->zeroConfirmationsForRun((int) $latestRun->id, (int) $employee->id);
                     $input['zero_quantity_confirmations'] = $this->zeroConfirmationMap($confirmations, $resolvedSources);
@@ -339,6 +347,7 @@ final class PayrollService
                 $compensationSnapshot['paid_minutes_target'] = $input['paid_minutes_target'];
                 $compensationSnapshot['paid_time_sources'] = $input['paid_time_sources'];
                 $compensationSnapshot['quantity_sources'] = $input['quantity_sources'];
+                $compensationSnapshot['payroll_adjustments'] = $input['payroll_adjustments'];
                 $compensationSnapshot['compensation_items'] = $input['compensation_items'];
                 $compensationSnapshot['formula_trace'] = $result['formula_trace'];
                 $compensationSnapshot['shortage_base'] = $input['shortage_base'];

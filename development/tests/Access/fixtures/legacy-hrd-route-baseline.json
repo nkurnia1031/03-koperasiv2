@@ -2472,6 +2472,32 @@
             "module": "payroll"
         },
         {
+            "route": "HRD-Payroll-Work-Time-Correction-Create",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::CreateWorkTimeCorrection",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.correction.create",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Work-Time-Correction-Decide",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::DecideWorkTimeCorrection",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.correction.decide",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
             "route": "HRD-Payroll-Zero-Confirm",
             "aliases": [],
             "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::ConfirmZeroQuantity",

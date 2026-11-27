@@ -19,7 +19,7 @@ final class PaidMinutesResolver
     {
     }
 
-    /** @return array{paid_minutes:int,target_minutes:int,sources:array<string,int>,days:list<array<string,mixed>>,source_ids:list<int>} */
+    /** @return array{paid_minutes:int,uncapped_paid_minutes:int,target_minutes:int,scheduled_minutes_total:int,sources:array<string,int>,days:list<array<string,mixed>>,source_ids:list<int>} */
     public function resolve(int $employeeId, string $from, string $to, ?string $cutoff = null): array
     {
         $days = [];
@@ -32,11 +32,13 @@ final class PaidMinutesResolver
         $trips = $endDate >= $from ? $this->approvedTrips($employeeId, $from, $endDate) : [];
         $sourceTotals = ['attendance' => 0, 'leave' => 0, 'permission' => 0, 'national_holiday' => 0, 'business_trip' => 0];
         $sourceIds = [];
+        $scheduledMinutesTotal = 0;
 
         while ($date <= $end) {
             $key = $date->format('Y-m-d');
             $schedule = $this->scheduleForDate($employeeId, $key);
             $scheduledMinutes = (int) $schedule['minutes'];
+            $scheduledMinutesTotal += $scheduledMinutes;
             $attendanceEntry = $attendance[$key] ?? ['minutes' => 0, 'source_ids' => []];
             $leaveEntry = $leaves[$key] ?? ['minutes' => 0, 'source_ids' => []];
             $permissionEntry = $permissions[$key] ?? ['kinds' => [], 'source_ids' => []];
@@ -89,6 +91,8 @@ final class PaidMinutesResolver
             $days[] = [
                 'date' => $key,
                 'scheduled_minutes' => $scheduledMinutes,
+                'schedule_assignment_id' => $schedule['assignment_id'],
+                'schedule_id' => $schedule['schedule_id'],
                 'attendance_minutes' => $attendanceMinutes,
                 'leave_minutes' => $leaveMinutes,
                 'national_holiday_minutes' => $holidayMinutes,
@@ -100,12 +104,44 @@ final class PaidMinutesResolver
             $date = $date->modify('+1 day');
         }
 
+        $capacityDate = $date;
+        $capacityEnd = new DateTimeImmutable($to);
+        while ($capacityDate <= $capacityEnd) {
+            $scheduledMinutesTotal += (int) $this->scheduleForDate($employeeId, $capacityDate->format('Y-m-d'))['minutes'];
+            $capacityDate = $capacityDate->modify('+1 day');
+        }
+
+        $uncappedPaidMinutes = array_sum(array_column($days, 'paid_minutes'));
+
         return [
-            'paid_minutes' => min($this->monthlyMinutes, array_sum(array_column($days, 'paid_minutes'))),
+            'paid_minutes' => min($this->monthlyMinutes, $uncappedPaidMinutes),
+            'uncapped_paid_minutes' => $uncappedPaidMinutes,
             'target_minutes' => $this->monthlyMinutes,
+            'scheduled_minutes_total' => $scheduledMinutesTotal,
             'sources' => $sourceTotals,
             'days' => $days,
             'source_ids' => array_values(array_unique($sourceIds)),
+        ];
+    }
+
+    /** @return array{assignment_id:int,schedule_id:int,scheduled_minutes:int,location_id:?int}|null */
+    public function scheduledWorkForDate(int $employeeId, string $date): ?array
+    {
+        if ($employeeId < 1 || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)
+            || !checkdate((int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4))) {
+            return null;
+        }
+
+        $schedule = $this->scheduleForDate($employeeId, $date);
+        if ($schedule['assignment_id'] === null || $schedule['schedule_id'] === null || $schedule['minutes'] < 1) {
+            return null;
+        }
+
+        return [
+            'assignment_id' => (int) $schedule['assignment_id'],
+            'schedule_id' => (int) $schedule['schedule_id'],
+            'scheduled_minutes' => (int) $schedule['minutes'],
+            'location_id' => $schedule['location_id'],
         ];
     }
 
@@ -217,12 +253,12 @@ final class PaidMinutesResolver
         ) ?: [];
     }
 
-    /** @return array{minutes:int,location_id:?int,assignment_id:?int} */
+    /** @return array{minutes:int,location_id:?int,assignment_id:?int,schedule_id:?int} */
     private function scheduleForDate(int $employeeId, string $date): array
     {
         $weekday = (int) (new DateTimeImmutable($date))->format('N');
         $rows = $this->connection->run(
-            'SELECT x.id assignment_id,x.location_id, COALESCE(sd.is_workday, ?) is_workday,
+            'SELECT x.id assignment_id,x.location_id,s.id schedule_id, COALESCE(sd.is_workday, ?) is_workday,
                     COALESCE(sd.start_time, s.start_time) start_time,
                     COALESCE(sd.end_time, s.end_time) end_time,
                     COALESCE(sd.break_minutes, s.break_minutes, 0) break_minutes
@@ -240,15 +276,15 @@ final class PaidMinutesResolver
         ) ?: [];
         $row = $rows[0] ?? null;
         if (!$row) {
-            return ['minutes' => $weekday <= 5 ? $this->dailyMinutes : 0, 'location_id' => null, 'assignment_id' => null];
+            return ['minutes' => $weekday <= 5 ? $this->dailyMinutes : 0, 'location_id' => null, 'assignment_id' => null, 'schedule_id' => null];
         }
         if ((int) ($row->is_workday ?? 0) !== 1) {
-            return ['minutes' => 0, 'location_id' => isset($row->location_id) ? (int) $row->location_id : null, 'assignment_id' => isset($row->assignment_id) ? (int) $row->assignment_id : null];
+            return ['minutes' => 0, 'location_id' => isset($row->location_id) ? (int) $row->location_id : null, 'assignment_id' => isset($row->assignment_id) ? (int) $row->assignment_id : null, 'schedule_id' => isset($row->schedule_id) ? (int) $row->schedule_id : null];
         }
         $start = strtotime($date . ' ' . ($row->start_time ?? '08:00:00'));
         $end = strtotime($date . ' ' . ($row->end_time ?? '17:00:00'));
         $minutes = max(0, (int) (($end - $start) / 60) - (int) ($row->break_minutes ?? 0));
-        return ['minutes' => $minutes > 0 ? $minutes : $this->dailyMinutes, 'location_id' => isset($row->location_id) ? (int) $row->location_id : null, 'assignment_id' => isset($row->assignment_id) ? (int) $row->assignment_id : null];
+        return ['minutes' => $minutes > 0 ? $minutes : $this->dailyMinutes, 'location_id' => isset($row->location_id) ? (int) $row->location_id : null, 'assignment_id' => isset($row->assignment_id) ? (int) $row->assignment_id : null, 'schedule_id' => isset($row->schedule_id) ? (int) $row->schedule_id : null];
     }
 
     /** @return array{minutes:int,source_id:?int} */

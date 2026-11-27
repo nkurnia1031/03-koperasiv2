@@ -33,14 +33,16 @@ final class PayrollAdjustmentPreviewService
         $adjusted = $accepted === [] ? $draft : $calculator->calculate($adjustedInput, $policy);
         $warnings = array_values(array_unique(array_merge(
             $adjusted['warnings'],
-            $this->clampWarnings($accepted, $projection['original_paid_minutes'], $projection['adjusted_paid_minutes'], $projection['target_paid_minutes'])
+            $this->clampWarnings(
+                $projection['scheduled_correction_clamped']
+            )
         )));
         if ($accepted !== [] && $this->hasLegacyBpjsPolicyWithoutManualAssignment($draftInput, $policy)) {
             $warnings[] = 'Rate atau cap BPJS lama pada policy tidak dipakai pada kalkulasi baru. Periksa assignment BPJS manual sebelum meminta persetujuan payroll.';
             $warnings = array_values(array_unique($warnings));
         }
         $adjusted['warnings'] = $warnings;
-        $adjusted['can_finalize'] = $adjusted['net'] >= 0 && $warnings === [];
+        $adjusted['can_finalize'] = $adjusted['net'] >= 0 && $warnings === [] && ($adjusted['blockers'] ?? []) === [];
 
         return [
             'draft' => $draft,
@@ -63,20 +65,119 @@ final class PayrollAdjustmentPreviewService
     }
 
     /** @param list<object|array<string,mixed>> $adjustments @return array<string,mixed> */
-    public function projectInput(array $draftInput, array $adjustments): array
+    public function projectInput(array $draftInput, array $adjustments, bool $applyWorkTimeCorrections = true): array
     {
         $accepted = array_values(array_filter($adjustments, static function (mixed $adjustment): bool {
             return (string) self::value($adjustment, 'status') === 'accepted';
         }));
 
-        $paidMinutesDelta = 0;
+        $targetMinutes = max(1, (int) ($draftInput['paid_minutes_target'] ?? 9600));
+        $originalMinutes = max(0, (int) ($draftInput['paid_minutes'] ?? 0));
+        $quantitySources = is_array($draftInput['quantity_sources'] ?? null) ? $draftInput['quantity_sources'] : [];
+        $paidSource = is_array($quantitySources['paid_minutes'] ?? null) ? $quantitySources['paid_minutes'] : null;
+        $sourceMetadata = is_array($paidSource['source_metadata'] ?? null) ? $paidSource['source_metadata'] : [];
+        $paidTime = is_array($sourceMetadata['paid_time'] ?? null) ? $sourceMetadata['paid_time'] : [];
+        $paidTimeDays = is_array($paidTime['days'] ?? null) ? array_values($paidTime['days']) : [];
+        $dayIndexes = [];
+        $duplicateDates = [];
+        foreach ($paidTimeDays as $index => $day) {
+            if (!is_array($day) || trim((string) ($day['date'] ?? '')) === '') {
+                continue;
+            }
+            $date = (string) $day['date'];
+            if (array_key_exists($date, $dayIndexes)) {
+                unset($dayIndexes[$date]);
+                $duplicateDates[$date] = true;
+                continue;
+            }
+            if (!isset($duplicateDates[$date])) {
+                $dayIndexes[$date] = $index;
+            }
+        }
+        $sourcePeriod = is_array($paidSource['source_period'] ?? null) ? $paidSource['source_period'] : [];
+        $sourceCutoff = trim((string) ($paidSource['cutoff'] ?? ''));
+        $verifiedCorrectionDelta = 0;
+        $correctionRecords = [];
+        $invalidCorrectionIds = [];
+        $invalidCorrectionFound = false;
         $items = [];
         $acceptedSummary = [];
         foreach ($accepted as $adjustment) {
             $type = (string) self::value($adjustment, 'adjustment_type');
             $minutes = (int) self::value($adjustment, 'minutes_delta');
-            if ($type === 'paid_minutes_delta') {
-                $paidMinutesDelta += $minutes;
+            $isCorrection = $type === 'paid_minutes_delta';
+            $workDate = (string) self::value($adjustment, 'work_date');
+            $dayIndex = $dayIndexes[$workDate] ?? null;
+            $day = $dayIndex !== null ? $paidTimeDays[$dayIndex] : null;
+            $assignmentId = self::nullableInt(self::value($adjustment, 'schedule_assignment_id'));
+            $scheduleId = self::nullableInt(self::value($adjustment, 'schedule_id'));
+            $scheduledMinutes = self::nullableInt(self::value($adjustment, 'scheduled_minutes'));
+            $paidMinutesBefore = is_array($day) ? (int) ($day['paid_minutes'] ?? -1) : -1;
+            $dayScheduledMinutes = is_array($day) ? (int) ($day['scheduled_minutes'] ?? 0) : 0;
+            $dayAssignmentId = is_array($day) ? self::nullableInt($day['schedule_assignment_id'] ?? null) : null;
+            $dayScheduleId = is_array($day) ? self::nullableInt($day['schedule_id'] ?? null) : null;
+            $hasVerifiedSourceDay = $isCorrection
+                && $paidSource !== null
+                && ($paidSource['status'] ?? '') === 'valid'
+                && $this->isValidDate($workDate)
+                && $dayIndex !== null
+                && !isset($duplicateDates[$workDate])
+                && $this->dateWithinSource($workDate, $sourcePeriod, $sourceCutoff)
+                && (self::nullableInt(self::value($adjustment, 'id')) ?? 0) > 0
+                && $assignmentId !== null && $assignmentId > 0
+                && $scheduleId !== null && $scheduleId > 0
+                && $dayAssignmentId === $assignmentId
+                && $dayScheduleId === $scheduleId
+                && $scheduledMinutes !== null && $scheduledMinutes > 0
+                && $dayScheduledMinutes === $scheduledMinutes
+                && $paidMinutesBefore >= 0 && $paidMinutesBefore <= $dayScheduledMinutes
+                && $minutes !== 0
+                && ($minutes > 0
+                    ? $minutes <= $dayScheduledMinutes - $paidMinutesBefore
+                    : -$minutes <= $paidMinutesBefore)
+                && trim((string) self::value($adjustment, 'reason')) !== ''
+                && trim((string) self::value($adjustment, 'supervisor_confirmation_reference')) !== ''
+                && trim((string) self::value($adjustment, 'evidence_reference')) !== '';
+            $applied = true;
+            if ($isCorrection) {
+                if (!$hasVerifiedSourceDay) {
+                    $invalidCorrectionFound = true;
+                    $id = self::nullableInt(self::value($adjustment, 'id'));
+                    if ($id !== null) {
+                        $invalidCorrectionIds[] = $id;
+                    }
+                    $applied = false;
+                } elseif (!$applyWorkTimeCorrections) {
+                    $applied = false;
+                } else {
+                    $paidMinutesAfter = $paidMinutesBefore + $minutes;
+                    $paidTimeDays[$dayIndex]['paid_minutes_before_corrections'] ??= $paidMinutesBefore;
+                    $paidTimeDays[$dayIndex]['paid_minutes'] = $paidMinutesAfter;
+                    $paidTimeDays[$dayIndex]['scheduled_work_correction_minutes'] = (int) ($paidTimeDays[$dayIndex]['scheduled_work_correction_minutes'] ?? 0) + $minutes;
+                    $correctionId = self::nullableInt(self::value($adjustment, 'id'));
+                    $dayCorrectionIds = is_array($paidTimeDays[$dayIndex]['scheduled_work_correction_ids'] ?? null)
+                        ? $paidTimeDays[$dayIndex]['scheduled_work_correction_ids']
+                        : [];
+                    if ($correctionId !== null && $correctionId > 0) {
+                        $dayCorrectionIds[] = $correctionId;
+                    }
+                    $paidTimeDays[$dayIndex]['scheduled_work_correction_ids'] = array_values(array_unique($dayCorrectionIds));
+                    $verifiedCorrectionDelta += $minutes;
+                    $correctionRecords[] = [
+                        'id' => $correctionId,
+                        'work_date' => $workDate,
+                        'minutes_delta' => $minutes,
+                        'schedule_assignment_id' => $assignmentId,
+                        'schedule_id' => $scheduleId,
+                        'scheduled_minutes' => $scheduledMinutes,
+                        'paid_minutes_before' => $paidMinutesBefore,
+                        'paid_minutes_after' => $paidMinutesAfter,
+                        'supervisor_confirmation_reference' => (string) self::value($adjustment, 'supervisor_confirmation_reference'),
+                        'evidence_reference' => (string) self::value($adjustment, 'evidence_reference'),
+                        'reason' => (string) self::value($adjustment, 'reason'),
+                        'verified' => true,
+                    ];
+                }
             }
 
             $amount = (float) self::value($adjustment, 'amount');
@@ -112,20 +213,96 @@ final class PayrollAdjustmentPreviewService
                 'adjustment_type' => $type,
                 'direction' => $direction,
                 'amount' => round($amount, 2),
-                'minutes_delta' => $type === 'paid_minutes_delta' ? $minutes : null,
+                'minutes_delta' => $isCorrection ? $minutes : null,
+                'work_date' => $isCorrection ? self::value($adjustment, 'work_date') : null,
+                'schedule_assignment_id' => $isCorrection ? $assignmentId : null,
+                'schedule_id' => $isCorrection ? $scheduleId : null,
+                'scheduled_minutes' => $isCorrection ? $scheduledMinutes : null,
                 'source_reference' => self::value($adjustment, 'source_reference'),
                 'evidence_reference' => self::value($adjustment, 'evidence_reference'),
+                'supervisor_confirmation_reference' => $isCorrection ? self::value($adjustment, 'supervisor_confirmation_reference') : null,
                 'component_snapshot' => $snapshot,
                 'reason' => (string) self::value($adjustment, 'reason'),
                 'description' => (string) self::value($adjustment, 'description'),
+                'applied' => $applied,
             ];
         }
 
-        $targetMinutes = max(1, (int) ($draftInput['paid_minutes_target'] ?? 9600));
-        $originalMinutes = max(0, (int) ($draftInput['paid_minutes'] ?? 0));
-        $adjustedMinutes = min($targetMinutes, max(0, $originalMinutes + $paidMinutesDelta));
+        $scheduledCapacity = max(0, (int) ($paidTime['scheduled_minutes_total'] ?? $targetMinutes));
+        $maximumPaidMinutes = min($targetMinutes + max(0, $verifiedCorrectionDelta), $scheduledCapacity);
+        $correctedDailyMinutes = $correctionRecords !== []
+            ? array_sum(array_map(static fn (mixed $day): int => is_array($day) ? max(0, (int) ($day['paid_minutes'] ?? 0)) : 0, $paidTimeDays))
+            : $originalMinutes;
+        $requestedPaidMinutes = max(0, $correctedDailyMinutes);
+        $adjustedMinutes = $correctionRecords !== []
+            ? min($requestedPaidMinutes, $maximumPaidMinutes)
+            : $originalMinutes;
+        $scheduledCorrectionClamped = $correctionRecords !== []
+            && $requestedPaidMinutes > $maximumPaidMinutes
+            && $requestedPaidMinutes > $scheduledCapacity;
         $adjustedInput = $draftInput;
         $adjustedInput['paid_minutes'] = $adjustedMinutes;
+        $adjustedInput['paid_minutes_correction_clamped'] = $scheduledCorrectionClamped;
+        $paidTimeSources = is_array($adjustedInput['paid_time_sources'] ?? null) ? $adjustedInput['paid_time_sources'] : [];
+        $paidTimeSources['scheduled_work_correction'] = $verifiedCorrectionDelta;
+        if ($invalidCorrectionIds !== []) {
+            $paidTimeSources['invalid_scheduled_work_correction_ids'] = array_values(array_unique($invalidCorrectionIds));
+        } else {
+            unset($paidTimeSources['invalid_scheduled_work_correction_ids']);
+        }
+        if ($invalidCorrectionFound) {
+            $paidTimeSources['invalid_scheduled_work_correction'] = true;
+        } else {
+            unset($paidTimeSources['invalid_scheduled_work_correction']);
+        }
+        $adjustedInput['paid_time_sources'] = $paidTimeSources;
+        $paidTime['paid_minutes'] = $adjustedMinutes;
+        if ($correctionRecords !== []) {
+            $paidTime['days'] = $paidTimeDays;
+            $paidTime['uncapped_paid_minutes'] = $correctedDailyMinutes;
+        }
+        $paidTime['target_minutes'] = $targetMinutes;
+        $paidTime['scheduled_minutes_total'] = $scheduledCapacity;
+        $paidTime['scheduled_work_corrections'] = $correctionRecords;
+        $paidTime['scheduled_work_correction_delta'] = $verifiedCorrectionDelta;
+        if ($invalidCorrectionIds !== []) {
+            $paidTime['invalid_scheduled_work_correction_ids'] = array_values(array_unique($invalidCorrectionIds));
+        } else {
+            unset($paidTime['invalid_scheduled_work_correction_ids']);
+        }
+        if ($invalidCorrectionFound) {
+            $paidTime['invalid_scheduled_work_correction'] = true;
+        } else {
+            unset($paidTime['invalid_scheduled_work_correction']);
+        }
+        if ($paidSource !== null
+            && ($paidSource['status'] ?? '') === 'valid'
+            && is_array($paidSource['source_period'] ?? null)
+            && trim((string) ($paidSource['cutoff'] ?? '')) !== '') {
+            $correctionIds = array_values(array_filter(array_map(
+                static fn (array $item): ?int => $item['id'] ?? null,
+                $correctionRecords
+            ), static fn (?int $id): bool => $id !== null && $id > 0));
+            $paidTime['source_ids'] = array_values(array_unique(array_merge(
+                is_array($paidTime['source_ids'] ?? null) ? $paidTime['source_ids'] : [],
+                $correctionIds
+            )));
+            $sourceMetadata['paid_time'] = $paidTime;
+            $quantitySources['paid_minutes'] = PayrollQuantitySourceResult::valid(
+                unit: 'minute',
+                quantity: $adjustedMinutes,
+                sourcePeriod: $paidSource['source_period'],
+                sourceIds: array_values(array_unique(array_merge(
+                    is_array($paidSource['source_ids'] ?? null) ? $paidSource['source_ids'] : [],
+                    $correctionIds
+                ))),
+                cutoff: (string) $paidSource['cutoff'],
+                validatedAt: isset($paidSource['validated_at']) ? (string) $paidSource['validated_at'] : null,
+                approvedAt: isset($paidSource['approved_at']) ? (string) $paidSource['approved_at'] : null,
+                sourceMetadata: $sourceMetadata
+            )->toArray();
+            $adjustedInput['quantity_sources'] = $quantitySources;
+        }
         if ($items !== []) {
             $adjustedInput['compensation_items'] = array_merge(
                 is_array($adjustedInput['compensation_items'] ?? null) ? $adjustedInput['compensation_items'] : [],
@@ -141,7 +318,28 @@ final class PayrollAdjustmentPreviewService
             'original_paid_minutes' => $originalMinutes,
             'adjusted_paid_minutes' => $adjustedMinutes,
             'target_paid_minutes' => $targetMinutes,
+            'requested_paid_minutes' => $requestedPaidMinutes,
+            'scheduled_correction_clamped' => $scheduledCorrectionClamped,
+            'invalid_correction_ids' => array_values(array_unique($invalidCorrectionIds)),
         ];
+    }
+
+    private function isValidDate(string $date): bool
+    {
+        return preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1
+            && checkdate((int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4));
+    }
+
+    /** @param array<string,mixed> $period */
+    private function dateWithinSource(string $date, array $period, string $cutoff): bool
+    {
+        $start = trim((string) ($period['start'] ?? ''));
+        $end = trim((string) ($period['end'] ?? ''));
+        if (!$this->isValidDate($start) || !$this->isValidDate($end) || $cutoff === '') {
+            return false;
+        }
+        $cutoffDate = substr($cutoff, 0, 10);
+        return $this->isValidDate($cutoffDate) && $date >= $start && $date <= $end && $date <= $cutoffDate;
     }
 
     /** @return array<string,mixed> */
@@ -173,20 +371,11 @@ final class PayrollAdjustmentPreviewService
         return true;
     }
 
-    /** @param list<object|array<string,mixed>> $accepted */
-    private function clampWarnings(array $accepted, int $originalMinutes, int $adjustedMinutes, int $targetMinutes): array
+    private function clampWarnings(bool $scheduledCorrectionClamped): array
     {
-        foreach ($accepted as $adjustment) {
-            $delta = (int) self::value($adjustment, 'minutes_delta');
-            if ((string) self::value($adjustment, 'adjustment_type') === 'paid_minutes_delta'
-                && $originalMinutes + $delta > $targetMinutes
-                && $adjustedMinutes === $targetMinutes
-            ) {
-                return ['Paid minutes mencapai batas target; delta tambahan dibatasi oleh policy.'];
-            }
-        }
-
-        return [];
+        return $scheduledCorrectionClamped
+            ? ['Koreksi menit kerja melewati batas menit tersedia pada periode dan dibatasi.']
+            : [];
     }
 
     private static function value(mixed $value, string $key): mixed

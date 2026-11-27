@@ -58,6 +58,8 @@ return [
         'hrd.payroll.self' => ['employee'],
         'hrd.payroll.adjustment.one_period.create' => ['bendahara'],
         'hrd.payroll.adjustment.review' => ['bendahara'],
+        'hrd.payroll.correction.create' => ['payroll_admin', 'bendahara'],
+        'hrd.payroll.correction.decide' => ['bendahara'],
         'hrd.payroll.approve' => ['bendahara', 'ketua'],
         'hrd.payroll.policy.manage' => [],
         'hrd.payroll.component.view' => ['payroll_admin', 'bendahara'],
