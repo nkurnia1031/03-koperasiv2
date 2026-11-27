@@ -466,6 +466,47 @@ jobs:
           esac
           unset page_failure page_stage
 
+      - name: Summarize temporary 28B authorization failure
+        if: failure() && steps.run_payroll_28b_uat.outcome == 'failure'
+        run: |
+          server_log="$RUNNER_TEMP/payroll-uat-server.log"
+          if [[ ! -r "$server_log" ]]; then
+            echo 'payroll_uat_28b_authorization_failure=unavailable'
+            exit 0
+          fi
+          authorization_failure="$(awk '
+            BEGIN { in_target = 0; saw_server_error = 0; failed_stage = "unavailable" }
+            index($0, "[DEBUG-P28B-20261127] request_begin") > 0 {
+              in_target = 1
+              request_stage = "unavailable"
+              next
+            }
+            in_target && index($0, "[DEBUG-P28B-20261127] authorization_terminal=") > 0 {
+              marker = "[DEBUG-P28B-20261127] authorization_terminal="
+              request_stage = substr($0, index($0, marker) + length(marker))
+              sub(/[^[:alnum:]_].*$/, "", request_stage)
+              if (request_stage !~ /^(route_unregistered|route_unavailable|session_denied|method_denied|csrf_denied|permission_denied|authorization_conflict|unexpected_exception)$/) {
+                request_stage = "unavailable"
+              }
+              next
+            }
+            in_target && index($0, "[DEBUG-P28B-20261127] request_end=server_error") > 0 {
+              failed_stage = request_stage
+              saw_server_error = 1
+              in_target = 0
+              next
+            }
+            in_target && index($0, "[DEBUG-P28B-20261127] request_end=") > 0 { in_target = 0 }
+            END { if (saw_server_error) print failed_stage }
+          ' "$server_log")"
+          case "$authorization_failure" in
+            route_unregistered|route_unavailable|session_denied|method_denied|csrf_denied|permission_denied|authorization_conflict|unexpected_exception)
+              echo "payroll_uat_28b_authorization_failure=$authorization_failure"
+              ;;
+            *) echo 'payroll_uat_28b_authorization_failure=unavailable' ;;
+          esac
+          unset authorization_failure
+
       - name: Remove payroll UAT server diagnostics
         if: always()
         run: rm -f "$RUNNER_TEMP/payroll-uat-server.log" "$RUNNER_TEMP/payroll-uat-server.pid"

@@ -44,6 +44,18 @@ try {
     exit;
 }
 
+$isPayrollComponentsDebugRequest = $requestPath === '/HRD-Payroll-Components'
+    && getenv('PAYROLL_UAT_CI') === '1'
+    && getenv('PAYROLL_UAT_PAGE_DEBUG') === '1';
+if ($isPayrollComponentsDebugRequest) {
+    error_log('[DEBUG-P28B-20261127] request_begin');
+    register_shutdown_function(static function (): void {
+        $status = http_response_code();
+        $result = $status >= 500 ? 'server_error' : ($status >= 400 ? 'client_error' : 'success');
+        error_log('[DEBUG-P28B-20261127] request_end=' . $result);
+    });
+}
+
 $_SERVER['DOCUMENT_ROOT'] = $root;
 $_SERVER['SCRIPT_FILENAME'] = $root . DIRECTORY_SEPARATOR . 'index.php';
 $_SERVER['SCRIPT_NAME'] = '/index.php';
