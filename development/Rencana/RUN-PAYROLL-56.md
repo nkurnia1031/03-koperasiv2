@@ -1,6 +1,6 @@
 # Run instructions — Payroll issue #56
 
-**Status:** run 46050429968 passed payroll units, cross-module contracts, disposable schema setup, and role session creation. The smoke then received HTTP 503 from `HRD-Payroll-Review-Api` after calculation; safe diagnostics could not classify the request because the #56 job used a different server-log filename than the diagnostic guard allowed. The current workflow aligns the log name and enables existing sanitized request instrumentation; Standards/Spec review passed and another scoped Actions run is pending.
+**Status:** run 46051499252 passed payroll units (273 tests, 1,308 assertions; 1 deprecation, 2 skipped), six cross-module contracts (48 tests, 5,131 assertions), disposable schema setup, fixture preparation, and all four role sessions. The smoke calculated payroll, then received HTTP 503 from `HRD-Payroll-Review-Api`. Sanitized diagnostics identify `php_error` during `other_constructor` on `payroll_action`; the reporter's path regexes emitted `Unknown modifier '-'` at lines 65 and 124, so no source location was printed. The current patch fixes both path-regex delimiters and adds a CLI regression contract. PHP lint, `git diff --check`, and Graphify update passed; Standards/Spec review passed. The regression contract and next smoke run await GitHub Actions.
 **Ticket:** [#56 — Light E2E smoke untuk jalur minimum payroll sampai pembayaran](https://github.com/nkurnia1031/03-koperasiv2/issues/56)
 **Parent contract:** #48, updated 2026-11-27
 
@@ -166,6 +166,18 @@ report only safe request stages, failure categories, and repository-relative sou
 YAML parsing and `git diff --check` passed. `graphify update .` exited 0 with no code-graph
 topology change; the optional SQL parser warning remains because `tree_sitter_sql` is unavailable.
 Standards and Spec reviews passed with no findings. No local test or browser was run.
+
+Run 46051499252 used commit `3a14d49` and failed after the light smoke reached payroll
+calculation. Payroll unit contracts passed (273 tests, 1,308 assertions, 1 deprecation, 2
+skipped); all six directly affected cross-module contracts passed (48 tests, 5,131 assertions).
+Schema provisioning, fixture preparation, and all four role sessions passed. The review API
+returned HTTP 503. Sanitized diagnostics classified `php_error` during `other_constructor` for
+`payroll_action`, but the reporter's slash-delimited regex emitted `Unknown modifier '-'` at line
+65 and 124 and omitted the source location. The current patch switches both path-regex delimiters to `~`
+and adds a CLI regression contract for both diagnostic paths. PHP lint, `git diff --check`, and
+Graphify update passed; Standards/Spec review passed. The regression contract and another Actions
+run are pending. UAT #11–#13, #33 fixture integration, broad browser/SQLite, and full
+repository PHPUnit remained skipped; approvals, finalization, slip, and payment were not reached.
 
 Run 46048685247 used commit `7945efb`. Payroll unit contracts passed (273 tests, 1,308
 assertions, 1 deprecation, 2 skipped); all six directly affected cross-module contracts passed

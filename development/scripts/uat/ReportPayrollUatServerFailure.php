@@ -62,7 +62,7 @@ try {
         if (preg_match('/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) route_scope=(payroll_components|payroll|payroll_action|login|other)\s*$/', $line, $routeMatch) === 1) {
             $pageRequests[$routeMatch[1]]['route_scope'] = $routeMatch[2];
         }
-        if (preg_match('/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) php_location=([A-Za-z0-9._/-]+):([0-9]+)\s*$/', $line, $locationMatch) === 1) {
+        if (preg_match('~\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) php_location=([A-Za-z0-9._/-]+):([0-9]+)\s*$~', $line, $locationMatch) === 1) {
             $pageRequests[$locationMatch[1]]['php_locations'][$locationMatch[2] . ':' . $locationMatch[3]] = true;
         }
         if (preg_match(
@@ -121,7 +121,7 @@ try {
             }
 
             $relativePath = str_replace(DIRECTORY_SEPARATOR, '/', substr($reportedPath, strlen($workspace) + 1));
-            if (preg_match('/^[A-Za-z0-9._/-]+$/', $relativePath) === 1) {
+            if (preg_match('~^[A-Za-z0-9._/-]+$~', $relativePath) === 1) {
                 $locations[$category][$relativePath . ':' . $match[2]] = true;
             }
         }
