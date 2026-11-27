@@ -114,7 +114,7 @@ try {
         $safeRouterStages = isset($request['router_stages']) ? implode(', ', array_keys($request['router_stages'])) : 'none';
         $safeStages = isset($request['stages']) ? implode(', ', array_keys($request['stages'])) : 'none';
         $safeFailures = isset($request['failure_stages']) ? implode(', ', array_keys($request['failure_stages'])) : 'none';
-        $failureType = $status >= 500 ? 'HTTP 5xx' : 'PHP fatal error';
+        $failureType = $status >= 500 ? 'HTTP server error' : 'PHP fatal error';
         $routeScope = $request['route_scope'] ?? 'unknown';
         fwrite(STDOUT, 'Payroll UAT page diagnostic: request failed with ' . $failureType . ' on ' . $routeScope
             . '; router_stages=' . $safeRouterStages . '; page_stages=' . $safeStages

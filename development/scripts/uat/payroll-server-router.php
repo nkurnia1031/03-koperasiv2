@@ -33,11 +33,16 @@ $recordPageDebugRouterStage = static function (string $stage) use ($pageDebugEna
 $recordPageDebugRouterStage('router_start');
 $requestPath = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
 $requestPath = is_string($requestPath) ? rawurldecode($requestPath) : '/';
-$routeScope = match ($requestPath) {
-    '/HRD-Payroll-Components' => 'payroll_components',
-    '/HRD-Payroll' => 'payroll',
-    '/Login' => 'login',
-    default => str_starts_with($requestPath, '/HRD-Payroll-') ? 'payroll_action' : 'other',
+$routeSegments = array_values(array_filter(
+    explode('/', trim($requestPath, '/')),
+    static fn (string $segment): bool => $segment !== '' && $segment !== 'index.php'
+));
+$routeAlias = $routeSegments === [] ? '' : $routeSegments[array_key_last($routeSegments)];
+$routeScope = match ($routeAlias) {
+    'HRD-Payroll-Components' => 'payroll_components',
+    'HRD-Payroll' => 'payroll',
+    'Login' => 'login',
+    default => str_starts_with($routeAlias, 'HRD-Payroll-') ? 'payroll_action' : 'other',
 };
 if ($pageDebugEnabled) {
     error_log('[DEBUG-P28B-20261127] request_id=' . $pageDebugRequestId . ' route_scope=' . $routeScope);
