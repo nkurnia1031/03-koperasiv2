@@ -37,13 +37,24 @@ $routeSegments = array_values(array_filter(
     explode('/', trim($requestPath, '/')),
     static fn (string $segment): bool => $segment !== '' && $segment !== 'index.php'
 ));
-$routeAlias = $routeSegments === [] ? '' : $routeSegments[array_key_last($routeSegments)];
-$routeScope = match ($routeAlias) {
-    'HRD-Payroll-Components' => 'payroll_components',
-    'HRD-Payroll' => 'payroll',
-    'Login' => 'login',
-    default => str_starts_with($routeAlias, 'HRD-Payroll-') ? 'payroll_action' : 'other',
-};
+$routeScope = 'other';
+foreach ($routeSegments as $routeSegment) {
+    if ($routeSegment === 'HRD-Payroll-Components') {
+        $routeScope = 'payroll_components';
+        break;
+    }
+    if ($routeSegment === 'HRD-Payroll') {
+        $routeScope = 'payroll';
+        break;
+    }
+    if ($routeSegment === 'Login') {
+        $routeScope = 'login';
+        break;
+    }
+    if (str_starts_with($routeSegment, 'HRD-Payroll-')) {
+        $routeScope = 'payroll_action';
+    }
+}
 if ($pageDebugEnabled) {
     error_log('[DEBUG-P28B-20261127] request_id=' . $pageDebugRequestId . ' route_scope=' . $routeScope);
 }
