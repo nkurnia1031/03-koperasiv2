@@ -1,10 +1,10 @@
 # Handoff — Payroll #56 light smoke
 
 task: #56 — minimum payroll-to-payment light smoke
-status: PARTIAL — run 46045210549 passed payroll units and schema provisioning but failed while preparing the synthetic journey; the reviewed diagnostic follow-up is ready for the next Actions run, and the light smoke has not run
+status: PARTIAL — run 46046851677 passed payroll unit contracts (273 tests, 1,308 assertions; 1 deprecation, 2 skipped) and isolated schema provisioning, then failed because the structure-only fixture schema lacked the annual leave master row. The current fix seeds it only in the disposable schema; review and scoped Actions verification remain pending.
 scope: one synthetic employee and period in an isolated GitHub Actions MySQL schema; no local/shared/production database or browser execution.
 files_changed: `.github/workflows/quality.yml`, `db/migrations/20261127010000_hr_payroll_tax_rule_versions.php`, `db/migrations/20261127020000_hr_audit_request_context.php`, `db/migrations/20261127060000_hr_payroll_same_period_revisions_and_settlements.php`, `development/package.json`, `development/playwright.payroll-smoke.config.js`, `development/tests/payroll-smoke/payroll-light-smoke.spec.js`, `development/scripts/uat/PreparePayroll56LightSmokeFixture.php`, `development/scripts/uat/Payroll56FixtureFailureSummary.php`, `development/scripts/uat/Payroll28BIsolatedSchemaProvisioner.php`, `development/scripts/uat/Payroll28BProvisioningPolicy.php`, `development/scripts/uat/create-payroll-ci-auth-states.cjs`, `development/scripts/uat/create-payroll-ci-credentials.cjs`, `development/tests/HRD/Payroll/PayrollPaymentContractTest.php`, `development/tests/HRD/Payroll/Payroll56FixtureFailureSummaryTest.php`, `development/tests/HRD/UAT/Payroll28BProvisioningPolicyTest.php`, `development/tests/Access/fixtures/hrd-route-role-policy.php`, `router/permissions.php`, `development/Rencana/RUN-PAYROLL-56.md`, `development/Rencana/HANDOFF-20261127-PAYROLL-56-IMPLEMENTATION.md`.
-diff_stat: earlier implementation and recovery commits through `8345d37` are pushed; the safe-failure diagnostic, redaction unit contract, and evidence update passed both review axes and are ready for scoped Actions verification.
+diff_stat: 3 files changed, 52 insertions(+), 9 deletions(-); PHP fixture seed and evidence update passed review.
 
 ## Verification
 
@@ -47,12 +47,16 @@ diff_stat: earlier implementation and recovery commits through `8345d37` are pus
   - Payroll unit contracts passed: 271 tests, 1,292 assertions, 1 deprecation, and 2 skipped. All six focused cross-module contracts passed: 48 tests and 5,131 assertions.
   - Isolated schema provisioning and migration catch-up passed with the updated target fingerprint. The next fixture preparation step failed but emitted only its generic safe-stop message; app startup, role sessions, and the single light smoke were skipped. UAT #11–#13 and broader suites also remained skipped.
 - The current follow-up adds bounded diagnostics for the fixture failure: phase, exception type, PHP line, and database SQLSTATE/driver code. It excludes exception messages, SQL text, paths, credentials, and fixture values. PHP lint and `git diff --check` pass; Standards and Spec reviews both pass. A unit contract covers diagnostic redaction and is reserved for GitHub Actions.
+- Eleventh Actions verification: [run 46046851677](https://github.com/nkurnia1031/03-koperasiv2/actions/runs/46046851677), commit `c29f8cd`, conclusion `failure`.
+  - Payroll unit contracts passed: 273 tests, 1,308 assertions, 1 deprecation, and 2 skipped. Isolated schema provisioning and migration catch-up passed.
+  - Fixture preparation stopped safely at `select_synthetic_dates_and_leave_type` (`RuntimeException`, PHP line 151), because the structure-only CI schema had no annual leave master row. The light smoke did not start; UAT #11–#13 and broad test suites remained skipped.
+- Current follow-up seeds `hr_leave_types.annual` inside the guarded disposable schema transaction only when absent. It validates the seeded or existing row and keeps inactive, soft-deleted, or wrong-category rows as failures. PHP lint and `git diff --check` passed; `graphify update .` exited 0 and rebuilt 23,735 nodes and 49,690 edges. The optional SQL parser warning remains because `tree_sitter_sql` is unavailable. Standards and Spec reviews passed; Standards’ initial duplicate-query note was fixed by reusing `$query`, and its re-review found no remaining issues. Automated tests remain reserved for GitHub Actions.
 - Graphify query completed before source inspection; `graphify update .` exited 0 after the current fixture diagnostic changes and rebuilt 23,734 nodes and 49,686 edges. The optional SQL parser warning remains because `tree_sitter_sql` is unavailable; some files yielded no symbols.
 - Browser evidence: `NOT_RUN`; no manual browser or local Playwright session was opened. Future CI smoke uses generated role states, and screenshot/video/trace are disabled.
 
 ## Acceptance evidence still pending
 
-- `precondition`: Actions run 46045210549 used pushed code and isolated CI resources; payroll units and schema provisioning passed, then synthetic journey preparation failed under a generic safe handler. The current diagnostic correction awaits review/push and another scoped Actions run.
+- `precondition`: Actions run 46046851677 used pushed code and isolated CI resources; payroll units and schema provisioning passed, then synthetic journey preparation failed because the annual leave master row was absent. The current guarded seed correction awaits review/push and another scoped Actions run.
 - `interaction`: automated smoke is authored for accepted attendance, approved prior-month overtime, annual leave, sick/unpaid permission, calculation, Bendahara and Ketua approval, finalization, employee slip, and Bendahara payment.
 - `response`, `feedback`, `state result`, `persistence`: `NOT_RUN`; the smoke failed before browser setup during source-baseline migration.
 - `negative path`: excluded from this light smoke; detailed invalid and denied cases remain for unit tests.
@@ -64,5 +68,5 @@ diff_stat: earlier implementation and recovery commits through `8345d37` are pus
 - The broader repository Playwright/SQLite E2E suites and the prior Payroll #33 fixture check and 28B/28C UAT jobs are opt-in through separate false-default workflow inputs. Normal push/PR verification runs PHPUnit and the single #56 smoke.
 - Issue #56 remains open until the required final Actions run is confirmed. Issue #54 remains the separate production release gate.
 
-next: push the reviewed diagnostic and evidence update, then inspect the scoped Actions run. Confirm the unit contracts, disposable schema provisioning, and single #56 smoke all pass. Keep payroll UAT #11–#13, manual browser, and broad E2E jobs disabled until the user explicitly asks for them. Leave #56 open until a passing CI run is confirmed; keep #54 fail-closed.
+next: commit and push the reviewed seed correction, then inspect the scoped Actions run. Confirm the unit contracts, disposable schema provisioning, and single #56 smoke all pass. Keep payroll UAT #11–#13, manual browser, and broad E2E jobs disabled until the user explicitly asks for them. Leave #56 open until a passing CI run is confirmed; then continue to #54’s separate production release gate without activating production payroll.
 agy: not used — temporary direct-execution policy.

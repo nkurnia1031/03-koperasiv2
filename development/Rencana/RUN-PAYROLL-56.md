@@ -1,6 +1,6 @@
 # Run instructions — Payroll issue #56
 
-**Status:** run 46045210549 passed payroll units and isolated schema provisioning but stopped while preparing the synthetic payroll journey; the sanitized diagnostic follow-up passed review and is ready for the next scoped Actions run.
+**Status:** run 46046851677 passed payroll unit contracts (273 tests, 1,308 assertions; 1 deprecation, 2 skipped) and isolated schema provisioning, but stopped because the structure-only fixture schema did not contain the annual leave type. The current correction seeds that type only in the disposable schema, then validates it before adding the synthetic leave source; scoped Actions verification is pending.
 **Ticket:** [#56 — Light E2E smoke untuk jalur minimum payroll sampai pembayaran](https://github.com/nkurnia1031/03-koperasiv2/issues/56)
 **Parent contract:** #48, updated 2026-11-27
 
@@ -128,6 +128,18 @@ smoke started. Payroll UAT #11–#13, broad browser/SQLite, full repository PHPU
 integration remained skipped. The current follow-up reports only a bounded phase, exception type,
 PHP line, and (for database errors) SQLSTATE/driver code; it excludes exception messages, SQL,
 paths, and credentials. UAT remains deferred.
+
+Run 46046851677 used commit `c29f8cd`, passed the payroll unit contracts (273 tests, 1,308
+assertions, 1 deprecation, 2 skipped), and completed isolated schema provisioning. Fixture
+preparation then stopped at `select_synthetic_dates_and_leave_type` (`RuntimeException`, PHP
+line 151) because the structure-only schema baseline had no annual leave master row. The smoke
+did not start; UAT #11–#13, broad browser/SQLite suites, and full repository PHPUnit remained
+skipped. The current correction seeds `hr_leave_types.annual` only in the guarded disposable
+schema transaction when absent, then validates its ID, category, active status, and deleted state.
+PHP lint and `git diff --check` passed; `graphify update .` exited 0 and rebuilt 23,735 nodes and
+49,690 edges. The optional SQL parser warning remains because `tree_sitter_sql` is unavailable.
+Standards and Spec reviews passed after a small query-deduplication fix; no local database or
+test suite was run.
 
 **Database/browser scope:** no database or browser execution during this implementation turn;
 future smoke uses one disposable MySQL schema and ephemeral role-valid CI identities.

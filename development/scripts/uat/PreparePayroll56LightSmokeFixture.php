@@ -146,10 +146,6 @@ function preparePayroll56Fixture(PDO $connection, int $periodId, int $employeeId
         [(string) $attendance['work_date']]
     );
     [$leaveDate, $sickDate, $unpaidDate] = $workDates;
-    $annualType = payroll56OneRow($connection, "SELECT id FROM hr_leave_types WHERE code='annual' AND category='annual' AND active=1 AND deleted_at IS NULL LIMIT 1", []);
-    if ($annualType === null) {
-        throw new RuntimeException('The annual leave type is unavailable in the fixture schema.');
-    }
     $failurePhase = 'check_source_date_conflicts';
     foreach ($workDates as $workDate) {
         $permissionCount = payroll56OneRow($connection, 'SELECT COUNT(*) total FROM hr_permission_requests WHERE employee_id=? AND permission_date=?', [$employeeId, $workDate]);
@@ -167,6 +163,9 @@ function preparePayroll56Fixture(PDO $connection, int $periodId, int $employeeId
 
     $connection->beginTransaction();
     try {
+        $failurePhase = 'ensure_annual_leave_type';
+        $annualType = payroll56EnsureAnnualLeaveType($connection);
+
         $failurePhase = 'insert_pimpinan_identity_and_role';
         $account = $connection->prepare(
             'INSERT INTO anggota (noAnggota,nama,email,nomorPekerja,password,level,login_status,created_at,updated_at) VALUES (NULL,?,?,?,?,?,\'active\',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)'
@@ -234,6 +233,34 @@ function preparePayroll56Fixture(PDO $connection, int $periodId, int $employeeId
         }
         throw $exception;
     }
+}
+
+/** @return array<string,mixed> */
+function payroll56EnsureAnnualLeaveType(PDO $connection): array
+{
+    $query = "SELECT id,category,active,deleted_at FROM hr_leave_types WHERE code='annual' LIMIT 1";
+    $annualType = payroll56OneRow(
+        $connection,
+        $query,
+        []
+    );
+    if ($annualType === null) {
+        $insert = $connection->prepare(
+            'INSERT INTO hr_leave_types (code,name,category,default_days,requires_attachment,deducts_balance,active,deleted_at) VALUES (?,?,?,?,?,?,?,NULL)'
+        );
+        $insert->execute(['annual', 'Cuti Tahunan', 'annual', '12.00', 0, 1, 1]);
+        $annualType = payroll56OneRow($connection, $query, []);
+    }
+
+    if ($annualType === null
+        || (int) ($annualType['id'] ?? 0) < 1
+        || (string) ($annualType['category'] ?? '') !== 'annual'
+        || (int) ($annualType['active'] ?? 0) !== 1
+        || ($annualType['deleted_at'] ?? null) !== null) {
+        throw new RuntimeException('The annual leave type is unavailable in the disposable fixture schema.');
+    }
+
+    return $annualType;
 }
 
 /** @param array<string,scalar|null> $fixture */
