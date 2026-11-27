@@ -39,7 +39,7 @@ try {
             $pageRequests[$authorizationFailureMatch[1]]['authorization_failures'][$authorizationFailureMatch[2]] = true;
         }
         if (preg_match(
-            '/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) controller_failure=(parse_error|type_error|database_exception|php_error|runtime_exception|other_exception)\s*$/',
+            '/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) controller_failure=(parse_error|type_error|database_exception|class_not_found|undefined_method|undefined_function|abstract_class|php_error|runtime_exception|other_exception)\s*$/',
             $line,
             $controllerFailureMatch
         ) === 1) {

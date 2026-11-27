@@ -202,10 +202,15 @@ try {
         && getenv('PAYROLL_UAT_PAGE_DEBUG') === '1'
         && is_string($requestId)
         && preg_match('/^[a-f0-9]{16}$/D', $requestId) === 1) {
+        $errorMessage = $exception instanceof \Error ? $exception->getMessage() : '';
         $failureCategory = match (true) {
             $exception instanceof \ParseError => 'parse_error',
             $exception instanceof \TypeError => 'type_error',
             $exception instanceof \PDOException => 'database_exception',
+            $exception instanceof \Error && preg_match('/^Class .+ not found$/D', $errorMessage) === 1 => 'class_not_found',
+            $exception instanceof \Error && str_starts_with($errorMessage, 'Call to undefined method ') => 'undefined_method',
+            $exception instanceof \Error && str_starts_with($errorMessage, 'Call to undefined function ') => 'undefined_function',
+            $exception instanceof \Error && str_starts_with($errorMessage, 'Cannot instantiate abstract class ') => 'abstract_class',
             $exception instanceof \Error => 'php_error',
             $exception instanceof \RuntimeException => 'runtime_exception',
             default => 'other_exception',
