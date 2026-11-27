@@ -38,18 +38,27 @@ try {
         }
 
         $categories[$category] = true;
-        if (preg_match('/\bin\s+(.+?)(?:\s+on line\s+|:)(\d+)(?:\s|$)/', $line, $match) !== 1) {
+        $pathMatchCount = preg_match_all(
+            '/\bin\s+(\/[A-Za-z0-9._\/-]+\.php)(?:\s+on line\s+|:)(\d+)/',
+            $line,
+            $matches,
+            PREG_SET_ORDER
+        );
+        if ($pathMatchCount === 0) {
             continue;
         }
 
-        $reportedPath = realpath(rtrim($match[1], " \t\\\"'"));
-        if ($reportedPath === false || !str_starts_with($reportedPath, $workspace . DIRECTORY_SEPARATOR)) {
-            continue;
-        }
+        foreach ($matches as $match) {
+            $reportedPath = realpath($match[1]);
+            if ($reportedPath !== false && str_starts_with($reportedPath, $workspace . DIRECTORY_SEPARATOR)) {
+                $safePath = str_replace(DIRECTORY_SEPARATOR, '/', substr($reportedPath, strlen($workspace) + 1));
+            } else {
+                $safePath = basename($match[1]);
+            }
 
-        $relativePath = str_replace(DIRECTORY_SEPARATOR, '/', substr($reportedPath, strlen($workspace) + 1));
-        if (preg_match('/^[A-Za-z0-9._/-]+$/', $relativePath) === 1) {
-            $locations[$category][$relativePath . ':' . $match[2]] = true;
+            if (preg_match('/^[A-Za-z0-9._/-]+$/', $safePath) === 1) {
+                $locations[$category][$safePath . ':' . $match[2]] = true;
+            }
         }
     }
     if ($categories === []) {
