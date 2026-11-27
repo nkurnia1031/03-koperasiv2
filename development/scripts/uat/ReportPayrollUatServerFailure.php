@@ -31,6 +31,9 @@ try {
         ) === 1) {
             $pageRequests[$routerMatch[1]]['router_stages'][$routerMatch[2]] = true;
         }
+        if (preg_match('/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) route_scope=(payroll_components|payroll|payroll_action|login|other)\s*$/', $line, $routeMatch) === 1) {
+            $pageRequests[$routeMatch[1]]['route_scope'] = $routeMatch[2];
+        }
         if (preg_match(
             '/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) page_stage=(page_context_start|page_context_complete|page_payload_start|page_payload_complete|view_render_start|view_render_complete)\s*$/',
             $line,
@@ -111,8 +114,9 @@ try {
         $safeRouterStages = isset($request['router_stages']) ? implode(', ', array_keys($request['router_stages'])) : 'none';
         $safeStages = isset($request['stages']) ? implode(', ', array_keys($request['stages'])) : 'none';
         $safeFailures = isset($request['failure_stages']) ? implode(', ', array_keys($request['failure_stages'])) : 'none';
-        $failureType = $status >= 500 ? 'HTTP ' . $status : 'PHP fatal error';
-        fwrite(STDOUT, 'Payroll UAT page diagnostic: request failed with ' . $failureType
+        $failureType = $status >= 500 ? 'HTTP 5xx' : 'PHP fatal error';
+        $routeScope = $request['route_scope'] ?? 'unknown';
+        fwrite(STDOUT, 'Payroll UAT page diagnostic: request failed with ' . $failureType . ' on ' . $routeScope
             . '; router_stages=' . $safeRouterStages . '; page_stages=' . $safeStages
             . '; failure_stages=' . $safeFailures . '.' . PHP_EOL);
     }
