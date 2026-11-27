@@ -1051,7 +1051,7 @@
             const effectiveDate = canManageComponents && !isSystemDefault
                 ? '<label class="kj-effective-date-label">Efektif mulai<input class="form-control form-control-sm component-effective-date" type="date" value="' + todayLocal() + '"></label>' : '';
             return '<tr><td><strong>' + escapeHtml(component.name) + '</strong><small class="d-block text-muted">' + escapeHtml(component.code) + '</small>' + lockedBadge + '</td><td>' + escapeHtml(componentLabels[category] || category) + '</td><td>' + (component.assignment_mode === 'level' ? levelCount + ' level' : 'Per karyawan') + '</td><td>' + grossUpStatus + '</td><td><span class="kj-status ' + (globallyEnabled ? 'kj-status-active' : 'kj-status-archived') + '">' + stateLabel + '</span></td><td>' + effectiveDate + '<div class="kj-component-row-actions">' + editAction + ' ' + levelAction + ' ' + archiveAction + ' ' + defaultAction + '</div></td></tr>';
-        }).join('') : '<tr><td colspan="6" class="kj-empty">Belum ada komponen gaji aktif.</td></tr>';
+        }).join('') : '';
         const pendingPanel = page.querySelector('#pendingCatalogChangesPanel');
         if (pendingPanel) pendingPanel.hidden = true;
         initializeCatalogTable();
@@ -1066,17 +1066,8 @@
         }
 
         const brackets = Array.isArray(catalog.tax_brackets) ? catalog.tax_brackets : [];
-        const columnCount = canManageTax ? 7 : 6;
         body.replaceChildren();
-        if (!brackets.length) {
-            const row = document.createElement('tr');
-            const cell = document.createElement('td');
-            cell.colSpan = columnCount;
-            cell.className = 'kj-empty';
-            cell.textContent = 'Belum ada acuan pajak.';
-            row.appendChild(cell);
-            body.appendChild(row);
-        } else {
+        if (brackets.length) {
             brackets.forEach(function (bracket) {
                 const row = document.createElement('tr');
                 const values = [
@@ -1143,6 +1134,7 @@
                 search: 'Cari:',
                 lengthMenu: 'Tampilkan _MENU_',
                 info: 'Menampilkan _START_–_END_ dari _TOTAL_ data',
+                emptyTable: table.id === 'taxBracketTable' ? 'Belum ada acuan pajak.' : 'Belum ada komponen gaji aktif.',
                 zeroRecords: 'Data tidak ditemukan',
                 paginate: { previous: '‹', next: '›' }
             }

@@ -164,42 +164,53 @@ test.describe('Payroll component checklist 28B @28b', () => {
   }
 
   async function openOverviewForSyntheticEmployee(page, baseURL) {
-    const response = await page.goto('HRD-Payroll-Components', { waitUntil: 'domcontentloaded' });
-    await expectHealthyHtmlPage(page, response, /\/HRD-Payroll-Components(?:$|[?#])/);
-    expect(response.request().method()).toBe('GET');
-    expect(response.status()).toBe(200);
+    const response = await test.step('Buka halaman komponen payroll', () =>
+      page.goto('HRD-Payroll-Components', { waitUntil: 'domcontentloaded' })
+    );
+    await test.step('Verifikasi response HTML halaman komponen', async () => {
+      await expectHealthyHtmlPage(page, response, /\/HRD-Payroll-Components(?:$|[?#])/);
+      expect(response.request().method()).toBe('GET');
+      expect(response.status()).toBe(200);
+    });
 
     const search = page.locator('#payrollOverviewSearch');
     const searchButton = page.locator('#payrollOverviewSearchButton');
-    await search.fill(employeeQuery);
+    await test.step('Isi pencarian karyawan synthetic', () => search.fill(employeeQuery));
     const overviewResponsePromise = page.waitForResponse(candidate =>
       candidate.request().method() === 'GET' && candidate.url().includes('HRD-Payroll-Employee-Overview-Api')
     );
-    await search.press('Tab');
-    await expect(searchButton).toBeFocused();
-    expect(await searchButton.evaluate(element => element.matches(':focus-visible'))).toBe(true);
-    await searchButton.press('Enter');
+    await test.step('Pindahkan fokus keyboard ke tombol pencarian', async () => {
+      await search.press('Tab');
+      await expect(searchButton).toBeFocused();
+      expect(await searchButton.evaluate(element => element.matches(':focus-visible'))).toBe(true);
+    });
+    await test.step('Kirim pencarian dengan keyboard', () => searchButton.press('Enter'));
 
-    const overviewResponse = await overviewResponsePromise;
-    expect(overviewResponse.status()).toBe(200);
-    expect(overviewResponse.headers()['content-type'] || '').toMatch(/application\/json/i);
-    const overviewPayload = await overviewResponse.json();
-    expect(overviewPayload.status).toBe(true);
-    expect((overviewPayload.data.items || []).some(employee => Number(employee.id) === employeeId)).toBe(true);
+    const overviewResponse = await test.step('Terima response API ringkasan karyawan', () => overviewResponsePromise);
+    const overviewPayload = await test.step('Verifikasi response JSON dan karyawan synthetic', async () => {
+      expect(overviewResponse.status()).toBe(200);
+      expect(overviewResponse.headers()['content-type'] || '').toMatch(/application\/json/i);
+      const payload = await overviewResponse.json();
+      expect(payload.status).toBe(true);
+      expect((payload.data.items || []).some(employee => Number(employee.id) === employeeId)).toBe(true);
+      return payload;
+    });
     return overviewPayload.data;
   }
 
   async function openSyntheticEmployeeDetails(page) {
-    const detailButton = await locatorByAttribute(page, '.toggle-employee-detail:visible', 'data-employee-id', employeeId);
-    await expect(detailButton).toBeVisible();
-    const targetId = await detailButton.getAttribute('data-detail-target');
-    expect(Boolean(targetId)).toBe(true);
-    await detailButton.focus();
-    await page.keyboard.press('Enter');
-    await expect(detailButton).toHaveAttribute('aria-expanded', 'true');
-    const detail = await locatorByAttribute(page, '.kj-overview-detail-content:visible', 'id', targetId);
-    await expect(detail).toBeVisible();
-    return detail;
+    return test.step('Buka rincian komponen karyawan synthetic', async () => {
+      const detailButton = await locatorByAttribute(page, '.toggle-employee-detail:visible', 'data-employee-id', employeeId);
+      await expect(detailButton).toBeVisible();
+      const targetId = await detailButton.getAttribute('data-detail-target');
+      expect(Boolean(targetId)).toBe(true);
+      await detailButton.focus();
+      await page.keyboard.press('Enter');
+      await expect(detailButton).toHaveAttribute('aria-expanded', 'true');
+      const detail = await locatorByAttribute(page, '.kj-overview-detail-content:visible', 'id', targetId);
+      await expect(detail).toBeVisible();
+      return detail;
+    });
   }
 
   async function expectRejectedJson(responsePromise, expectedMessage) {
@@ -328,7 +339,7 @@ test.describe('Payroll component checklist 28B @28b', () => {
 
       expect(runtimeErrors, 'Halaman komponen gaji tidak boleh menghasilkan error runtime.').toEqual([]);
     } finally {
-      await context.close();
+      await context.close().catch(() => {});
     }
   });
 
