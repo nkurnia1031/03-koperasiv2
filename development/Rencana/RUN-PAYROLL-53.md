@@ -1,6 +1,6 @@
 # Run instructions — Payroll issue #53
 
-**Status:** approved, dependency-ready; implementation and review in progress
+**Status:** implementation and two-axis review complete; final feature CI pending
 **Ticket:** [#53 — Revisi final pada periode sama dan selesaikan selisih](https://github.com/nkurnia1031/03-koperasiv2/issues/53)
 **Parent contract:** #48, updated 2026-11-27. Its minimum feature scope and deferred-test decision supersede older ticket test bullets.
 
@@ -47,6 +47,11 @@ Allow Bendahara to append a same-period payroll revision after finalization, req
 - Earlier movements and evidence remain readable. No settlement movement is carried to another payroll period.
 - Unit tests cover revision append/idempotency, latest-slip selection, pending-period visibility, net-difference calculation, movement validation/authorization/idempotency, and invalid/over-refund cases.
 - The one synthetic light E2E remains owned by #56. Run unit tests and that smoke only through GitHub Actions after #55 and #49–#53 are implemented and reviewed and after the user's later instruction.
+
+**Review result:** Standards PASS after fixing migration index detection and deduplicating
+request-hash serialization. Spec PASS with no remaining findings. The correction preserves old
+final records, binds new approval to the latest run, and records same-period additional payments
+or refunds without carry-forward.
 
 ## Verification
 
