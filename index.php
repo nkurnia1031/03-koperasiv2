@@ -1,12 +1,48 @@
 <?php
+$payrollUatDispatchRequestId = $_SERVER['PAYROLL_UAT_PAGE_DEBUG_REQUEST_ID'] ?? null;
+$recordPayrollUatDispatchStage = static function (string $stage) use ($payrollUatDispatchRequestId): void {
+    $allowedStages = [
+        'index_entry',
+        'session_start_complete',
+        'autoload_complete',
+        'environment_loaded',
+        'qr_library_loaded',
+        'csrf_initialized',
+        'renderer_initialized',
+        'hrd_access_checked',
+        'route_parsed',
+        'route_resolution_complete',
+        'route_not_found',
+        'authorization_complete',
+        'controller_constructed',
+        'hrd_handler_complete',
+        'legacy_handler_complete',
+        'response_emit_start',
+        'response_emit_complete',
+    ];
+    if (getenv('PAYROLL_UAT_CI') !== '1'
+        || getenv('PAYROLL_UAT_PAGE_DEBUG') !== '1'
+        || !is_string($payrollUatDispatchRequestId)
+        || preg_match('/^[a-f0-9]{16}$/D', $payrollUatDispatchRequestId) !== 1
+        || !in_array($stage, $allowedStages, true)) {
+        return;
+    }
+
+    error_log('[DEBUG-P28B-20261127] request_id=' . $payrollUatDispatchRequestId . ' index_stage=' . $stage);
+};
+$recordPayrollUatDispatchStage('index_entry');
 session_start();
+$recordPayrollUatDispatchStage('session_start_complete');
 error_reporting(E_ALL & ~E_DEPRECATED);
 
 // error_reporting(0);
 // MODE_DEBUG allows to pinpoint troubles.
 require_once "vendor/autoload.php";
+$recordPayrollUatDispatchStage('autoload_complete');
 require_once 'env.php';
+$recordPayrollUatDispatchStage('environment_loaded');
 require_once 'vendor/phpqrcode/qrlib.php';
+$recordPayrollUatDispatchStage('qr_library_loaded');
 
 spl_autoload_register(function ($className) {
     $ds = DIRECTORY_SEPARATOR;
@@ -27,6 +63,7 @@ spl_autoload_register(function ($className) {
 // Ensure every server-rendered form can carry the same session CSRF token used
 // by the central router middleware.
 (new app\HRD\Support\CsrfGuard())->token();
+$recordPayrollUatDispatchStage('csrf_initialized');
 
 use eftec\bladeone\BladeOne;
 
@@ -60,6 +97,7 @@ if (getenv('KJPPT_SQLITE_E2E') === '1') {
     $cache = $resolvedTestCache;
 }
 $blade = new BladeOne($views, $cache, BladeOne::MODE_DEBUG);
+$recordPayrollUatDispatchStage('renderer_initialized');
 $blade->addInclude('Komponen.input', 'input');
 $Session = $_SESSION;
 $sessionAdmin = app\HRD\Support\SessionAdmin::fromSession($Session);
@@ -77,6 +115,7 @@ if ($sessionAdmin !== null) {
         $Session['hrdCanAccess'] = false;
     }
 }
+$recordPayrollUatDispatchStage('hrd_access_checked');
 $Request = json_decode(json_encode($_REQUEST));
 $getRequestHeaders = static function (): array {
     $headers = function_exists('getallheaders') ? (getallheaders() ?: []) : [];
@@ -91,6 +130,7 @@ $num = strripos($_SERVER['PHP_SELF'], 'index.php');
 $hal = substr($_SERVER['REQUEST_URI'], $num);
 $hal = explode("?", $hal);
 $hal = $hal[0];
+$recordPayrollUatDispatchStage('route_parsed');
 if ($hal == '') {
     echo "<script>location.href = 'Profil';</script>";
     die();
@@ -98,7 +138,9 @@ if ($hal == '') {
 
 $rootRouteRegistry = new router\RouteRegistry(require __DIR__ . '/router/routes.php');
 $rootRoute = $rootRouteRegistry->resolve($hal);
+$recordPayrollUatDispatchStage('route_resolution_complete');
 if ($rootRoute === null) {
+    $recordPayrollUatDispatchStage('route_not_found');
     (new app\HRD\Http\NotFoundResponder())->forRequest(
         $hal,
         (string) ($_SERVER['HTTP_ACCEPT'] ?? '')
@@ -122,6 +164,7 @@ $guardResponse = (new router\Authorization\AuthorizationMiddleware(
     (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'),
     $headers
 );
+$recordPayrollUatDispatchStage('authorization_complete');
 if ($guardResponse !== null) {
     $guardResponse->emit();
     die();
@@ -135,6 +178,7 @@ if (is_object($Request)) {
 unset($_REQUEST['_hrd_csrf'], $_POST['_hrd_csrf']);
 
 $Controller = new $ctr;
+$recordPayrollUatDispatchStage('controller_constructed');
 $komponen = 'views/Komponen';
 
 if (($rootRoute['workspace'] ?? null) === 'hrd') {
@@ -142,16 +186,20 @@ if (($rootRoute['workspace'] ?? null) === 'hrd') {
         $rootRoute,
         static fn () => $Controller->$hal2($Request, $Session, $blade)
     )->emit();
+    $recordPayrollUatDispatchStage('hrd_handler_complete');
     die();
 }
 
 $response = $Controller->$hal2($Request, $Session, $blade);
+$recordPayrollUatDispatchStage('legacy_handler_complete');
 
 // Controller HRD menggunakan response envelope array; route lama tetap
 // mengembalikan HTML/string. Jangan mencetak array langsung karena PHP akan
 // menghasilkan warning "Array to string conversion".
 if ($response instanceof app\HRD\Http\HrdResponse) {
+    $recordPayrollUatDispatchStage('response_emit_start');
     $response->emit();
+    $recordPayrollUatDispatchStage('response_emit_complete');
 } elseif (is_array($response)) {
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode($response, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
