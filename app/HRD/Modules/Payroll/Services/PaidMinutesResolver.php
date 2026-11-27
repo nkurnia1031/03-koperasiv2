@@ -28,8 +28,9 @@ final class PaidMinutesResolver
         $end = new DateTimeImmutable($endDate);
         $attendance = $endDate >= $from ? $this->attendanceByDate($employeeId, $from, $endDate) : [];
         $permissions = $endDate >= $from ? $this->permissionByDate($employeeId, $from, $endDate) : [];
+        $leaves = $endDate >= $from ? $this->approvedLeaveByDate($employeeId, $from, $endDate) : [];
         $trips = $endDate >= $from ? $this->approvedTrips($employeeId, $from, $endDate) : [];
-        $sourceTotals = ['attendance' => 0, 'permission' => 0, 'national_holiday' => 0, 'business_trip' => 0];
+        $sourceTotals = ['attendance' => 0, 'leave' => 0, 'permission' => 0, 'national_holiday' => 0, 'business_trip' => 0];
         $sourceIds = [];
 
         while ($date <= $end) {
@@ -37,29 +38,51 @@ final class PaidMinutesResolver
             $schedule = $this->scheduleForDate($employeeId, $key);
             $scheduledMinutes = (int) $schedule['minutes'];
             $attendanceEntry = $attendance[$key] ?? ['minutes' => 0, 'source_ids' => []];
-            $attendanceMinutes = min($scheduledMinutes, (int) $attendanceEntry['minutes']);
+            $leaveEntry = $leaves[$key] ?? ['minutes' => 0, 'source_ids' => []];
             $permissionEntry = $permissions[$key] ?? ['kinds' => [], 'source_ids' => []];
             $holiday = $this->holidayForDate($key, $schedule['location_id'], $scheduledMinutes);
-            $holidayMinutes = $holiday['minutes'];
-            $permissionMinutes = min($scheduledMinutes, $this->permissionMinutes($permissionEntry['kinds'], $scheduledMinutes, $attendanceMinutes));
-            $tripMinutes = $this->tripMinutes($key, $trips, $scheduledMinutes);
-            $paidMinutes = min($scheduledMinutes, $attendanceMinutes + $holidayMinutes + $permissionMinutes + $tripMinutes);
+            $requestedAttendance = min($scheduledMinutes, (int) $attendanceEntry['minutes']);
+            $requestedLeave = min($scheduledMinutes, max(0, (int) $leaveEntry['minutes']));
+            $requestedPermission = min($scheduledMinutes, $this->permissionMinutes($permissionEntry['kinds'], $scheduledMinutes, $requestedAttendance));
+            $requestedHoliday = $holiday['minutes'];
+            $requestedTrip = $this->tripMinutes($key, $trips, $scheduledMinutes);
+
+            // Actual work takes precedence. Approved paid sources then cover only
+            // the remaining scheduled time, so overlapping records cannot pay a
+            // date more than once.
+            $remainingMinutes = max(0, $scheduledMinutes);
+            $attendanceMinutes = min($remainingMinutes, $requestedAttendance);
+            $remainingMinutes -= $attendanceMinutes;
+            $leaveMinutes = min($remainingMinutes, $requestedLeave);
+            $remainingMinutes -= $leaveMinutes;
+            $permissionMinutes = min($remainingMinutes, $requestedPermission);
+            $remainingMinutes -= $permissionMinutes;
+            $holidayMinutes = min($remainingMinutes, $requestedHoliday);
+            $remainingMinutes -= $holidayMinutes;
+            $tripMinutes = min($remainingMinutes, $requestedTrip);
+            $paidMinutes = $attendanceMinutes + $leaveMinutes + $permissionMinutes + $holidayMinutes + $tripMinutes;
             $daySourceIds = array_merge($attendanceEntry['source_ids'], $permissionEntry['source_ids']);
-            if ($holiday['source_id'] !== null) {
+            if ($leaveMinutes > 0) {
+                $daySourceIds = array_merge($daySourceIds, $leaveEntry['source_ids']);
+            }
+            if ($holidayMinutes > 0 && $holiday['source_id'] !== null) {
                 $daySourceIds[] = $holiday['source_id'];
             }
             if ($schedule['assignment_id'] !== null) {
                 $daySourceIds[] = $schedule['assignment_id'];
             }
-            foreach ($trips as $trip) {
-                if ((string) $trip->start_date <= $key && (string) $trip->end_date >= $key) {
-                    $daySourceIds[] = (int) ($trip->id ?? 0);
+            if ($tripMinutes > 0) {
+                foreach ($trips as $trip) {
+                    if ((string) $trip->start_date <= $key && (string) $trip->end_date >= $key) {
+                        $daySourceIds[] = (int) ($trip->id ?? 0);
+                    }
                 }
             }
             $daySourceIds = array_values(array_unique(array_filter($daySourceIds, static fn (int $id): bool => $id > 0)));
             $sourceIds = array_merge($sourceIds, $daySourceIds);
 
             $sourceTotals['attendance'] += $attendanceMinutes;
+            $sourceTotals['leave'] += $leaveMinutes;
             $sourceTotals['national_holiday'] += $holidayMinutes;
             $sourceTotals['permission'] += $permissionMinutes;
             $sourceTotals['business_trip'] += $tripMinutes;
@@ -67,6 +90,7 @@ final class PaidMinutesResolver
                 'date' => $key,
                 'scheduled_minutes' => $scheduledMinutes,
                 'attendance_minutes' => $attendanceMinutes,
+                'leave_minutes' => $leaveMinutes,
                 'national_holiday_minutes' => $holidayMinutes,
                 'permission_minutes' => $permissionMinutes,
                 'business_trip_minutes' => $tripMinutes,
@@ -135,12 +159,45 @@ final class PaidMinutesResolver
         return $result;
     }
 
+    /** @return array<string,array{minutes:int,source_ids:list<int>}> */
+    private function approvedLeaveByDate(int $employeeId, string $from, string $to): array
+    {
+        $rows = $this->connection->run(
+            "SELECT d.id leave_day_id, r.id leave_request_id, d.leave_date, d.minutes
+             FROM hr_leave_days d
+             JOIN hr_leave_requests r ON r.id=d.request_id
+             JOIN hr_leave_types t ON t.id=r.leave_type_id
+             WHERE r.employee_id=? AND d.leave_date BETWEEN ? AND ?
+               AND r.status='approved' AND t.category='annual'
+             ORDER BY d.leave_date, d.id",
+            $employeeId,
+            $from,
+            $to
+        ) ?: [];
+        $result = [];
+        foreach ($rows as $row) {
+            $date = (string) $row->leave_date;
+            $result[$date] ??= ['minutes' => 0, 'source_ids' => []];
+            $result[$date]['minutes'] += max(0, (int) ($row->minutes ?? 0));
+            $result[$date]['source_ids'][] = (int) ($row->leave_day_id ?? 0);
+            $result[$date]['source_ids'][] = (int) ($row->leave_request_id ?? 0);
+        }
+        foreach ($result as &$entry) {
+            $entry['source_ids'] = array_values(array_unique(array_filter($entry['source_ids'], static fn (int $id): bool => $id > 0)));
+        }
+        unset($entry);
+        return $result;
+    }
+
     /** @param list<string> $kinds */
     private function permissionMinutes(array $kinds, int $scheduledMinutes, int $attendanceMinutes): int
     {
         if ($scheduledMinutes <= 0 || $kinds === []) return 0;
-        foreach ($kinds as $kind) {
-            if (in_array($kind, ['sick', 'unpaid'], true)) return $scheduledMinutes;
+        if (in_array('sick', $kinds, true)) {
+            return $scheduledMinutes;
+        }
+        if (array_intersect($kinds, ['unpaid', 'absent']) !== []) {
+            return 0;
         }
         // Valid late/early permission covers only the shortage, while actual
         // attendance remains the source of the minutes already worked.
