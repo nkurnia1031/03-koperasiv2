@@ -403,6 +403,10 @@ jobs:
         run: npm run payroll:light-smoke
         env:
           CI: true
+          PAYROLL_UAT_ADMIN_AUTH_FILE: tests/browser/.auth/payroll-56-admin.json
+          PAYROLL_UAT_BENDAHARA_AUTH_FILE: tests/browser/.auth/payroll-56-bendahara.json
+          PAYROLL_UAT_DENIED_AUTH_FILE: tests/browser/.auth/payroll-56-employee.json
+          PAYROLL_UAT_PIMPINAN_AUTH_FILE: tests/browser/.auth/payroll-56-pimpinan.json
 
       - name: Verify the final slip, approval steps, sources, and payment persisted
         if: success()

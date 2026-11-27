@@ -1,6 +1,6 @@
 # Run instructions — Payroll issue #56
 
-**Status:** run 46046851677 passed payroll unit contracts (273 tests, 1,308 assertions; 1 deprecation, 2 skipped) and isolated schema provisioning, but stopped because the structure-only fixture schema did not contain the annual leave type. The current correction seeds that type only in the disposable schema, then validates it before adding the synthetic leave source; scoped Actions verification is pending.
+**Status:** run 46048685247 passed payroll units, isolated schema provisioning, fixture preparation, and synthetic role session creation, then the Playwright smoke stopped because the session path variables were not forwarded to that step. The current workflow correction supplies the four fixed paths to that step; review and another scoped Actions run are pending.
 **Ticket:** [#56 — Light E2E smoke untuk jalur minimum payroll sampai pembayaran](https://github.com/nkurnia1031/03-koperasiv2/issues/56)
 **Parent contract:** #48, updated 2026-11-27
 
@@ -140,6 +140,18 @@ PHP lint and `git diff --check` passed; `graphify update .` exited 0 and rebuilt
 49,690 edges. The optional SQL parser warning remains because `tree_sitter_sql` is unavailable.
 Standards and Spec reviews passed after a small query-deduplication fix; no local database or
 test suite was run.
+
+Run 46048685247 used commit `7945efb`. Payroll unit contracts passed (273 tests, 1,308
+assertions, 1 deprecation, 2 skipped); all six directly affected cross-module contracts passed
+(48 tests, 5,131 assertions). Isolated schema provisioning and synthetic journey preparation
+passed, including the annual leave seed, and all four role sessions were created. The light smoke
+failed before journey interaction because the Playwright step did not receive the four fixed
+`PAYROLL_UAT_*_AUTH_FILE` paths required by its session-path guard. UAT #11–#13, the #33
+integration, full-repository PHPUnit, broad Playwright, and SQLite jobs remained skipped. The
+current workflow correction adds those same fixed paths to the smoke step; YAML parse and
+`git diff --check` passed, and `graphify update .` exited 0 with no code-graph topology change.
+Standards and Spec reviews passed with no findings. Another Actions run is pending; no local test
+or browser run was performed.
 
 **Database/browser scope:** no database or browser execution during this implementation turn;
 future smoke uses one disposable MySQL schema and ephemeral role-valid CI identities.
