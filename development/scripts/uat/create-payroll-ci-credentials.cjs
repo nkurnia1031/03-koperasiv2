@@ -40,6 +40,9 @@ const passwords = {
   PAYROLL_UAT_BENDAHARA_PASSWORD: crypto.randomBytes(36).toString('base64url'),
   PAYROLL_UAT_EMPLOYEE_PASSWORD: crypto.randomBytes(36).toString('base64url')
 };
+if (process.env.PAYROLL_UAT_LIGHT_SMOKE === '1') {
+  passwords.PAYROLL_UAT_PIMPINAN_PASSWORD = crypto.randomBytes(36).toString('base64url');
+}
 
 const values = {
   PAYROLL_UAT_CI: '1',
@@ -49,13 +52,16 @@ const values = {
   PAYROLL_UAT_BENDAHARA_LOGIN: 'UAT-BENDAHARA',
   ...passwords
 };
+if (process.env.PAYROLL_UAT_LIGHT_SMOKE === '1') {
+  values.PAYROLL_UAT_PIMPINAN_LOGIN = 'UAT-PIMPINAN';
+}
 
 for (const [name, value] of Object.entries(passwords)) {
   if (/[:\r\n\0]/.test(value)) throw new Error('A generated credential contains an invalid delimiter.');
   process.stdout.write(`::add-mask::${value}\n`);
 }
 
-for (const value of [target, values.PAYROLL_UAT_ADMIN_LOGIN, values.PAYROLL_UAT_BENDAHARA_LOGIN, 'UAT-EMP-EMPLOYEE']) {
+for (const value of [target, values.PAYROLL_UAT_ADMIN_LOGIN, values.PAYROLL_UAT_BENDAHARA_LOGIN, values.PAYROLL_UAT_PIMPINAN_LOGIN, 'UAT-EMP-EMPLOYEE'].filter(Boolean)) {
   process.stdout.write(`::add-mask::${value}\n`);
 }
 

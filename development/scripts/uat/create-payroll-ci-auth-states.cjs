@@ -19,6 +19,12 @@ const stateFilesByScope = {
     admin: 'payroll-28c-admin.json',
     bendahara: 'payroll-28c-bendahara.json',
     denied: 'payroll-28c-employee-denied.json'
+  },
+  '56': {
+    admin: 'payroll-56-admin.json',
+    bendahara: 'payroll-56-bendahara.json',
+    denied: 'payroll-56-employee.json',
+    pimpinan: 'payroll-56-pimpinan.json'
   }
 };
 const stateFiles = stateFilesByScope[authScope];
@@ -40,7 +46,13 @@ const identities = [
     password: process.env.PAYROLL_UAT_EMPLOYEE_PASSWORD,
     environmentPath: 'PAYROLL_UAT_DENIED_AUTH_FILE',
     file: stateFiles?.denied
-  }
+  },
+  ...(stateFiles?.pimpinan ? [{
+    username: process.env.PAYROLL_UAT_PIMPINAN_LOGIN,
+    password: process.env.PAYROLL_UAT_PIMPINAN_PASSWORD,
+    environmentPath: 'PAYROLL_UAT_PIMPINAN_AUTH_FILE',
+    file: stateFiles.pimpinan
+  }] : [])
 ];
 
 function isWithin(child, parent) {
@@ -98,7 +110,7 @@ async function main() {
         await context.close();
       }
     }
-    process.stdout.write('Three synthetic payroll UAT browser states created in the runner workspace.\n');
+    process.stdout.write(`${identities.length} synthetic payroll browser states created in the runner workspace.\n`);
   } finally {
     await browser.close();
   }

@@ -1,0 +1,88 @@
+# Run instructions — Payroll issue #56
+
+**Status:** approved; implementation and review complete, final Actions verification deferred by user
+**Ticket:** [#56 — Light E2E smoke untuk jalur minimum payroll sampai pembayaran](https://github.com/nkurnia1031/03-koperasiv2/issues/56)
+**Parent contract:** #48, updated 2026-11-27
+
+## Goal
+
+Prepare one synthetic GitHub Actions journey that carries accepted attendance, approved overtime,
+approved annual leave, sick permission, and unpaid permission into one payroll calculation; runs
+the Bendahara and Pimpinan approval steps; finalizes one slip; and records one manual payment.
+
+## Design read and scope
+
+- **Users:** Admin payroll prepares/calculates and finalizes after approval; Bendahara reviews and
+  records the bank payment; Ketua/Pimpinan gives the final payroll approval; the synthetic employee
+  reads their own final slip.
+- **Main work:** prove that the payroll source integrations contribute the expected source IDs and
+  paid-minute categories to one calculation, then follow the approved finalization and payment path.
+- **Information density:** one period and one employee; the smoke checks only the key status and
+  source evidence needed to prove the journey.
+- **Accessibility/brand:** no application UI change. Keep the existing Blade routes and controls,
+  permission checks, CSRF behavior, and response contracts.
+- **Existing flow:** issues #55 and #49–#53 are implemented and reviewed. The current CI workflow
+  also contains broader repository Playwright/SQLite E2E suites, the deferred payroll #33 fixture
+  integration, and 28B/28C UAT; keep each opt-in so a push or pull request runs only PHPUnit and
+  this light smoke until the user later requests more.
+
+## Implementation boundaries
+
+**Owned paths**
+
+- `.github/workflows/quality.yml` — add a dedicated isolated payroll smoke job and make the
+  deferred payroll #33 fixture integration, 28B/28C UAT, and broader repository browser/SQLite
+  E2E jobs manual/opt-in with false defaults. Normal push/PR verification is PHPUnit plus this
+  single light smoke.
+- `development/package.json` — named command for the one light smoke.
+- `development/playwright.payroll-smoke.config.js` — local-host-only base URL and diagnostics off.
+- `development/tests/payroll-smoke/` — one serial synthetic journey only.
+- `development/scripts/uat/create-payroll-ci-auth-states.cjs` and
+  `development/scripts/uat/create-payroll-ci-credentials.cjs` — ephemeral CI-only Pimpinan
+  identity/state for the real approval workflow.
+- `development/scripts/uat/PreparePayroll56LightSmokeFixture.php` — guarded preparation and
+  post-run verification on the disposable Actions schema only.
+- This run instruction and a dated handoff under `development/Rencana/`.
+
+**Forbidden scope**
+
+- Do not run PHPUnit, Playwright, E2E, UAT, migrations, or GitHub Actions during implementation.
+- Do not run the payroll smoke locally or against a shared or production database.
+- Do not invoke the deferred 28B/28C UAT job, manual browser testing, or the full role/viewport
+  matrix.
+- Do not enable finalization in application defaults, production configuration, or any schema
+  except the unique disposable CI schema created for the smoke job.
+- Do not activate production payroll or close #54.
+
+## Acceptance and verification seams
+
+- Exactly one employee and one disposable payroll period are used.
+- The fixture proves accepted attendance, approved overtime, approved annual leave, a valid sick
+  permission, and a valid unpaid permission, each with a stable source ID in the runner fixture.
+- The Playwright journey asserts those source categories/IDs in the persisted calculation snapshot,
+  completes both configured approval steps, finalizes one slip, opens that slip as the employee,
+  records payment as Bendahara, refreshes the payment page, and confirms the payment remains paid.
+- The payment proof is generated in memory. No credentials, payroll amounts, proof, screenshot,
+  video, or trace are written to the repository or uploaded as an artifact.
+- The fixture preparation and verification refuse to connect unless the current GitHub Actions run,
+  disposable target schema, database name, and explicit smoke marker all match.
+- The smoke does not authorize production activation; issue #54 remains fail-closed.
+
+## Verification and execution gate
+
+During implementation, use PHP lint, JavaScript syntax checks, workflow/package/config parsing,
+`git diff --check`, and Graphify update only. Do not execute automated suites, migrations, browser
+flows, UAT, or Actions.
+
+After implementation and review, retain the commit locally. Do not push or dispatch Actions until
+the user provides the later instruction. At that point the requested final verification is the
+repository unit suite and this one light smoke through GitHub Actions. The 28B/28C payroll UAT
+and the broader Playwright/SQLite E2E suites remain disabled unless separately requested through
+their explicit workflow-dispatch inputs.
+
+**Database/browser scope:** no database or browser execution during this implementation turn;
+future smoke uses one disposable MySQL schema and ephemeral role-valid CI identities.
+
+**Execution:** direct implementation using Ask Matt `/implement`, `/tdd`, then `/code-review`;
+tests are authored but held for the user-authorized final Actions stage. AGY is not used under the
+repository's temporary direct-execution policy.
