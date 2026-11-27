@@ -25,6 +25,13 @@ try {
     $pageRequests = [];
     foreach (preg_split('/\r?\n/', $contents) ?: [] as $line) {
         if (preg_match(
+            '/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) router_stage=(router_start|autoload_complete|scope_check_complete|index_start)\s*$/',
+            $line,
+            $routerMatch
+        ) === 1) {
+            $pageRequests[$routerMatch[1]]['router_stages'][$routerMatch[2]] = true;
+        }
+        if (preg_match(
             '/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) page_stage=(page_context_start|page_context_complete|page_payload_start|page_payload_complete|view_render_start|view_render_complete)\s*$/',
             $line,
             $stageMatch
@@ -101,11 +108,13 @@ try {
             continue;
         }
 
+        $safeRouterStages = isset($request['router_stages']) ? implode(', ', array_keys($request['router_stages'])) : 'none';
         $safeStages = isset($request['stages']) ? implode(', ', array_keys($request['stages'])) : 'none';
         $safeFailures = isset($request['failure_stages']) ? implode(', ', array_keys($request['failure_stages'])) : 'none';
         $failureType = $status >= 500 ? 'HTTP ' . $status : 'PHP fatal error';
         fwrite(STDOUT, 'Payroll UAT page diagnostic: request failed with ' . $failureType
-            . '; stages=' . $safeStages . '; failure_stages=' . $safeFailures . '.' . PHP_EOL);
+            . '; router_stages=' . $safeRouterStages . '; page_stages=' . $safeStages
+            . '; failure_stages=' . $safeFailures . '.' . PHP_EOL);
     }
 } catch (Throwable) {
     fwrite(STDOUT, "Payroll UAT server diagnostics could not be safely classified.\n");

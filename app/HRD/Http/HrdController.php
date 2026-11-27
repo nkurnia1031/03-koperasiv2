@@ -101,21 +101,11 @@ abstract class HrdController extends Controller
             return null;
         }
 
-        $requestId = bin2hex(random_bytes(8));
-        register_shutdown_function(static function () use ($requestId): void {
-            $lastError = error_get_last();
-            $fatal = is_array($lastError)
-                && in_array($lastError['type'] ?? null, [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR], true);
-            $status = http_response_code();
-            error_log(sprintf(
-                '[DEBUG-P28B-20261127] request_id=%s response_status=%d fatal=%d',
-                $requestId,
-                is_int($status) ? $status : 0,
-                $fatal ? 1 : 0
-            ));
-        });
+        $requestId = $_SERVER['PAYROLL_UAT_PAGE_DEBUG_REQUEST_ID'] ?? null;
 
-        return $requestId;
+        return is_string($requestId) && preg_match('/^[a-f0-9]{16}$/D', $requestId) === 1
+            ? $requestId
+            : null;
     }
 
     private function recordPayrollUatPageStage(?string $requestId, string $stage): void

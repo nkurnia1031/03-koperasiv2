@@ -5,6 +5,32 @@ declare(strict_types=1);
 use app\DB;
 
 $root = dirname(__DIR__, 3);
+$pageDebugEnabled = getenv('PAYROLL_UAT_CI') === '1' && getenv('PAYROLL_UAT_PAGE_DEBUG') === '1';
+$pageDebugRequestId = null;
+if ($pageDebugEnabled) {
+    $pageDebugRequestId = bin2hex(random_bytes(8));
+    $_SERVER['PAYROLL_UAT_PAGE_DEBUG_REQUEST_ID'] = $pageDebugRequestId;
+    register_shutdown_function(static function () use ($pageDebugRequestId): void {
+        $lastError = error_get_last();
+        $fatal = is_array($lastError)
+            && in_array($lastError['type'] ?? null, [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR], true);
+        $status = http_response_code();
+        error_log(sprintf(
+            '[DEBUG-P28B-20261127] request_id=%s response_status=%d fatal=%d',
+            $pageDebugRequestId,
+            is_int($status) ? $status : 0,
+            $fatal ? 1 : 0
+        ));
+    });
+}
+$recordPageDebugRouterStage = static function (string $stage) use ($pageDebugEnabled, $pageDebugRequestId): void {
+    if (!$pageDebugEnabled || !in_array($stage, ['router_start', 'autoload_complete', 'scope_check_complete', 'index_start'], true)) {
+        return;
+    }
+
+    error_log('[DEBUG-P28B-20261127] request_id=' . $pageDebugRequestId . ' router_stage=' . $stage);
+};
+$recordPageDebugRouterStage('router_start');
 $requestPath = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
 $requestPath = is_string($requestPath) ? rawurldecode($requestPath) : '/';
 if (str_contains($requestPath, "\0") || str_contains($requestPath, '\\') || in_array('..', explode('/', $requestPath), true)) {
@@ -26,6 +52,7 @@ if ($isPublicAsset
 
 try {
     require_once $root . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php';
+    $recordPageDebugRouterStage('autoload_complete');
     foreach ([
         'APP_ENV', 'DB_DRIVER', 'DB_NAME', 'DB_USER', 'DB_PASS', 'DB_HOST', 'DB_PORT',
         'AUTH_BYPASS_LOGIN_CHALLENGES', 'HRD_DEMO_FIXTURES_ENABLED', 'PAYROLL_UAT_TARGET_SCHEMA', 'JWT_KEY',
@@ -37,6 +64,7 @@ try {
         }
     }
     assertPayrollUatRequestScope($root);
+    $recordPageDebugRouterStage('scope_check_complete');
 } catch (Throwable) {
     http_response_code(503);
     header('Content-Type: text/plain; charset=utf-8');
@@ -48,6 +76,7 @@ $_SERVER['DOCUMENT_ROOT'] = $root;
 $_SERVER['SCRIPT_FILENAME'] = $root . DIRECTORY_SEPARATOR . 'index.php';
 $_SERVER['SCRIPT_NAME'] = '/index.php';
 $_SERVER['PHP_SELF'] = '/index.php';
+$recordPageDebugRouterStage('index_start');
 require $root . DIRECTORY_SEPARATOR . 'index.php';
 
 function assertPayrollUatRequestScope(string $root): void
