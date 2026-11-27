@@ -142,7 +142,17 @@ final class Payroll28BProvisioningPolicyTest extends TestCase
         \Payroll28BProvisioningPolicy::validateMigrationBaseline(
             '20261015010000',
             ['20261015010000'],
-            ['20261015010000', '20261016050000', '20261025010000']
+            [
+                '20261015010000',
+                '20261016050000',
+                '20261025010000',
+                '20261127010000',
+                '20261127020000',
+                '20261127030000',
+                '20261127040000',
+                '20261127050000',
+                '20261127060000',
+            ]
         );
 
         self::assertGuardRejects(fn () => \Payroll28BProvisioningPolicy::validateMigrationBaseline(

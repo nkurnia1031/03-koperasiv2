@@ -1632,7 +1632,7 @@ final class Payroll28BMigrationFailureSummary
         if (preg_match('/\\b(PDOException|mysqli_sql_exception|RuntimeException|TypeError|Error|Exception)\\b/i', $output, $match) === 1) {
             $summary[] = 'exception=' . $match[1];
         }
-        if (preg_match('/(?:PHP Fatal error:|Uncaught (?:Error|TypeError):).+?\\s+in\\s+[^:\\r\\n]+:(\\d+)/', $output, $match) === 1) {
+        if (preg_match('/\\b(?:Error|TypeError):.*?\\s+in\\s+[^:\\r\\n]+:(\\d+)/', $output, $match) === 1) {
             $summary[] = 'php_error_line=' . $match[1];
         }
         if ($lastMigrationVersion !== null) {
