@@ -399,13 +399,22 @@ jobs:
           if [[ ! -r "$server_log" ]]; then
             echo 'payroll_uat_server_failure=diagnostic_unavailable'
           elif grep -Eq 'Uncaught PDOException|SQLSTATE\[[A-Z0-9]+\]' "$server_log"; then
-            sqlstate="$(grep -oE 'SQLSTATE\[[A-Z0-9]+\]' "$server_log" | head -n 1 | sed -E 's/SQLSTATE\[([A-Z0-9]+)\]/\1/' || true)"
-            if [[ "$sqlstate" =~ ^[A-Z0-9]{5}$ ]]; then
-              echo "payroll_uat_server_failure=database_sqlstate_$sqlstate"
-            else
-              echo 'payroll_uat_server_failure=database_exception'
-            fi
-            unset sqlstate
+            db_error_signature="$(grep -oE 'SQLSTATE\[[A-Z0-9]{5}\]: [^:]{1,80}: [0-9]{1,5}' "$server_log" | head -n 1 || true)"
+            sqlstate="$(sed -nE 's/^SQLSTATE\[([A-Z0-9]{5})\].*/\1/p' <<< "$db_error_signature")"
+            native_code="$(sed -nE 's/.*: ([0-9]{1,5})$/\1/p' <<< "$db_error_signature")"
+            case "$sqlstate:$native_code" in
+              42S22:1054|HY000:1054) echo 'payroll_uat_server_failure=database_unknown_column' ;;
+              23000:1062|HY000:1062) echo 'payroll_uat_server_failure=database_duplicate_key' ;;
+              42S02:1146|HY000:1146) echo 'payroll_uat_server_failure=database_missing_table' ;;
+              HY000:1205) echo 'payroll_uat_server_failure=database_lock_timeout' ;;
+              40001:1213|HY000:1213) echo 'payroll_uat_server_failure=database_deadlock' ;;
+              HY000:1364) echo 'payroll_uat_server_failure=database_required_value_missing' ;;
+              HY000:1366) echo 'payroll_uat_server_failure=database_invalid_value' ;;
+              *)
+                echo 'payroll_uat_server_failure=database_exception'
+                ;;
+            esac
+            unset db_error_signature native_code sqlstate
           elif grep -Eq 'Uncaught TypeError' "$server_log"; then
             echo 'payroll_uat_server_failure=php_type_error'
           elif grep -Eq 'Uncaught (RuntimeException|Error|Exception)' "$server_log"; then
