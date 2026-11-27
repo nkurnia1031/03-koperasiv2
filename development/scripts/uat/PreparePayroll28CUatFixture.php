@@ -6,6 +6,7 @@ $root = dirname(__DIR__, 3);
 require_once $root . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'Payroll28BProvisioningPolicy.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'Payroll28CUatFixturePolicy.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'PayrollUatFixtureFile.php';
 
 const PAYROLL_28C_BASE_SALARY = '6000000.25';
 const PAYROLL_28C_POSITION_ALLOWANCE_RATE = '2.75';
@@ -61,12 +62,13 @@ try {
         throw new RuntimeException('Koneksi bukan schema Actions target.');
     }
 
-    $periodId = positiveEnvironmentId('PAYROLL_UAT_PERIOD_ID');
-    $employeeId = positiveEnvironmentId('PAYROLL_UAT_EMPLOYEE_ID');
+    $fixtureValues = readPayrollUatFixtureFile($root);
+    $periodId = positivePayrollUatFixtureId($fixtureValues, 'period_id');
+    $employeeId = positivePayrollUatFixtureId($fixtureValues, 'employee_id');
     $machineOutput = null;
     if ($operation === 'prepare') {
         $initialEvidence = preparePayroll28CFixture($connection, $periodId, $employeeId);
-        writePayroll28CGithubEnvironment($initialEvidence, $root);
+        mergePayrollUatFixtureFile($initialEvidence, $root);
     } elseif ($operation === 'verify') {
         verifyPayroll28CFixture($connection, $periodId, $employeeId);
     } elseif ($operation === 'expected-ter-rate') {
@@ -96,9 +98,9 @@ function payroll28COperation(array $arguments): string
     return $operation;
 }
 
-function positiveEnvironmentId(string $name): int
+function positivePayrollUatFixtureId(array $fixtureValues, string $name): int
 {
-    $id = filter_var(getenv($name), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $id = filter_var($fixtureValues[$name] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     if (!is_int($id)) {
         throw new RuntimeException('ID fixture runner tidak tersedia.');
     }
@@ -481,19 +483,20 @@ function verifyPayroll28CFixture(PDO $connection, int $periodId, int $employeeId
             || $payrollCount !== 2) {
             throw new RuntimeException('Cohort 28C tidak cocok dengan fixture yang disiapkan.');
         }
-        $baselineRunId = positiveEnvironmentId('PAYROLL_UAT_28C_BASELINE_RUN_ID');
+        $fixtureValues = readPayrollUatFixtureFile(dirname(__DIR__, 3));
+        $baselineRunId = positivePayrollUatFixtureId($fixtureValues, 'PAYROLL_UAT_28C_BASELINE_RUN_ID');
         $baseline = oneRow(
             $connection,
             'SELECT e.input_hash,e.input_payload FROM hr_payroll_calculation_run_employees e WHERE e.run_id=? AND e.employee_id=? LIMIT 1',
             [$baselineRunId, $employeeId]
         );
         if ($baseline === null
-            || !hash_equals((string) getenv('PAYROLL_UAT_28C_BASELINE_INPUT_HASH'), (string) $baseline['input_hash'])
-            || !hash_equals((string) getenv('PAYROLL_UAT_28C_BASELINE_PAYLOAD_HASH'), hash('sha256', (string) $baseline['input_payload']))) {
+            || !hash_equals((string) ($fixtureValues['PAYROLL_UAT_28C_BASELINE_INPUT_HASH'] ?? ''), (string) $baseline['input_hash'])
+            || !hash_equals((string) ($fixtureValues['PAYROLL_UAT_28C_BASELINE_PAYLOAD_HASH'] ?? ''), hash('sha256', (string) $baseline['input_payload']))) {
             throw new RuntimeException('Snapshot payroll sebelum UAT berubah.');
         }
 
-        $historyPeriodId = positiveEnvironmentId('PAYROLL_UAT_HISTORY_PERIOD_ID');
+        $historyPeriodId = positivePayrollUatFixtureId($fixtureValues, 'PAYROLL_UAT_HISTORY_PERIOD_ID');
         $history = oneRow(
             $connection,
             'SELECT s.slip_hash,s.snapshot,f.id finalization_id
@@ -502,9 +505,9 @@ function verifyPayroll28CFixture(PDO $connection, int $periodId, int $employeeId
             [$historyPeriodId, $employeeId]
         );
         if ($history === null
-            || !hash_equals((string) getenv('PAYROLL_UAT_28C_HISTORY_SLIP_HASH'), (string) $history['slip_hash'])
+            || !hash_equals((string) ($fixtureValues['PAYROLL_UAT_28C_HISTORY_SLIP_HASH'] ?? ''), (string) $history['slip_hash'])
             || !hash_equals((string) $history['slip_hash'], hash('sha256', (string) $history['snapshot']))
-            || (int) $history['finalization_id'] !== positiveEnvironmentId('PAYROLL_UAT_28C_HISTORY_FINALIZATION_ID')) {
+            || (int) $history['finalization_id'] !== positivePayrollUatFixtureId($fixtureValues, 'PAYROLL_UAT_28C_HISTORY_FINALIZATION_ID')) {
             throw new RuntimeException('Slip sintetis historis berubah.');
         }
 
@@ -589,30 +592,6 @@ function transitionPayroll28CFixture(PDO $connection, int $employeeId, string $o
     $statement->execute([$validity, $employeeId, $expected]);
     if ($statement->rowCount() < 20) {
         throw new RuntimeException('Transisi sumber attendance sintetis tidak lengkap.');
-    }
-}
-
-function writePayroll28CGithubEnvironment(array $values, string $root): void
-{
-    $path = getenv('GITHUB_ENV');
-    $runnerTemp = getenv('RUNNER_TEMP');
-    $resolvedPath = is_string($path) ? realpath($path) : false;
-    $runnerRoot = is_string($runnerTemp) ? realpath($runnerTemp) : false;
-    $repositoryRoot = realpath($root);
-    if (!is_string($path) || $resolvedPath === false || $runnerRoot === false || $repositoryRoot === false
-        || is_link($path)
-        || !str_starts_with($resolvedPath, rtrim($runnerRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)
-        || str_starts_with($resolvedPath, rtrim($repositoryRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)) {
-        throw new RuntimeException('File environment Actions tidak terisolasi.');
-    }
-    foreach ($values as $name => $value) {
-        if (preg_match('/^[A-Z0-9_]+$/D', (string) $name) !== 1 || preg_match('/[\r\n\0]/', (string) $value) === 1) {
-            throw new RuntimeException('Evidence runner tidak valid.');
-        }
-    }
-    $lines = implode('', array_map(static fn (string $name, string $value): string => $name . '=' . $value . "\n", array_keys($values), array_values($values)));
-    if (file_put_contents($path, $lines, FILE_APPEND | LOCK_EX) === false) {
-        throw new RuntimeException('Evidence fixture tidak dapat diteruskan.');
     }
 }
 

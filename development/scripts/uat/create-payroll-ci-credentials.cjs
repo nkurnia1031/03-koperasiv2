@@ -55,6 +55,10 @@ for (const [name, value] of Object.entries(passwords)) {
   process.stdout.write(`::add-mask::${value}\n`);
 }
 
+for (const value of [target, values.PAYROLL_UAT_ADMIN_LOGIN, values.PAYROLL_UAT_BENDAHARA_LOGIN, 'UAT-EMP-EMPLOYEE']) {
+  process.stdout.write(`::add-mask::${value}\n`);
+}
+
 const entries = Object.entries(values).map(([name, value]) => {
   if (!/^[A-Z0-9_]+$/.test(name) || /[\r\n\0]/.test(value)) {
     throw new Error('Generated payroll UAT environment contains an invalid value.');

@@ -300,6 +300,7 @@ jobs:
       - name: Generate ephemeral synthetic login signing key
         run: |
           key="$(openssl rand -hex 32)"
+          printf '::add-mask::%s\n' "$key"
           printf 'JWT_KEY=%s\n' "$key" >> "$GITHUB_ENV"
           unset key
 
@@ -335,6 +336,12 @@ jobs:
         env:
           CI: true
 
+      - name: Report redacted payroll UAT server errors
+        if: failure()
+        run: php scripts/uat/ReportPayrollUatServerFailure.php
+        env:
+          PAYROLL_UAT_SERVER_LOG: ${{ runner.temp }}/payroll-uat-server.log
+
       - name: Prepare synthetic payroll 28C draft and historical slip
         run: php scripts/uat/PreparePayroll28CUatFixture.php --operation=prepare
 
@@ -367,6 +374,7 @@ jobs:
           if [ -s "$RUNNER_TEMP/payroll-uat-server.pid" ]; then
             kill "$(cat "$RUNNER_TEMP/payroll-uat-server.pid")" 2>/dev/null || true
           fi
+          rm -f "$RUNNER_TEMP/payroll-uat-server.log" "$RUNNER_TEMP/payroll-uat-server.pid" "$RUNNER_TEMP/payroll-uat-fixture.json" "$RUNNER_TEMP/payroll-uat-fixture.json.tmp"
 
       - name: Remove synthetic letterhead assets
         if: always()

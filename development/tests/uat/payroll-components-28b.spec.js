@@ -7,16 +7,19 @@ const {
   expectNoHorizontalOverflow,
   monitorRuntimeErrors
 } = require('../browser/helpers/page-health');
+const { loadPayrollUatFixture, readPayrollUatJson } = require('./payroll-uat-fixture');
 
 const developmentRoot = path.resolve(__dirname, '../..');
 const authRoot = path.resolve(__dirname, '../browser/.auth');
 const disposableDatabaseConfirmation = 'KJPPT_28B_DISPOSABLE_ONLY';
-const employeeQuery = process.env.PAYROLL_UAT_EMPLOYEE_QUERY || 'UAT-EMP-EMPLOYEE';
-const periodId = Number(process.env.PAYROLL_UAT_PERIOD_ID || 0);
-const employeeId = Number(process.env.PAYROLL_UAT_EMPLOYEE_ID || 0);
-const assignmentComponentId = Number(process.env.PAYROLL_UAT_COMPONENT_ID || 0);
-const syntheticAssignmentAmount = String(process.env.PAYROLL_UAT_SYNTHETIC_AMOUNT || '').trim();
-const revisedAssignmentAmount = String(process.env.PAYROLL_UAT_SYNTHETIC_EDIT_AMOUNT || '').trim();
+
+const payrollUatFixture = loadPayrollUatFixture();
+const employeeQuery = String(payrollUatFixture.employee_query || '');
+const periodId = Number(payrollUatFixture.period_id || 0);
+const employeeId = Number(payrollUatFixture.employee_id || 0);
+const assignmentComponentId = Number(payrollUatFixture.component_id || 0);
+const syntheticAssignmentAmount = String(payrollUatFixture.create_amount || '').trim();
+const revisedAssignmentAmount = String(payrollUatFixture.edit_amount || '').trim();
 
 test.describe('Payroll component checklist 28B @28b', () => {
   test.describe.configure({ mode: 'serial' });
@@ -50,6 +53,7 @@ test.describe('Payroll component checklist 28B @28b', () => {
 
   function assertPreconditions() {
     const missing = [];
+    if (!process.env.PAYROLL_UAT_FIXTURE_FILE) missing.push('PAYROLL_UAT_FIXTURE_FILE');
     if (process.env.PAYROLL_UAT_CONFIRM_DISPOSABLE_SCHEMA !== disposableDatabaseConfirmation) {
       missing.push(`PAYROLL_UAT_CONFIRM_DISPOSABLE_SCHEMA=${disposableDatabaseConfirmation}`);
     }
@@ -97,7 +101,7 @@ test.describe('Payroll component checklist 28B @28b', () => {
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type'] || '').toMatch(/application\/json/i);
 
-    const payload = await response.json();
+    const payload = await readPayrollUatJson(response);
     expect(payload.status).toBe(true);
     return payload.data;
   }
@@ -112,7 +116,7 @@ test.describe('Payroll component checklist 28B @28b', () => {
     expect(response.request().method()).toBe('GET');
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type'] || '').toMatch(/application\/json/i);
-    const payload = await response.json();
+    const payload = await readPayrollUatJson(response);
     expect(payload.status).toBe(true);
     const clientCatalog = await page.evaluate(() => window.KJPPT_SALARY_CATALOG || {});
     return {
@@ -133,7 +137,7 @@ test.describe('Payroll component checklist 28B @28b', () => {
     expect(response.request().method()).toBe('GET');
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type'] || '').toMatch(/application\/json/i);
-    const payload = await response.json();
+    const payload = await readPayrollUatJson(response);
     expect(payload.status).toBe(true);
     return payload.data;
   }
@@ -190,7 +194,7 @@ test.describe('Payroll component checklist 28B @28b', () => {
     const overviewPayload = await test.step('Verifikasi response JSON dan karyawan synthetic', async () => {
       expect(overviewResponse.status()).toBe(200);
       expect(overviewResponse.headers()['content-type'] || '').toMatch(/application\/json/i);
-      const payload = await overviewResponse.json();
+      const payload = await readPayrollUatJson(overviewResponse);
       expect(payload.status).toBe(true);
       expect((payload.data.items || []).some(employee => Number(employee.id) === employeeId)).toBe(true);
       return payload;
@@ -219,7 +223,7 @@ test.describe('Payroll component checklist 28B @28b', () => {
     expect(response.status()).toBeGreaterThanOrEqual(400);
     expect(response.status()).toBeLessThan(500);
     expect(response.headers()['content-type'] || '').toMatch(/application\/json/i);
-    const payload = await response.json();
+    const payload = await readPayrollUatJson(response);
     expect(payload.status).not.toBe(true);
     expect(payload.message || '').toMatch(expectedMessage);
     return payload;
@@ -262,7 +266,7 @@ test.describe('Payroll component checklist 28B @28b', () => {
     expect(response.request().method()).toBe('POST');
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type'] || '').toMatch(/application\/json/i);
-    const payload = await response.json();
+    const payload = await readPayrollUatJson(response);
     expect(payload.status).toBe(true);
     expect(payload.data.is_enabled).toBe(expectedEnabled);
     expect(typeof payload.message).toBe('string');
@@ -547,7 +551,7 @@ test.describe('Payroll component checklist 28B @28b', () => {
       expect(existingResponse.request().method()).toBe('GET');
       expect(existingResponse.status()).toBe(200);
       expect(existingResponse.headers()['content-type'] || '').toMatch(/application\/json/i);
-      const existingPayload = await existingResponse.json();
+      const existingPayload = await readPayrollUatJson(existingResponse);
       expect(existingPayload.status).toBe(true);
       expect((existingPayload.data.assignments || []).some(assignment =>
         Number(assignment.component_id) === assignmentComponentId && assignment.status === 'active'
@@ -570,7 +574,7 @@ test.describe('Payroll component checklist 28B @28b', () => {
       const createResponse = await createResponsePromise;
       expect(createResponse.status()).toBe(200);
       expect(createResponse.headers()['content-type'] || '').toMatch(/application\/json/i);
-      const created = await createResponse.json();
+      const created = await readPayrollUatJson(createResponse);
       expect(created.status).toBe(true);
       expect(created.data.status).toBe('saved');
       const createdId = Number(created.data.assignment_ids?.[0] || 0);
@@ -592,7 +596,7 @@ test.describe('Payroll component checklist 28B @28b', () => {
       const revisionResponse = await revisionResponsePromise;
       expect(revisionResponse.status()).toBe(200);
       expect(revisionResponse.headers()['content-type'] || '').toMatch(/application\/json/i);
-      const revised = await revisionResponse.json();
+      const revised = await readPayrollUatJson(revisionResponse);
       expect(revised.status).toBe(true);
       const revisedId = Number(revised.data.assignment_ids?.[0] || 0);
       expect(revisedId > 0).toBe(true);
@@ -614,7 +618,7 @@ test.describe('Payroll component checklist 28B @28b', () => {
       const archiveResponse = await archiveResponsePromise;
       expect(archiveResponse.status()).toBe(200);
       expect(archiveResponse.headers()['content-type'] || '').toMatch(/application\/json/i);
-      const archived = await archiveResponse.json();
+      const archived = await readPayrollUatJson(archiveResponse);
       expect(archived.status).toBe(true);
       expect(archived.data.status).toBe('archived');
       await expect(page.locator('#payrollComponentsMessage')).toContainText(/berhasil diarsipkan/i);
@@ -707,7 +711,7 @@ test.describe('Payroll component checklist 28B @28b', () => {
       expect(calculateResponse.request().method()).toBe('POST');
       expect(calculateResponse.status()).toBe(200);
       expect(calculateResponse.headers()['content-type'] || '').toMatch(/application\/json/i);
-      const calculation = await calculateResponse.json();
+      const calculation = await readPayrollUatJson(calculateResponse);
       expect(calculation.status).toBe(true);
       expect(calculation.data.status).toBe('complete');
       await expect(admin.page.locator('#payrollMessage')).toContainText(/dihitung/i);

@@ -1126,6 +1126,13 @@
         if (!window.jQuery || !window.jQuery.fn.DataTable) return;
         [catalogTable, page.querySelector('#taxBracketTable')].filter(Boolean).forEach(function (table) {
             if (window.jQuery.fn.dataTable.isDataTable(table)) return;
+            const body = table.querySelector('tbody');
+            if (body) {
+                body.querySelectorAll('tr').forEach(function (row) {
+                    const emptyCell = row.querySelector('td.kj-empty');
+                    if (emptyCell && (emptyCell.colSpan > 1 || emptyCell.rowSpan > 1)) row.remove();
+                });
+            }
             window.jQuery(table).addClass('w-100').DataTable({
             responsive: true,
             pageLength: 10,

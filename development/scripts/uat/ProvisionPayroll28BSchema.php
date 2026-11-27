@@ -6,6 +6,7 @@ $root = dirname(__DIR__, 3);
 require_once $root . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'Payroll28BProvisioningPolicy.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'Payroll28BIsolatedSchemaProvisioner.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'PayrollUatFixtureFile.php';
 
 try {
     Dotenv\Dotenv::createImmutable($root)->safeLoad();
@@ -134,16 +135,20 @@ function writePayrollUatGithubEnvironment(string $target, array $fixture, string
         throw new RuntimeException('File environment CI atau target schema tidak lolos pemeriksaan path.');
     }
 
+    $fixturePath = mergePayrollUatFixtureFile([
+        'period_id' => $fixture['period_id'],
+        'employee_id' => $fixture['employee_id'],
+        'component_id' => $fixture['component_id'],
+        'employee_query' => 'UAT-EMP-EMPLOYEE',
+        'create_amount' => $fixture['create_amount'],
+        'edit_amount' => $fixture['edit_amount'],
+    ], $root);
+
     $values = [
         'DB_NAME' => $target,
         'PAYROLL_UAT_TARGET_SCHEMA' => $target,
         'PAYROLL_UAT_CONFIRM_DISPOSABLE_SCHEMA' => 'KJPPT_28B_DISPOSABLE_ONLY',
-        'PAYROLL_UAT_PERIOD_ID' => (string) $fixture['period_id'],
-        'PAYROLL_UAT_EMPLOYEE_ID' => (string) $fixture['employee_id'],
-        'PAYROLL_UAT_COMPONENT_ID' => (string) $fixture['component_id'],
-        'PAYROLL_UAT_EMPLOYEE_QUERY' => 'UAT-EMP-EMPLOYEE',
-        'PAYROLL_UAT_SYNTHETIC_AMOUNT' => $fixture['create_amount'],
-        'PAYROLL_UAT_SYNTHETIC_EDIT_AMOUNT' => $fixture['edit_amount'],
+        'PAYROLL_UAT_FIXTURE_FILE' => $fixturePath,
         'PAYROLL_UAT_ADMIN_AUTH_FILE' => 'tests/browser/.auth/admin.json',
         'PAYROLL_UAT_BENDAHARA_AUTH_FILE' => 'tests/browser/.auth/payroll-28b-bendahara.json',
         'PAYROLL_UAT_DENIED_AUTH_FILE' => 'tests/browser/.auth/payroll-28b-employee-denied.json',

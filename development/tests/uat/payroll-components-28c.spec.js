@@ -10,12 +10,20 @@ const {
   expectNoHorizontalOverflow,
   monitorRuntimeErrors
 } = require('../browser/helpers/page-health');
+const {
+  loadPayrollUatFixture,
+  maskPayrollUatAmounts,
+  maskPayrollUatValue,
+  readPayrollUatJson
+} = require('./payroll-uat-fixture');
 
 const developmentRoot = path.resolve(__dirname, '../..');
 const authRoot = path.resolve(__dirname, '../browser/.auth');
-const periodId = Number(process.env.PAYROLL_UAT_PERIOD_ID || 0);
-const employeeId = Number(process.env.PAYROLL_UAT_EMPLOYEE_ID || 0);
-const historyPeriodId = Number(process.env.PAYROLL_UAT_HISTORY_PERIOD_ID || 0);
+
+const payrollUatFixture = loadPayrollUatFixture();
+const periodId = Number(payrollUatFixture.period_id || 0);
+const employeeId = Number(payrollUatFixture.employee_id || 0);
+const historyPeriodId = Number(payrollUatFixture.PAYROLL_UAT_HISTORY_PERIOD_ID || 0);
 const fixtureScript = path.join(developmentRoot, 'scripts/uat/PreparePayroll28CUatFixture.php');
 const invalidOvertimeSourceId = '2147483647';
 
@@ -31,6 +39,11 @@ const synthetic = {
   employeeBpjs: 100000.67,
   employerBpjs: 75000.33
 };
+
+if (process.env.GITHUB_ACTIONS === 'true') {
+  Object.values(synthetic).forEach(maskPayrollUatValue);
+  maskPayrollUatValue(invalidOvertimeSourceId);
+}
 
 test.describe('Payroll component checklist 28C @28c', () => {
   test.describe.configure({ mode: 'serial' });
@@ -78,17 +91,18 @@ test.describe('Payroll component checklist 28C @28c', () => {
       ['PAYROLL_UAT_PERIOD_ID', periodId],
       ['PAYROLL_UAT_EMPLOYEE_ID', employeeId],
       ['PAYROLL_UAT_HISTORY_PERIOD_ID', historyPeriodId],
-      ['PAYROLL_UAT_28C_BASELINE_RUN_ID', Number(process.env.PAYROLL_UAT_28C_BASELINE_RUN_ID || 0)],
-      ['PAYROLL_UAT_28C_HISTORY_FINALIZATION_ID', Number(process.env.PAYROLL_UAT_28C_HISTORY_FINALIZATION_ID || 0)]
+      ['PAYROLL_UAT_28C_BASELINE_RUN_ID', Number(payrollUatFixture.PAYROLL_UAT_28C_BASELINE_RUN_ID || 0)],
+      ['PAYROLL_UAT_28C_HISTORY_FINALIZATION_ID', Number(payrollUatFixture.PAYROLL_UAT_28C_HISTORY_FINALIZATION_ID || 0)]
     ]) {
       if (!Number.isSafeInteger(value) || value < 1) missing.push(name);
     }
+    if (!process.env.PAYROLL_UAT_FIXTURE_FILE) missing.push('PAYROLL_UAT_FIXTURE_FILE');
     for (const name of [
       'PAYROLL_UAT_28C_BASELINE_INPUT_HASH',
       'PAYROLL_UAT_28C_BASELINE_PAYLOAD_HASH',
       'PAYROLL_UAT_28C_HISTORY_SLIP_HASH'
     ]) {
-      if (!/^[a-f0-9]{64}$/i.test(process.env[name] || '')) missing.push(name);
+      if (!/^[a-f0-9]{64}$/i.test(String(payrollUatFixture[name] || ''))) missing.push(name);
     }
     for (const role of ['admin', 'bendahara', 'denied']) {
       const statePath = authState(role);
@@ -123,7 +137,7 @@ test.describe('Payroll component checklist 28C @28c', () => {
     expect(response.request().method()).toBe('GET');
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type'] || '').toMatch(/application\/json/i);
-    const payload = await response.json();
+    const payload = await readPayrollUatJson(response);
     expect(payload.status).toBe(true);
     return payload.data;
   }
@@ -169,9 +183,11 @@ test.describe('Payroll component checklist 28C @28c', () => {
     const dailyEarning = roundMoney(synthetic.dailyRate * attendanceDays);
     const percentageEarning = roundMoney(paidBaseSalary * synthetic.percentageRate / 100);
 
-    return roundMoney(
+    const taxableGross = roundMoney(
       paidBaseSalary + attendanceEarning + overtimeEarning + synthetic.taxableFixed + dailyEarning + percentageEarning
     );
+    maskPayrollUatValue(taxableGross);
+    return taxableGross;
   }
 
   function expectedTotals(input, terRate) {
@@ -190,7 +206,7 @@ test.describe('Payroll component checklist 28C @28c', () => {
     expect(Number(items.get('uat_28c_daily')?.amount)).toBe(synthetic.dailyRate);
     expect(Number(items.get('uat_28c_percentage')?.amount)).toBe(synthetic.percentageRate);
 
-    return {
+    const expected = {
       taxableGross,
       terRate,
       taxAmount,
@@ -200,6 +216,8 @@ test.describe('Payroll component checklist 28C @28c', () => {
       employerContributions: synthetic.employerBpjs,
       grossUp
     };
+    maskPayrollUatAmounts(expected);
+    return expected;
   }
 
   async function openReview(browser, baseURL, testInfo, role) {
@@ -224,7 +242,7 @@ test.describe('Payroll component checklist 28C @28c', () => {
     expect(response.request().method()).toBe('POST');
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type'] || '').toMatch(/application\/json/i);
-    const payload = await response.json();
+    const payload = await readPayrollUatJson(response);
     expect(payload.status).toBe(true);
     expect(payload.data.status).toBe(expectedStatus);
     await expect(page.locator('#reviewMessage')).toContainText(expectedStatus === 'complete' ? /revisi payroll baru/i : /revisi incomplete/i);
@@ -252,6 +270,7 @@ test.describe('Payroll component checklist 28C @28c', () => {
   }
 
   function expectedTerBracket(taxableGross) {
+    maskPayrollUatValue(taxableGross);
     const output = execFileSync('php', [fixtureScript, '--operation=expected-ter-rate'], {
       cwd: developmentRoot,
       env: {
@@ -263,6 +282,7 @@ test.describe('Payroll component checklist 28C @28c', () => {
       timeout: 20_000
     });
     const bracket = JSON.parse(output);
+    maskPayrollUatAmounts(bracket);
     expect(Number(bracket.gross_min)).toBeLessThanOrEqual(taxableGross);
     if (bracket.gross_max !== null) expect(Number(bracket.gross_max)).toBeGreaterThanOrEqual(taxableGross);
     return bracket;
@@ -276,14 +296,14 @@ test.describe('Payroll component checklist 28C @28c', () => {
       expect(response.request().method()).toBe('GET');
       expect(response.status()).toBe(200);
       expect(response.headers()['content-type'] || '').toMatch(/text\/html/i);
-      await expect(page.locator('.payroll-slip-page')).toContainText('UAT historical synthetic earning');
-      await expect(page.locator('.payroll-slip-page')).toContainText('UAT historical synthetic deduction');
-      await expect(page.locator('.payroll-slip-page')).toContainText('UAT historical synthetic employer contribution');
-      await expect(page.locator('.payroll-slip-page')).toContainText(/formula/i);
-      await expect(page.locator('.payroll-slip-page')).toContainText('uat_history_earning');
-      const displayedHash = await page.locator('.payroll-slip-page').innerText();
-      expect(displayedHash).toContain(originalHashPrefix);
-      return displayedHash;
+      const displayedSlipText = await page.locator('.payroll-slip-page').innerText();
+      expect(displayedSlipText.includes('UAT historical synthetic earning')).toBe(true);
+      expect(displayedSlipText.includes('UAT historical synthetic deduction')).toBe(true);
+      expect(displayedSlipText.includes('UAT historical synthetic employer contribution')).toBe(true);
+      expect(/formula/i.test(displayedSlipText)).toBe(true);
+      expect(displayedSlipText.includes('uat_history_earning')).toBe(true);
+      expect(displayedSlipText.includes(originalHashPrefix)).toBe(true);
+      return createHash('sha256').update(displayedSlipText).digest('hex');
     } finally {
       await context.close();
     }
@@ -302,13 +322,14 @@ test.describe('Payroll component checklist 28C @28c', () => {
       expect(response.request().method()).toBe('POST');
       expect(response.status()).toBe(200);
       expect(response.headers()['content-type'] || '').toMatch(/application\/json/i);
-      const payload = await response.json();
+      const payload = await readPayrollUatJson(response);
       expect(payload.status).toBe(true);
       confirmed += 1;
     }
     expect(confirmed).toBeGreaterThan(0);
     await expect(page.locator('#reviewMessage')).toContainText(/kuantitas nol dikonfirmasi/i);
-    await expect(page.locator('#payrollCalculationRun')).toContainText(/Nol dikonfirmasi oleh aktor #\d+ pada \d{4}-\d{2}-\d{2}/i);
+    const calculationRunText = await page.locator('#payrollCalculationRun').innerText();
+    expect(/Nol dikonfirmasi oleh aktor #\d+ pada \d{4}-\d{2}-\d{2}/i.test(calculationRunText)).toBe(true);
     return confirmed;
   }
 
@@ -342,7 +363,7 @@ test.describe('Payroll component checklist 28C @28c', () => {
       expect(invalidSourceResponse.status()).toBeGreaterThanOrEqual(400);
       expect(invalidSourceResponse.status()).toBeLessThan(500);
       expect(invalidSourceResponse.headers()['content-type'] || '').toMatch(/application\/json/i);
-      expect((await invalidSourceResponse.json()).status).not.toBe(true);
+      expect((await readPayrollUatJson(invalidSourceResponse)).status).not.toBe(true);
       expect(reviewFingerprint(await readReview(bendahara.context, baseURL))).toBe(originalFingerprint);
 
       const firstCalculation = await recalculate(bendahara.page, 'complete');
@@ -464,7 +485,7 @@ test.describe('Payroll component checklist 28C @28c', () => {
       await expect(bendahara.page.locator('.formula-table')).toContainText('position_allowance');
       await expect(bendahara.page.locator('.formula-table')).toContainText('2,75% × Gaji Pokok');
 
-      const historyHashPrefix = (process.env.PAYROLL_UAT_28C_HISTORY_SLIP_HASH || '').slice(0, 16);
+      const historyHashPrefix = String(payrollUatFixture.PAYROLL_UAT_28C_HISTORY_SLIP_HASH || '').slice(0, 16);
       const historyBefore = await expectHistoricalSlipUnchanged(browser, baseURL, testInfo, historyHashPrefix);
 
       transitionFixture('activate-invalid-source');
@@ -509,7 +530,7 @@ test.describe('Payroll component checklist 28C @28c', () => {
       }
 
       const historyAfter = await expectHistoricalSlipUnchanged(browser, baseURL, testInfo, historyHashPrefix);
-      expect(historyAfter).toBe(historyBefore);
+      expect(historyAfter === historyBefore).toBe(true);
       expect(runtimeErrors).toEqual([]);
     } finally {
       await bendahara.context.close();
