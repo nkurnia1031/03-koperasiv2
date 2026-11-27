@@ -1,6 +1,6 @@
 # Run instructions — Payroll issue #56
 
-**Status:** run 46049542344 passed payroll units, cross-module contracts, schema provisioning, fixture preparation, and all role session setup, then the Playwright smoke failed at an unsupported `APIResponse.request()` assertion. The current test correction removes only that invalid assertion; review and another scoped Actions run are pending.
+**Status:** run 46050429968 passed payroll units, cross-module contracts, disposable schema setup, and role session creation. The smoke then received HTTP 503 from `HRD-Payroll-Review-Api` after calculation; safe diagnostics could not classify the request because the #56 job used a different server-log filename than the diagnostic guard allowed. The current workflow aligns the log name and enables existing sanitized request instrumentation; Standards/Spec review passed and another scoped Actions run is pending.
 **Ticket:** [#56 — Light E2E smoke untuk jalur minimum payroll sampai pembayaran](https://github.com/nkurnia1031/03-koperasiv2/issues/56)
 **Parent contract:** #48, updated 2026-11-27
 
@@ -153,6 +153,20 @@ retaining the explicit `.get()` call and status/content-type checks. `node --che
 The optional SQL parser warning remains because `tree_sitter_sql` is unavailable. Standards and
 Spec reviews passed with no findings; no local test or browser run was performed.
 
+Run 46050429968 used commit `1f112b2`. Payroll unit contracts passed (273 tests, 1,308
+assertions, 1 deprecation, 2 skipped); all six directly affected cross-module contracts passed
+(48 tests, 5,131 assertions). Disposable schema provisioning, the synthetic source fixture, and
+all four role sessions passed. After the calculation interaction, the review API returned HTTP
+503. The report step could not classify the server log because it accepts only the basename
+`payroll-uat-server.log` while the #56 job wrote `payroll-56-server.log`; #56 also did not enable
+the existing sanitized request-stage instrumentation. UAT #11–#13, #33 integration, broad
+browser/SQLite, and full repository PHPUnit remained skipped. The current workflow uses the
+allowed log basename and enables `PAYROLL_UAT_PAGE_DEBUG` for #56, so the next Actions run can
+report only safe request stages, failure categories, and repository-relative source locations.
+YAML parsing and `git diff --check` passed. `graphify update .` exited 0 with no code-graph
+topology change; the optional SQL parser warning remains because `tree_sitter_sql` is unavailable.
+Standards and Spec reviews passed with no findings. No local test or browser was run.
+
 Run 46048685247 used commit `7945efb`. Payroll unit contracts passed (273 tests, 1,308
 assertions, 1 deprecation, 2 skipped); all six directly affected cross-module contracts passed
 (48 tests, 5,131 assertions). Isolated schema provisioning and synthetic journey preparation
@@ -165,8 +179,9 @@ current workflow correction adds those same fixed paths to the smoke step; YAML 
 Standards and Spec reviews passed with no findings. Another Actions run is pending; no local test
 or browser run was performed.
 
-**Database/browser scope:** no database or browser execution during this implementation turn;
-future smoke uses one disposable MySQL schema and ephemeral role-valid CI identities.
+**Database/browser scope:** no local/shared/production database or browser execution during this
+implementation turn. The scoped Actions verification uses one disposable MySQL schema and
+ephemeral role-valid CI identities.
 
 **Execution:** direct implementation using Ask Matt `/implement`, `/tdd`, then `/code-review`;
 tests are authored but held for the user-authorized final Actions stage. AGY is not used under the

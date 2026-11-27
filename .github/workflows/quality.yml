@@ -314,6 +314,7 @@ jobs:
       PAYROLL_UAT_CI: '1'
       PAYROLL_UAT_LIGHT_SMOKE: '1'
       PAYROLL_UAT_AUTH_SCOPE: '56'
+      PAYROLL_UAT_PAGE_DEBUG: '1'
       E2E_BASE_URL: http://127.0.0.1:8080
       E2E_NO_PROXY: 'true'
     defaults:
@@ -378,7 +379,7 @@ jobs:
       - name: Start the guarded payroll smoke app server
         run: |
           mkdir -m 700 "$PAYROLL_UAT_SESSION_DIRECTORY"
-          php -d "session.save_path=$PAYROLL_UAT_SESSION_DIRECTORY" -S 127.0.0.1:8080 -t .. scripts/uat/payroll-server-router.php > "$RUNNER_TEMP/payroll-56-server.log" 2>&1 &
+          php -d "session.save_path=$PAYROLL_UAT_SESSION_DIRECTORY" -S 127.0.0.1:8080 -t .. scripts/uat/payroll-server-router.php > "$RUNNER_TEMP/payroll-uat-server.log" 2>&1 &
           printf '%s\n' "$!" > "$RUNNER_TEMP/payroll-56-server.pid"
           for _ in {1..30}; do
             if curl --noproxy '*' --fail --silent --output /dev/null "$E2E_BASE_URL/Login"; then
@@ -416,7 +417,7 @@ jobs:
         if: failure()
         run: php scripts/uat/ReportPayrollUatServerFailure.php
         env:
-          PAYROLL_UAT_SERVER_LOG: ${{ runner.temp }}/payroll-56-server.log
+          PAYROLL_UAT_SERVER_LOG: ${{ runner.temp }}/payroll-uat-server.log
 
       - name: Remove generated payroll smoke sessions and reports
         if: always()
@@ -428,7 +429,7 @@ jobs:
             kill "$(cat "$RUNNER_TEMP/payroll-56-server.pid")" 2>/dev/null || true
           fi
           rm -rf "$RUNNER_TEMP/payroll-56-sessions"
-          rm -f "$RUNNER_TEMP/payroll-56-server.log" "$RUNNER_TEMP/payroll-56-server.pid"
+          rm -f "$RUNNER_TEMP/payroll-uat-server.log" "$RUNNER_TEMP/payroll-56-server.pid"
 
       - name: Remove synthetic letterhead assets
         if: always()
