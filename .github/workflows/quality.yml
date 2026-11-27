@@ -399,9 +399,9 @@ jobs:
           if [[ ! -r "$server_log" ]]; then
             echo 'payroll_uat_server_failure=diagnostic_unavailable'
           elif grep -Eq 'Uncaught PDOException|SQLSTATE\[[A-Z0-9]+\]' "$server_log"; then
-            db_error_signature="$(grep -oE 'SQLSTATE\[[A-Z0-9]{5}\]: [^:]{1,80}: [0-9]{1,5}' "$server_log" | head -n 1 || true)"
+            db_error_signature="$(grep -oE 'SQLSTATE\[[A-Z0-9]{5}\]:[^[:cntrl:]]{0,240}' "$server_log" | tail -n 1 || true)"
             sqlstate="$(sed -nE 's/^SQLSTATE\[([A-Z0-9]{5})\].*/\1/p' <<< "$db_error_signature")"
-            native_code="$(sed -nE 's/.*: ([0-9]{1,5})$/\1/p' <<< "$db_error_signature")"
+            native_code="$(grep -oE ': [0-9]{1,5}([[:space:]]|$)' <<< "$db_error_signature" | head -n 1 | grep -oE '[0-9]{1,5}' || true)"
             case "$sqlstate:$native_code" in
               42S22:1054|HY000:1054) echo 'payroll_uat_server_failure=database_unknown_column' ;;
               23000:1062|HY000:1062) echo 'payroll_uat_server_failure=database_duplicate_key' ;;
@@ -411,7 +411,21 @@ jobs:
               HY000:1364) echo 'payroll_uat_server_failure=database_required_value_missing' ;;
               HY000:1366) echo 'payroll_uat_server_failure=database_invalid_value' ;;
               *)
-                echo 'payroll_uat_server_failure=database_exception'
+                if grep -Eiq '^SQLSTATE\[[A-Z0-9]{5}\]:.{0,120}Unknown column([[:space:]]|$)' <<< "$db_error_signature"; then
+                  echo 'payroll_uat_server_failure=database_unknown_column'
+                elif grep -Eiq '^SQLSTATE\[[A-Z0-9]{5}\]:.{0,120}(Base table or view not found|Table .{0,80}(does not exist|doesn.t exist))' <<< "$db_error_signature"; then
+                  echo 'payroll_uat_server_failure=database_missing_table'
+                elif grep -Eiq '^SQLSTATE\[[A-Z0-9]{5}\]:.{0,120}Duplicate entry([[:space:]]|$)' <<< "$db_error_signature"; then
+                  echo 'payroll_uat_server_failure=database_duplicate_key'
+                elif grep -Eiq '^SQLSTATE\[[A-Z0-9]{5}\]:.{0,120}Field .{0,80}(does not|doesn.t) have a default value' <<< "$db_error_signature"; then
+                  echo 'payroll_uat_server_failure=database_required_value_missing'
+                elif grep -Eiq '^SQLSTATE\[[A-Z0-9]{5}\]:.{0,120}(Data too long|Incorrect .{0,80} value|out of range)' <<< "$db_error_signature"; then
+                  echo 'payroll_uat_server_failure=database_invalid_value'
+                elif grep -Eiq '^SQLSTATE\[[A-Z0-9]{5}\]:.{0,120}SQL syntax' <<< "$db_error_signature"; then
+                  echo 'payroll_uat_server_failure=database_sql_syntax'
+                else
+                  echo 'payroll_uat_server_failure=database_exception'
+                fi
                 ;;
             esac
             unset db_error_signature native_code sqlstate
