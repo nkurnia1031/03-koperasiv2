@@ -1,6 +1,6 @@
 # Run instructions — Payroll issue #56
 
-**Status:** implementation is awaiting scoped Actions acceptance; run 46043583083 found one stale unit contract assertion and a post-migration CI target fingerprint mismatch; the reviewed follow-up updates both and awaits review/push
+**Status:** correction for run 46043583083 is reviewed and pushed as `c0c877c`; scoped Actions acceptance is pending. The previous run found one stale unit contract assertion and a post-migration CI target fingerprint mismatch.
 **Ticket:** [#56 — Light E2E smoke untuk jalur minimum payroll sampai pembayaran](https://github.com/nkurnia1031/03-koperasiv2/issues/56)
 **Parent contract:** #48, updated 2026-11-27
 
