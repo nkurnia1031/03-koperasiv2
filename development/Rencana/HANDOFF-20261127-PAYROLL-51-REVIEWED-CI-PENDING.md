@@ -30,5 +30,5 @@ review: standards PASS; spec PASS after resolving duplicate adjustment projectio
 browser: NOT_RUN — no UAT, browser session, screenshot, trace, or manual testing; defer the single light smoke to #56 at the end.
 risiko: migration not run. Finalization and production remain fail-closed. Same-period post-final revisions/payment settlement belong to #53 and were not implemented here. #54 release gate remains separate.
 keputusan: #51 implementation and review are complete. Keep issue #51 OPEN pending the shared GitHub Actions tests after minimum feature tickets #49–#53 are implemented and reviewed. Do not close #48 or enable production payroll from this handoff.
-next: #52 is the next feature ticket; current GitHub dependency edges show #52 blocked by #51 and #53 blocked by #51 and #52. Remove #51's downstream blocker edges after recording this reviewed stage so #52 can proceed; keep #53 blocked by #52. Run unit tests and the one light E2E only at the final user-authorized stage. #54 stays separate.
+next: #52 is the next feature ticket and is now unblocked. #51's blocking edges to #52 and #53 were removed after review; #53 remains blocked by #52. Keep #51 OPEN pending shared CI. Run unit tests and the one light E2E only at the final user-authorized stage. #54 stays separate.
 agy: not used — temporary direct-execution policy.
