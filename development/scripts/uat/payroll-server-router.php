@@ -52,6 +52,21 @@ if ($isPayrollComponentsDebugRequest) {
     register_shutdown_function(static function (): void {
         $status = http_response_code();
         $result = $status >= 500 ? 'server_error' : ($status >= 400 ? 'client_error' : 'success');
+        if ($result === 'server_error') {
+            $lastError = error_get_last();
+            $message = is_array($lastError) ? (string) ($lastError['message'] ?? '') : '';
+            $errorCategory = 'unavailable';
+            if (str_starts_with($message, 'Uncaught PDOException:')) {
+                $errorCategory = 'uncaught_pdo_exception';
+            } elseif (str_starts_with($message, 'Uncaught TypeError:')) {
+                $errorCategory = 'uncaught_type_error';
+            } elseif (preg_match('/^Uncaught (RuntimeException|Error|Exception):/', $message) === 1) {
+                $errorCategory = 'uncaught_php_exception';
+            } elseif (is_array($lastError) && in_array((int) ($lastError['type'] ?? 0), [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
+                $errorCategory = 'fatal_php_error';
+            }
+            error_log('[DEBUG-P28B-20261127] request_error_category=' . $errorCategory);
+        }
         error_log('[DEBUG-P28B-20261127] request_end=' . $result);
     });
 }

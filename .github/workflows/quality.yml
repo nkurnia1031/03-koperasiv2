@@ -452,11 +452,19 @@ jobs:
             exit 0
           fi
           page_failure_stage="$(awk '
-            BEGIN { in_target = 0; saw_server_error = 0; failed_stage = "unavailable" }
+            BEGIN {
+              in_target = 0
+              saw_server_error = 0
+              failed_stage = "unavailable"
+              index_stage = "unavailable"
+              error_category = "unavailable"
+            }
             index($0, "[DEBUG-P28B-20261127] request_begin") > 0 {
               in_target = 1
               request_page_stage = "unavailable"
               request_page_failure = "unavailable"
+              request_index_stage = "unavailable"
+              request_error_category = "unavailable"
               next
             }
             in_target && index($0, "[DEBUG-P28B-20261127] page_failure_stage=") > 0 {
@@ -475,15 +483,45 @@ jobs:
               }
               next
             }
+            in_target && index($0, "[DEBUG-P28B-20261127] index_stage=") > 0 {
+              marker = "[DEBUG-P28B-20261127] index_stage="
+              request_index_stage = substr($0, index($0, marker) + length(marker))
+              sub(/[^[:alnum:]_].*$/, "", request_index_stage)
+              if (request_index_stage !~ /^(index_start|session_started|autoload_loaded|environment_loaded|helpers_loaded|blade_initialized|session_identity_resolved|workspace_access_check_start|workspace_access_check_complete|workspace_access_check_failed|route_parsed|route_registry_ready|route_resolved|route_unregistered|authorization_start|authorization_complete|authorization_rejected|controller_initialization_start|controller_initialized|hrd_handler_dispatch_start|hrd_handler_dispatch_complete|response_emitted)$/) {
+                request_index_stage = "unavailable"
+              }
+              next
+            }
+            in_target && index($0, "[DEBUG-P28B-20261127] request_error_category=") > 0 {
+              marker = "[DEBUG-P28B-20261127] request_error_category="
+              request_error_category = substr($0, index($0, marker) + length(marker))
+              sub(/[^[:alnum:]_].*$/, "", request_error_category)
+              if (request_error_category !~ /^(uncaught_pdo_exception|uncaught_type_error|uncaught_php_exception|fatal_php_error|unavailable)$/) {
+                request_error_category = "unavailable"
+              }
+              next
+            }
             in_target && index($0, "[DEBUG-P28B-20261127] request_end=server_error") > 0 {
               failed_stage = request_page_failure != "unavailable" ? request_page_failure : request_page_stage
+              index_stage = request_index_stage
+              error_category = request_error_category
               saw_server_error = 1
               in_target = 0
               next
             }
             in_target && index($0, "[DEBUG-P28B-20261127] request_end=") > 0 { in_target = 0 }
-            END { if (saw_server_error) print failed_stage }
+            END {
+              if (saw_server_error) {
+                printf "%s|%s|%s", failed_stage, index_stage, error_category
+              } else {
+                printf "unavailable|unavailable|unavailable"
+              }
+            }
           ' "$server_log")"
+          index_failure_stage="${page_failure_stage#*|}"
+          request_error_category="${index_failure_stage#*|}"
+          index_failure_stage="${index_failure_stage%%|*}"
+          page_failure_stage="${page_failure_stage%%|*}"
           case "$page_failure_stage" in
             page_context_start|page_context_complete|page_payload_start|page_payload_complete|view_render_start|view_render_complete)
               echo "payroll_uat_28b_page_failure_stage=$page_failure_stage"
@@ -493,7 +531,19 @@ jobs:
               ;;
             *) echo 'payroll_uat_28b_page_failure_stage=unavailable' ;;
           esac
-          unset page_failure_stage
+          case "$index_failure_stage" in
+            index_start|session_started|autoload_loaded|environment_loaded|helpers_loaded|blade_initialized|session_identity_resolved|workspace_access_check_start|workspace_access_check_complete|workspace_access_check_failed|route_parsed|route_registry_ready|route_resolved|route_unregistered|authorization_start|authorization_complete|authorization_rejected|controller_initialization_start|controller_initialized|hrd_handler_dispatch_start|hrd_handler_dispatch_complete|response_emitted)
+              echo "payroll_uat_28b_index_failure_stage=$index_failure_stage"
+              ;;
+            *) echo 'payroll_uat_28b_index_failure_stage=unavailable' ;;
+          esac
+          case "$request_error_category" in
+            uncaught_pdo_exception|uncaught_type_error|uncaught_php_exception|fatal_php_error|unavailable)
+              echo "payroll_uat_28b_request_error_category=$request_error_category"
+              ;;
+            *) echo 'payroll_uat_28b_request_error_category=unavailable' ;;
+          esac
+          unset page_failure_stage index_failure_stage request_error_category
 
       - name: Summarize temporary 28B authorization failure
         if: failure() && steps.run_payroll_28b_uat.outcome == 'failure'
