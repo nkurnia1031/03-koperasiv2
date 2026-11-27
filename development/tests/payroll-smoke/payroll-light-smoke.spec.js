@@ -131,11 +131,21 @@ async function readReview(context, baseURL, periodId) {
   return payload.data;
 }
 
+function responseStatusCategory(status) {
+  if (status === 401 || status === 403) return 'access_denied';
+  if (status === 409) return 'business_conflict';
+  if (status === 419) return 'csrf_rejected';
+  if (status === 422) return 'validation_rejected';
+  if (status >= 500) return 'server_error';
+  if (status >= 300 && status < 400) return 'redirected';
+  return 'unexpected_response';
+}
+
 async function assertMutation(responsePromise, route) {
   const response = await responsePromise;
   expect(response.request().method()).toBe('POST');
   expect(new URL(response.url()).pathname).toContain(route);
-  expect(response.status()).toBe(200);
+  expect(response.status(), `${route} response category: ${responseStatusCategory(response.status())}`).toBe(200);
   expect(response.headers()['content-type'] || '').toMatch(/application\/json/i);
   const payload = await readPayrollUatJson(response);
   expect(payload.status).toBe(true);
@@ -190,6 +200,11 @@ test('one synthetic payroll journey carries approved sources through final slip 
     expect(review.rows).toHaveLength(1);
     const payrollRow = review.rows.find(row => Number(row.payroll.employee_id) === employeeId);
     expect(payrollRow).toBeTruthy();
+    const blockerCodes = Array.isArray(payrollRow.preview?.blockers)
+      ? payrollRow.preview.blockers.map(blocker => String(blocker?.code || 'unknown_blocker'))
+      : ['review_blockers_unavailable'];
+    expect(blockerCodes, `Payroll review blocker codes: ${blockerCodes.join(', ')}`).toEqual([]);
+    expect(payrollRow.preview?.can_finalize).toBe(true);
     const paidTime = payrollRow.input.quantity_sources.paid_minutes.source_metadata.paid_time;
     expect(paidTime.sources).toMatchObject({ attendance: 480, leave: 480, permission: 480 });
     expect(Number(paidTime.paid_minutes)).toBe(1440);

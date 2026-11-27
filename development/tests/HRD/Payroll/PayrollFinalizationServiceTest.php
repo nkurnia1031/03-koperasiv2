@@ -11,6 +11,7 @@ use app\HRD\Modules\Payroll\Repositories\PayrollAdjustmentRepository;
 use app\HRD\Modules\Payroll\Services\PayrollAdjustmentPreviewService;
 use app\HRD\Modules\Payroll\Services\PayrollCalculator;
 use app\HRD\Modules\Payroll\Services\PayrollFinalizationService;
+use app\HRD\Modules\Payroll\Services\PayrollQuantitySourceResult;
 use app\HRD\Modules\Payroll\Services\Pph21TerCalculator;
 use app\HRD\Modules\Payroll\Tax\Contracts\TaxBracketProvider;
 use app\HRD\Support\TransactionManager;
@@ -562,6 +563,7 @@ final class PayrollFinalizationAdjustedConnection
                 'paid_minutes_target' => 9600,
                 'ptkp_status' => $input['ptkp_status'],
                 'paid_time_sources' => $input['paid_time_sources'] ?? [],
+                'quantity_sources' => $input['quantity_sources'] ?? [],
             ];
 
             return [(object) ['source' => 'employee_compensation', 'payload' => json_encode($payload, JSON_THROW_ON_ERROR)]];
@@ -621,6 +623,17 @@ final class PayrollFinalizationAdjustedConnection
             'paid_minutes' => 9600,
             'paid_minutes_target' => 9600,
             'ptkp_status' => $this->ptkpStatus,
+            'quantity_sources' => [
+                'paid_minutes' => PayrollQuantitySourceResult::valid(
+                    unit: 'minute',
+                    quantity: 9600,
+                    sourcePeriod: ['start' => '2026-11-01', 'end' => '2026-11-30'],
+                    sourceIds: [501],
+                    cutoff: '2026-11-30 23:59:59',
+                    validatedAt: '2026-11-30 20:00:00',
+                    sourceMetadata: ['paid_time' => ['scheduled_minutes_total' => 9600]]
+                )->toArray(),
+            ],
         ];
         if ($this->invalidSource) {
             $input['paid_time_sources'] = ['invalid_scheduled_work_correction' => true];
