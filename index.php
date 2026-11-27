@@ -14,6 +14,9 @@ $recordPayrollUatDispatchStage = static function (string $stage) use ($payrollUa
         'route_resolution_complete',
         'route_not_found',
         'authorization_complete',
+        'guard_response_4xx',
+        'guard_response_500',
+        'guard_response_other',
         'controller_constructed',
         'hrd_handler_complete',
         'legacy_handler_complete',
@@ -166,6 +169,12 @@ $guardResponse = (new router\Authorization\AuthorizationMiddleware(
 );
 $recordPayrollUatDispatchStage('authorization_complete');
 if ($guardResponse !== null) {
+    $guardStatus = $guardResponse->status();
+    $recordPayrollUatDispatchStage(match (true) {
+        $guardStatus >= 500 => 'guard_response_500',
+        $guardStatus >= 400 => 'guard_response_4xx',
+        default => 'guard_response_other',
+    });
     $guardResponse->emit();
     die();
 }
