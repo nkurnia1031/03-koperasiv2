@@ -1,6 +1,6 @@
 # Run instructions — Payroll issue #56
 
-**Status:** latest Actions run 46053273822 passed payroll unit contracts (274 tests, 1,320 assertions; 1 deprecation, 2 skipped) and all six cross-module contracts (48 tests, 5,131 assertions). The disposable schema, fixture, and role sessions passed, and calculation succeeded; the review API then returned HTTP 503. The router had reached `autoload_complete` but not `scope_check_complete`. Inference from this stage sequence and the guard query: it still requires period status `draft`, while successful calculation changes it to `review`. The current patch allows later lifecycle states only when `PAYROLL_UAT_AUTH_SCOPE=56` and `PAYROLL_UAT_LIGHT_SMOKE=1`; other scopes remain draft-only. It also fixes two diagnostic regex delimiters. Static checks, Graphify update, Standards review, and Spec review passed; another Actions run is pending. #11–#13 UAT and broad suites remain deferred.
+**Status:** latest non-cancelled Actions run [46070085581](https://github.com/nkurnia1031/03-koperasiv2/actions/runs/46070085581), commit `de6ac9c`, failed in the light smoke after payroll calculation and review API succeeded. Payroll unit contracts passed (276 tests, 1,330 assertions; 1 deprecation, 2 skipped), as did all six focused cross-module contracts (48 tests, 5,131 assertions). The smoke found `quantity_sources` missing from the review projection: the repository reads it from the `employee_compensation` snapshot but did not restore it. The current staged fix restores the field and adds a repository unit contract. PHP lint and `git diff --check` pass; Graphify update exited 0; Standards and Spec re-review pass. The next scoped Actions run is pending. Concurrent push run 46070034130 was cancelled by the newer dispatch. Payroll UAT #11–#13, broader browser/SQLite jobs, and full repository PHPUnit remain deferred.
 **Ticket:** [#56 — Light E2E smoke untuk jalur minimum payroll sampai pembayaran](https://github.com/nkurnia1031/03-koperasiv2/issues/56)
 **Parent contract:** #48, updated 2026-11-27
 
@@ -214,3 +214,10 @@ ephemeral role-valid CI identities.
 **Execution:** direct implementation using Ask Matt `/implement`, `/tdd`, then `/code-review`;
 tests are authored but held for the user-authorized final Actions stage. AGY is not used under the
 repository's temporary direct-execution policy.
+
+Seventeenth Actions verification: [run 46070085581](https://github.com/nkurnia1031/03-koperasiv2/actions/runs/46070085581), commit `de6ac9c`, conclusion `failure`; concurrent push run [46070034130](https://github.com/nkurnia1031/03-koperasiv2/actions/runs/46070034130) was cancelled by the newer dispatch.
+
+- Payroll unit contracts passed: 276 tests, 1,330 assertions, 1 deprecation, and 2 skipped. All six focused cross-module contracts passed: 48 tests and 5,131 assertions.
+- Disposable schema provisioning, synthetic source fixture, four role sessions, calculation, and review API passed. The smoke failed reading `payrollRow.input.quantity_sources.paid_minutes`: `snapshottedInput()` restored paid-minute fields but omitted the persisted `quantity_sources` array. The current fix restores that array and adds a repository unit contract.
+- Sanitized diagnostics separately recorded a PHP fatal at `app/Model/Anggota.php:40` on an `other` route. It did not block the payroll calculation/review request. Approval, finalization, employee slip, payment, and refresh persistence were not reached.
+- UAT #11–#13, #33 integration, broad browser/SQLite suites, and full repository PHPUnit remained skipped. No local test, migration, or manual browser run occurred.

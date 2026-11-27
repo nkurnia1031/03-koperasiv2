@@ -233,6 +233,9 @@ final class PayrollAdjustmentRepository
                 $input['paid_minutes'] = (int) ($payload['paid_minutes'] ?? 0);
                 $input['paid_minutes_target'] = (int) ($payload['paid_minutes_target'] ?? 9600);
                 $input['paid_time_sources'] = $payload['paid_time_sources'] ?? [];
+                $input['quantity_sources'] = is_array($payload['quantity_sources'] ?? null)
+                    ? $payload['quantity_sources']
+                    : [];
             }
             if ($source === 'paid_time' && !isset($input['paid_minutes'])) {
                 $input['paid_minutes'] = (int) ($payload['paid_minutes'] ?? 0);
