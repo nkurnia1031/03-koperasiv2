@@ -117,32 +117,26 @@ SQL);
 
     private function tableExists(string $table): bool
     {
-        $row = $this->fetchRow(
-            'SELECT COUNT(*) total FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name=?',
+        return (int) $this->query(
+            'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name=?',
             [$table]
-        );
-
-        return $this->total($row) === 1;
+        )->fetchColumn() > 0;
     }
 
     private function columnExists(string $table, string $column): bool
     {
-        $row = $this->fetchRow(
-            'SELECT COUNT(*) total FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name=? AND column_name=?',
+        return (int) $this->query(
+            'SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name=? AND column_name=?',
             [$table, $column]
-        );
-
-        return $this->total($row) === 1;
+        )->fetchColumn() > 0;
     }
 
     private function indexExists(string $table, string $index): bool
     {
-        $row = $this->fetchRow(
-            'SELECT COUNT(*) total FROM information_schema.statistics WHERE table_schema=DATABASE() AND table_name=? AND index_name=?',
+        return (int) $this->query(
+            'SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema=DATABASE() AND table_name=? AND index_name=?',
             [$table, $index]
-        );
-
-        return $this->total($row) > 0;
+        )->fetchColumn() > 0;
     }
 
     private function total(mixed $row): int

@@ -1,6 +1,6 @@
 # Run instructions — Payroll issue #56
 
-**Status:** implementation complete; payroll unit contracts pass; latest Actions run stopped on migration `20261127060000` with MySQL `1064` before the light smoke; sanitized diagnostic follow-up is in progress
+**Status:** implementation complete; payroll unit contracts pass; latest Actions run located an unsupported parameterized `fetchRow()` call at migration line 120; the reviewed `query(..., $params)` correction awaits commit and rerun
 **Ticket:** [#56 — Light E2E smoke untuk jalur minimum payroll sampai pembayaran](https://github.com/nkurnia1031/03-koperasiv2/issues/56)
 **Parent contract:** #48, updated 2026-11-27
 
@@ -102,6 +102,12 @@ Run 46039937640 passed 271 payroll unit tests (1,290 assertions, 1 deprecation, 
 all six focused cross-module contracts (48 tests, 5,126 assertions). Schema provisioning reached
 migration `20261127060000` and failed with MySQL `1064`; sanitized output did not include a source
 line. The smoke did not start. UAT suites remained skipped.
+
+Run 46042433664 passed 271 payroll unit tests (1,290 assertions, 1 deprecation, 2 skipped) and
+all six focused cross-module contracts (48 tests, 5,131 assertions). Provisioning reported MySQL
+`1064` at migration line 120. Phinx `fetchRow()` accepts only SQL text; the parameter array was
+ignored, leaving `?` unbound. The migration now uses `query($sql, $params)` for the metadata checks.
+The smoke did not start; UAT suites remained skipped.
 
 **Database/browser scope:** no database or browser execution during this implementation turn;
 future smoke uses one disposable MySQL schema and ephemeral role-valid CI identities.
