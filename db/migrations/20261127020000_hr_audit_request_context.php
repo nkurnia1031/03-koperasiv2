@@ -42,4 +42,28 @@ final class HrAuditRequestContext extends AbstractMigration
             }
         }
     }
+
+    private function tableExists(string $table): bool
+    {
+        return (int) $this->fetchColumnValue(
+            'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name=?',
+            [$table]
+        ) > 0;
+    }
+
+    private function columnExists(string $table, string $column): bool
+    {
+        return (int) $this->fetchColumnValue(
+            'SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name=? AND column_name=?',
+            [$table, $column]
+        ) > 0;
+    }
+
+    private function fetchColumnValue(string $sql, array $params = []): mixed
+    {
+        $statement = $this->getAdapter()->getConnection()->prepare($sql);
+        $statement->execute($params);
+
+        return $statement->fetchColumn();
+    }
 }

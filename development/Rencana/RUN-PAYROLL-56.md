@@ -1,6 +1,6 @@
 # Run instructions — Payroll issue #56
 
-**Status:** implementation and review complete; first Actions run failed; reviewed CI recovery patch awaits rerun
+**Status:** implementation complete; payroll unit contracts pass; latest Actions run stopped on migration `20261127020000` before the light smoke; reviewed follow-up awaits commit and rerun
 **Ticket:** [#56 — Light E2E smoke untuk jalur minimum payroll sampai pembayaran](https://github.com/nkurnia1031/03-koperasiv2/issues/56)
 **Parent contract:** #48, updated 2026-11-27
 
@@ -92,6 +92,11 @@ schema setup reported an undefined helper at line 12 of migration `2026112701000
 patch removes that unrelated contract from the focused job and defines the migration's prepared
 table/column checks. Payroll UAT #11–#13 remains deferred; do not run it until the user gives the
 next instruction.
+
+Run 46038626840 passed the payroll unit and focused cross-module jobs. Disposable schema setup
+advanced past migration `20261127010000` and stopped at `20261127020000` (`exception=Error`, line 11)
+because that audit-context migration also lacked its table/column helpers. The smoke did not start;
+UAT #11–#13 and broad suites remained skipped.
 
 **Database/browser scope:** no database or browser execution during this implementation turn;
 future smoke uses one disposable MySQL schema and ephemeral role-valid CI identities.
