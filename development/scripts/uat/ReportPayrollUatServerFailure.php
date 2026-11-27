@@ -22,7 +22,23 @@ try {
 
     $categories = [];
     $locations = [];
+    $pageRequests = [];
     foreach (preg_split('/\r?\n/', $contents) ?: [] as $line) {
+        if (preg_match(
+            '/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) page_stage=(page_context_start|page_context_complete|page_payload_start|page_payload_complete|view_render_start|view_render_complete)\s*$/',
+            $line,
+            $stageMatch
+        ) === 1) {
+            $pageRequests[$stageMatch[1]]['stages'][$stageMatch[2]] = true;
+        }
+        if (preg_match('/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) page_failure_stage=(page_context|page_payload)\s*$/', $line, $failureMatch) === 1) {
+            $pageRequests[$failureMatch[1]]['failure_stages'][$failureMatch[2]] = true;
+        }
+        if (preg_match('/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) response_status=([0-9]{1,3}) fatal=([01])\s*$/', $line, $responseMatch) === 1) {
+            $pageRequests[$responseMatch[1]]['status'] = (int) $responseMatch[2];
+            $pageRequests[$responseMatch[1]]['fatal'] = $responseMatch[3] === '1';
+        }
+
         if (stripos($line, 'PHP Fatal error') !== false) {
             $category = 'PHP fatal error';
         } elseif (stripos($line, 'PHP Parse error') !== false) {
@@ -77,6 +93,19 @@ try {
             $locationText = $safeLocations === [] ? '' : ' at ' . implode(', ', $safeLocations);
             fwrite(STDOUT, 'Payroll UAT server diagnostic: ' . $category . $locationText . '; details withheld.' . PHP_EOL);
         }
+    }
+    foreach ($pageRequests as $request) {
+        $status = $request['status'] ?? 0;
+        $fatal = $request['fatal'] ?? false;
+        if ($status < 500 && !$fatal) {
+            continue;
+        }
+
+        $safeStages = isset($request['stages']) ? implode(', ', array_keys($request['stages'])) : 'none';
+        $safeFailures = isset($request['failure_stages']) ? implode(', ', array_keys($request['failure_stages'])) : 'none';
+        $failureType = $status >= 500 ? 'HTTP ' . $status : 'PHP fatal error';
+        fwrite(STDOUT, 'Payroll UAT page diagnostic: request failed with ' . $failureType
+            . '; stages=' . $safeStages . '; failure_stages=' . $safeFailures . '.' . PHP_EOL);
     }
 } catch (Throwable) {
     fwrite(STDOUT, "Payroll UAT server diagnostics could not be safely classified.\n");

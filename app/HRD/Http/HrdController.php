@@ -43,9 +43,10 @@ abstract class HrdController extends Controller
         $actorId = $admin !== null ? (int) ($admin->idAnggota ?? 0) : 0;
         $status = 200;
         $debugStage = 'page_context';
+        $debugRequestId = $this->startPayrollUatPageDebug();
 
         try {
-            $this->recordPayrollUatPageStage('page_context_start');
+            $this->recordPayrollUatPageStage($debugRequestId, 'page_context_start');
             if ($workspace === 'hrd') {
                 $pageContext = $this->pageContext ?? new HrdPageContext(new RbacPermissionGate(DB::con()));
                 $context = $pageContext->forActor($actorId, $definition['route']);
@@ -57,13 +58,13 @@ abstract class HrdController extends Controller
                     'availableWorkspaces' => [],
                 ];
             }
-            $this->recordPayrollUatPageStage('page_context_complete');
+            $this->recordPayrollUatPageStage($debugRequestId, 'page_context_complete');
             $debugStage = 'page_payload';
-            $this->recordPayrollUatPageStage('page_payload_start');
+            $this->recordPayrollUatPageStage($debugRequestId, 'page_payload_start');
             $payload = $this->pagePayload($request, $session);
-            $this->recordPayrollUatPageStage('page_payload_complete');
+            $this->recordPayrollUatPageStage($debugRequestId, 'page_payload_complete');
         } catch (Throwable $exception) {
-            $this->recordPayrollUatPageFailure($debugStage);
+            $this->recordPayrollUatPageFailure($debugRequestId, $debugStage);
             error_log(sprintf('[HRD page] %s: %s', $exception::class, $exception->getMessage()));
             $context = [
                 'navigation' => [],
@@ -75,7 +76,7 @@ abstract class HrdController extends Controller
             $status = 500;
         }
 
-        $this->recordPayrollUatPageStage('view_render_start');
+        $this->recordPayrollUatPageStage($debugRequestId, 'view_render_start');
         $html = $blade->run($definition['view'], array_merge($payload, $context, [
             'data' => [
                 'judul' => $definition['title'],
@@ -88,37 +89,58 @@ abstract class HrdController extends Controller
             'Request' => $request,
             'Session' => $session,
         ]));
-        $this->recordPayrollUatPageStage('view_render_complete');
+        $this->recordPayrollUatPageStage($debugRequestId, 'view_render_complete');
 
         return HrdResponse::html($html, $status);
     }
 
-    private function recordPayrollUatPageStage(string $stage): void
+    private function startPayrollUatPageDebug(): ?string
     {
         if (getenv('PAYROLL_UAT_CI') !== '1'
-            || getenv('PAYROLL_UAT_PAGE_DEBUG') !== '1'
-            || !in_array($stage, [
-                'page_context_start',
-                'page_context_complete',
-                'page_payload_start',
-                'page_payload_complete',
-                'view_render_start',
-                'view_render_complete',
-            ], true)) {
-            return;
+            || getenv('PAYROLL_UAT_PAGE_DEBUG') !== '1') {
+            return null;
         }
 
-        error_log('[DEBUG-P28B-20261127] page_stage=' . $stage);
+        $requestId = bin2hex(random_bytes(8));
+        register_shutdown_function(static function () use ($requestId): void {
+            $lastError = error_get_last();
+            $fatal = is_array($lastError)
+                && in_array($lastError['type'] ?? null, [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR], true);
+            $status = http_response_code();
+            error_log(sprintf(
+                '[DEBUG-P28B-20261127] request_id=%s response_status=%d fatal=%d',
+                $requestId,
+                is_int($status) ? $status : 0,
+                $fatal ? 1 : 0
+            ));
+        });
+
+        return $requestId;
     }
 
-    private function recordPayrollUatPageFailure(string $stage): void
+    private function recordPayrollUatPageStage(?string $requestId, string $stage): void
     {
-        if (getenv('PAYROLL_UAT_CI') !== '1' || getenv('PAYROLL_UAT_PAGE_DEBUG') !== '1'
-            || !in_array($stage, ['page_context', 'page_payload'], true)) {
+        if ($requestId === null || !in_array($stage, [
+            'page_context_start',
+            'page_context_complete',
+            'page_payload_start',
+            'page_payload_complete',
+            'view_render_start',
+            'view_render_complete',
+        ], true)) {
             return;
         }
 
-        error_log('[DEBUG-P28B-20261127] page_failure_stage=' . $stage);
+        error_log('[DEBUG-P28B-20261127] request_id=' . $requestId . ' page_stage=' . $stage);
+    }
+
+    private function recordPayrollUatPageFailure(?string $requestId, string $stage): void
+    {
+        if ($requestId === null || !in_array($stage, ['page_context', 'page_payload'], true)) {
+            return;
+        }
+
+        error_log('[DEBUG-P28B-20261127] request_id=' . $requestId . ' page_failure_stage=' . $stage);
     }
 
     /** @param array<string, mixed> $definition @param array<string, mixed> $payload */

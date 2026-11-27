@@ -258,6 +258,7 @@ jobs:
       PAYROLL_UAT_CI: '1'
       E2E_BASE_URL: http://127.0.0.1:8080
       E2E_NO_PROXY: 'true'
+      PAYROLL_UAT_PAGE_DEBUG: '1'
     defaults:
       run:
         working-directory: development
