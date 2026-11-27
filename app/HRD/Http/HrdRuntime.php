@@ -58,7 +58,7 @@ final class HrdRuntime
         }
 
         $relativeFile = str_replace(DIRECTORY_SEPARATOR, '/', substr($exceptionFile, strlen($workspace) + 1));
-        if (preg_match('/^[A-Za-z0-9._/-]+$/', $relativeFile) !== 1) {
+        if (preg_match('~^[A-Za-z0-9._/-]+$~', $relativeFile) !== 1) {
             return;
         }
 

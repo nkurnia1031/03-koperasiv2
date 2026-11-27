@@ -1,6 +1,6 @@
 # Run instructions — Payroll issue #56
 
-**Status:** run 46051499252 passed payroll units (273 tests, 1,308 assertions; 1 deprecation, 2 skipped), six cross-module contracts (48 tests, 5,131 assertions), disposable schema setup, fixture preparation, and all four role sessions. The smoke calculated payroll, then received HTTP 503 from `HRD-Payroll-Review-Api`. Sanitized diagnostics identify `php_error` during `other_constructor` on `payroll_action`; the reporter's path regexes emitted `Unknown modifier '-'` at lines 65 and 124, so no source location was printed. The current patch fixes both path-regex delimiters and adds a CLI regression contract. PHP lint, `git diff --check`, and Graphify update passed; Standards/Spec review passed. The regression contract and next smoke run await GitHub Actions.
+**Status:** latest Actions run 46053273822 passed payroll unit contracts (274 tests, 1,320 assertions; 1 deprecation, 2 skipped) and all six cross-module contracts (48 tests, 5,131 assertions). The disposable schema, fixture, and role sessions passed, and calculation succeeded; the review API then returned HTTP 503. The router had reached `autoload_complete` but not `scope_check_complete`. Inference from this stage sequence and the guard query: it still requires period status `draft`, while successful calculation changes it to `review`. The current patch allows later lifecycle states only when `PAYROLL_UAT_AUTH_SCOPE=56` and `PAYROLL_UAT_LIGHT_SMOKE=1`; other scopes remain draft-only. It also fixes two diagnostic regex delimiters. Static checks, Graphify update, Standards review, and Spec review passed; another Actions run is pending. #11–#13 UAT and broad suites remain deferred.
 **Ticket:** [#56 — Light E2E smoke untuk jalur minimum payroll sampai pembayaran](https://github.com/nkurnia1031/03-koperasiv2/issues/56)
 **Parent contract:** #48, updated 2026-11-27
 
@@ -178,6 +178,22 @@ and adds a CLI regression contract for both diagnostic paths. PHP lint, `git dif
 Graphify update passed; Standards/Spec review passed. The regression contract and another Actions
 run are pending. UAT #11–#13, #33 fixture integration, broad browser/SQLite, and full
 repository PHPUnit remained skipped; approvals, finalization, slip, and payment were not reached.
+
+Run 46053273822 used commit `eccf7df`. Payroll unit contracts passed (274 tests, 1,320
+assertions, 1 deprecation, 2 skipped), including the reporter's CLI regression contract. All six
+directly affected cross-module contracts passed (48 tests, 5,131 assertions). Disposable schema
+provisioning, fixture preparation, and all four role sessions passed; calculation succeeded, but
+the review API returned HTTP 503. Its router diagnostics reached `autoload_complete` but not
+`scope_check_complete`. Inference from this stage sequence and the current guard: the unique
+period had moved from `draft` to `review` after calculation, while the request guard still
+required `draft`; this rejected the next read request. The same run recorded malformed path-regex
+warnings in `payroll-server-router.php:27` and `HrdRuntime.php:61`, plus a PHP fatal at
+`app/Model/Anggota.php:40` on an `other` route. The patch allows `draft` for every UAT scope and
+additionally permits `review`, `approved`, and `finalized` only when `PAYROLL_UAT_AUTH_SCOPE=56`
+and `PAYROLL_UAT_LIGHT_SMOKE=1`; it fixes both instrumentation delimiters and adds allowed/denied
+scope unit contracts. Static checks, Graphify update, and Standards/Spec review passed. The `other` route
+error remains separately observed. UAT #11–#13, #33 integration, broad browser/SQLite, and full
+repository PHPUnit were skipped; approval, finalization, slip, and payment were not reached.
 
 Run 46048685247 used commit `7945efb`. Payroll unit contracts passed (273 tests, 1,308
 assertions, 1 deprecation, 2 skipped); all six directly affected cross-module contracts passed

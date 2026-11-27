@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use app\DB;
 
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'Payroll56RequestScopePolicy.php';
+
 $root = dirname(__DIR__, 3);
 $pageDebugEnabled = getenv('PAYROLL_UAT_CI') === '1' && getenv('PAYROLL_UAT_PAGE_DEBUG') === '1';
 $pageDebugRequestId = null;
@@ -24,7 +26,7 @@ if ($pageDebugEnabled) {
             if ($workspace !== false && $errorFile !== false
                 && str_starts_with($errorFile, $workspace . DIRECTORY_SEPARATOR)) {
                 $relativeErrorFile = str_replace(DIRECTORY_SEPARATOR, '/', substr($errorFile, strlen($workspace) + 1));
-                if (preg_match('/^[A-Za-z0-9._/-]+$/', $relativeErrorFile) === 1) {
+                if (preg_match('~^[A-Za-z0-9._/-]+$~', $relativeErrorFile) === 1) {
                     error_log(sprintf(
                         '[DEBUG-P28B-20261127] request_id=%s php_location=%s:%d',
                         $pageDebugRequestId,
@@ -173,10 +175,21 @@ function assertPayrollUatRequestScope(string $root): void
     $marker->execute(['PAYROLL-28B', 'KJPPT-UAT-28B-PROVISIONER-V1']);
     $employee = $connection->prepare('SELECT COUNT(*) FROM hr_employees WHERE employee_number=? AND employment_status=?');
     $employee->execute(['UAT-EMP-EMPLOYEE', 'active']);
-    $period = (int) $connection->query(
-        "SELECT COUNT(*) FROM hr_payroll_periods WHERE status='draft' AND start_date='2026-08-01' AND end_date='2026-08-31'"
-    )->fetchColumn();
-    if ((int) $marker->fetchColumn() !== 1 || (int) $employee->fetchColumn() !== 1 || $period !== 1) {
+    $period = $connection->prepare(
+        'SELECT status FROM hr_payroll_periods WHERE start_date=? AND end_date=?'
+    );
+    $period->execute(['2026-08-01', '2026-08-31']);
+    $periodStatuses = $period->fetchAll(PDO::FETCH_COLUMN);
+    $authScope = getenv('PAYROLL_UAT_AUTH_SCOPE');
+    if ((int) $marker->fetchColumn() !== 1
+        || (int) $employee->fetchColumn() !== 1
+        || count($periodStatuses) !== 1
+        || !is_string($periodStatuses[0] ?? null)
+        || !Payroll56RequestScopePolicy::allowsPeriodStatus(
+            $periodStatuses[0],
+            is_string($authScope) ? $authScope : '',
+            getenv('PAYROLL_UAT_LIGHT_SMOKE') === '1'
+        )) {
         throw new RuntimeException('The disposable payroll fixture is incomplete.');
     }
 }
