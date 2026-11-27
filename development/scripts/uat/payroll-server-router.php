@@ -10,11 +10,30 @@ $pageDebugRequestId = null;
 if ($pageDebugEnabled) {
     $pageDebugRequestId = bin2hex(random_bytes(8));
     $_SERVER['PAYROLL_UAT_PAGE_DEBUG_REQUEST_ID'] = $pageDebugRequestId;
-    register_shutdown_function(static function () use ($pageDebugRequestId): void {
+    register_shutdown_function(static function () use ($pageDebugRequestId, $root): void {
         $lastError = error_get_last();
         $fatal = is_array($lastError)
             && in_array($lastError['type'] ?? null, [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR], true);
         $status = http_response_code();
+        if (is_array($lastError)
+            && in_array($lastError['type'] ?? null, [E_WARNING, E_USER_WARNING, E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR], true)
+            && is_string($lastError['file'] ?? null)
+            && is_int($lastError['line'] ?? null)) {
+            $workspace = realpath($root);
+            $errorFile = realpath($lastError['file']);
+            if ($workspace !== false && $errorFile !== false
+                && str_starts_with($errorFile, $workspace . DIRECTORY_SEPARATOR)) {
+                $relativeErrorFile = str_replace(DIRECTORY_SEPARATOR, '/', substr($errorFile, strlen($workspace) + 1));
+                if (preg_match('/^[A-Za-z0-9._/-]+$/', $relativeErrorFile) === 1) {
+                    error_log(sprintf(
+                        '[DEBUG-P28B-20261127] request_id=%s php_location=%s:%d',
+                        $pageDebugRequestId,
+                        $relativeErrorFile,
+                        $lastError['line']
+                    ));
+                }
+            }
+        }
         error_log(sprintf(
             '[DEBUG-P28B-20261127] request_id=%s response_status=%d fatal=%d',
             $pageDebugRequestId,

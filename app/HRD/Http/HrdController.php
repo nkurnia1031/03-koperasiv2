@@ -65,6 +65,7 @@ abstract class HrdController extends Controller
             $this->recordPayrollUatPageStage($debugRequestId, 'page_payload_complete');
         } catch (Throwable $exception) {
             $this->recordPayrollUatPageFailure($debugRequestId, $debugStage);
+            HrdRuntime::recordSafeUatExceptionLocation($debugRequestId, $exception);
             error_log(sprintf('[HRD page] %s: %s', $exception::class, $exception->getMessage()));
             $context = [
                 'navigation' => [],

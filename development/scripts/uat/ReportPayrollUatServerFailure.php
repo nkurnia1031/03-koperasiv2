@@ -34,6 +34,9 @@ try {
         if (preg_match('/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) route_scope=(payroll_components|payroll|payroll_action|login|other)\s*$/', $line, $routeMatch) === 1) {
             $pageRequests[$routeMatch[1]]['route_scope'] = $routeMatch[2];
         }
+        if (preg_match('/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) php_location=([A-Za-z0-9._/-]+):([0-9]+)\s*$/', $line, $locationMatch) === 1) {
+            $pageRequests[$locationMatch[1]]['php_locations'][$locationMatch[2] . ':' . $locationMatch[3]] = true;
+        }
         if (preg_match(
             '/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) page_stage=(page_context_start|page_context_complete|page_payload_start|page_payload_complete|view_render_start|view_render_complete)\s*$/',
             $line,
@@ -114,11 +117,12 @@ try {
         $safeRouterStages = isset($request['router_stages']) ? implode(', ', array_keys($request['router_stages'])) : 'none';
         $safeStages = isset($request['stages']) ? implode(', ', array_keys($request['stages'])) : 'none';
         $safeFailures = isset($request['failure_stages']) ? implode(', ', array_keys($request['failure_stages'])) : 'none';
+        $safeLocations = isset($request['php_locations']) ? implode(', ', array_keys($request['php_locations'])) : 'none';
         $failureType = $status >= 500 ? 'HTTP server error' : 'PHP fatal error';
         $routeScope = $request['route_scope'] ?? 'unknown';
         fwrite(STDOUT, 'Payroll UAT page diagnostic: request failed with ' . $failureType . ' on ' . $routeScope
             . '; router_stages=' . $safeRouterStages . '; page_stages=' . $safeStages
-            . '; failure_stages=' . $safeFailures . '.' . PHP_EOL);
+            . '; failure_stages=' . $safeFailures . '; php_locations=' . $safeLocations . '.' . PHP_EOL);
     }
 } catch (Throwable) {
     fwrite(STDOUT, "Payroll UAT server diagnostics could not be safely classified.\n");
