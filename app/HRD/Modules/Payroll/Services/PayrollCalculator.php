@@ -443,7 +443,12 @@ final class PayrollCalculator
         return SalaryComponentFormulaCatalog::defaultPayrollTypeForCategory((string) ($item['category'] ?? ''));
     }
 
-    /** @param array<string,mixed> $paidTimeMetadata */
+    /**
+     * Revalidate correction provenance at the calculation boundary because this
+     * calculator can receive projected snapshots without the preview service.
+     *
+     * @param array<string,mixed> $paidTimeMetadata
+     */
     private function verifiedNetCorrectionMinutes(array $paidTimeMetadata): int
     {
         $daysByDate = [];

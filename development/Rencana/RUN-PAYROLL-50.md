@@ -1,6 +1,6 @@
 # Run instructions — Payroll issue #50
 
-**Status:** approved implementation ticket, implementation in progress
+**Status:** implementation and two-axis review complete; final Actions evidence pending
 **Ticket:** [#50 — Catat koreksi menit kerja terjadwal berbukti](https://github.com/nkurnia1031/03-koperasiv2/issues/50)
 **Parent contract:** #48, updated 2026-11-27. It supersedes any conflicting older payroll test plan.
 
@@ -56,7 +56,12 @@ Allow Payroll Admin to record an evidenced signed-minute correction for a schedu
 - A submitted, in-progress, or approved payroll request blocks explicit recalculation until that request is resolved; the same period lock serializes recalculation against approval submission.
 - Approval alone does not alter a payroll snapshot. Only explicit same-period recalculation creates a new immutable revision. Previous revisions stay unchanged, and the source trace identifies the correction and its evidence references.
 - Add unit tests for validation, permissions, work-date support, self-decision, rejection, audit context, idempotent/stale decisions, source immutability, over-target scheduled minutes, revision-only application, and snapshot stability.
-- After static checks and Graphify update, run Standards and Spec review. Fix findings and re-run static checks before moving to #51.
+- Standards and Spec review are complete. The only advisory smell and its defense-in-depth rationale are recorded below; static checks were rerun after documenting the boundary.
+
+**Review result:** Spec PASS. Standards PASS for documented standards. The reviewer noted an
+optional overlap between preview validation and calculator snapshot validation; this is retained
+as defense in depth because the calculator can be called without the preview service, and that
+boundary is now documented beside `verifiedNetCorrectionMinutes()`.
 
 ## Verification and environment
 
