@@ -203,6 +203,102 @@ final class PayrollPaymentServiceTest extends TestCase
         self::assertCount(3, $page['rows']);
     }
 
+    public function testAdditionalPaymentSettlesOnlyTheRemainingDifferenceAndReplayIsIdempotent(): void
+    {
+        $store = new PayrollPaymentTestStore();
+        $store->slipNet = '2700.00';
+        $store->payments[] = [
+            'id' => 9,
+            'period_id' => 3,
+            'employee_id' => 11,
+            'amount' => '2500.00',
+            'idempotency_key' => str_repeat('a', 64),
+        ];
+        $proofs = new PayrollPaymentTestProofStorage();
+        $service = $this->service($store, $proofs);
+        $input = $this->settlementInput('additional_payment', '150.00', str_repeat('d', 64));
+
+        $result = $service->recordSettlement(7, 3, 55, $input, $this->proofUpload());
+        $retry = $service->recordSettlement(7, 3, 55, $input, $this->proofUpload());
+
+        self::assertSame('additional_payment', $result['movement_type']);
+        self::assertSame('50.00', $result['remaining_difference']);
+        self::assertFalse($result['duplicate']);
+        self::assertTrue($retry['duplicate']);
+        self::assertCount(1, $store->settlementMovements);
+        self::assertSame('synthetic-proof-hash', $store->settlementMovements[0]['proof_sha256']);
+        self::assertSame(1, $proofs->storeCalls);
+        self::assertSame('hr.payroll.payment.additional_recorded', $store->auditEvents[0]['event_name']);
+    }
+
+    public function testRefundMustMatchAnExistingOverpaymentAndCannotExceedIt(): void
+    {
+        $store = new PayrollPaymentTestStore();
+        $store->slipNet = '2400.00';
+        $store->payments[] = [
+            'id' => 9,
+            'period_id' => 3,
+            'employee_id' => 11,
+            'amount' => '2500.00',
+            'idempotency_key' => str_repeat('a', 64),
+        ];
+        $proofs = new PayrollPaymentTestProofStorage();
+        $service = $this->service($store, $proofs);
+        $excessive = $this->settlementInput('refund', '100.01', str_repeat('e', 64));
+
+        try {
+            $service->recordSettlement(7, 3, 55, $excessive, $this->proofUpload());
+            self::fail('A refund cannot exceed the actual overpayment.');
+        } catch (HrValidationException $exception) {
+            self::assertArrayHasKey('amount', $exception->errors());
+        }
+        self::assertSame([], $store->settlementMovements);
+        self::assertSame(0, $proofs->storeCalls);
+
+        $valid = $this->settlementInput('refund', '60.00', str_repeat('f', 64));
+        $result = $service->recordSettlement(7, 3, 55, $valid, $this->proofUpload());
+        self::assertSame('-40.00', $result['remaining_difference']);
+        self::assertCount(1, $store->settlementMovements);
+    }
+
+    public function testFullRefundRemainsAvailableWhenTheNewApprovedNetIsZero(): void
+    {
+        $store = new PayrollPaymentTestStore();
+        $store->slipNet = '0.00';
+        $store->payments[] = [
+            'id' => 9,
+            'period_id' => 3,
+            'employee_id' => 11,
+            'amount' => '2500.00',
+            'idempotency_key' => str_repeat('a', 64),
+        ];
+        $service = $this->service($store, new PayrollPaymentTestProofStorage());
+
+        $result = $service->recordSettlement(7, 3, 55, $this->settlementInput('refund', '2500.00', str_repeat('1', 64)), $this->proofUpload());
+
+        self::assertSame('0.00', $result['remaining_difference']);
+        self::assertSame('refund', $store->settlementMovements[0]['movement_type']);
+    }
+
+    public function testSettlementRequiresRecordedBasePaymentAndBendaharaRole(): void
+    {
+        $store = new PayrollPaymentTestStore();
+        $proofs = new PayrollPaymentTestProofStorage();
+        $service = $this->service($store, $proofs);
+        try {
+            $service->recordSettlement(7, 3, 55, $this->settlementInput('additional_payment', '10.00', str_repeat('d', 64)), $this->proofUpload());
+            self::fail('Settlement must follow a recorded base payment or earlier settlement.');
+        } catch (HrConflictException $exception) {
+            self::assertStringContainsString('pembayaran dasar', $exception->getMessage());
+        }
+
+        $roles = new PayrollPaymentTestRoleGate();
+        $roles->roleCodes = ['payroll_admin'];
+        $denied = $this->service($store, $proofs, new PayrollPaymentTestPermissionGate(), $roles);
+        $this->expectException(HrAuthorizationException::class);
+        $denied->recordSettlement(7, 3, 55, $this->settlementInput('additional_payment', '10.00', str_repeat('c', 64)), $this->proofUpload());
+    }
+
     public function testSensitivePaymentViewerWithoutSensitivePermissionOrReadOnlyRoleIsDenied(): void
     {
         $permissions = new PayrollPaymentTestPermissionGate();
@@ -249,6 +345,18 @@ final class PayrollPaymentServiceTest extends TestCase
         ];
     }
 
+    /** @return array<string,string> */
+    private function settlementInput(string $type, string $amount, string $key): array
+    {
+        return [
+            'movement_type' => $type,
+            'amount' => $amount,
+            'actual_date' => '2026-11-27',
+            'transaction_reference' => 'UAT-SETTLEMENT-1',
+            'idempotency_key' => $key,
+        ];
+    }
+
     /** @return array<string,mixed> */
     private function proofUpload(): array
     {
@@ -266,6 +374,9 @@ final class PayrollPaymentTestStore implements PayrollPaymentStore
     public array $paymentStatuses = [];
     /** @var list<array<string,mixed>> */
     public array $auditEvents = [];
+    /** @var list<array<string,mixed>> */
+    public array $settlementMovements = [];
+    public string $slipNet = '2500.00';
 
     public function periods(): array
     {
@@ -290,7 +401,7 @@ final class PayrollPaymentTestStore implements PayrollPaymentStore
     public function currentFinalizedSlip(int $periodId, int $slipId, bool $lock = false): ?object
     {
         return ($periodId === 3 && $slipId === 55)
-            ? (object) ['id' => 55, 'period_id' => 3, 'employee_id' => 11, 'finalization_id' => 17, 'revision_no' => 2, 'net' => '2500.00']
+            ? (object) ['id' => 55, 'period_id' => 3, 'employee_id' => 11, 'finalization_id' => 17, 'revision_no' => 3, 'net' => $this->slipNet]
             : null;
     }
 
@@ -327,11 +438,58 @@ final class PayrollPaymentTestStore implements PayrollPaymentStore
         return null;
     }
 
+    public function settlementMovementByIdempotencyKey(string $key): ?object
+    {
+        foreach ($this->settlementMovements as $movement) {
+            if ($movement['idempotency_key'] === $key) return (object) $movement;
+        }
+
+        return null;
+    }
+
+    public function settlementTotalsForPeriodEmployee(int $periodId, int $employeeId): ?object
+    {
+        $base = array_values(array_filter($this->payments, static fn(array $row): bool => (int) $row['period_id'] === $periodId && (int) $row['employee_id'] === $employeeId));
+        $movements = array_values(array_filter($this->settlementMovements, static fn(array $row): bool => (int) $row['period_id'] === $periodId && (int) $row['employee_id'] === $employeeId));
+
+        return (object) [
+            'base_paid_amount' => number_format(array_sum(array_map(static fn(array $row): float => (float) $row['amount'], $base)), 2, '.', ''),
+            'base_payment_count' => count($base),
+            'additional_paid_amount' => number_format(array_sum(array_map(static fn(array $row): float => $row['movement_type'] === 'additional_payment' ? (float) $row['amount'] : 0.0, $movements)), 2, '.', ''),
+            'refund_amount' => number_format(array_sum(array_map(static fn(array $row): float => $row['movement_type'] === 'refund' ? (float) $row['amount'] : 0.0, $movements)), 2, '.', ''),
+            'movement_count' => count($movements),
+        ];
+    }
+
+    public function settlementMovementsForPeriod(int $periodId, ?int $employeeId = null): array
+    {
+        $rows = array_values(array_filter($this->settlementMovements, static fn(array $row): bool => (int) $row['period_id'] === $periodId && ($employeeId === null || (int) $row['employee_id'] === $employeeId)));
+
+        return array_map(static fn(array $row): object => (object) $row, $rows);
+    }
+
+    public function settlementProof(int $movementId): ?object
+    {
+        foreach ($this->settlementMovements as $movement) {
+            if ((int) $movement['id'] === $movementId) return (object) $movement;
+        }
+
+        return null;
+    }
+
     public function createPaymentRecord(array $record): int
     {
         $record['id'] = count($this->payments) + 1;
         $this->payments[] = $record;
         return (int) $record['id'];
+    }
+
+    public function createSettlementMovement(array $movement): int
+    {
+        $movement['id'] = count($this->settlementMovements) + 1;
+        $this->settlementMovements[] = $movement;
+
+        return (int) $movement['id'];
     }
 
     public function savePaymentStatus(array $status): void

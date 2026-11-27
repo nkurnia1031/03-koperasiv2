@@ -2225,6 +2225,71 @@
             "module": "payroll"
         },
         {
+            "route": "HRD-Payroll-Payment-Proof",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::PaymentProof",
+            "methods": [
+                "GET"
+            ],
+            "response": "file",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.payment.view",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Payment-Record",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::RecordPayment",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.payment.record",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Payment-Settlement-Proof",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::PaymentSettlementProof",
+            "methods": [
+                "GET"
+            ],
+            "response": "file",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.payment.view",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Payment-Settlement-Record",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::RecordPaymentSettlement",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.payment.record",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Payments",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::PaymentsPage",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.payment.view",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
             "route": "HRD-Payroll-Period",
             "aliases": [],
             "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::CreatePeriod",
@@ -2468,6 +2533,19 @@
             "response": "json",
             "workspace": "hrd",
             "permission": "hrd.payroll.tax.manage",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Transfer-Export",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::TransferExport",
+            "methods": [
+                "GET"
+            ],
+            "response": "file",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.payment.export",
             "status": "migrated",
             "module": "payroll"
         },

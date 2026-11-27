@@ -20,7 +20,7 @@ final class PayrollRepository
                     period.code period_code,period.start_date,period.end_date,period.payment_date
              FROM hr_payroll_slips s
              JOIN hr_payroll_finalizations f ON f.id=s.finalization_id AND f.period_id=s.period_id
-             JOIN hr_payroll_periods period ON period.id=s.period_id AND period.status='finalized'
+             JOIN hr_payroll_periods period ON period.id=s.period_id
              JOIN hr_employees e ON e.id=s.employee_id AND e.deleted_at IS NULL
              WHERE e.idAnggota=? AND s.status='final'
                AND NOT EXISTS (
@@ -40,7 +40,7 @@ final class PayrollRepository
                     period.code period_code,period.start_date,period.end_date,period.payment_date,f.final_hash
              FROM hr_payroll_slips s
              JOIN hr_payroll_finalizations f ON f.id=s.finalization_id AND f.period_id=s.period_id
-             JOIN hr_payroll_periods period ON period.id=s.period_id AND period.status='finalized'
+             JOIN hr_payroll_periods period ON period.id=s.period_id
              JOIN hr_employees e ON e.id=s.employee_id AND e.deleted_at IS NULL
              WHERE e.idAnggota=? AND s.period_id=? AND s.status='final'
                AND NOT EXISTS (

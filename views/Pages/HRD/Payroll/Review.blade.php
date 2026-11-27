@@ -400,8 +400,8 @@
 @if(!empty($canAdjust))
 <div class="modal fade" id="adjustmentModal" tabindex="-1" role="dialog"><div class="modal-dialog modal-lg" role="document"><form class="modal-content" id="adjustmentForm"><div class="modal-header"><h5 class="modal-title">Adjustment payroll satu periode</h5><button class="close" type="button" data-dismiss="modal" aria-label="Tutup"><span>&times;</span></button></div><div class="modal-body">
     <input type="hidden" name="_hrd_csrf" value="{{ $csrf }}"><input type="hidden" name="period_id" id="adjustmentPeriod" value="{{ (int)($period->id ?? 0) }}">
-    <div class="form-row"><div class="form-group col-md-6"><label>karyawan</label><select class="form-control" name="employee_id" required>@foreach($rows as $row)<option value="{{ (int)$row['payroll']->employee_id }}">{{ $row['payroll']->employee_name ?? ('Employee #'.$row['payroll']->employee_id) }}</option>@endforeach</select></div><div class="form-group col-md-6"><label>Jenis</label><select class="form-control" name="adjustment_type" id="adjustmentType" required><option value="bonus">bonus one-off</option><option value="allowance_one_off">Tunjangan one-off</option><option value="deduction">Potongan</option><option value="overtime_correction">koreksi lembur</option><option value="claim_correction">koreksi Klaim</option><option value="statutory_recalculation">Hitung Ulang Statutory</option><option value="post_final_correction">koreksi pasca-final / carry-forward</option></select></div></div>
-    <div id="postFinalFields" class="border rounded p-2 mb-3 d-none"><div class="small text-info mb-2"><strong>koreksi pasca-final</strong> diposting ke Periode carry-forward dan merujuk Slip final; payroll final tidak diubah.</div><div class="form-row"><div class="form-group col-md-6 mb-2"><label>Periode carry-forward</label><select class="form-control" name="target_period_id" id="targetPeriod">@foreach(($periods ?? []) as $target)<option value="{{ (int)$target->id }}">{{ $target->code }} · {{ $target->status }}</option>@endforeach</select></div><div class="form-group col-md-6 mb-2"><label>payroll/Slip final Sumber</label><select class="form-control" name="reference_payroll_id" id="referencePayroll">@foreach($rows as $row)<option value="{{ (int)$row['payroll']->id }}" data-employee-id="{{ (int)$row['payroll']->employee_id }}">{{ $row['payroll']->employee_name ?? ('Employee #'.$row['payroll']->employee_id) }} · #{{ (int)$row['payroll']->id }} · {{ $row['payroll']->status }}</option>@endforeach</select></div></div></div>
+    <div class="form-row"><div class="form-group col-md-6"><label>karyawan</label><select class="form-control" name="employee_id" required>@foreach($rows as $row)<option value="{{ (int)$row['payroll']->employee_id }}">{{ $row['payroll']->employee_name ?? ('Employee #'.$row['payroll']->employee_id) }}</option>@endforeach</select></div><div class="form-group col-md-6"><label>Jenis</label><select class="form-control" name="adjustment_type" id="adjustmentType" required>@if((string)($period->status ?? '') === 'finalized')<option value="post_final_correction" selected>Koreksi revisi final periode ini</option>@else<option value="bonus">bonus one-off</option><option value="allowance_one_off">Tunjangan one-off</option><option value="deduction">Potongan</option><option value="overtime_correction">koreksi lembur</option><option value="claim_correction">koreksi Klaim</option><option value="statutory_recalculation">Hitung Ulang Statutory</option><option value="post_final_correction">Koreksi revisi final periode ini</option>@endif</select></div></div>
+    <div id="postFinalFields" class="border rounded p-2 mb-3 d-none"><div class="small text-info mb-2"><strong>Koreksi revisi final</strong> membuka draft revisi pada periode ini. Slip final lama tetap tersimpan dan terlihat sampai revisi baru disetujui.</div><div class="form-row"><div class="form-group col-md-6 mb-2"><label for="referencePayroll">Slip final yang dirujuk</label><select class="form-control" name="reference_payroll_id" id="referencePayroll" disabled>@foreach($rows as $row)<option value="{{ (int)$row['payroll']->id }}" data-employee-id="{{ (int)$row['payroll']->employee_id }}">{{ $row['payroll']->employee_name ?? ('Employee #'.$row['payroll']->employee_id) }} · #{{ (int)$row['payroll']->id }} · {{ $row['payroll']->status }}</option>@endforeach</select></div></div></div>
     <div class="form-group" id="adjustmentComponentField">
         <label for="adjustmentComponent">Komponen katalog</label>
         <select class="form-control" name="component_id" id="adjustmentComponent">
@@ -427,7 +427,7 @@
     </div>
     <div class="form-group"><label for="adjustmentDescription">Keterangan adjustment</label><textarea class="form-control" name="description" id="adjustmentDescription" rows="2" maxlength="1000"></textarea><small class="form-text text-muted">Keterangan ini tampil bersama nama komponen pada slip.</small></div>
     <div class="form-group"><label for="adjustmentEvidence">Referensi bukti</label><input id="adjustmentEvidence" class="form-control" name="evidence_reference" maxlength="255" required placeholder="Nomor dokumen / referensi berizin"></div>
-    <div class="form-group"><label for="adjustmentSource">Referensi sumber</label><input id="adjustmentSource" class="form-control" name="source_reference" maxlength="255" placeholder="Attendance / lembur / settlement / payroll"></div>
+    <div class="form-group"><label for="adjustmentSource">Referensi sumber</label><input id="adjustmentSource" class="form-control" name="source_reference" maxlength="255" placeholder="Attendance / lembur / settlement / payroll"><small class="form-text text-muted">Wajib untuk koreksi revisi final agar selisih dapat ditelusuri.</small></div>
     <div class="form-group"><label for="adjustmentReason">Alasan</label><textarea class="form-control" name="reason" id="adjustmentReason" rows="3" maxlength="4000" required></textarea></div>
     <p class="small text-muted mb-0">Adjustment satu periode masuk ledger audit tanpa mengubah assignment berulang. Snapshot baru dibuat hanya setelah hitung ulang eksplisit.</p></div><div class="modal-footer"><button class="btn btn-light" type="button" data-dismiss="modal">Batal</button><button class="btn btn-info" type="submit">Simpan adjustment</button></div></form></div></div>
 @endif
@@ -675,10 +675,10 @@
     const treatmentField = document.getElementById('adjustmentTreatmentField');
     const treatment = document.getElementById('adjustmentTreatment');
     const description = document.getElementById('adjustmentDescription');
-    const target = document.getElementById('targetPeriod');
     const period = document.getElementById('adjustmentPeriod');
     const reference = document.getElementById('referencePayroll');
     const employee = document.querySelector('#adjustmentForm [name="employee_id"]');
+    const sourceReference = document.getElementById('adjustmentSource');
     if (!type) return;
     const basePeriod = period ? period.value : '';
     const componentTypes = ['bonus', 'allowance_one_off', 'other_earning', 'deduction'];
@@ -697,14 +697,32 @@
             treatment.required = onePeriod;
         }
         if (description) description.required = onePeriod;
-        if (period) period.value = postFinal && target ? target.value : basePeriod;
+        if (period) period.value = basePeriod;
+        if (reference) {
+            reference.disabled = !postFinal;
+            reference.required = postFinal;
+        }
+        if (sourceReference) sourceReference.required = postFinal;
         if (postFinal && reference && employee) {
-            const option = reference.options[reference.selectedIndex];
-            if (option && option.dataset.employeeId) employee.value = option.dataset.employeeId;
+            const matchingOption = Array.from(reference.options).find(function (option) {
+                return option.dataset.employeeId === employee.value;
+            });
+            if (matchingOption) reference.value = matchingOption.value;
         }
     };
+    if (reference && employee) {
+        reference.addEventListener('change', function () {
+            const option = reference.options[reference.selectedIndex];
+            if (option && option.dataset.employeeId) employee.value = option.dataset.employeeId;
+        });
+        employee.addEventListener('change', function () {
+            const matchingOption = Array.from(reference.options).find(function (option) {
+                return option.dataset.employeeId === employee.value;
+            });
+            if (matchingOption) reference.value = matchingOption.value;
+        });
+    }
     type.addEventListener('change', sync);
-    if (target) target.addEventListener('change', sync);
     if (reference) reference.addEventListener('change', sync);
     sync();
 })();</script>

@@ -27,8 +27,20 @@ interface PayrollPaymentStore
 
     public function paymentProof(int $paymentRecordId): ?object;
 
+    public function settlementMovementByIdempotencyKey(string $key): ?object;
+
+    public function settlementTotalsForPeriodEmployee(int $periodId, int $employeeId): ?object;
+
+    /** @return list<object> */
+    public function settlementMovementsForPeriod(int $periodId, ?int $employeeId = null): array;
+
+    public function settlementProof(int $movementId): ?object;
+
     /** @param array<string,mixed> $record */
     public function createPaymentRecord(array $record): int;
+
+    /** @param array<string,mixed> $movement */
+    public function createSettlementMovement(array $movement): int;
 
     /** @param array<string,mixed> $status */
     public function savePaymentStatus(array $status): void;

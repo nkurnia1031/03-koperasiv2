@@ -129,7 +129,7 @@ final class RouteRegistry
         }
         $normalizedDefaultRoleCodes = [];
         foreach ($defaultRoleCodes as $roleCode) {
-            if (!is_string($roleCode) || preg_match('/^cooperative_[a-z0-9_]+$/', $roleCode) !== 1) {
+            if (!is_string($roleCode) || preg_match('/^[a-z][a-z0-9_]{0,63}$/D', $roleCode) !== 1) {
                 throw new InvalidArgumentException('Kode default role route tidak valid: ' . $name);
             }
             if (!in_array($roleCode, $normalizedDefaultRoleCodes, true)) {

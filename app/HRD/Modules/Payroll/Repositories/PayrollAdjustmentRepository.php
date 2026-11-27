@@ -314,11 +314,15 @@ final class PayrollAdjustmentRepository
                 'SELECT r.id, r.status
                  FROM hr_approval_requests r
                  WHERE r.entity_type=? AND r.entity_id=? AND r.status IN (?, ?, ?)
+                   AND (r.status<>? OR NOT EXISTS (
+                       SELECT 1 FROM hr_payroll_finalizations f WHERE f.approval_request_id=r.id
+                   ))
                  ORDER BY r.id DESC LIMIT 1',
                 'payroll_period',
                 $periodId,
                 'submitted',
                 'in_progress',
+                'approved',
                 'approved'
             ));
         } catch (\Throwable $exception) {
@@ -335,6 +339,19 @@ final class PayrollAdjustmentRepository
             'SELECT * FROM hr_payroll_finalizations WHERE period_id=? ORDER BY COALESCE(revision_no,0) DESC,id DESC LIMIT 1',
             $periodId
         ));
+    }
+
+    public function hasFinalizedSlipForPayroll(int $periodId, int $employeeId, int $payrollId): bool
+    {
+        return $this->first($this->connection->run(
+            "SELECT s.id FROM hr_payroll_slips s
+             JOIN hr_payroll_finalizations f ON f.id=s.finalization_id AND f.period_id=s.period_id
+             WHERE s.period_id=? AND s.employee_id=? AND s.payroll_id=? AND s.status='final'
+             LIMIT 1 FOR UPDATE",
+            $periodId,
+            $employeeId,
+            $payrollId
+        )) !== null;
     }
 
     /** @return list<object> */

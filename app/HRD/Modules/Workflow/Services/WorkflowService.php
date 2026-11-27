@@ -114,6 +114,17 @@ final class WorkflowService
             throw new HrConflictException('Revisi aktif harus menjadi percobaan kalkulasi terbaru sebelum dikirim untuk approval.');
         }
 
+        $latestFinalizationRows = $this->connection->run(
+            'SELECT id,calculation_run_id,revision_no FROM hr_payroll_finalizations WHERE period_id=? ORDER BY COALESCE(revision_no,0) DESC,id DESC LIMIT 1 FOR UPDATE',
+            $periodId
+        ) ?: [];
+        $latestFinalization = $latestFinalizationRows[0] ?? null;
+        if (is_object($latestFinalization)
+            && ((int) ($activeRun->revision_no ?? 0) <= (int) ($latestFinalization->revision_no ?? 0)
+                || (int) ($latestFinalization->calculation_run_id ?? 0) === $activeRunId)) {
+            throw new HrConflictException('Payroll final yang sudah ada memerlukan hitung ulang eksplisit sebelum revisi baru diajukan.');
+        }
+
         $runEmployees = $this->connection->run(
             'SELECT payroll_id,employee_id,status,input_payload,input_hash,source_hash FROM hr_payroll_calculation_run_employees WHERE run_id=? ORDER BY employee_id FOR UPDATE',
             $activeRunId

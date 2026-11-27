@@ -179,6 +179,23 @@ final class PayrollController extends HrdController
         );
         return (new JsonResponder())->success($result,$result['payment_status']==='paid'?'Pembayaran payroll berhasil dicatat.':'Status belum dibayar berhasil dicatat.');
     }
+    public function RecordPaymentSettlement(mixed $request=null,mixed $session=null,mixed $blade=null):array
+    {
+        $input=$this->input($request);
+        $result=$this->paymentService()->recordSettlement(
+            $this->actorId($session),
+            (int)($input['period_id']??0),
+            (int)($input['slip_id']??0),
+            $input,
+            is_array($_FILES['proof']??null)?$_FILES['proof']:[]
+        );
+        $message=!empty($result['duplicate'])
+            ? 'Settlement ini sudah tercatat sebelumnya; tidak ada transaksi baru.'
+            : ((($result['movement_type']??'')==='refund')
+                ? 'Pengembalian selisih payroll berhasil dicatat.'
+                : 'Pembayaran tambahan payroll berhasil dicatat.');
+        return (new JsonResponder())->success($result,$message);
+    }
     public function TransferExport(mixed $request=null,mixed $session=null,mixed $blade=null):\app\HRD\Http\HrdResponse
     {
         $result=$this->paymentService()->export(
@@ -191,6 +208,11 @@ final class PayrollController extends HrdController
     public function PaymentProof(mixed $request=null,mixed $session=null,mixed $blade=null):\app\HRD\Http\HrdResponse
     {
         $result=$this->paymentService()->proof($this->actorId($session),(int)($this->value($request,'id')??0));
+        return \app\HRD\Http\HrdResponse::file($result['content'],$result['mime_type'],$result['filename']);
+    }
+    public function PaymentSettlementProof(mixed $request=null,mixed $session=null,mixed $blade=null):\app\HRD\Http\HrdResponse
+    {
+        $result=$this->paymentService()->settlementProof($this->actorId($session),(int)($this->value($request,'id')??0));
         return \app\HRD\Http\HrdResponse::file($result['content'],$result['mime_type'],$result['filename']);
     }
     public function ReviewPage(mixed $request=null,mixed $session=null,mixed $blade=null):\app\HRD\Http\HrdResponse

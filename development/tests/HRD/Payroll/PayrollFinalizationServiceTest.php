@@ -169,6 +169,29 @@ final class PayrollFinalizationServiceTest extends TestCase
         self::assertCount(1, $bonusDetails);
     }
 
+    public function testNewApprovedCalculationAppendsASecondImmutableFinalization(): void
+    {
+        $connection = new PayrollFinalizationAdjustedConnection();
+        $connection->previousFinalization = (object) [
+            'id' => 12,
+            'period_id' => 3,
+            'calculation_run_id' => 50,
+            'revision_no' => 1,
+            'final_hash' => str_repeat('a', 64),
+        ];
+        $this->captureApprovalBinding($connection);
+        $connection->inserts = [];
+        $service = $this->finalizationService($connection);
+
+        $result = $service->finalize(3, 9);
+
+        self::assertSame(2, $result['revision']);
+        self::assertCount(1, $connection->inserts['hr_payroll_finalizations']);
+        self::assertSame(51, $connection->inserts['hr_payroll_finalizations'][0]['data']['calculation_run_id']);
+        self::assertCount(1, $connection->inserts['hr_payroll_slips']);
+        self::assertNotContains('update:hr_payroll_finalizations', $connection->writes);
+    }
+
     private function captureApprovalBinding(PayrollFinalizationAdjustedConnection $connection): void
     {
         (new PayrollApprovalRevisionRepository($connection))->captureForRequest(
@@ -279,13 +302,14 @@ final class PayrollFinalizationExistingConnection
             return [(object) [
                 'id' => 3,
                 'status' => 'finalized',
+                'active_calculation_run_id' => 51,
                 'policy_id' => 1,
                 'policy_version' => 1,
                 'policy_config' => json_encode(['finalization_enabled' => false, 'production_enabled' => false], JSON_THROW_ON_ERROR),
             ]];
         }
         if (str_contains($sql, 'FROM hr_payroll_finalizations')) {
-            return [(object) ['id' => 12, 'final_hash' => 'existing-final-hash', 'revision_no' => 4]];
+            return [(object) ['id' => 12, 'final_hash' => 'existing-final-hash', 'revision_no' => 4, 'calculation_run_id' => 51]];
         }
         if (str_contains($sql, 'FROM hr_payroll_slips')) {
             return [(object) ['total' => 2]];
@@ -406,6 +430,7 @@ final class PayrollFinalizationAdjustedConnection
     public array $policyConfig = ['finalization_enabled' => true, 'production_enabled' => true];
     public bool $invalidSource = false;
     public string $ptkpStatus = '0';
+    public ?object $previousFinalization = null;
 
     private bool $transaction = false;
     private ?object $approvalBinding = null;
@@ -502,7 +527,8 @@ final class PayrollFinalizationAdjustedConnection
             ]];
         }
         if (str_contains($sql, 'FROM hr_payroll_finalizations')) {
-            return [];
+            if (str_contains($sql, 'calculation_run_id=?')) return [];
+            return $this->previousFinalization === null ? [] : [$this->previousFinalization];
         }
         if (str_contains($sql, 'FROM hr_approval_requests')) {
             return [(object) ['id' => 21, 'correlation_id' => 'approval-21']];

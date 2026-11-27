@@ -147,6 +147,27 @@ final class WorkflowServiceAuthorizationTest extends TestCase
         }
     }
 
+    public function testPayrollRevisionApprovalRequiresANewerRunThanTheLatestFinalization(): void
+    {
+        $connection = new WorkflowSubmitAuthorizationFakeConnection();
+        $connection->latestFinalization = (object) ['id' => 12, 'calculation_run_id' => 77, 'revision_no' => 4];
+        $service = $this->service($connection, new WorkflowInboxRoleGate(true));
+
+        try {
+            $service->submit('payroll_period', 4, 42);
+            self::fail('A finalized calculation run cannot be approved again as a new revision.');
+        } catch (HrConflictException $exception) {
+            self::assertStringContainsString('hitung ulang eksplisit', $exception->getMessage());
+            self::assertSame([], $connection->inserts);
+        }
+
+        $connection = new WorkflowSubmitAuthorizationFakeConnection();
+        $connection->latestFinalization = (object) ['id' => 12, 'calculation_run_id' => 76, 'revision_no' => 3];
+        $service = $this->service($connection, new WorkflowInboxRoleGate(true));
+        self::assertSame(77, $service->submit('payroll_period', 4, 42));
+        self::assertSame('hr_approval_requests', $connection->inserts[0]['table']);
+    }
+
     private function service(object $connection, RoleAuthorizationGate $roleGate): WorkflowService
     {
         return new WorkflowService(
@@ -190,13 +211,14 @@ final class WorkflowSubmitAuthorizationFakeConnection
     public bool $unrecalculatedPayrollCorrection = false;
     public bool $appliedPayrollCorrection = false;
     public bool $emptyPayrollRun = false;
+    public ?object $latestFinalization = null;
 
     private bool $transaction = false;
 
     public function __construct()
     {
         $this->payrollPeriod = (object) ['id' => 4, 'status' => 'review', 'active_calculation_run_id' => 77];
-        $this->payrollRun = (object) ['id' => 77, 'status' => 'complete'];
+        $this->payrollRun = (object) ['id' => 77, 'revision_no' => 4, 'status' => 'complete'];
     }
 
     public function beginTransaction(): void
@@ -238,6 +260,9 @@ final class WorkflowSubmitAuthorizationFakeConnection
         }
         if (str_contains($sql, 'FROM hr_payroll_calculation_runs')) {
             return [$this->payrollRun];
+        }
+        if (str_contains($sql, 'FROM hr_payroll_finalizations')) {
+            return $this->latestFinalization === null ? [] : [$this->latestFinalization];
         }
         if (str_contains($sql, 'FROM hr_payroll_calculation_run_employees')) {
             if ($this->emptyPayrollRun) {

@@ -24,6 +24,9 @@ final class PayrollPaymentContractTest extends TestCase
         self::assertSame('file', $registry->resolve('HRD-Payroll-Transfer-Export')['response']);
         self::assertSame('hrd.payroll.payment.export', $registry->resolve('HRD-Payroll-Transfer-Export')['permission']);
         self::assertSame('hrd.payroll.payment.view', $registry->resolve('HRD-Payroll-Payment-Proof')['permission']);
+        self::assertSame(['POST'], $registry->resolve('HRD-Payroll-Payment-Settlement-Record')['methods']);
+        self::assertSame('hrd.payroll.payment.record', $registry->resolve('HRD-Payroll-Payment-Settlement-Record')['permission']);
+        self::assertSame('hrd.payroll.payment.view', $registry->resolve('HRD-Payroll-Payment-Settlement-Proof')['permission']);
         self::assertSame('HRD-Payroll-Payments', $payroll['navigation'][5]['route']);
         self::assertContains('hrd.payroll.payment.record', $payroll['permissions']);
     }
@@ -52,6 +55,23 @@ final class PayrollPaymentContractTest extends TestCase
         self::assertStringContainsString("'selectedPeriod' => \$selected", $service);
         self::assertStringContainsString("'paidCount' => \$paidCount", $service);
         self::assertStringContainsString("'unpaidCount' => \$unpaidCount", $service);
+        self::assertStringContainsString("'settlementDueCount' => \$settlementDueCount", $service);
+        self::assertStringContainsString('data-settlement-form', $view);
         self::assertStringContainsString('$selectedPeriod = $selectedPeriod ?? $period ?? null;', $view);
+    }
+
+    public function testSamePeriodSettlementMigrationPreservesRevisionsAndEvidenceOnRollback(): void
+    {
+        $migration = file_get_contents(dirname(__DIR__, 4) . '/db/migrations/20261127060000_hr_payroll_same_period_revisions_and_settlements.php');
+        self::assertIsString($migration);
+        self::assertStringContainsString('uq_hr_payroll_finalization_period_revision', $migration);
+        self::assertStringContainsString('uq_hr_payroll_slip_finalization_payroll', $migration);
+        self::assertStringContainsString('idx_hr_payroll_slip_payroll (payroll_id)', $migration);
+        self::assertStringContainsString('CREATE TABLE IF NOT EXISTS hr_payroll_settlement_movements', $migration);
+        self::assertStringContainsString('movement_type VARCHAR(32)', $migration);
+        self::assertStringContainsString('proof_sha256 CHAR(64)', $migration);
+        self::assertStringContainsString('return $this->total($row) > 0;', $migration);
+        self::assertStringContainsString('Rollback settlement payroll ditolak', $migration);
+        self::assertStringContainsString('Rollback revisi payroll ditolak', $migration);
     }
 }

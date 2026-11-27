@@ -42,10 +42,12 @@ final class PayrollFinalizationService
             if ($period === null) {
                 throw new HrValidationException('Periode payroll tidak ditemukan.');
             }
-            $existing = $this->first($this->connection->run(
-                'SELECT id,final_hash,revision_no FROM hr_payroll_finalizations WHERE period_id=? LIMIT 1 FOR UPDATE',
-                $periodId
-            ));
+            $activeRunId = (int) ($period->active_calculation_run_id ?? 0);
+            $existing = $activeRunId > 0 ? $this->first($this->connection->run(
+                'SELECT id,final_hash,revision_no FROM hr_payroll_finalizations WHERE period_id=? AND calculation_run_id=? LIMIT 1 FOR UPDATE',
+                $periodId,
+                $activeRunId
+            )) : null;
             if ($existing !== null) {
                 $slips = $this->connection->run(
                     'SELECT COUNT(*) total FROM hr_payroll_slips WHERE finalization_id=?',
@@ -96,6 +98,12 @@ final class PayrollFinalizationService
             ) ?: [];
             if (!isset($latestRunRows[0]) || (int) ($latestRunRows[0]->id ?? 0) !== $runId) {
                 throw new HrConflictException('Revisi payroll yang disetujui bukan lagi revisi kalkulasi terbaru.');
+            }
+            $previousFinalization = $this->repository->finalizationForPeriod($periodId);
+            if ($previousFinalization !== null
+                && ((int) ($run->revision_no ?? 0) <= (int) ($previousFinalization->revision_no ?? 0)
+                    || (int) ($previousFinalization->calculation_run_id ?? 0) === $runId)) {
+                throw new HrConflictException('Finalisasi revisi baru memerlukan kalkulasi eksplisit setelah finalisasi terakhir.');
             }
             $runEmployees = $this->connection->run(
                 'SELECT payroll_id,employee_id,status,gross,deductions,net,input_hash,source_hash FROM hr_payroll_calculation_run_employees WHERE run_id=? ORDER BY employee_id FOR UPDATE',

@@ -45,7 +45,9 @@ final class PayrollAdjustmentService
             if ($period === null) {
                 throw new HrValidationException('Periode payroll tidak ditemukan.', ['period_id' => ['Pilih periode payroll yang valid.']]);
             }
-            if (!in_array((string) $period->status, self::MUTABLE_PERIOD_STATUSES, true)) {
+            $isPostFinalCorrection = $normalized['adjustment_type'] === 'post_final_correction';
+            if (!in_array((string) $period->status, self::MUTABLE_PERIOD_STATUSES, true)
+                && !($isPostFinalCorrection && (string) $period->status === 'finalized')) {
                 throw new HrConflictException('Periode payroll sudah disetujui atau dikunci. Penyesuaian harus memakai period baru.');
             }
 
@@ -74,12 +76,15 @@ final class PayrollAdjustmentService
             if ($referencePayroll !== null && (int) $referencePayroll->employee_id !== $normalized['employee_id']) {
                 throw new HrValidationException('Payroll referensi tidak sesuai dengan karyawan.', ['reference_payroll_id' => ['Gunakan payroll milik karyawan yang sama.']]);
             }
-            if ($normalized['adjustment_type'] === 'post_final_correction') {
-                if ($referencePayroll === null || !in_array((string) $referencePayroll->status, self::FINAL_PAYROLL_STATUSES, true)) {
-                    throw new HrConflictException('Koreksi setelah final harus memiliki payroll referensi yang sudah final.');
-                }
-                if ((int) $referencePayroll->period_id === (int) $period->id) {
-                    throw new HrConflictException('Koreksi setelah final harus diposting ke periode carry-forward yang berbeda.');
+            if ($isPostFinalCorrection) {
+                if ($referencePayroll === null
+                    || (int) $referencePayroll->period_id !== (int) $period->id
+                    || !$this->repository->hasFinalizedSlipForPayroll(
+                        (int) $period->id,
+                        $normalized['employee_id'],
+                        (int) $referencePayroll->id
+                    )) {
+                    throw new HrConflictException('Koreksi pasca-final harus merujuk slip final pegawai pada periode yang sama.');
                 }
             }
 
@@ -116,9 +121,14 @@ final class PayrollAdjustmentService
             $this->connection->insert('hr_payroll_adjustments', $record);
             $id = (int) $this->connection->lastInsertId();
             $this->event($id, 'created', $actorId, null, $status, null, $record, $normalized['reason'], $correlationId, $now);
-            $this->invalidatePendingApproval((int) $period->id, $actorId, 'Perubahan adjustment memerlukan review payroll ulang.');
+            if ((string) $period->status !== 'finalized') {
+                $preserveApproved = $this->repository->finalizationForPeriod((int) $period->id) !== null;
+                $this->invalidatePendingApproval((int) $period->id, $actorId, 'Perubahan adjustment memerlukan review payroll ulang.', $preserveApproved);
+            }
             if ((string) $period->status === 'approved') {
                 $this->reopenApprovedPeriod((int) $period->id, (int) ($period->version ?? 0), $actorId);
+            } elseif ((string) $period->status === 'finalized') {
+                $this->reopenFinalizedPeriod((int) $period->id, (int) ($period->version ?? 0), $actorId);
             }
 
             return $id;
@@ -197,7 +207,8 @@ final class PayrollAdjustmentService
                 (string) ($adjustment->correlation_id ?? $this->uuid()),
                 $now
             );
-            $this->invalidatePendingApproval((int) $period->id, $actorId, 'Perubahan adjustment memerlukan review ulang.');
+            $preserveApproved = $this->repository->finalizationForPeriod((int) $period->id) !== null;
+            $this->invalidatePendingApproval((int) $period->id, $actorId, 'Perubahan adjustment memerlukan review ulang.', $preserveApproved);
         });
     }
 
@@ -443,10 +454,11 @@ final class PayrollAdjustmentService
         }
     }
 
-    private function invalidatePendingApproval(int $periodId, int $actorId, string $reason): void
+    private function invalidatePendingApproval(int $periodId, int $actorId, string $reason, bool $preserveApproved = false): void
     {
+        $statuses = $preserveApproved ? "('submitted','in_progress')" : "('submitted','in_progress','approved')";
         $rows = $this->connection->run(
-            "SELECT id,correlation_id FROM hr_approval_requests WHERE entity_type='payroll_period' AND entity_id=? AND status IN ('submitted','in_progress','approved') ORDER BY id DESC LIMIT 1 FOR UPDATE",
+            "SELECT id,correlation_id FROM hr_approval_requests WHERE entity_type='payroll_period' AND entity_id=? AND status IN {$statuses} ORDER BY id DESC LIMIT 1 FOR UPDATE",
             $periodId
         ) ?: [];
         $request = $rows[0] ?? null;
@@ -503,6 +515,38 @@ final class PayrollAdjustmentService
             'correlation_id' => $this->uuid(),
             'before_payload' => json_encode(['status' => 'approved', 'version' => $version], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             'after_payload' => $payload,
+            'created_at' => $now,
+        ]);
+    }
+
+    private function reopenFinalizedPeriod(int $periodId, int $version, int $actorId): void
+    {
+        $now = date('Y-m-d H:i:s');
+        $latestFinalization = $this->repository->finalizationForPeriod($periodId);
+        $changed = $this->connection->update('hr_payroll_periods', [
+            'status' => 'draft',
+            'version' => $version + 1,
+        ], ['id' => $periodId, 'status' => 'finalized', 'version' => $version]);
+        if ((int) $changed !== 1) {
+            throw new HrConflictException('Periode payroll berubah bersamaan. Revisi pasca-final dibatalkan.');
+        }
+        $this->connection->update('hr_payrolls', ['status' => 'draft'], ['period_id' => $periodId]);
+        $before = ['status' => 'finalized', 'version' => $version];
+        $after = [
+            'status' => 'draft',
+            'finalization_id' => (int) ($latestFinalization->id ?? 0),
+            'revision' => (int) ($latestFinalization->revision_no ?? 0),
+            'actor_id' => $actorId,
+            'reason' => 'Koreksi periode sama membuka revisi baru; snapshot final sebelumnya tetap tersimpan.',
+        ];
+        $this->connection->insert('hr_audit_logs', [
+            'actor_id' => $actorId,
+            'event_name' => 'hr.payroll.period.reopened_for_revision',
+            'aggregate_type' => 'payroll_period',
+            'aggregate_id' => $periodId,
+            'correlation_id' => $this->uuid(),
+            'before_payload' => json_encode($before, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+            'after_payload' => json_encode($after, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
             'created_at' => $now,
         ]);
     }

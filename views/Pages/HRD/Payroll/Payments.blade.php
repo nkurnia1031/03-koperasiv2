@@ -6,6 +6,7 @@
     $selectedPeriod = $selectedPeriod ?? $period ?? null;
     $paidCount = (int)($paidCount ?? 0);
     $unpaidCount = (int)($unpaidCount ?? 0);
+    $settlementDueCount = (int)($settlementDueCount ?? 0);
 @endphp
 @extends('Layout.html')
 
@@ -13,9 +14,9 @@
 <div class="kj-page hrd-admin-page payroll-payments-page">
     <header class="d-flex flex-wrap justify-content-between align-items-start mb-4">
         <div class="pr-md-3">
-            <span class="text-uppercase text-info small font-weight-bold">Payroll final</span>
+            <span class="text-uppercase text-info small font-weight-bold">Payroll dan settlement</span>
             <h2 class="mb-1">Pembayaran payroll</h2>
-            <p class="text-muted mb-0">Lihat hasil transfer per pegawai, catat status pembayaran, dan buka bukti yang tersimpan.</p>
+            <p class="text-muted mb-0">Lihat slip final, pembayaran aktual, dan selesaikan selisih revisi pada periode yang sama.</p>
         </div>
         @if(!empty($canExport) && $selectedPeriod)
             <div class="d-flex flex-wrap mt-3 mt-md-0" aria-label="Ekspor transfer belum dibayar">
@@ -36,7 +37,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-end">
                 <form method="get" action="HRD-Payroll-Payments" class="form-row align-items-end mb-0">
                     <div class="form-group col-12 col-md-auto mb-2">
-                        <label for="paymentPeriod">Periode final</label>
+                        <label for="paymentPeriod">Periode dengan slip final</label>
                         <select class="form-control" name="period_id" id="paymentPeriod" required>
                             @foreach($periods as $payrollPeriod)
                                 <option value="{{ (int)$payrollPeriod->id }}" {{ (int)$payrollPeriod->id === (int)$periodId ? 'selected' : '' }}>
@@ -55,6 +56,10 @@
                         <span class="ml-2">{{ (int)($selectedPeriod->slip_count ?? count($rows)) }} slip</span>
                         <span class="ml-2">{{ $paidCount }} dibayar</span>
                         <span class="ml-2">{{ $unpaidCount }} belum dibayar</span>
+                        <span class="ml-2">{{ $settlementDueCount }} selisih perlu diselesaikan</span>
+                        <span class="badge badge-{{ (string)($selectedPeriod->status ?? '') === 'finalized' ? 'success' : 'warning' }} ml-2">
+                            {{ (string)($selectedPeriod->status ?? '') === 'finalized' ? 'Revisi final aktif' : 'Revisi sedang diproses' }}
+                        </span>
                     </div>
                 @endif
             </div>
@@ -71,7 +76,7 @@
     @else
         <div class="card border-0 shadow-sm">
             <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center">
-                <div><h3 class="h5 mb-1">Status transfer per pegawai</h3><p class="small text-muted mb-0">Nominal bersumber dari net slip final. Pembayaran yang sudah dicatat tidak dapat diposting ulang.</p></div>
+                <div><h3 class="h5 mb-1">Pembayaran dan selisih per pegawai</h3><p class="small text-muted mb-0">Revisi payroll dan settlement tersimpan sebagai riwayat terpisah.</p></div>
                 <span class="badge badge-light mt-2 mt-md-0">Revisi {{ (int)($selectedPeriod->revision_no ?? 0) }}</span>
             </div>
             <div class="table-responsive">
@@ -81,6 +86,7 @@
                         <th scope="col">Pegawai</th>
                         <th scope="col">Net slip</th>
                         <th scope="col">Status</th>
+                        <th scope="col">Settlement &amp; riwayat</th>
                         <th scope="col">Tanggal transfer</th>
                         <th scope="col">Referensi</th>
                         <th scope="col">Bukti</th>
@@ -91,12 +97,44 @@
                         @php
                             $status = (string)($row->payment_status ?? 'unpaid');
                             $statusClass = $status === 'paid' ? 'success' : ($status === 'not_due' ? 'secondary' : 'warning');
+                            $settlementStatus = (string)($row->settlement_status ?? 'unpaid');
+                            $settlementDue = (float)($row->settlement_due_amount ?? 0);
+                            $periodFinalized = (string)($selectedPeriod->status ?? '') === 'finalized';
+                            $canSettle = !empty($canRecord) && $periodFinalized
+                                && (int)($row->base_payment_count ?? 0) > 0
+                                && in_array($settlementStatus, ['additional_due', 'refund_due'], true);
+                            $settlementLabel = $settlementStatus === 'additional_due' ? 'Tambahan harus dibayar'
+                                : ($settlementStatus === 'refund_due' ? 'Refund harus dikembalikan'
+                                : ($settlementStatus === 'settled' ? 'Selisih lunas'
+                                : ($settlementStatus === 'not_due' ? 'Tidak ada transfer' : 'Menunggu pembayaran dasar')));
                         @endphp
                         <tr data-payment-row data-slip-id="{{ (int)$row->slip_id }}">
                             <td><strong>{{ $row->employee_name ?: 'Pegawai' }}</strong><div class="small text-muted">{{ $row->employee_number ?: '—' }}</div></td>
                             <td class="text-nowrap">Rp {{ number_format((float)$row->net, 2, ',', '.') }}</td>
                             <td data-payment-status><span class="badge badge-{{ $statusClass }}">{{ $status === 'paid' ? 'Sudah dibayar' : ($status === 'not_due' ? 'Tidak ada transfer' : 'Belum dibayar') }}</span>
                                 @if($status === 'paid' && !empty($row->paid_revision) && (int)$row->paid_revision !== (int)$row->revision_no)<div class="small text-muted mt-1">Dibayar pada revisi {{ (int)$row->paid_revision }}</div>@endif
+                            </td>
+                            <td>
+                                <strong>{{ $settlementLabel }}</strong>
+                                @if($settlementStatus === 'additional_due' || $settlementStatus === 'refund_due')
+                                    <div class="small">Rp {{ number_format(abs($settlementDue), 2, ',', '.') }} tersisa</div>
+                                @else
+                                    <div class="small text-muted">Aktual dibayar Rp {{ number_format((float)($row->actual_net_paid ?? 0), 2, ',', '.') }}</div>
+                                @endif
+                                @if(!empty($row->settlement_movements))
+                                    <details class="small mt-2">
+                                        <summary>Riwayat {{ count($row->settlement_movements) }} transaksi</summary>
+                                        <ul class="pl-3 mb-0 mt-1">
+                                            @foreach($row->settlement_movements as $movement)
+                                                <li>
+                                                    {{ $movement->movement_type === 'refund' ? 'Refund' : 'Tambahan' }} Rp {{ number_format((float)$movement->amount, 2, ',', '.') }}
+                                                    · {{ $movement->actual_date }} · {{ $movement->transaction_reference }}
+                                                    @if(!empty($canViewProof))<a href="HRD-Payroll-Payment-Settlement-Proof?id={{ (int)$movement->id }}">Bukti</a>@endif
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    </details>
+                                @endif
                             </td>
                             <td>{{ $row->actual_payment_date ?: '—' }}</td>
                             <td class="text-break">{{ $row->transaction_reference ?: '—' }}</td>
@@ -109,10 +147,12 @@
                             </td>
                             @if(!empty($canRecord))
                                 <td class="payroll-payment-action">
-                                    @if($status === 'paid')
-                                        <span class="small text-muted">Tersimpan</span>
+                                    @if(!$periodFinalized)
+                                        <span class="small text-muted">Pencatatan ditahan sampai revisi terbaru difinalkan.</span>
+                                    @elseif($status === 'paid')
+                                        <span class="small text-muted d-block mb-2">Pembayaran dasar tersimpan.</span>
                                     @elseif($status === 'not_due')
-                                        <span class="small text-muted">Tidak perlu transfer</span>
+                                        <span class="small text-muted">Tidak perlu transfer.</span>
                                     @else
                                         <form class="payroll-payment-form" data-payment-form enctype="multipart/form-data" novalidate>
                                             <input type="hidden" name="_hrd_csrf" value="{{ $csrf }}">
@@ -135,6 +175,28 @@
                                             </div>
                                             <button class="btn btn-sm btn-primary" type="submit">Simpan status</button>
                                         </form>
+                                    @endif
+                                    @if($canSettle)
+                                        @php $movementType = $settlementDue > 0 ? 'additional_payment' : 'refund'; @endphp
+                                        <form class="payroll-payment-form mt-3 pt-3 border-top" data-payment-form data-settlement-form enctype="multipart/form-data" novalidate>
+                                            <input type="hidden" name="_hrd_csrf" value="{{ $csrf }}">
+                                            <input type="hidden" name="period_id" value="{{ (int)$periodId }}">
+                                            <input type="hidden" name="slip_id" value="{{ (int)$row->slip_id }}">
+                                            <input type="hidden" name="movement_type" value="{{ $movementType }}">
+                                            <input type="hidden" name="idempotency_key" value="{{ bin2hex(random_bytes(32)) }}">
+                                            <div class="small font-weight-bold mb-2">{{ $movementType === 'refund' ? 'Catat refund' : 'Catat pembayaran tambahan' }}</div>
+                                            <div class="form-group mb-2"><label for="settlementAmount{{ (int)$row->slip_id }}">Nominal aktual</label><input class="form-control form-control-sm" id="settlementAmount{{ (int)$row->slip_id }}" type="number" name="amount" min="0.01" max="{{ number_format(abs($settlementDue), 2, '.', '') }}" step="0.01" value="{{ number_format(abs($settlementDue), 2, '.', '') }}" required aria-describedby="settlementAmountHelp{{ (int)$row->slip_id }} settlementAmountError{{ (int)$row->slip_id }}"><small class="form-text text-muted" id="settlementAmountHelp{{ (int)$row->slip_id }}">Maksimal Rp {{ number_format(abs($settlementDue), 2, ',', '.') }}; transaksi parsial diperbolehkan.</small><div class="invalid-feedback" id="settlementAmountError{{ (int)$row->slip_id }}" data-error-for="amount"></div></div>
+                                            <div class="form-group mb-2"><label for="settlementDate{{ (int)$row->slip_id }}">Tanggal aktual</label><input class="form-control form-control-sm" id="settlementDate{{ (int)$row->slip_id }}" type="date" name="actual_date" max="{{ date('Y-m-d') }}" required aria-describedby="settlementDateError{{ (int)$row->slip_id }}"><div class="invalid-feedback" id="settlementDateError{{ (int)$row->slip_id }}" data-error-for="actual_date"></div></div>
+                                            <div class="form-group mb-2"><label for="settlementReference{{ (int)$row->slip_id }}">Referensi transaksi</label><input class="form-control form-control-sm" id="settlementReference{{ (int)$row->slip_id }}" type="text" name="transaction_reference" maxlength="120" required aria-describedby="settlementReferenceError{{ (int)$row->slip_id }}"><div class="invalid-feedback" id="settlementReferenceError{{ (int)$row->slip_id }}" data-error-for="transaction_reference"></div></div>
+                                            <div class="form-group mb-2"><label for="settlementProof{{ (int)$row->slip_id }}">Bukti pembayaran/refund</label><input class="form-control-file" id="settlementProof{{ (int)$row->slip_id }}" type="file" name="proof" accept="application/pdf,image/jpeg,image/png" required aria-describedby="settlementProofError{{ (int)$row->slip_id }}"><small class="form-text text-muted">PDF, JPG, atau PNG; maksimal 10 MB.</small><div class="invalid-feedback" id="settlementProofError{{ (int)$row->slip_id }}" data-error-for="proof"></div></div>
+                                            <button class="btn btn-sm btn-outline-primary" type="submit">{{ $movementType === 'refund' ? 'Simpan refund' : 'Simpan pembayaran tambahan' }}</button>
+                                        </form>
+                                    @elseif(!$periodFinalized)
+                                        <span class="small text-muted d-block mt-2">Slip final sebelumnya tetap dapat dibaca; settlement menunggu revisi baru.</span>
+                                    @elseif($settlementStatus === 'unpaid')
+                                        <span class="small text-muted d-block mt-2">Gunakan pembayaran dasar untuk nilai net revisi ini.</span>
+                                    @elseif($settlementStatus === 'settled' || $settlementStatus === 'not_due')
+                                        <span class="small text-muted d-block mt-2">Settlement periode ini sudah seimbang.</span>
                                     @endif
                                 </td>
                             @endif
@@ -200,14 +262,16 @@
         });
     }
     function updateFields(form) {
-        const paid = form.querySelector('[data-payment-state]').value === 'paid';
+        const state = form.querySelector('[data-payment-state]');
+        if (!state) return;
+        const paid = state.value === 'paid';
         const fields = form.querySelector('[data-paid-fields]');
         fields.classList.toggle('d-none', !paid);
         fields.querySelectorAll('[data-paid-required]').forEach(function (field) { field.required = paid; });
     }
     document.querySelectorAll('[data-payment-form]').forEach(function (form) {
         const state = form.querySelector('[data-payment-state]');
-        state.addEventListener('change', function () { updateFields(form); });
+        if (state) state.addEventListener('change', function () { updateFields(form); });
         form.querySelectorAll('[name]').forEach(function (field) {
             field.addEventListener('input', function () { clearFieldError(form, field.name); });
             field.addEventListener('change', function () { clearFieldError(form, field.name); });
@@ -227,7 +291,10 @@
             const body = new FormData(form);
             body.set('_hrd_csrf', csrf);
             try {
-                const response = await fetch('HRD-Payroll-Payment-Record', { method: 'POST', body: body, headers: { Accept: 'application/json' } });
+                const endpoint = form.hasAttribute('data-settlement-form')
+                    ? 'HRD-Payroll-Payment-Settlement-Record'
+                    : 'HRD-Payroll-Payment-Record';
+                const response = await fetch(endpoint, { method: 'POST', body: body, headers: { Accept: 'application/json' } });
                 const payload = await response.json().catch(function () { return null; });
                 if (!response.ok || !payload || payload.status !== true) {
                     if (payload && payload.errors) showFieldErrors(form, payload.errors);
