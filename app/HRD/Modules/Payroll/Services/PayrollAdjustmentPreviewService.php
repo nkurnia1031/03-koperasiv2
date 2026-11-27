@@ -73,7 +73,14 @@ final class PayrollAdjustmentPreviewService
      */
     public function previewPayroll(array $draftInput, array $policy, array $adjustments, object $payroll): array
     {
+        $calculator = $this->calculator ?? new PayrollCalculator();
+        $sourceValidation = $calculator->calculate($draftInput, $policy);
         $net = round((float) ($payroll->net ?? 0), 2);
+        $warnings = array_values(array_unique(array_merge(
+            $sourceValidation['warnings'] ?? [],
+            $net < 0 ? ['Net payroll negatif. Draft perlu dikoreksi sebelum finalisasi.'] : []
+        )));
+        $blockers = $sourceValidation['blockers'] ?? [];
 
         return $this->preview($draftInput, $policy, $adjustments, [
             'gross' => round((float) ($payroll->gross ?? 0), 2),
@@ -81,8 +88,9 @@ final class PayrollAdjustmentPreviewService
             'net' => $net,
             'employer_contributions' => 0.0,
             'details' => [],
-            'warnings' => $net < 0 ? ['Net payroll negatif. Draft perlu dikoreksi sebelum finalisasi.'] : [],
-            'can_finalize' => $net >= 0,
+            'warnings' => $warnings,
+            'blockers' => $blockers,
+            'can_finalize' => $net >= 0 && $warnings === [] && $blockers === [],
         ]);
     }
 

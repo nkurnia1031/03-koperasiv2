@@ -19,7 +19,7 @@ final class PayrollSlipOwnershipRepositoryTest extends TestCase
         self::assertCount(1, $connection->queries);
         self::assertStringContainsString('e.idAnggota=?', $connection->queries[0]['sql']);
         self::assertStringContainsString("s.status='final'", $connection->queries[0]['sql']);
-        self::assertStringContainsString("period.status='finalized'", $connection->queries[0]['sql']);
+        self::assertStringContainsString('JOIN hr_payroll_finalizations f ON f.id=s.finalization_id AND f.period_id=s.period_id', $connection->queries[0]['sql']);
         self::assertStringContainsString('NOT EXISTS', $connection->queries[0]['sql']);
         self::assertSame([123], $connection->queries[0]['params']);
     }

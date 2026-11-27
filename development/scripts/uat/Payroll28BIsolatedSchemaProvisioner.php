@@ -878,7 +878,7 @@ PATTERN;
         $targetFingerprint = $this->physicalSchemaFingerprint($target);
         if ($this->ciMode && getenv('GITHUB_ACTIONS') === 'true'
             && !hash_equals(Payroll28BProvisioningPolicy::EXPECTED_CI_TARGET_SCHEMA_FINGERPRINT, $targetFingerprint)) {
-            fwrite(STDERR, 'Payroll UAT CI migrated target schema fingerprint mismatch.' . PHP_EOL);
+            fwrite(STDERR, 'Payroll UAT CI migrated target schema fingerprint mismatch: ' . $targetFingerprint . PHP_EOL);
         }
         Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint($targetFingerprint, $this->ciMode, true);
         $expectedFingerprint = $this->ciMode

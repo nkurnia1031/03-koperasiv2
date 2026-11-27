@@ -218,7 +218,13 @@ final class WorkflowSubmitAuthorizationFakeConnection
     public function __construct()
     {
         $this->payrollPeriod = (object) ['id' => 4, 'status' => 'review', 'active_calculation_run_id' => 77];
-        $this->payrollRun = (object) ['id' => 77, 'revision_no' => 4, 'status' => 'complete'];
+        $this->payrollRun = (object) [
+            'id' => 77,
+            'revision_no' => 4,
+            'status' => 'complete',
+            'input_hash' => hash('sha256', 'run-input'),
+            'source_hash' => hash('sha256', 'run-source'),
+        ];
     }
 
     public function beginTransaction(): void
@@ -269,7 +275,11 @@ final class WorkflowSubmitAuthorizationFakeConnection
                 return [];
             }
             return [(object) [
+                'payroll_id' => 88,
                 'employee_id' => 7,
+                'status' => 'complete',
+                'input_hash' => hash('sha256', 'employee-input'),
+                'source_hash' => hash('sha256', 'employee-source'),
                 'input_payload' => json_encode(['payroll_adjustments' => [[
                     'id' => 89,
                     'adjustment_type' => 'paid_minutes_delta',

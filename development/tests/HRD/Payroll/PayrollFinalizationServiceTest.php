@@ -187,7 +187,7 @@ final class PayrollFinalizationServiceTest extends TestCase
 
         self::assertSame(2, $result['revision']);
         self::assertCount(1, $connection->inserts['hr_payroll_finalizations']);
-        self::assertSame(51, $connection->inserts['hr_payroll_finalizations'][0]['data']['calculation_run_id']);
+        self::assertSame(51, $connection->inserts['hr_payroll_finalizations'][0]['calculation_run_id']);
         self::assertCount(1, $connection->inserts['hr_payroll_slips']);
         self::assertNotContains('update:hr_payroll_finalizations', $connection->writes);
     }

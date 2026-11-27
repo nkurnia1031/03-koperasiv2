@@ -181,7 +181,7 @@
 
             @if($workTimeCorrections !== [])
                 <div class="table-responsive">
-                    <table class="table table-sm table-hover mb-0 correction-table">
+                    <table class="table table-sm table-hover mb-0 w-100 correction-table">
                         <thead class="thead-light"><tr><th>Tanggal / karyawan</th><th>Koreksi</th><th>Jadwal tersimpan</th><th>Konfirmasi / bukti</th><th>Status / aktor</th><th>Aksi</th></tr></thead>
                         <tbody>
                         @foreach($workTimeCorrections as $correction)

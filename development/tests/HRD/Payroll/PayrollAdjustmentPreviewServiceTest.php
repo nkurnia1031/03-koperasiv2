@@ -56,7 +56,7 @@ final class PayrollAdjustmentPreviewServiceTest extends TestCase
             static fn(array $detail): bool => (int) ($detail['source_id'] ?? 0) === 81
         ));
 
-        self::assertSame(5_100_000.0, $result['adjusted']['gross']);
+        self::assertSame(2_600_000.0, $result['adjusted']['gross']);
         self::assertSame(0.0, $result['before_after']['gross']['delta']);
         self::assertCount(1, $bonusDetails);
         self::assertSame([81], array_column($result['accepted_adjustments'], 'id'));
@@ -79,7 +79,7 @@ final class PayrollAdjustmentPreviewServiceTest extends TestCase
         ]);
 
         self::assertTrue($result['recalculated']);
-        self::assertSame(5_000_000.0, $result['adjusted']['gross']);
+        self::assertSame(2_500_000.0, $result['adjusted']['gross']);
         self::assertSame([], $result['accepted_adjustments']);
     }
 

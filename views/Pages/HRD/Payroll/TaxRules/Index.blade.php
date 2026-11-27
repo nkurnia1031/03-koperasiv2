@@ -58,7 +58,7 @@
                 <p class="small text-muted mb-0">Persetujuan membuat versi ini berlaku untuk payroll mulai tanggal yang dipilih. Revisi payroll yang sudah tersimpan tetap memakai snapshot lamanya; perhitungan ulang memakai versi terbaru.</p>
             </form>
             <div class="table-responsive mt-4">
-                <table class="table table-hover mb-0" id="taxVersionTable">
+                <table class="table table-hover mb-0 w-100" id="taxVersionTable">
                     <caption class="sr-only">Riwayat versi aturan pajak PPh21</caption>
                     <thead class="thead-light"><tr><th>Versi sumber</th><th>Berlaku mulai</th><th>Status</th><th>Bracket</th><th>Disetujui oleh</th><th>Waktu persetujuan</th><th>Aksi</th></tr></thead>
                     <tbody>

@@ -42,7 +42,7 @@ final class PayrollPaymentContractTest extends TestCase
         self::assertStringContainsString("'ketua' => ['hrd.payroll.payment.view']", $migration);
         self::assertStringContainsString("'auditor' => ['hrd.payroll.payment.view']", $migration);
         self::assertStringContainsString("'payroll_admin' => ['hrd.payroll.payment.view']", $migration);
-        self::assertStringContainsString("'bendahara' => array_keys($permissions)", $migration);
+        self::assertStringContainsString("'bendahara' => array_keys(\$permissions)", $migration);
         self::assertStringContainsString('Rollback pembayaran payroll ditolak', $migration);
     }
 

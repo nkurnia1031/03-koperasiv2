@@ -199,7 +199,10 @@ final class CooperativePublicRouteRegistryTest extends TestCase
                 self::assertSame([], $roles, $definition['route']);
             }
             foreach ($roles as $roleCode) {
-                self::assertMatchesRegularExpression('/^cooperative_[a-z0-9_]+$/', $roleCode, $definition['route']);
+                self::assertMatchesRegularExpression('/^[a-z][a-z0-9_]{0,63}$/D', $roleCode, $definition['route']);
+                if (($definition['workspace'] ?? '') === 'cooperative') {
+                    self::assertMatchesRegularExpression('/^cooperative_[a-z0-9_]+$/D', $roleCode, $definition['route']);
+                }
             }
         }
     }

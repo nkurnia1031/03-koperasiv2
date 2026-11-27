@@ -76,7 +76,10 @@ final class RouteRegistryTest extends TestCase
             self::assertIsArray($route['default_role_codes']);
             self::assertCount(count($route['default_role_codes']), array_unique($route['default_role_codes']));
             foreach ($route['default_role_codes'] as $roleCode) {
-                self::assertMatchesRegularExpression('/^cooperative_[a-z0-9_]+$/', $roleCode, $route['route']);
+                self::assertMatchesRegularExpression('/^[a-z][a-z0-9_]{0,63}$/D', $roleCode, $route['route']);
+                if ($route['workspace'] === 'cooperative') {
+                    self::assertMatchesRegularExpression('/^cooperative_[a-z0-9_]+$/D', $roleCode, $route['route']);
+                }
             }
         }
     }
@@ -84,7 +87,7 @@ final class RouteRegistryTest extends TestCase
     public function testInvalidBootstrapRoleCodeIsRejected(): void
     {
         $route = $this->route();
-        $route['default_role_codes'] = ['super_admin'];
+        $route['default_role_codes'] = ['super admin'];
 
         $this->expectException(InvalidArgumentException::class);
         new RouteRegistry([$route]);

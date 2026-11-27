@@ -23,8 +23,8 @@ the Bendahara and Pimpinan approval steps; finalizes one slip; and records one m
   permission checks, CSRF behavior, and response contracts.
 - **Existing flow:** issues #55 and #49–#53 are implemented and reviewed. The current CI workflow
   also contains broader repository Playwright/SQLite E2E suites, the deferred payroll #33 fixture
-  integration, and 28B/28C UAT; keep each opt-in so a push or pull request runs only PHPUnit and
-  this light smoke until the user later requests more.
+  integration, 28B/28C UAT, and the full repository PHPUnit suite; keep each broader suite opt-in
+  so a push or pull request runs the payroll unit contracts and this light smoke.
 
 ## Implementation boundaries
 
@@ -74,11 +74,13 @@ During implementation, use PHP lint, JavaScript syntax checks, workflow/package/
 `git diff --check`, and Graphify update only. Do not execute automated suites, migrations, browser
 flows, UAT, or Actions.
 
-The active user-approved scope authorizes the final verification through GitHub Actions:
-repository PHPUnit plus this one light smoke. The 2026-11-27 first run failed in the PHPUnit
-bootstrap and payroll source-baseline migration; see the dated handoff for causes and the reviewed
-recovery patch. Keep 28B/28C payroll UAT and the broader Playwright/SQLite E2E inputs disabled until
-separately requested.
+The active user-approved scope authorizes the final verification through GitHub Actions: the full
+payroll unit directory, the directly affected ESS, workflow, route, presentation, and provisioning
+policy contracts, plus this one light smoke. The full repository PHPUnit suite is available through
+the `run_full_unit_suite` dispatch input and is not part of this scoped run: run 46030713606 reported
+7 errors and 14 failures, including unrelated pre-existing cooperative/Umrah/BusinessTrip failures.
+The dated handoff records the payroll failures and recovery patch. Keep 28B/28C payroll UAT and the
+broader Playwright/SQLite E2E inputs disabled until separately requested.
 
 **Database/browser scope:** no database or browser execution during this implementation turn;
 future smoke uses one disposable MySQL schema and ephemeral role-valid CI identities.

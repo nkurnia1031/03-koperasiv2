@@ -80,7 +80,7 @@
                 <span class="badge badge-light mt-2 mt-md-0">Revisi {{ (int)($selectedPeriod->revision_no ?? 0) }}</span>
             </div>
             <div class="table-responsive">
-                <table class="table table-hover mb-0 payroll-payment-table">
+                <table class="table table-hover mb-0 w-100 payroll-payment-table">
                     <caption class="sr-only">Status pembayaran slip payroll periode {{ $selectedPeriod->code }}</caption>
                     <thead class="thead-light"><tr>
                         <th scope="col">Pegawai</th>

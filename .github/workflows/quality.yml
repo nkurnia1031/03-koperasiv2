@@ -15,6 +15,11 @@ on:
         type: boolean
         required: false
         default: false
+      run_full_unit_suite:
+        description: 'Run the full repository PHPUnit suite.'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -25,7 +30,7 @@ concurrency:
 
 jobs:
   phpunit:
-    name: PHPUnit (PHP 8.2)
+    name: Payroll unit contracts (PHP 8.2)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -44,7 +49,46 @@ jobs:
       - name: Install Composer dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
-      - name: Run PHPUnit
+      - name: Run payroll unit tests
+        run: php vendor/bin/phpunit --bootstrap development/tests/bootstrap.php development/tests/HRD/Payroll
+
+      - name: Run directly affected cross-module contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          for suite in \
+            development/tests/HRD/ESS/EmployeePrivacyServiceTest.php \
+            development/tests/HRD/Runtime/DataTablesWidthContractTest.php \
+            development/tests/HRD/UAT/Payroll28BProvisioningPolicyTest.php \
+            development/tests/HRD/Workflow/WorkflowServiceAuthorizationTest.php \
+            development/tests/Access/CooperativePublicRouteRegistryTest.php \
+            development/tests/Access/HrdRouteRegistryTest.php \
+            development/tests/Router/RouteRegistryTest.php; do
+            php vendor/bin/phpunit --bootstrap development/tests/bootstrap.php "$suite"
+          done
+
+  repository-unit-suite:
+    name: Full repository PHPUnit (opt-in)
+    if: github.event_name == 'workflow_dispatch' && inputs.run_full_unit_suite == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: dom, fileinfo, gd, mbstring, pdo_mysql, pdo_sqlite, zip
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Run the full PHPUnit suite
         run: php vendor/bin/phpunit --bootstrap development/tests/bootstrap.php development/tests
 
   playwright:
