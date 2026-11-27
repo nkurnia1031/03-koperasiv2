@@ -61,6 +61,26 @@ final class PaidMinutesResolverTest extends TestCase
         self::assertContains(33, $result['source_ids']);
     }
 
+    public function testAbsentPermissionAddsNoMinutesButKeepsWorkedAttendance(): void
+    {
+        $connection = new PaidMinutesResolverFakeConnection([
+            'attendance' => [
+                (object) ['attendance_id' => 8, 'work_date' => '2026-09-01', 'minutes' => 180],
+            ],
+            'permissions' => [
+                (object) ['id' => 35, 'permission_date' => '2026-09-01', 'kind' => 'absent'],
+            ],
+        ]);
+
+        $result = (new PaidMinutesResolver($connection))->resolve(21, '2026-09-01', '2026-09-01');
+
+        self::assertSame(180, $result['paid_minutes']);
+        self::assertSame(0, $result['sources']['permission']);
+        self::assertSame(180, $result['days'][0]['attendance_minutes']);
+        self::assertSame(0, $result['days'][0]['permission_minutes']);
+        self::assertContains(35, $result['source_ids']);
+    }
+
     public function testSickPermissionCoversTheUnworkedPartOfAScheduledDay(): void
     {
         $connection = new PaidMinutesResolverFakeConnection([
