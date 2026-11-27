@@ -46,6 +46,13 @@ try {
             $pageRequests[$controllerFailureMatch[1]]['controller_failures'][$controllerFailureMatch[2]] = true;
         }
         if (preg_match(
+            '/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) controller_failure_site=(composer_autoload|hrd_controller_constructor|salary_assignment_constructor|other_constructor|unknown)\s*$/',
+            $line,
+            $controllerFailureSiteMatch
+        ) === 1) {
+            $pageRequests[$controllerFailureSiteMatch[1]]['controller_failure_sites'][$controllerFailureSiteMatch[2]] = true;
+        }
+        if (preg_match(
             '/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) router_stage=(router_start|autoload_complete|scope_check_complete|index_start)\s*$/',
             $line,
             $routerMatch
@@ -143,6 +150,7 @@ try {
         $safeFailures = isset($request['failure_stages']) ? implode(', ', array_keys($request['failure_stages'])) : 'none';
         $safeAuthorizationFailures = isset($request['authorization_failures']) ? implode(', ', array_keys($request['authorization_failures'])) : 'none';
         $safeControllerFailures = isset($request['controller_failures']) ? implode(', ', array_keys($request['controller_failures'])) : 'none';
+        $safeControllerFailureSites = isset($request['controller_failure_sites']) ? implode(', ', array_keys($request['controller_failure_sites'])) : 'none';
         $safeLocations = isset($request['php_locations']) ? implode(', ', array_keys($request['php_locations'])) : 'none';
         $failureType = $guardClientError
             ? 'observed HTTP guard 4xx'
@@ -151,7 +159,7 @@ try {
         fwrite(STDOUT, 'Payroll UAT page diagnostic: ' . $failureType . ' on ' . $routeScope
             . '; router_stages=' . $safeRouterStages . '; index_stages=' . $safeIndexStages . '; page_stages=' . $safeStages
             . '; failure_stages=' . $safeFailures . '; authorization_failures=' . $safeAuthorizationFailures
-            . '; controller_failures=' . $safeControllerFailures
+            . '; controller_failures=' . $safeControllerFailures . '; controller_failure_sites=' . $safeControllerFailureSites
             . '; php_locations=' . $safeLocations . '.' . PHP_EOL);
     }
 } catch (Throwable) {

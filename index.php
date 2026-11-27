@@ -215,7 +215,29 @@ try {
             $exception instanceof \RuntimeException => 'runtime_exception',
             default => 'other_exception',
         };
+        $failureSite = 'unknown';
+        foreach ($exception->getTrace() as $frame) {
+            $frameClass = is_string($frame['class'] ?? null) ? $frame['class'] : '';
+            $frameFunction = is_string($frame['function'] ?? null) ? $frame['function'] : '';
+            if ($frameClass === 'Composer\\Autoload\\ClassLoader' && $frameFunction === 'loadClass') {
+                $failureSite = 'composer_autoload';
+                break;
+            }
+            if ($frameClass === 'app\\HRD\\Http\\HrdController' && $frameFunction === '__construct') {
+                $failureSite = 'hrd_controller_constructor';
+                break;
+            }
+            if ($frameClass === 'app\\HRD\\Modules\\Payroll\\Components\\Assignment\\Controllers\\SalaryAssignmentController'
+                && $frameFunction === '__construct') {
+                $failureSite = 'salary_assignment_constructor';
+                break;
+            }
+            if ($frameFunction === '__construct') {
+                $failureSite = 'other_constructor';
+            }
+        }
         error_log('[DEBUG-P28B-20261127] request_id=' . $requestId . ' controller_failure=' . $failureCategory);
+        error_log('[DEBUG-P28B-20261127] request_id=' . $requestId . ' controller_failure_site=' . $failureSite);
     }
     throw $exception;
 }
