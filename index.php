@@ -18,6 +18,7 @@ $recordPayrollUatDispatchStage = static function (string $stage) use ($payrollUa
         'guard_response_500',
         'guard_response_other',
         'controller_construction_start',
+        'controller_construction_failure',
         'controller_constructed',
         'hrd_handler_complete',
         'legacy_handler_complete',
@@ -188,7 +189,17 @@ if (is_object($Request)) {
 unset($_REQUEST['_hrd_csrf'], $_POST['_hrd_csrf']);
 
 $recordPayrollUatDispatchStage('controller_construction_start');
-$Controller = new $ctr;
+try {
+    $Controller = new $ctr;
+} catch (\Throwable $exception) {
+    $recordPayrollUatDispatchStage('controller_construction_failure');
+    $requestId = $_SERVER['PAYROLL_UAT_PAGE_DEBUG_REQUEST_ID'] ?? null;
+    app\HRD\Http\HrdRuntime::recordSafeUatExceptionLocation(
+        is_string($requestId) ? $requestId : null,
+        $exception
+    );
+    throw $exception;
+}
 $recordPayrollUatDispatchStage('controller_constructed');
 $komponen = 'views/Komponen';
 
