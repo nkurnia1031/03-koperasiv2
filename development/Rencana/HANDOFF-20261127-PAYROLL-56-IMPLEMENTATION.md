@@ -1,24 +1,28 @@
 # Handoff — Payroll #56 light smoke
 
 task: #56 — minimum payroll-to-payment light smoke
-status: PARTIAL
+status: PARTIAL — implementation reviewed; first Actions run failed; recovery patch reviewed, rerun pending
 scope: one synthetic employee and period in an isolated GitHub Actions MySQL schema; no local/shared/production database or browser execution.
-files_changed: `.github/workflows/quality.yml`, `development/package.json`, `development/playwright.payroll-smoke.config.js`, `development/tests/payroll-smoke/payroll-light-smoke.spec.js`, `development/scripts/uat/PreparePayroll56LightSmokeFixture.php`, `development/scripts/uat/create-payroll-ci-auth-states.cjs`, `development/scripts/uat/create-payroll-ci-credentials.cjs`, `development/Rencana/RUN-PAYROLL-56.md`, `development/Rencana/HANDOFF-20261127-PAYROLL-56-IMPLEMENTATION.md`.
-diff_stat: implementation is staged locally; no push or Actions run.
+files_changed: `.github/workflows/quality.yml`, `development/package.json`, `development/playwright.payroll-smoke.config.js`, `development/tests/payroll-smoke/payroll-light-smoke.spec.js`, `development/scripts/uat/PreparePayroll56LightSmokeFixture.php`, `development/scripts/uat/create-payroll-ci-auth-states.cjs`, `development/scripts/uat/create-payroll-ci-credentials.cjs`, `development/tests/Access/fixtures/hrd-route-role-policy.php`, `router/permissions.php`, `development/Rencana/RUN-PAYROLL-56.md`, `development/Rencana/HANDOFF-20261127-PAYROLL-56-IMPLEMENTATION.md`.
+diff_stat: original implementation pushed; reviewed CI recovery patch is local and awaiting commit/push.
 
 ## Verification
 
-- Static checks: PHP lint, Node syntax checks, package JSON parse, workflow YAML parse, and `git diff --cached --check` passed.
-- Automated tests: `NOT_RUN` per user instruction. PHPUnit, Playwright, E2E, UAT, migrations, and GitHub Actions were not executed.
-- Graphify query: `graphify query "issue 56 minimal payroll production workflow, isolated light smoke in GitHub Actions, source categories and IDs, approvals, finalization, employee slip, manual payment" --budget 1800` completed. Final `graphify update .` passed and rebuilt the graph (23,710 nodes; 49,645 edges). It warned that the optional SQL parser is unavailable and some files yielded no symbols.
-- Review: Standards PASS; Spec PASS against #48 and #56. Review fixes include strict disposable schema checks, exact single-period/employee/slip/approval/payment counts, source ID-to-day/category assertions, synthetic Pimpinan role identity, and masked payroll API data in test output.
+- Static checks on the recovery patch: PHP lint on both changed PHP files, route-policy/catalog overlap diagnostic, and `git diff --check` passed. No test suite was run locally.
+- First Actions verification: [run 46029061581](https://github.com/nkurnia1031/03-koperasiv2/actions/runs/46029061581), commit `105ee0b3befeeae2484029d81d30876378aa8d56`, conclusion `failure`.
+  - `PHPUnit (PHP 8.2)` failed at `Run PHPUnit`: `HRD route permission lacks an explicit role policy: hrd.payroll.tax.manage`.
+  - `Payroll` failed at `Create the synthetic payroll source baseline`: duplicate non-route permission `hrd.payroll.payment.view` with route `/router`.
+  - Playwright contracts, 28B→28C UAT, SQLite E2E, and #33 fixture integration were `skipped`.
+- Recovery: added explicit fixture role policies for six current tax/payment route permissions, matching route `default_role_codes` without the superadmin bypass; removed five route-owned permission entries from the supplemental non-route catalog. No route grant or workflow input changed.
+- Review: original #56 implementation review passed. Recovery patch review also passed Standards and Spec with no findings.
+- Graphify query completed; `graphify update .` exited 0. The optional SQL parser is unavailable and some files yielded no symbols.
 - Browser evidence: `NOT_RUN`; no manual browser or local Playwright session was opened. Future CI smoke uses generated role states, and screenshot/video/trace are disabled.
 
 ## Acceptance evidence still pending
 
-- `precondition`: deferred until the user authorizes final GitHub Actions verification.
+- `precondition`: Actions run 46029061581 used the pushed code and isolated CI resources; a recovery patch is awaiting commit and rerun.
 - `interaction`: automated smoke is authored for accepted attendance, approved prior-month overtime, annual leave, sick/unpaid permission, calculation, Bendahara and Ketua approval, finalization, employee slip, and Bendahara payment.
-- `response`, `feedback`, `state result`, `persistence`: `NOT_RUN`; Actions evidence is pending.
+- `response`, `feedback`, `state result`, `persistence`: `NOT_RUN`; the smoke failed before browser setup during source-baseline migration.
 - `negative path`: excluded from this light smoke; detailed invalid and denied cases remain for unit tests.
 - `screenshot`: none captured; CI diagnostics remain disabled.
 
@@ -28,5 +32,5 @@ diff_stat: implementation is staged locally; no push or Actions run.
 - The broader repository Playwright/SQLite E2E suites and the prior Payroll #33 fixture check and 28B/28C UAT jobs are opt-in through separate false-default workflow inputs. Normal push/PR verification runs PHPUnit and the single #56 smoke.
 - Issue #56 remains open until the required final Actions run is confirmed. Issue #54 remains the separate production release gate.
 
-next: after the user's later instruction, push the reviewed local commit to trigger unit tests and the single #56 smoke in GitHub Actions; inspect the run only when asked after completion. Keep the deferred UAT input false.
+next: commit and push the reviewed recovery patch; inspect the resulting Actions run for PHPUnit and the single #56 smoke. Keep all UAT/manual browser and broad E2E jobs disabled until the user explicitly asks for them. Leave #56 open until a passing CI run is confirmed; keep #54 fail-closed.
 agy: not used — temporary direct-execution policy.

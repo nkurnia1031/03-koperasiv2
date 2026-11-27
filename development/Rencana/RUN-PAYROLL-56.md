@@ -1,6 +1,6 @@
 # Run instructions — Payroll issue #56
 
-**Status:** approved; implementation and review complete, final Actions verification deferred by user
+**Status:** implementation and review complete; first Actions run failed; reviewed CI recovery patch awaits rerun
 **Ticket:** [#56 — Light E2E smoke untuk jalur minimum payroll sampai pembayaran](https://github.com/nkurnia1031/03-koperasiv2/issues/56)
 **Parent contract:** #48, updated 2026-11-27
 
@@ -74,11 +74,11 @@ During implementation, use PHP lint, JavaScript syntax checks, workflow/package/
 `git diff --check`, and Graphify update only. Do not execute automated suites, migrations, browser
 flows, UAT, or Actions.
 
-After implementation and review, retain the commit locally. Do not push or dispatch Actions until
-the user provides the later instruction. At that point the requested final verification is the
-repository unit suite and this one light smoke through GitHub Actions. The 28B/28C payroll UAT
-and the broader Playwright/SQLite E2E suites remain disabled unless separately requested through
-their explicit workflow-dispatch inputs.
+The active user-approved scope authorizes the final verification through GitHub Actions:
+repository PHPUnit plus this one light smoke. The 2026-11-27 first run failed in the PHPUnit
+bootstrap and payroll source-baseline migration; see the dated handoff for causes and the reviewed
+recovery patch. Keep 28B/28C payroll UAT and the broader Playwright/SQLite E2E inputs disabled until
+separately requested.
 
 **Database/browser scope:** no database or browser execution during this implementation turn;
 future smoke uses one disposable MySQL schema and ephemeral role-valid CI identities.
