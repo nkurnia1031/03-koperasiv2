@@ -10,6 +10,7 @@ use app\HRD\Contracts\HrValidationException;
 use app\HRD\Contracts\RoleAuthorizationGate;
 use app\HRD\Modules\Workflow\Contracts\ApprovalDecision;
 use app\HRD\Modules\Workflow\Repositories\WorkflowRepository;
+use app\HRD\Modules\Payroll\Repositories\PayrollApprovalRevisionRepository;
 use app\HRD\Support\TransactionManager;
 
 final class WorkflowService
@@ -36,8 +37,9 @@ final class WorkflowService
         $correlationId = $this->uuid();
         $now = date('Y-m-d H:i:s');
         return (int) $this->transactions->run(function () use ($definition, $entityType, $entityId, $requesterId, $correlationId, $now): int {
+            $payrollRevision = null;
             if ($entityType === 'payroll_period') {
-                $this->assertPayrollPeriodReadyForApproval($entityId);
+                $payrollRevision = $this->assertPayrollPeriodReadyForApproval($entityId);
                 if ($this->repository->pendingRequest($entityType, $entityId)) {
                     throw new HrConflictException('Pengajuan ini masih memiliki approval yang berjalan.');
                 }
@@ -49,6 +51,17 @@ final class WorkflowService
                 'submitted_at' => $now, 'correlation_id' => $correlationId,
             ]);
             $requestId = (int) $this->connection->lastInsertId();
+            if ($payrollRevision !== null) {
+                (new PayrollApprovalRevisionRepository($this->connection))->captureForRequest(
+                    $requestId,
+                    $entityId,
+                    $payrollRevision['run'],
+                    $payrollRevision['employees'],
+                    $payrollRevision['adjustments'],
+                    $requesterId,
+                    $now
+                );
+            }
             $payload = ['request_id' => $requestId, 'entity_type' => $entityType, 'entity_id' => $entityId, 'requester_id' => $requesterId];
             $this->audit($requesterId, 'hr.approval.submitted', $entityType, $entityId, $correlationId, null, $payload, $now);
             $this->outbox('hr.approval.submitted', $entityType, $entityId, $correlationId, $payload, $now);
@@ -57,7 +70,8 @@ final class WorkflowService
         });
     }
 
-    private function assertPayrollPeriodReadyForApproval(int $periodId): void
+    /** @return array{run:object,employees:list<object>,adjustments:list<object>} */
+    private function assertPayrollPeriodReadyForApproval(int $periodId): array
     {
         $periodRows = $this->connection->run(
             'SELECT id,status,active_calculation_run_id FROM hr_payroll_periods WHERE id=? LIMIT 1 FOR UPDATE',
@@ -83,7 +97,7 @@ final class WorkflowService
             throw new HrConflictException('Periode payroll memerlukan revisi kalkulasi aktif sebelum dikirim untuk approval.');
         }
         $runRows = $this->connection->run(
-            'SELECT id,status FROM hr_payroll_calculation_runs WHERE id=? AND period_id=? LIMIT 1 FOR UPDATE',
+            'SELECT id,period_id,revision_no,status,input_hash,source_hash FROM hr_payroll_calculation_runs WHERE id=? AND period_id=? LIMIT 1 FOR UPDATE',
             $activeRunId,
             $periodId
         ) ?: [];
@@ -92,12 +106,30 @@ final class WorkflowService
             throw new HrConflictException('Revisi payroll aktif harus berstatus lengkap sebelum dikirim untuk approval.');
         }
 
+        $latestRunRows = $this->connection->run(
+            'SELECT id FROM hr_payroll_calculation_runs WHERE period_id=? ORDER BY revision_no DESC,id DESC LIMIT 1 FOR UPDATE',
+            $periodId
+        ) ?: [];
+        if (!isset($latestRunRows[0]) || (int) ($latestRunRows[0]->id ?? 0) !== $activeRunId) {
+            throw new HrConflictException('Revisi aktif harus menjadi percobaan kalkulasi terbaru sebelum dikirim untuk approval.');
+        }
+
         $runEmployees = $this->connection->run(
-            'SELECT employee_id,input_payload FROM hr_payroll_calculation_run_employees WHERE run_id=?',
+            'SELECT payroll_id,employee_id,status,input_payload,input_hash,source_hash FROM hr_payroll_calculation_run_employees WHERE run_id=? ORDER BY employee_id FOR UPDATE',
             $activeRunId
         ) ?: [];
         if ($runEmployees === []) {
             throw new HrConflictException('Revisi payroll aktif belum memiliki snapshot karyawan untuk dikirim ke approval.');
+        }
+
+        $adjustments = $this->connection->run(
+            'SELECT * FROM hr_payroll_adjustments WHERE period_id=? ORDER BY id FOR UPDATE',
+            $periodId
+        ) ?: [];
+        foreach ($adjustments as $adjustment) {
+            if (!in_array((string) ($adjustment->status ?? ''), ['accepted', 'rejected', 'voided'], true)) {
+                throw new HrConflictException('Selesaikan semua adjustment payroll sebelum mengirim revisi untuk approval.');
+            }
         }
 
         $acceptedCorrections = $this->connection->run(
@@ -107,7 +139,7 @@ final class WorkflowService
             $periodId
         ) ?: [];
         if ($acceptedCorrections === []) {
-            return;
+            return ['run' => $activeRun, 'employees' => $runEmployees, 'adjustments' => $adjustments];
         }
         $appliedCorrectionIdsByEmployee = [];
         foreach ($runEmployees as $runEmployee) {
@@ -137,6 +169,8 @@ final class WorkflowService
                 throw new HrConflictException('Koreksi menit kerja yang diterima belum masuk ke revisi payroll aktif. Hitung ulang sebelum mengirim untuk approval.');
             }
         }
+
+        return ['run' => $activeRun, 'employees' => $runEmployees, 'adjustments' => $adjustments];
     }
 
     public function decide(int $requestId, int $actorId, string $decision, ?string $note = null): void
@@ -146,8 +180,25 @@ final class WorkflowService
         $note = trim((string) $note);
         if (in_array($decision, ['rejected', 'returned'], true) && $note === '') throw new HrValidationException('Catatan wajib diisi untuk keputusan ditolak atau dikembalikan.');
         $this->transactions->run(function () use ($requestId, $actorId, $decision, $note): void {
+            $unlockedRequest = $this->repository->request($requestId);
+            if (!$unlockedRequest) {
+                throw new HrConflictException('Approval sudah selesai atau tidak ditemukan.');
+            }
+            if ((string) $unlockedRequest->entity_type === 'payroll_period') {
+                $periodRows = $this->connection->run(
+                    'SELECT id FROM hr_payroll_periods WHERE id=? LIMIT 1 FOR UPDATE',
+                    (int) $unlockedRequest->entity_id
+                ) ?: [];
+                if (!isset($periodRows[0])) {
+                    throw new HrConflictException('Periode payroll untuk approval tidak ditemukan.');
+                }
+            }
             $request = $this->repository->request($requestId, true);
             if (!$request || !in_array($request->status, ['submitted', 'in_progress'], true)) throw new HrConflictException('Approval sudah selesai atau tidak ditemukan.');
+            if ((string) $request->entity_type !== (string) $unlockedRequest->entity_type
+                || (int) $request->entity_id !== (int) $unlockedRequest->entity_id) {
+                throw new HrConflictException('Entity approval berubah saat keputusan dimulai. Muat ulang lalu coba lagi.');
+            }
             if ((int) $request->requester_id === $actorId) throw new HrAuthorizationException('Pembuat pengajuan tidak boleh menyetujui pengajuannya sendiri.');
             if (!$this->roleAuthorization->allowsRole($actorId, (string) $request->approver_role_code)) throw new HrAuthorizationException('Anda tidak memiliki role untuk memutuskan langkah approval ini.');
 

@@ -53,6 +53,44 @@ final class WorkflowRenderTest extends TestCase
         self::assertStringNotContainsString($this->cacheDirectory, $html);
     }
 
+    public function testPayrollInboxLinksToRevisionReviewWithoutDirectDecisionActions(): void
+    {
+        $html = $this->renderInbox([(object) [
+            'id' => 21,
+            'entity_type' => 'payroll_period',
+            'entity_id' => 3,
+            'status' => 'in_progress',
+            'requester_id' => 9,
+            'requester_name' => 'Pemohon Uji',
+            'action_label' => 'Pimpinan',
+            'approver_role_code' => 'pimpinan',
+            'submitted_at' => '2026-11-27 10:00:00',
+        ]]);
+
+        self::assertStringContainsString('href="HRD-Payroll-Review?period_id=3"', $html);
+        self::assertStringContainsString('Review payroll', $html);
+        self::assertStringNotContainsString('data-id="21" data-decision="approved"', $html);
+        self::assertStringNotContainsString('data-id="21" data-decision="returned"', $html);
+    }
+
+    /** @param list<object> $inbox */
+    private function renderInbox(array $inbox): string
+    {
+        $blade = new BladeOne(dirname(__DIR__, 4) . DIRECTORY_SEPARATOR . 'views', $this->cacheDirectory, BladeOne::MODE_DEBUG);
+
+        return $blade->run('Pages.HRD.Workflow.Inbox', [
+            'inbox' => $inbox,
+            'notifications' => [],
+            'data' => ['judul' => 'Approval HRD', 'path' => 'Pages.HRD.Workflow.Inbox', 'link' => 'HRD-Approval', 'icon' => 'fa fa-check-circle', 'induk' => 'HRD', 'workspace' => 'hrd'],
+            'navigation' => [],
+            'activeRoute' => 'HRD-Approval',
+            'workspace' => 'hrd',
+            'availableWorkspaces' => [],
+            'Session' => [],
+            'Request' => null,
+        ]);
+    }
+
     private function removeDirectory(string $directory): void
     {
         if (!is_dir($directory)) return;

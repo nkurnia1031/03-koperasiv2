@@ -43,6 +43,46 @@ final class PayrollAdjustmentPreviewServiceTest extends TestCase
         self::assertTrue($result['adjusted']['can_finalize']);
     }
 
+    public function testPreviewRebuildsAcceptedAdjustmentAlreadyPresentInRunSnapshotExactlyOnce(): void
+    {
+        $input = $this->input();
+        $input['compensation_items'][] = $this->projectedBonus(81);
+        $input['payroll_adjustments'] = [['id' => 999, 'amount' => 900_000]];
+        $adjustment = $this->acceptedBonus(81);
+
+        $result = (new PayrollAdjustmentPreviewService())->preview($input, [], [$adjustment]);
+        $bonusDetails = array_values(array_filter(
+            $result['adjusted']['details'],
+            static fn(array $detail): bool => (int) ($detail['source_id'] ?? 0) === 81
+        ));
+
+        self::assertSame(5_100_000.0, $result['adjusted']['gross']);
+        self::assertSame(0.0, $result['before_after']['gross']['delta']);
+        self::assertCount(1, $bonusDetails);
+        self::assertSame([81], array_column($result['accepted_adjustments'], 'id'));
+    }
+
+    public function testPreviewRecalculatesAfterRemovingAdjustmentNoLongerAccepted(): void
+    {
+        $input = $this->input();
+        $input['compensation_items'][] = $this->projectedBonus(82);
+        $input['payroll_adjustments'] = [['id' => 82, 'amount' => 100_000]];
+
+        $result = (new PayrollAdjustmentPreviewService())->preview($input, [], [], [
+            'gross' => 5_100_000.0,
+            'deductions' => 0.0,
+            'net' => 5_100_000.0,
+            'employer_contributions' => 0.0,
+            'details' => [],
+            'warnings' => [],
+            'can_finalize' => true,
+        ]);
+
+        self::assertTrue($result['recalculated']);
+        self::assertSame(5_000_000.0, $result['adjusted']['gross']);
+        self::assertSame([], $result['accepted_adjustments']);
+    }
+
     public function testLegacyMinuteDeltaIsIgnoredAndNegativeNetBlocksFinalization(): void
     {
         $input = $this->inputWithPaidTime(9580, '2026-09-30', 420);
@@ -109,6 +149,38 @@ final class PayrollAdjustmentPreviewServiceTest extends TestCase
 
         self::assertSame(9600, $result['adjusted_paid_minutes']);
         self::assertFalse($result['accepted_adjustments'][0]['applied']);
+    }
+
+    public function testPreviewDoesNotApplyScheduledCorrectionTwiceWhenActiveRunAlreadyContainsIt(): void
+    {
+        $input = $this->inputWithPaidTime(4860, '2026-09-30', 480);
+        $dayIndex = array_key_last($input['quantity_sources']['paid_minutes']['source_metadata']['paid_time']['days']);
+        $input['quantity_sources']['paid_minutes']['source_metadata']['paid_time']['days'][$dayIndex]['scheduled_work_correction_ids'] = [72];
+        $input['quantity_sources']['paid_minutes']['source_metadata']['paid_time']['days'][$dayIndex]['scheduled_work_correction_minutes'] = 60;
+        $input['quantity_sources']['paid_minutes']['source_metadata']['paid_time']['days'][$dayIndex]['paid_minutes_before_corrections'] = 420;
+
+        $result = (new PayrollAdjustmentPreviewService())->preview($input, [], [
+            (object) [
+                'id' => 72,
+                'status' => 'accepted',
+                'adjustment_type' => 'paid_minutes_delta',
+                'minutes_delta' => 60,
+                'amount' => '0.00',
+                'direction' => 'earning',
+                'work_date' => '2026-09-30',
+                'schedule_assignment_id' => 17,
+                'schedule_id' => 19,
+                'scheduled_minutes' => 480,
+                'supervisor_confirmation_reference' => 'SUP-2026-09-30',
+                'evidence_reference' => 'ATT-2026-09-30',
+                'reason' => 'Koreksi ini sudah tercatat dalam revisi aktif.',
+            ],
+        ]);
+
+        self::assertSame(4860, $result['adjusted_paid_minutes']);
+        self::assertSame(0, $result['before_after']['paid_minutes']['delta']);
+        self::assertSame(4860, $result['adjusted']['formula_trace'][0]['quantity']);
+        self::assertTrue($result['accepted_adjustments'][0]['applied']);
     }
 
     public function testLegacyMinuteDeltaCannotUseVerifiedCorrectionCapacity(): void
@@ -439,6 +511,50 @@ final class PayrollAdjustmentPreviewServiceTest extends TestCase
             ]],
             'paid_minutes' => 4800,
             'paid_minutes_target' => 9600,
+        ];
+    }
+
+    /** @return array<string,mixed> */
+    private function projectedBonus(int $id): array
+    {
+        return [
+            'component_code' => 'bonus',
+            'component_name' => 'Bonus',
+            'category' => 'adjustment',
+            'type' => 'earning',
+            'amount' => 100_000,
+            'calculation_basis' => 'one_off',
+            'formula_type' => 'one_off_adjustment',
+            'treatment' => 'employee_earning',
+            'taxable' => 0,
+            'include_in_gross_up' => 0,
+            'source_type' => 'payroll_adjustment',
+            'source_id' => $id,
+            'adjustment_id' => $id,
+        ];
+    }
+
+    private function acceptedBonus(int $id): object
+    {
+        return (object) [
+            'id' => $id,
+            'status' => 'accepted',
+            'adjustment_type' => 'bonus',
+            'direction' => 'earning',
+            'amount' => '100000.00',
+            'reason' => 'Bonus periode ini.',
+            'description' => 'Bonus',
+            'component_snapshot' => json_encode([
+                'component_code' => 'bonus',
+                'component_name' => 'Bonus',
+                'component_type' => 'earning',
+                'category' => 'adjustment',
+                'taxable' => 0,
+                'include_in_gross_up' => 0,
+                'treatment' => 'employee_earning',
+                'calculation_basis' => 'one_off',
+                'formula_type' => 'one_off_adjustment',
+            ], JSON_THROW_ON_ERROR),
         ];
     }
 

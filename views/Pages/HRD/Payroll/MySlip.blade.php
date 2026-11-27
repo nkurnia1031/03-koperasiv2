@@ -10,7 +10,11 @@
         </div>
         <a class="btn btn-light mt-2" href="HRD-Payroll-My-Slips"><i class="fas fa-arrow-left mr-1" aria-hidden="true"></i>Riwayat slip</a>
     </div>
-    <div class="alert alert-success small"><strong>Final</strong> · difinalkan {{ $slip->finalized_at }} · referensi {{ substr((string) $slip->slip_hash, 0, 16) }}…</div>
+    <div class="alert alert-light border small" role="status">
+        <div><strong>Status slip:</strong> <span class="badge badge-success">Final@if(!empty($slip->final_revision)) · revisi #{{ (int) $slip->final_revision }}@endif</span> · difinalkan {{ $slip->finalized_at }}</div>
+        <div class="mt-1"><strong>Status transfer:</strong> <span class="badge badge-warning">Belum dicatat</span> · slip final tidak berarti transfer bank sudah dilakukan.</div>
+        <div class="text-muted mt-1">Referensi {{ substr((string) $slip->slip_hash, 0, 16) }}…</div>
+    </div>
 
     <section class="card shadow-sm border-0 mb-3" aria-labelledby="slipSummaryTitle">
         <div class="card-header bg-white"><h3 id="slipSummaryTitle" class="h5 mb-0">Ringkasan pembayaran</h3></div>

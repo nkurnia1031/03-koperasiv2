@@ -8,6 +8,7 @@ use app\DB;
 use app\HRD\Http\HrdController;
 use app\HRD\Modules\Payroll\Repositories\PayrollRepository;
 use app\HRD\Modules\Payroll\Repositories\PayrollAdjustmentRepository;
+use app\HRD\Modules\Payroll\Repositories\PayrollApprovalRevisionRepository;
 use app\HRD\Modules\Payroll\Services\PayrollAdjustmentService;
 use app\HRD\Modules\Payroll\Services\PayrollAdjustmentPreviewService;
 use app\HRD\Modules\Payroll\Services\PayrollWorkTimeCorrectionService;
@@ -109,7 +110,7 @@ final class PayrollController extends HrdController
     {
         $periodId=(int)$this->value($request,'period_id');
         $result=$this->finalization()->finalize($periodId,$this->actorId($session));
-        $this->audit($session,'hr.payroll.finalized',$periodId,null,['finalization_id'=>$result['finalization_id'],'slips'=>$result['slips'],'hash'=>$result['hash']]);
+        $this->audit($session,'hr.payroll.finalized',$periodId,null,['finalization_id'=>$result['finalization_id'],'revision'=>$result['revision'],'slips'=>$result['slips'],'hash'=>$result['hash']]);
 
         return (new JsonResponder())->success($result,'Payroll berhasil difinalkan dan slip immutable dibuat.');
     }
@@ -168,6 +169,10 @@ final class PayrollController extends HrdController
         unset($reviewRow);
         $presentation=$this->presentationService();
         $calculationRuns=$periodId>0?$presentation->calculationRunsForPeriod($periodId):[];
+        $approvalBinding=null;
+        if(!empty($review['approval']->id)) {
+            $approvalBinding=(new PayrollApprovalRevisionRepository(DB::con()))->forRequest((int)$review['approval']->id);
+        }
         $gate=new \app\HRD\Modules\Identity\Services\RbacPermissionGate(DB::con());
         $workTimeCorrections=$periodId>0?array_values(array_filter(
             $this->adjustments()->forPeriod($periodId),
@@ -176,6 +181,7 @@ final class PayrollController extends HrdController
         return $this->renderCustomPage($blade,$session,['title'=>'Review dan Penyesuaian Payroll','view'=>'Pages.HRD.Payroll.Review','route'=>'HRD-Payroll-Review','icon'=>'fa fa-clipboard-check'],[
             'periods'=>$periods,'review'=>$review,
             'calculationRuns'=>$calculationRuns,
+            'approvalBinding'=>$approvalBinding,
             'lateOvertimeCandidates'=>$periodId>0?$presentation->lateOvertimeCandidatesForPeriod($periodId):[],
             'workTimeCorrections'=>$workTimeCorrections,
             'canAdjust'=>$gate->allows($this->actorId($session),'hrd.payroll.adjustment.one_period.create'),

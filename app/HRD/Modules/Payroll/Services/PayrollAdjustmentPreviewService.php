@@ -30,7 +30,8 @@ final class PayrollAdjustmentPreviewService
         $projection = $this->projectInput($draftInput, $adjustments);
         $accepted = $projection['accepted_records'];
         $adjustedInput = $projection['input'];
-        $adjusted = $accepted === [] ? $draft : $calculator->calculate($adjustedInput, $policy);
+        $recalculated = $accepted !== [] || $projection['existing_adjustment_projection_removed'];
+        $adjusted = $recalculated ? $calculator->calculate($adjustedInput, $policy) : $draft;
         $warnings = array_values(array_unique(array_merge(
             $adjusted['warnings'],
             $this->clampWarnings(
@@ -55,6 +56,7 @@ final class PayrollAdjustmentPreviewService
             ],
             'accepted_adjustments' => $projection['accepted_adjustments'],
             'accepted_count' => $projection['accepted_count'],
+            'recalculated' => $recalculated,
             'adjusted_paid_minutes' => $projection['adjusted_paid_minutes'],
             'input_hash' => hash('sha256', json_encode([
                 'adjusted_input' => $adjustedInput,
@@ -62,6 +64,26 @@ final class PayrollAdjustmentPreviewService
                 'accepted_adjustments' => $projection['accepted_adjustments'],
             ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: ''),
         ];
+    }
+
+    /** @param array<string,mixed> $draftInput
+     *  @param array<string,mixed> $policy
+     *  @param list<object|array<string,mixed>> $adjustments
+     *  @return array<string,mixed>
+     */
+    public function previewPayroll(array $draftInput, array $policy, array $adjustments, object $payroll): array
+    {
+        $net = round((float) ($payroll->net ?? 0), 2);
+
+        return $this->preview($draftInput, $policy, $adjustments, [
+            'gross' => round((float) ($payroll->gross ?? 0), 2),
+            'deductions' => round((float) ($payroll->deductions ?? 0), 2),
+            'net' => $net,
+            'employer_contributions' => 0.0,
+            'details' => [],
+            'warnings' => $net < 0 ? ['Net payroll negatif. Draft perlu dikoreksi sebelum finalisasi.'] : [],
+            'can_finalize' => $net >= 0,
+        ]);
     }
 
     /** @param list<object|array<string,mixed>> $adjustments @return array<string,mixed> */
@@ -106,13 +128,19 @@ final class PayrollAdjustmentPreviewService
             $type = (string) self::value($adjustment, 'adjustment_type');
             $minutes = (int) self::value($adjustment, 'minutes_delta');
             $isCorrection = $type === 'paid_minutes_delta';
+            $correctionId = self::nullableInt(self::value($adjustment, 'id'));
             $workDate = (string) self::value($adjustment, 'work_date');
             $dayIndex = $dayIndexes[$workDate] ?? null;
             $day = $dayIndex !== null ? $paidTimeDays[$dayIndex] : null;
             $assignmentId = self::nullableInt(self::value($adjustment, 'schedule_assignment_id'));
             $scheduleId = self::nullableInt(self::value($adjustment, 'schedule_id'));
             $scheduledMinutes = self::nullableInt(self::value($adjustment, 'scheduled_minutes'));
-            $paidMinutesBefore = is_array($day) ? (int) ($day['paid_minutes'] ?? -1) : -1;
+            $sourcePaidMinutes = is_array($day) ? (int) ($day['paid_minutes'] ?? -1) : -1;
+            $dayCorrectionIds = is_array($day['scheduled_work_correction_ids'] ?? null)
+                ? array_map('intval', $day['scheduled_work_correction_ids'])
+                : [];
+            $alreadyApplied = $correctionId !== null && in_array($correctionId, $dayCorrectionIds, true);
+            $paidMinutesBefore = $sourcePaidMinutes - ($alreadyApplied ? $minutes : 0);
             $dayScheduledMinutes = is_array($day) ? (int) ($day['scheduled_minutes'] ?? 0) : 0;
             $dayAssignmentId = is_array($day) ? self::nullableInt($day['schedule_assignment_id'] ?? null) : null;
             $dayScheduleId = is_array($day) ? self::nullableInt($day['schedule_id'] ?? null) : null;
@@ -123,7 +151,7 @@ final class PayrollAdjustmentPreviewService
                 && $dayIndex !== null
                 && !isset($duplicateDates[$workDate])
                 && $this->dateWithinSource($workDate, $sourcePeriod, $sourceCutoff)
-                && (self::nullableInt(self::value($adjustment, 'id')) ?? 0) > 0
+                && ($correctionId ?? 0) > 0
                 && $assignmentId !== null && $assignmentId > 0
                 && $scheduleId !== null && $scheduleId > 0
                 && $dayAssignmentId === $assignmentId
@@ -150,11 +178,12 @@ final class PayrollAdjustmentPreviewService
                 } elseif (!$applyWorkTimeCorrections) {
                     $applied = false;
                 } else {
-                    $paidMinutesAfter = $paidMinutesBefore + $minutes;
+                    $paidMinutesAfter = $alreadyApplied ? $sourcePaidMinutes : $paidMinutesBefore + $minutes;
                     $paidTimeDays[$dayIndex]['paid_minutes_before_corrections'] ??= $paidMinutesBefore;
-                    $paidTimeDays[$dayIndex]['paid_minutes'] = $paidMinutesAfter;
-                    $paidTimeDays[$dayIndex]['scheduled_work_correction_minutes'] = (int) ($paidTimeDays[$dayIndex]['scheduled_work_correction_minutes'] ?? 0) + $minutes;
-                    $correctionId = self::nullableInt(self::value($adjustment, 'id'));
+                    if (!$alreadyApplied) {
+                        $paidTimeDays[$dayIndex]['paid_minutes'] = $paidMinutesAfter;
+                        $paidTimeDays[$dayIndex]['scheduled_work_correction_minutes'] = (int) ($paidTimeDays[$dayIndex]['scheduled_work_correction_minutes'] ?? 0) + $minutes;
+                    }
                     $dayCorrectionIds = is_array($paidTimeDays[$dayIndex]['scheduled_work_correction_ids'] ?? null)
                         ? $paidTimeDays[$dayIndex]['scheduled_work_correction_ids']
                         : [];
@@ -303,18 +332,24 @@ final class PayrollAdjustmentPreviewService
             )->toArray();
             $adjustedInput['quantity_sources'] = $quantitySources;
         }
-        if ($items !== []) {
-            $adjustedInput['compensation_items'] = array_merge(
-                is_array($adjustedInput['compensation_items'] ?? null) ? $adjustedInput['compensation_items'] : [],
-                $items
-            );
-        }
+        $compensationItems = is_array($adjustedInput['compensation_items'] ?? null)
+            ? $adjustedInput['compensation_items']
+            : [];
+        $baseCompensationItems = array_values(array_filter(
+            $compensationItems,
+            static fn(mixed $item): bool => !is_array($item)
+                || (string) ($item['source_type'] ?? '') !== 'payroll_adjustment'
+        ));
+        $existingAdjustmentProjectionRemoved = count($baseCompensationItems) !== count($compensationItems);
+        $adjustedInput['compensation_items'] = array_merge($baseCompensationItems, $items);
+        $adjustedInput['payroll_adjustments'] = $acceptedSummary;
 
         return [
             'input' => $adjustedInput,
             'accepted_records' => $accepted,
             'accepted_adjustments' => $acceptedSummary,
             'accepted_count' => count($acceptedSummary),
+            'existing_adjustment_projection_removed' => $existingAdjustmentProjectionRemoved,
             'original_paid_minutes' => $originalMinutes,
             'adjusted_paid_minutes' => $adjustedMinutes,
             'target_paid_minutes' => $targetMinutes,

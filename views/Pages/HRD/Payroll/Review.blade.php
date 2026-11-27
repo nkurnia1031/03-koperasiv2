@@ -9,6 +9,7 @@
     $calculationRuns = $calculationRuns ?? [];
     $activeRun = $calculationRuns['active'] ?? null;
     $latestRun = $calculationRuns['latest'] ?? null;
+    $approvalBinding = $approvalBinding ?? null;
     $activeEmployees = $calculationRuns['active_employees'] ?? [];
     $latestEmployees = $calculationRuns['latest_employees'] ?? [];
     $lateOvertimeCandidates = $lateOvertimeCandidates ?? [];
@@ -26,7 +27,8 @@
     $approvalPending = $approval && in_array((string) ($approval->status ?? ''), ['submitted', 'in_progress'], true);
     $workTimePeriodEditable = $period && in_array((string) ($period->status ?? ''), ['draft', 'calculating', 'review'], true) && !$approvalPending;
     $latestRunComplete = $latestRun && ($latestRun['status'] ?? '') === 'complete';
-    $canSubmitReview = $period && (string) ($period->status ?? '') === 'review' && !empty($canAdjust) && $latestRunComplete;
+    $activeRunMatchesLatest = $activeRun && $latestRun && (int) ($activeRun['run_id'] ?? 0) === (int) ($latestRun['run_id'] ?? 0);
+    $canSubmitReview = $period && (string) ($period->status ?? '') === 'review' && !empty($canAdjust) && $latestRunComplete && $activeRunMatchesLatest && !$approvalPending;
     $canRecalculatePeriod = !empty($canRecalculate) && $period && $latestRun
         && in_array((string) ($period->status ?? ''), ['draft', 'review'], true)
         && !$approvalPending;
@@ -73,14 +75,30 @@
                 <button class="btn btn-info" id="SubmitApproval" type="button" data-period-id="{{ (int)$period->id }}"><i class="fas fa-paper-plane mr-1"></i>Kirim ke approval</button>
             @endif
             @if($approval && !empty($canApprove) && in_array((String)($approval->status ?? ''), ['submitted','in_progress'], true))
-                <button class="btn btn-success ml-1 approval-decision" type="button" data-request-id="{{ (int)$approval->id }}" data-decision="approved">Setujui</button>
-                <button class="btn btn-outline-warning ml-1 approval-decision" type="button" data-request-id="{{ (int)$approval->id }}" data-decision="returned">Kembalikan</button>
-                <button class="btn btn-outline-danger ml-1 approval-decision" type="button" data-request-id="{{ (int)$approval->id }}" data-decision="rejected">Tolak</button>
+                @if($approvalBinding)
+                    <button class="btn btn-success ml-1 approval-decision" type="button" data-request-id="{{ (int)$approval->id }}" data-decision="approved" aria-describedby="payrollApprovalSummary">Setujui</button>
+                @endif
+                <button class="btn btn-outline-warning ml-1 approval-decision" type="button" data-request-id="{{ (int)$approval->id }}" data-decision="returned" aria-describedby="payrollApprovalSummary">Kembalikan</button>
+                <button class="btn btn-outline-danger ml-1 approval-decision" type="button" data-request-id="{{ (int)$approval->id }}" data-decision="rejected" aria-describedby="payrollApprovalSummary">Tolak</button>
             @endif
             @if(!empty($canAdjust))
                 <button class="btn btn-outline-info ml-1" type="button" data-toggle="modal" data-target="#adjustmentModal"><i class="fas fa-plus mr-1"></i>Adjustment satu periode</button>
             @endif
         </div>
+    </div>
+    <div id="payrollApprovalSummary">
+        @if($approval)
+            <div class="alert alert-secondary small" role="status">
+                Approval: <strong>{{ $approval->status }}</strong>@if(!empty($approval->action_label)) · {{ $approval->action_label }}@endif
+                @if($approvalBinding)
+                    <span class="d-block mt-1">Revisi terikat: run <strong>#{{ (int) $approvalBinding->calculation_run_id }}</strong> · revisi <strong>#{{ (int) $approvalBinding->revision_no }}</strong> · {{ (int) $approvalBinding->employee_count }} karyawan · {{ (int) $approvalBinding->adjustment_count }} adjustment · fingerprint <code>{{ substr((string) $approvalBinding->binding_fingerprint, 0, 16) }}…</code></span>
+                @elseif(in_array((string) ($approval->status ?? ''), ['submitted','in_progress','approved'], true))
+                    <span class="d-block mt-1 text-danger">Pengajuan lama belum mengunci snapshot revisi. Kembalikan pengajuan lalu ajukan ulang dari revisi lengkap yang aktif.</span>
+                @endif
+            </div>
+        @elseif($activeRun && !$activeRunMatchesLatest)
+            <div class="alert alert-warning small" role="status">Pengajuan approval diblokir sampai revisi aktif sama dengan percobaan kalkulasi terbaru.</div>
+        @endif
     </div>
     <div id="reviewMessage" class="alert d-none" role="alert" aria-live="polite"></div>
     <form class="card card-body shadow-sm border-0 mb-3" method="get" action="HRD-Payroll-Review">
@@ -282,9 +300,6 @@
             @endif
         </div>
     </section>
-    <div id="payrollApprovalSummary">@if($approval)
-        <div class="alert alert-secondary small" role="status">approval: <strong>{{ $approval->status }}</strong>@if(!empty($approval->action_label)) · {{ $approval->action_label }}@endif</div>
-    @endif</div>
     <div id="payrollReviewRows">
     @forelse($rows as $row)
         @php

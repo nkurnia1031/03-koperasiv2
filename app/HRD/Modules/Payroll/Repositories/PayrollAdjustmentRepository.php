@@ -332,7 +332,7 @@ final class PayrollAdjustmentRepository
     public function finalizationForPeriod(int $periodId): ?object
     {
         return $this->first($this->connection->run(
-            'SELECT * FROM hr_payroll_finalizations WHERE period_id=? ORDER BY id DESC LIMIT 1',
+            'SELECT * FROM hr_payroll_finalizations WHERE period_id=? ORDER BY COALESCE(revision_no,0) DESC,id DESC LIMIT 1',
             $periodId
         ));
     }
@@ -342,8 +342,9 @@ final class PayrollAdjustmentRepository
     {
         if ($employeeId === null) {
             return $this->connection->run(
-                'SELECT s.*, a.nama employee_name, e.employee_number
+                'SELECT s.*, f.revision_no final_revision, a.nama employee_name, e.employee_number
                  FROM hr_payroll_slips s
+                 JOIN hr_payroll_finalizations f ON f.id=s.finalization_id AND f.period_id=s.period_id
                  JOIN hr_employees e ON e.id=s.employee_id
                  LEFT JOIN anggota a ON a.idAnggota=e.idAnggota
                  WHERE s.period_id=? ORDER BY employee_name, s.employee_id',
@@ -352,8 +353,9 @@ final class PayrollAdjustmentRepository
         }
 
         return $this->connection->run(
-            'SELECT s.*, a.nama employee_name, e.employee_number
+            'SELECT s.*, f.revision_no final_revision, a.nama employee_name, e.employee_number
              FROM hr_payroll_slips s
+             JOIN hr_payroll_finalizations f ON f.id=s.finalization_id AND f.period_id=s.period_id
              JOIN hr_employees e ON e.id=s.employee_id
              LEFT JOIN anggota a ON a.idAnggota=e.idAnggota
              WHERE s.period_id=? AND s.employee_id=? ORDER BY s.id',

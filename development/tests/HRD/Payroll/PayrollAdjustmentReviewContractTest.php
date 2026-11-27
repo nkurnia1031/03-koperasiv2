@@ -35,10 +35,14 @@ final class PayrollAdjustmentReviewContractTest extends TestCase
         $finalization = file_get_contents(dirname(__DIR__, 4) . '/db/migrations/20260909020000_hr_payroll_finalization_snapshots.php');
         $integrity = file_get_contents(dirname(__DIR__, 4) . '/db/migrations/20260909030000_hr_payroll_finalization_integrity.php');
         $slipView = file_get_contents(dirname(__DIR__, 4) . '/views/Pages/HRD/Payroll/Slip.blade.php');
+        $employeeSlipView = file_get_contents(dirname(__DIR__, 4) . '/views/Pages/HRD/Payroll/MySlip.blade.php');
+        $employeeSlipsView = file_get_contents(dirname(__DIR__, 4) . '/views/Pages/HRD/Payroll/MySlips.blade.php');
         self::assertIsString($workflow);
         self::assertIsString($finalization);
         self::assertIsString($integrity);
         self::assertIsString($slipView);
+        self::assertIsString($employeeSlipView);
+        self::assertIsString($employeeSlipsView);
         self::assertStringContainsString('INSERT IGNORE', $workflow);
         self::assertStringContainsString('CREATE TABLE IF NOT EXISTS hr_payroll_finalizations', $finalization);
         self::assertStringContainsString('CREATE TABLE IF NOT EXISTS hr_payroll_slips', $finalization);
@@ -49,6 +53,10 @@ final class PayrollAdjustmentReviewContractTest extends TestCase
         self::assertStringContainsString('approval_snapshot', $integrity);
         self::assertStringContainsString('Rollback finalization integrity dihentikan', $integrity);
         self::assertStringContainsString('Slip berasal dari snapshot immutable finalisasi', $slipView);
+        self::assertStringContainsString('Status slip:', $employeeSlipView);
+        self::assertStringContainsString('Status transfer:', $employeeSlipView);
+        self::assertStringContainsString('Belum dicatat', $employeeSlipView);
+        self::assertStringContainsString('Belum dicatat', $employeeSlipsView);
     }
 
     public function testOnePeriodAdjustmentMigrationSnapshotsDetailsAndGrantsBendaharaOnly(): void
