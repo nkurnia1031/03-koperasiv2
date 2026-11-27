@@ -1,6 +1,6 @@
 # Run instructions — Payroll issue #56
 
-**Status:** implementation complete; payroll unit contracts pass; latest Actions run located an unsupported parameterized `fetchRow()` call at migration line 120; the reviewed `query(..., $params)` correction awaits commit and rerun
+**Status:** implementation is awaiting scoped Actions acceptance; run 46043583083 found one stale unit contract assertion and a post-migration CI target fingerprint mismatch; the reviewed follow-up updates both and awaits review/push
 **Ticket:** [#56 — Light E2E smoke untuk jalur minimum payroll sampai pembayaran](https://github.com/nkurnia1031/03-koperasiv2/issues/56)
 **Parent contract:** #48, updated 2026-11-27
 
@@ -108,6 +108,16 @@ all six focused cross-module contracts (48 tests, 5,131 assertions). Provisionin
 `1064` at migration line 120. Phinx `fetchRow()` accepts only SQL text; the parameter array was
 ignored, leaving `?` unbound. The migration now uses `query($sql, $params)` for the metadata checks.
 The smoke did not start; UAT suites remained skipped.
+
+Run 46043583083 used commit `3eba07dc76275a27ebf29483b388a59b0faf4662` and failed. The payroll
+unit job ran 271 tests and found one stale source assertion in
+`PayrollPaymentContractTest::testSamePeriodSettlementMigrationPreservesRevisionsAndEvidenceOnRollback`;
+the assertion still expected the previous `fetchRow` helper expression. The isolated payroll job
+completed migration catch-up, then stopped because its expected CI target fingerprint was stale;
+the observed post-migration fingerprint was
+`d9bea6dfa865957b7930635ac29bf5a38bd90c48e397b64b70edc6c053a84e18`. The smoke did not start.
+The current follow-up updates the contract to assert the bound `query(..., $params)` lookups and
+pins that observed CI fingerprint. UAT #11–#13 and broad suites remained skipped.
 
 **Database/browser scope:** no database or browser execution during this implementation turn;
 future smoke uses one disposable MySQL schema and ephemeral role-valid CI identities.

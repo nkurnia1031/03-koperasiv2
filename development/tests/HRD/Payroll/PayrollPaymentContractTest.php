@@ -70,7 +70,33 @@ final class PayrollPaymentContractTest extends TestCase
         self::assertStringContainsString('CREATE TABLE IF NOT EXISTS hr_payroll_settlement_movements', $migration);
         self::assertStringContainsString('movement_type VARCHAR(32)', $migration);
         self::assertStringContainsString('proof_sha256 CHAR(64)', $migration);
-        self::assertStringContainsString('return $this->total($row) > 0;', $migration);
+        self::assertStringContainsString(<<<'PHP'
+private function tableExists(string $table): bool
+    {
+        return (int) $this->query(
+            'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name=?',
+            [$table]
+        )->fetchColumn() > 0;
+    }
+PHP, $migration);
+        self::assertStringContainsString(<<<'PHP'
+private function columnExists(string $table, string $column): bool
+    {
+        return (int) $this->query(
+            'SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name=? AND column_name=?',
+            [$table, $column]
+        )->fetchColumn() > 0;
+    }
+PHP, $migration);
+        self::assertStringContainsString(<<<'PHP'
+private function indexExists(string $table, string $index): bool
+    {
+        return (int) $this->query(
+            'SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema=DATABASE() AND table_name=? AND index_name=?',
+            [$table, $index]
+        )->fetchColumn() > 0;
+    }
+PHP, $migration);
         self::assertStringContainsString('Rollback settlement payroll ditolak', $migration);
         self::assertStringContainsString('Rollback revisi payroll ditolak', $migration);
     }
