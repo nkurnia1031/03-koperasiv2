@@ -25,7 +25,7 @@ try {
     $pageRequests = [];
     foreach (preg_split('/\r?\n/', $contents) ?: [] as $line) {
         if (preg_match(
-            '/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) index_stage=(index_entry|session_start_complete|autoload_complete|environment_loaded|qr_library_loaded|csrf_initialized|renderer_initialized|hrd_access_checked|route_parsed|route_resolution_complete|route_not_found|authorization_complete|guard_response_4xx|guard_response_500|guard_response_other|controller_constructed|hrd_handler_complete|legacy_handler_complete|response_emit_start|response_emit_complete)\s*$/',
+            '/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) index_stage=(index_entry|session_start_complete|autoload_complete|environment_loaded|qr_library_loaded|csrf_initialized|renderer_initialized|hrd_access_checked|route_parsed|route_resolution_complete|route_not_found|authorization_complete|guard_response_4xx|guard_response_500|guard_response_other|controller_construction_start|controller_constructed|hrd_handler_complete|legacy_handler_complete|response_emit_start|response_emit_complete)\s*$/',
             $line,
             $indexStageMatch
         ) === 1) {

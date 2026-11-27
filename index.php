@@ -17,6 +17,7 @@ $recordPayrollUatDispatchStage = static function (string $stage) use ($payrollUa
         'guard_response_4xx',
         'guard_response_500',
         'guard_response_other',
+        'controller_construction_start',
         'controller_constructed',
         'hrd_handler_complete',
         'legacy_handler_complete',
@@ -186,6 +187,7 @@ if (is_object($Request)) {
 }
 unset($_REQUEST['_hrd_csrf'], $_POST['_hrd_csrf']);
 
+$recordPayrollUatDispatchStage('controller_construction_start');
 $Controller = new $ctr;
 $recordPayrollUatDispatchStage('controller_constructed');
 $komponen = 'views/Komponen';
