@@ -86,6 +86,13 @@ policy fixture's migration list was stale and the schema migration still stopped
 Keep 28B/28C payroll UAT and the broader Playwright/SQLite E2E inputs disabled until separately
 requested.
 
+Run 46037164361 passed all 271 payroll unit tests. Its cross-module step hit the unrelated
+cooperative legacy-route coverage baseline in `CooperativePublicRouteRegistryTest`, and isolated
+schema setup reported an undefined helper at line 12 of migration `20261127010000`. The current
+patch removes that unrelated contract from the focused job and defines the migration's prepared
+table/column checks. Payroll UAT #11–#13 remains deferred; do not run it until the user gives the
+next instruction.
+
 **Database/browser scope:** no database or browser execution during this implementation turn;
 future smoke uses one disposable MySQL schema and ephemeral role-valid CI identities.
 

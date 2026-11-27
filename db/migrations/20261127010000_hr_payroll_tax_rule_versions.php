@@ -45,9 +45,10 @@ SQL);
 
         foreach ($this->query('SELECT DISTINCT effective_from FROM hr_payroll_tax_brackets ORDER BY effective_from')->fetchAll() as $row) {
             $effectiveFrom = (string) $row['effective_from'];
-            $existingVersion = $this->query(
-                'SELECT id FROM hr_payroll_tax_rule_versions WHERE effective_from=' . $this->quote($effectiveFrom) . ' LIMIT 1'
-            )->fetchColumn();
+            $existingVersion = $this->fetchColumnValue(
+                'SELECT id FROM hr_payroll_tax_rule_versions WHERE effective_from=? LIMIT 1',
+                [$effectiveFrom]
+            );
             if ($existingVersion !== false) {
                 continue;
             }
@@ -139,5 +140,29 @@ SQL, [$role, $permission]);
             $this->execute("DELETE rp FROM hr_role_permissions rp JOIN hr_permissions p ON p.id=rp.permission_id WHERE p.code IN ('hrd.payroll.tax.view','hrd.payroll.tax.manage','hrd.payroll.tax.approve')");
             $this->execute("DELETE FROM hr_permissions WHERE code IN ('hrd.payroll.tax.view','hrd.payroll.tax.manage','hrd.payroll.tax.approve')");
         }
+    }
+
+    private function tableExists(string $table): bool
+    {
+        return (int) $this->fetchColumnValue(
+            'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name=?',
+            [$table]
+        ) > 0;
+    }
+
+    private function columnExists(string $table, string $column): bool
+    {
+        return (int) $this->fetchColumnValue(
+            'SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name=? AND column_name=?',
+            [$table, $column]
+        ) > 0;
+    }
+
+    private function fetchColumnValue(string $sql, array $params = []): mixed
+    {
+        $statement = $this->getAdapter()->getConnection()->prepare($sql);
+        $statement->execute($params);
+
+        return $statement->fetchColumn();
     }
 }

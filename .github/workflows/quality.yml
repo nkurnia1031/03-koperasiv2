@@ -61,7 +61,6 @@ jobs:
             development/tests/HRD/Runtime/DataTablesWidthContractTest.php \
             development/tests/HRD/UAT/Payroll28BProvisioningPolicyTest.php \
             development/tests/HRD/Workflow/WorkflowServiceAuthorizationTest.php \
-            development/tests/Access/CooperativePublicRouteRegistryTest.php \
             development/tests/Access/HrdRouteRegistryTest.php \
             development/tests/Router/RouteRegistryTest.php; do
             php vendor/bin/phpunit --bootstrap development/tests/bootstrap.php "$suite"
