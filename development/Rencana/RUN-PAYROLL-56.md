@@ -79,8 +79,10 @@ payroll unit directory, the directly affected ESS, workflow, route, presentation
 policy contracts, plus this one light smoke. The full repository PHPUnit suite is available through
 the `run_full_unit_suite` dispatch input and is not part of this scoped run: run 46030713606 reported
 7 errors and 14 failures, including unrelated pre-existing cooperative/Umrah/BusinessTrip failures.
-The dated handoff records the payroll failures and recovery patch. Keep 28B/28C payroll UAT and the
-broader Playwright/SQLite E2E inputs disabled until separately requested.
+Run 46034673748 reduced the scoped payroll unit failures to one source-blocker regression; the
+schema job then stopped during migration `20261127010000` before the smoke. The dated handoff records
+the recovery and migration diagnostics. Keep 28B/28C payroll UAT and the broader Playwright/SQLite
+E2E inputs disabled until separately requested.
 
 **Database/browser scope:** no database or browser execution during this implementation turn;
 future smoke uses one disposable MySQL schema and ephemeral role-valid CI identities.

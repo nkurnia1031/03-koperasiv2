@@ -1605,6 +1605,18 @@ final class Payroll28BMigrationFailureSummary
         $output = $stdout . "\n" . $stderr;
         $summary = ['exit_code=' . $exitCode];
 
+        $lastMigrationVersion = null;
+        $lastMigrationPhase = null;
+        foreach (preg_split('/\\R/', $output) ?: [] as $line) {
+            if (preg_match('/==\\s*(\\d{14})\\s+[A-Za-z0-9_]+:\\s*migrating/i', $line, $match) === 1) {
+                $lastMigrationVersion = $match[1];
+                $lastMigrationPhase = null;
+            }
+            if (preg_match('/\\[DEBUG-payroll-2501\\] phase=(permission_upsert|role_seed|role_validation|cooperative_grants|manager_grant)\\b/', $line, $match) === 1) {
+                $lastMigrationPhase = $match[1];
+            }
+        }
+
         if (preg_match('/SQLSTATE\\[([0-9A-Z]{5})\\]/i', $output, $match) === 1) {
             $summary[] = 'sqlstate=' . strtoupper($match[1]);
         }
@@ -1620,13 +1632,14 @@ final class Payroll28BMigrationFailureSummary
         if (preg_match('/\\b(PDOException|mysqli_sql_exception|RuntimeException|TypeError|Error|Exception)\\b/i', $output, $match) === 1) {
             $summary[] = 'exception=' . $match[1];
         }
-        if (preg_match_all('/==\\s*(\\d{14})\\s+[A-Za-z0-9_]+:\\s*migrating/i', $output, $matches) > 0) {
-            $versions = $matches[1];
-            $summary[] = 'migration_version=' . $versions[array_key_last($versions)];
+        if (preg_match('/(?:PHP Fatal error:|Uncaught (?:Error|TypeError):).+?\\s+in\\s+[^:\\r\\n]+:(\\d+)/', $output, $match) === 1) {
+            $summary[] = 'php_error_line=' . $match[1];
         }
-        if (preg_match_all('/\\[DEBUG-payroll-2501\\] phase=(permission_upsert|role_seed|role_validation|cooperative_grants|manager_grant)\\b/', $output, $matches) > 0) {
-            $phases = $matches[1];
-            $summary[] = 'migration_phase=' . $phases[array_key_last($phases)];
+        if ($lastMigrationVersion !== null) {
+            $summary[] = 'migration_version=' . $lastMigrationVersion;
+        }
+        if ($lastMigrationPhase !== null) {
+            $summary[] = 'migration_phase=' . $lastMigrationPhase;
         }
 
         return implode(', ', $summary);

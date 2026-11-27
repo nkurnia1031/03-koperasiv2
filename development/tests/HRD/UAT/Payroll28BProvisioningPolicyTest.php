@@ -200,6 +200,20 @@ final class Payroll28BProvisioningPolicyTest extends TestCase
         self::assertStringContainsString('migration_phase=cooperative_grants', $phaseSummary);
         self::assertStringNotContainsString('[DEBUG-payroll-2501]', $phaseSummary);
         self::assertStringNotContainsString('sensitive-query-text', $phaseSummary);
+
+        $stalePhaseSummary = \Payroll28BMigrationFailureSummary::fromProcessOutput(
+            "== 20261025010000 CooperativeAccessManager: migrating\n"
+                . "[DEBUG-payroll-2501] phase=manager_grant\n"
+                . "== 20261127010000 HrPayrollTaxRuleVersions: migrating\n"
+                . "PHP Fatal error: Uncaught Error: Call to undefined method X::y() in /private/path/migration.php:47",
+            '',
+            1
+        );
+
+        self::assertStringContainsString('migration_version=20261127010000', $stalePhaseSummary);
+        self::assertStringNotContainsString('migration_phase=manager_grant', $stalePhaseSummary);
+        self::assertStringContainsString('php_error_line=47', $stalePhaseSummary);
+        self::assertStringNotContainsString('/private/path', $stalePhaseSummary);
     }
 
     public function testPhysicalSchemaMustMatchTheVerifiedFingerprint(): void

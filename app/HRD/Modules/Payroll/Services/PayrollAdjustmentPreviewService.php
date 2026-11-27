@@ -284,13 +284,9 @@ final class PayrollAdjustmentPreviewService
         $paidTimeSources['scheduled_work_correction'] = $verifiedCorrectionDelta;
         if ($invalidCorrectionIds !== []) {
             $paidTimeSources['invalid_scheduled_work_correction_ids'] = array_values(array_unique($invalidCorrectionIds));
-        } else {
-            unset($paidTimeSources['invalid_scheduled_work_correction_ids']);
         }
         if ($invalidCorrectionFound) {
             $paidTimeSources['invalid_scheduled_work_correction'] = true;
-        } else {
-            unset($paidTimeSources['invalid_scheduled_work_correction']);
         }
         $adjustedInput['paid_time_sources'] = $paidTimeSources;
         $paidTime['paid_minutes'] = $adjustedMinutes;
@@ -304,13 +300,9 @@ final class PayrollAdjustmentPreviewService
         $paidTime['scheduled_work_correction_delta'] = $verifiedCorrectionDelta;
         if ($invalidCorrectionIds !== []) {
             $paidTime['invalid_scheduled_work_correction_ids'] = array_values(array_unique($invalidCorrectionIds));
-        } else {
-            unset($paidTime['invalid_scheduled_work_correction_ids']);
         }
         if ($invalidCorrectionFound) {
             $paidTime['invalid_scheduled_work_correction'] = true;
-        } else {
-            unset($paidTime['invalid_scheduled_work_correction']);
         }
         if ($paidSource !== null
             && ($paidSource['status'] ?? '') === 'valid'
