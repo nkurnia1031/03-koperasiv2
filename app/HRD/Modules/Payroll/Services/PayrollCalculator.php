@@ -29,13 +29,30 @@ final class PayrollCalculator
         if (!empty($policy['pph21']['enabled']) && ($policy['pph21']['method'] ?? 'ter_monthly') === 'ter_monthly') {
             $tax = ($this->taxCalculator ?? new Pph21TerCalculator())->calculate(
                 $evaluation['taxable_gross'],
-                (string) ($input['ptkp_status'] ?? PtkpStatus::NONE),
+                (string) ($input['ptkp_status'] ?? ''),
                 (string) ($input['payroll_date'] ?? date('Y-m-d'))
             );
             $taxSnapshot = $tax;
             $deductions += (float) $tax['amount'];
-            if ($tax['amount'] > 0) {
-                $details[] = ['source' => 'pph21_ter', 'description' => 'PPh21 TER ' . $tax['category'] . ' (' . $tax['rate'] . '%)', 'amount' => -$tax['amount'], 'metadata' => ['tax_bracket_id' => $tax['bracket_id'], 'ptkp_status' => $tax['category'], 'rate_percent' => $tax['rate'], 'effective_from' => $tax['effective_from'] ?? null, 'effective_until' => $tax['effective_until'] ?? null]];
+            if (($tax['tax_rule_version_id'] ?? null) !== null || ($tax['bracket_id'] ?? null) !== null) {
+                $details[] = [
+                    'source' => 'pph21_ter',
+                    'description' => 'PPh21 TER ' . $tax['category'] . ' (' . $tax['rate'] . '%)',
+                    'amount' => -$tax['amount'],
+                    'metadata' => [
+                        'tax_bracket_id' => $tax['bracket_id'],
+                        'tax_rule_version_id' => $tax['tax_rule_version_id'] ?? null,
+                        'source_reference' => $tax['source_reference'] ?? null,
+                        'source_version' => $tax['source_version'] ?? null,
+                        'approved_by' => $tax['approved_by'] ?? null,
+                        'approved_at' => $tax['approved_at'] ?? null,
+                        'version_effective_from' => $tax['version_effective_from'] ?? null,
+                        'ptkp_status' => $tax['category'],
+                        'rate_percent' => $tax['rate'],
+                        'effective_from' => $tax['effective_from'] ?? null,
+                        'effective_until' => $tax['effective_until'] ?? null,
+                    ],
+                ];
             }
         }
         if (empty($policy['hourly_payroll']['enabled']) && !empty($policy['shortage_deduction']['enabled']) && isset($input['attendance_minutes'])) {

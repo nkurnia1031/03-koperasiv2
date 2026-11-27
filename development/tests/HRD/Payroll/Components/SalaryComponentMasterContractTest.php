@@ -43,13 +43,16 @@ final class SalaryComponentMasterContractTest extends TestCase
         self::assertSame(11, $navigation[0]['order']);
     }
 
-    public function testTaxBracketManagementUsesEmployeePermissionWhileLegacyComponentRoutesRemain(): void
+    public function testTaxRuleManagementUsesDedicatedPermissionsWhileLegacyComponentRoutesRemain(): void
     {
         $modules = (new ModuleRegistry())->all();
         $payroll = current(array_filter($modules, static fn (array $module): bool => $module['name'] === 'payroll'));
 
-        self::assertSame('hrd.employee.manage', $payroll['routes']['HRD-Payroll-Tax-Bracket-CRUD']['permission']);
+        self::assertSame('hrd.payroll.tax.manage', $payroll['routes']['HRD-Payroll-Tax-Bracket-CRUD']['permission']);
         self::assertSame('hrd.employee.manage', $payroll['routes']['HRD-Payroll-Tax-Brackets-Api']['permission']);
+        self::assertSame('hrd.payroll.tax.view', $payroll['routes']['HRD-Payroll-Tax-Rules']['permission']);
+        self::assertSame('hrd.payroll.tax.manage', $payroll['routes']['HRD-Payroll-Tax-Version-Save']['permission']);
+        self::assertSame('hrd.payroll.tax.approve', $payroll['routes']['HRD-Payroll-Tax-Version-Approve']['permission']);
         self::assertSame('hrd.payroll.component.view', $payroll['routes']['HRD-Payroll-Components']['permission']);
         self::assertSame('hrd.payroll.component.manage', $payroll['routes']['HRD-Payroll-Component-CRUD']['permission']);
     }

@@ -484,6 +484,12 @@ final class PayrollPresentationService
                 'rate_percent' => $rate,
                 'effective_from' => (string) ($metadata['effective_from'] ?? ''),
                 'effective_until' => (string) ($metadata['effective_until'] ?? ''),
+                'tax_rule_version_id' => $metadata['tax_rule_version_id'] ?? null,
+                'tax_source_version' => (string) ($metadata['source_version'] ?? ''),
+                'tax_source_reference' => (string) ($metadata['source_reference'] ?? ''),
+                'tax_approved_by' => $metadata['approved_by'] ?? null,
+                'tax_approved_at' => (string) ($metadata['approved_at'] ?? ''),
+                'tax_version_effective_from' => (string) ($metadata['version_effective_from'] ?? ''),
             ],
         ];
     }

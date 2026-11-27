@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace app\HRD\Modules\Identity\Services;
 
 use app\HRD\Contracts\HrValidationException;
-use app\HRD\Modules\Payroll\Services\PtkpStatus;
 use DateTimeImmutable;
 
 final class EmployeeInputValidator
@@ -100,6 +99,10 @@ final class EmployeeInputValidator
             }
         }
 
+        if (array_key_exists('ptkp_status', $input)) {
+            $errors['ptkp_status'][] = 'Status PTKP hanya dapat diubah melalui pengaturan pajak payroll.';
+        }
+
         return [
             'employee_number' => $number,
             'employment_type' => $type,
@@ -108,7 +111,6 @@ final class EmployeeInputValidator
             'end_date' => $endDate !== '' ? $endDate : null,
             'emergency_name' => trim((string) ($input['emergency_name'] ?? '')) ?: null,
             'emergency_phone' => trim((string) ($input['emergency_phone'] ?? '')) ?: null,
-            'ptkp_status' => $this->ptkpStatus($input['ptkp_status'] ?? PtkpStatus::NONE, $errors),
             'bpjs_health_number' => trim((string) ($input['bpjs_health_number'] ?? '')) ?: null,
             'bpjs_employment_number' => trim((string) ($input['bpjs_employment_number'] ?? '')) ?: null,
             'bank_name' => trim((string) ($input['bank_name'] ?? '')) ?: null,
@@ -153,17 +155,6 @@ final class EmployeeInputValidator
             return 0.0;
         }
         return round((float) $value, 2);
-    }
-
-    private function ptkpStatus(mixed $value, array &$errors): string
-    {
-        $status = strtoupper(trim((string) $value));
-        if (!in_array($status, PtkpStatus::CODES, true)) {
-            $errors['ptkp_status'][] = 'Pilih status PTKP yang tersedia atau 0 untuk menonaktifkan pajak.';
-            return PtkpStatus::NONE;
-        }
-
-        return $status;
     }
 
     private function optionalId(mixed $value): ?int

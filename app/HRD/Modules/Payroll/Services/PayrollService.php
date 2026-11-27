@@ -275,7 +275,7 @@ final class PayrollService
                     'missing_components' => $resolvedCompensation['missing_components'],
                     'assigned_contribution_categories' => $resolvedCompensation['assigned_contribution_categories'],
                     'shortage_base' => $resolvedCompensation['shortage_base'],
-                    'ptkp_status' => (string) ($employee->ptkp_status ?? PtkpStatus::NONE),
+                    'ptkp_status' => (string) ($employee->ptkp_status ?? ''),
                     'payroll_date' => (string) $period->start_date,
                     'attendance_minutes' => $paidTime['sources']['attendance'],
                     'paid_minutes' => $paidTime['paid_minutes'],

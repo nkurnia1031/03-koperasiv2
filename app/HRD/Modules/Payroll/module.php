@@ -34,5 +34,12 @@ return array (
       'audience' => 'employee',
       'order' => 5,
     ),
+    4 =>
+    array (
+      'label' => 'Aturan PPh21',
+      'route' => 'HRD-Payroll-Tax-Rules',
+      'icon' => 'fa fa-file-invoice-dollar',
+      'order' => 13,
+    ),
   ),
 );

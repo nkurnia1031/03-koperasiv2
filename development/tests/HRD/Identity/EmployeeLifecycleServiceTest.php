@@ -70,6 +70,37 @@ final class EmployeeLifecycleServiceTest extends TestCase
         }
     }
 
+    public function testEmployeeEditCannotChangePtkpStatusThroughIdentityPermission(): void
+    {
+        $connection = new EmployeeLifecycleFakeConnection();
+
+        try {
+            $this->service($connection)->updateEmployee(5, [
+                'name' => 'Karyawan Demo', 'email' => 'demo@example.test', 'worker_number' => 'WK-005',
+                'employee_number' => 'HR-005', 'employment_status' => 'active', 'employment_type' => 'permanent',
+                'join_date' => '2020-01-01', 'ptkp_status' => '0',
+            ], 99);
+            self::fail('Status PTKP tidak boleh diubah dengan permission identitas karyawan.');
+        } catch (HrValidationException $exception) {
+            self::assertArrayHasKey('ptkp_status', $exception->errors());
+            self::assertSame([], $connection->updates);
+        }
+    }
+
+    public function testOrdinaryEmployeeEditPreservesPtkpForTheAuditedTaxPath(): void
+    {
+        $connection = new EmployeeLifecycleFakeConnection();
+        $connection->employee->ptkp_status = 'TK/0';
+
+        $this->service($connection)->updateEmployee(5, [
+            'name' => 'Karyawan Demo', 'email' => 'demo@example.test', 'worker_number' => 'WK-005',
+            'employee_number' => 'HR-005', 'employment_status' => 'active', 'employment_type' => 'permanent',
+            'join_date' => '2020-01-01',
+        ], 99);
+
+        self::assertArrayNotHasKey('ptkp_status', $this->updatedEmployee($connection));
+    }
+
     public function testPendingAccountActivationStoresContactsAndOnlyAuditsStatus(): void
     {
         $connection = new EmployeeLifecycleFakeConnection();
@@ -156,7 +187,7 @@ final class EmployeeLifecycleFakeConnection
     {
         $this->employee = (object) [
             'id' => 5, 'idAnggota' => 7, 'employee_number' => 'HR-005', 'employment_status' => 'active',
-            'join_date' => '2020-01-01', 'end_date' => null, 'deleted_at' => null,
+            'join_date' => '2020-01-01', 'end_date' => null, 'deleted_at' => null, 'ptkp_status' => 'TK/0',
         ];
     }
 

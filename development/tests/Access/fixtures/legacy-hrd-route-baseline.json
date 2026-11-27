@@ -2337,7 +2337,20 @@
             ],
             "response": "json",
             "workspace": "hrd",
-            "permission": "hrd.employee.manage",
+            "permission": "hrd.payroll.tax.manage",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Tax-Bracket-Archive-Draft",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Tax\\Controllers\\TaxRuleController::ArchiveBracket",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.tax.manage",
             "status": "migrated",
             "module": "payroll"
         },
@@ -2350,7 +2363,20 @@
             ],
             "response": "json",
             "workspace": "hrd",
-            "permission": "hrd.employee.manage",
+            "permission": "hrd.payroll.tax.manage",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Tax-Bracket-Save",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Tax\\Controllers\\TaxRuleController::SaveBracket",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.tax.manage",
             "status": "migrated",
             "module": "payroll"
         },
@@ -2364,6 +2390,84 @@
             "response": "json",
             "workspace": "hrd",
             "permission": "hrd.employee.manage",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Tax-Employee-PTKP-Save",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Tax\\Controllers\\TaxRuleController::SaveEmployeePtkp",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.tax.manage",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Tax-Employees-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Tax\\Controllers\\TaxRuleController::EmployeeStatusApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.tax.manage",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Tax-Rules",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Tax\\Controllers\\TaxRuleController::Index",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.tax.view",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Tax-Rules-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Tax\\Controllers\\TaxRuleController::IndexApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.tax.view",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Tax-Version-Approve",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Tax\\Controllers\\TaxRuleController::ApproveVersion",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.tax.approve",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Tax-Version-Save",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Tax\\Controllers\\TaxRuleController::SaveVersion",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.tax.manage",
             "status": "migrated",
             "module": "payroll"
         },
