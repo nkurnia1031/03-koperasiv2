@@ -41,5 +41,12 @@ return array (
       'icon' => 'fa fa-file-invoice-dollar',
       'order' => 13,
     ),
+    5 =>
+    array (
+      'label' => 'Pembayaran Payroll',
+      'route' => 'HRD-Payroll-Payments',
+      'icon' => 'fa fa-money-check-alt',
+      'order' => 46,
+    ),
   ),
 );

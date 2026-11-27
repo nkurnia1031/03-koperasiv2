@@ -1,0 +1,262 @@
+@php
+    use app\HRD\Support\CsrfGuard;
+    $csrf = $csrf ?? (new CsrfGuard())->token();
+    $periods = $periods ?? [];
+    $rows = $rows ?? [];
+    $selectedPeriod = $selectedPeriod ?? $period ?? null;
+    $paidCount = (int)($paidCount ?? 0);
+    $unpaidCount = (int)($unpaidCount ?? 0);
+@endphp
+@extends('Layout.html')
+
+@section('isi')
+<div class="kj-page hrd-admin-page payroll-payments-page">
+    <header class="d-flex flex-wrap justify-content-between align-items-start mb-4">
+        <div class="pr-md-3">
+            <span class="text-uppercase text-info small font-weight-bold">Payroll final</span>
+            <h2 class="mb-1">Pembayaran payroll</h2>
+            <p class="text-muted mb-0">Lihat hasil transfer per pegawai, catat status pembayaran, dan buka bukti yang tersimpan.</p>
+        </div>
+        @if(!empty($canExport) && $selectedPeriod)
+            <div class="d-flex flex-wrap mt-3 mt-md-0" aria-label="Ekspor transfer belum dibayar">
+                <a class="btn btn-outline-primary mr-2 mb-2" href="HRD-Payroll-Transfer-Export?period_id={{ (int)$periodId }}&amp;format=csv">Unduh CSV</a>
+                <a class="btn btn-primary mb-2" href="HRD-Payroll-Transfer-Export?period_id={{ (int)$periodId }}&amp;format=xlsx">Unduh XLSX</a>
+            </div>
+        @endif
+    </header>
+
+    <div id="payrollPaymentMessage" class="alert d-none" role="alert" aria-live="polite" tabindex="-1"></div>
+
+    @if(empty($canRecord))
+        <div class="alert alert-info" role="status">Mode baca. Status dan bukti pembayaran dapat dilihat; pencatatan serta ekspor rekening hanya tersedia bagi Bendahara berizin.</div>
+    @endif
+
+    <section class="card shadow-sm border-0 mb-4" aria-labelledby="paymentPeriodTitle">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-end">
+                <form method="get" action="HRD-Payroll-Payments" class="form-row align-items-end mb-0">
+                    <div class="form-group col-12 col-md-auto mb-2">
+                        <label for="paymentPeriod">Periode final</label>
+                        <select class="form-control" name="period_id" id="paymentPeriod" required>
+                            @foreach($periods as $payrollPeriod)
+                                <option value="{{ (int)$payrollPeriod->id }}" {{ (int)$payrollPeriod->id === (int)$periodId ? 'selected' : '' }}>
+                                    {{ $payrollPeriod->code }} · {{ $payrollPeriod->start_date }}–{{ $payrollPeriod->end_date }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="form-group col-12 col-md-auto mb-2">
+                        <button class="btn btn-outline-secondary" type="submit">Tampilkan</button>
+                    </div>
+                </form>
+                @if($selectedPeriod)
+                    <div class="small text-muted mb-2" id="paymentPeriodTitle">
+                        <strong>{{ $selectedPeriod->code }}</strong>
+                        <span class="ml-2">{{ (int)($selectedPeriod->slip_count ?? count($rows)) }} slip</span>
+                        <span class="ml-2">{{ $paidCount }} dibayar</span>
+                        <span class="ml-2">{{ $unpaidCount }} belum dibayar</span>
+                    </div>
+                @endif
+            </div>
+            @if($selectedPeriod)
+                <p class="small text-muted mb-0">Ekspor hanya berisi slip dengan status belum dibayar. Data rekening ditambahkan ke file hanya setelah pemeriksaan izin Bendahara.</p>
+            @endif
+        </div>
+    </section>
+
+    @if(!$selectedPeriod)
+        <div class="card border-0 shadow-sm"><div class="card-body text-center py-5"><h3 class="h5">Belum ada payroll final</h3><p class="text-muted mb-0">Daftar pembayaran muncul setelah satu periode payroll difinalkan.</p></div></div>
+    @elseif($rows === [])
+        <div class="card border-0 shadow-sm"><div class="card-body text-center py-5"><h3 class="h5">Belum ada slip pada periode ini</h3><p class="text-muted mb-0">Periode final ini belum memiliki slip pembayaran.</p></div></div>
+    @else
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center">
+                <div><h3 class="h5 mb-1">Status transfer per pegawai</h3><p class="small text-muted mb-0">Nominal bersumber dari net slip final. Pembayaran yang sudah dicatat tidak dapat diposting ulang.</p></div>
+                <span class="badge badge-light mt-2 mt-md-0">Revisi {{ (int)($selectedPeriod->revision_no ?? 0) }}</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 payroll-payment-table">
+                    <caption class="sr-only">Status pembayaran slip payroll periode {{ $selectedPeriod->code }}</caption>
+                    <thead class="thead-light"><tr>
+                        <th scope="col">Pegawai</th>
+                        <th scope="col">Net slip</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Tanggal transfer</th>
+                        <th scope="col">Referensi</th>
+                        <th scope="col">Bukti</th>
+                        @if(!empty($canRecord))<th scope="col">Catat status</th>@endif
+                    </tr></thead>
+                    <tbody>
+                    @foreach($rows as $row)
+                        @php
+                            $status = (string)($row->payment_status ?? 'unpaid');
+                            $statusClass = $status === 'paid' ? 'success' : ($status === 'not_due' ? 'secondary' : 'warning');
+                        @endphp
+                        <tr data-payment-row data-slip-id="{{ (int)$row->slip_id }}">
+                            <td><strong>{{ $row->employee_name ?: 'Pegawai' }}</strong><div class="small text-muted">{{ $row->employee_number ?: '—' }}</div></td>
+                            <td class="text-nowrap">Rp {{ number_format((float)$row->net, 2, ',', '.') }}</td>
+                            <td data-payment-status><span class="badge badge-{{ $statusClass }}">{{ $status === 'paid' ? 'Sudah dibayar' : ($status === 'not_due' ? 'Tidak ada transfer' : 'Belum dibayar') }}</span>
+                                @if($status === 'paid' && !empty($row->paid_revision) && (int)$row->paid_revision !== (int)$row->revision_no)<div class="small text-muted mt-1">Dibayar pada revisi {{ (int)$row->paid_revision }}</div>@endif
+                            </td>
+                            <td>{{ $row->actual_payment_date ?: '—' }}</td>
+                            <td class="text-break">{{ $row->transaction_reference ?: '—' }}</td>
+                            <td data-payment-proof>
+                                @if($status === 'paid' && !empty($row->payment_record_id) && !empty($canViewProof))
+                                    <a class="btn btn-sm btn-outline-secondary" href="HRD-Payroll-Payment-Proof?id={{ (int)$row->payment_record_id }}">Unduh bukti</a>
+                                @else
+                                    <span class="text-muted">—</span>
+                                @endif
+                            </td>
+                            @if(!empty($canRecord))
+                                <td class="payroll-payment-action">
+                                    @if($status === 'paid')
+                                        <span class="small text-muted">Tersimpan</span>
+                                    @elseif($status === 'not_due')
+                                        <span class="small text-muted">Tidak perlu transfer</span>
+                                    @else
+                                        <form class="payroll-payment-form" data-payment-form enctype="multipart/form-data" novalidate>
+                                            <input type="hidden" name="_hrd_csrf" value="{{ $csrf }}">
+                                            <input type="hidden" name="period_id" value="{{ (int)$periodId }}">
+                                            <input type="hidden" name="slip_id" value="{{ (int)$row->slip_id }}">
+                                            <input type="hidden" name="idempotency_key" value="{{ bin2hex(random_bytes(32)) }}">
+                                            <div class="form-group mb-2">
+                                                <label for="paymentStatus{{ (int)$row->slip_id }}">Status pembayaran</label>
+                                                <select class="form-control form-control-sm" id="paymentStatus{{ (int)$row->slip_id }}" name="status" data-payment-state aria-describedby="paymentStatusError{{ (int)$row->slip_id }}" required>
+                                                    <option value="unpaid" selected>Belum dibayar</option>
+                                                    <option value="paid">Sudah dibayar</option>
+                                                </select>
+                                                <div class="invalid-feedback" id="paymentStatusError{{ (int)$row->slip_id }}" data-error-for="status"></div>
+                                            </div>
+                                            <div class="paid-fields d-none" data-paid-fields>
+                                                <div class="form-group mb-2"><label for="paymentAmount{{ (int)$row->slip_id }}">Nominal dibayar</label><input class="form-control form-control-sm" id="paymentAmount{{ (int)$row->slip_id }}" type="number" name="amount" min="0.01" step="0.01" value="{{ number_format((float)$row->net, 2, '.', '') }}" aria-describedby="paymentAmountHelp{{ (int)$row->slip_id }} paymentAmountError{{ (int)$row->slip_id }}" data-paid-required><small class="form-text text-muted" id="paymentAmountHelp{{ (int)$row->slip_id }}">Harus sama dengan net slip final.</small><div class="invalid-feedback" id="paymentAmountError{{ (int)$row->slip_id }}" data-error-for="amount"></div></div>
+                                                <div class="form-group mb-2"><label for="paymentDate{{ (int)$row->slip_id }}">Tanggal transfer aktual</label><input class="form-control form-control-sm" id="paymentDate{{ (int)$row->slip_id }}" type="date" name="payment_date" max="{{ date('Y-m-d') }}" aria-describedby="paymentDateError{{ (int)$row->slip_id }}" data-paid-required><div class="invalid-feedback" id="paymentDateError{{ (int)$row->slip_id }}" data-error-for="payment_date"></div></div>
+                                                <div class="form-group mb-2"><label for="paymentReference{{ (int)$row->slip_id }}">Referensi transaksi</label><input class="form-control form-control-sm" id="paymentReference{{ (int)$row->slip_id }}" type="text" name="transaction_reference" maxlength="120" aria-describedby="paymentReferenceHelp{{ (int)$row->slip_id }} paymentReferenceError{{ (int)$row->slip_id }}" data-paid-required><small class="form-text text-muted" id="paymentReferenceHelp{{ (int)$row->slip_id }}">Masukkan nomor referensi dari bukti bank.</small><div class="invalid-feedback" id="paymentReferenceError{{ (int)$row->slip_id }}" data-error-for="transaction_reference"></div></div>
+                                                <div class="form-group mb-2"><label for="paymentProof{{ (int)$row->slip_id }}">Bukti transfer asli</label><input class="form-control-file" id="paymentProof{{ (int)$row->slip_id }}" type="file" name="proof" accept="application/pdf,image/jpeg,image/png" aria-describedby="paymentProofHelp{{ (int)$row->slip_id }} paymentProofError{{ (int)$row->slip_id }}" data-paid-required><small class="form-text text-muted" id="paymentProofHelp{{ (int)$row->slip_id }}">PDF, JPG, atau PNG; maksimal 10 MB.</small><div class="invalid-feedback" id="paymentProofError{{ (int)$row->slip_id }}" data-error-for="proof"></div></div>
+                                            </div>
+                                            <button class="btn btn-sm btn-primary" type="submit">Simpan status</button>
+                                        </form>
+                                    @endif
+                                </td>
+                            @endif
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endif
+</div>
+@endsection
+
+@section('css')
+<style>
+    .payroll-payment-action { min-width: 290px; }
+    .payroll-payment-form { max-width: 360px; }
+    .payroll-payment-table td, .payroll-payment-table th { vertical-align: top; }
+    @media (max-width: 767.98px) { .payroll-payment-action { min-width: 260px; } }
+</style>
+@endsection
+
+@section('js')
+<script>
+(function () {
+    const csrf = @json($csrf);
+    const message = document.getElementById('payrollPaymentMessage');
+    function show(type, text) {
+        if (!message) return;
+        message.className = 'alert alert-' + type;
+        message.textContent = text;
+        message.focus();
+    }
+    function clearFieldError(form, name) {
+        const field = Array.from(form.elements).find(function (item) { return item.name === name; });
+        const error = Array.from(form.querySelectorAll('[data-error-for]')).find(function (item) { return item.dataset.errorFor === name; });
+        if (field) {
+            field.classList.remove('is-invalid');
+            field.removeAttribute('aria-invalid');
+        }
+        if (error) {
+            error.textContent = '';
+            error.classList.remove('d-block');
+        }
+    }
+    function clearFieldErrors(form) {
+        form.querySelectorAll('[data-error-for]').forEach(function (target) {
+            clearFieldError(form, target.dataset.errorFor);
+        });
+    }
+    function showFieldErrors(form, errors) {
+        Object.keys(errors || {}).forEach(function (name) {
+            const field = Array.from(form.elements).find(function (item) { return item.name === name; });
+            const target = Array.from(form.querySelectorAll('[data-error-for]')).find(function (item) { return item.dataset.errorFor === name; });
+            if (!field || !target) return;
+            const messages = Array.isArray(errors[name]) ? errors[name] : [errors[name]];
+            const text = messages.filter(function (item) { return typeof item === 'string' && item !== ''; }).join(' ');
+            if (text === '') return;
+            field.classList.add('is-invalid');
+            field.setAttribute('aria-invalid', 'true');
+            target.textContent = text;
+            target.classList.add('d-block');
+        });
+    }
+    function updateFields(form) {
+        const paid = form.querySelector('[data-payment-state]').value === 'paid';
+        const fields = form.querySelector('[data-paid-fields]');
+        fields.classList.toggle('d-none', !paid);
+        fields.querySelectorAll('[data-paid-required]').forEach(function (field) { field.required = paid; });
+    }
+    document.querySelectorAll('[data-payment-form]').forEach(function (form) {
+        const state = form.querySelector('[data-payment-state]');
+        state.addEventListener('change', function () { updateFields(form); });
+        form.querySelectorAll('[name]').forEach(function (field) {
+            field.addEventListener('input', function () { clearFieldError(form, field.name); });
+            field.addEventListener('change', function () { clearFieldError(form, field.name); });
+        });
+        updateFields(form);
+        form.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            clearFieldErrors(form);
+            updateFields(form);
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            const button = form.querySelector('[type="submit"]');
+            button.disabled = true;
+            button.setAttribute('aria-busy', 'true');
+            const body = new FormData(form);
+            body.set('_hrd_csrf', csrf);
+            try {
+                const response = await fetch('HRD-Payroll-Payment-Record', { method: 'POST', body: body, headers: { Accept: 'application/json' } });
+                const payload = await response.json().catch(function () { return null; });
+                if (!response.ok || !payload || payload.status !== true) {
+                    if (payload && payload.errors) showFieldErrors(form, payload.errors);
+                    throw new Error(payload && payload.message ? payload.message : 'Status pembayaran belum dapat disimpan.');
+                }
+                try {
+                    sessionStorage.setItem('payrollPaymentMessage', payload.message || 'Status pembayaran berhasil disimpan.');
+                } catch (_) {
+                    // The refreshed payment status still confirms the server-side result.
+                }
+                const url = new URL(window.location.href);
+                url.searchParams.set('period_id', body.get('period_id'));
+                window.location.assign(url.toString());
+            } catch (error) {
+                show('danger', error.message);
+                button.disabled = false;
+                button.removeAttribute('aria-busy');
+            }
+        });
+    });
+    try {
+        const saved = sessionStorage.getItem('payrollPaymentMessage');
+        if (saved) {
+            sessionStorage.removeItem('payrollPaymentMessage');
+            show('success', saved);
+        }
+    } catch (_) {
+        // The payment state remains server-backed when browser storage is unavailable.
+    }
+})();
+</script>
+@endsection

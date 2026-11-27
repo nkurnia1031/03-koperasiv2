@@ -18,11 +18,15 @@ use app\HRD\Modules\Payroll\Services\PayrollPolicyService;
 use app\HRD\Modules\Payroll\Services\PayrollFinalizationService;
 use app\HRD\Modules\Payroll\Services\PayrollCalculator;
 use app\HRD\Modules\Payroll\Services\Pph21TerCalculator;
+use app\HRD\Modules\Payroll\Services\PayrollPaymentProofStorage;
+use app\HRD\Modules\Payroll\Services\PayrollPaymentService;
 use app\HRD\Modules\Payroll\Tax\Repositories\TaxBracketRepository;
+use app\HRD\Modules\Payroll\Repositories\PayrollPaymentRepository;
 use app\HRD\Modules\Workflow\Services\WorkflowServiceFactory;
 use app\HRD\Support\JsonResponder;
 use app\HRD\Support\TransactionManager;
 use app\HRD\Support\AuditContext;
+use app\HRD\Support\CsrfGuard;
 
 final class PayrollController extends HrdController
 {
@@ -156,6 +160,39 @@ final class PayrollController extends HrdController
             'slipPresentation'=>$this->presentationService()->finalSlipDetails($slip->snapshot),
         ]);
     }
+    public function PaymentsPage(mixed $request=null,mixed $session=null,mixed $blade=null):\app\HRD\Http\HrdResponse
+    {
+        $session=is_array($session)?$session:$_SESSION;
+        $payload=$this->paymentService()->page($this->actorId($session),(int)($this->value($request,'period_id')??0));
+        $payload['csrf']=(new CsrfGuard())->token();
+        return $this->renderCustomPage($blade,$session,['title'=>'Pembayaran Payroll','view'=>'Pages.HRD.Payroll.Payments','route'=>'HRD-Payroll-Payments','icon'=>'fa fa-money-check-alt'],$payload);
+    }
+    public function RecordPayment(mixed $request=null,mixed $session=null,mixed $blade=null):array
+    {
+        $input=$this->input($request);
+        $result=$this->paymentService()->record(
+            $this->actorId($session),
+            (int)($input['period_id']??0),
+            (int)($input['slip_id']??0),
+            $input,
+            is_array($_FILES['proof']??null)?$_FILES['proof']:[]
+        );
+        return (new JsonResponder())->success($result,$result['payment_status']==='paid'?'Pembayaran payroll berhasil dicatat.':'Status belum dibayar berhasil dicatat.');
+    }
+    public function TransferExport(mixed $request=null,mixed $session=null,mixed $blade=null):\app\HRD\Http\HrdResponse
+    {
+        $result=$this->paymentService()->export(
+            $this->actorId($session),
+            (int)($this->value($request,'period_id')??0),
+            (string)($this->value($request,'format')??'csv')
+        );
+        return \app\HRD\Http\HrdResponse::file($result['content'],$result['mime_type'],$result['filename']);
+    }
+    public function PaymentProof(mixed $request=null,mixed $session=null,mixed $blade=null):\app\HRD\Http\HrdResponse
+    {
+        $result=$this->paymentService()->proof($this->actorId($session),(int)($this->value($request,'id')??0));
+        return \app\HRD\Http\HrdResponse::file($result['content'],$result['mime_type'],$result['filename']);
+    }
     public function ReviewPage(mixed $request=null,mixed $session=null,mixed $blade=null):\app\HRD\Http\HrdResponse
     {
         $session=is_array($session)?$session:$_SESSION;
@@ -269,4 +306,5 @@ final class PayrollController extends HrdController
     private function presentationService():\app\HRD\Modules\Payroll\Services\PayrollPresentationService { return new \app\HRD\Modules\Payroll\Services\PayrollPresentationService(new PayrollRepository(DB::con())); }
     private function finalization():PayrollFinalizationService { $db=DB::con(); return new PayrollFinalizationService($db,new PayrollAdjustmentRepository($db),new TransactionManager($db)); }
     private function calendar():\app\HRD\Modules\Payroll\Services\PayrollCalendarService { $db=DB::con(); return new \app\HRD\Modules\Payroll\Services\PayrollCalendarService($db,new TransactionManager($db)); }
+    private function paymentService():PayrollPaymentService { $db=DB::con(); $gate=new \app\HRD\Modules\Identity\Services\RbacPermissionGate($db); return new PayrollPaymentService(new PayrollPaymentRepository($db),new TransactionManager($db),$gate,$gate,new PayrollPaymentProofStorage()); }
 }

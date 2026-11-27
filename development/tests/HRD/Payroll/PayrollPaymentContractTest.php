@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\HRD\Payroll;
+
+use app\HRD\Kernel\ModuleRegistry;
+use PHPUnit\Framework\TestCase;
+use router\RouteRegistry;
+
+final class PayrollPaymentContractTest extends TestCase
+{
+    public function testPaymentRoutesArePublishedWithRoleScopedPermissions(): void
+    {
+        $registry = new RouteRegistry(require dirname(__DIR__, 4) . '/router/routes.php');
+        $modules = (new ModuleRegistry())->all();
+        $payroll = current(array_filter($modules, static fn(array $module): bool => $module['name'] === 'payroll'));
+
+        self::assertIsArray($payroll);
+        self::assertSame('hrd.payroll.payment.view', $registry->resolve('HRD-Payroll-Payments')['permission']);
+        self::assertContains('payroll_admin', $registry->resolve('HRD-Payroll-Payments')['default_role_codes']);
+        self::assertSame(['POST'], $registry->resolve('HRD-Payroll-Payment-Record')['methods']);
+        self::assertSame('hrd.payroll.payment.record', $registry->resolve('HRD-Payroll-Payment-Record')['permission']);
+        self::assertSame('file', $registry->resolve('HRD-Payroll-Transfer-Export')['response']);
+        self::assertSame('hrd.payroll.payment.export', $registry->resolve('HRD-Payroll-Transfer-Export')['permission']);
+        self::assertSame('hrd.payroll.payment.view', $registry->resolve('HRD-Payroll-Payment-Proof')['permission']);
+        self::assertSame('HRD-Payroll-Payments', $payroll['navigation'][5]['route']);
+        self::assertContains('hrd.payroll.payment.record', $payroll['permissions']);
+    }
+
+    public function testPaymentMigrationKeepsStatusAndEvidenceReferencesAndGrantsReadOnlyRoles(): void
+    {
+        $migration = file_get_contents(dirname(__DIR__, 4) . '/db/migrations/20261127050000_hr_payroll_manual_payments.php');
+        self::assertIsString($migration);
+        self::assertStringContainsString('CREATE TABLE IF NOT EXISTS hr_payroll_payment_records', $migration);
+        self::assertStringContainsString('CREATE TABLE IF NOT EXISTS hr_payroll_payment_statuses', $migration);
+        self::assertStringContainsString('proof_sha256', $migration);
+        self::assertStringContainsString('idempotency_key', $migration);
+        self::assertStringContainsString("'ketua' => ['hrd.payroll.payment.view']", $migration);
+        self::assertStringContainsString("'auditor' => ['hrd.payroll.payment.view']", $migration);
+        self::assertStringContainsString("'payroll_admin' => ['hrd.payroll.payment.view']", $migration);
+        self::assertStringContainsString("'bendahara' => array_keys($permissions)", $migration);
+        self::assertStringContainsString('Rollback pembayaran payroll ditolak', $migration);
+    }
+
+    public function testPaymentPageConsumesSelectedPeriodAndStatusCountsFromService(): void
+    {
+        $service = file_get_contents(dirname(__DIR__, 4) . '/app/HRD/Modules/Payroll/Services/PayrollPaymentService.php');
+        $view = file_get_contents(dirname(__DIR__, 4) . '/views/Pages/HRD/Payroll/Payments.blade.php');
+        self::assertIsString($service);
+        self::assertIsString($view);
+        self::assertStringContainsString("'selectedPeriod' => \$selected", $service);
+        self::assertStringContainsString("'paidCount' => \$paidCount", $service);
+        self::assertStringContainsString("'unpaidCount' => \$unpaidCount", $service);
+        self::assertStringContainsString('$selectedPeriod = $selectedPeriod ?? $period ?? null;', $view);
+    }
+}
