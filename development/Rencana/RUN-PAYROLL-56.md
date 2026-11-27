@@ -1,6 +1,6 @@
 # Run instructions — Payroll issue #56
 
-**Status:** run 46048685247 passed payroll units, isolated schema provisioning, fixture preparation, and synthetic role session creation, then the Playwright smoke stopped because the session path variables were not forwarded to that step. The current workflow correction supplies the four fixed paths to that step; review and another scoped Actions run are pending.
+**Status:** run 46049542344 passed payroll units, cross-module contracts, schema provisioning, fixture preparation, and all role session setup, then the Playwright smoke failed at an unsupported `APIResponse.request()` assertion. The current test correction removes only that invalid assertion; review and another scoped Actions run are pending.
 **Ticket:** [#56 — Light E2E smoke untuk jalur minimum payroll sampai pembayaran](https://github.com/nkurnia1031/03-koperasiv2/issues/56)
 **Parent contract:** #48, updated 2026-11-27
 
@@ -140,6 +140,18 @@ PHP lint and `git diff --check` passed; `graphify update .` exited 0 and rebuilt
 49,690 edges. The optional SQL parser warning remains because `tree_sitter_sql` is unavailable.
 Standards and Spec reviews passed after a small query-deduplication fix; no local database or
 test suite was run.
+
+Run 46049542344 used commit `4b708fd`. Payroll unit contracts passed (273 tests, 1,308
+assertions, 1 deprecation, 2 skipped); all six directly affected cross-module contracts passed
+(48 tests, 5,131 assertions). Schema provisioning, fixture preparation, and all four role session
+creations passed. The smoke failed at `readReview()` because the `APIResponse` returned by
+`context.request.get()` has no `request()` method; failure occurred before payroll calculation.
+UAT #11–#13, #33 fixture integration, broad browser/SQLite suites, and full-repository PHPUnit
+remained skipped. The current correction removes that unsupported method assertion while
+retaining the explicit `.get()` call and status/content-type checks. `node --check` and
+`git diff --check` passed; `graphify update .` exited 0 and rebuilt 23,735 nodes and 49,691 edges.
+The optional SQL parser warning remains because `tree_sitter_sql` is unavailable. Standards and
+Spec reviews passed with no findings; no local test or browser run was performed.
 
 Run 46048685247 used commit `7945efb`. Payroll unit contracts passed (273 tests, 1,308
 assertions, 1 deprecation, 2 skipped); all six directly affected cross-module contracts passed

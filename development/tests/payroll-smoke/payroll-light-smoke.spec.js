@@ -124,7 +124,6 @@ async function readReview(context, baseURL, periodId) {
     new URL(`HRD-Payroll-Review-Api?period_id=${periodId}`, baseURL).toString(),
     { headers: { Accept: 'application/json' } }
   );
-  expect(response.request().method()).toBe('GET');
   expect(response.status()).toBe(200);
   expect(response.headers()['content-type'] || '').toMatch(/application\/json/i);
   const payload = await readPayrollUatJson(response);
