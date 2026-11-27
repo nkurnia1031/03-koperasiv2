@@ -39,6 +39,13 @@ try {
             $pageRequests[$authorizationFailureMatch[1]]['authorization_failures'][$authorizationFailureMatch[2]] = true;
         }
         if (preg_match(
+            '/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) controller_failure=(parse_error|type_error|database_exception|php_error|runtime_exception|other_exception)\s*$/',
+            $line,
+            $controllerFailureMatch
+        ) === 1) {
+            $pageRequests[$controllerFailureMatch[1]]['controller_failures'][$controllerFailureMatch[2]] = true;
+        }
+        if (preg_match(
             '/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) router_stage=(router_start|autoload_complete|scope_check_complete|index_start)\s*$/',
             $line,
             $routerMatch
@@ -135,6 +142,7 @@ try {
         $safeStages = isset($request['stages']) ? implode(', ', array_keys($request['stages'])) : 'none';
         $safeFailures = isset($request['failure_stages']) ? implode(', ', array_keys($request['failure_stages'])) : 'none';
         $safeAuthorizationFailures = isset($request['authorization_failures']) ? implode(', ', array_keys($request['authorization_failures'])) : 'none';
+        $safeControllerFailures = isset($request['controller_failures']) ? implode(', ', array_keys($request['controller_failures'])) : 'none';
         $safeLocations = isset($request['php_locations']) ? implode(', ', array_keys($request['php_locations'])) : 'none';
         $failureType = $guardClientError
             ? 'observed HTTP guard 4xx'
@@ -143,6 +151,7 @@ try {
         fwrite(STDOUT, 'Payroll UAT page diagnostic: ' . $failureType . ' on ' . $routeScope
             . '; router_stages=' . $safeRouterStages . '; index_stages=' . $safeIndexStages . '; page_stages=' . $safeStages
             . '; failure_stages=' . $safeFailures . '; authorization_failures=' . $safeAuthorizationFailures
+            . '; controller_failures=' . $safeControllerFailures
             . '; php_locations=' . $safeLocations . '.' . PHP_EOL);
     }
 } catch (Throwable) {

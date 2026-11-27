@@ -198,6 +198,20 @@ try {
         is_string($requestId) ? $requestId : null,
         $exception
     );
+    if (getenv('PAYROLL_UAT_CI') === '1'
+        && getenv('PAYROLL_UAT_PAGE_DEBUG') === '1'
+        && is_string($requestId)
+        && preg_match('/^[a-f0-9]{16}$/D', $requestId) === 1) {
+        $failureCategory = match (true) {
+            $exception instanceof \ParseError => 'parse_error',
+            $exception instanceof \TypeError => 'type_error',
+            $exception instanceof \PDOException => 'database_exception',
+            $exception instanceof \Error => 'php_error',
+            $exception instanceof \RuntimeException => 'runtime_exception',
+            default => 'other_exception',
+        };
+        error_log('[DEBUG-P28B-20261127] request_id=' . $requestId . ' controller_failure=' . $failureCategory);
+    }
     throw $exception;
 }
 $recordPayrollUatDispatchStage('controller_constructed');
