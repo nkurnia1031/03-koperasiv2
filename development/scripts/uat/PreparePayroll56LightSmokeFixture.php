@@ -5,9 +5,12 @@ declare(strict_types=1);
 $root = dirname(__DIR__, 3);
 require_once $root . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'PayrollUatFixtureFile.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'Payroll56FixtureFailureSummary.php';
 
+$failurePhase = 'parse_arguments';
 try {
     $operation = payroll56Operation($argv);
+    $failurePhase = 'validate_environment';
     $target = (string) (getenv('PAYROLL_UAT_TARGET_SCHEMA') ?: '');
     $runId = (string) (getenv('GITHUB_RUN_ID') ?: '');
     $runAttempt = (string) (getenv('GITHUB_RUN_ATTEMPT') ?: '');
@@ -35,6 +38,7 @@ try {
         throw new RuntimeException('Payroll light smoke fixture requires its guarded disposable Actions schema.');
     }
 
+    $failurePhase = 'connect_disposable_schema';
     $connection = new PDO(
         'mysql:host=' . $host . ';port=' . $port . ';dbname=' . $target . ';charset=utf8mb4',
         $username,
@@ -45,18 +49,24 @@ try {
         throw new RuntimeException('Connected payroll smoke database does not match the disposable Actions target.');
     }
 
+    $failurePhase = 'read_synthetic_fixture';
     $fixture = readPayrollUatFixtureFile($root);
     $periodId = payroll56PositiveId($fixture, 'period_id');
     $employeeId = payroll56PositiveId($fixture, 'employee_id');
     if ($operation === 'prepare') {
-        mergePayrollUatFixtureFile(preparePayroll56Fixture($connection, $periodId, $employeeId), $root);
+        $values = preparePayroll56Fixture($connection, $periodId, $employeeId, $failurePhase);
+        $failurePhase = 'write_synthetic_fixture';
+        mergePayrollUatFixtureFile($values, $root);
     } else {
+        $failurePhase = 'verify_payroll_journey';
         verifyPayroll56Fixture($connection, $fixture, $periodId, $employeeId);
     }
 
     fwrite(STDOUT, 'Payroll #56 synthetic fixture operation completed on the disposable Actions schema.\n');
-} catch (Throwable) {
-    fwrite(STDERR, "Payroll #56 fixture operation stopped safely. The Actions runner will discard this disposable schema.\n");
+} catch (Throwable $exception) {
+    fwrite(STDERR, 'Payroll #56 fixture operation stopped safely: '
+        . Payroll56FixtureFailureSummary::fromThrowable($exception, $failurePhase)
+        . ". The Actions runner will discard this disposable schema.\n");
     exit(1);
 }
 
@@ -86,14 +96,16 @@ function payroll56PositiveId(array $fixture, string $name): int
 }
 
 /** @return array<string,scalar|null> */
-function preparePayroll56Fixture(PDO $connection, int $periodId, int $employeeId): array
+function preparePayroll56Fixture(PDO $connection, int $periodId, int $employeeId, string &$failurePhase): array
 {
+    $failurePhase = 'validate_pimpinan_identity';
     $pimpinanLogin = (string) (getenv('PAYROLL_UAT_PIMPINAN_LOGIN') ?: '');
     $pimpinanPassword = (string) (getenv('PAYROLL_UAT_PIMPINAN_PASSWORD') ?: '');
     if ($pimpinanLogin !== 'UAT-PIMPINAN' || strlen($pimpinanPassword) < 32) {
         throw new RuntimeException('The ephemeral Pimpinan identity is unavailable.');
     }
 
+    $failurePhase = 'validate_period_employee_admin';
     $period = payroll56OneRow($connection, 'SELECT id,start_date,end_date,attendance_cutoff,status,policy_id FROM hr_payroll_periods WHERE id=? LIMIT 1', [$periodId]);
     $periodCount = (int) $connection->query('SELECT COUNT(*) FROM hr_payroll_periods')->fetchColumn();
     if ($periodCount !== 1 || $period === null || (string) $period['status'] !== 'draft' || (int) $period['policy_id'] < 1) {
@@ -109,6 +121,7 @@ function preparePayroll56Fixture(PDO $connection, int $periodId, int $employeeId
         throw new RuntimeException('The synthetic payroll administrator is unavailable.');
     }
 
+    $failurePhase = 'find_attendance_and_overtime';
     $attendance = payroll56OneRow(
         $connection,
         "SELECT a.id,a.work_date FROM hr_attendances a JOIN hr_attendance_reviews r ON r.attendance_id=a.id AND r.validity_status='accepted' WHERE a.employee_id=? AND a.work_date BETWEEN ? AND ? ORDER BY a.work_date,a.id LIMIT 1",
@@ -125,6 +138,7 @@ function preparePayroll56Fixture(PDO $connection, int $periodId, int $employeeId
         throw new RuntimeException('Accepted attendance and approved previous-month overtime are required.');
     }
 
+    $failurePhase = 'select_synthetic_dates_and_leave_type';
     $workDates = payroll56NextWeekdays(
         (string) $period['start_date'],
         (string) $period['attendance_cutoff'],
@@ -136,6 +150,7 @@ function preparePayroll56Fixture(PDO $connection, int $periodId, int $employeeId
     if ($annualType === null) {
         throw new RuntimeException('The annual leave type is unavailable in the fixture schema.');
     }
+    $failurePhase = 'check_source_date_conflicts';
     foreach ($workDates as $workDate) {
         $permissionCount = payroll56OneRow($connection, 'SELECT COUNT(*) total FROM hr_permission_requests WHERE employee_id=? AND permission_date=?', [$employeeId, $workDate]);
         $leaveCount = payroll56OneRow($connection, 'SELECT COUNT(*) total FROM hr_leave_days d JOIN hr_leave_requests r ON r.id=d.request_id WHERE r.employee_id=? AND d.leave_date=?', [$employeeId, $workDate]);
@@ -144,6 +159,7 @@ function preparePayroll56Fixture(PDO $connection, int $periodId, int $employeeId
         }
     }
 
+    $failurePhase = 'check_pimpinan_identity_absent';
     $pimpinanExists = payroll56OneRow($connection, 'SELECT idAnggota FROM anggota WHERE nomorPekerja=? LIMIT 1', [$pimpinanLogin]);
     if ($pimpinanExists !== null) {
         throw new RuntimeException('The synthetic Pimpinan login already exists in the disposable fixture.');
@@ -151,6 +167,7 @@ function preparePayroll56Fixture(PDO $connection, int $periodId, int $employeeId
 
     $connection->beginTransaction();
     try {
+        $failurePhase = 'insert_pimpinan_identity_and_role';
         $account = $connection->prepare(
             'INSERT INTO anggota (noAnggota,nama,email,nomorPekerja,password,level,login_status,created_at,updated_at) VALUES (NULL,?,?,?,?,?,\'active\',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)'
         );
@@ -166,6 +183,7 @@ function preparePayroll56Fixture(PDO $connection, int $periodId, int $employeeId
             throw new RuntimeException('The synthetic Ketua role could not be assigned.');
         }
 
+        $failurePhase = 'insert_annual_leave_source';
         $leave = $connection->prepare(
             'INSERT INTO hr_leave_requests (employee_id,leave_type_id,start_date,end_date,requested_days,reason,status,submitted_at) VALUES (?,?,?,?,?,?,?,?)'
         );
@@ -175,6 +193,7 @@ function preparePayroll56Fixture(PDO $connection, int $periodId, int $employeeId
         $leaveDay->execute([$leaveRequestId, $leaveDate, 'full', 480]);
         $leaveDayId = (int) $connection->lastInsertId();
 
+        $failurePhase = 'insert_sick_and_unpaid_permission_sources';
         $permission = $connection->prepare(
             'INSERT INTO hr_permission_requests (employee_id,kind,permission_date,reason,status,submitted_at,payroll_status) VALUES (?,?,?,?,?,?,?)'
         );
@@ -183,6 +202,7 @@ function preparePayroll56Fixture(PDO $connection, int $periodId, int $employeeId
         $permission->execute([$employeeId, 'unpaid', $unpaidDate, 'Synthetic approved unpaid permission for payroll light smoke.', 'approved', $unpaidDate . ' 01:00:00', 'valid']);
         $unpaidPermissionId = (int) $connection->lastInsertId();
 
+        $failurePhase = 'validate_and_enable_disposable_policy';
         $policy = payroll56OneRow($connection, 'SELECT config FROM hr_payroll_policies WHERE id=? LIMIT 1', [(int) $period['policy_id']]);
         $policyConfig = json_decode((string) ($policy['config'] ?? '{}'), true);
         if (!is_array($policyConfig) || !empty($policyConfig['finalization_enabled']) || !empty($policyConfig['production_enabled'])) {

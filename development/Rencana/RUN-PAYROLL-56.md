@@ -1,6 +1,6 @@
 # Run instructions — Payroll issue #56
 
-**Status:** correction for run 46043583083 is reviewed and pushed as `c0c877c`; scoped Actions acceptance is pending. The previous run found one stale unit contract assertion and a post-migration CI target fingerprint mismatch.
+**Status:** run 46045210549 passed payroll units and isolated schema provisioning but stopped while preparing the synthetic payroll journey; the sanitized diagnostic follow-up passed review and is ready for the next scoped Actions run.
 **Ticket:** [#56 — Light E2E smoke untuk jalur minimum payroll sampai pembayaran](https://github.com/nkurnia1031/03-koperasiv2/issues/56)
 **Parent contract:** #48, updated 2026-11-27
 
@@ -118,6 +118,16 @@ the observed post-migration fingerprint was
 `d9bea6dfa865957b7930635ac29bf5a38bd90c48e397b64b70edc6c053a84e18`. The smoke did not start.
 The current follow-up updates the contract to assert the bound `query(..., $params)` lookups and
 pins that observed CI fingerprint. UAT #11–#13 and broad suites remained skipped.
+
+Run 46045210549 used commit `8345d37fa21a8bd5bd9984f7b42e772b660dd599` and failed after the
+corrections. Payroll unit contracts passed: 271 tests, 1,292 assertions, 1 deprecation, and 2
+skipped. All six focused cross-module contracts passed: 48 tests and 5,131 assertions. Isolated
+schema provisioning and migration catch-up passed with the pinned fingerprint, but preparation of
+the synthetic payroll journey stopped under the fixture's generic safe-error handler before the
+smoke started. Payroll UAT #11–#13, broad browser/SQLite, full repository PHPUnit, and #33 fixture
+integration remained skipped. The current follow-up reports only a bounded phase, exception type,
+PHP line, and (for database errors) SQLSTATE/driver code; it excludes exception messages, SQL,
+paths, and credentials. UAT remains deferred.
 
 **Database/browser scope:** no database or browser execution during this implementation turn;
 future smoke uses one disposable MySQL schema and ephemeral role-valid CI identities.
