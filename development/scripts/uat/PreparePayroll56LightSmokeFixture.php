@@ -303,6 +303,7 @@ function payroll56EnsurePayrollJourneyPermissions(PDO $connection): void
         'hrd.payroll.approve' => ['name' => 'Setujui payroll', 'roles' => ['bendahara', 'ketua']],
         'hrd.payroll.finalize' => ['name' => 'Finalisasi payroll', 'roles' => ['super_admin']],
         'hrd.payroll.self' => ['name' => 'Lihat slip sendiri', 'roles' => ['employee']],
+        'hrd.payroll.sensitive' => ['name' => 'Lihat rincian payroll sensitif', 'roles' => ['bendahara']],
         'hrd.payroll.payment.view' => ['name' => 'Lihat status pembayaran payroll', 'roles' => ['bendahara']],
         'hrd.payroll.payment.record' => ['name' => 'Catat pembayaran payroll manual', 'roles' => ['bendahara']],
     ];
