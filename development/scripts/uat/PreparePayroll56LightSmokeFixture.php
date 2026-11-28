@@ -163,6 +163,9 @@ function preparePayroll56Fixture(PDO $connection, int $periodId, int $employeeId
 
     $connection->beginTransaction();
     try {
+        $failurePhase = 'ensure_payroll_approval_workflow';
+        payroll56EnsurePayrollApprovalWorkflow($connection);
+
         $failurePhase = 'ensure_annual_leave_type';
         $annualType = payroll56EnsureAnnualLeaveType($connection);
 
@@ -232,6 +235,62 @@ function preparePayroll56Fixture(PDO $connection, int $periodId, int $employeeId
             $connection->rollBack();
         }
         throw $exception;
+    }
+}
+
+function payroll56EnsurePayrollApprovalWorkflow(PDO $connection): void
+{
+    $connection->prepare(
+        "INSERT IGNORE INTO hr_workflow_definitions (code,entity_type,version,effective_from,effective_until,active)
+         VALUES (?,?,?,?,NULL,1)"
+    )->execute(['PAYROLL-ADJUSTMENT-V1', 'payroll_period', 1, '2026-01-01']);
+
+    $definition = payroll56OneRow(
+        $connection,
+        'SELECT id,code,active,effective_from,effective_until FROM hr_workflow_definitions WHERE entity_type=? AND version=? LIMIT 1',
+        ['payroll_period', 1]
+    );
+    $today = date('Y-m-d');
+    if ($definition === null
+        || (int) ($definition['id'] ?? 0) < 1
+        || (string) ($definition['code'] ?? '') !== 'PAYROLL-ADJUSTMENT-V1'
+        || (int) ($definition['active'] ?? 0) !== 1
+        || (string) ($definition['effective_from'] ?? '') > $today
+        || (($definition['effective_until'] ?? null) !== null && (string) $definition['effective_until'] < $today)) {
+        throw new RuntimeException('The payroll approval workflow is not active in the disposable fixture.');
+    }
+
+    $expectedSteps = [
+        [1, 'bendahara'],
+        [2, 'ketua'],
+    ];
+    $insertStep = $connection->prepare(
+        'INSERT IGNORE INTO hr_workflow_steps (definition_id,sequence_no,approver_role_code,action_label,required) VALUES (?,?,?,?,1)'
+    );
+    foreach ($expectedSteps as [$sequence, $role]) {
+        $insertStep->execute([
+            (int) $definition['id'],
+            $sequence,
+            $role,
+            $sequence === 1 ? 'Review dan penyesuaian Bendahara' : 'Persetujuan Pimpinan',
+        ]);
+    }
+
+    $querySteps = $connection->prepare(
+        'SELECT sequence_no,approver_role_code,required FROM hr_workflow_steps WHERE definition_id=? ORDER BY sequence_no'
+    );
+    $querySteps->execute([(int) $definition['id']]);
+    $actualSteps = array_map(
+        static fn (array $step): array => [
+            (int) ($step['sequence_no'] ?? 0),
+            (string) ($step['approver_role_code'] ?? ''),
+            (int) ($step['required'] ?? 0),
+        ],
+        $querySteps->fetchAll(PDO::FETCH_ASSOC)
+    );
+    $expectedContract = [[1, 'bendahara', 1], [2, 'ketua', 1]];
+    if ($actualSteps !== $expectedContract) {
+        throw new RuntimeException('The payroll approval workflow roles do not match the disposable fixture contract.');
     }
 }
 
