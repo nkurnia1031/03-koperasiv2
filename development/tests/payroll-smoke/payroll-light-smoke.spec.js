@@ -114,8 +114,8 @@ async function openHtmlPage(page, baseURL, route) {
   const response = await page.goto(new URL(route, baseURL).toString(), { waitUntil: 'domcontentloaded' });
   expect(response).not.toBeNull();
   expect(response.request().method()).toBe('GET');
-  expect(response.status()).toBe(200);
-  expect(response.headers()['content-type'] || '').toMatch(/text\/html/i);
+  expect(response.status(), `${route} response category: ${responseStatusCategory(response.status())}`).toBe(200);
+  expect(response.headers()['content-type'] || '', `${route} response category: ${responseStatusCategory(response.status())}; response type is not HTML`).toMatch(/text\/html/i);
   return response;
 }
 

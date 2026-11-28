@@ -165,6 +165,8 @@ function preparePayroll56Fixture(PDO $connection, int $periodId, int $employeeId
     try {
         $failurePhase = 'ensure_payroll_approval_workflow';
         payroll56EnsurePayrollApprovalWorkflow($connection);
+        $failurePhase = 'ensure_payroll_journey_permissions';
+        payroll56EnsurePayrollJourneyPermissions($connection);
 
         $failurePhase = 'ensure_annual_leave_type';
         $annualType = payroll56EnsureAnnualLeaveType($connection);
@@ -291,6 +293,42 @@ function payroll56EnsurePayrollApprovalWorkflow(PDO $connection): void
     $expectedContract = [[1, 'bendahara', 1], [2, 'ketua', 1]];
     if ($actualSteps !== $expectedContract) {
         throw new RuntimeException('The payroll approval workflow roles do not match the disposable fixture contract.');
+    }
+}
+
+function payroll56EnsurePayrollJourneyPermissions(PDO $connection): void
+{
+    $permissions = [
+        'hrd.payroll.review' => ['name' => 'Review payroll', 'roles' => ['bendahara', 'ketua']],
+        'hrd.payroll.approve' => ['name' => 'Setujui payroll', 'roles' => ['bendahara', 'ketua']],
+        'hrd.payroll.finalize' => ['name' => 'Finalisasi payroll', 'roles' => ['super_admin']],
+        'hrd.payroll.self' => ['name' => 'Lihat slip sendiri', 'roles' => ['employee']],
+        'hrd.payroll.payment.view' => ['name' => 'Lihat status pembayaran payroll', 'roles' => ['bendahara']],
+        'hrd.payroll.payment.record' => ['name' => 'Catat pembayaran payroll manual', 'roles' => ['bendahara']],
+    ];
+    $insertPermission = $connection->prepare('INSERT IGNORE INTO hr_permissions (code,name) VALUES (?,?)');
+    foreach ($permissions as $code => $permission) {
+        $insertPermission->execute([$code, $permission['name']]);
+    }
+
+    $grant = $connection->prepare(
+        'INSERT IGNORE INTO hr_role_permissions (role_id,permission_id)
+         SELECT r.id,p.id FROM hr_roles r CROSS JOIN hr_permissions p
+         WHERE r.code=? AND r.is_active=1 AND r.deleted_at IS NULL AND p.code=? AND p.is_active=1'
+    );
+    $verify = $connection->prepare(
+        'SELECT COUNT(*) FROM hr_role_permissions rp
+         JOIN hr_roles r ON r.id=rp.role_id JOIN hr_permissions p ON p.id=rp.permission_id
+         WHERE r.code=? AND r.is_active=1 AND r.deleted_at IS NULL AND p.code=? AND p.is_active=1'
+    );
+    foreach ($permissions as $permission => $definition) {
+        foreach ($definition['roles'] as $role) {
+            $grant->execute([$role, $permission]);
+            $verify->execute([$role, $permission]);
+            if ((int) $verify->fetchColumn() !== 1) {
+                throw new RuntimeException('A required synthetic payroll journey permission is unavailable.');
+            }
+        }
     }
 }
 
