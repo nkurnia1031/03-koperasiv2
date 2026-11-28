@@ -288,7 +288,7 @@ test('one synthetic payroll journey carries approved sources through final slip 
     await expect(admin.page.locator('#payrollMessage')).toContainText(/berhasil difinalkan/i);
 
     await openHtmlPage(employee.page, baseURL, `HRD-Payroll-My-Slip?period_id=${periodId}`);
-    await expect(employee.page.getByRole('heading', { name: /Slip Gaji/ })).toBeVisible();
+    await expect(employee.page.getByRole('heading', { name: 'Detail Slip Gaji', exact: true })).toBeVisible();
     await expect(employee.page.getByText(/Status slip:/)).toBeVisible();
     await expect(employee.page.getByText(/\bFinal\b/)).toBeVisible();
     await expect(employee.page.getByText('Belum dicatat', { exact: true })).toBeVisible();
