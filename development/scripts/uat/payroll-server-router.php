@@ -12,6 +12,7 @@ $pageDebugRequestId = null;
 if ($pageDebugEnabled) {
     $pageDebugRequestId = bin2hex(random_bytes(8));
     $_SERVER['PAYROLL_UAT_PAGE_DEBUG_REQUEST_ID'] = $pageDebugRequestId;
+    header('X-Payroll-UAT-Debug-Request-Id: ' . $pageDebugRequestId);
     register_shutdown_function(static function () use ($pageDebugRequestId, $root): void {
         $lastError = error_get_last();
         $fatal = is_array($lastError)

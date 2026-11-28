@@ -203,6 +203,19 @@ try {
         && is_string($requestId)
         && preg_match('/^[a-f0-9]{16}$/D', $requestId) === 1) {
         $errorMessage = $exception instanceof \Error ? $exception->getMessage() : '';
+        $failureDetail = match (true) {
+            preg_match('/^Attempt to assign property .+ on null$/D', $errorMessage) === 1 => 'null_property_assignment',
+            preg_match('/^Attempt to read property .+ on null$/D', $errorMessage) === 1 => 'null_property_read',
+            preg_match('/^Call to a member function .+ on null$/D', $errorMessage) === 1 => 'null_method_call',
+            preg_match('/^Call to undefined method .+$/D', $errorMessage) === 1 => 'undefined_method',
+            preg_match('/^Call to undefined function .+$/D', $errorMessage) === 1 => 'undefined_function',
+            preg_match('/^Class .+ not found$/D', $errorMessage) === 1 => 'class_not_found',
+            $exception instanceof \PDOException && stripos($exception->getMessage(), 'unknown column') !== false => 'database_unknown_column',
+            $exception instanceof \PDOException && stripos($exception->getMessage(), "doesn't exist") !== false => 'database_missing_table',
+            $exception instanceof \PDOException => 'database_exception',
+            $exception instanceof \TypeError => 'type_error',
+            default => 'unclassified_exception',
+        };
         $failureCategory = match (true) {
             $exception instanceof \ParseError => 'parse_error',
             $exception instanceof \TypeError => 'type_error',
@@ -238,6 +251,7 @@ try {
         }
         error_log('[DEBUG-P28B-20261127] request_id=' . $requestId . ' controller_failure=' . $failureCategory);
         error_log('[DEBUG-P28B-20261127] request_id=' . $requestId . ' controller_failure_site=' . $failureSite);
+        error_log('[DEBUG-P28B-20261127] request_id=' . $requestId . ' controller_failure_detail=' . $failureDetail);
     }
     throw $exception;
 }

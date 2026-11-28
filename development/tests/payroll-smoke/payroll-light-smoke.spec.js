@@ -155,13 +155,21 @@ async function assertMutation(responsePromise, route) {
   expect(new URL(response.url()).pathname).toContain(route);
   const status = response.status();
   const category = responseStatusCategory(status);
+  const contentType = response.headers()['content-type'] || '';
+  const contentTypeCategory = /application\/json/i.test(contentType)
+    ? 'json'
+    : (/text\/html/i.test(contentType) ? 'html' : (contentType === '' ? 'missing' : 'other'));
+  const requestId = response.headers()['x-payroll-uat-debug-request-id'] || '';
+  const safeRequestId = /^[a-f0-9]{16}$/.test(requestId) ? requestId : 'unavailable';
   let payload;
   try {
     payload = await readPayrollUatJson(response);
   } catch (_) {
     const errorCode = status === 200 ? 'malformed_success_json' : 'malformed_error_json';
-    expect(status, `${route} response category: ${category}; safe error code: ${errorCode}`).toBe(200);
-    throw new Error(`${route} response category: ${category}; safe error code: ${errorCode}.`);
+    const failureContext = `${route} response category: ${category}; safe error code: ${errorCode}; content type category: ${contentTypeCategory}; diagnostic request id: ${safeRequestId}`;
+    expect(safeRequestId, `${route} response could not be correlated to its CI server diagnostic`).toMatch(/^[a-f0-9]{16}$/);
+    expect(status, failureContext).toBe(200);
+    throw new Error(`${failureContext}.`);
   }
 
   const failureCode = status === 200 ? '' : `; safe error code: ${safePayrollResponseErrorCode(payload)}`;

@@ -53,6 +53,13 @@ try {
             $pageRequests[$controllerFailureSiteMatch[1]]['controller_failure_sites'][$controllerFailureSiteMatch[2]] = true;
         }
         if (preg_match(
+            '/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) controller_failure_detail=([a-z_]{1,48})\s*$/',
+            $line,
+            $controllerFailureDetailMatch
+        ) === 1) {
+            $pageRequests[$controllerFailureDetailMatch[1]]['controller_failure_details'][$controllerFailureDetailMatch[2]] = true;
+        }
+        if (preg_match(
             '/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) router_stage=(router_start|autoload_complete|scope_check_complete|index_start)\s*$/',
             $line,
             $routerMatch
@@ -135,7 +142,7 @@ try {
             fwrite(STDOUT, 'Payroll UAT server diagnostic: ' . $category . $locationText . '; details withheld.' . PHP_EOL);
         }
     }
-    foreach ($pageRequests as $request) {
+    foreach ($pageRequests as $requestId => $request) {
         $status = $request['status'] ?? 0;
         $fatal = $request['fatal'] ?? false;
         $guardClientError = $status >= 400 && $status < 500
@@ -151,15 +158,17 @@ try {
         $safeAuthorizationFailures = isset($request['authorization_failures']) ? implode(', ', array_keys($request['authorization_failures'])) : 'none';
         $safeControllerFailures = isset($request['controller_failures']) ? implode(', ', array_keys($request['controller_failures'])) : 'none';
         $safeControllerFailureSites = isset($request['controller_failure_sites']) ? implode(', ', array_keys($request['controller_failure_sites'])) : 'none';
+        $safeControllerFailureDetails = isset($request['controller_failure_details']) ? implode(', ', array_keys($request['controller_failure_details'])) : 'none';
         $safeLocations = isset($request['php_locations']) ? implode(', ', array_keys($request['php_locations'])) : 'none';
         $failureType = $guardClientError
             ? 'observed HTTP guard 4xx'
             : ($status >= 500 ? 'HTTP server error' : 'PHP fatal error');
         $routeScope = $request['route_scope'] ?? 'unknown';
-        fwrite(STDOUT, 'Payroll UAT page diagnostic: ' . $failureType . ' on ' . $routeScope
+        fwrite(STDOUT, 'Payroll UAT page diagnostic: request_id=' . $requestId . ' ' . $failureType . ' on ' . $routeScope
             . '; router_stages=' . $safeRouterStages . '; index_stages=' . $safeIndexStages . '; page_stages=' . $safeStages
             . '; failure_stages=' . $safeFailures . '; authorization_failures=' . $safeAuthorizationFailures
             . '; controller_failures=' . $safeControllerFailures . '; controller_failure_sites=' . $safeControllerFailureSites
+            . '; controller_failure_details=' . $safeControllerFailureDetails
             . '; php_locations=' . $safeLocations . '.' . PHP_EOL);
     }
 } catch (Throwable) {
