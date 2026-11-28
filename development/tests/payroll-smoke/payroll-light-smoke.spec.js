@@ -132,6 +132,7 @@ async function readReview(context, baseURL, periodId) {
 }
 
 function responseStatusCategory(status) {
+  if (status === 200) return 'success';
   if (status === 401 || status === 403) return 'access_denied';
   if (status === 409) return 'business_conflict';
   if (status === 419) return 'csrf_rejected';
@@ -141,13 +142,31 @@ function responseStatusCategory(status) {
   return 'unexpected_response';
 }
 
+function safePayrollResponseErrorCode(payload) {
+  const message = String(payload?.message || '');
+  if (message === 'Data pengajuan approval tidak valid.') return 'invalid_submission_data';
+  if (message === 'Workflow untuk jenis pengajuan ini belum tersedia.') return 'workflow_definition_missing';
+  return 'unclassified_application_error';
+}
+
 async function assertMutation(responsePromise, route) {
   const response = await responsePromise;
   expect(response.request().method()).toBe('POST');
   expect(new URL(response.url()).pathname).toContain(route);
-  expect(response.status(), `${route} response category: ${responseStatusCategory(response.status())}`).toBe(200);
-  expect(response.headers()['content-type'] || '').toMatch(/application\/json/i);
-  const payload = await readPayrollUatJson(response);
+  const status = response.status();
+  const category = responseStatusCategory(status);
+  let payload;
+  try {
+    payload = await readPayrollUatJson(response);
+  } catch (_) {
+    const errorCode = status === 200 ? 'malformed_success_json' : 'malformed_error_json';
+    expect(status, `${route} response category: ${category}; safe error code: ${errorCode}`).toBe(200);
+    throw new Error(`${route} response category: ${category}; safe error code: ${errorCode}.`);
+  }
+
+  const failureCode = status === 200 ? '' : `; safe error code: ${safePayrollResponseErrorCode(payload)}`;
+  expect(status, `${route} response category: ${category}${failureCode}`).toBe(200);
+  expect(response.headers()['content-type'] || '', `${route} response category: ${category}; response type is not JSON`).toMatch(/application\/json/i);
   expect(payload.status).toBe(true);
   return payload;
 }
