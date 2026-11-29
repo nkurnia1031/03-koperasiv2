@@ -6,6 +6,7 @@ namespace Tests\HRD\Payroll;
 
 use app\HRD\Contracts\HrConflictException;
 use app\HRD\Contracts\PermissionGate;
+use app\HRD\Modules\Payroll\Contracts\PayrollReleaseGate;
 use app\HRD\Modules\Payroll\Repositories\PayrollApprovalRevisionRepository;
 use app\HRD\Modules\Payroll\Repositories\PayrollAdjustmentRepository;
 use app\HRD\Modules\Payroll\Services\PayrollAdjustmentPreviewService;
@@ -30,7 +31,7 @@ final class PayrollFinalizationServiceTest extends TestCase
         );
 
         $this->expectException(HrConflictException::class);
-        $this->expectExceptionMessage('dinonaktifkan');
+        $this->expectExceptionMessage('belum diaktifkan');
         $service->finalize(3, 0);
 
         self::assertSame([], $connection->writes);
@@ -56,6 +57,51 @@ final class PayrollFinalizationServiceTest extends TestCase
         self::assertSame([], $connection->writes);
     }
 
+    public function testLegacyEnabledPolicyCannotBypassInactiveProductionReleaseGate(): void
+    {
+        $connection = new PayrollFinalizationAdjustedConnection();
+        $this->captureApprovalBinding($connection);
+        $connection->writes = [];
+        $connection->inserts = [];
+
+        $this->expectException(HrConflictException::class);
+        $this->expectExceptionMessage('belum diaktifkan');
+        $this->finalizationService($connection, null, new PayrollFinalizationInactiveReleaseGate())->finalize(3, 9);
+
+        self::assertSame([], $connection->writes);
+        self::assertSame([], $connection->inserts);
+    }
+
+    public function testFinalizationValidatesTheReleaseGateInsideItsTransaction(): void
+    {
+        $connection = new PayrollFinalizationAdjustedConnection();
+        $this->captureApprovalBinding($connection);
+        $releaseGate = new PayrollFinalizationActiveReleaseGate($connection);
+        $service = $this->finalizationService($connection, null, $releaseGate);
+
+        $service->finalize(3, 9);
+
+        self::assertTrue($releaseGate->checkedInsideTransaction);
+    }
+
+    public function testDecemberRemainsBlockedAfterTheReleaseGateIsActive(): void
+    {
+        $connection = new PayrollFinalizationPolicyConnection();
+        $connection->startDate = '2026-12-01';
+        $service = new PayrollFinalizationService(
+            $connection,
+            new PayrollAdjustmentRepository($connection),
+            new TransactionManager($connection),
+            new PayrollFinalizationPermissionGate(),
+            null,
+            new PayrollFinalizationActiveReleaseGate($connection)
+        );
+
+        $this->expectException(HrConflictException::class);
+        $this->expectExceptionMessage('Desember');
+        $service->finalize(3, 9);
+    }
+
     public function testNegativeNetBlocksFinalizationBeforeAnyWrite(): void
     {
         $connection = new PayrollFinalizationNegativeNetConnection();
@@ -73,7 +119,9 @@ final class PayrollFinalizationServiceTest extends TestCase
             $connection,
             new PayrollAdjustmentRepository($connection),
             new TransactionManager($connection),
-            new PayrollFinalizationPermissionGate()
+            new PayrollFinalizationPermissionGate(),
+            null,
+            new PayrollFinalizationActiveReleaseGate($connection)
         );
 
         $this->expectException(HrConflictException::class);
@@ -149,7 +197,9 @@ final class PayrollFinalizationServiceTest extends TestCase
             $connection,
             new PayrollAdjustmentRepository($connection),
             new TransactionManager($connection),
-            new PayrollFinalizationPermissionGate()
+            new PayrollFinalizationPermissionGate(),
+            null,
+            new PayrollFinalizationActiveReleaseGate($connection)
         );
 
         $result = $service->finalize(3, 9);
@@ -208,14 +258,16 @@ final class PayrollFinalizationServiceTest extends TestCase
 
     private function finalizationService(
         PayrollFinalizationAdjustedConnection $connection,
-        ?PayrollAdjustmentPreviewService $preview = null
+        ?PayrollAdjustmentPreviewService $preview = null,
+        ?PayrollReleaseGate $releaseGate = null
     ): PayrollFinalizationService {
         return new PayrollFinalizationService(
             $connection,
             new PayrollAdjustmentRepository($connection),
             new TransactionManager($connection),
             new PayrollFinalizationPermissionGate(),
-            $preview
+            $preview,
+            $releaseGate ?? new PayrollFinalizationActiveReleaseGate($connection)
         );
     }
 }
@@ -232,18 +284,59 @@ final class PayrollFinalizationPermissionGate implements PermissionGate
     }
 }
 
+final class PayrollFinalizationInactiveReleaseGate implements PayrollReleaseGate
+{
+    public function assertActive(): void
+    {
+        throw new HrConflictException('Gate kesiapan payroll produksi belum diaktifkan dengan bukti terkini.');
+    }
+
+    public function assertActiveForUpdate(): void
+    {
+        throw new HrConflictException('Gate kesiapan payroll produksi belum diaktifkan dengan bukti terkini.');
+    }
+}
+
+final class PayrollFinalizationActiveReleaseGate implements PayrollReleaseGate
+{
+    public bool $checkedInsideTransaction = false;
+
+    public function __construct(private readonly object $connection)
+    {
+    }
+
+    public function assertActive(): void
+    {
+    }
+
+    public function assertActiveForUpdate(): void
+    {
+        if (!$this->connection->inTransaction()) {
+            throw new \LogicException('Release gate must be checked under the finalization transaction.');
+        }
+
+        $this->checkedInsideTransaction = true;
+    }
+}
+
 final class PayrollFinalizationPolicyConnection
 {
     /** @var list<string> */
     public array $writes = [];
 
+    public string $startDate = '2026-11-01';
+
     private bool $transaction = false;
 
     public function run(string $sql, mixed ...$params): array
     {
+        if (str_contains($sql, 'FROM hr_payroll_release_gate_lock')) {
+            return [(object) ['id' => 1]];
+        }
         if (str_contains($sql, 'FROM hr_payroll_periods')) {
             return [[
                 'id' => 3,
+                'start_date' => $this->startDate,
                 'status' => 'approved',
                 'policy_id' => 1,
                 'policy_version' => 1,

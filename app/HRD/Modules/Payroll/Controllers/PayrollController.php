@@ -16,6 +16,7 @@ use app\HRD\Modules\Payroll\Services\PayrollReviewService;
 use app\HRD\Modules\Payroll\Services\PayrollService;
 use app\HRD\Modules\Payroll\Services\PayrollPolicyService;
 use app\HRD\Modules\Payroll\Services\PayrollFinalizationService;
+use app\HRD\Modules\Payroll\Services\PayrollReleaseGateService;
 use app\HRD\Modules\Payroll\Services\PayrollCalculator;
 use app\HRD\Modules\Payroll\Services\Pph21TerCalculator;
 use app\HRD\Modules\Payroll\Services\PayrollPaymentProofStorage;
@@ -31,7 +32,72 @@ use app\HRD\Support\CsrfGuard;
 final class PayrollController extends HrdController
 {
     protected function pageDefinition(): array { return ['title' => 'Payroll', 'view' => 'Pages.HRD.Payroll.Index', 'route' => 'HRD-Payroll', 'icon' => 'fa fa-money-check-alt']; }
-    protected function pagePayload(mixed $request, array $session): array { $service=$this->service(); $uat=$service->uatPolicy(); $gate=new \app\HRD\Modules\Identity\Services\RbacPermissionGate(DB::con()); $actor=$this->actorId($session); return ['periods' => $service->periods(), 'uatPolicy' => $uat,'canManagePolicy'=>$gate->allows($actor,'hrd.payroll.policy.manage'),'canFinalize'=>$gate->allows($actor,'hrd.payroll.finalize'),'recommendedPeriod'=>(new \app\HRD\Modules\Payroll\Services\PayrollCycleService())->recommended()]; }
+    protected function pagePayload(mixed $request, array $session): array
+    {
+        $service = $this->service();
+        $uat = $service->uatPolicy();
+        $gate = new \app\HRD\Modules\Identity\Services\RbacPermissionGate(DB::con());
+        $actor = $this->actorId($session);
+        $release = $this->releaseGate()->status();
+
+        return [
+            'periods' => $service->periods(),
+            'uatPolicy' => $uat,
+            'releaseGate' => $release,
+            'finalizationAllowed' => $release['active'],
+            'canManagePolicy' => $gate->allows($actor, 'hrd.payroll.policy.manage'),
+            'canFinalize' => $gate->allows($actor, 'hrd.payroll.finalize'),
+            'canViewReleaseGate' => $gate->allows($actor, 'hrd.payroll.release.view'),
+            'recommendedPeriod' => (new \app\HRD\Modules\Payroll\Services\PayrollCycleService())->recommended(),
+        ];
+    }
+
+    public function ReleaseGatePage(mixed $request = null, mixed $session = null, mixed $blade = null): \app\HRD\Http\HrdResponse
+    {
+        $session = is_array($session) ? $session : $_SESSION;
+        $permissionGate = new \app\HRD\Modules\Identity\Services\RbacPermissionGate(DB::con());
+        $actor = $this->actorId($session);
+
+        return $this->renderCustomPage(
+            $blade,
+            $session,
+            ['title' => 'Gate Kesiapan Payroll Produksi', 'view' => 'Pages.HRD.Payroll.ReleaseGate', 'route' => 'HRD-Payroll-Release-Gate', 'icon' => 'fa fa-shield-alt'],
+            [
+                ...$this->releaseGate()->status(),
+                'canManageEvidence' => $permissionGate->allows($actor, 'hrd.payroll.release.evidence.manage'),
+                'canAccept' => $permissionGate->allows($actor, 'hrd.payroll.release.accept'),
+                'canActivate' => $permissionGate->allows($actor, 'hrd.payroll.release.activate'),
+            ]
+        );
+    }
+
+    public function RecordReleaseEvidence(mixed $request = null, mixed $session = null, mixed $blade = null): array
+    {
+        $input = $this->input($request);
+        $status = $this->releaseGate()->recordEvidence(
+            $this->actorId($session),
+            (string) ($input['evidence_key'] ?? ''),
+            (string) ($input['evidence_status'] ?? ''),
+            (string) ($input['reference_url'] ?? ''),
+            isset($input['evidence_version']) ? (string) $input['evidence_version'] : null
+        );
+
+        return (new JsonResponder())->success(['status' => $status], 'Bukti release payroll dicatat. Penerimaan dan aktivasi sebelumnya tidak lagi berlaku; gate perlu ditinjau kembali.');
+    }
+
+    public function AcceptReleaseGate(mixed $request = null, mixed $session = null, mixed $blade = null): array
+    {
+        $status = $this->releaseGate()->accept($this->actorId($session));
+
+        return (new JsonResponder())->success(['status' => $status], 'Gate payroll diterima. Aktivasi produksi masih merupakan aksi terpisah.');
+    }
+
+    public function ActivateReleaseGate(mixed $request = null, mixed $session = null, mixed $blade = null): array
+    {
+        $status = $this->releaseGate()->activate($this->actorId($session));
+
+        return (new JsonResponder())->success(['status' => $status], 'Gate payroll diaktifkan. Periode Desember tetap diblokir oleh scope rekonsiliasi pajak tahunan.');
+    }
     public function CalendarIndex(mixed $request=null,mixed $session=null,mixed $blade=null):\app\HRD\Http\HrdResponse
     {
         $session=is_array($session)?$session:$_SESSION;
@@ -327,6 +393,7 @@ final class PayrollController extends HrdController
     private function reviewService():PayrollReviewService { $db=DB::con(); return new PayrollReviewService(new PayrollAdjustmentRepository($db),new PayrollAdjustmentPreviewService(new PayrollCalculator(new Pph21TerCalculator(new TaxBracketRepository($db))))); }
     private function presentationService():\app\HRD\Modules\Payroll\Services\PayrollPresentationService { return new \app\HRD\Modules\Payroll\Services\PayrollPresentationService(new PayrollRepository(DB::con())); }
     private function finalization():PayrollFinalizationService { $db=DB::con(); return new PayrollFinalizationService($db,new PayrollAdjustmentRepository($db),new TransactionManager($db)); }
+    private function releaseGate():PayrollReleaseGateService { $db=DB::con(); return new PayrollReleaseGateService($db,new \app\HRD\Modules\Identity\Services\RbacPermissionGate($db)); }
     private function calendar():\app\HRD\Modules\Payroll\Services\PayrollCalendarService { $db=DB::con(); return new \app\HRD\Modules\Payroll\Services\PayrollCalendarService($db,new TransactionManager($db)); }
     private function paymentService():PayrollPaymentService { $db=DB::con(); $gate=new \app\HRD\Modules\Identity\Services\RbacPermissionGate($db); return new PayrollPaymentService(new PayrollPaymentRepository($db),new TransactionManager($db),$gate,$gate,new PayrollPaymentProofStorage()); }
 }
