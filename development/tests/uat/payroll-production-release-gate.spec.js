@@ -111,14 +111,21 @@ test.describe('Payroll production release gate @payroll-release-gate', () => {
       await page.locator('#releaseEvidenceStatus').selectOption('accepted');
       await page.locator('#releaseEvidenceReference').fill('https://evidence.example.invalid/payroll56/release-accepted');
       const acceptedEvidencePromise = page.waitForResponse(response => response.url().includes('HRD-Payroll-Release-Evidence'));
+      const acceptedEvidenceResult = expectJsonPost(acceptedEvidencePromise).then(async response => ({
+        response,
+        gateState: (await response.json()).data.status,
+      }));
       const acceptedGateReload = page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 8000 });
-      await page.getByRole('button', { name: 'Catat bukti' }).click();
-      const [acceptedEvidenceResponse, acceptedGatePageResponse] = await Promise.all([
-        expectJsonPost(acceptedEvidencePromise),
+      const acceptedGateTransition = Promise.all([
+        acceptedEvidenceResult,
         acceptedGateReload,
       ]);
+      const acceptedSubmit = page.getByRole('button', { name: 'Catat bukti' }).click();
+      const [[{ response: acceptedEvidenceResponse, gateState: acceptedGateState }, acceptedGatePageResponse]] = await Promise.all([
+        acceptedGateTransition,
+        acceptedSubmit,
+      ]);
       expect(acceptedEvidenceResponse.status()).toBe(200);
-      const acceptedGateState = (await acceptedEvidenceResponse.json()).data.status;
       expect(acceptedGateState.ready).toBe(true);
       expect(acceptedGateState.accepted).toBe(false);
       expect(acceptedGateState.active).toBe(false);
