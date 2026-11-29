@@ -3,7 +3,7 @@
 task: 54
 status: PARTIAL
 scope: Menyiapkan release gate fail-closed, pencatatan bukti append-only, acceptance/activation terpisah, integrasi test disposable MySQL, dan Playwright UAT khusus GitHub Actions. UAT dan DB integration belum dijalankan.
-branch: `codex/payroll-54-release-gate` (belum commit/push)
+branch: `codex/payroll-54-release-gate`; commit `2c7d3dcabd2eaa3d8fdd2434ba04eddaa6acefe5` is pushed. Current CI corrections are uncommitted.
 
 files_changed:
 - `.github/workflows/quality.yml`
@@ -15,6 +15,8 @@ files_changed:
 - `development/Rencana/RUN-PAYROLL-54.md`
 - `development/Rencana/HANDOFF-20261129-PAYROLL-54-RELEASE-GATE-IMPLEMENTATION.md`
 - `development/scripts/uat/Payroll28BProvisioningPolicy.php`
+- `development/tests/Access/HrdRouteRegistryTest.php`
+- `development/tests/Access/fixtures/legacy-hrd-route-baseline.json`
 - `development/scripts/uat/PreparePayroll56LightSmokeFixture.php`
 - `development/tests/Access/fixtures/hrd-route-role-policy.php`
 - `development/tests/HRD/Integration/PayrollReleaseGateDatabaseIntegrationTest.php`
@@ -31,31 +33,31 @@ files_changed:
 - `views/Pages/HRD/Payroll/Index.blade.php`
 - `views/Pages/HRD/Payroll/ReleaseGate.blade.php`
 
-diff_stat: 12 tracked files, 573 insertions and 24 deletions, plus 12 new files.
+diff_stat: Current uncommitted code correction: 3 files, 54 insertions and 2 deletions; the handoff is also updated. The pushed #54 implementation remains in commit `2c7d3dc`.
 
 tests:
-- Local PHPUnit payroll unit suite, PHP 8.4.28: PASS, 292 tests, 1,429 assertions, 2 skipped. Command preserves full error reporting and routes deprecation output to stderr; strict PHPUnit warning/deprecation flags remain enabled.
-- Local provisioning policy unit: PASS, 10 tests, 78 assertions, with the same strict command settings.
-- The minimized raw render test reproduces one warning when `display_errors=1`: vendor `E_DEPRECATED` notices print to stdout before PHPUnit, then `CsrfGuard.php:50` warns that the session cannot start after headers were sent. Routing displayed errors to stderr fixes that runner warning without suppressing the dependency notices. No assertion failure remains.
+- GitHub Actions run [46267672706](https://github.com/nkurnia1031/03-koperasiv2/actions/runs/46267672706), commit `2c7d3dc`, failed before these corrections. Payroll unit tests passed (292 tests, 1,429 assertions, 2 skipped); the following cross-module step failed only at `HrdRouteRegistryTest`, expected 206 routes but found 210. Because the shell uses `set -e`, later cross-module suites did not run in that job.
+- The same run's #56 disposable MySQL job stopped before provisioning: actual CI target schema fingerprint was `7ff027ee21c5d02ef433875629cc553d2b7adcf70e4337e13c99eafd82efb33f`, while the prior pin was stale. Fixture setup and browser smoke were skipped. The release UAT job was also skipped, as intended.
+- Local unit diagnostic after the corrections, PHP 8.4.28: PASS. Payroll suite: 292 tests, 1,429 assertions, 2 skipped. All six workflow cross-module suites: 48 tests, 5,155 assertions. The run routes dependency deprecation output to stderr; PHP emits 29 Tightenco Collect/EasyDB deprecation diagnostics per suite, with no failing PHPUnit assertions. GitHub Actions uses PHP 8.2.
+- The route correction raises the expected count to 210 and adds the four #54 release routes to the explicit baseline. The CI fingerprint pin now matches the actual value logged by the disposable MySQL job; this correction has not yet had a new Actions run.
 - Added a transactional mutex row shared by evidence/acceptance/activation changes and finalization. Finalization uses locking current reads after acquiring the row so an older InnoDB consistent-read snapshot cannot authorize it.
-- Review: Initial Standards review found a concurrent evidence/finalization race; the shared transactional mutex and current locking reads fix it, with a regression test. Post-fix Standards review found one remaining CI blocker: target schema fingerprint pins are stale for the new release-gate tables. Spec review found no implementation mismatch.
-- PHP lint on changed PHP files: PASS.
+- Review: Initial Standards review found a concurrent evidence/finalization race; the shared transactional mutex and current locking reads fix it, with a regression test. The correction review found no hard standards violation and no spec mismatch. One uncertainty remains: the non-CI target fingerprint was not verified and must not be guessed.
+- PHP lint on changed PHP files, JSON fixture parse, and `git diff --check`: PASS.
 - Workflow YAML syntax parse: PASS.
-- `git diff --check`: PASS.
 - No local service/database integration, migration execution, Playwright, manual browser test, production payroll, or payment action was run.
-- Latest pre-change GitHub Actions evidence is the already-merged #56 run recorded on issue #56; no Actions run has been started for this branch.
+- No GitHub Actions run has yet tested the current uncommitted corrections. No service/database integration, migration execution, Playwright, manual browser test, production payroll, or payment action was run locally.
 
-graphify: restored the official Graphify CLI 0.9.110 in an isolated `/tmp/graphify-venv` matching the graph's recorded epoch. The scoped issue #54 queries and `graphify path "PayrollFinalizationService" "PayrollReleaseGateService"` ran. `graphify update .` exited 0 and rebuilt 28,464 nodes / 52,685 edges. Warning: the optional SQL parser is not installed, so nine `.sql` files contributed no nodes; four no-symbol files are listed by Graphify. No semantic API key was used.
+graphify: restored the official Graphify CLI 0.9.110 in an isolated `/tmp/graphify-venv` matching the graph's recorded epoch. The task query for route registry and provisioning policy ran after an incremental update; the refreshed graph reports 28,464 nodes. Warning: the optional SQL parser is not installed, so nine `.sql` files contributed no nodes. No semantic API key was used.
 
 database/browser: local database scope NOT_USED. Prepared workflow input `run_payroll_release_uat` uses the isolated disposable MySQL fixture and dedicated job. Browser precondition/action/response/feedback/state/persistence/negative-path/screenshot are all NOT_RUN; no screenshots, video, or traces were captured.
 
 risks:
-- The migration changes the disposable target schema used by the existing #56/28B provisioner. The last known passing #56 CI target hash (`d9bea6dfa865957b7930635ac29bf5a38bd90c48e397b64b70edc6c053a84e18`) predates the #54 migration and cannot be reused. The isolated Actions job prints the observed target hash on mismatch; refresh both target pins from that disposable run. Source baseline pins remain tied to the older source schema.
+- The #56 CI target hash is now pinned to the observed disposable Actions fingerprint, but needs a new Actions run for confirmation. The non-CI target fingerprint remains `218ba37eb3d5174bfb8743b32a07ae0d02941627011e7c6f77143d05a92b9169` and is unverified against the post-#54 schema; do not infer a replacement from the CI hash. Source baseline pins remain unchanged.
 - The release gate remains fail-closed until a separately authorized operator records and accepts current evidence, then explicitly activates it. December payroll remains blocked pending a separate approved tax scope.
-- CI has not run for this branch. Keep issue #54 open.
+- Current corrections have not run in CI. Keep issue #54 open.
 
 decision: Seven required evidence categories are recorded with HTTPS references, actor, and time. Evidence and decision rows are append-only. Later evidence changes invalidate prior acceptance/activation. Permissions have no default role grants. Production flags remain false in the synthetic fixture; no production activation was performed.
 
-next: Push the scoped branch to run the existing #56 disposable MySQL light-smoke prerequisite with `run_payroll_release_uat=false`; use its logged actual target hash to refresh the pins, then rerun review. Do not run local database integration or the #54 full Playwright UAT; the user deferred UAT. Keep issue #54 open until full evidence and CI/UAT acceptance exist.
+next: Commit and push the reviewed route baseline and verified CI fingerprint correction to run the normal unit contracts and #56 disposable MySQL light smoke. Keep `run_payroll_release_uat=false`; the user deferred full #54 UAT. Check the new run before claiming the corrections passed. Keep the non-CI fingerprint explicitly unverified and issue #54 open until its release evidence and CI/UAT acceptance exist.
 
 agy: not used — temporary direct-execution policy.
