@@ -89,6 +89,10 @@ test.describe('Payroll production release gate @payroll-release-gate', () => {
       await page.getByRole('button', { name: 'Catat bukti' }).click();
       const failedResponse = await expectJsonPost(failedResponsePromise);
       expect(failedResponse.status()).toBe(200);
+      const failedGateState = (await failedResponse.json()).data.status;
+      expect(failedGateState.ready).toBe(false);
+      expect(failedGateState.accepted).toBe(false);
+      expect(failedGateState.active).toBe(false);
       await expect(page.getByText('Belum siap', { exact: true })).toBeVisible();
       await expect(
         page.getByRole('region', { name: 'Bukti yang wajib tersedia' }).getByText('Gagal', { exact: true }),
@@ -107,9 +111,20 @@ test.describe('Payroll production release gate @payroll-release-gate', () => {
       await page.locator('#releaseEvidenceStatus').selectOption('accepted');
       await page.locator('#releaseEvidenceReference').fill('https://evidence.example.invalid/payroll56/release-accepted');
       const acceptedEvidencePromise = page.waitForResponse(response => response.url().includes('HRD-Payroll-Release-Evidence'));
+      const acceptedGateReload = page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 8000 });
       await page.getByRole('button', { name: 'Catat bukti' }).click();
-      const acceptedEvidenceResponse = await expectJsonPost(acceptedEvidencePromise);
+      const [acceptedEvidenceResponse, acceptedGatePageResponse] = await Promise.all([
+        expectJsonPost(acceptedEvidencePromise),
+        acceptedGateReload,
+      ]);
       expect(acceptedEvidenceResponse.status()).toBe(200);
+      const acceptedGateState = (await acceptedEvidenceResponse.json()).data.status;
+      expect(acceptedGateState.ready).toBe(true);
+      expect(acceptedGateState.accepted).toBe(false);
+      expect(acceptedGateState.active).toBe(false);
+      expect(acceptedGatePageResponse?.request().method()).toBe('GET');
+      expect(acceptedGatePageResponse?.status()).toBe(200);
+      expect(acceptedGatePageResponse?.headers()['content-type'] || '').toMatch(/text\/html/i);
       await expect(page.getByText('Siap ditinjau', { exact: true })).toBeVisible();
       await expect(page.getByText(/finalisasi tetap fail-closed sampai aktivasi/i)).toBeVisible();
 
