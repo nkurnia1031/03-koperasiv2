@@ -69,6 +69,10 @@ try {
         if (preg_match('/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) route_scope=(payroll_components|payroll|payroll_action|login|other)\s*$/', $line, $routeMatch) === 1) {
             $pageRequests[$routeMatch[1]]['route_scope'] = $routeMatch[2];
         }
+        if (preg_match('/\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) failed_route=([A-Za-z][A-Za-z0-9_-]{0,95}) handler=([A-Za-z_][A-Za-z0-9_]{0,95})::([A-Za-z_][A-Za-z0-9_]{0,95})\s*$/', $line, $failedRouteMatch) === 1) {
+            $pageRequests[$failedRouteMatch[1]]['failed_route'] = $failedRouteMatch[2];
+            $pageRequests[$failedRouteMatch[1]]['failed_handler'] = $failedRouteMatch[3] . '::' . $failedRouteMatch[4];
+        }
         if (preg_match('~\[DEBUG-P28B-20261127\] request_id=([a-f0-9]{16}) php_location=([A-Za-z0-9._/-]+):([0-9]+)\s*$~', $line, $locationMatch) === 1) {
             $pageRequests[$locationMatch[1]]['php_locations'][$locationMatch[2] . ':' . $locationMatch[3]] = true;
         }
@@ -161,6 +165,8 @@ try {
         $safeControllerFailureSites = isset($request['controller_failure_sites']) ? implode(', ', array_keys($request['controller_failure_sites'])) : 'none';
         $safeControllerFailureDetails = isset($request['controller_failure_details']) ? implode(', ', array_keys($request['controller_failure_details'])) : 'none';
         $safeLocations = isset($request['php_locations']) ? implode(', ', array_keys($request['php_locations'])) : 'none';
+        $safeFailedRoute = isset($request['failed_route']) ? ' route=' . $request['failed_route'] : '';
+        $safeFailedHandler = isset($request['failed_handler']) ? ' handler=' . $request['failed_handler'] : '';
         $failureType = $guardClientError
             ? 'observed HTTP guard 4xx'
             : ($status >= 500
@@ -168,6 +174,7 @@ try {
                 : ($fatal ? 'PHP fatal error' : 'payroll action HTTP ' . $status));
         $routeScope = $request['route_scope'] ?? 'unknown';
         fwrite(STDOUT, 'Payroll UAT page diagnostic: request_id=' . $requestId . ' ' . $failureType . ' on ' . $routeScope
+            . ';' . $safeFailedRoute . $safeFailedHandler
             . '; router_stages=' . $safeRouterStages . '; index_stages=' . $safeIndexStages . '; page_stages=' . $safeStages
             . '; failure_stages=' . $safeFailures . '; authorization_failures=' . $safeAuthorizationFailures
             . '; controller_failures=' . $safeControllerFailures . '; controller_failure_sites=' . $safeControllerFailureSites

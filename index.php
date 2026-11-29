@@ -252,6 +252,20 @@ try {
         error_log('[DEBUG-P28B-20261127] request_id=' . $requestId . ' controller_failure=' . $failureCategory);
         error_log('[DEBUG-P28B-20261127] request_id=' . $requestId . ' controller_failure_site=' . $failureSite);
         error_log('[DEBUG-P28B-20261127] request_id=' . $requestId . ' controller_failure_detail=' . $failureDetail);
+        $routeName = $rootRoute['route'] ?? null;
+        $handlerParts = explode('::', (string) ($rootRoute['handler'] ?? ''), 2);
+        $handlerClassParts = explode('\\', $handlerParts[0] ?? '');
+        $handlerClass = end($handlerClassParts);
+        $handlerMethod = $handlerParts[1] ?? '';
+        if (is_string($routeName)
+            && preg_match('/^[A-Za-z][A-Za-z0-9_-]{0,95}$/D', $routeName) === 1
+            && is_string($handlerClass)
+            && preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,95}$/D', $handlerClass) === 1
+            && preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,95}$/D', $handlerMethod) === 1) {
+            error_log('[DEBUG-P28B-20261127] request_id=' . $requestId
+                . ' failed_route=' . $routeName
+                . ' handler=' . $handlerClass . '::' . $handlerMethod);
+        }
     }
     throw $exception;
 }
