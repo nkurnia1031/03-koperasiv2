@@ -11,10 +11,18 @@ on:
         required: false
         default: false
       run_payroll_uat:
-        description: 'Run the deferred Payroll 28B/28C UAT suite.'
+        description: 'Run one ticket-scoped Payroll component UAT stage on a disposable MySQL schema.'
         type: boolean
         required: false
         default: false
+      payroll_uat_stage:
+        description: 'Select exactly one stage. Keep 28C behind acceptance of issue #11.'
+        type: choice
+        options:
+          - 28b
+          - 28c
+        required: true
+        default: 28b
       run_payroll_release_uat:
         description: 'Run the Payroll #54 release gate integration and role-valid UAT in a disposable MySQL schema.'
         type: boolean
@@ -598,7 +606,7 @@ jobs:
         run: php scripts/uat/PreparePayroll28BCiLetterheadAssets.php cleanup
 
   payroll-uat:
-    name: Payroll 28B → 28C UAT (MySQL disposable)
+    name: Payroll component UAT (MySQL disposable)
     if: github.event_name == 'workflow_dispatch' && inputs.run_payroll_uat == true
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -704,6 +712,7 @@ jobs:
         run: node scripts/uat/create-payroll-ci-auth-states.cjs
 
       - name: Run payroll 28B Playwright UAT
+        if: inputs.payroll_uat_stage == '28b'
         run: npm run uat:playwright -- --grep=@28b
         env:
           CI: true
@@ -715,9 +724,11 @@ jobs:
           PAYROLL_UAT_SERVER_LOG: ${{ runner.temp }}/payroll-uat-server.log
 
       - name: Prepare synthetic payroll 28C draft and historical slip
+        if: inputs.payroll_uat_stage == '28c'
         run: php scripts/uat/PreparePayroll28CUatFixture.php --operation=prepare
 
       - name: Create isolated 28C Admin, Bendahara, and employee-denied sessions
+        if: inputs.payroll_uat_stage == '28c'
         run: node scripts/uat/create-payroll-ci-auth-states.cjs
         env:
           PAYROLL_UAT_AUTH_SCOPE: 28c
@@ -726,6 +737,7 @@ jobs:
           PAYROLL_UAT_DENIED_AUTH_FILE: tests/browser/.auth/payroll-28c-employee-denied.json
 
       - name: Run payroll 28C Playwright UAT
+        if: inputs.payroll_uat_stage == '28c'
         run: npm run uat:playwright -- --grep=@28c
         env:
           CI: true
@@ -735,6 +747,7 @@ jobs:
           PAYROLL_UAT_DENIED_AUTH_FILE: tests/browser/.auth/payroll-28c-employee-denied.json
 
       - name: Verify payroll 28C leaves draft and historical snapshots unchanged
+        if: inputs.payroll_uat_stage == '28c'
         run: php scripts/uat/PreparePayroll28CUatFixture.php --operation=verify
 
       - name: Remove generated payroll UAT sessions and reports

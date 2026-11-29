@@ -41,6 +41,14 @@ Screenshot, video, trace, and artifact uploads are disabled; the job removes the
 session files and UAT reports even when a step fails. This setup has not been run yet; the final
 Actions result is pending.
 
+### Actions dependency gate — 2026-11-29
+
+Issues #33 and #10 are CLOSED, so #11 is the active UAT stage. The `payroll-uat` dispatch now has
+a `payroll_uat_stage` choice and runs only the selected suite. Dispatch with
+`run_payroll_uat=true` and `payroll_uat_stage=28b`; the workflow skips all 28C preparation, auth,
+Playwright, and verification steps. Stop after the #11 run for review. Do not select `28c` until
+#11 is accepted and #12 is the active ticket. This preserves the serial #11 → #12 → #13 gate.
+
 ## Evidence still valid from the October 14 handoff
 
 - Admin created, edited, and archived a marked dynamic component and recurring assignment; audit
