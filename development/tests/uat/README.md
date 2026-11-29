@@ -13,10 +13,11 @@ used Playwright list mode only; no UAT browser flow or payroll mutation was exec
 
 On 2026-11-26 the user reopened preparation for all remaining payroll tickets. The 28C suite and
 work order are `payroll-components-28c.spec.js` and
-`development/Rencana/UAT/WORK-ORDER-12.md`. The `payroll-uat` Actions job runs 28B first and only
-continues to 28C if 28B succeeds; 28C uses fresh role states and extends only that run's synthetic
-draft schema. Neither suite has been executed yet. #12 acceptance remains pending until the exact
-Actions evidence is checked. Checklist #13 remains behind #12, and no local payroll test is allowed.
+`development/Rencana/UAT/WORK-ORDER-12.md`. The `payroll-uat` Actions job uses the
+`payroll_uat_stage` dispatch choice to run exactly one stage: choose `28b` for issue #11, then stop
+for review; choose `28c` only after #11 is accepted and #12 is the active ticket. The 28C stage
+uses fresh role states and its synthetic draft fixture. Checklist #13 remains behind #12, and no
+local payroll test is allowed.
 
 If an unexplained result or contextual user-journey question requires manual browser testing, make
 one GitHub issue per manual test and wait for explicit user approval for that exact issue before
