@@ -179,9 +179,11 @@ test.describe('Payroll component checklist 28B @28b', () => {
 
     const search = page.locator('#payrollOverviewSearch');
     const searchButton = page.locator('#payrollOverviewSearchButton');
+    const overviewApi = await page.locator('[data-payroll-components]').getAttribute('data-overview-api');
+    expect(overviewApi).toBeTruthy();
     await test.step('Isi pencarian karyawan synthetic', () => search.fill(employeeQuery));
     const overviewResponsePromise = page.waitForResponse(candidate =>
-      candidate.request().method() === 'GET' && candidate.url().includes('HRD-Payroll-Employee-Overview-Api')
+      candidate.request().method() === 'GET' && candidate.url().includes(overviewApi)
     );
     await test.step('Pindahkan fokus keyboard ke tombol pencarian', async () => {
       await search.press('Tab');
@@ -350,7 +352,7 @@ test.describe('Payroll component checklist 28B @28b', () => {
   test('employee overview renders loading, empty, and server-error states', async ({ browser, baseURL }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop-chrome', 'State loading/kosong/error diperiksa satu kali pada project desktop.');
     const { context, page } = await openRolePage(browser, baseURL, testInfo, 'bendahara');
-    const endpointPattern = /HRD-Payroll-Employee-Overview-Api/;
+    const endpointPattern = /HRD-(?:Payroll-Employee|Karyawan-Salary)-Overview-Api/;
 
     try {
       let releaseInitialResponse;
