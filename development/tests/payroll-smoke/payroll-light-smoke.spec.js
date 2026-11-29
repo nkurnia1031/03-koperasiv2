@@ -160,7 +160,7 @@ function safeMalformedJsonBodyCategory(text) {
   return 'other_text';
 }
 
-async function assertMutation(responsePromise, route) {
+async function assertMutation(responsePromise, route, { parsePayload = true } = {}) {
   const response = await responsePromise;
   expect(response.request().method()).toBe('POST');
   expect(new URL(response.url()).pathname).toContain(route);
@@ -172,6 +172,13 @@ async function assertMutation(responsePromise, route) {
     : (/text\/html/i.test(contentType) ? 'html' : (contentType === '' ? 'missing' : 'other'));
   const requestId = response.headers()['x-payroll-uat-debug-request-id'] || '';
   const safeRequestId = /^[a-f0-9]{16}$/.test(requestId) ? requestId : 'unavailable';
+  if (!parsePayload) {
+    expect(safeRequestId, `${route} response could not be correlated to its CI server diagnostic`).toMatch(/^[a-f0-9]{16}$/);
+    expect(status, `${route} response category: ${category}; diagnostic request id: ${safeRequestId}`).toBe(200);
+    expect(contentType, `${route} response category: ${category}; response type is not JSON; diagnostic request id: ${safeRequestId}`).toMatch(/application\/json/i);
+    return safeRequestId;
+  }
+
   let payload;
   let responseText = null;
   try {
@@ -334,9 +341,13 @@ test('one synthetic payroll journey carries approved sources through final slip 
       response.request().method() === 'POST' && response.url().includes('HRD-Payroll-Payment-Record')
     );
     await paymentForm.locator('[type="submit"]').click();
-    const payment = await assertMutation(paymentResponsePromise, 'HRD-Payroll-Payment-Record');
-    expect(payment.data.payment_status).toBe('paid');
-    await expect(bendahara.page.locator('#payrollPaymentMessage')).toContainText(/Pembayaran payroll berhasil dicatat/i);
+    // The payment page parses this response in its own fetch handler before navigating;
+    // verify the response metadata here and the success feedback/persisted state below.
+    const paymentRequestId = await assertMutation(paymentResponsePromise, 'HRD-Payroll-Payment-Record', { parsePayload: false });
+    await expect(
+      bendahara.page.locator('#payrollPaymentMessage'),
+      `Payment success feedback missing; diagnostic request id: ${paymentRequestId}`
+    ).toContainText(/Pembayaran payroll berhasil dicatat/i);
 
     const refreshedPaymentPage = await bendahara.page.reload({ waitUntil: 'domcontentloaded' });
     expect(refreshedPaymentPage).not.toBeNull();
