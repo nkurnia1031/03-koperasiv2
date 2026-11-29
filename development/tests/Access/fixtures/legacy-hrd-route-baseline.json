@@ -2342,6 +2342,58 @@
             "module": "payroll"
         },
         {
+            "route": "HRD-Payroll-Release-Accept",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::AcceptReleaseGate",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.release.accept",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Release-Activate",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::ActivateReleaseGate",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.release.activate",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Release-Evidence",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::RecordReleaseEvidence",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.release.evidence.manage",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
+            "route": "HRD-Payroll-Release-Gate",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::ReleaseGatePage",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.payroll.release.view",
+            "status": "migrated",
+            "module": "payroll"
+        },
+        {
             "route": "HRD-Payroll-Review",
             "aliases": [],
             "handler": "app\\HRD\\Modules\\Payroll\\Controllers\\PayrollController::ReviewPage",
