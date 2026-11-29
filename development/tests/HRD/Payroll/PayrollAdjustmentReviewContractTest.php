@@ -29,6 +29,31 @@ final class PayrollAdjustmentReviewContractTest extends TestCase
         self::assertSame('hrd.payroll.review', $payroll['routes']['HRD-Payroll-Slip']['permission']);
     }
 
+    public function testProductionReleaseActionsHaveSeparatePermissionGates(): void
+    {
+        $modules = (new ModuleRegistry())->all();
+        $payroll = current(array_filter($modules, static fn(array $module): bool => $module['name'] === 'payroll'));
+        self::assertIsArray($payroll);
+
+        $expected = [
+            'HRD-Payroll-Release-Gate' => ['GET', 'hrd.payroll.release.view'],
+            'HRD-Payroll-Release-Evidence' => ['POST', 'hrd.payroll.release.evidence.manage'],
+            'HRD-Payroll-Release-Accept' => ['POST', 'hrd.payroll.release.accept'],
+            'HRD-Payroll-Release-Activate' => ['POST', 'hrd.payroll.release.activate'],
+        ];
+        $centralRoutes = require dirname(__DIR__, 4) . '/router/hrd-routes.php';
+        $centralByName = [];
+        foreach ($centralRoutes as $route) {
+            $centralByName[(string) ($route['route'] ?? '')] = $route;
+        }
+        foreach ($expected as $routeName => [$method, $permission]) {
+            self::assertSame([$method], $payroll['routes'][$routeName]['methods'], $routeName);
+            self::assertSame($permission, $payroll['routes'][$routeName]['permission'], $routeName);
+            self::assertSame([], $centralByName[$routeName]['default_role_codes'] ?? null, $routeName);
+            self::assertContains($permission, $payroll['permissions']);
+        }
+    }
+
     public function testFinalizationSchemaIsAdditiveAndLedgerWorkflowIsIdempotent(): void
     {
         $workflow = file_get_contents(dirname(__DIR__, 4) . '/db/migrations/20260909010000_hr_payroll_adjustment_workflow.php');
