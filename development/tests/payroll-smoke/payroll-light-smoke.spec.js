@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { test, expect } = require('@playwright/test');
-const { readPayrollUatJson } = require('../uat/payroll-uat-fixture');
+const { maskPayrollUatAmounts, readPayrollUatJson } = require('../uat/payroll-uat-fixture');
 
 const developmentRoot = path.resolve(__dirname, '../..');
 const authRoot = path.join(developmentRoot, 'tests', 'browser', '.auth');
@@ -149,14 +149,8 @@ function safePayrollResponseErrorCode(payload) {
   return 'unclassified_application_error';
 }
 
-async function safeMalformedJsonBodyCategory(response) {
-  let body;
-  try {
-    body = await response.body();
-  } catch (_) {
-    return 'unavailable';
-  }
-
+function safeMalformedJsonBodyCategory(body) {
+  if (!Buffer.isBuffer(body)) return 'unavailable';
   const text = body.toString('utf8');
   if (text.trim() === '') return 'empty';
   if (/(?:PHP\s+)?(?:Warning|Deprecated|Notice|Fatal error|Parse error)\b/i.test(text)) {
@@ -180,11 +174,14 @@ async function assertMutation(responsePromise, route) {
   const requestId = response.headers()['x-payroll-uat-debug-request-id'] || '';
   const safeRequestId = /^[a-f0-9]{16}$/.test(requestId) ? requestId : 'unavailable';
   let payload;
+  let responseBody = null;
   try {
-    payload = await readPayrollUatJson(response);
+    responseBody = await response.body();
+    payload = JSON.parse(responseBody.toString('utf8'));
+    maskPayrollUatAmounts(payload);
   } catch (_) {
     const errorCode = status === 200 ? 'malformed_success_json' : 'malformed_error_json';
-    const bodyCategory = await safeMalformedJsonBodyCategory(response);
+    const bodyCategory = safeMalformedJsonBodyCategory(responseBody);
     const failureContext = `${route} response category: ${category}; safe error code: ${errorCode}; body category: ${bodyCategory}; content type category: ${contentTypeCategory}; diagnostic request id: ${safeRequestId}`;
     expect(safeRequestId, `${route} response could not be correlated to its CI server diagnostic`).toMatch(/^[a-f0-9]{16}$/);
     expect(status, failureContext).toBe(200);
