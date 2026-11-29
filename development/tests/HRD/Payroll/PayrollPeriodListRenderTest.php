@@ -42,7 +42,30 @@ final class PayrollPeriodListRenderTest extends TestCase
         self::assertStringContainsString('Hitung Draft', $html);
     }
 
-    private function renderIndex(string $status): string
+    public function testApprovedDecemberPeriodRemainsBlockedWhenGateIsActive(): void
+    {
+        $html = $this->renderIndex('approved', '2026-12-01', true, true);
+
+        self::assertStringContainsString('Menunggu scope pajak tahunan', $html);
+        self::assertStringNotContainsString('class="btn btn-sm btn-outline-success finalize-payroll"', $html);
+    }
+
+    public function testApprovedPeriodNeedsActiveGateBeforeShowingFinalizeAction(): void
+    {
+        $blocked = $this->renderIndex('approved', '2026-11-01', false, true);
+        self::assertStringContainsString('Gate produksi belum aktif', $blocked);
+        self::assertStringNotContainsString('class="btn btn-sm btn-outline-success finalize-payroll"', $blocked);
+
+        $allowed = $this->renderIndex('approved', '2026-11-01', true, true);
+        self::assertStringContainsString('class="btn btn-sm btn-outline-success finalize-payroll"', $allowed);
+    }
+
+    private function renderIndex(
+        string $status,
+        string $startDate = '2026-09-01',
+        bool $finalizationAllowed = false,
+        bool $canFinalize = false
+    ): string
     {
         $blade = new BladeOne(dirname(__DIR__, 4) . DIRECTORY_SEPARATOR . 'views', $this->cacheDirectory, BladeOne::MODE_DEBUG);
 
@@ -50,7 +73,7 @@ final class PayrollPeriodListRenderTest extends TestCase
             'periods' => [(object) [
                 'id' => 27,
                 'code' => 'UAT-PAYROLL-COMP-27E-2026-09',
-                'start_date' => '2026-09-01',
+                'start_date' => $startDate,
                 'end_date' => '2026-09-30',
                 'payment_date' => '2026-10-25',
                 'status' => $status,
@@ -63,8 +86,9 @@ final class PayrollPeriodListRenderTest extends TestCase
                 'policy' => (object) ['code' => 'draft-default', 'version' => 1, 'effective_from' => '2026-01-01'],
                 'config' => ['work_schedule' => ['daily_minutes' => 480, 'weekly_days' => 5, 'monthly_minutes' => 9600]],
             ],
+            'finalizationAllowed' => $finalizationAllowed,
             'canManagePolicy' => false,
-            'canFinalize' => false,
+            'canFinalize' => $canFinalize,
             'recommendedPeriod' => [],
             'Error' => null,
             'navigation' => [],
