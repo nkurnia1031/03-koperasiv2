@@ -23,6 +23,7 @@ final class PayrollUatServerFailureReportTest extends TestCase
             $relativePath = 'development/scripts/uat/ReportPayrollUatServerFailure.php';
             $log = implode(PHP_EOL, [
                 "[DEBUG-P28B-20261127] request_id={$requestId} route_scope=payroll_action",
+                "[DEBUG-P28B-20261127] request_id={$requestId} failed_route=HRD-Karyawan-Salary-Overview-Api handler=SalaryAssignmentController::EmployeeOverviewApi",
                 "[DEBUG-P28B-20261127] request_id={$requestId} controller_failure=php_error",
                 "[DEBUG-P28B-20261127] request_id={$requestId} controller_failure_site=other_constructor",
                 "[DEBUG-P28B-20261127] request_id={$requestId} controller_failure_detail=null_property_assignment",
@@ -59,6 +60,7 @@ final class PayrollUatServerFailureReportTest extends TestCase
             self::assertSame(0, $exitCode);
             self::assertStringContainsString('controller_failures=php_error', (string) $stdout);
             self::assertStringContainsString('controller_failure_sites=other_constructor', (string) $stdout);
+            self::assertStringContainsString('route=HRD-Karyawan-Salary-Overview-Api handler=SalaryAssignmentController::EmployeeOverviewApi', (string) $stdout);
             self::assertStringContainsString('request_id=' . $requestId, (string) $stdout);
             self::assertStringContainsString('request_id=' . $successfulRequestId . ' payroll action HTTP 200 on payroll_action', (string) $stdout);
             self::assertStringContainsString('index_stages=controller_constructed', (string) $stdout);
