@@ -22,5 +22,10 @@ final class Payroll56ReleaseGateFixtureTest extends TestCase
         self::assertStringContainsString('ksort($acceptedSnapshot, SORT_STRING)', $fixture);
         self::assertStringContainsString('ksort($activatedSnapshot, SORT_STRING)', $fixture);
         self::assertStringContainsString('payroll56AssertSyntheticReleaseGateActive', $fixture);
+        self::assertStringContainsString("'verify-release-gate'", $fixture);
+        self::assertStringContainsString('verifyPayroll56ReleaseGate($connection, $periodId)', $fixture);
+        self::assertStringContainsString('verifyPayroll56Fixture($connection, $fixture, $periodId, $employeeId)', $fixture);
+        self::assertStringContainsString('payroll56AssertPolicyFailClosed($connection, (int) $period[\'policy_id\'])', $fixture);
+        self::assertStringContainsString('The release gate UAT unexpectedly modified the synthetic payroll period.', $fixture);
     }
 }

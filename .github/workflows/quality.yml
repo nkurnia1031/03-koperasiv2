@@ -569,9 +569,9 @@ jobs:
           PAYROLL_UAT_ADMIN_AUTH_FILE: tests/browser/.auth/payroll-56-admin.json
           PAYROLL_UAT_DENIED_AUTH_FILE: tests/browser/.auth/payroll-56-employee.json
 
-      - name: Verify the release gate and payroll fixture persisted
+      - name: Verify the release gate persisted and payroll stayed fail-closed
         if: success()
-        run: DB_NAME="$PAYROLL_UAT_TARGET_SCHEMA" php scripts/uat/PreparePayroll56LightSmokeFixture.php --operation=verify
+        run: DB_NAME="$PAYROLL_UAT_TARGET_SCHEMA" php scripts/uat/PreparePayroll56LightSmokeFixture.php --operation=verify-release-gate
         env:
           LOCALAPPDATA: ${{ runner.temp }}
 
