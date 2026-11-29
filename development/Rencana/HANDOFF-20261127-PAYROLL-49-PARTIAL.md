@@ -2,7 +2,7 @@
 
 ```text
 task: GitHub issue #49 — effective-dated official PPh21 rule version
-status: PARTIAL
+status: DONE — implementation and review passed; shared CI evidence completed under #48's 2026-11-27 test contract.
 scope: approval and selection of official tax versions, PTKP status governance, calculation trace, and audit metadata; synthetic test scope only
 files_changed:
   - app/HRD/Modules/Identity/Services/EmployeeIdentityService.php
@@ -44,13 +44,13 @@ files_changed:
   - views/Pages/HRD/Payroll/Review.blade.php
   - views/Pages/HRD/Payroll/TaxRules/Index.blade.php
 diff_stat: 22 tracked files, 639 insertions and 104 deletions, plus 16 new files including this handoff
-tests: NOT_RUN — unit and light E2E are deferred until the end through GitHub Actions per user instruction; PHP/JS syntax, JSON parse, and `git diff --check` passed
+tests: GitHub Actions push run 46255777601 and PR run 46255781667 passed payroll unit contracts and the #56 synthetic light smoke on commit `b3968b0`; PHP/JS syntax, JSON parse, and `git diff --check` also passed.
 graphify: task queries run for PTKP mutation/audit and rollback semantics; `graphify update .` exit 0; optional SQL parser warning (`tree_sitter_sql` missing) and zero-symbol warnings recorded
 browser: NOT_RUN — user deferred UAT; no browser session opened
 review: spec PASS; standards PASS after resolving blank-PTKP rollback finding; no review tests or migrations run
 risks: unverified legacy PTKP values become blank and block payroll tax calculation until HR/Finance sets a status through the permission-checked audited tax page; rollback refuses while any blank remains; production activation remains separately gated by #54
 decision: only the tax page may set employee PTKP; identity edits preserve PTKP and new employee records start unverified; audit events retain source reference and shared request context
-next: continue with #50 after reconciling its native dependency against #48's deferred-UAT decision; keep #49 open pending final Actions checks
+next: merge PR #57 after the ticket audit; keep production release evidence and activation in #54, and pilot UAT #11–#13 deferred.
 agy: not used — temporary direct-execution policy
 ```
 
