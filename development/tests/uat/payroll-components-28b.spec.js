@@ -93,11 +93,12 @@ test.describe('Payroll component checklist 28B @28b', () => {
   }
 
   async function readReview(context, baseURL) {
+    const url = new URL(`HRD-Payroll-Review-Api?period_id=${periodId}`, baseURL).toString();
     const response = await context.request.get(
-      new URL(`HRD-Payroll-Review-Api?period_id=${periodId}`, baseURL).toString(),
+      url,
       { headers: { Accept: 'application/json' } }
     );
-    expect(response.request().method()).toBe('GET');
+    expect(response.url()).toBe(url);
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type'] || '').toMatch(/application\/json/i);
 
@@ -110,10 +111,11 @@ test.describe('Payroll component checklist 28B @28b', () => {
     const root = page.locator('[data-payroll-components]');
     const endpoint = await root.getAttribute('data-catalog-api');
     expect(endpoint).toBeTruthy();
-    const response = await context.request.get(new URL(endpoint, baseURL).toString(), {
+    const url = new URL(endpoint, baseURL).toString();
+    const response = await context.request.get(url, {
       headers: { Accept: 'application/json' }
     });
-    expect(response.request().method()).toBe('GET');
+    expect(response.url()).toBe(url);
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type'] || '').toMatch(/application\/json/i);
     const payload = await readPayrollUatJson(response);
@@ -130,11 +132,12 @@ test.describe('Payroll component checklist 28B @28b', () => {
     const root = page.locator('[data-payroll-components]');
     const endpoint = await root.getAttribute('data-assignment-api');
     expect(endpoint).toBeTruthy();
+    const url = new URL(`${endpoint}?employee_id=${employeeId}`, baseURL).toString();
     const response = await context.request.get(
-      new URL(`${endpoint}?employee_id=${employeeId}`, baseURL).toString(),
+      url,
       { headers: { Accept: 'application/json' } }
     );
-    expect(response.request().method()).toBe('GET');
+    expect(response.url()).toBe(url);
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type'] || '').toMatch(/application\/json/i);
     const payload = await readPayrollUatJson(response);
@@ -219,9 +222,9 @@ test.describe('Payroll component checklist 28B @28b', () => {
     });
   }
 
-  async function expectRejectedJson(responsePromise, expectedMessage) {
+  async function expectRejectedJson(responsePromise, expectedMessage, expectedUrl) {
     const response = await responsePromise;
-    expect(response.request().method()).toBe('POST');
+    expect(response.url()).toBe(expectedUrl);
     expect(response.status()).toBeGreaterThanOrEqual(400);
     expect(response.status()).toBeLessThan(500);
     expect(response.headers()['content-type'] || '').toMatch(/application\/json/i);
@@ -477,17 +480,19 @@ test.describe('Payroll component checklist 28B @28b', () => {
             effective_from: todayInJakarta()
           }
         });
-        await expectRejectedJson(mutation, /terkunci|tidak dapat diubah/i);
+        await expectRejectedJson(mutation, /terkunci|tidak dapat diubah/i, componentCrudUrl);
       }
 
-      await expectRejectedJson(context.request.post(new URL('HRD-Payroll-Component-Archive', baseURL).toString(), {
+      const archiveUrl = new URL('HRD-Payroll-Component-Archive', baseURL).toString();
+      await expectRejectedJson(context.request.post(archiveUrl, {
         headers: { Accept: 'application/json' },
         multipart: { _hrd_csrf: csrf, id: String(baseSalary.id), effective_from: todayInJakarta() }
-      }), /wajib sistem.*diarsipkan/i);
-      await expectRejectedJson(context.request.post(new URL('HRD-Payroll-Component-Toggle-System', baseURL).toString(), {
+      }), /wajib sistem.*diarsipkan/i, archiveUrl);
+      const toggleSystemUrl = new URL('HRD-Payroll-Component-Toggle-System', baseURL).toString();
+      await expectRejectedJson(context.request.post(toggleSystemUrl, {
         headers: { Accept: 'application/json' },
         multipart: { _hrd_csrf: csrf, id: String(baseSalary.id), active: '0', effective_from: todayInJakarta() }
-      }), /Gaji Pokok selalu aktif/i);
+      }), /Gaji Pokok selalu aktif/i, toggleSystemUrl);
 
       const catalogAfter = await readCatalog(context, page, baseURL);
       const protectedSummary = catalog => protectedCodes.map(code => {
@@ -550,7 +555,7 @@ test.describe('Payroll component checklist 28B @28b', () => {
         new URL(`${assignmentApi}?employee_id=${employeeId}`, baseURL).toString(),
         { headers: { Accept: 'application/json' } }
       );
-      expect(existingResponse.request().method()).toBe('GET');
+      expect(existingResponse.url()).toContain(assignmentApi);
       expect(existingResponse.status()).toBe(200);
       expect(existingResponse.headers()['content-type'] || '').toMatch(/application\/json/i);
       const existingPayload = await readPayrollUatJson(existingResponse);
