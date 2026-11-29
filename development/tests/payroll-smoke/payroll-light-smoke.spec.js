@@ -149,6 +149,24 @@ function safePayrollResponseErrorCode(payload) {
   return 'unclassified_application_error';
 }
 
+async function safeMalformedJsonBodyCategory(response) {
+  let body;
+  try {
+    body = await response.body();
+  } catch (_) {
+    return 'unavailable';
+  }
+
+  const text = body.toString('utf8');
+  if (text.trim() === '') return 'empty';
+  if (/(?:PHP\s+)?(?:Warning|Deprecated|Notice|Fatal error|Parse error)\b/i.test(text)) {
+    return 'php_diagnostic_text';
+  }
+  if (/^\s*(?:<!doctype\s+html|<html\b|<br\b)/i.test(text)) return 'html_markup';
+  if (/^\s*[\[{]/.test(text)) return 'json_shaped_invalid';
+  return 'other_text';
+}
+
 async function assertMutation(responsePromise, route) {
   const response = await responsePromise;
   expect(response.request().method()).toBe('POST');
@@ -166,7 +184,8 @@ async function assertMutation(responsePromise, route) {
     payload = await readPayrollUatJson(response);
   } catch (_) {
     const errorCode = status === 200 ? 'malformed_success_json' : 'malformed_error_json';
-    const failureContext = `${route} response category: ${category}; safe error code: ${errorCode}; content type category: ${contentTypeCategory}; diagnostic request id: ${safeRequestId}`;
+    const bodyCategory = await safeMalformedJsonBodyCategory(response);
+    const failureContext = `${route} response category: ${category}; safe error code: ${errorCode}; body category: ${bodyCategory}; content type category: ${contentTypeCategory}; diagnostic request id: ${safeRequestId}`;
     expect(safeRequestId, `${route} response could not be correlated to its CI server diagnostic`).toMatch(/^[a-f0-9]{16}$/);
     expect(status, failureContext).toBe(200);
     throw new Error(`${failureContext}.`);

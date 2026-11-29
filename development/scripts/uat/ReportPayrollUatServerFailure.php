@@ -147,7 +147,8 @@ try {
         $fatal = $request['fatal'] ?? false;
         $guardClientError = $status >= 400 && $status < 500
             && isset($request['index_stages']['guard_response_4xx']);
-        if ($status < 500 && !$fatal && !$guardClientError) {
+        $payrollAction = ($request['route_scope'] ?? '') === 'payroll_action';
+        if ($status < 500 && !$fatal && !$guardClientError && !$payrollAction) {
             continue;
         }
 
@@ -162,7 +163,9 @@ try {
         $safeLocations = isset($request['php_locations']) ? implode(', ', array_keys($request['php_locations'])) : 'none';
         $failureType = $guardClientError
             ? 'observed HTTP guard 4xx'
-            : ($status >= 500 ? 'HTTP server error' : 'PHP fatal error');
+            : ($status >= 500
+                ? 'HTTP server error'
+                : ($fatal ? 'PHP fatal error' : 'payroll action HTTP ' . $status));
         $routeScope = $request['route_scope'] ?? 'unknown';
         fwrite(STDOUT, 'Payroll UAT page diagnostic: request_id=' . $requestId . ' ' . $failureType . ' on ' . $routeScope
             . '; router_stages=' . $safeRouterStages . '; index_stages=' . $safeIndexStages . '; page_stages=' . $safeStages

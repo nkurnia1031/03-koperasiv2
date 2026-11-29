@@ -19,6 +19,7 @@ final class PayrollUatServerFailureReportTest extends TestCase
         $pipes = [];
         try {
             $requestId = '0123456789abcdef';
+            $successfulRequestId = 'abcdef0123456789';
             $relativePath = 'development/scripts/uat/ReportPayrollUatServerFailure.php';
             $log = implode(PHP_EOL, [
                 "[DEBUG-P28B-20261127] request_id={$requestId} route_scope=payroll_action",
@@ -28,6 +29,9 @@ final class PayrollUatServerFailureReportTest extends TestCase
                 "[DEBUG-P28B-20261127] request_id={$requestId} php_location={$relativePath}:65",
                 'PHP Fatal error: synthetic private diagnostic text in ' . $root . '/' . $relativePath . ' on line 65',
                 "[DEBUG-P28B-20261127] request_id={$requestId} response_status=503 fatal=0",
+                "[DEBUG-P28B-20261127] request_id={$successfulRequestId} route_scope=payroll_action",
+                "[DEBUG-P28B-20261127] request_id={$successfulRequestId} index_stage=controller_constructed",
+                "[DEBUG-P28B-20261127] request_id={$successfulRequestId} response_status=200 fatal=0",
             ]) . PHP_EOL;
             self::assertNotFalse(file_put_contents($logPath, $log));
 
@@ -56,6 +60,8 @@ final class PayrollUatServerFailureReportTest extends TestCase
             self::assertStringContainsString('controller_failures=php_error', (string) $stdout);
             self::assertStringContainsString('controller_failure_sites=other_constructor', (string) $stdout);
             self::assertStringContainsString('request_id=' . $requestId, (string) $stdout);
+            self::assertStringContainsString('request_id=' . $successfulRequestId . ' payroll action HTTP 200 on payroll_action', (string) $stdout);
+            self::assertStringContainsString('index_stages=controller_constructed', (string) $stdout);
             self::assertStringContainsString('controller_failure_details=null_property_assignment', (string) $stdout);
             self::assertStringContainsString('php_locations=' . $relativePath . ':65', (string) $stdout);
             self::assertStringContainsString('PHP fatal error at ' . $relativePath . ':65; details withheld.', (string) $stdout);
