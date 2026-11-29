@@ -14,21 +14,23 @@
         <div class="alert alert-warning">Belum ada finalisasi untuk periode ini.</div>
     @else
         <div class="alert alert-success small">
-            <strong>Finalisasi #{{ (int)$finalization->id }}</strong> &middot; hash {{ substr((string)$finalization->final_hash, 0, 16) }}&hellip; &middot; {{ $finalization->finalized_at }}
+            <strong>Finalisasi #{{ (int)$finalization->id }}@if(!empty($finalization->revision_no)) · revisi #{{ (int) $finalization->revision_no }}@endif</strong> &middot; hash {{ substr((string)$finalization->final_hash, 0, 16) }}&hellip; &middot; {{ $finalization->finalized_at }}
             @if(!empty($masked))
                 &middot; hanya slip Anda yang ditampilkan
             @endif
         </div>
         @forelse($slips as $slip)
             <div class="card shadow-sm border-0 mb-3">
-                <div class="card-header bg-white d-flex justify-content-between"><strong>{{ $slip->employee_name ?? ('Employee #'.$slip->employee_id) }}</strong><span class="badge badge-success">Final</span></div>
+                <div class="card-header bg-white d-flex justify-content-between"><strong>{{ $slip->employee_name ?? ('Employee #'.$slip->employee_id) }}</strong><span class="badge badge-success">Slip final@if(!empty($slip->final_revision)) · revisi #{{ (int) $slip->final_revision }}@endif</span></div>
                 <div class="card-body">
                     <div class="small text-muted mb-3">{{ $slip->employee_number ?? '-' }} &middot; Finalized {{ $slip->finalized_at }}</div>
+                    <p class="small"><strong>Status transfer:</strong> <span class="badge badge-warning">Belum dicatat</span></p>
                     <div class="row">
                         <div class="col-md-4 mb-2"><div class="small text-muted">Gross</div><strong>{{ number_format((float)$slip->gross, 2, ',', '.') }}</strong></div>
                         <div class="col-md-4 mb-2"><div class="small text-muted">Potongan</div><strong>{{ number_format((float)$slip->deductions, 2, ',', '.') }}</strong></div>
                         <div class="col-md-4 mb-2"><div class="small text-muted">Net diterima</div><strong class="text-success">{{ number_format((float)$slip->net, 2, ',', '.') }}</strong></div>
                     </div>
+                    @include('Pages.HRD.Payroll.SlipDetails', ['slipPresentation' => $slip->presentation ?? [], 'slip' => $slip])
                     <div class="small text-muted mt-2">Slip hash: {{ substr((string)$slip->slip_hash, 0, 16) }}&hellip;</div>
                 </div>
             </div>

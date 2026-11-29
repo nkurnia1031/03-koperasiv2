@@ -9,6 +9,7 @@ use app\HRD\Contracts\HrConflictException;
 use app\HRD\Contracts\HrCsrfException;
 use app\HRD\Contracts\PermissionGate;
 use app\HRD\Http\HrdResponse;
+use app\HRD\Http\HrdRuntime;
 use app\HRD\Http\RequestNormalizer;
 use app\HRD\Modules\Identity\Services\LoginRedirectIntent;
 use app\HRD\Support\CsrfGuard;
@@ -121,6 +122,14 @@ final class AuthorizationMiddleware
         } catch (HrConflictException $exception) {
             return $this->failure($exception, 409, $expected, $workspace);
         } catch (Throwable $exception) {
+            $requestId = $_SERVER['PAYROLL_UAT_PAGE_DEBUG_REQUEST_ID'] ?? null;
+            HrdRuntime::recordSafeUatExceptionLocation(is_string($requestId) ? $requestId : null, $exception);
+            if (getenv('PAYROLL_UAT_CI') === '1'
+                && getenv('PAYROLL_UAT_PAGE_DEBUG') === '1'
+                && is_string($requestId)
+                && preg_match('/^[a-f0-9]{16}$/D', $requestId) === 1) {
+                error_log('[DEBUG-P28B-20261127] request_id=' . $requestId . ' authorization_failure=generic_exception');
+            }
             return $this->failure($exception, 500, $expected, $workspace);
         }
     }

@@ -9,9 +9,13 @@
     $calculationRuns = $calculationRuns ?? [];
     $activeRun = $calculationRuns['active'] ?? null;
     $latestRun = $calculationRuns['latest'] ?? null;
+    $approvalBinding = $approvalBinding ?? null;
     $activeEmployees = $calculationRuns['active_employees'] ?? [];
     $latestEmployees = $calculationRuns['latest_employees'] ?? [];
     $lateOvertimeCandidates = $lateOvertimeCandidates ?? [];
+    $workTimeCorrections = $workTimeCorrections ?? [];
+    $canCreateWorkTimeCorrection = !empty($canCreateWorkTimeCorrection);
+    $canDecideWorkTimeCorrection = !empty($canDecideWorkTimeCorrection);
     $canConfirmZero = !empty($canConfirmZero);
     $employeeNames = [];
     foreach ($rows as $reviewRow) {
@@ -21,8 +25,10 @@
         }
     }
     $approvalPending = $approval && in_array((string) ($approval->status ?? ''), ['submitted', 'in_progress'], true);
+    $workTimePeriodEditable = $period && in_array((string) ($period->status ?? ''), ['draft', 'calculating', 'review'], true) && !$approvalPending;
     $latestRunComplete = $latestRun && ($latestRun['status'] ?? '') === 'complete';
-    $canSubmitReview = $period && (string) ($period->status ?? '') === 'review' && !empty($canAdjust) && $latestRunComplete;
+    $activeRunMatchesLatest = $activeRun && $latestRun && (int) ($activeRun['run_id'] ?? 0) === (int) ($latestRun['run_id'] ?? 0);
+    $canSubmitReview = $period && (string) ($period->status ?? '') === 'review' && !empty($canAdjust) && $latestRunComplete && $activeRunMatchesLatest && !$approvalPending;
     $canRecalculatePeriod = !empty($canRecalculate) && $period && $latestRun
         && in_array((string) ($period->status ?? ''), ['draft', 'review'], true)
         && !$approvalPending;
@@ -45,6 +51,7 @@
     .payroll-review-page .run-meta { min-width: 10rem; }
     .payroll-review-page .formula-table td { vertical-align: top; }
     .payroll-review-page .trace-source { min-width: 15rem; }
+    .payroll-review-page .correction-table td { vertical-align: top; }
     @media (max-width: 575.98px) {
         .payroll-review-page .review-actions { width: 100%; }
         .payroll-review-page .review-actions .btn { width: 100%; margin: .25rem 0 0 !important; }
@@ -68,14 +75,30 @@
                 <button class="btn btn-info" id="SubmitApproval" type="button" data-period-id="{{ (int)$period->id }}"><i class="fas fa-paper-plane mr-1"></i>Kirim ke approval</button>
             @endif
             @if($approval && !empty($canApprove) && in_array((String)($approval->status ?? ''), ['submitted','in_progress'], true))
-                <button class="btn btn-success ml-1 approval-decision" type="button" data-request-id="{{ (int)$approval->id }}" data-decision="approved">Setujui</button>
-                <button class="btn btn-outline-warning ml-1 approval-decision" type="button" data-request-id="{{ (int)$approval->id }}" data-decision="returned">Kembalikan</button>
-                <button class="btn btn-outline-danger ml-1 approval-decision" type="button" data-request-id="{{ (int)$approval->id }}" data-decision="rejected">Tolak</button>
+                @if($approvalBinding)
+                    <button class="btn btn-success ml-1 approval-decision" type="button" data-request-id="{{ (int)$approval->id }}" data-decision="approved" aria-describedby="payrollApprovalSummary">Setujui</button>
+                @endif
+                <button class="btn btn-outline-warning ml-1 approval-decision" type="button" data-request-id="{{ (int)$approval->id }}" data-decision="returned" aria-describedby="payrollApprovalSummary">Kembalikan</button>
+                <button class="btn btn-outline-danger ml-1 approval-decision" type="button" data-request-id="{{ (int)$approval->id }}" data-decision="rejected" aria-describedby="payrollApprovalSummary">Tolak</button>
             @endif
             @if(!empty($canAdjust))
                 <button class="btn btn-outline-info ml-1" type="button" data-toggle="modal" data-target="#adjustmentModal"><i class="fas fa-plus mr-1"></i>Adjustment satu periode</button>
             @endif
         </div>
+    </div>
+    <div id="payrollApprovalSummary">
+        @if($approval)
+            <div class="alert alert-secondary small" role="status">
+                Approval: <strong>{{ $approval->status }}</strong>@if(!empty($approval->action_label)) · {{ $approval->action_label }}@endif
+                @if($approvalBinding)
+                    <span class="d-block mt-1">Revisi terikat: run <strong>#{{ (int) $approvalBinding->calculation_run_id }}</strong> · revisi <strong>#{{ (int) $approvalBinding->revision_no }}</strong> · {{ (int) $approvalBinding->employee_count }} karyawan · {{ (int) $approvalBinding->adjustment_count }} adjustment · fingerprint <code>{{ substr((string) $approvalBinding->binding_fingerprint, 0, 16) }}…</code></span>
+                @elseif(in_array((string) ($approval->status ?? ''), ['submitted','in_progress','approved'], true))
+                    <span class="d-block mt-1 text-danger">Pengajuan lama belum mengunci snapshot revisi. Kembalikan pengajuan lalu ajukan ulang dari revisi lengkap yang aktif.</span>
+                @endif
+            </div>
+        @elseif($activeRun && !$activeRunMatchesLatest)
+            <div class="alert alert-warning small" role="status">Pengajuan approval diblokir sampai revisi aktif sama dengan percobaan kalkulasi terbaru.</div>
+        @endif
     </div>
     <div id="reviewMessage" class="alert d-none" role="alert" aria-live="polite"></div>
     <form class="card card-body shadow-sm border-0 mb-3" method="get" action="HRD-Payroll-Review">
@@ -91,6 +114,102 @@
             <div class="col-md-2 mt-2 mt-md-0"><button class="btn btn-outline-secondary btn-block" type="submit">Tampilkan</button></div>
         </div>
     </form>
+    @if($period)
+    <section id="payrollWorkTimeCorrections" class="card shadow-sm border-0 mb-3" aria-labelledby="workTimeCorrectionsTitle">
+        <div class="card-header bg-white">
+            <h3 id="workTimeCorrectionsTitle" class="h5 mb-1">Koreksi menit kerja terjadwal</h3>
+            <p class="small text-muted mb-0">Koreksi perlu referensi konfirmasi supervisor dan bukti. Absensi serta lembur yang disetujui tetap utuh. Keputusan diterapkan hanya pada recalculation eksplisit yang membuat revisi baru.</p>
+            <p class="small text-muted mt-1 mb-0">Admin Payroll atau Bendahara dapat mencatat usulan. Bendahara menerima atau menolaknya, termasuk usulan yang dibuat Bendahara sendiri.</p>
+        </div>
+        <div class="card-body">
+            @if($canCreateWorkTimeCorrection && $workTimePeriodEditable)
+                @if($rows !== [])
+                <form id="workTimeCorrectionForm" class="border rounded p-3 mb-4" novalidate>
+                    <input type="hidden" name="_hrd_csrf" value="{{ $csrf }}">
+                    <input type="hidden" name="period_id" value="{{ (int)$period->id }}">
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label for="correctionEmployee">Karyawan</label>
+                            <select class="form-control" id="correctionEmployee" name="employee_id" required>
+                                <option value="">Pilih karyawan</option>
+                                @foreach($rows as $row)
+                                    <option value="{{ (int)$row['payroll']->employee_id }}">{{ $row['payroll']->employee_name ?? ('Karyawan #'.$row['payroll']->employee_id) }}</option>
+                                @endforeach
+                            </select>
+                            <div class="invalid-feedback" data-field-error="employee_id"></div>
+                        </div>
+                        <div class="form-group col-md-3">
+                            <label for="correctionWorkDate">Tanggal kerja</label>
+                            <input class="form-control" type="date" id="correctionWorkDate" name="work_date" min="{{ $period->start_date }}" max="{{ $period->end_date }}" required>
+                            <small class="form-text text-muted">Harus memiliki assignment jadwal kerja aktif.</small>
+                            <div class="invalid-feedback" data-field-error="work_date"></div>
+                        </div>
+                        <div class="form-group col-md-3">
+                            <label for="correctionMinutes">Menit bertanda</label>
+                            <input class="form-control" type="number" step="1" id="correctionMinutes" name="minutes_delta" required>
+                            <small class="form-text text-muted">Gunakan nilai positif atau negatif, bukan nol.</small>
+                            <div class="invalid-feedback" data-field-error="minutes_delta"></div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label for="correctionSupervisorReference">Referensi konfirmasi supervisor</label>
+                            <input class="form-control" type="text" id="correctionSupervisorReference" name="supervisor_confirmation_reference" maxlength="255" required>
+                            <small class="form-text text-muted">Catat nomor persetujuan atau dokumen konfirmasi.</small>
+                            <div class="invalid-feedback" data-field-error="supervisor_confirmation_reference"></div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="correctionEvidenceReference">Referensi bukti</label>
+                            <input class="form-control" type="text" id="correctionEvidenceReference" name="evidence_reference" maxlength="255" required>
+                            <small class="form-text text-muted">Gunakan identitas dokumen yang dapat diperiksa oleh reviewer.</small>
+                            <div class="invalid-feedback" data-field-error="evidence_reference"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="correctionReason">Alasan koreksi</label>
+                        <textarea class="form-control" id="correctionReason" name="reason" rows="2" maxlength="4000" required></textarea>
+                        <div class="invalid-feedback" data-field-error="reason"></div>
+                    </div>
+                    <button class="btn btn-info" type="submit">Catat koreksi</button>
+                </form>
+                @else
+                    <div class="alert alert-light border" role="status">Hitung draft periode ini terlebih dahulu agar karyawan yang menerima payroll dapat dipilih.</div>
+                @endif
+            @elseif($canCreateWorkTimeCorrection && !$workTimePeriodEditable)
+                <div class="alert alert-warning small" role="status">Periode sedang diproses atau sudah dikunci; koreksi baru tidak dapat dicatat.</div>
+            @endif
+
+            @if($workTimeCorrections !== [])
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0 w-100 correction-table">
+                        <thead class="thead-light"><tr><th>Tanggal / karyawan</th><th>Koreksi</th><th>Jadwal tersimpan</th><th>Konfirmasi / bukti</th><th>Status / aktor</th><th>Aksi</th></tr></thead>
+                        <tbody>
+                        @foreach($workTimeCorrections as $correction)
+                            <tr>
+                                <td><strong>{{ $correction->work_date ?? '—' }}</strong><div class="small text-muted">{{ $employeeNames[(int)$correction->employee_id] ?? ('Karyawan #'.(int)$correction->employee_id) }}</div></td>
+                                <td>{{ (int)($correction->minutes_delta ?? 0) }} menit</td>
+                                <td><span class="small">Assignment #{{ (int)($correction->schedule_assignment_id ?? 0) }}</span><div class="small text-muted">{{ (int)($correction->scheduled_minutes ?? 0) }} menit terjadwal</div></td>
+                                <td><span class="small d-block">Supervisor: {{ $correction->supervisor_confirmation_reference ?? '—' }}</span><span class="small text-muted">Bukti: {{ $correction->evidence_reference ?? '—' }}</span></td>
+                                <td><span class="badge badge-light">{{ $correction->status ?? '—' }}</span><div class="small text-muted">Dibuat aktor #{{ (int)($correction->created_by ?? 0) }} · {{ $correction->created_at ?? '—' }}</div>@if(!empty($correction->reviewed_by))<div class="small text-muted">Diputus aktor #{{ (int)$correction->reviewed_by }} · {{ $correction->reviewed_at ?? '—' }}</div>@endif</td>
+                                <td>
+                                    @if($canDecideWorkTimeCorrection && $workTimePeriodEditable && (string)($correction->status ?? '') === 'proposed')
+                                        <button type="button" class="btn btn-sm btn-outline-success work-time-correction-decision" data-id="{{ (int)$correction->id }}" data-version="{{ (int)($correction->version ?? 1) }}" data-decision="accepted">Terima</button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger ml-1 work-time-correction-decision" data-id="{{ (int)$correction->id }}" data-version="{{ (int)($correction->version ?? 1) }}" data-decision="rejected">Tolak</button>
+                                    @else
+                                        <span class="text-muted small">Tidak ada aksi</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <div class="alert alert-light border text-muted small mb-0" role="status">Belum ada koreksi menit kerja untuk periode ini.</div>
+            @endif
+        </div>
+    </section>
+    @endif
     <div id="payrollPeriodStatus" class="alert alert-info small"><strong>status:</strong> {{ $period->status ?? 'belum ada Periode' }}. Adjustment komponen yang tersimpan tidak mengubah snapshot; hitung ulang secara eksplisit untuk membuat revisi baru. Net negatif terlihat di draft tetapi memblokir finalisasi.</div>
     <section id="payrollCalculationRun" class="card shadow-sm border-0 mb-3" aria-labelledby="payrollCalculationRunTitle">
         <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center">
@@ -181,9 +300,6 @@
             @endif
         </div>
     </section>
-    <div id="payrollApprovalSummary">@if($approval)
-        <div class="alert alert-secondary small" role="status">approval: <strong>{{ $approval->status }}</strong>@if(!empty($approval->action_label)) · {{ $approval->action_label }}@endif</div>
-    @endif</div>
     <div id="payrollReviewRows">
     @forelse($rows as $row)
         @php
@@ -242,7 +358,7 @@
                                             </td>
                                             <td>{{ ($trace['quantity'] ?? null) === null ? '—' : number_format((float) $trace['quantity'], 2, ',', '.') }} {{ $trace['unit'] ?? '' }}@if(isset($trace['base_amount']))<small class="d-block text-muted">Dasar {{ $trace['base_component_code'] ?? '' }}: Rp {{ number_format((float) $trace['base_amount'], 2, ',', '.') }}</small>@endif</td>
                                             <td>{{ isset($trace['rate']) ? number_format((float) $trace['rate'], 2, ',', '.') : '—' }}{{ ($trace['rate_suffix'] ?? '') !== '' ? $trace['rate_suffix'] : (($trace['rate_label'] ?? '') !== '' ? ' · ' . $trace['rate_label'] : '') }}</td>
-                                            <td class="trace-source"><span>{{ $traceSource['code'] ?? 'Nominal atau komponen dasar' }}</span>@if(!empty($traceSource['status']))<small class="d-block text-muted">Status sumber: {{ $traceSource['status'] }}</small>@endif @if($tracePeriodLabel !== '')<small class="d-block text-muted">Periode sumber: {{ $tracePeriodLabel }}</small>@endif @if(!empty($traceSource['cutoff']))<small class="d-block text-muted">Cutoff: {{ $traceSource['cutoff'] }}</small>@endif @if($traceIds !== [])<small class="d-block text-muted">ID sumber: {{ implode(', ', array_map('strval', $traceIds)) }}</small>@endif @if(!empty($traceSource['source_hash']))<small class="d-block text-monospace text-muted">Hash: {{ substr($traceSource['source_hash'], 0, 16) }}…</small>@endif</td>
+                                            <td class="trace-source"><span>{{ $traceSource['code'] ?? 'Nominal atau komponen dasar' }}</span>@if(!empty($traceSource['status']))<small class="d-block text-muted">Status sumber: {{ $traceSource['status'] }}</small>@endif @if(!empty($traceSource['tax_source_version']))<small class="d-block text-muted">Versi aturan: {{ $traceSource['tax_source_version'] }} · efektif {{ $traceSource['tax_version_effective_from'] ?: $traceSource['effective_from'] }}</small>@endif @if(!empty($traceSource['tax_source_reference']))<small class="d-block"><a href="{{ $traceSource['tax_source_reference'] }}" target="_blank" rel="noopener noreferrer">Lihat sumber resmi</a></small>@endif @if(!empty($traceSource['tax_approved_by']))<small class="d-block text-muted">Disetujui aktor {{ $traceSource['tax_approved_by'] }} pada {{ $traceSource['tax_approved_at'] }}</small>@endif @if($tracePeriodLabel !== '')<small class="d-block text-muted">Periode sumber: {{ $tracePeriodLabel }}</small>@endif @if(!empty($traceSource['cutoff']))<small class="d-block text-muted">Cutoff: {{ $traceSource['cutoff'] }}</small>@endif @if($traceIds !== [])<small class="d-block text-muted">ID sumber: {{ implode(', ', array_map('strval', $traceIds)) }}</small>@endif @if(!empty($traceSource['source_hash']))<small class="d-block text-monospace text-muted">Hash: {{ substr($traceSource['source_hash'], 0, 16) }}…</small>@endif</td>
                                         </tr>
                                     @endforeach
                                     </tbody>
@@ -284,8 +400,8 @@
 @if(!empty($canAdjust))
 <div class="modal fade" id="adjustmentModal" tabindex="-1" role="dialog"><div class="modal-dialog modal-lg" role="document"><form class="modal-content" id="adjustmentForm"><div class="modal-header"><h5 class="modal-title">Adjustment payroll satu periode</h5><button class="close" type="button" data-dismiss="modal" aria-label="Tutup"><span>&times;</span></button></div><div class="modal-body">
     <input type="hidden" name="_hrd_csrf" value="{{ $csrf }}"><input type="hidden" name="period_id" id="adjustmentPeriod" value="{{ (int)($period->id ?? 0) }}">
-    <div class="form-row"><div class="form-group col-md-6"><label>karyawan</label><select class="form-control" name="employee_id" required>@foreach($rows as $row)<option value="{{ (int)$row['payroll']->employee_id }}">{{ $row['payroll']->employee_name ?? ('Employee #'.$row['payroll']->employee_id) }}</option>@endforeach</select></div><div class="form-group col-md-6"><label>Jenis</label><select class="form-control" name="adjustment_type" id="adjustmentType" required><option value="paid_minutes_delta">koreksi menit berbayar</option><option value="bonus">bonus one-off</option><option value="allowance_one_off">Tunjangan one-off</option><option value="deduction">Potongan</option><option value="overtime_correction">koreksi lembur</option><option value="claim_correction">koreksi Klaim</option><option value="statutory_recalculation">Hitung Ulang Statutory</option><option value="post_final_correction">koreksi pasca-final / carry-forward</option></select></div></div>
-    <div id="postFinalFields" class="border rounded p-2 mb-3 d-none"><div class="small text-info mb-2"><strong>koreksi pasca-final</strong> diposting ke Periode carry-forward dan merujuk Slip final; payroll final tidak diubah.</div><div class="form-row"><div class="form-group col-md-6 mb-2"><label>Periode carry-forward</label><select class="form-control" name="target_period_id" id="targetPeriod">@foreach(($periods ?? []) as $target)<option value="{{ (int)$target->id }}">{{ $target->code }} · {{ $target->status }}</option>@endforeach</select></div><div class="form-group col-md-6 mb-2"><label>payroll/Slip final Sumber</label><select class="form-control" name="reference_payroll_id" id="referencePayroll">@foreach($rows as $row)<option value="{{ (int)$row['payroll']->id }}" data-employee-id="{{ (int)$row['payroll']->employee_id }}">{{ $row['payroll']->employee_name ?? ('Employee #'.$row['payroll']->employee_id) }} · #{{ (int)$row['payroll']->id }} · {{ $row['payroll']->status }}</option>@endforeach</select></div></div></div>
+    <div class="form-row"><div class="form-group col-md-6"><label>karyawan</label><select class="form-control" name="employee_id" required>@foreach($rows as $row)<option value="{{ (int)$row['payroll']->employee_id }}">{{ $row['payroll']->employee_name ?? ('Employee #'.$row['payroll']->employee_id) }}</option>@endforeach</select></div><div class="form-group col-md-6"><label>Jenis</label><select class="form-control" name="adjustment_type" id="adjustmentType" required>@if((string)($period->status ?? '') === 'finalized')<option value="post_final_correction" selected>Koreksi revisi final periode ini</option>@else<option value="bonus">bonus one-off</option><option value="allowance_one_off">Tunjangan one-off</option><option value="deduction">Potongan</option><option value="overtime_correction">koreksi lembur</option><option value="claim_correction">koreksi Klaim</option><option value="statutory_recalculation">Hitung Ulang Statutory</option><option value="post_final_correction">Koreksi revisi final periode ini</option>@endif</select></div></div>
+    <div id="postFinalFields" class="border rounded p-2 mb-3 d-none"><div class="small text-info mb-2"><strong>Koreksi revisi final</strong> membuka draft revisi pada periode ini. Slip final lama tetap tersimpan dan terlihat sampai revisi baru disetujui.</div><div class="form-row"><div class="form-group col-md-6 mb-2"><label for="referencePayroll">Slip final yang dirujuk</label><select class="form-control" name="reference_payroll_id" id="referencePayroll" disabled>@foreach($rows as $row)<option value="{{ (int)$row['payroll']->id }}" data-employee-id="{{ (int)$row['payroll']->employee_id }}">{{ $row['payroll']->employee_name ?? ('Employee #'.$row['payroll']->employee_id) }} · #{{ (int)$row['payroll']->id }} · {{ $row['payroll']->status }}</option>@endforeach</select></div></div></div>
     <div class="form-group" id="adjustmentComponentField">
         <label for="adjustmentComponent">Komponen katalog</label>
         <select class="form-control" name="component_id" id="adjustmentComponent">
@@ -306,13 +422,12 @@
         <small class="form-text text-muted">Pilih perlakuan sesuai jenis komponen. Kontribusi perusahaan tidak mengurangi THP.</small>
     </div>
     <div class="form-row">
-        <div class="form-group col-md-4"><label for="adjustmentMinutes">Menit delta</label><input id="adjustmentMinutes" class="form-control" type="number" name="minutes_delta" value="0"><small class="form-text text-muted">Dipakai untuk koreksi menit berbayar.</small></div>
-        <div class="form-group col-md-4"><label for="adjustmentAmount">Nominal tetap</label><input id="adjustmentAmount" class="form-control" type="number" step="0.01" name="amount" value="0.00"><small class="form-text text-muted">Potongan karyawan memakai nominal negatif; pendapatan dan kontribusi perusahaan positif.</small></div>
-        <div class="form-group col-md-4"><label for="adjustmentDirection">Arah</label><select class="form-control" name="direction" id="adjustmentDirection"><option value="earning">Pendapatan</option><option value="deduction">Potongan</option><option value="neutral">Netral</option></select></div>
+        <div class="form-group col-md-6"><label for="adjustmentAmount">Nominal tetap</label><input id="adjustmentAmount" class="form-control" type="number" step="0.01" name="amount" value="0.00"><small class="form-text text-muted">Potongan karyawan memakai nominal negatif; pendapatan dan kontribusi perusahaan positif.</small></div>
+        <div class="form-group col-md-6"><label for="adjustmentDirection">Arah</label><select class="form-control" name="direction" id="adjustmentDirection"><option value="earning">Pendapatan</option><option value="deduction">Potongan</option><option value="neutral">Netral</option></select></div>
     </div>
     <div class="form-group"><label for="adjustmentDescription">Keterangan adjustment</label><textarea class="form-control" name="description" id="adjustmentDescription" rows="2" maxlength="1000"></textarea><small class="form-text text-muted">Keterangan ini tampil bersama nama komponen pada slip.</small></div>
     <div class="form-group"><label for="adjustmentEvidence">Referensi bukti</label><input id="adjustmentEvidence" class="form-control" name="evidence_reference" maxlength="255" required placeholder="Nomor dokumen / referensi berizin"></div>
-    <div class="form-group"><label for="adjustmentSource">Referensi sumber</label><input id="adjustmentSource" class="form-control" name="source_reference" maxlength="255" placeholder="Attendance / lembur / settlement / payroll"></div>
+    <div class="form-group"><label for="adjustmentSource">Referensi sumber</label><input id="adjustmentSource" class="form-control" name="source_reference" maxlength="255" placeholder="Attendance / lembur / settlement / payroll"><small class="form-text text-muted">Wajib untuk koreksi revisi final agar selisih dapat ditelusuri.</small></div>
     <div class="form-group"><label for="adjustmentReason">Alasan</label><textarea class="form-control" name="reason" id="adjustmentReason" rows="3" maxlength="4000" required></textarea></div>
     <p class="small text-muted mb-0">Adjustment satu periode masuk ledger audit tanpa mengubah assignment berulang. Snapshot baru dibuat hanya setelah hitung ulang eksplisit.</p></div><div class="modal-footer"><button class="btn btn-light" type="button" data-dismiss="modal">Batal</button><button class="btn btn-info" type="submit">Simpan adjustment</button></div></form></div></div>
 @endif
@@ -332,9 +447,27 @@
         const response = await fetch(url, options);
         const payload = await response.json().catch(() => null);
         if (!response.ok || !payload || !payload.status) {
-            throw new Error(payload && payload.message ? payload.message : 'Permintaan belum dapat diproses.');
+            const error = new Error(payload && payload.message ? payload.message : 'Permintaan belum dapat diproses.');
+            error.fields = payload && payload.errors ? payload.errors : {};
+            throw error;
         }
         return payload;
+    }
+
+    function clearFieldErrors(form) {
+        form.querySelectorAll('.is-invalid').forEach(function (field) { field.classList.remove('is-invalid'); });
+        form.querySelectorAll('[data-field-error]').forEach(function (feedback) { feedback.textContent = ''; });
+    }
+
+    function showFieldErrors(form, fields) {
+        clearFieldErrors(form);
+        Object.keys(fields || {}).forEach(function (name) {
+            const field = Array.from(form.elements).find(function (element) { return element.name === name; });
+            const feedback = form.querySelector('[data-field-error="' + name + '"]');
+            const messages = Array.isArray(fields[name]) ? fields[name] : [fields[name]];
+            if (field) field.classList.add('is-invalid');
+            if (feedback) feedback.textContent = messages.filter(Boolean).join(' ');
+        });
     }
 
     function busy(button, state) {
@@ -345,6 +478,7 @@
 
     async function refreshReview(withApproval, includeCalculationRun) {
         const selectors = ['#payrollReviewRows'];
+        if (document.querySelector('#payrollWorkTimeCorrections')) selectors.push('#payrollWorkTimeCorrections');
         if (includeCalculationRun) selectors.push('#payrollCalculationRun');
         if (withApproval) selectors.push('#payrollReviewActions', '#payrollPeriodStatus', '#payrollApprovalSummary');
         try {
@@ -354,6 +488,40 @@
             show('warning', 'Perubahan tersimpan. ' + error.message);
             return false;
         }
+    }
+
+    const workTimeCorrectionForm = document.getElementById('workTimeCorrectionForm');
+    if (workTimeCorrectionForm) {
+        workTimeCorrectionForm.addEventListener('input', function (event) {
+            if (event.target && event.target.name) {
+                event.target.classList.remove('is-invalid');
+                const feedback = workTimeCorrectionForm.querySelector('[data-field-error="' + event.target.name + '"]');
+                if (feedback) feedback.textContent = '';
+            }
+        });
+        workTimeCorrectionForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            const minutes = workTimeCorrectionForm.querySelector('[name="minutes_delta"]');
+            minutes.setCustomValidity(Number(minutes.value) === 0 ? 'Masukkan koreksi menit positif atau negatif.' : '');
+            if (!workTimeCorrectionForm.checkValidity()) {
+                workTimeCorrectionForm.classList.add('was-validated');
+                return;
+            }
+
+            const button = workTimeCorrectionForm.querySelector('[type="submit"]');
+            busy(button, true);
+            const body = new FormData(workTimeCorrectionForm);
+            body.set('_hrd_csrf', csrf);
+            try {
+                const result = await send('HRD-Payroll-Work-Time-Correction-Create', { method: 'POST', body, headers: { Accept: 'application/json' } });
+                if (await refreshReview(false, false)) show('success', result.message || 'Usulan koreksi tercatat.');
+                else busy(button, false);
+            } catch (error) {
+                showFieldErrors(workTimeCorrectionForm, error.fields || {});
+                show('danger', error.message);
+                busy(button, false);
+            }
+        });
     }
 
     const adjustmentForm = document.getElementById('adjustmentForm');
@@ -382,6 +550,35 @@
     });
 
     document.addEventListener('click', async function (event) {
+        const workTimeCorrection = event.target.closest('.work-time-correction-decision');
+        if (workTimeCorrection) {
+            const decision = workTimeCorrection.dataset.decision;
+            let reason = '';
+            if (decision === 'accepted') {
+                if (!window.confirm('Terima koreksi ini? Attendance tidak berubah; menit baru hanya masuk setelah recalculation eksplisit membuat revisi payroll.')) return;
+            } else {
+                reason = window.prompt('Tuliskan alasan penolakan koreksi:') || '';
+                if (reason.trim() === '') return;
+            }
+
+            busy(workTimeCorrection, true);
+            const body = new FormData();
+            body.set('_hrd_csrf', csrf);
+            body.set('id', workTimeCorrection.dataset.id);
+            body.set('version', workTimeCorrection.dataset.version);
+            body.set('decision', decision);
+            body.set('reason', reason);
+            try {
+                const result = await send('HRD-Payroll-Work-Time-Correction-Decide', { method: 'POST', body, headers: { Accept: 'application/json' } });
+                if (await refreshReview(false, false)) show('success', result.message || 'Keputusan koreksi tersimpan.');
+                else busy(workTimeCorrection, false);
+            } catch (error) {
+                show('danger', error.message);
+                busy(workTimeCorrection, false);
+            }
+            return;
+        }
+
         const zeroConfirmation = event.target.closest('.confirm-zero-quantity');
         if (zeroConfirmation) {
             if (!window.confirm('Catat konfirmasi kuantitas nol untuk komponen, sumber, dan revisi ini? Konfirmasi akan diaudit dan baru dipakai setelah hitung ulang.')) return;
@@ -472,24 +669,22 @@
 <script>
 (function () {
     const type = document.getElementById('adjustmentType');
-    const minutes = document.querySelector('#adjustmentForm [name="minutes_delta"]');
     const fields = document.getElementById('postFinalFields');
     const componentField = document.getElementById('adjustmentComponentField');
     const component = document.getElementById('adjustmentComponent');
     const treatmentField = document.getElementById('adjustmentTreatmentField');
     const treatment = document.getElementById('adjustmentTreatment');
     const description = document.getElementById('adjustmentDescription');
-    const target = document.getElementById('targetPeriod');
     const period = document.getElementById('adjustmentPeriod');
     const reference = document.getElementById('referencePayroll');
     const employee = document.querySelector('#adjustmentForm [name="employee_id"]');
-    if (!type || !minutes) return;
+    const sourceReference = document.getElementById('adjustmentSource');
+    if (!type) return;
     const basePeriod = period ? period.value : '';
     const componentTypes = ['bonus', 'allowance_one_off', 'other_earning', 'deduction'];
     const sync = function () {
         const postFinal = type.value === 'post_final_correction';
         const onePeriod = componentTypes.includes(type.value);
-        if (type.value !== 'paid_minutes_delta') minutes.value = '';
         if (fields) fields.classList.toggle('d-none', !postFinal);
         if (componentField) componentField.classList.toggle('d-none', !onePeriod);
         if (component) {
@@ -502,14 +697,32 @@
             treatment.required = onePeriod;
         }
         if (description) description.required = onePeriod;
-        if (period) period.value = postFinal && target ? target.value : basePeriod;
+        if (period) period.value = basePeriod;
+        if (reference) {
+            reference.disabled = !postFinal;
+            reference.required = postFinal;
+        }
+        if (sourceReference) sourceReference.required = postFinal;
         if (postFinal && reference && employee) {
-            const option = reference.options[reference.selectedIndex];
-            if (option && option.dataset.employeeId) employee.value = option.dataset.employeeId;
+            const matchingOption = Array.from(reference.options).find(function (option) {
+                return option.dataset.employeeId === employee.value;
+            });
+            if (matchingOption) reference.value = matchingOption.value;
         }
     };
+    if (reference && employee) {
+        reference.addEventListener('change', function () {
+            const option = reference.options[reference.selectedIndex];
+            if (option && option.dataset.employeeId) employee.value = option.dataset.employeeId;
+        });
+        employee.addEventListener('change', function () {
+            const matchingOption = Array.from(reference.options).find(function (option) {
+                return option.dataset.employeeId === employee.value;
+            });
+            if (matchingOption) reference.value = matchingOption.value;
+        });
+    }
     type.addEventListener('change', sync);
-    if (target) target.addEventListener('change', sync);
     if (reference) reference.addEventListener('change', sync);
     sync();
 })();</script>

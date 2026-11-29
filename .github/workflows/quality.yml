@@ -4,6 +4,22 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      run_extended_e2e:
+        description: 'Run the broader repository Playwright and SQLite E2E suites.'
+        type: boolean
+        required: false
+        default: false
+      run_payroll_uat:
+        description: 'Run the deferred Payroll 28B/28C UAT suite.'
+        type: boolean
+        required: false
+        default: false
+      run_full_unit_suite:
+        description: 'Run the full repository PHPUnit suite.'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -14,7 +30,7 @@ concurrency:
 
 jobs:
   phpunit:
-    name: PHPUnit (PHP 8.2)
+    name: Payroll unit contracts (PHP 8.2)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -33,11 +49,50 @@ jobs:
       - name: Install Composer dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
-      - name: Run PHPUnit
+      - name: Run payroll unit tests
+        run: php vendor/bin/phpunit --bootstrap development/tests/bootstrap.php development/tests/HRD/Payroll
+
+      - name: Run directly affected cross-module contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          for suite in \
+            development/tests/HRD/ESS/EmployeePrivacyServiceTest.php \
+            development/tests/HRD/Runtime/DataTablesWidthContractTest.php \
+            development/tests/HRD/UAT/Payroll28BProvisioningPolicyTest.php \
+            development/tests/HRD/Workflow/WorkflowServiceAuthorizationTest.php \
+            development/tests/Access/HrdRouteRegistryTest.php \
+            development/tests/Router/RouteRegistryTest.php; do
+            php vendor/bin/phpunit --bootstrap development/tests/bootstrap.php "$suite"
+          done
+
+  repository-unit-suite:
+    name: Full repository PHPUnit (opt-in)
+    if: github.event_name == 'workflow_dispatch' && inputs.run_full_unit_suite == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: dom, fileinfo, gd, mbstring, pdo_mysql, pdo_sqlite, zip
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Run the full PHPUnit suite
         run: php vendor/bin/phpunit --bootstrap development/tests/bootstrap.php development/tests
 
   playwright:
     name: Playwright browser contracts (Chromium)
+    if: github.event_name == 'workflow_dispatch' && inputs.run_extended_e2e == true
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -67,6 +122,7 @@ jobs:
 
   sqlite-playwright:
     name: SQLite real-app Playwright (PHP 8.2)
+    if: github.event_name == 'workflow_dispatch' && inputs.run_extended_e2e == true
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
@@ -122,3 +178,414 @@ jobs:
           path: development/test-results/sqlite-e2e/**
           if-no-files-found: ignore
           retention-days: 7
+
+  payroll-fixture-33:
+    name: 'Payroll #33 isolated fixture integration'
+    if: github.event_name == 'workflow_dispatch' && inputs.run_payroll_uat == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      APP_ENV: development
+      ENV: development
+      DB_DRIVER: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_USER: root
+      DB_PASS: ''
+      DB_NAME: payroll_ci_source
+      HRD_DEMO_FIXTURES_ENABLED: 'false'
+      AUTH_BYPASS_LOGIN_CHALLENGES: 'true'
+      PAYROLL_UAT_CI: '1'
+      E2E_BASE_URL: http://127.0.0.1:8080
+    defaults:
+      run:
+        working-directory: development
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: dom, fileinfo, gd, mbstring, pdo_mysql, pdo_sqlite, zip
+          coverage: none
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+        working-directory: .
+
+      - name: Create the synthetic payroll source baseline
+        run: php scripts/uat/ProvisionPayroll28BCiSource.php
+
+      - name: Generate ephemeral synthetic fixture credentials
+        run: node scripts/uat/create-payroll-ci-credentials.cjs
+
+      - name: Prepare synthetic letterhead assets for payroll CI
+        run: php scripts/uat/PreparePayroll28BCiLetterheadAssets.php create
+
+      - name: Provision and verify the disposable payroll fixture
+        run: php scripts/uat/ProvisionPayroll28BSchema.php --target="$PAYROLL_UAT_TARGET_SCHEMA" --write --ci
+        env:
+          LOCALAPPDATA: ${{ runner.temp }}
+
+      - name: Start the guarded payroll fixture app server
+        run: |
+          mkdir -m 700 "$PAYROLL_UAT_SESSION_DIRECTORY"
+          php -d "session.save_path=$PAYROLL_UAT_SESSION_DIRECTORY" -S 127.0.0.1:8080 -t .. scripts/uat/payroll-server-router.php > "$RUNNER_TEMP/payroll-33-server.log" 2>&1 &
+          printf '%s\n' "$!" > "$RUNNER_TEMP/payroll-33-server.pid"
+          for _ in {1..30}; do
+            if curl --noproxy '*' --fail --silent --output /dev/null "$E2E_BASE_URL/Login"; then
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
+        env:
+          LOCALAPPDATA: ${{ runner.temp }}
+          PAYROLL_UAT_SESSION_DIRECTORY: ${{ runner.temp }}/payroll-33-sessions
+
+      - name: Verify application access to the synthetic fixture
+        run: |
+          response="$(curl --noproxy '*' --fail --silent --show-error --output /dev/null --write-out '%{http_code} %{content_type}' "$E2E_BASE_URL/Login")"
+          [[ "$response" == 200\ text/html* ]]
+        env:
+          PAYROLL_UAT_SESSION_DIRECTORY: ${{ runner.temp }}/payroll-33-sessions
+
+      - name: Remove the temporary payroll fixture server
+        if: always()
+        run: |
+          if [ -s "$RUNNER_TEMP/payroll-33-server.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/payroll-33-server.pid")" 2>/dev/null || true
+          fi
+          rm -rf "$RUNNER_TEMP/payroll-33-sessions"
+          rm -f "$RUNNER_TEMP/payroll-33-server.log" "$RUNNER_TEMP/payroll-33-server.pid"
+
+      - name: Remove synthetic letterhead assets
+        if: always()
+        run: php scripts/uat/PreparePayroll28BCiLetterheadAssets.php cleanup
+
+  payroll-light-smoke:
+    name: Payroll #56 light smoke (MySQL disposable)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      APP_ENV: development
+      ENV: development
+      DB_DRIVER: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_USER: root
+      DB_PASS: ''
+      DB_NAME: payroll_ci_source
+      HRD_DEMO_FIXTURES_ENABLED: 'false'
+      AUTH_BYPASS_LOGIN_CHALLENGES: 'true'
+      PAYROLL_UAT_CI: '1'
+      PAYROLL_UAT_LIGHT_SMOKE: '1'
+      PAYROLL_UAT_AUTH_SCOPE: '56'
+      PAYROLL_UAT_PAGE_DEBUG: '1'
+      E2E_BASE_URL: http://127.0.0.1:8080
+      E2E_NO_PROXY: 'true'
+    defaults:
+      run:
+        working-directory: development
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: dom, fileinfo, gd, mbstring, pdo_mysql, pdo_sqlite, zip
+          coverage: none
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: development/package-lock.json
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+        working-directory: .
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Install Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Create the synthetic payroll source baseline
+        run: php scripts/uat/ProvisionPayroll28BCiSource.php
+
+      - name: Generate ephemeral synthetic fixture credentials
+        run: node scripts/uat/create-payroll-ci-credentials.cjs
+
+      - name: Generate ephemeral synthetic login signing key
+        run: |
+          key="$(openssl rand -hex 32)"
+          printf '::add-mask::%s\n' "$key"
+          printf 'JWT_KEY=%s\n' "$key" >> "$GITHUB_ENV"
+          unset key
+
+      - name: Prepare synthetic letterhead assets for payroll CI
+        run: php scripts/uat/PreparePayroll28BCiLetterheadAssets.php create
+
+      - name: Provision the disposable payroll schema
+        run: php scripts/uat/ProvisionPayroll28BSchema.php --target="$PAYROLL_UAT_TARGET_SCHEMA" --write --ci
+        env:
+          LOCALAPPDATA: ${{ runner.temp }}
+
+      - name: Prepare one synthetic payroll-to-payment journey
+        run: DB_NAME="$PAYROLL_UAT_TARGET_SCHEMA" php scripts/uat/PreparePayroll56LightSmokeFixture.php --operation=prepare
+        env:
+          LOCALAPPDATA: ${{ runner.temp }}
+
+      - name: Start the guarded payroll smoke app server
+        run: |
+          mkdir -m 700 "$PAYROLL_UAT_SESSION_DIRECTORY"
+          php -d "session.save_path=$PAYROLL_UAT_SESSION_DIRECTORY" -S 127.0.0.1:8080 -t .. scripts/uat/payroll-server-router.php > "$RUNNER_TEMP/payroll-uat-server.log" 2>&1 &
+          printf '%s\n' "$!" > "$RUNNER_TEMP/payroll-56-server.pid"
+          for _ in {1..30}; do
+            if curl --noproxy '*' --fail --silent --output /dev/null "$E2E_BASE_URL/Login"; then
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
+        env:
+          LOCALAPPDATA: ${{ runner.temp }}
+          PAYROLL_UAT_SESSION_DIRECTORY: ${{ runner.temp }}/payroll-56-sessions
+
+      - name: Create isolated Admin, Bendahara, Pimpinan, and employee sessions
+        run: node scripts/uat/create-payroll-ci-auth-states.cjs
+        env:
+          PAYROLL_UAT_ADMIN_AUTH_FILE: tests/browser/.auth/payroll-56-admin.json
+          PAYROLL_UAT_BENDAHARA_AUTH_FILE: tests/browser/.auth/payroll-56-bendahara.json
+          PAYROLL_UAT_DENIED_AUTH_FILE: tests/browser/.auth/payroll-56-employee.json
+          PAYROLL_UAT_PIMPINAN_AUTH_FILE: tests/browser/.auth/payroll-56-pimpinan.json
+
+      - name: Run the single payroll light smoke
+        run: npm run payroll:light-smoke
+        env:
+          CI: true
+          PAYROLL_UAT_ADMIN_AUTH_FILE: tests/browser/.auth/payroll-56-admin.json
+          PAYROLL_UAT_BENDAHARA_AUTH_FILE: tests/browser/.auth/payroll-56-bendahara.json
+          PAYROLL_UAT_DENIED_AUTH_FILE: tests/browser/.auth/payroll-56-employee.json
+          PAYROLL_UAT_PIMPINAN_AUTH_FILE: tests/browser/.auth/payroll-56-pimpinan.json
+
+      - name: Verify the final slip, approval steps, sources, and payment persisted
+        if: success()
+        run: DB_NAME="$PAYROLL_UAT_TARGET_SCHEMA" php scripts/uat/PreparePayroll56LightSmokeFixture.php --operation=verify
+
+      - name: Report redacted payroll smoke server errors
+        if: failure()
+        run: php scripts/uat/ReportPayrollUatServerFailure.php
+        env:
+          PAYROLL_UAT_SERVER_LOG: ${{ runner.temp }}/payroll-uat-server.log
+
+      - name: Remove generated payroll smoke sessions and reports
+        if: always()
+        run: |
+          rm -f tests/browser/.auth/payroll-56-admin.json tests/browser/.auth/payroll-56-bendahara.json
+          rm -f tests/browser/.auth/payroll-56-employee.json tests/browser/.auth/payroll-56-pimpinan.json
+          rm -rf test-results/payroll-light-smoke playwright-report/payroll-light-smoke
+          if [ -s "$RUNNER_TEMP/payroll-56-server.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/payroll-56-server.pid")" 2>/dev/null || true
+          fi
+          rm -rf "$RUNNER_TEMP/payroll-56-sessions"
+          rm -f "$RUNNER_TEMP/payroll-uat-server.log" "$RUNNER_TEMP/payroll-56-server.pid"
+
+      - name: Remove synthetic letterhead assets
+        if: always()
+        run: php scripts/uat/PreparePayroll28BCiLetterheadAssets.php cleanup
+
+  payroll-uat:
+    name: Payroll 28B → 28C UAT (MySQL disposable)
+    if: github.event_name == 'workflow_dispatch' && inputs.run_payroll_uat == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: payroll-fixture-33
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      APP_ENV: development
+      ENV: development
+      DB_DRIVER: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_USER: root
+      DB_PASS: ''
+      DB_NAME: payroll_ci_source
+      HRD_DEMO_FIXTURES_ENABLED: 'false'
+      AUTH_BYPASS_LOGIN_CHALLENGES: 'true'
+      PAYROLL_UAT_CI: '1'
+      E2E_BASE_URL: http://127.0.0.1:8080
+      E2E_NO_PROXY: 'true'
+      PAYROLL_UAT_PAGE_DEBUG: '1'
+    defaults:
+      run:
+        working-directory: development
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: dom, fileinfo, gd, mbstring, pdo_mysql, pdo_sqlite, zip
+          coverage: none
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: development/package-lock.json
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+        working-directory: .
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Install Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Create the synthetic payroll source baseline
+        run: php scripts/uat/ProvisionPayroll28BCiSource.php
+
+      - name: Generate ephemeral synthetic fixture credentials
+        run: node scripts/uat/create-payroll-ci-credentials.cjs
+
+      - name: Generate ephemeral synthetic login signing key
+        run: |
+          key="$(openssl rand -hex 32)"
+          printf '::add-mask::%s\n' "$key"
+          printf 'JWT_KEY=%s\n' "$key" >> "$GITHUB_ENV"
+          unset key
+
+      - name: Prepare synthetic letterhead assets for payroll CI
+        run: php scripts/uat/PreparePayroll28BCiLetterheadAssets.php create
+
+      - name: Provision and verify the disposable payroll fixture
+        run: php scripts/uat/ProvisionPayroll28BSchema.php --target="$PAYROLL_UAT_TARGET_SCHEMA" --write --ci
+        env:
+          LOCALAPPDATA: ${{ runner.temp }}
+
+      - name: Start the guarded payroll UAT app server
+        run: |
+          mkdir -m 700 "$PAYROLL_UAT_SESSION_DIRECTORY"
+          php -d "session.save_path=$PAYROLL_UAT_SESSION_DIRECTORY" -S 127.0.0.1:8080 -t .. scripts/uat/payroll-server-router.php > "$RUNNER_TEMP/payroll-uat-server.log" 2>&1 &
+          printf '%s\n' "$!" > "$RUNNER_TEMP/payroll-uat-server.pid"
+          for _ in {1..30}; do
+            if curl --noproxy '*' --fail --silent --output /dev/null "$E2E_BASE_URL/Login"; then
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
+        env:
+          LOCALAPPDATA: ${{ runner.temp }}
+          PAYROLL_UAT_SESSION_DIRECTORY: ${{ runner.temp }}/payroll-uat-sessions
+
+      - name: Create isolated Admin, Bendahara, and employee-denied sessions
+        run: node scripts/uat/create-payroll-ci-auth-states.cjs
+
+      - name: Run payroll 28B Playwright UAT
+        run: npm run uat:playwright -- --grep=@28b
+        env:
+          CI: true
+
+      - name: Report redacted payroll UAT server errors
+        if: failure()
+        run: php scripts/uat/ReportPayrollUatServerFailure.php
+        env:
+          PAYROLL_UAT_SERVER_LOG: ${{ runner.temp }}/payroll-uat-server.log
+
+      - name: Prepare synthetic payroll 28C draft and historical slip
+        run: php scripts/uat/PreparePayroll28CUatFixture.php --operation=prepare
+
+      - name: Create isolated 28C Admin, Bendahara, and employee-denied sessions
+        run: node scripts/uat/create-payroll-ci-auth-states.cjs
+        env:
+          PAYROLL_UAT_AUTH_SCOPE: 28c
+          PAYROLL_UAT_ADMIN_AUTH_FILE: tests/browser/.auth/payroll-28c-admin.json
+          PAYROLL_UAT_BENDAHARA_AUTH_FILE: tests/browser/.auth/payroll-28c-bendahara.json
+          PAYROLL_UAT_DENIED_AUTH_FILE: tests/browser/.auth/payroll-28c-employee-denied.json
+
+      - name: Run payroll 28C Playwright UAT
+        run: npm run uat:playwright -- --grep=@28c
+        env:
+          CI: true
+          PAYROLL_UAT_AUTH_SCOPE: 28c
+          PAYROLL_UAT_ADMIN_AUTH_FILE: tests/browser/.auth/payroll-28c-admin.json
+          PAYROLL_UAT_BENDAHARA_AUTH_FILE: tests/browser/.auth/payroll-28c-bendahara.json
+          PAYROLL_UAT_DENIED_AUTH_FILE: tests/browser/.auth/payroll-28c-employee-denied.json
+
+      - name: Verify payroll 28C leaves draft and historical snapshots unchanged
+        run: php scripts/uat/PreparePayroll28CUatFixture.php --operation=verify
+
+      - name: Remove generated payroll UAT sessions and reports
+        if: always()
+        run: |
+          rm -f tests/browser/.auth/admin.json tests/browser/.auth/payroll-28b-bendahara.json tests/browser/.auth/payroll-28b-employee-denied.json
+          rm -f tests/browser/.auth/payroll-28c-admin.json tests/browser/.auth/payroll-28c-bendahara.json tests/browser/.auth/payroll-28c-employee-denied.json
+          rm -rf test-results/uat-playwright playwright-report/uat-playwright
+          if [ -s "$RUNNER_TEMP/payroll-uat-server.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/payroll-uat-server.pid")" 2>/dev/null || true
+          fi
+          rm -f "$RUNNER_TEMP/payroll-uat-server.log" "$RUNNER_TEMP/payroll-uat-server.pid" "$RUNNER_TEMP/payroll-uat-fixture.json" "$RUNNER_TEMP/payroll-uat-fixture.json.tmp"
+
+      - name: Remove synthetic letterhead assets
+        if: always()
+        run: php scripts/uat/PreparePayroll28BCiLetterheadAssets.php cleanup

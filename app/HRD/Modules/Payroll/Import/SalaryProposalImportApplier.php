@@ -45,9 +45,12 @@ final class SalaryProposalImportApplier
         } catch (Throwable) {
             throw new RuntimeException('Import tidak dapat memulai transaksi data.');
         }
+        $phase = 'mark built-in salary components';
         try {
             $this->markBuiltInComponents($migration);
+            $phase = 'upsert salary components';
             $components = $this->upsertSalaryComponents($migration);
+            $phase = 'upsert trip defaults';
             $this->upsertTripDefaults($migration, $tariffs);
 
             $levelCache = [];
@@ -57,22 +60,28 @@ final class SalaryProposalImportApplier
                 $row = $item['row'];
                 $accountId = $item['account_id'] !== null ? (int) $item['account_id'] : null;
                 if ($accountId === null) {
+                    $phase = 'create pending account';
                     $accountId = $this->createPendingAccount($migration, $row);
                     $counts['created']++;
                 } else {
+                    $phase = 'update existing account education';
                     $this->updateExistingAccountEducation($migration, $accountId, (string) $row['education']);
                     $counts['matched']++;
                 }
 
                 $employeeId = $item['employee_id'] !== null ? (int) $item['employee_id'] : null;
                 if ($employeeId === null) {
+                    $phase = 'create employee profile';
                     $employeeId = $this->createEmployeeProfile($migration, $accountId, (string) $item['employee_number']);
                 }
+                $phase = 'ensure employee role';
                 $this->ensureEmployeeRole($migration, $accountId);
 
+                $phase = 'upsert position';
                 $positionId = $item['position_id'] !== null
                     ? (int) $item['position_id']
                     : $this->upsertPosition($migration, (string) $row['position'], $positionCache, $counts);
+                $phase = 'merge position assignment';
                 $this->mergePositionAssignment($migration, $employeeId, $positionId);
 
                 foreach ([
@@ -86,17 +95,23 @@ final class SalaryProposalImportApplier
                         throw new RuntimeException('Komponen import tidak tersedia: ' . $componentCode . '.');
                     }
                     $amount = round((float) $row[$definition['field']], 2);
+                    $phase = 'upsert salary level';
                     $levelId = $definition['level']
                         ? $this->upsertSalaryLevel($migration, $componentId, $amount, $levelCache)
                         : null;
+                    $phase = 'upsert employee compensation';
                     $this->upsertCompensation($migration, $employeeId, $componentId, $levelId, $amount);
                     $counts['salary_assignments']++;
                 }
             }
             $connection->commit();
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
             if ($connection->inTransaction()) {
                 $connection->rollBack();
+            }
+            if (getenv('GITHUB_ACTIONS') === 'true' && getenv('PAYROLL_UAT_CI') === '1') {
+                $cause = $exception instanceof \PDOException ? (string) $exception->getCode() : 'non-pdo';
+                fwrite(STDERR, 'Payroll CI import diagnostic: phase=' . $phase . '; cause=' . get_debug_type($exception) . '; code=' . $cause . PHP_EOL);
             }
             throw new RuntimeException('Import gagal saat menerapkan data. Data import sudah di-rollback; backup tetap tersedia.');
         }

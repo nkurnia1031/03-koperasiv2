@@ -63,7 +63,7 @@ final class PermissionEvaluator implements PermissionGate, RoleAuthorizationGate
                           AND revoked.action = 'assignment.revoked'
                     )
                )
-               AND (r.deleted_at IS NULL OR r.deleted_at = '0000-00-00 00:00:00')
+               AND (r.deleted_at IS NULL OR CAST(r.deleted_at AS CHAR) = '0000-00-00 00:00:00')
              LIMIT 1",
             $actorId,
             $permission
@@ -110,7 +110,7 @@ final class PermissionEvaluator implements PermissionGate, RoleAuthorizationGate
              JOIN hr_roles r ON r.id = ar.role_id
              WHERE ar.idAnggota = ?
                AND r.is_active = 1
-               AND (r.deleted_at IS NULL OR r.deleted_at = '0000-00-00 00:00:00')
+               AND (r.deleted_at IS NULL OR CAST(r.deleted_at AS CHAR) = '0000-00-00 00:00:00')
                AND (r.workspace = 'hrd' OR r.workspace = 'global')
                AND ar.effective_from <= CURRENT_DATE
                AND (ar.effective_until IS NULL OR ar.effective_until >= CURRENT_DATE)",

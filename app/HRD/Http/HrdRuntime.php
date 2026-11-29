@@ -34,9 +34,40 @@ final class HrdRuntime
         } catch (HrConflictException $exception) {
             return $this->failure($exception, $this->jsonResponder->statusFor($exception), $expected);
         } catch (Throwable $exception) {
+            $requestId = $_SERVER['PAYROLL_UAT_PAGE_DEBUG_REQUEST_ID'] ?? null;
+            self::recordSafeUatExceptionLocation(is_string($requestId) ? $requestId : null, $exception);
             error_log(sprintf('[HRD] %s: %s', $exception::class, $exception->getMessage()));
             return $this->failure($exception, 500, $expected);
         }
+    }
+
+    public static function recordSafeUatExceptionLocation(?string $requestId, Throwable $exception): void
+    {
+        if (getenv('PAYROLL_UAT_CI') !== '1'
+            || getenv('PAYROLL_UAT_PAGE_DEBUG') !== '1'
+            || $requestId === null
+            || preg_match('/^[a-f0-9]{16}$/D', $requestId) !== 1) {
+            return;
+        }
+
+        $workspace = realpath(dirname(__DIR__, 3));
+        $exceptionFile = realpath($exception->getFile());
+        if ($workspace === false || $exceptionFile === false
+            || !str_starts_with($exceptionFile, $workspace . DIRECTORY_SEPARATOR)) {
+            return;
+        }
+
+        $relativeFile = str_replace(DIRECTORY_SEPARATOR, '/', substr($exceptionFile, strlen($workspace) + 1));
+        if (preg_match('~^[A-Za-z0-9._/-]+$~', $relativeFile) !== 1) {
+            return;
+        }
+
+        error_log(sprintf(
+            '[DEBUG-P28B-20261127] request_id=%s php_location=%s:%d',
+            $requestId,
+            $relativeFile,
+            $exception->getLine()
+        ));
     }
 
     private function normalize(mixed $result, string $expected): HrdResponse

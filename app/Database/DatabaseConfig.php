@@ -71,9 +71,34 @@ final class DatabaseConfig
             throw new RuntimeException('MySQL password configuration is invalid.');
         }
 
+        $hostValue = $environment['DB_HOST'] ?? 'localhost';
+        if (!is_string($hostValue)) {
+            throw new RuntimeException('MySQL host configuration is invalid.');
+        }
+        $host = trim($hostValue);
+        if ($host === '') {
+            $host = 'localhost';
+        }
+        if (preg_match('/^[A-Za-z0-9._:-]+$/D', $host) !== 1) {
+            throw new RuntimeException('MySQL host configuration is invalid.');
+        }
+
+        $portValue = $environment['DB_PORT'] ?? 3306;
+        if ($portValue === '') {
+            $portValue = 3306;
+        }
+        if ((!is_string($portValue) && !is_int($portValue))
+            || preg_match('/^[0-9]+$/D', (string) $portValue) !== 1) {
+            throw new RuntimeException('MySQL port configuration is invalid.');
+        }
+        $port = (int) $portValue;
+        if ($port < 1 || $port > 65535) {
+            throw new RuntimeException('MySQL port configuration is invalid.');
+        }
+
         return new self(
             'mysql',
-            "mysql:host=localhost;dbname=$database;charset=utf8mb4",
+            "mysql:host=$host;port=$port;dbname=$database;charset=utf8mb4",
             $username,
             $password,
             self::pdoOptions()

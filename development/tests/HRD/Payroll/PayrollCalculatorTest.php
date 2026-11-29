@@ -51,6 +51,87 @@ final class PayrollCalculatorTest extends TestCase
         self::assertSame(0.0, $result['net']);
     }
 
+    public function testTaxRuleMetadataIsCapturedForEachCalculationRevision(): void
+    {
+        $provider = new class implements TaxBracketProvider {
+            public int $versionId = 20;
+            public string $versionLabel = 'PPH21-R1';
+            public float $rate = 0.0;
+
+            public function effective(string $status, float $gross, string $date): ?object
+            {
+                return (object) [
+                    'id' => $this->versionId + 100,
+                    'tax_rule_version_id' => $this->versionId,
+                    'ptkp_status' => $status,
+                    'gross_min' => 0,
+                    'gross_max' => null,
+                    'rate_percent' => $this->rate,
+                    'effective_from' => '2026-01-01',
+                    'effective_until' => null,
+                    'version_effective_from' => '2026-01-01',
+                    'source_reference' => 'https://example.test/' . $this->versionLabel,
+                    'source_version' => $this->versionLabel,
+                    'approved_by' => 41,
+                    'approved_at' => '2025-12-20 10:00:00',
+                ];
+            }
+            public function approvedVersionForDate(string $date): ?object { return null; }
+        };
+        $calculator = new PayrollCalculator(new Pph21TerCalculator($provider));
+        $input = [
+            'compensation_items' => [$this->item('base_salary', 'Gaji Pokok', 'base_salary', 5000000)],
+            'ptkp_status' => 'TK/0',
+            'payroll_date' => '2026-02-01',
+        ];
+        $policy = ['pph21' => ['enabled' => true, 'method' => 'ter_monthly']];
+
+        $firstRevision = $calculator->calculate($input, $policy);
+        $provider->versionId = 21;
+        $provider->versionLabel = 'PPH21-R2';
+        $provider->rate = 1.0;
+        $secondRevision = $calculator->calculate($input, $policy);
+
+        $firstTax = array_values(array_filter($firstRevision['details'], static fn (array $detail): bool => ($detail['source'] ?? '') === 'pph21_ter'))[0];
+        $secondTax = array_values(array_filter($secondRevision['details'], static fn (array $detail): bool => ($detail['source'] ?? '') === 'pph21_ter'))[0];
+        self::assertSame(0.0, $firstTax['amount']);
+        self::assertSame('PPH21-R1', $firstTax['metadata']['source_version']);
+        self::assertSame(20, $firstTax['metadata']['tax_rule_version_id']);
+        self::assertSame('PPH21-R2', $secondTax['metadata']['source_version']);
+        self::assertSame(21, $secondTax['metadata']['tax_rule_version_id']);
+        self::assertSame('PPH21-R1', $firstTax['metadata']['source_version']);
+    }
+
+    public function testExplicitNonTaxableStatusStillSnapshotsApprovedRuleVersion(): void
+    {
+        $provider = new class implements TaxBracketProvider {
+            public function effective(string $status, float $gross, string $date): ?object { return null; }
+            public function approvedVersionForDate(string $date): ?object
+            {
+                return (object) [
+                    'tax_rule_version_id' => 22,
+                    'source_reference' => 'https://jdih.kemenkeu.go.id/pph21',
+                    'source_version' => 'PPH21-R2',
+                    'approved_by' => 41,
+                    'approved_at' => '2026-01-20 10:00:00',
+                    'version_effective_from' => '2026-02-01',
+                ];
+            }
+        };
+
+        $result = (new PayrollCalculator(new Pph21TerCalculator($provider)))->calculate([
+            'compensation_items' => [$this->item('base_salary', 'Gaji Pokok', 'base_salary', 5000000)],
+            'ptkp_status' => '0',
+            'payroll_date' => '2026-03-01',
+        ], ['pph21' => ['enabled' => true, 'method' => 'ter_monthly']]);
+
+        $taxTrace = array_values(array_filter($result['details'], static fn (array $detail): bool => ($detail['source'] ?? '') === 'pph21_ter'))[0];
+        self::assertSame(0.0, $result['tax']['amount']);
+        self::assertNull($taxTrace['metadata']['tax_bracket_id']);
+        self::assertSame(22, $taxTrace['metadata']['tax_rule_version_id']);
+        self::assertSame('PPH21-R2', $taxTrace['metadata']['source_version']);
+    }
+
     public function testBaseSalaryUsesPaidMinutesAndCapsAtMonthlyAmount(): void
     {
         $input = [
@@ -321,6 +402,7 @@ final class PayrollCalculatorTest extends TestCase
                     'effective_until' => null,
                 ];
             }
+            public function approvedVersionForDate(string $date): ?object { return null; }
         };
         $tax = new Pph21TerCalculator($provider);
 
@@ -370,6 +452,7 @@ final class PayrollCalculatorTest extends TestCase
                     'effective_until' => null,
                 ];
             }
+            public function approvedVersionForDate(string $date): ?object { return null; }
         };
         $calculator = new PayrollCalculator(new Pph21TerCalculator($provider));
 

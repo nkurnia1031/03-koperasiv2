@@ -22,6 +22,7 @@ final class EmployeeInputValidatorTest extends TestCase
         self::assertSame('Demo Karyawan', $result['name']);
         self::assertSame('demo@example.com', $result['email']);
         self::assertSame('EMP-001', $result['employee_number']);
+        self::assertArrayNotHasKey('ptkp_status', $result);
     }
 
     public function testInvalidEmployeeReturnsErrorsPerField(): void
@@ -37,6 +38,7 @@ final class EmployeeInputValidatorTest extends TestCase
             self::assertArrayHasKey('email', $exception->errors());
             self::assertArrayHasKey('employee_number', $exception->errors());
             self::assertArrayHasKey('password_confirmation', $exception->errors());
+            self::assertArrayNotHasKey('ptkp_status', $exception->errors());
         }
     }
 
@@ -60,6 +62,21 @@ final class EmployeeInputValidatorTest extends TestCase
             'worker_number' => '', 'employee_number' => 'HR-009',
             'employment_status' => 'active', 'employment_type' => 'permanent', 'join_date' => '2026-01-01',
         ]);
+    }
+
+    public function testPtkpStatusCannotBeChangedThroughIdentityForm(): void
+    {
+        try {
+            (new EmployeeInputValidator())->update([
+                'name' => 'Karyawan Demo', 'email' => 'demo@example.test',
+                'worker_number' => 'WK-009', 'employee_number' => 'HR-009',
+                'employment_status' => 'active', 'employment_type' => 'permanent', 'join_date' => '2026-01-01',
+                'ptkp_status' => '0',
+            ]);
+            self::fail('Status PTKP harus diubah melalui halaman pajak yang diaudit.');
+        } catch (HrValidationException $exception) {
+            self::assertArrayHasKey('ptkp_status', $exception->errors());
+        }
     }
 
     public function testExistingAccountRequiresAndPreservesTheSelectedAccountId(): void

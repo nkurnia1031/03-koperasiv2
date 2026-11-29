@@ -31,15 +31,7 @@ final class PayrollReviewService
         foreach ($this->repository->payrollsForPeriod($periodId, $employeeId) as $payroll) {
             $input = $this->repository->snapshottedInput((int) $payroll->id);
             $adjustments = $this->repository->forPeriod($periodId, (int) $payroll->employee_id);
-            $preview = ($this->preview ?? new PayrollAdjustmentPreviewService())->preview($input, $policy, $adjustments, [
-                'gross' => round((float) ($payroll->gross ?? 0), 2),
-                'deductions' => round((float) ($payroll->deductions ?? 0), 2),
-                'net' => round((float) ($payroll->net ?? 0), 2),
-                'employer_contributions' => 0.0,
-                'details' => [],
-                'warnings' => (float) ($payroll->net ?? 0) < 0 ? ['Net payroll negatif. Draft perlu dikoreksi sebelum finalisasi.'] : [],
-                'can_finalize' => (float) ($payroll->net ?? 0) >= 0,
-            ]);
+            $preview = ($this->preview ?? new PayrollAdjustmentPreviewService())->previewPayroll($input, $policy, $adjustments, $payroll);
             $rows[] = [
                 'payroll' => $payroll,
                 'input' => $input,

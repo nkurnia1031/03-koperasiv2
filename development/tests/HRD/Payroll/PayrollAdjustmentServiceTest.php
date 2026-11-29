@@ -202,10 +202,14 @@ final class PayrollAdjustmentServiceTest extends TestCase
         $service->review(501, 11, 'accepted', 'Bukti diverifikasi.', 2);
     }
 
-    public function testPostFinalCorrectionRequiresFinalReferenceOwnedByEmployee(): void
+    public function testPostFinalCorrectionAppendsToTheSamePeriodAndReopensADraftRevision(): void
     {
         $connection = new PayrollAdjustmentFakeConnection();
-        $connection->referencePayroll = (object) ['id' => 90, 'period_id' => 2, 'employee_id' => 7, 'status' => 'final'];
+        $connection->period->status = 'finalized';
+        $connection->period->version = 7;
+        $connection->referencePayroll = (object) ['id' => 90, 'period_id' => 3, 'employee_id' => 7, 'status' => 'draft'];
+        $connection->hasFinalizedSlip = true;
+        $connection->finalization = (object) ['id' => 17, 'revision_no' => 2];
         $service = $this->service($connection);
 
         $id = $service->create([
@@ -224,9 +228,73 @@ final class PayrollAdjustmentServiceTest extends TestCase
         self::assertSame(90, $connection->inserts[0]['data']['reference_payroll_id']);
         self::assertSame('post_final_correction', $connection->inserts[0]['data']['adjustment_type']);
         self::assertSame('proposed', $connection->inserts[0]['data']['status']);
+        self::assertSame(3, $connection->inserts[0]['data']['period_id']);
+        self::assertSame('draft', $connection->updates[0]['data']['status']);
+        self::assertNotContains('hr_approval_requests', array_column($connection->updates, 'table'));
+        self::assertSame('hr.payroll.period.reopened_for_revision', $connection->inserts[array_key_last($connection->inserts)]['data']['event_name']);
     }
 
-    public function testPaidMinutesDeltaRejectsManualAmount(): void
+    public function testRevisionAdjustmentReviewPreservesPriorApprovedRequest(): void
+    {
+        $connection = new PayrollAdjustmentFakeConnection();
+        $connection->period->status = 'draft';
+        $connection->finalization = (object) ['id' => 17, 'revision_no' => 2];
+        $connection->approvalRequest = (object) ['id' => 120, 'correlation_id' => 'prior-approval', 'status' => 'approved'];
+        $adjustment = $this->proposedAdjustment(10);
+        $adjustment->adjustment_type = 'post_final_correction';
+        $connection->adjustment = $adjustment;
+        $service = $this->service($connection);
+
+        $service->review(501, 11, 'accepted', 'Koreksi diverifikasi.', 1);
+
+        self::assertNotContains('hr_approval_requests', array_column($connection->updates, 'table'));
+    }
+
+    public function testRevisionAdjustmentReviewStillInvalidatesNewPendingRequest(): void
+    {
+        $connection = new PayrollAdjustmentFakeConnection();
+        $connection->period->status = 'draft';
+        $connection->finalization = (object) ['id' => 17, 'revision_no' => 2];
+        $connection->approvalRequest = (object) ['id' => 121, 'correlation_id' => 'new-request', 'status' => 'submitted'];
+        $adjustment = $this->proposedAdjustment(10);
+        $adjustment->adjustment_type = 'post_final_correction';
+        $connection->adjustment = $adjustment;
+        $service = $this->service($connection);
+
+        $service->review(501, 11, 'accepted', 'Koreksi diverifikasi.', 1);
+
+        $approvalUpdates = array_values(array_filter($connection->updates, static fn(array $update): bool => $update['table'] === 'hr_approval_requests'));
+        self::assertCount(1, $approvalUpdates);
+        self::assertSame('returned', $approvalUpdates[0]['data']['status']);
+    }
+
+    public function testPostFinalCorrectionRejectsCarryForwardPeriod(): void
+    {
+        $connection = new PayrollAdjustmentFakeConnection();
+        $connection->period->status = 'finalized';
+        $connection->referencePayroll = (object) ['id' => 90, 'period_id' => 2, 'employee_id' => 7, 'status' => 'final'];
+        $connection->hasFinalizedSlip = true;
+        $service = $this->service($connection);
+
+        $this->expectException(HrConflictException::class);
+        try {
+            $service->create([
+                'employee_id' => 7,
+                'period_id' => 3,
+                'adjustment_type' => 'post_final_correction',
+                'direction' => 'deduction',
+                'amount' => '-100000',
+                'reason' => 'Koreksi periode yang sama.',
+                'evidence_reference' => 'MEMO-2026-08-001',
+                'source_reference' => 'PAYROLL-FINAL-90',
+                'reference_payroll_id' => 90,
+            ], 11);
+        } finally {
+            self::assertSame([], $connection->inserts);
+        }
+    }
+
+    public function testGenericAdjustmentFlowRejectsPaidMinutesDeltaEvenWithoutManualAmount(): void
     {
         $connection = new PayrollAdjustmentFakeConnection();
         $service = $this->service($connection);
@@ -239,13 +307,34 @@ final class PayrollAdjustmentServiceTest extends TestCase
                 'adjustment_type' => 'paid_minutes_delta',
                 'direction' => 'earning',
                 'minutes_delta' => 31,
-                'amount' => '16145.83',
+                'amount' => '0.00',
                 'reason' => 'Koreksi menit kerja dengan bukti atasan.',
                 'evidence_reference' => 'ATT-MEMO-2026-08-001',
                 'source_reference' => 'ATT-2026-08-001',
             ], 10);
         } finally {
             self::assertSame([], $connection->inserts);
+        }
+    }
+
+    public function testGenericReviewCannotDecideScheduledWorkMinuteCorrections(): void
+    {
+        $connection = new PayrollAdjustmentFakeConnection();
+        $connection->adjustment = (object) [
+            'id' => 501,
+            'period_id' => 3,
+            'adjustment_type' => 'paid_minutes_delta',
+            'status' => 'proposed',
+            'version' => 1,
+            'created_by' => 11,
+        ];
+        $service = $this->service($connection);
+
+        $this->expectException(HrAuthorizationException::class);
+        try {
+            $service->review(501, 12, 'accepted', 'Terkonfirmasi.');
+        } finally {
+            self::assertSame([], $connection->updates);
         }
     }
 
@@ -369,6 +458,9 @@ final class PayrollAdjustmentFakeConnection
     public ?object $idempotency = null;
     public ?object $source = null;
     public ?object $adjustment = null;
+    public ?object $finalization = null;
+    public ?object $approvalRequest = null;
+    public bool $hasFinalizedSlip = false;
     private bool $transaction = false;
 
     public function __construct()
@@ -393,6 +485,16 @@ final class PayrollAdjustmentFakeConnection
 
     public function run(string $sql, mixed ...$params): array
     {
+        if (str_contains($sql, 'FROM hr_approval_requests')) {
+            if ($this->approvalRequest === null) {
+                return [];
+            }
+            $eligibleStatuses = str_contains($sql, "'approved'")
+                ? ['submitted', 'in_progress', 'approved']
+                : ['submitted', 'in_progress'];
+
+            return in_array((string) $this->approvalRequest->status, $eligibleStatuses, true) ? [$this->approvalRequest] : [];
+        }
         if (str_contains($sql, 'FROM hr_payroll_adjustments WHERE idempotency_key')) {
             return $this->idempotency === null ? [] : [$this->idempotency];
         }
@@ -404,6 +506,12 @@ final class PayrollAdjustmentFakeConnection
         }
         if (str_contains($sql, 'FROM hr_payroll_periods')) {
             return $this->period === null ? [] : [$this->period];
+        }
+        if (str_contains($sql, 'FROM hr_payroll_slips')) {
+            return $this->hasFinalizedSlip ? [(object) ['id' => 71]] : [];
+        }
+        if (str_contains($sql, 'FROM hr_payroll_finalizations')) {
+            return $this->finalization === null ? [] : [$this->finalization];
         }
         if (str_contains($sql, 'FROM hr_employees')) {
             return $this->employee === null ? [] : [$this->employee];

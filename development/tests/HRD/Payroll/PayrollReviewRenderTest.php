@@ -150,6 +150,46 @@ final class PayrollReviewRenderTest extends TestCase
         self::assertStringContainsString('Assignment efektif 2026-08-01 dan seterusnya', $html);
     }
 
+    public function testApprovalDecisionControlsReferenceTheExactBoundRunAndRevision(): void
+    {
+        $html = $this->renderReview([], false, [
+            'review' => [
+                'period' => (object) ['id' => 3, 'code' => 'PAY-2026-11', 'status' => 'review'],
+                'approval' => (object) ['id' => 21, 'status' => 'in_progress', 'action_label' => 'Pimpinan'],
+                'rows' => [],
+            ],
+            'approvalBinding' => (object) [
+                'calculation_run_id' => 51,
+                'revision_no' => 2,
+                'employee_count' => 3,
+                'adjustment_count' => 1,
+                'binding_fingerprint' => str_repeat('a', 64),
+            ],
+            'canApprove' => true,
+        ]);
+
+        self::assertStringContainsString('Revisi terikat: run <strong>#51</strong> · revisi <strong>#2</strong>', $html);
+        self::assertStringContainsString('fingerprint <code>' . str_repeat('a', 16) . '…</code>', $html);
+        self::assertStringContainsString('aria-describedby="payrollApprovalSummary"', $html);
+    }
+
+    public function testLegacyApprovalWithoutRunBindingCannotBeApprovedFromReview(): void
+    {
+        $html = $this->renderReview([], false, [
+            'review' => [
+                'period' => (object) ['id' => 3, 'code' => 'PAY-2026-11', 'status' => 'review'],
+                'approval' => (object) ['id' => 21, 'status' => 'in_progress', 'action_label' => 'Pimpinan'],
+                'rows' => [],
+            ],
+            'approvalBinding' => null,
+            'canApprove' => true,
+        ]);
+
+        self::assertStringNotContainsString('data-decision="approved"', $html);
+        self::assertStringContainsString('data-decision="returned"', $html);
+        self::assertStringContainsString('belum mengunci snapshot revisi', $html);
+    }
+
     private function renderReview(array $rows, bool $canAdjust = false, array $extra = []): string
     {
         $blade = new BladeOne(dirname(__DIR__, 4) . DIRECTORY_SEPARATOR . 'views', $this->cacheDirectory, BladeOne::MODE_DEBUG);

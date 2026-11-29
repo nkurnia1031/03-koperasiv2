@@ -6,8 +6,11 @@ final class Payroll28BProvisioningPolicy
 {
     public const TARGET_PREFIX = 'kjppt_28b_uat_';
     public const SOURCE_BASELINE_VERSION = '20261015010000';
-    public const EXPECTED_MIGRATION_VERSION = '20261016050000';
+    public const EXPECTED_MIGRATION_VERSION = '20261127060000';
     public const EXPECTED_SOURCE_SCHEMA_FINGERPRINT = '218ba37eb3d5174bfb8743b32a07ae0d02941627011e7c6f77143d05a92b9169';
+    public const EXPECTED_CI_SOURCE_SCHEMA_FINGERPRINT = 'bdf5f2a4bde71cceb00c5a2c8c05dfc11c79596a7e2db0b09a7be401ec441a70';
+    public const EXPECTED_TARGET_SCHEMA_FINGERPRINT = '218ba37eb3d5174bfb8743b32a07ae0d02941627011e7c6f77143d05a92b9169';
+    public const EXPECTED_CI_TARGET_SCHEMA_FINGERPRINT = 'd9bea6dfa865957b7930635ac29bf5a38bd90c48e397b64b70edc6c053a84e18';
     public const FIXTURE_MARKER = 'KJPPT-UAT-28B-PROVISIONER-V1';
 
     /** @var list<string> */
@@ -46,6 +49,27 @@ final class Payroll28BProvisioningPolicy
     {
         return preg_match('/prod(?:uction)?|live|staging|testing|uat/i', trim($source)) !== 1
             && preg_match('/^[A-Za-z0-9_]+$/', $source) === 1;
+    }
+
+    public static function validCiTarget(string $target): bool
+    {
+        return preg_match('/^kjppt_28b_uat_ci_[0-9]{1,16}_[0-9]{1,3}$/D', $target) === 1
+            && self::validTarget($target);
+    }
+
+    public static function ciProvisioningAllowed(
+        string $target,
+        string $source,
+        string $host,
+        int $port,
+        string $environment,
+        ?string $githubActions
+    ): bool {
+        return $githubActions === 'true'
+            && $source === 'payroll_ci_source'
+            && self::validCiTarget($target)
+            && self::localEndpointAllowed($host, $environment, $port)
+            && self::developmentSourceSchemaAllowed($source);
     }
 
     public static function validateWrite(
@@ -104,11 +128,19 @@ final class Payroll28BProvisioningPolicy
         }
     }
 
-    public static function validatePhysicalSchemaFingerprint(string $fingerprint): void
+    public static function validatePhysicalSchemaFingerprint(
+        string $fingerprint,
+        bool $ciMode = false,
+        bool $targetSchema = false
+    ): void
     {
+        $expectedFingerprint = $targetSchema
+            ? ($ciMode ? self::EXPECTED_CI_TARGET_SCHEMA_FINGERPRINT : self::EXPECTED_TARGET_SCHEMA_FINGERPRINT)
+            : ($ciMode ? self::EXPECTED_CI_SOURCE_SCHEMA_FINGERPRINT : self::EXPECTED_SOURCE_SCHEMA_FINGERPRINT);
         if (preg_match('/^[a-f0-9]{64}$/D', $fingerprint) !== 1
-            || !hash_equals(self::EXPECTED_SOURCE_SCHEMA_FINGERPRINT, $fingerprint)) {
-            throw new RuntimeException('Fingerprint schema fisik sumber tidak cocok; schema target tidak dibuat.');
+            || !hash_equals($expectedFingerprint, $fingerprint)) {
+            $scope = $targetSchema ? 'target' : 'sumber';
+            throw new RuntimeException('Fingerprint schema fisik ' . $scope . ' tidak cocok; schema target tidak dibuat.');
         }
     }
 
@@ -215,6 +247,17 @@ final class Payroll28BProvisioningPolicy
             'assignment_component_is_active_non_system_unassigned' => true,
             'valid_quantity_sources' => ['paid_minutes', 'validated_attendance_days', 'approved_overtime_hours_previous_month'],
             'roles' => ['super_admin', 'bendahara', 'employee'],
+            'permissions' => [
+                'hrd.workspace.access' => 'Akses workspace HRD',
+                'hrd.payroll.component.view' => 'Lihat komponen gaji',
+                'hrd.payroll.component.manage' => 'Kelola komponen gaji',
+                'hrd.payroll.component.assign' => 'Tetapkan komponen gaji karyawan',
+            ],
+            'role_permission_codes' => [
+                'super_admin' => ['hrd.workspace.access', 'hrd.payroll.component.manage', 'hrd.payroll.component.assign'],
+                'bendahara' => ['hrd.workspace.access', 'hrd.payroll.component.view', 'hrd.payroll.component.manage', 'hrd.payroll.component.assign'],
+                'employee' => ['hrd.workspace.access'],
+            ],
             'reads_source_application_rows' => false,
         ];
     }

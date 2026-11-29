@@ -1,6 +1,18 @@
 <?php
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
 $dotenv->safeLoad();
+
+$developmentHost = 'localhost';
+$developmentPort = '3306';
+$payrollCiHost = strtolower(trim((string) (getenv('DB_HOST') ?: ($_ENV['DB_HOST'] ?? ''))));
+$payrollCiPort = (int) (getenv('DB_PORT') ?: ($_ENV['DB_PORT'] ?? '3306'));
+if (getenv('PAYROLL_UAT_CI') === '1'
+    && in_array($payrollCiHost, ['localhost', '127.0.0.1', '::1'], true)
+    && $payrollCiPort === 3306
+) {
+    $developmentHost = $payrollCiHost;
+}
+
 return
     [
         'paths' => [
@@ -21,11 +33,11 @@ return
             ],
             'development' => [
                 'adapter' => 'mysql',
-                'host' => 'localhost',
+                'host' => $developmentHost,
                 'name' => getenv('DB_NAME') ?: ($_ENV['DB_NAME'] ?? ''),
                 'user' => getenv('DB_USER') ?: ($_ENV['DB_USER'] ?? ''),
                 'pass' => getenv('DB_PASS') ?: ($_ENV['DB_PASS'] ?? ''),
-                'port' => '3306',
+                'port' => $developmentPort,
                 'charset' => 'utf8',
             ],
             'testing' => [

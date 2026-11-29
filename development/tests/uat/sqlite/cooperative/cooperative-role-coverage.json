@@ -5,6 +5,10 @@
       "allowed": "Anggota",
       "denied": "Migration-Web"
     },
+    "cooperative_access_manager": {
+      "allowed": "Koperasi-Access-Role",
+      "denied": "Migration-Web"
+    },
     "cooperative_bendahara": {
       "allowed": "Profil-Update-Simpan",
       "denied": "Migration-Web"
