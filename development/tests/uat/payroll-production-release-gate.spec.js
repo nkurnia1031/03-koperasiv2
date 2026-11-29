@@ -94,7 +94,7 @@ test.describe('Payroll production release gate @payroll-release-gate', () => {
         page.getByRole('region', { name: 'Bukti yang wajib tersedia' }).getByText('Gagal', { exact: true }),
       ).toBeVisible();
       await expect(page.getByText('Finalisasi payroll tetap fail-closed.')).toBeVisible();
-      await expect(page.locator('[data-release-action="accept"]')).toHaveCount(0);
+      await expect(page.locator('[data-release-action="accept"]')).toBeDisabled();
 
       const blockedLeader = await openRolePage(browser, baseURL, testInfo, 'pimpinan');
       try {
