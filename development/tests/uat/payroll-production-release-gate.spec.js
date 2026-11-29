@@ -86,13 +86,25 @@ test.describe('Payroll production release gate @payroll-release-gate', () => {
       await page.locator('#releaseEvidenceStatus').selectOption('failed');
       await page.locator('#releaseEvidenceReference').fill('https://evidence.example.invalid/payroll56/release-failed');
       const failedResponsePromise = page.waitForResponse(response => response.url().includes('HRD-Payroll-Release-Evidence'));
-      await page.getByRole('button', { name: 'Catat bukti' }).click();
-      const failedResponse = await expectJsonPost(failedResponsePromise);
+      const failedEvidenceResult = expectJsonPost(failedResponsePromise).then(async response => ({
+        response,
+        gateState: (await response.json()).data.status,
+      }));
+      const failedGateReload = page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 8000 });
+      const failedGateTransition = Promise.all([failedEvidenceResult, failedGateReload]);
+      const failedSubmit = page.getByRole('button', { name: 'Catat bukti' }).click();
+      const [[{ response: failedResponse, gateState: failedGateState }, failedGatePageResponse]] = await Promise.all([
+        failedGateTransition,
+        failedSubmit,
+      ]);
       expect(failedResponse.status()).toBe(200);
-      const failedGateState = (await failedResponse.json()).data.status;
       expect(failedGateState.ready).toBe(false);
       expect(failedGateState.accepted).toBe(false);
       expect(failedGateState.active).toBe(false);
+      expect(failedGateState.evidence.parallel_run.status).toBe('failed');
+      expect(failedGateState.blockers.map(blocker => blocker.evidence_key)).toContain('parallel_run');
+      expect(failedGatePageResponse?.request().method()).toBe('GET');
+      expect(failedGatePageResponse?.status()).toBe(200);
       await expect(page.getByText('Belum siap', { exact: true })).toBeVisible();
       await expect(
         page.getByRole('region', { name: 'Bukti yang wajib tersedia' }).getByText('Gagal', { exact: true }),
@@ -108,6 +120,7 @@ test.describe('Payroll production release gate @payroll-release-gate', () => {
         await blockedLeader.context.close();
       }
 
+      await page.locator('#releaseEvidenceKey').selectOption('parallel_run');
       await page.locator('#releaseEvidenceStatus').selectOption('accepted');
       await page.locator('#releaseEvidenceReference').fill('https://evidence.example.invalid/payroll56/release-accepted');
       const acceptedEvidencePromise = page.waitForResponse(response => response.url().includes('HRD-Payroll-Release-Evidence'));
@@ -129,6 +142,8 @@ test.describe('Payroll production release gate @payroll-release-gate', () => {
       expect(acceptedGateState.ready).toBe(true);
       expect(acceptedGateState.accepted).toBe(false);
       expect(acceptedGateState.active).toBe(false);
+      expect(acceptedGateState.evidence.parallel_run.status).toBe('accepted');
+      expect(acceptedGateState.blockers).toEqual([]);
       expect(acceptedGatePageResponse?.request().method()).toBe('GET');
       expect(acceptedGatePageResponse?.status()).toBe(200);
       expect(acceptedGatePageResponse?.headers()['content-type'] || '').toMatch(/text\/html/i);
