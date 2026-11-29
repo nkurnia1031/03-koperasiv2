@@ -295,9 +295,11 @@ test.describe('Payroll component checklist 28B @28b', () => {
       ]);
       const detailItems = employeeDetail.locator('.kj-employee-detail-item');
       expect(await detailItems.count()).toBeGreaterThan(0);
-      const editableItem = detailItems.filter({ has: employeeDetail.locator('.edit-employee-assignment') }).first();
+      const editButton = employeeDetail.locator('.edit-employee-assignment').first();
+      await expect(editButton).toBeVisible();
+      const editableItem = editButton.locator('xpath=../..');
       await expect(editableItem).toBeVisible();
-      const displayedAssignmentId = await editableItem.locator('.edit-employee-assignment').getAttribute('data-assignment-id');
+      const displayedAssignmentId = await editButton.getAttribute('data-assignment-id');
       const displayedAssignment = (assignmentSummary.assignments || []).find(assignment =>
         String(assignment.id) === String(displayedAssignmentId)
       );
