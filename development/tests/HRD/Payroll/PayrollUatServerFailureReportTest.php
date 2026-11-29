@@ -24,6 +24,7 @@ final class PayrollUatServerFailureReportTest extends TestCase
                 "[DEBUG-P28B-20261127] request_id={$requestId} route_scope=payroll_action",
                 "[DEBUG-P28B-20261127] request_id={$requestId} controller_failure=php_error",
                 "[DEBUG-P28B-20261127] request_id={$requestId} controller_failure_site=other_constructor",
+                "[DEBUG-P28B-20261127] request_id={$requestId} controller_failure_detail=null_property_assignment",
                 "[DEBUG-P28B-20261127] request_id={$requestId} php_location={$relativePath}:65",
                 'PHP Fatal error: synthetic private diagnostic text in ' . $root . '/' . $relativePath . ' on line 65',
                 "[DEBUG-P28B-20261127] request_id={$requestId} response_status=503 fatal=0",
@@ -54,9 +55,10 @@ final class PayrollUatServerFailureReportTest extends TestCase
             self::assertSame(0, $exitCode);
             self::assertStringContainsString('controller_failures=php_error', (string) $stdout);
             self::assertStringContainsString('controller_failure_sites=other_constructor', (string) $stdout);
+            self::assertStringContainsString('request_id=' . $requestId, (string) $stdout);
+            self::assertStringContainsString('controller_failure_details=null_property_assignment', (string) $stdout);
             self::assertStringContainsString('php_locations=' . $relativePath . ':65', (string) $stdout);
             self::assertStringContainsString('PHP fatal error at ' . $relativePath . ':65; details withheld.', (string) $stdout);
-            self::assertStringNotContainsString($requestId, (string) $stdout);
             self::assertStringNotContainsString($root, (string) $stdout);
             self::assertStringNotContainsString('synthetic private diagnostic text', (string) $stdout);
             self::assertSame('', trim((string) $stderr));
