@@ -90,7 +90,9 @@ test.describe('Payroll production release gate @payroll-release-gate', () => {
       const failedResponse = await expectJsonPost(failedResponsePromise);
       expect(failedResponse.status()).toBe(200);
       await expect(page.getByText('Belum siap', { exact: true })).toBeVisible();
-      await expect(page.getByText('Gagal', { exact: true })).toBeVisible();
+      await expect(
+        page.getByRole('region', { name: 'Bukti yang wajib tersedia' }).getByText('Gagal', { exact: true }),
+      ).toBeVisible();
       await expect(page.getByText('Finalisasi payroll tetap fail-closed.')).toBeVisible();
       await expect(page.locator('[data-release-action="accept"]')).toHaveCount(0);
 
