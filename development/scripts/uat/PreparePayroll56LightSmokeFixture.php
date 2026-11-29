@@ -206,16 +206,13 @@ function preparePayroll56Fixture(PDO $connection, int $periodId, int $employeeId
         $permission->execute([$employeeId, 'unpaid', $unpaidDate, 'Synthetic approved unpaid permission for payroll light smoke.', 'approved', $unpaidDate . ' 01:00:00', 'valid']);
         $unpaidPermissionId = (int) $connection->lastInsertId();
 
-        $failurePhase = 'validate_and_enable_disposable_policy';
+        $failurePhase = 'validate_fail_closed_policy_and_seed_synthetic_release_gate';
         $policy = payroll56OneRow($connection, 'SELECT config FROM hr_payroll_policies WHERE id=? LIMIT 1', [(int) $period['policy_id']]);
         $policyConfig = json_decode((string) ($policy['config'] ?? '{}'), true);
         if (!is_array($policyConfig) || !empty($policyConfig['finalization_enabled']) || !empty($policyConfig['production_enabled'])) {
             throw new RuntimeException('The synthetic payroll policy did not start fail-closed.');
         }
-        $policyConfig['finalization_enabled'] = true;
-        $policyConfig['production_enabled'] = true;
-        $updatePolicy = $connection->prepare('UPDATE hr_payroll_policies SET config=? WHERE id=?');
-        $updatePolicy->execute([json_encode($policyConfig, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), (int) $period['policy_id']]);
+        payroll56ActivateSyntheticReleaseGate($connection, (int) $admin['idAnggota']);
 
         $connection->commit();
 
@@ -237,6 +234,108 @@ function preparePayroll56Fixture(PDO $connection, int $periodId, int $employeeId
             $connection->rollBack();
         }
         throw $exception;
+    }
+}
+
+function payroll56ActivateSyntheticReleaseGate(PDO $connection, int $actorId): void
+{
+    if ($actorId < 1
+        || (int) $connection->query('SELECT COUNT(*) FROM hr_payroll_release_evidence')->fetchColumn() !== 0
+        || (int) $connection->query('SELECT COUNT(*) FROM hr_payroll_release_decisions')->fetchColumn() !== 0
+        || (int) $connection->query('SELECT COUNT(*) FROM hr_payroll_release_gate_lock WHERE id=1')->fetchColumn() !== 1) {
+        throw new RuntimeException('The synthetic release gate must start empty in the disposable schema.');
+    }
+
+    $snapshot = [];
+    $insertEvidence = $connection->prepare(
+        'INSERT INTO hr_payroll_release_evidence (evidence_key,evidence_status,reference_url,evidence_version,actor_id,created_at) VALUES (?,?,?,?,?,CURRENT_TIMESTAMP)'
+    );
+    foreach (\app\HRD\Modules\Payroll\Services\PayrollReleaseGateService::REQUIRED_EVIDENCE as $key => $_label) {
+        $version = $key === 'pph21_approval' ? 'SYNTHETIC_TEST_ONLY' : null;
+        $insertEvidence->execute([
+            $key,
+            'accepted',
+            'https://evidence.example.invalid/payroll56/' . $key,
+            $version,
+            $actorId,
+        ]);
+        $snapshot[$key] = (int) $connection->lastInsertId();
+    }
+
+    ksort($snapshot, SORT_STRING);
+    $snapshotJson = json_encode($snapshot, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    $insertDecision = $connection->prepare(
+        'INSERT INTO hr_payroll_release_decisions (decision_type,accepted_decision_id,evidence_snapshot,actor_id,created_at) VALUES (?,?,?,?,CURRENT_TIMESTAMP)'
+    );
+    $insertDecision->execute(['accepted', null, $snapshotJson, $actorId]);
+    $acceptedDecisionId = (int) $connection->lastInsertId();
+    $insertDecision->execute(['activated', $acceptedDecisionId, $snapshotJson, $actorId]);
+
+    payroll56AssertSyntheticReleaseGateActive($connection);
+}
+
+function payroll56AssertSyntheticReleaseGateActive(PDO $connection): void
+{
+    $evidenceRows = $connection->query(
+        'SELECT id,evidence_key,evidence_status,reference_url,evidence_version,actor_id FROM hr_payroll_release_evidence ORDER BY id DESC'
+    )->fetchAll();
+    $required = \app\HRD\Modules\Payroll\Services\PayrollReleaseGateService::REQUIRED_EVIDENCE;
+    $latestEvidence = [];
+    foreach ($evidenceRows as $row) {
+        $key = (string) ($row['evidence_key'] ?? '');
+        if (!isset($required[$key])
+            || !in_array((string) ($row['evidence_status'] ?? ''), ['accepted', 'failed'], true)
+            || !str_starts_with((string) ($row['reference_url'] ?? ''), 'https://evidence.example.invalid/payroll56/')
+            || (int) ($row['actor_id'] ?? 0) < 1) {
+            throw new RuntimeException('The disposable payroll release evidence is invalid.');
+        }
+        if ($key === 'pph21_approval' && (string) ($row['evidence_version'] ?? '') !== 'SYNTHETIC_TEST_ONLY') {
+            throw new RuntimeException('The synthetic tax evidence version is unavailable.');
+        }
+        $latestEvidence[$key] ??= $row;
+    }
+
+    $snapshot = [];
+    foreach ($required as $key => $_label) {
+        $row = $latestEvidence[$key] ?? null;
+        if ($row === null || (string) ($row['evidence_status'] ?? '') !== 'accepted') {
+            throw new RuntimeException('The latest disposable payroll release evidence is missing or not accepted.');
+        }
+        $snapshot[$key] = (int) $row['id'];
+    }
+    ksort($snapshot, SORT_STRING);
+
+    $decisions = $connection->query(
+        'SELECT id,decision_type,accepted_decision_id,evidence_snapshot,actor_id FROM hr_payroll_release_decisions ORDER BY id DESC'
+    )->fetchAll();
+    $latestDecisions = [];
+    foreach ($decisions as $decision) {
+        $decisionType = (string) ($decision['decision_type'] ?? '');
+        if (in_array($decisionType, ['accepted', 'activated'], true)) {
+            $latestDecisions[$decisionType] ??= $decision;
+        }
+    }
+    $accepted = $latestDecisions['accepted'] ?? null;
+    $activated = $latestDecisions['activated'] ?? null;
+    if ($accepted === null || $activated === null) {
+        throw new RuntimeException('The synthetic payroll release acceptance and activation records are not complete.');
+    }
+    $acceptedSnapshot = json_decode((string) ($accepted['evidence_snapshot'] ?? ''), true);
+    $activatedSnapshot = json_decode((string) ($activated['evidence_snapshot'] ?? ''), true);
+    if (is_array($acceptedSnapshot)) {
+        ksort($acceptedSnapshot, SORT_STRING);
+    }
+    if (is_array($activatedSnapshot)) {
+        ksort($activatedSnapshot, SORT_STRING);
+    }
+    if ((int) ($activated['accepted_decision_id'] ?? 0) !== (int) ($accepted['id'] ?? 0)
+        || (int) ($accepted['actor_id'] ?? 0) < 1
+        || (int) ($activated['actor_id'] ?? 0) < 1
+        || !is_array($acceptedSnapshot)
+        || !is_array($activatedSnapshot)
+        || $acceptedSnapshot !== $snapshot
+        || $activatedSnapshot !== $snapshot) {
+        throw new RuntimeException('The synthetic release acceptance and activation records are not complete.');
     }
 }
 
@@ -306,6 +405,10 @@ function payroll56EnsurePayrollJourneyPermissions(PDO $connection): void
         'hrd.payroll.sensitive' => ['name' => 'Lihat rincian payroll sensitif', 'roles' => ['bendahara']],
         'hrd.payroll.payment.view' => ['name' => 'Lihat status pembayaran payroll', 'roles' => ['bendahara']],
         'hrd.payroll.payment.record' => ['name' => 'Catat pembayaran payroll manual', 'roles' => ['bendahara']],
+        'hrd.payroll.release.view' => ['name' => 'Lihat gate release payroll sintetis', 'roles' => ['super_admin', 'ketua']],
+        'hrd.payroll.release.evidence.manage' => ['name' => 'Kelola bukti gate payroll sintetis', 'roles' => ['super_admin']],
+        'hrd.payroll.release.accept' => ['name' => 'Terima gate payroll sintetis', 'roles' => ['ketua']],
+        'hrd.payroll.release.activate' => ['name' => 'Aktifkan gate payroll sintetis', 'roles' => ['super_admin']],
     ];
     $insertPermission = $connection->prepare('INSERT IGNORE INTO hr_permissions (code,name) VALUES (?,?)');
     foreach ($permissions as $code => $permission) {
@@ -371,10 +474,16 @@ function verifyPayroll56Fixture(PDO $connection, array $fixture, int $periodId, 
     ] as $name) {
         payroll56PositiveId($fixture, $name);
     }
-    $period = payroll56OneRow($connection, 'SELECT status,active_calculation_run_id FROM hr_payroll_periods WHERE id=? LIMIT 1', [$periodId]);
+    $period = payroll56OneRow($connection, 'SELECT status,active_calculation_run_id,policy_id FROM hr_payroll_periods WHERE id=? LIMIT 1', [$periodId]);
     if ($period === null || (string) $period['status'] !== 'finalized' || (int) $period['active_calculation_run_id'] < 1) {
         throw new RuntimeException('The synthetic payroll period is not finalized from a calculation run.');
     }
+    $policy = payroll56OneRow($connection, 'SELECT config FROM hr_payroll_policies WHERE id=? LIMIT 1', [(int) $period['policy_id']]);
+    $policyConfig = json_decode((string) ($policy['config'] ?? '{}'), true);
+    if (!is_array($policyConfig) || !empty($policyConfig['finalization_enabled']) || !empty($policyConfig['production_enabled'])) {
+        throw new RuntimeException('The smoke journey changed policy flags instead of using the synthetic release gate.');
+    }
+    payroll56AssertSyntheticReleaseGateActive($connection);
     $finalizations = $connection->prepare('SELECT id,approval_request_id FROM hr_payroll_finalizations WHERE period_id=? AND calculation_run_id=? ORDER BY id');
     $finalizations->execute([$periodId, (int) $period['active_calculation_run_id']]);
     $finalizationRows = $finalizations->fetchAll();

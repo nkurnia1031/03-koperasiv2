@@ -11,6 +11,7 @@ use app\HRD\Contracts\PermissionGate;
 use app\HRD\Modules\Identity\Services\RbacPermissionGate;
 use app\HRD\Modules\Payroll\Repositories\PayrollApprovalRevisionRepository;
 use app\HRD\Modules\Payroll\Repositories\PayrollAdjustmentRepository;
+use app\HRD\Modules\Payroll\Contracts\PayrollReleaseGate;
 use app\HRD\Support\TransactionManager;
 
 /**
@@ -25,7 +26,8 @@ final class PayrollFinalizationService
         private readonly PayrollAdjustmentRepository $repository,
         private readonly TransactionManager $transactions,
         private readonly ?PermissionGate $permissions = null,
-        private readonly ?PayrollAdjustmentPreviewService $adjustmentPreview = null
+        private readonly ?PayrollAdjustmentPreviewService $adjustmentPreview = null,
+        private readonly ?PayrollReleaseGate $releaseGate = null
     ) {
     }
 
@@ -62,13 +64,14 @@ final class PayrollFinalizationService
                     'hash' => (string) ($existing->final_hash ?? ''),
                 ];
             }
+            if (substr((string) ($period->start_date ?? ''), 5, 2) === '12') {
+                throw new HrConflictException('Payroll Desember tetap diblokir sampai scope rekonsiliasi pajak tahunan disetujui.');
+            }
+            ($this->releaseGate ?? new PayrollReleaseGateService($this->connection))->assertActiveForUpdate();
             $policy = array_replace_recursive(
                 PayrollPolicyService::defaults(),
                 json_decode((string) ($period->policy_config ?? '{}'), true) ?: []
             );
-            if (empty($policy['finalization_enabled']) || empty($policy['production_enabled'])) {
-                throw new HrConflictException('Finalisasi payroll masih dinonaktifkan sampai policy dan UAT disetujui.');
-            }
             if ((string) $period->status !== 'approved') {
                 throw new HrConflictException('Periode payroll harus berstatus approved setelah persetujuan Pimpinan.');
             }
