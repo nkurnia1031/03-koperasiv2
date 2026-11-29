@@ -146,7 +146,7 @@ final class EmployeeIdentityService
                 if ($newPhoto) $account['foto'] = $newPhoto;
                 $this->connection->update('anggota', $account, ['idAnggota' => (int) $existing->idAnggota]);
                 $record = $this->employeeRecord((int) $existing->idAnggota, $input, (string) $input['employee_number']);
-                unset($record['idAnggota']);
+                unset($record['idAnggota'], $record['ptkp_status']);
                 $this->connection->update('hr_employees', $record, ['id' => $employeeId]);
                 $this->saveAssignment($employeeId, $input);
             });
@@ -393,7 +393,7 @@ final class EmployeeIdentityService
             'employment_type' => $input['employment_type'], 'employment_status' => $input['employment_status'],
             'join_date' => $input['join_date'], 'end_date' => $input['end_date'],
             'emergency_name' => $input['emergency_name'], 'emergency_phone' => $input['emergency_phone'],
-            'ptkp_status' => $input['ptkp_status'], 'bpjs_health_number' => $input['bpjs_health_number'],
+            'ptkp_status' => '', 'bpjs_health_number' => $input['bpjs_health_number'],
             'bpjs_employment_number' => $input['bpjs_employment_number'], 'bank_name' => $input['bank_name'],
             'bank_account_number' => $input['bank_account_number'], 'bank_account_holder' => $input['bank_account_holder'],
         ];

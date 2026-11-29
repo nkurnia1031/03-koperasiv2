@@ -8,26 +8,37 @@ use app\HRD\Contracts\HrConflictException;
 use app\HRD\Contracts\HrValidationException;
 use app\HRD\Modules\Payroll\Services\PtkpStatus;
 use app\HRD\Modules\Payroll\Tax\Repositories\TaxBracketRepository;
+use app\HRD\Support\AuditContext;
+use app\HRD\Support\CorrelationId;
 use app\HRD\Support\TransactionManager;
 
 final class TaxBracketService
 {
+    private readonly AuditContext $auditContext;
+
     public function __construct(
         private readonly object $connection,
         private readonly TaxBracketRepository $repository,
-        private readonly TransactionManager $transactions
+        private readonly TaxRuleVersionService $versions,
+        private readonly TransactionManager $transactions,
+        ?AuditContext $auditContext = null
     ) {
+        $this->auditContext = $auditContext ?? AuditContext::fromServer('hrd');
     }
 
     /** @return list<object> */
-    public function catalog(bool $includeArchived = false): array
+    public function catalog(bool $includeArchived = false, bool $includeNonApprovedVersions = false): array
     {
-        return $this->repository->all($includeArchived);
+        return $this->repository->all($includeArchived, $includeNonApprovedVersions);
     }
 
     public function save(array $input, int $actorId): int
     {
         $id = $this->positiveId($input['id'] ?? null);
+        $versionId = $this->positiveId($input['tax_rule_version_id'] ?? null);
+        if ($versionId === null) {
+            throw new HrValidationException('Pilih draft versi pajak sebelum mengubah bracket.');
+        }
         $rawStatus = strtoupper(trim((string) ($input['ptkp_status'] ?? '')));
         if (!PtkpStatus::isValid($rawStatus)) {
             throw new HrValidationException('Status PTKP tidak valid.', ['ptkp_status' => ['Pilih status PTKP selain 0 yang tersedia.']]);
@@ -43,25 +54,28 @@ final class TaxBracketService
             throw new HrValidationException('Range bruto tidak valid.', ['gross_max' => ['Batas maksimum harus lebih besar atau sama dengan minimum.']]);
         }
         $rate = $this->rate($input['rate_percent'] ?? null);
-        $from = $this->date($input['effective_from'] ?? null, 'effective_from');
-        $until = $this->nullableDate($input['effective_until'] ?? null, 'effective_until');
-        if ($until !== null && $until < $from) {
-            throw new HrValidationException('Periode acuan pajak tidak valid.', ['effective_until' => ['Tanggal akhir tidak boleh sebelum tanggal mulai.']]);
-        }
 
-        return (int) $this->transactions->run(function () use ($id, $status, $grossMin, $grossMax, $rate, $from, $until, $actorId): int {
+        return (int) $this->transactions->run(function () use ($id, $versionId, $status, $grossMin, $grossMax, $rate, $actorId): int {
+            $correlationId = CorrelationId::generate();
+            $version = $this->versions->assertDraft($versionId, true);
+            $from = (string) $version->effective_from;
+            $until = null;
             $existing = $id !== null ? $this->repository->find($id) : null;
             if ($id !== null && $existing === null) {
                 throw new HrValidationException('Acuan pajak tidak ditemukan.');
             }
+            if ($existing !== null && (int) $existing->tax_rule_version_id !== $versionId) {
+                throw new HrValidationException('Bracket tidak termasuk dalam draft versi yang dipilih.');
+            }
             if ($existing && $existing->deleted_at !== null) {
                 throw new HrValidationException('Acuan pajak sudah diarsipkan. Pulihkan terlebih dahulu.');
             }
-            if ($this->repository->overlapping($status, $grossMin, $grossMax, $from, $until, $id)) {
+            if ($this->repository->overlapping($status, $grossMin, $grossMax, $from, $until, $id, $versionId)) {
                 throw new HrConflictException('Range bruto dan periode acuan pajak bertumpang tindih.');
             }
 
             $data = [
+                'tax_rule_version_id' => $versionId,
                 'ptkp_status' => $status,
                 'gross_min' => $grossMin,
                 'gross_max' => $grossMax,
@@ -110,7 +124,7 @@ final class TaxBracketService
                     ], ['id' => $id]);
                 }
             }
-            $this->audit($actorId, $event, $bracketId, $before, $data);
+            $this->audit($actorId, $event, $bracketId, $before, $data, $correlationId);
 
             return $bracketId;
         });
@@ -118,25 +132,31 @@ final class TaxBracketService
 
     public function archive(int $id, int $actorId): void
     {
-        $bracket = $this->repository->find($id);
-        if ($bracket === null) {
-            throw new HrValidationException('Acuan pajak tidak ditemukan.');
-        }
-        $this->transactions->run(function () use ($id, $actorId, $bracket): void {
+        $this->transactions->run(function () use ($id, $actorId): void {
+            $correlationId = CorrelationId::generate();
+            $bracket = $this->repository->find($id);
+            if ($bracket === null) {
+                throw new HrValidationException('Acuan pajak tidak ditemukan.');
+            }
+            if ($bracket->deleted_at !== null || (int) $bracket->active !== 1) {
+                throw new HrConflictException('Bracket sudah tidak aktif. Muat ulang versi draft.');
+            }
+            $this->versions->assertDraft((int) $bracket->tax_rule_version_id, true);
             $data = ['active' => 0, 'deleted_at' => date('Y-m-d H:i:s')];
             $this->connection->update('hr_payroll_tax_brackets', $data, ['id' => $id]);
-            $this->audit($actorId, 'hr.payroll.tax_bracket.archived', $id, get_object_vars($bracket), $data);
+            $this->audit($actorId, 'hr.payroll.tax_bracket.archived', $id, get_object_vars($bracket), $data, $correlationId);
         });
     }
 
-    private function audit(int $actorId, string $event, int $id, ?array $before, array $after): void
+    private function audit(int $actorId, string $event, int $id, ?array $before, array $after, string $correlationId): void
     {
         $this->connection->insert('hr_audit_logs', [
             'actor_id' => $actorId,
             'event_name' => $event,
             'aggregate_type' => 'payroll_tax_bracket',
             'aggregate_id' => $id,
-            'correlation_id' => null,
+            ...$this->auditContext->attributes(),
+            'correlation_id' => $correlationId,
             'before_payload' => $before === null ? null : json_encode($before, JSON_UNESCAPED_UNICODE),
             'after_payload' => json_encode($after, JSON_UNESCAPED_UNICODE),
             'created_at' => date('Y-m-d H:i:s'),
@@ -174,21 +194,6 @@ final class TaxBracketService
             throw new HrValidationException('Persentase pajak tidak valid.', ['rate_percent' => ['Masukkan persentase antara 0 sampai 100.']]);
         }
         return number_format((float) $raw, 4, '.', '');
-    }
-
-    private function date(mixed $value, string $field): string
-    {
-        $date = trim((string) $value);
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || !checkdate((int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4))) {
-            throw new HrValidationException('Tanggal acuan pajak tidak valid.', [$field => ['Gunakan format YYYY-MM-DD.']]);
-        }
-        return $date;
-    }
-
-    private function nullableDate(mixed $value, string $field): ?string
-    {
-        $date = trim((string) $value);
-        return $date === '' ? null : $this->date($date, $field);
     }
 
     private function decimalValue(mixed $value): string

@@ -100,6 +100,8 @@ final class SalaryComponentRoleAuthorizationGate implements RoleAuthorizationGat
 final class SalaryComponentWorkflowFakeConnection
 {
     public int $requesterId = 101;
+    /** @var list<string> */
+    public array $actorRoles = [];
     private bool $transaction = false;
 
     public function run(string $sql, mixed ...$params): array

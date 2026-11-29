@@ -18,7 +18,7 @@ final class AccessVerifiedCooperativeMemberAssignments extends AbstractMigration
             "SELECT id FROM hr_roles
              WHERE code = 'cooperative_member' AND workspace = 'cooperative'
                AND is_active = 1
-               AND (deleted_at IS NULL OR deleted_at = '0000-00-00 00:00:00')
+               AND (deleted_at IS NULL OR CAST(deleted_at AS CHAR) = '0000-00-00 00:00:00')
              LIMIT 1"
         )->fetchColumn();
         if ($role === false) {
@@ -34,7 +34,7 @@ final class AccessVerifiedCooperativeMemberAssignments extends AbstractMigration
                ON member_role.code = 'cooperative_member'
               AND member_role.workspace = 'cooperative'
               AND member_role.is_active = 1
-              AND (member_role.deleted_at IS NULL OR member_role.deleted_at = '0000-00-00 00:00:00')
+              AND (member_role.deleted_at IS NULL OR CAST(member_role.deleted_at AS CHAR) = '0000-00-00 00:00:00')
              WHERE COALESCE(TRIM(a.noAnggota), '') <> ''
                AND LOWER(TRIM(COALESCE(a.level, ''))) = 'anggota'
                AND LOWER(TRIM(COALESCE(a.status, ''))) = 'aktif'
@@ -50,7 +50,7 @@ final class AccessVerifiedCooperativeMemberAssignments extends AbstractMigration
                      AND other_role.code <> 'cooperative_member'
                      AND other_role.workspace IN ('cooperative', 'global')
                      AND other_role.is_active = 1
-                     AND (other_role.deleted_at IS NULL OR other_role.deleted_at = '0000-00-00 00:00:00')
+                     AND (other_role.deleted_at IS NULL OR CAST(other_role.deleted_at AS CHAR) = '0000-00-00 00:00:00')
                      AND other_assignment.effective_from <= CURRENT_DATE()
                      AND (other_assignment.effective_until IS NULL OR other_assignment.effective_until >= CURRENT_DATE())
                )"

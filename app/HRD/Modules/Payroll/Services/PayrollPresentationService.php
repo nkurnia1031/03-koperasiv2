@@ -56,11 +56,15 @@ final class PayrollPresentationService
         ], $this->repository->lateApprovedOvertimeCandidatesForPeriod($period));
     }
 
-    /** @return array{employee_details:list<array<string,mixed>>,employer_contributions:list<array<string,mixed>>} */
+    /** @return array{employee_details:list<array<string,mixed>>,employee_earnings:list<array<string,mixed>>,employee_deductions:list<array<string,mixed>>,employer_contributions:list<array<string,mixed>>,formula_trace:list<array<string,mixed>>} */
     public function finalSlipDetails(mixed $snapshot): array
     {
         $payload = $this->toArray($snapshot);
+        $source = $this->toArray($payload['source'] ?? []);
+        $input = $this->toArray($source['input'] ?? []);
         $employeeDetails = [];
+        $employeeEarnings = [];
+        $employeeDeductions = [];
         $employerContributions = [];
         $componentNames = [];
 
@@ -97,12 +101,64 @@ final class PayrollPresentationService
                 $employerContributions[] = $detail;
             } else {
                 $employeeDetails[] = $detail;
+                $isEmployeeDeduction = $classification === 'employee_deduction'
+                    || $treatment === 'employee_deduction'
+                    || ($classification === '' && $treatment === '' && (float) ($detail['amount'] ?? 0) < 0);
+                if ($isEmployeeDeduction) {
+                    $employeeDeductions[] = $detail;
+                } else {
+                    $employeeEarnings[] = $detail;
+                }
+            }
+        }
+
+        $formulaTrace = [];
+        $traces = $input['formula_trace'] ?? $payload['formula_trace'] ?? [];
+        foreach (is_array($traces) ? $traces : [] as $trace) {
+            if (!is_array($trace)) {
+                continue;
+            }
+            $baseCode = (string) ($trace['base_component_code'] ?? '');
+            if ($baseCode !== '' && isset($componentNames[$baseCode])) {
+                $trace['base_component_name'] = $componentNames[$baseCode];
+            }
+            $trace['formula_expression'] = $this->formulaExpression($trace);
+            $trace['source_summary'] = $this->sourceSummary($trace);
+            $formulaTrace[] = $trace;
+        }
+
+        foreach ($payload['details'] ?? [] as $detail) {
+            if (!is_array($detail)) {
+                continue;
+            }
+            $metadata = $this->toArray($detail['metadata'] ?? []);
+            if (($metadata['classification'] ?? '') === 'gross_up') {
+                $formulaTrace[] = [
+                    'component_code' => 'payroll_gross_up',
+                    'component_name' => (string) ($detail['description'] ?? 'Penggantian potongan (gross-up)'),
+                    'formula_type' => 'gross_up',
+                    'classification' => 'gross_up',
+                    'amount' => (float) ($detail['amount'] ?? 0),
+                    'included_deductions' => is_array($metadata['included_deductions'] ?? null) ? $metadata['included_deductions'] : [],
+                    'formula_expression' => $this->formulaExpression([
+                        'classification' => 'gross_up',
+                        'included_deductions' => $metadata['included_deductions'] ?? [],
+                        'amount' => $detail['amount'] ?? 0,
+                    ]),
+                    'source_summary' => [],
+                ];
+            }
+            if (($detail['source'] ?? '') === 'pph21_ter') {
+                $formulaTrace[] = $this->pph21Trace($detail, $input, $payload['details'] ?? []);
             }
         }
 
         return [
             'employee_details' => $employeeDetails,
+            'employee_earnings' => $employeeEarnings,
+            'employee_deductions' => $employeeDeductions,
             'employer_contributions' => $employerContributions,
+            'formula_trace' => $formulaTrace,
         ];
     }
 
@@ -149,6 +205,7 @@ final class PayrollPresentationService
             }
             $employerDetails = [];
             $grossUpTraces = [];
+            $taxTraces = [];
             $componentNames = [];
             foreach ($details as $detail) {
                 if (!is_array($detail)) {
@@ -177,10 +234,13 @@ final class PayrollPresentationService
                         'unit' => '',
                     ];
                 }
+                if (($detail['source'] ?? '') === 'pph21_ter') {
+                    $taxTraces[] = $this->pph21Trace($detail, $input, $details);
+                }
             }
             $formulaTrace = [];
             $componentTraces = is_array($detailsPayload['formula_trace'] ?? null) ? $detailsPayload['formula_trace'] : [];
-            foreach (array_merge($componentTraces, $grossUpTraces) as $trace) {
+            foreach (array_merge($componentTraces, $taxTraces, $grossUpTraces) as $trace) {
                 if (!is_array($trace)) {
                     continue;
                 }
@@ -392,6 +452,98 @@ final class PayrollPresentationService
         }
 
         return (string) ($trace['formula'] ?? 'Nilai snapshot ' . $amount);
+    }
+
+    /** @param list<array<string,mixed>> $details @return array<string,mixed> */
+    private function pph21Trace(array $detail, array $input, array $details): array
+    {
+        $metadata = $this->toArray($detail['metadata'] ?? []);
+        $taxableBase = $this->taxableEarningsBase($input, $details);
+        $rate = (float) ($metadata['rate_percent'] ?? 0);
+        $taxAmount = abs((float) ($detail['amount'] ?? 0));
+        $status = $taxableBase === null ? 'basis_unavailable' : 'calculated';
+        $expression = $taxableBase === null
+            ? 'Basis TER tidak tersedia pada snapshot; nominal PPh21 tersimpan ' . $this->rupiah($taxAmount)
+            : $this->rupiah($taxableBase) . ' × ' . $this->number($rate) . '% = ' . $this->rupiah($taxAmount);
+
+        return [
+            'component_code' => 'pph21_ter',
+            'component_name' => (string) ($detail['description'] ?? 'PPh21 TER'),
+            'formula_type' => 'pph21_ter',
+            'formula' => $expression,
+            'formula_expression' => $expression,
+            'amount' => $taxAmount,
+            'rate' => $rate,
+            'source_code' => 'pph21_ter',
+            'source_status' => $status,
+            'source_ids' => [],
+            'unit' => '',
+            'source_summary' => [
+                'code' => 'pph21_ter',
+                'status' => $status,
+                'rate_percent' => $rate,
+                'effective_from' => (string) ($metadata['effective_from'] ?? ''),
+                'effective_until' => (string) ($metadata['effective_until'] ?? ''),
+                'tax_rule_version_id' => $metadata['tax_rule_version_id'] ?? null,
+                'tax_source_version' => (string) ($metadata['source_version'] ?? ''),
+                'tax_source_reference' => (string) ($metadata['source_reference'] ?? ''),
+                'tax_approved_by' => $metadata['approved_by'] ?? null,
+                'tax_approved_at' => (string) ($metadata['approved_at'] ?? ''),
+                'tax_version_effective_from' => (string) ($metadata['version_effective_from'] ?? ''),
+            ],
+        ];
+    }
+
+    /** @param list<array<string,mixed>> $details */
+    private function taxableEarningsBase(array $input, array $details): ?float
+    {
+        $items = $input['compensation_items'] ?? null;
+        if (!is_array($items) || $items === []) {
+            return null;
+        }
+
+        $taxableCodes = [];
+        foreach ($items as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $code = trim((string) ($item['component_code'] ?? ''));
+            if ($code === '') {
+                return null;
+            }
+            $type = (string) ($item['type'] ?? 'earning');
+            $treatment = (string) ($item['treatment'] ?? 'employee_earning');
+            if ($type === 'deduction' || $treatment === 'employee_deduction' || $treatment === 'employer_contribution') {
+                continue;
+            }
+            if (!array_key_exists('taxable', $item) || (int) $item['taxable'] === 1) {
+                $taxableCodes[$code] = true;
+            }
+        }
+
+        $foundCodes = [];
+        $taxableBase = 0.0;
+        foreach ($details as $earning) {
+            if (!is_array($earning)) {
+                continue;
+            }
+            $earningMetadata = $this->toArray($earning['metadata'] ?? []);
+            $code = trim((string) ($earningMetadata['component_code'] ?? ''));
+            if ($code === '' || !isset($taxableCodes[$code])) {
+                continue;
+            }
+            if (in_array((string) ($earningMetadata['classification'] ?? ''), ['employee_deduction', 'employer_contribution'], true)
+                || in_array((string) ($earningMetadata['treatment'] ?? ''), ['employee_deduction', 'employer_contribution'], true)) {
+                return null;
+            }
+            $taxableBase += (float) ($earning['amount'] ?? 0);
+            $foundCodes[$code] = true;
+        }
+        if (array_diff_key($taxableCodes, $foundCodes) !== []) {
+            return null;
+        }
+
+        return round($taxableBase, 2);
     }
 
     /** @return array<string,mixed> */

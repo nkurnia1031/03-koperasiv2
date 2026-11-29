@@ -34,5 +34,19 @@ return array (
       'audience' => 'employee',
       'order' => 5,
     ),
+    4 =>
+    array (
+      'label' => 'Aturan PPh21',
+      'route' => 'HRD-Payroll-Tax-Rules',
+      'icon' => 'fa fa-file-invoice-dollar',
+      'order' => 13,
+    ),
+    5 =>
+    array (
+      'label' => 'Pembayaran Payroll',
+      'route' => 'HRD-Payroll-Payments',
+      'icon' => 'fa fa-money-check-alt',
+      'order' => 46,
+    ),
   ),
 );

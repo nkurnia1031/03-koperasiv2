@@ -16,13 +16,19 @@ final class PayrollRepository
     public function finalizedSlipsForAccount(int $accountId):array
     {
         return $this->connection->run(
-            "SELECT s.id,s.period_id,s.gross,s.deductions,s.net,s.slip_hash,s.finalized_at,
+            "SELECT s.id,s.period_id,s.gross,s.deductions,s.net,s.slip_hash,s.finalized_at,f.revision_no final_revision,
                     period.code period_code,period.start_date,period.end_date,period.payment_date
              FROM hr_payroll_slips s
              JOIN hr_payroll_finalizations f ON f.id=s.finalization_id AND f.period_id=s.period_id
-             JOIN hr_payroll_periods period ON period.id=s.period_id AND period.status='finalized'
+             JOIN hr_payroll_periods period ON period.id=s.period_id
              JOIN hr_employees e ON e.id=s.employee_id AND e.deleted_at IS NULL
              WHERE e.idAnggota=? AND s.status='final'
+               AND NOT EXISTS (
+                   SELECT 1 FROM hr_payroll_finalizations newer
+                   WHERE newer.period_id=f.period_id
+                     AND (COALESCE(newer.revision_no,0)>COALESCE(f.revision_no,0)
+                       OR (COALESCE(newer.revision_no,0)=COALESCE(f.revision_no,0) AND newer.id>f.id))
+               )
              ORDER BY period.end_date DESC,s.id DESC",
             $accountId
         )?:[];
@@ -30,13 +36,20 @@ final class PayrollRepository
     public function finalizedSlipForAccountPeriod(int $accountId,int $periodId):?object
     {
         return $this->first($this->connection->run(
-            "SELECT s.id,s.period_id,s.employee_id,s.gross,s.deductions,s.net,s.snapshot,s.slip_hash,s.finalized_at,
+            "SELECT s.id,s.period_id,s.employee_id,s.gross,s.deductions,s.net,s.snapshot,s.slip_hash,s.finalized_at,f.revision_no final_revision,
                     period.code period_code,period.start_date,period.end_date,period.payment_date,f.final_hash
              FROM hr_payroll_slips s
              JOIN hr_payroll_finalizations f ON f.id=s.finalization_id AND f.period_id=s.period_id
-             JOIN hr_payroll_periods period ON period.id=s.period_id AND period.status='finalized'
+             JOIN hr_payroll_periods period ON period.id=s.period_id
              JOIN hr_employees e ON e.id=s.employee_id AND e.deleted_at IS NULL
-             WHERE e.idAnggota=? AND s.period_id=? AND s.status='final' LIMIT 1",
+             WHERE e.idAnggota=? AND s.period_id=? AND s.status='final'
+               AND NOT EXISTS (
+                   SELECT 1 FROM hr_payroll_finalizations newer
+                   WHERE newer.period_id=f.period_id
+                     AND (COALESCE(newer.revision_no,0)>COALESCE(f.revision_no,0)
+                       OR (COALESCE(newer.revision_no,0)=COALESCE(f.revision_no,0) AND newer.id>f.id))
+               )
+             ORDER BY COALESCE(f.revision_no,0) DESC,f.id DESC LIMIT 1",
             $accountId,$periodId
         ));
     }

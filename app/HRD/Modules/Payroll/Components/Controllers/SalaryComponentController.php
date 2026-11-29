@@ -12,6 +12,7 @@ use app\HRD\Modules\Payroll\Components\Repositories\SalaryComponentRepository;
 use app\HRD\Modules\Payroll\Components\Services\SalaryComponentService;
 use app\HRD\Modules\Payroll\Tax\Repositories\TaxBracketRepository;
 use app\HRD\Modules\Payroll\Tax\Services\TaxBracketService;
+use app\HRD\Modules\Payroll\Tax\Services\TaxRuleVersionService;
 use app\HRD\Modules\Identity\Services\RbacPermissionGate;
 use app\HRD\Support\JsonResponder;
 use app\HRD\Support\TransactionManager;
@@ -39,7 +40,10 @@ final class SalaryComponentController extends HrdController
         $catalog['tax_brackets'] = $this->taxService()->catalog(false);
         $gate = new RbacPermissionGate($db);
         $actorId = $this->actorId($session);
-        $catalog['canManageTax'] = $gate->allows($actorId, 'hrd.employee.manage');
+        $catalog['canManageTax'] = false;
+        $catalog['canAccessTaxRules'] = $gate->allows($actorId, 'hrd.payroll.tax.view')
+            || $gate->allows($actorId, 'hrd.payroll.tax.manage')
+            || $gate->allows($actorId, 'hrd.payroll.tax.approve');
         $catalog['canManageComponents'] = $gate->allows($actorId, 'hrd.payroll.component.manage');
         $catalog['canAccessApproval'] = $gate->allows($actorId, 'hrd.approval.inbox');
         $catalog['canManageAssignments'] = $gate->allows($actorId, 'hrd.employee.manage')
@@ -250,6 +254,7 @@ final class SalaryComponentController extends HrdController
         return new TaxBracketService(
             $connection,
             new TaxBracketRepository($connection),
+            new TaxRuleVersionService($connection, new TransactionManager($connection)),
             new TransactionManager($connection)
         );
     }

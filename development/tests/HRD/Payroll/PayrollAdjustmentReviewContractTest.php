@@ -19,6 +19,10 @@ final class PayrollAdjustmentReviewContractTest extends TestCase
         self::assertSame('hrd.payroll.adjustment.one_period.create', $payroll['routes']['HRD-Payroll-Adjustment-Create']['permission']);
         self::assertContains('hrd.payroll.adjustment.one_period.create', $payroll['permissions']);
         self::assertSame('hrd.payroll.adjustment.review', $payroll['routes']['HRD-Payroll-Adjustment-Review']['permission']);
+        self::assertSame('hrd.payroll.correction.create', $payroll['routes']['HRD-Payroll-Work-Time-Correction-Create']['permission']);
+        self::assertSame('hrd.payroll.correction.decide', $payroll['routes']['HRD-Payroll-Work-Time-Correction-Decide']['permission']);
+        self::assertContains('hrd.payroll.correction.create', $payroll['permissions']);
+        self::assertContains('hrd.payroll.correction.decide', $payroll['permissions']);
         self::assertSame('hrd.payroll.approve', $payroll['routes']['HRD-Payroll-Approval-Decision']['permission']);
         self::assertSame('hrd.payroll.finalize', $payroll['routes']['HRD-Payroll-Finalize']['permission']);
         self::assertSame(['POST'], $payroll['routes']['HRD-Payroll-Finalize']['methods']);
@@ -31,10 +35,14 @@ final class PayrollAdjustmentReviewContractTest extends TestCase
         $finalization = file_get_contents(dirname(__DIR__, 4) . '/db/migrations/20260909020000_hr_payroll_finalization_snapshots.php');
         $integrity = file_get_contents(dirname(__DIR__, 4) . '/db/migrations/20260909030000_hr_payroll_finalization_integrity.php');
         $slipView = file_get_contents(dirname(__DIR__, 4) . '/views/Pages/HRD/Payroll/Slip.blade.php');
+        $employeeSlipView = file_get_contents(dirname(__DIR__, 4) . '/views/Pages/HRD/Payroll/MySlip.blade.php');
+        $employeeSlipsView = file_get_contents(dirname(__DIR__, 4) . '/views/Pages/HRD/Payroll/MySlips.blade.php');
         self::assertIsString($workflow);
         self::assertIsString($finalization);
         self::assertIsString($integrity);
         self::assertIsString($slipView);
+        self::assertIsString($employeeSlipView);
+        self::assertIsString($employeeSlipsView);
         self::assertStringContainsString('INSERT IGNORE', $workflow);
         self::assertStringContainsString('CREATE TABLE IF NOT EXISTS hr_payroll_finalizations', $finalization);
         self::assertStringContainsString('CREATE TABLE IF NOT EXISTS hr_payroll_slips', $finalization);
@@ -45,6 +53,10 @@ final class PayrollAdjustmentReviewContractTest extends TestCase
         self::assertStringContainsString('approval_snapshot', $integrity);
         self::assertStringContainsString('Rollback finalization integrity dihentikan', $integrity);
         self::assertStringContainsString('Slip berasal dari snapshot immutable finalisasi', $slipView);
+        self::assertStringContainsString('Status slip:', $employeeSlipView);
+        self::assertStringContainsString('Status transfer:', $employeeSlipView);
+        self::assertStringContainsString('Belum dicatat', $employeeSlipView);
+        self::assertStringContainsString('Belum dicatat', $employeeSlipsView);
     }
 
     public function testOnePeriodAdjustmentMigrationSnapshotsDetailsAndGrantsBendaharaOnly(): void
@@ -56,5 +68,18 @@ final class PayrollAdjustmentReviewContractTest extends TestCase
         self::assertStringContainsString('hrd.payroll.adjustment.one_period.create', $migration);
         self::assertStringContainsString("['bendahara', \$permission]", $migration);
         self::assertStringContainsString('Rollback adjustment komponen dihentikan', $migration);
+    }
+
+    public function testScheduledCorrectionMigrationAddsEvidenceFieldsAndFailClosedRollback(): void
+    {
+        $migration = file_get_contents(dirname(__DIR__, 4) . '/db/migrations/20261127030000_hr_payroll_scheduled_work_corrections.php');
+        self::assertIsString($migration);
+        self::assertStringContainsString("'schedule_assignment_id'", $migration);
+        self::assertStringContainsString("'schedule_id'", $migration);
+        self::assertStringContainsString('ON DELETE RESTRICT', $migration);
+        self::assertStringContainsString("'supervisor_confirmation_reference'", $migration);
+        self::assertStringContainsString('hrd.payroll.correction.create', $migration);
+        self::assertStringContainsString('hrd.payroll.correction.decide', $migration);
+        self::assertStringContainsString('Rollback koreksi menit kerja dihentikan', $migration);
     }
 }

@@ -26,11 +26,13 @@ final class Payroll28BIsolatedSchemaProvisioner
         'cooperative_pengawas' => ['name' => 'Pengawas Koperasi', 'workspace' => 'cooperative', 'system' => 1],
         'cooperative_management' => ['name' => 'Manajemen Koperasi', 'workspace' => 'cooperative', 'system' => 0],
         'cooperative_member' => ['name' => 'Anggota Koperasi', 'workspace' => 'cooperative', 'system' => 0],
+        'cooperative_access_manager' => ['name' => 'Admin Pengelola Akses Koperasi', 'workspace' => 'cooperative', 'system' => 1],
     ];
 
     /** @var list<string> */
     private const REQUIRED_SOURCE_TABLES = [
         'anggota',
+        'log',
         'hr_roles',
         'hr_permissions',
         'hr_role_permissions',
@@ -62,6 +64,7 @@ final class Payroll28BIsolatedSchemaProvisioner
     /** @var array<string, list<string>> */
     private const REQUIRED_COLUMNS = [
         'anggota' => ['idAnggota', 'noAnggota', 'nama', 'email', 'nomorPekerja', 'password', 'level', 'login_status'],
+        'log' => ['idLog', 'tipe', 'entitas', 'aksi', 'tambahan', 'idAnggota', 'created_at'],
         'hr_roles' => ['code', 'name', 'workspace', 'is_system', 'is_active', 'deleted_at'],
         'hr_permissions' => ['code', 'name', 'workspace', 'is_active'],
         'hr_role_permissions' => ['role_id', 'permission_id'],
@@ -97,7 +100,8 @@ final class Payroll28BIsolatedSchemaProvisioner
     public function __construct(
         private readonly PDO $connection,
         private readonly array $config,
-        private readonly string $root
+        private readonly string $root,
+        private readonly bool $ciMode = false
     ) {
         $this->connection->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         $this->connection->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
@@ -118,6 +122,16 @@ final class Payroll28BIsolatedSchemaProvisioner
         if (strcasecmp($target, $this->config['name']) === 0) {
             throw new RuntimeException('Schema sumber dan target harus berbeda.');
         }
+        if ($this->ciMode && !Payroll28BProvisioningPolicy::ciProvisioningAllowed(
+            $target,
+            $this->config['name'],
+            $this->config['host'],
+            $this->config['port'],
+            $this->config['environment'],
+            getenv('GITHUB_ACTIONS') ?: null
+        )) {
+            throw new RuntimeException('Mode CI hanya menerima source, target, dan endpoint UAT yang dibuat khusus untuk GitHub Actions.');
+        }
         if ($this->schemaExists($target)) {
             throw new RuntimeException('Schema target sudah ada; pilih nama target baru.');
         }
@@ -126,7 +140,7 @@ final class Payroll28BIsolatedSchemaProvisioner
     }
 
     /**
-     * @param array{admin_login:string,admin_password:string,bendahara_login:string,bendahara_password:string} $credentials
+     * @param array{admin_login:string,admin_password:string,bendahara_login:string,bendahara_password:string,employee_password?:string} $credentials
      * @return array{period_id:int,employee_id:int,component_id:int,create_amount:string,edit_amount:string}
      */
     public function provision(string $target, ?string $confirmation, array $credentials): array
@@ -155,6 +169,7 @@ final class Payroll28BIsolatedSchemaProvisioner
             $this->assertTargetMigrationVersion($target);
 
             $targetConnection = $this->targetConnection($target);
+            $this->seedFixturePermissions($targetConnection);
             $fixture = $this->seedFixture($targetConnection, $credentials);
             $this->createFixtureMarker($targetConnection);
             $this->verifyFixture($targetConnection);
@@ -213,9 +228,9 @@ final class Payroll28BIsolatedSchemaProvisioner
         $sourceLatest = $sourceVersions === [] ? '' : max($sourceVersions);
         Payroll28BProvisioningPolicy::validateMigrationBaseline($sourceLatest, $sourceVersions, $versions);
         $this->assertForeignKeysAreLocal($source, $tableNames);
-        $roleCodes = $this->requiredRouterRoleCodes();
+        $roleCodes = $this->requiredProvisioningRoleCodes();
         if (array_diff($roleCodes, array_keys(self::ROLE_CATALOG)) !== []) {
-            throw new RuntimeException('Registry role baru belum memiliki definisi scope UAT 28B.');
+            throw new RuntimeException('Registry atau fixture role belum memiliki definisi scope UAT 28B.');
         }
 
         $schema = $this->fetchRow(
@@ -228,7 +243,11 @@ final class Payroll28BIsolatedSchemaProvisioner
         }
 
         $schemaFingerprint = $this->physicalSchemaFingerprint($source);
-        Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint($schemaFingerprint);
+        if ($this->ciMode && getenv('GITHUB_ACTIONS') === 'true'
+            && !hash_equals(Payroll28BProvisioningPolicy::EXPECTED_CI_SOURCE_SCHEMA_FINGERPRINT, $schemaFingerprint)) {
+            fwrite(STDERR, 'Payroll UAT CI source schema fingerprint mismatch.' . PHP_EOL);
+        }
+        Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint($schemaFingerprint, $this->ciMode);
 
         $this->sourceMetadata = [
             'table_count' => count($tableNames),
@@ -248,8 +267,26 @@ final class Payroll28BIsolatedSchemaProvisioner
         return $this->sourceMetadata;
     }
 
-    private function physicalSchemaFingerprint(string $schema): string
+    /**
+     * @param array<string, string>|null $components
+     * @param array<string, string>|null $tableDefinitionFingerprints
+     * @param array<string, string>|null $tableDefinitions
+     */
+    private function physicalSchemaFingerprint(
+        string $schema,
+        ?array &$components = null,
+        ?array &$tableDefinitionFingerprints = null,
+        ?array &$tableDefinitions = null,
+        bool $normalizeCharacterMetadata = false
+    ): string
     {
+        $indexMetadataSql = 'SELECT TABLE_NAME, INDEX_NAME, NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, COLLATION,
+                                    SUB_PART, INDEX_TYPE, COMMENT, INDEX_COMMENT';
+        if ($normalizeCharacterMetadata) {
+            $indexMetadataSql .= ', EXPRESSION';
+        }
+        $indexMetadataSql .= ' FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=?
+                               ORDER BY TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX';
         $queries = [
             'schema' => [
                 'SELECT DEFAULT_CHARACTER_SET_NAME, DEFAULT_COLLATION_NAME
@@ -270,13 +307,7 @@ final class Payroll28BIsolatedSchemaProvisioner
                  ORDER BY TABLE_NAME, ORDINAL_POSITION',
                 [$schema],
             ],
-            'indexes' => [
-                'SELECT TABLE_NAME, INDEX_NAME, NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, COLLATION,
-                        SUB_PART, INDEX_TYPE, COMMENT, INDEX_COMMENT
-                 FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=?
-                 ORDER BY TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX',
-                [$schema],
-            ],
+            'indexes' => [$indexMetadataSql, [$schema]],
         ];
         $metadata = [];
         foreach ($queries as $key => [$sql, $parameters]) {
@@ -285,8 +316,11 @@ final class Payroll28BIsolatedSchemaProvisioner
             $metadata[$key] = $statement->fetchAll(PDO::FETCH_ASSOC);
         }
         $metadata['foreign_keys'] = $this->foreignKeyMetadata($schema);
+        if ($normalizeCharacterMetadata) {
+            $metadata['check_constraints'] = $this->checkConstraintMetadata($schema);
+        }
 
-        $tableDefinitions = [];
+        $tableDefinitionRows = [];
         foreach ($metadata['tables'] as $tableMetadata) {
             $tableName = (string) ($tableMetadata['TABLE_NAME'] ?? '');
             if (preg_match('/^[A-Za-z0-9_]+$/D', $tableName) !== 1) {
@@ -299,12 +333,32 @@ final class Payroll28BIsolatedSchemaProvisioner
             if (!is_array($row) || !isset($row[1]) || !is_string($row[1]) || $row[1] === '') {
                 throw new RuntimeException('Definisi SHOW CREATE TABLE tidak tersedia; schema tidak dapat difingerprint.');
             }
-            $tableDefinitions[] = [
+            $normalizedDefinition = Payroll28BProvisioningPolicy::normalizeCreateTableDefinition($row[1]);
+            if ($normalizeCharacterMetadata) {
+                $normalizedDefinition = $this->normalizeCreateTableForCloneComparison($normalizedDefinition);
+            }
+            if ($tableDefinitionFingerprints !== null) {
+                $tableDefinitionFingerprints[$tableName] = hash('sha256', $normalizedDefinition);
+            }
+            if ($tableDefinitions !== null) {
+                $tableDefinitions[$tableName] = $normalizedDefinition;
+            }
+            $tableDefinitionRows[] = [
                 'table' => $tableName,
-                'definition' => Payroll28BProvisioningPolicy::normalizeCreateTableDefinition($row[1]),
+                'definition' => $normalizedDefinition,
             ];
         }
-        $metadata['create_table_definitions'] = $tableDefinitions;
+        $metadata['create_table_definitions'] = $tableDefinitionRows;
+
+        if ($components !== null) {
+            foreach ($metadata as $key => $value) {
+                $componentCanonical = json_encode(
+                    $value,
+                    JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR
+                );
+                $components[$key] = hash('sha256', $componentCanonical);
+            }
+        }
 
         $canonical = json_encode(
             $metadata,
@@ -312,6 +366,202 @@ final class Payroll28BIsolatedSchemaProvisioner
         );
 
         return hash('sha256', $canonical);
+    }
+
+    private function normalizeCreateTableForCloneComparison(string $definition): string
+    {
+        // Charset and collation values are verified from schema, table, and column metadata.
+        $charsetClause = <<<'PATTERN'
+/\G(?:DEFAULT\s+)?(?:CHARSET|CHARACTER\s+SET)\s*=?\s*[A-Za-z0-9_]+/i
+PATTERN;
+        $collationClause = <<<'PATTERN'
+/\G(?:DEFAULT\s+)?COLLATE\s*=?\s*[A-Za-z0-9_]+/i
+PATTERN;
+        $length = strlen($definition);
+        $withoutCharacterMetadata = '';
+        $quote = null;
+
+        for ($index = 0; $index < $length; $index++) {
+            $character = $definition[$index];
+            if ($quote !== null) {
+                $withoutCharacterMetadata .= $character;
+                if ($quote !== '`' && $character === '\\' && $index + 1 < $length) {
+                    $withoutCharacterMetadata .= $definition[++$index];
+                    continue;
+                }
+                if ($character === $quote) {
+                    if ($index + 1 < $length && $definition[$index + 1] === $quote) {
+                        $withoutCharacterMetadata .= $definition[++$index];
+                        continue;
+                    }
+                    $quote = null;
+                }
+                continue;
+            }
+
+            if ($character === "'" || $character === '"' || $character === '`') {
+                $quote = $character;
+                $withoutCharacterMetadata .= $character;
+                continue;
+            }
+            if (preg_match($charsetClause, $definition, $match, 0, $index) === 1
+                || preg_match($collationClause, $definition, $match, 0, $index) === 1) {
+                $index += strlen($match[0]) - 1;
+                continue;
+            }
+
+            $withoutCharacterMetadata .= $character;
+        }
+
+        return $this->normalizeSqlWhitespace($withoutCharacterMetadata);
+    }
+
+    private function normalizeSqlWhitespace(string $sql): string
+    {
+        $length = strlen($sql);
+        $normalized = '';
+        $quote = null;
+        $pendingSpace = false;
+
+        for ($index = 0; $index < $length; $index++) {
+            $character = $sql[$index];
+            if ($quote !== null) {
+                $normalized .= $character;
+                if ($quote !== '`' && $character === '\\' && $index + 1 < $length) {
+                    $normalized .= $sql[++$index];
+                    continue;
+                }
+                if ($character === $quote) {
+                    if ($index + 1 < $length && $sql[$index + 1] === $quote) {
+                        $normalized .= $sql[++$index];
+                        continue;
+                    }
+                    $quote = null;
+                }
+                continue;
+            }
+
+            if (ctype_space($character)) {
+                $pendingSpace = true;
+                continue;
+            }
+            if ($character === "'" || $character === '"' || $character === '`') {
+                if ($pendingSpace && $normalized !== '' && !str_ends_with($normalized, '(')) {
+                    $normalized .= ' ';
+                }
+                $pendingSpace = false;
+                $quote = $character;
+                $normalized .= $character;
+                continue;
+            }
+            if ($pendingSpace && $normalized !== '' && !str_ends_with($normalized, '(')
+                && !in_array($character, [',', ')', ';', '.'], true)) {
+                $normalized .= ' ';
+            }
+            $pendingSpace = false;
+            $normalized .= $character;
+        }
+
+        return trim($normalized);
+    }
+
+    private function normalizeCharacterSetClauses(string $definition): string
+    {
+        $length = strlen($definition);
+        $normalized = '';
+        $quote = null;
+
+        for ($index = 0; $index < $length; $index++) {
+            $character = $definition[$index];
+            if ($quote !== null) {
+                $normalized .= $character;
+                if ($quote !== '`' && $character === '\\' && $index + 1 < $length) {
+                    $normalized .= $definition[++$index];
+                    continue;
+                }
+                if ($character === $quote) {
+                    if ($index + 1 < $length && $definition[$index + 1] === $quote) {
+                        $normalized .= $definition[++$index];
+                        continue;
+                    }
+                    $quote = null;
+                }
+                continue;
+            }
+
+            if ($character === "'" || $character === '"' || $character === '`') {
+                $quote = $character;
+                $normalized .= $character;
+                continue;
+            }
+            if (preg_match('/\\G(?:DEFAULT\\s+)?(?:CHARSET|CHARACTER\\s+SET)\\s*=?\\s*[A-Za-z0-9_]+/i', $definition, $match, 0, $index) === 1) {
+                $normalized .= '<CHARACTER_SET_CLAUSE>';
+                $index += strlen($match[0]) - 1;
+                continue;
+            }
+            if (preg_match('/\\GCOLLATE\\s*=?\\s*[A-Za-z0-9_]+/i', $definition, $match, 0, $index) === 1) {
+                $normalized .= '<COLLATION_CLAUSE>';
+                $index += strlen($match[0]) - 1;
+                continue;
+            }
+
+            $normalized .= $character;
+        }
+
+        return $normalized;
+    }
+
+    /** @return list<array{value:string,type:string,keyword:?string}> */
+    private function tableDefinitionTokens(string $definition): array
+    {
+        $pattern = <<<'PATTERN'
+/`(?:``|[^`])*`|'(?:''|\\.|[^'])*'|"(?:""|\\.|[^"])*"|[A-Za-z_][A-Za-z0-9_$]*|\d+(?:\.\d+)?|[^\s]/s
+PATTERN;
+        preg_match_all($pattern, $definition, $matches);
+
+        $keywords = [
+            'AUTO_INCREMENT', 'CHARACTER', 'CHARSET', 'CHECK', 'COLLATE', 'COMMENT', 'CONSTRAINT',
+            'DEFAULT', 'DELETE', 'ENGINE', 'FOREIGN', 'GENERATED', 'INDEX', 'KEY', 'NOT', 'NULL',
+            'ON', 'PRIMARY', 'REFERENCES', 'ROW_FORMAT', 'UNIQUE', 'UPDATE',
+        ];
+        $tokens = [];
+        foreach ($matches[0] as $value) {
+            $firstCharacter = $value[0];
+            $keyword = strtoupper($value);
+            $tokens[] = [
+                'value' => $value,
+                'type' => $firstCharacter === '`' ? 'quoted_identifier'
+                    : (($firstCharacter === "'" || $firstCharacter === '"') ? 'string_literal'
+                        : (ctype_digit($firstCharacter) ? 'number'
+                            : (preg_match('/^[A-Za-z_]/', $value) === 1 ? 'word' : 'symbol'))),
+                'keyword' => in_array($keyword, $keywords, true) ? strtolower($keyword) : null,
+            ];
+        }
+
+        return $tokens;
+    }
+
+    private function tableDefinitionDifferenceSignature(string $source, string $target): string
+    {
+        if ($this->normalizeCharacterSetClauses($source) === $this->normalizeCharacterSetClauses($target)) {
+            return 'character_set_or_collation_clause';
+        }
+
+        $sourceTokens = $this->tableDefinitionTokens($source);
+        $targetTokens = $this->tableDefinitionTokens($target);
+        $commonLength = min(count($sourceTokens), count($targetTokens));
+        $offset = 0;
+        while ($offset < $commonLength && $sourceTokens[$offset]['value'] === $targetTokens[$offset]['value']) {
+            $offset++;
+        }
+        $sourceToken = $sourceTokens[$offset] ?? null;
+        $targetToken = $targetTokens[$offset] ?? null;
+        $sourceKeyword = $sourceToken['keyword'] ?? null;
+        $targetKeyword = $targetToken['keyword'] ?? null;
+        $sourceType = $sourceKeyword !== null ? 'keyword_' . $sourceKeyword : ($sourceToken['type'] ?? 'end');
+        $targetType = $targetKeyword !== null ? 'keyword_' . $targetKeyword : ($targetToken['type'] ?? 'end');
+
+        return 'token_' . $sourceType . '_to_' . $targetType;
     }
 
     /** @return list<string> */
@@ -390,6 +640,18 @@ final class Payroll28BIsolatedSchemaProvisioner
         return array_values(array_unique(array_map('strval', $codes)));
     }
 
+    /** @return list<string> */
+    private function requiredProvisioningRoleCodes(): array
+    {
+        return array_values(array_unique(array_map(
+            'strval',
+            array_merge(
+                $this->requiredRouterRoleCodes(),
+                Payroll28BProvisioningPolicy::fixtureContract()['roles']
+            )
+        )));
+    }
+
     private function schemaExists(string $schema): bool
     {
         return (int) $this->fetchValue('SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME=?', [$schema]) > 0;
@@ -412,12 +674,29 @@ final class Payroll28BIsolatedSchemaProvisioner
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    /** @return list<array<string, mixed>> */
+    private function checkConstraintMetadata(string $schema): array
+    {
+        $statement = $this->connection->prepare(
+            'SELECT t.TABLE_NAME,t.CONSTRAINT_NAME,c.CHECK_CLAUSE,t.ENFORCED
+             FROM information_schema.TABLE_CONSTRAINTS t
+             JOIN information_schema.CHECK_CONSTRAINTS c
+               ON c.CONSTRAINT_SCHEMA=t.CONSTRAINT_SCHEMA AND c.CONSTRAINT_NAME=t.CONSTRAINT_NAME
+             WHERE t.CONSTRAINT_SCHEMA=? AND t.CONSTRAINT_TYPE=?
+             ORDER BY t.TABLE_NAME,t.CONSTRAINT_NAME'
+        );
+        $statement->execute([$schema, 'CHECK']);
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     private function createTargetSchema(string $target, int $tableCount, string $sourceSchemaFingerprint): void
     {
         $metadata = $this->sourceMetadata();
+        $source = $this->config['name'];
+        $sourceFingerprint = $this->physicalSchemaFingerprint($source);
         if (count($metadata['tables']) !== $tableCount
             || $metadata['schema_fingerprint'] !== $sourceSchemaFingerprint
-            || $this->physicalSchemaFingerprint($this->config['name']) !== $sourceSchemaFingerprint) {
+            || $sourceFingerprint !== $sourceSchemaFingerprint) {
             throw new RuntimeException('Metadata schema berubah setelah preflight; target tidak dibuat.');
         }
 
@@ -426,81 +705,73 @@ final class Payroll28BIsolatedSchemaProvisioner
             . ' CHARACTER SET ' . $metadata['charset'] . ' COLLATE ' . $metadata['collation']
         );
 
-        foreach ($metadata['tables'] as $table) {
-            $this->connection->exec(
-                'CREATE TABLE ' . $this->quoteIdentifier($target) . '.' . $this->quoteIdentifier($table)
-                . ' LIKE ' . $this->quoteIdentifier($this->config['name']) . '.' . $this->quoteIdentifier($table)
-            );
+        $previousForeignKeyChecks = (int) $this->fetchValue('SELECT @@SESSION.foreign_key_checks');
+        $this->connection->exec('SET SESSION foreign_key_checks=0');
+        try {
+            $this->connection->exec('USE ' . $this->quoteIdentifier($target));
+            foreach ($metadata['tables'] as $table) {
+                $statement = $this->connection->query(
+                    'SHOW CREATE TABLE ' . $this->quoteIdentifier($source) . '.' . $this->quoteIdentifier($table)
+                );
+                $definition = $statement->fetch(PDO::FETCH_NUM);
+                if (!is_array($definition) || ($definition[0] ?? null) !== $table
+                    || !isset($definition[1]) || !is_string($definition[1]) || $definition[1] === '') {
+                    throw new RuntimeException('Definisi tabel sumber tidak tersedia untuk clone schema target.');
+                }
+                $cloneDefinition = Payroll28BProvisioningPolicy::normalizeCreateTableDefinition($definition[1]);
+                $this->connection->exec($cloneDefinition);
+            }
+        } finally {
+            $this->connection->exec('SET SESSION foreign_key_checks=' . ($previousForeignKeyChecks === 0 ? '0' : '1'));
+            $this->connection->exec('USE ' . $this->quoteIdentifier($source));
         }
 
-        $this->copyForeignKeys($target, $metadata['tables']);
         $this->assertSchemaOnlyTarget($target, $tableCount);
-        if ($this->physicalSchemaFingerprint($target) !== $sourceSchemaFingerprint) {
+        $sourceCloneFingerprintComponents = [];
+        $sourceCloneTableDefinitionFingerprints = [];
+        $sourceCloneTableDefinitions = [];
+        $sourceCloneFingerprint = $this->physicalSchemaFingerprint(
+            $source,
+            $sourceCloneFingerprintComponents,
+            $sourceCloneTableDefinitionFingerprints,
+            $sourceCloneTableDefinitions,
+            true
+        );
+        $targetCloneFingerprintComponents = [];
+        $targetCloneTableDefinitionFingerprints = [];
+        $targetCloneTableDefinitions = [];
+        $targetCloneFingerprint = $this->physicalSchemaFingerprint(
+            $target,
+            $targetCloneFingerprintComponents,
+            $targetCloneTableDefinitionFingerprints,
+            $targetCloneTableDefinitions,
+            true
+        );
+        if ($this->ciMode && getenv('GITHUB_ACTIONS') === 'true'
+            && !hash_equals($sourceCloneFingerprint, $targetCloneFingerprint)) {
+            $differentComponents = array_keys(array_diff_assoc($targetCloneFingerprintComponents, $sourceCloneFingerprintComponents));
+            sort($differentComponents, SORT_STRING);
+            $differenceSignatures = [];
+            foreach ($metadata['tables'] as $table) {
+                if (($sourceCloneTableDefinitionFingerprints[$table] ?? null) !== ($targetCloneTableDefinitionFingerprints[$table] ?? null)) {
+                    $signature = $this->tableDefinitionDifferenceSignature(
+                        $sourceCloneTableDefinitions[$table] ?? '',
+                        $targetCloneTableDefinitions[$table] ?? ''
+                    );
+                    $differenceSignatures[$signature] = ($differenceSignatures[$signature] ?? 0) + 1;
+                }
+            }
+            ksort($differenceSignatures, SORT_STRING);
+            $signatureCounts = [];
+            foreach ($differenceSignatures as $signature => $count) {
+                $signatureCounts[] = $signature . ':' . $count;
+            }
+            fwrite(STDERR, 'Payroll UAT CI clone fingerprint components differ: ' . implode(',', $differentComponents)
+                . '; definition token signatures=' . implode(',', $signatureCounts) . PHP_EOL);
+        }
+        if (!hash_equals($targetCloneFingerprint, $sourceCloneFingerprint)) {
             throw new RuntimeException('Fingerprint fisik schema target berbeda dari baseline; target ditahan.');
         }
-    }
-
-    /** @param list<string> $tableNames */
-    private function copyForeignKeys(string $target, array $tableNames): void
-    {
-        $groups = [];
-        foreach ($this->foreignKeyMetadata($this->config['name']) as $row) {
-            $table = (string) $row['TABLE_NAME'];
-            $constraint = (string) $row['CONSTRAINT_NAME'];
-            if (!in_array($table, $tableNames, true) || !in_array((string) $row['REFERENCED_TABLE_NAME'], $tableNames, true)) {
-                throw new RuntimeException('Foreign key schema berubah setelah preflight; target ditahan.');
-            }
-            $groupKey = $table . "\0" . $constraint;
-            $groups[$groupKey]['table'] = $table;
-            $groups[$groupKey]['constraint'] = $constraint;
-            $groups[$groupKey]['reference_table'] = (string) $row['REFERENCED_TABLE_NAME'];
-            $groups[$groupKey]['update'] = $this->safeForeignKeyAction((string) $row['UPDATE_RULE']);
-            $groups[$groupKey]['delete'] = $this->safeForeignKeyAction((string) $row['DELETE_RULE']);
-            $groups[$groupKey]['columns'][] = (string) $row['COLUMN_NAME'];
-            $groups[$groupKey]['reference_columns'][] = (string) $row['REFERENCED_COLUMN_NAME'];
-        }
-
-        foreach ($groups as $group) {
-            $exists = (int) $this->fetchValue(
-                'SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS
-                 WHERE CONSTRAINT_SCHEMA=? AND TABLE_NAME=? AND CONSTRAINT_NAME=? AND CONSTRAINT_TYPE=?',
-                [$target, $group['table'], $group['constraint'], 'FOREIGN KEY']
-            ) > 0;
-            if ($exists) {
-                continue;
-            }
-            $columns = implode(',', array_map($this->quoteIdentifier(...), $group['columns']));
-            $referenceColumns = implode(',', array_map($this->quoteIdentifier(...), $group['reference_columns']));
-            $this->connection->exec(
-                'ALTER TABLE ' . $this->quoteIdentifier($target) . '.' . $this->quoteIdentifier($group['table'])
-                . ' ADD CONSTRAINT ' . $this->quoteIdentifier($group['constraint'])
-                . ' FOREIGN KEY (' . $columns . ') REFERENCES '
-                . $this->quoteIdentifier($target) . '.' . $this->quoteIdentifier($group['reference_table'])
-                . ' (' . $referenceColumns . ') ON UPDATE ' . $group['update'] . ' ON DELETE ' . $group['delete']
-            );
-        }
-
-        $sourceCount = (int) $this->fetchValue(
-            'SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=? AND CONSTRAINT_TYPE=?',
-            [$this->config['name'], 'FOREIGN KEY']
-        );
-        $targetCount = (int) $this->fetchValue(
-            'SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=? AND CONSTRAINT_TYPE=?',
-            [$target, 'FOREIGN KEY']
-        );
-        if ($sourceCount !== $targetCount) {
-            throw new RuntimeException('Foreign key schema target tidak lengkap.');
-        }
-    }
-
-    private function safeForeignKeyAction(string $action): string
-    {
-        $action = strtoupper(trim($action));
-        if (!in_array($action, ['RESTRICT', 'CASCADE', 'SET NULL', 'NO ACTION'], true)) {
-            throw new RuntimeException('Aksi foreign key sumber tidak dikenali; bootstrap ditolak.');
-        }
-
-        return $action;
     }
 
     private function assertSchemaOnlyTarget(string $target, int $expectedTableCount): void
@@ -542,7 +813,7 @@ final class Payroll28BIsolatedSchemaProvisioner
         $insert = $connection->prepare(
             'INSERT INTO hr_roles (code,name,workspace,is_system,is_active,deleted_at) VALUES (?,?,?,?,1,NULL)'
         );
-        foreach ($this->requiredRouterRoleCodes() as $code) {
+        foreach ($this->requiredProvisioningRoleCodes() as $code) {
             $definition = self::ROLE_CATALOG[$code] ?? null;
             if (!is_array($definition)) {
                 throw new RuntimeException('Registry role berubah setelah preflight; target tidak dapat dimigrasi.');
@@ -553,7 +824,7 @@ final class Payroll28BIsolatedSchemaProvisioner
 
     private function runPendingMigrations(string $target): void
     {
-        $environment = $this->childEnvironment($target);
+        $environment = $this->childEnvironment($target, true);
         $command = [
             PHP_BINARY,
             $this->root . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'bin' . DIRECTORY_SEPARATOR . 'phinx',
@@ -581,10 +852,18 @@ final class Payroll28BIsolatedSchemaProvisioner
         fclose($pipes[1]);
         fclose($pipes[2]);
         $exitCode = proc_close($process);
-        unset($stdout, $stderr);
         if ($exitCode !== 0) {
-            throw new RuntimeException('Migration catch-up gagal pada target. Schema tidak dihapus; gunakan target baru setelah diagnosis.');
+            $summary = Payroll28BMigrationFailureSummary::fromProcessOutput(
+                is_string($stdout) ? $stdout : '',
+                is_string($stderr) ? $stderr : '',
+                $exitCode
+            );
+            unset($stdout, $stderr);
+            throw new RuntimeException(
+                'Migration catch-up gagal pada target (' . $summary . '). Schema tidak dihapus; gunakan target baru setelah diagnosis.'
+            );
         }
+        unset($stdout, $stderr);
     }
 
     private function assertTargetMigrationVersion(string $target): void
@@ -596,14 +875,23 @@ final class Payroll28BIsolatedSchemaProvisioner
         $version = (string) $this->fetchValue(
             'SELECT MAX(version) FROM ' . $this->quoteIdentifier($target) . '.phinxlog'
         );
+        $targetFingerprint = $this->physicalSchemaFingerprint($target);
+        if ($this->ciMode && getenv('GITHUB_ACTIONS') === 'true'
+            && !hash_equals(Payroll28BProvisioningPolicy::EXPECTED_CI_TARGET_SCHEMA_FINGERPRINT, $targetFingerprint)) {
+            fwrite(STDERR, 'Payroll UAT CI migrated target schema fingerprint mismatch: ' . $targetFingerprint . PHP_EOL);
+        }
+        Payroll28BProvisioningPolicy::validatePhysicalSchemaFingerprint($targetFingerprint, $this->ciMode, true);
+        $expectedFingerprint = $this->ciMode
+            ? Payroll28BProvisioningPolicy::EXPECTED_CI_TARGET_SCHEMA_FINGERPRINT
+            : Payroll28BProvisioningPolicy::EXPECTED_TARGET_SCHEMA_FINGERPRINT;
         if ($version !== Payroll28BProvisioningPolicy::EXPECTED_MIGRATION_VERSION
             || $targetVersions !== $repositoryVersions
-            || $this->physicalSchemaFingerprint($target) !== Payroll28BProvisioningPolicy::EXPECTED_SOURCE_SCHEMA_FINGERPRINT) {
+            || !hash_equals($expectedFingerprint, $targetFingerprint)) {
             throw new RuntimeException('Versi schema target setelah migration catch-up tidak cocok.');
         }
     }
 
-    /** @param array{admin_login:string,admin_password:string,bendahara_login:string,bendahara_password:string} $credentials
+    /** @param array{admin_login:string,admin_password:string,bendahara_login:string,bendahara_password:string,employee_password?:string} $credentials
      * @return array{period_id:int,employee_id:int,component_id:int,create_amount:string,edit_amount:string}
      */
     private function seedFixture(PDO $connection, array $credentials): array
@@ -612,7 +900,8 @@ final class Payroll28BIsolatedSchemaProvisioner
         try {
             $adminId = $this->createAccount($connection, $credentials['admin_login'], 'UAT 28B Admin', 'Admin', $credentials['admin_password']);
             $bendaharaId = $this->createAccount($connection, $credentials['bendahara_login'], 'UAT 28B Bendahara', 'Karyawan', $credentials['bendahara_password']);
-            $employeeAccountId = $this->createAccount($connection, 'UAT-EMP-EMPLOYEE', 'UAT 28B Employee', 'Karyawan', bin2hex(random_bytes(32)));
+            $employeePassword = $credentials['employee_password'] ?? bin2hex(random_bytes(32));
+            $employeeAccountId = $this->createAccount($connection, 'UAT-EMP-EMPLOYEE', 'UAT 28B Employee', 'Karyawan', $employeePassword);
 
             $this->addAccountRole($connection, $adminId, 'super_admin', $adminId);
             $this->addAccountRole($connection, $bendaharaId, 'bendahara', $adminId);
@@ -643,7 +932,7 @@ final class Payroll28BIsolatedSchemaProvisioner
             $this->seedSavedCompensationSnapshot($connection, $employeeId, $periodId, $periodStart, $periodEnd, $policyId);
 
             $connection->commit();
-            unset($credentials['admin_password'], $credentials['bendahara_password']);
+            unset($credentials['admin_password'], $credentials['bendahara_password'], $credentials['employee_password']);
 
             return [
                 'period_id' => $periodId,
@@ -689,6 +978,26 @@ final class Payroll28BIsolatedSchemaProvisioner
         }
     }
 
+    private function seedFixturePermissions(PDO $connection): void
+    {
+        $contract = Payroll28BProvisioningPolicy::fixtureContract();
+        $permission = $connection->prepare('INSERT IGNORE INTO hr_permissions (code,name) VALUES (?,?)');
+        foreach ($contract['permissions'] as $code => $name) {
+            $permission->execute([$code, $name]);
+        }
+
+        $grant = $connection->prepare(
+            'INSERT IGNORE INTO hr_role_permissions (role_id,permission_id)
+             SELECT r.id,p.id FROM hr_roles r CROSS JOIN hr_permissions p
+             WHERE r.code=? AND p.code=?'
+        );
+        foreach ($contract['role_permission_codes'] as $roleCode => $permissionCodes) {
+            foreach ($permissionCodes as $permissionCode) {
+                $grant->execute([$roleCode, $permissionCode]);
+            }
+        }
+    }
+
     private function addSuperAdminWhitelist(PDO $connection, int $adminId, string $workerNumber): void
     {
         $statement = $connection->prepare(
@@ -700,7 +1009,8 @@ final class Payroll28BIsolatedSchemaProvisioner
 
     private function assertBendaharaPermissionGrant(PDO $connection): void
     {
-        foreach (['hrd.workspace.access', 'hrd.payroll.component.manage', 'hrd.payroll.component.assign'] as $permission) {
+        $permissions = Payroll28BProvisioningPolicy::fixtureContract()['role_permission_codes']['bendahara'];
+        foreach ($permissions as $permission) {
             $statement = $connection->prepare(
                 'SELECT COUNT(*) FROM hr_role_permissions rp
                  JOIN hr_roles r ON r.id=rp.role_id JOIN hr_permissions p ON p.id=rp.permission_id
@@ -1011,7 +1321,7 @@ final class Payroll28BIsolatedSchemaProvisioner
              JOIN hr_roles r ON r.id=ar.role_id JOIN anggota a ON a.idAnggota=ar.idAnggota
              JOIN hr_role_permissions rp ON rp.role_id=r.id JOIN hr_permissions p ON p.id=rp.permission_id
              WHERE r.code='bendahara' AND a.nomorPekerja='UAT-BENDAHARA'
-               AND p.code IN ('hrd.workspace.access','hrd.payroll.component.manage','hrd.payroll.component.assign')"
+               AND p.code IN ('hrd.workspace.access','hrd.payroll.component.view','hrd.payroll.component.manage','hrd.payroll.component.assign')"
         )->fetchColumn();
         $adminWhitelistQuery = $connection->prepare(
             'SELECT COUNT(*) FROM hr_superadmin_whitelist w JOIN anggota a ON a.idAnggota=w.idAnggota
@@ -1025,7 +1335,7 @@ final class Payroll28BIsolatedSchemaProvisioner
         )->fetchColumn();
         $quantitySources = $this->verifyQuantitySources($connection);
         if ($positionEnabled !== 1 || $unassigned !== 1 || $snapshotHasPosition !== 1
-            || $bendaharaGrant !== 3 || $adminWhitelist !== 1 || $employeeRole !== 1 || !$quantitySources) {
+            || $bendaharaGrant !== 4 || $adminWhitelist !== 1 || $employeeRole !== 1 || !$quantitySources) {
             throw new RuntimeException('Role, snapshot, atau komponen fixture target gagal diverifikasi.');
         }
 
@@ -1126,18 +1436,25 @@ final class Payroll28BIsolatedSchemaProvisioner
     }
 
     /** @return array<string, string> */
-    private function childEnvironment(string $target): array
+    private function childEnvironment(string $target, bool $preserveCiMigrationHost = false): array
     {
         $environment = getenv();
         if (!is_array($environment)) {
             $environment = [];
         }
+        $useCiMigrationHost = $preserveCiMigrationHost
+            && $this->ciMode
+            && getenv('GITHUB_ACTIONS') === 'true'
+            && getenv('PAYROLL_UAT_CI') === '1';
         foreach (array_keys($environment) as $key) {
             if (str_starts_with(strtoupper((string) $key), 'PAYROLL_UAT_')) {
                 unset($environment[$key]);
             }
         }
         $environment['DB_NAME'] = $target;
+        if ($useCiMigrationHost) {
+            $environment['PAYROLL_UAT_CI'] = '1';
+        }
 
         return $environment;
     }
@@ -1218,6 +1535,12 @@ final class Payroll28BIsolatedSchemaProvisioner
         if (strcasecmp($credentials['admin_login'], $credentials['bendahara_login']) === 0) {
             throw new RuntimeException('Identitas Admin dan Bendahara harus berbeda.');
         }
+        if ($this->ciMode) {
+            $employeePassword = $credentials['employee_password'] ?? null;
+            if (!is_string($employeePassword) || strlen($employeePassword) < 32 || preg_match('/[\r\n\0]/', $employeePassword) === 1) {
+                throw new RuntimeException('Kredensial employee sintetis CI belum dibuat dengan format yang aman.');
+            }
+        }
     }
 
     private function targetConnection(string $target): PDO
@@ -1272,5 +1595,61 @@ final class Payroll28BIsolatedSchemaProvisioner
         $statement->execute($parameters);
         $row = $statement->fetch(PDO::FETCH_ASSOC);
         return is_array($row) ? $row : null;
+    }
+}
+
+final class Payroll28BMigrationFailureSummary
+{
+    public static function fromProcessOutput(string $stdout, string $stderr, int $exitCode): string
+    {
+        $output = $stdout . "\n" . $stderr;
+        $summary = ['exit_code=' . $exitCode];
+
+        $lastMigrationVersion = null;
+        $lastMigrationPhase = null;
+        foreach (preg_split('/\\R/', $output) ?: [] as $line) {
+            if (preg_match('/==\\s*(\\d{14})\\s+[A-Za-z0-9_]+:\\s*migrating/i', $line, $match) === 1) {
+                $lastMigrationVersion = $match[1];
+                $lastMigrationPhase = null;
+            }
+            if (preg_match('/\\[DEBUG-payroll-2501\\] phase=(permission_upsert|role_seed|role_validation|cooperative_grants|manager_grant)\\b/', $line, $match) === 1) {
+                $lastMigrationPhase = $match[1];
+            }
+        }
+
+        if (preg_match('/SQLSTATE\\[([0-9A-Z]{5})\\]/i', $output, $match) === 1) {
+            $summary[] = 'sqlstate=' . strtoupper($match[1]);
+        }
+        if (preg_match('/SQLSTATE\\[[0-9A-Z]{5}\\]\\s*\\[(\\d{1,6})\\]/i', $output, $match) === 1
+            || preg_match('/SQLSTATE\\[42000\\]:\\s*Syntax error or access violation:\\s*(\\d{4})\\b/i', $output, $match) === 1
+            || preg_match('/SQLSTATE\\[HY000\\]:\\s*General error:\\s*(\\d{4})\\b/i', $output, $match) === 1
+            || preg_match('/SQLSTATE\\[23000\\]:\\s*Integrity constraint violation:\\s*(\\d{4})\\b/i', $output, $match) === 1) {
+            $summary[] = 'driver_code=' . $match[1];
+        }
+        if (preg_match('/Incorrect\\s+(DATE|DATETIME|TIME|TIMESTAMP|DECIMAL|INTEGER|BIGINT|DOUBLE|FLOAT|CHAR|BINARY|ENUM|JSON)\\s+value:/i', $output, $match) === 1) {
+            $summary[] = 'wrong_value_type=' . strtolower($match[1]);
+        }
+        if (preg_match('/\\b(PDOException|mysqli_sql_exception|RuntimeException|TypeError|Error|Exception)\\b/i', $output, $match) === 1) {
+            $summary[] = 'exception=' . $match[1];
+        }
+        if (preg_match('/\\b(?:Error|TypeError):.*?\\s+in\\s+[^:\\r\\n]+:(\\d+)/', $output, $match) === 1) {
+            $summary[] = 'php_error_line=' . $match[1];
+        }
+        if (preg_match_all('~^#\\d+\\s+(\\S+)\\((\\d+)\\):~m', $output, $frames, PREG_SET_ORDER) > 0) {
+            foreach ($frames as $frame) {
+                if (preg_match('~[/\\\\]db[/\\\\]migrations[/\\\\][A-Za-z0-9_-]+\\.php$~i', $frame[1]) === 1) {
+                    $summary[] = 'migration_php_line=' . $frame[2];
+                    break;
+                }
+            }
+        }
+        if ($lastMigrationVersion !== null) {
+            $summary[] = 'migration_version=' . $lastMigrationVersion;
+        }
+        if ($lastMigrationPhase !== null) {
+            $summary[] = 'migration_phase=' . $lastMigrationPhase;
+        }
+
+        return implode(', ', $summary);
     }
 }

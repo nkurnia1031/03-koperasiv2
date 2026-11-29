@@ -189,7 +189,7 @@ final class EmployeePrivacyServiceTest extends TestCase
         self::assertStringContainsString("s.status='final'", $connection->queries[0]['sql']);
         self::assertStringContainsString('e.idAnggota=?', $connection->queries[0]['sql']);
         self::assertSame([7], $connection->queries[0]['parameters']);
-        self::assertStringContainsString("period.status='finalized'", $connection->queries[1]['sql']);
+        self::assertStringContainsString('JOIN hr_payroll_finalizations f ON f.id=s.finalization_id AND f.period_id=s.period_id', $connection->queries[1]['sql']);
         self::assertStringContainsString('e.idAnggota=? AND s.period_id=?', $connection->queries[1]['sql']);
         self::assertSame([7, 202610], $connection->queries[1]['parameters']);
     }

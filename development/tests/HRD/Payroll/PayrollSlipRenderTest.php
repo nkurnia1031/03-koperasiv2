@@ -38,6 +38,7 @@ final class PayrollSlipRenderTest extends TestCase
         $blade = new BladeOne(dirname(__DIR__, 4) . DIRECTORY_SEPARATOR . 'views', $this->cacheDirectory, BladeOne::MODE_DEBUG);
         $html = $blade->run('Pages.HRD.Payroll.MySlip', [
             'slip' => (object) [
+                'id' => 17,
                 'period_code' => 'PAY-2026-08',
                 'start_date' => '2026-08-01',
                 'end_date' => '2026-08-31',
@@ -62,6 +63,13 @@ final class PayrollSlipRenderTest extends TestCase
                     'source_summary' => [],
                 ]],
                 'employer_contributions' => [],
+                'formula_trace' => [[
+                    'component_code' => 'base_salary',
+                    'component_name' => 'Gaji Pokok',
+                    'formula_expression' => 'Rp 2.000.000,00 × 9.600 / 9.600 menit = Rp 2.000.000,00',
+                    'amount' => 2000000,
+                    'source_summary' => ['code' => 'paid_minutes', 'status' => 'valid'],
+                ]],
             ],
             'navigation' => [],
             'activeRoute' => 'HRD-Payroll-My-Slips',
@@ -75,5 +83,8 @@ final class PayrollSlipRenderTest extends TestCase
         self::assertStringContainsString('Versi katalog v7', $html);
         self::assertStringContainsString('efektif 2026-08-01', $html);
         self::assertStringContainsString('Assignment efektif 2026-08-01 dan seterusnya', $html);
+        self::assertStringContainsString('Pendapatan karyawan', $html);
+        self::assertStringContainsString('Jejak formula snapshot', $html);
+        self::assertStringContainsString('paid_minutes', $html);
     }
 }

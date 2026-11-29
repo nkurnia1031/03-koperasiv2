@@ -40,9 +40,22 @@ final class PayrollAdjustmentRepository
         return $this->first($this->connection->run($sql, $employeeId, $periodId, $reference));
     }
 
+    public function activeWorkTimeCorrectionForDate(int $periodId, int $employeeId, string $workDate, bool $lock = false): ?object
+    {
+        $sql = "SELECT id,status,version FROM hr_payroll_adjustments
+                WHERE period_id=? AND employee_id=? AND adjustment_type='paid_minutes_delta'
+                  AND work_date=? AND status IN ('proposed','accepted')
+                ORDER BY id DESC LIMIT 1";
+        if ($lock) {
+            $sql .= ' FOR UPDATE';
+        }
+
+        return $this->first($this->connection->run($sql, $periodId, $employeeId, $workDate));
+    }
+
     public function period(int $id, bool $lock = false): ?object
     {
-        $sql = 'SELECT id,code,status,version,payment_date FROM hr_payroll_periods WHERE id=? LIMIT 1';
+        $sql = 'SELECT id,code,status,version,payment_date,start_date,end_date,attendance_cutoff FROM hr_payroll_periods WHERE id=? LIMIT 1';
         if ($lock) {
             $sql .= ' FOR UPDATE';
         }
@@ -220,6 +233,9 @@ final class PayrollAdjustmentRepository
                 $input['paid_minutes'] = (int) ($payload['paid_minutes'] ?? 0);
                 $input['paid_minutes_target'] = (int) ($payload['paid_minutes_target'] ?? 9600);
                 $input['paid_time_sources'] = $payload['paid_time_sources'] ?? [];
+                $input['quantity_sources'] = is_array($payload['quantity_sources'] ?? null)
+                    ? $payload['quantity_sources']
+                    : [];
             }
             if ($source === 'paid_time' && !isset($input['paid_minutes'])) {
                 $input['paid_minutes'] = (int) ($payload['paid_minutes'] ?? 0);
@@ -294,12 +310,51 @@ final class PayrollAdjustmentRepository
         }
     }
 
+    public function blockingApprovalForPeriod(int $periodId): ?object
+    {
+        try {
+            return $this->first($this->connection->run(
+                'SELECT r.id, r.status
+                 FROM hr_approval_requests r
+                 WHERE r.entity_type=? AND r.entity_id=? AND r.status IN (?, ?, ?)
+                   AND (r.status<>? OR NOT EXISTS (
+                       SELECT 1 FROM hr_payroll_finalizations f WHERE f.approval_request_id=r.id
+                   ))
+                 ORDER BY r.id DESC LIMIT 1',
+                'payroll_period',
+                $periodId,
+                'submitted',
+                'in_progress',
+                'approved',
+                'approved'
+            ));
+        } catch (\Throwable $exception) {
+            if ($this->isMissingLedgerSchema($exception)) {
+                return null;
+            }
+            throw $exception;
+        }
+    }
+
     public function finalizationForPeriod(int $periodId): ?object
     {
         return $this->first($this->connection->run(
-            'SELECT * FROM hr_payroll_finalizations WHERE period_id=? ORDER BY id DESC LIMIT 1',
+            'SELECT * FROM hr_payroll_finalizations WHERE period_id=? ORDER BY COALESCE(revision_no,0) DESC,id DESC LIMIT 1',
             $periodId
         ));
+    }
+
+    public function hasFinalizedSlipForPayroll(int $periodId, int $employeeId, int $payrollId): bool
+    {
+        return $this->first($this->connection->run(
+            "SELECT s.id FROM hr_payroll_slips s
+             JOIN hr_payroll_finalizations f ON f.id=s.finalization_id AND f.period_id=s.period_id
+             WHERE s.period_id=? AND s.employee_id=? AND s.payroll_id=? AND s.status='final'
+             LIMIT 1 FOR UPDATE",
+            $periodId,
+            $employeeId,
+            $payrollId
+        )) !== null;
     }
 
     /** @return list<object> */
@@ -307,8 +362,9 @@ final class PayrollAdjustmentRepository
     {
         if ($employeeId === null) {
             return $this->connection->run(
-                'SELECT s.*, a.nama employee_name, e.employee_number
+                'SELECT s.*, f.revision_no final_revision, a.nama employee_name, e.employee_number
                  FROM hr_payroll_slips s
+                 JOIN hr_payroll_finalizations f ON f.id=s.finalization_id AND f.period_id=s.period_id
                  JOIN hr_employees e ON e.id=s.employee_id
                  LEFT JOIN anggota a ON a.idAnggota=e.idAnggota
                  WHERE s.period_id=? ORDER BY employee_name, s.employee_id',
@@ -317,8 +373,9 @@ final class PayrollAdjustmentRepository
         }
 
         return $this->connection->run(
-            'SELECT s.*, a.nama employee_name, e.employee_number
+            'SELECT s.*, f.revision_no final_revision, a.nama employee_name, e.employee_number
              FROM hr_payroll_slips s
+             JOIN hr_payroll_finalizations f ON f.id=s.finalization_id AND f.period_id=s.period_id
              JOIN hr_employees e ON e.id=s.employee_id
              LEFT JOIN anggota a ON a.idAnggota=e.idAnggota
              WHERE s.period_id=? AND s.employee_id=? ORDER BY s.id',

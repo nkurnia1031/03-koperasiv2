@@ -17,12 +17,29 @@ Issue #11 is the first pending payroll checklist. Reuse the valid October 14 evi
 start with the first `NOT_RUN` step. Do not rerun earlier Admin CRUD or migration checks unless
 one of their inputs or source files changed. Keep execution serial and scoped to this checklist.
 
+### GitHub Actions fixture update — 2026-11-26
+
+The disposable Actions fixture creates fresh synthetic Admin, Bendahara, and employee identities
+with random one-run passwords. The trusted fixture grant assigns the Bendahara role and payroll
+component permissions. Ticket #33 currently provisions these identities; generating browser
+session states and running this UAT remain #11 work. This supersedes the older requirement to reuse
+the pre-existing local `UAT-BENDAHARA` credential for the CI path. The local path below remains
+historical guidance and is not the payroll CI acceptance runner. Passwords and session state stay
+in the ephemeral runner and are never stored in this work order.
+
 The suite was prepared without opening the application, calculating payroll, or writing to a
 database. A Playwright `--list` check found twenty-one listed entries: seven scenarios across the
 desktop, tablet, and mobile projects. Loading/empty/error states, protected-default, invalid-form,
 Bendahara CRUD, and payroll mutation scenarios run only in `desktop-chrome`; their other project
 entries are skipped. The state test stubs only the overview response to verify deterministic UI
 feedback. This is test discovery evidence, not UAT acceptance.
+
+The `payroll-uat` job in `.github/workflows/quality.yml` provisions the fixture first, then starts
+the guarded PHP app, creates separate Admin/Bendahara/employee-denied states, and invokes
+`npm run uat:playwright -- --grep=@28b`. It uses the dedicated UAT config and bundled Chromium.
+Screenshot, video, trace, and artifact uploads are disabled; the job removes the exact generated
+session files and UAT reports even when a step fails. This setup has not been run yet; the final
+Actions result is pending.
 
 ## Evidence still valid from the October 14 handoff
 
