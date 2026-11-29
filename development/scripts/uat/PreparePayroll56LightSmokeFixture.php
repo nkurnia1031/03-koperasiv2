@@ -57,6 +57,9 @@ try {
         $values = preparePayroll56Fixture($connection, $periodId, $employeeId, $failurePhase);
         $failurePhase = 'write_synthetic_fixture';
         mergePayrollUatFixtureFile($values, $root);
+    } elseif ($operation === 'verify-release-gate') {
+        $failurePhase = 'verify_release_gate';
+        verifyPayroll56ReleaseGate($connection, $periodId);
     } else {
         $failurePhase = 'verify_payroll_journey';
         verifyPayroll56Fixture($connection, $fixture, $periodId, $employeeId);
@@ -70,14 +73,14 @@ try {
     exit(1);
 }
 
-/** @param list<string> $arguments */
+/** @param list<string> $arguments @return 'prepare'|'verify'|'verify-release-gate' */
 function payroll56Operation(array $arguments): string
 {
     if (count($arguments) !== 2 || !str_starts_with($arguments[1], '--operation=')) {
         throw new InvalidArgumentException('Invalid payroll smoke fixture operation.');
     }
     $operation = substr($arguments[1], strlen('--operation='));
-    if (!in_array($operation, ['prepare', 'verify'], true)) {
+    if (!in_array($operation, ['prepare', 'verify', 'verify-release-gate'], true)) {
         throw new InvalidArgumentException('Unsupported payroll smoke fixture operation.');
     }
 
@@ -464,6 +467,29 @@ function payroll56EnsureAnnualLeaveType(PDO $connection): array
     return $annualType;
 }
 
+function verifyPayroll56ReleaseGate(PDO $connection, int $periodId): void
+{
+    $period = payroll56OneRow($connection, 'SELECT status,policy_id FROM hr_payroll_periods WHERE id=? LIMIT 1', [$periodId]);
+    if ($period === null || (string) $period['status'] !== 'draft') {
+        throw new RuntimeException('The release gate UAT unexpectedly modified the synthetic payroll period.');
+    }
+
+    payroll56AssertPolicyFailClosed($connection, (int) $period['policy_id']);
+    payroll56AssertSyntheticReleaseGateActive($connection);
+}
+
+function payroll56AssertPolicyFailClosed(PDO $connection, int $policyId): void
+{
+    $policy = payroll56OneRow($connection, 'SELECT config FROM hr_payroll_policies WHERE id=? LIMIT 1', [$policyId]);
+    if ($policy === null) {
+        throw new RuntimeException('The synthetic payroll policy is unavailable.');
+    }
+    $policyConfig = json_decode((string) ($policy['config'] ?? '{}'), true);
+    if (!is_array($policyConfig) || !empty($policyConfig['finalization_enabled']) || !empty($policyConfig['production_enabled'])) {
+        throw new RuntimeException('The smoke journey changed policy flags instead of using the synthetic release gate.');
+    }
+}
+
 /** @param array<string,scalar|null> $fixture */
 function verifyPayroll56Fixture(PDO $connection, array $fixture, int $periodId, int $employeeId): void
 {
@@ -478,11 +504,7 @@ function verifyPayroll56Fixture(PDO $connection, array $fixture, int $periodId, 
     if ($period === null || (string) $period['status'] !== 'finalized' || (int) $period['active_calculation_run_id'] < 1) {
         throw new RuntimeException('The synthetic payroll period is not finalized from a calculation run.');
     }
-    $policy = payroll56OneRow($connection, 'SELECT config FROM hr_payroll_policies WHERE id=? LIMIT 1', [(int) $period['policy_id']]);
-    $policyConfig = json_decode((string) ($policy['config'] ?? '{}'), true);
-    if (!is_array($policyConfig) || !empty($policyConfig['finalization_enabled']) || !empty($policyConfig['production_enabled'])) {
-        throw new RuntimeException('The smoke journey changed policy flags instead of using the synthetic release gate.');
-    }
+    payroll56AssertPolicyFailClosed($connection, (int) $period['policy_id']);
     payroll56AssertSyntheticReleaseGateActive($connection);
     $finalizations = $connection->prepare('SELECT id,approval_request_id FROM hr_payroll_finalizations WHERE period_id=? AND calculation_run_id=? ORDER BY id');
     $finalizations->execute([$periodId, (int) $period['active_calculation_run_id']]);
