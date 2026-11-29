@@ -536,7 +536,7 @@ jobs:
           LOCALAPPDATA: ${{ runner.temp }}
 
       - name: Run payroll release gate MySQL integration contracts
-        run: DB_NAME="$PAYROLL_UAT_TARGET_SCHEMA" php -d display_errors=0 -d log_errors=0 vendor/bin/phpunit --bootstrap tests/bootstrap.payroll-release-ci.php --fail-on-warning --fail-on-deprecation tests/HRD/Integration/PayrollReleaseGateDatabaseIntegrationTest.php
+        run: DB_NAME="$PAYROLL_UAT_TARGET_SCHEMA" php -d display_errors=0 -d log_errors=0 ../vendor/bin/phpunit --bootstrap tests/bootstrap.payroll-release-ci.php --fail-on-warning --fail-on-deprecation tests/HRD/Integration/PayrollReleaseGateDatabaseIntegrationTest.php
 
       - name: Start the guarded payroll release UAT app server
         run: |
