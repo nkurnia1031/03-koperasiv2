@@ -1037,9 +1037,41 @@ PATTERN;
                 (code,name,category,assignment_mode,calculation_basis,type,taxable,include_in_gross_up,is_fixed,default_amount,active,is_system_default,deleted_at,formula_type,quantity_source_code,base_component_code)
              VALUES (?,?,?,?,?,?,?,?,?,0,1,?,NULL,?,?,?)'
         );
+        $insertVersion = $connection->prepare(
+            'INSERT INTO hr_salary_component_changes
+                (proposal_type,component_id,component_code,employee_id,version_no,effective_from,before_payload,payload,source_proposal_id,status,requested_by,workflow_request_id,idempotency_key,idempotency_hash,decided_by,decided_at)
+             VALUES (?,?,?,NULL,1,?,NULL,?,NULL,?,0,NULL,NULL,NULL,0,?)'
+        );
         foreach ($components as [$code, $name, $category, $assignmentMode, $basis, $type, $taxable, $fixed, $formula, $quantitySource, $baseCode]) {
             $isSystemDefault = in_array($code, Payroll28BProvisioningPolicy::requiredPayrollComponents(), true) ? 1 : 0;
             $insert->execute([$code, $name, $category, $assignmentMode, $basis, $type, $taxable, 0, $fixed, $isSystemDefault, $formula, $quantitySource, $baseCode]);
+            $componentId = (int) $connection->lastInsertId();
+            $versionPayload = json_encode([
+                'code' => $code,
+                'name' => $name,
+                'category' => $category,
+                'assignment_mode' => $assignmentMode,
+                'calculation_basis' => $basis,
+                'type' => $type,
+                'taxable' => $taxable,
+                'include_in_gross_up' => 0,
+                'is_fixed' => $fixed,
+                'default_amount' => '0.00',
+                'active' => 1,
+                'deleted_at' => null,
+                'formula_type' => $formula,
+                'quantity_source_code' => $quantitySource,
+                'base_component_code' => $baseCode,
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+            $insertVersion->execute([
+                'catalog_version',
+                $componentId,
+                $code,
+                '1900-01-01',
+                $versionPayload,
+                'approved',
+                '1900-01-01 00:00:00',
+            ]);
         }
     }
 
@@ -1333,9 +1365,13 @@ PATTERN;
             "SELECT COUNT(*) FROM hr_account_roles ar JOIN hr_roles r ON r.id=ar.role_id
              JOIN anggota a ON a.idAnggota=ar.idAnggota WHERE r.code='employee' AND a.nomorPekerja='UAT-EMP-EMPLOYEE'"
         )->fetchColumn();
+        $catalogVersions = (int) $connection->query(
+            "SELECT COUNT(DISTINCT component_id) FROM hr_salary_component_changes
+             WHERE proposal_type='catalog_version' AND status='approved' AND effective_from='1900-01-01'"
+        )->fetchColumn();
         $quantitySources = $this->verifyQuantitySources($connection);
         if ($positionEnabled !== 1 || $unassigned !== 1 || $snapshotHasPosition !== 1
-            || $bendaharaGrant !== 4 || $adminWhitelist !== 1 || $employeeRole !== 1 || !$quantitySources) {
+            || $bendaharaGrant !== 4 || $adminWhitelist !== 1 || $employeeRole !== 1 || $catalogVersions !== 5 || !$quantitySources) {
             throw new RuntimeException('Role, snapshot, atau komponen fixture target gagal diverifikasi.');
         }
 
@@ -1350,9 +1386,10 @@ PATTERN;
         $allowed = [
             'phinxlog', 'hr_roles', 'hr_permissions', 'hr_role_permissions', 'anggota', 'verifikasi',
             'hr_account_roles', 'hr_superadmin_whitelist', 'hr_employees', 'hr_salary_components',
-            'hr_salary_component_global_statuses', 'hr_employee_compensations', 'hr_payroll_policies',
-            'hr_payroll_periods', 'hr_payrolls', 'hr_payroll_input_snapshots', 'hr_attendances',
-            'hr_attendance_reviews', 'hr_overtime_requests', 'hr_overtime_calculations', 'hr_uat_fixture_markers',
+            'hr_salary_component_changes', 'hr_salary_component_global_statuses', 'hr_employee_compensations',
+            'hr_payroll_policies', 'hr_payroll_periods', 'hr_payrolls', 'hr_payroll_input_snapshots',
+            'hr_attendances', 'hr_attendance_reviews', 'hr_overtime_requests', 'hr_overtime_calculations',
+            'hr_uat_fixture_markers',
         ];
         foreach ($this->sourceMetadata()['tables'] as $table) {
             if (in_array($table, $allowed, true)) {
