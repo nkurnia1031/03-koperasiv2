@@ -218,6 +218,7 @@ test.describe('Payroll component checklist 28B @28b', () => {
       await expect(detailButton).toHaveAttribute('aria-expanded', 'true');
       const detail = await locatorByAttribute(page, '.kj-overview-detail-content:visible', 'id', targetId);
       await expect(detail).toBeVisible();
+      await expect(detail).toHaveAttribute('data-loaded', '1');
       return detail;
     });
   }
