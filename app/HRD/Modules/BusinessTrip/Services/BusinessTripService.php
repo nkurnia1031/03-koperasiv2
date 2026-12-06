@@ -81,6 +81,7 @@ final class BusinessTripService
             'employee' => $this->repository->employeeById((int) $trip->employee_id),
             'routes' => $this->repository->routes($tripId),
             'settlement' => $settlement,
+            'reimbursementPayment' => $this->repository->reimbursementPayment($tripId),
             'expenses' => $settlement ? $this->repository->expenses((int) $settlement->id) : [],
             'documents' => $this->repository->documents($tripId),
             'costPlans' => $this->repository->costPlans($tripId),

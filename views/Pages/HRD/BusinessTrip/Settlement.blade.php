@@ -3,6 +3,10 @@
     $trip = $detail['trip'] ?? null;
     $employee = $detail['employee'] ?? null;
     $settlement = $detail['settlement'] ?? null;
+    $reimbursementPayment = $detail['reimbursementPayment'] ?? null;
+    $canViewReimbursementPayment = !empty($canViewReimbursementPayment);
+    $canRecordReimbursementPayment = !empty($canRecordReimbursementPayment);
+    $reimbursementStatus = (string) ($reimbursementPayment->payment_status ?? 'unpaid');
     $expenses = $detail['expenses'] ?? [];
     $defaults = $detail['defaults'] ?? [];
     $documents = $detail['documents'] ?? [];
@@ -31,6 +35,7 @@
     $advanceAmount = (float) ($settlement->advance_amount ?? $trip->advance_amount ?? 0);
     $payable = (float) ($settlement->payable_to_employee ?? max(0, $settlementTotal - $advanceAmount));
     $refundable = (float) ($settlement->refundable_by_employee ?? max(0, $advanceAmount - $settlementTotal));
+    $canPayManualReimbursement = $isManagement && $canRecordReimbursementPayment && $settlementStatus === 'verified' && $payable > 0 && $reimbursementStatus !== 'paid';
 @endphp
 @extends('Layout.html')
 
@@ -65,9 +70,73 @@
         <div id="businessTripSettlementMessage" class="alert d-none bt-message" role="status"></div>
 
         <section class="bt-panel mb-3" id="settlementMetrics">
-            <div class="bt-panel-header"><div><h3>Ringkasan pembayaran</h3><p>Nominal dihitung dari expense yang tersimpan dan uang muka perjalanan.</p></div><span class="bt-status bt-status-{{ $statusTone }}">{{ $settlementLabel }}</span></div>
+            <div class="bt-panel-header"><div><h3>Ringkasan pembayaran</h3><p>Nominal dihitung dari expense yang tersimpan dan uang muka perjalanan. Reimbursement dinas dibayarkan terpisah dari slip payroll.</p></div><span class="bt-status bt-status-{{ $statusTone }}">{{ $settlementLabel }}</span></div>
             <div class="bt-panel-body"><div class="bt-metric-grid"><div class="bt-metric"><small>Total expense</small><strong>{{ $moneyLabel($settlementTotal) }}</strong></div><div class="bt-metric"><small>Uang muka</small><strong>{{ $moneyLabel($advanceAmount) }}</strong></div><div class="bt-metric"><small>{{ $payable > 0 ? 'Dibayar ke karyawan' : 'Dikembalikan ke kantor' }}</small><strong>{{ $moneyLabel($payable > 0 ? $payable : $refundable) }}</strong></div></div></div>
         </section>
+
+        @if($settlementStatus === 'verified' && $payable > 0)
+        <section class="bt-panel mb-3" id="tripReimbursementPaymentPanel">
+            <div class="bt-panel-header">
+                <div>
+                    <h3>Pembayaran Manual Reimbursement Dinas</h3>
+                    <p>Dicatat terpisah dari slip gaji (payroll) oleh Admin HRD atau Bendahara.</p>
+                </div>
+                <span class="bt-status {{ $reimbursementStatus === 'paid' ? 'bt-status-success' : 'bt-status-warning' }}">{{ $reimbursementStatus === 'paid' ? 'Sudah dibayar' : 'Belum dibayar' }}</span>
+            </div>
+            <div class="bt-panel-body">
+                @if($reimbursementStatus === 'paid' && $reimbursementPayment)
+                    <div class="bt-metric-grid mb-2">
+                        <div class="bt-metric"><small>Nominal dibayar</small><strong>{{ $moneyLabel($reimbursementPayment->paid_amount) }}</strong></div>
+                        <div class="bt-metric"><small>Tanggal bayar aktual</small><strong>{{ $dateLabel($reimbursementPayment->paid_date) }}</strong></div>
+                        <div class="bt-metric"><small>Referensi transaksi</small><strong>{{ $reimbursementPayment->transaction_reference }}</strong></div>
+                    </div>
+                    <div class="small text-muted">
+                        Dicatat oleh {{ $reimbursementPayment->paid_by_name ?? ('#' . (int) ($reimbursementPayment->paid_by ?? 0)) }} pada {{ $reimbursementPayment->paid_at ?? '-' }}.
+                        @if(!empty($reimbursementPayment->note))
+                            Catatan: {{ $reimbursementPayment->note }}
+                        @endif
+                    </div>
+                    @if($isManagement && $canViewReimbursementPayment && !empty($reimbursementPayment->proof_mime_type))
+                        <div class="mt-2">
+                            <a class="btn btn-sm btn-outline-secondary" href="HRD-BusinessTrip-Reimbursement-Proof?trip_id={{ $tripId }}" target="_blank" rel="noopener">Lihat bukti pembayaran</a>
+                        </div>
+                    @endif
+                @elseif($canPayManualReimbursement)
+                    <form id="settlementReimbursementPayForm" enctype="multipart/form-data" novalidate>
+                        <input type="hidden" name="_hrd_csrf" value="{{ $csrf }}">
+                        <input type="hidden" name="trip_id" value="{{ $tripId }}">
+                        <div class="form-row">
+                            <div class="form-group col-md-4">
+                                <label for="settlementPaidAmount">Nominal dibayar (Rp)</label>
+                                <input type="number" class="form-control" id="settlementPaidAmount" name="paid_amount" step="0.01" value="{{ number_format($payable, 2, '.', '') }}" required readonly>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label for="settlementPaidDate">Tanggal pembayaran aktual</label>
+                                <input type="date" class="form-control" id="settlementPaidDate" name="paid_date" value="{{ date('Y-m-d') }}" required>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label for="settlementPaidRef">Referensi transaksi</label>
+                                <input type="text" class="form-control" id="settlementPaidRef" name="transaction_reference" maxlength="120" required placeholder="No. transfer / kuitansi">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label for="settlementPaidProof">Bukti pembayaran (PDF / JPG / PNG)</label>
+                                <input type="file" class="form-control-file" id="settlementPaidProof" name="proof" accept=".pdf,.jpg,.jpeg,.png" required>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="settlementPaidNote">Catatan (opsional)</label>
+                                <input type="text" class="form-control" id="settlementPaidNote" name="note" maxlength="2000" placeholder="Keterangan tambahan">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-info btn-sm">Catat pembayaran reimbursement</button>
+                    </form>
+                @else
+                    <div class="alert alert-light mb-0">Menunggu pencatatan pembayaran manual reimbursement dinas oleh Admin HRD atau Bendahara.</div>
+                @endif
+            </div>
+        </section>
+        @endif
 
         <div class="bt-content-grid" id="settlementWorkspace">
             <div>
@@ -293,7 +362,7 @@
         }
     }
     document.addEventListener('submit', async event => {
-        const form = event.target.closest('#settlementForm, #settlementEditForm, #settlementDecisionForm, #settlementCommentForm');
+        const form = event.target.closest('#settlementForm, #settlementEditForm, #settlementDecisionForm, #settlementCommentForm, #settlementReimbursementPayForm');
         if (!form) return;
         event.preventDefault();
         if (!form.checkValidity()) { form.classList.add('was-validated'); return; }
@@ -317,11 +386,19 @@
                 values.set('status', form.querySelector('[name="status"]').value);
                 url = 'HRD-BusinessTrip-Verification-Verify';
                 successMessage = 'Keputusan settlement tersimpan di comment history.';
+            } else if (form.id === 'settlementReimbursementPayForm') {
+                url = 'HRD-BusinessTrip-Reimbursement-Pay';
+                successMessage = 'Pembayaran manual reimbursement dinas berhasil dicatat.';
             } else {
                 url = @json($isManagement) ? 'HRD-BusinessTrip-Comment' : 'HRD-BusinessTrip-Self-Comment';
                 successMessage = 'Komentar berhasil disimpan di comment history.';
             }
             const result = await send(url, {method: 'POST', body: values, headers: {Accept: 'application/json'}});
+            if (form.id === 'settlementReimbursementPayForm') {
+                show('success', result.message || successMessage);
+                window.setTimeout(() => window.location.reload(), 600);
+                return;
+            }
             await refreshSettlement(result.message || successMessage, form.id === 'settlementCommentForm');
         } catch (error) {
             show('danger', error.message);

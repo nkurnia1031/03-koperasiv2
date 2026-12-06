@@ -8,7 +8,6 @@ use app\HRD\Modules\Payroll\Components\SalaryComponentFormulaCatalog;
 use app\HRD\Contracts\HrConflictException;
 use app\HRD\Contracts\HrAuthorizationException;
 use app\HRD\Contracts\HrValidationException;
-use app\HRD\Modules\BusinessTrip\Services\PayrollClaimService;
 use app\HRD\Modules\Payroll\Repositories\PayrollAdjustmentRepository;
 use app\HRD\Modules\Payroll\Repositories\PayrollRepository;
 use app\HRD\Modules\Payroll\Tax\Repositories\TaxBracketRepository;
@@ -174,10 +173,8 @@ final class PayrollService
         if (!empty($policy['pph21']['enabled']) && ($policy['pph21']['method'] ?? 'ter_monthly') === 'ter_monthly' && substr((string) $period->start_date, 5, 2) === '12') {
             throw new HrConflictException('Payroll Desember memerlukan rekonsiliasi PPh21 tahunan Pasal 17 sebelum dapat dihitung.');
         }
-        $tripClaims = new PayrollClaimService($this->connection);
         $dailyMinutes = (int) ($policy['work_schedule']['daily_minutes'] ?? PaidMinutesResolver::DAILY_MINUTES);
         $monthlyMinutes = (int) ($policy['work_schedule']['monthly_minutes'] ?? PaidMinutesResolver::MONTHLY_MINUTES);
-        $tripClaimsForPeriod = $tripClaims->getVerifiedForPayroll((string) $period->start_date, (string) $period->end_date, (string) $period->attendance_cutoff);
         $count = 0;
         $calculator = $this->calculator ?? new PayrollCalculator(new Pph21TerCalculator(new TaxBracketRepository($this->connection)));
         $adjustmentRepository = new PayrollAdjustmentRepository($this->connection);
@@ -187,7 +184,7 @@ final class PayrollService
             new ValidatedAttendanceDaysProvider($this->connection),
             new ApprovedOvertimeHoursPreviousMonthProvider($this->connection),
         ]);
-        $runResult = $this->transactions->run(function () use ($period, $periodId, $actorId, $expectedRevision, $requestedLateIds, $policy, &$count, $quantitySources, $tripClaimsForPeriod, $calculator, $adjustmentRepository, $adjustmentProjection): array {
+        $runResult = $this->transactions->run(function () use ($period, $periodId, $actorId, $expectedRevision, $requestedLateIds, $policy, &$count, $quantitySources, $calculator, $adjustmentRepository, $adjustmentProjection): array {
             $lockedPeriod = $this->repository->period($periodId, true);
             if ($lockedPeriod === null || (int) $lockedPeriod->version !== (int) $period->version) {
                 throw new HrConflictException('Periode payroll berubah saat kalkulasi dimulai. Muat ulang lalu coba lagi.');
@@ -320,25 +317,6 @@ final class PayrollService
                         static fn (array $detail): bool => ($detail['source'] ?? '') !== 'payroll_gross_up'
                     ));
                 }
-                $tripClaimsForEmployee = array_values(array_filter($tripClaimsForPeriod, static fn($item): bool => (int) $item->employeeId === (int) $employee->id));
-                $claimEarnings = 0.0;
-                $claimDetails = [];
-                foreach ($tripClaimsForEmployee as $claim) {
-                    $claimEarnings += (float) $claim->payableAmount;
-                    $claimDetails[] = [
-                        'source' => 'trip_verified',
-                        'description' => 'Klaim dinas verified ' . $claim->tripNumber,
-                        'amount' => (float) $claim->payableAmount,
-                        'snapshot' => [
-                            'employeeId' => $claim->employeeId,
-                            'tripId' => $claim->tripId,
-                            'tripNumber' => $claim->tripNumber,
-                            'payableAmount' => $claim->payableAmount,
-                            'postingReference' => $claim->postingReference,
-                            'verifiedAt' => $claim->verifiedAt,
-                        ],
-                    ];
-                }
                 $compensationSnapshot = $resolvedCompensation['snapshot'];
                 $compensationSnapshot['ptkp_status'] = $input['ptkp_status'];
                 $compensationSnapshot['payroll_date'] = $input['payroll_date'];
@@ -359,10 +337,7 @@ final class PayrollService
                     'compensation' => $compensationSnapshot,
                     'policy' => $policy,
                     'quantity_sources' => $input['quantity_sources'],
-                    'trip' => array_map(static fn($claim): array => ['id' => $claim->tripId, 'amount' => $claim->payableAmount], $tripClaimsForEmployee),
                 ], JSON_UNESCAPED_UNICODE));
-                $result['gross'] = round($result['gross'] + $claimEarnings, 2);
-                $result['net'] = round($result['net'] + $claimEarnings, 2);
                 $overtimeSource = $input['quantity_sources']['approved_overtime_hours_previous_month'];
                 $preparedEmployees[] = [
                     'employee' => $employee,
@@ -373,10 +348,7 @@ final class PayrollService
                     'compensation_snapshot_json' => $compensationSnapshotJson,
                     'compensation_source_hash' => $compensationSourceHash,
                     'input_hash' => $hash,
-                    'claim_earnings' => $claimEarnings,
-                    'claim_details' => $claimDetails,
                     'gross_up_details' => $grossUpDetails,
-                    'trip_claims' => $tripClaimsForEmployee,
                     'overtime_source' => $overtimeSource,
                     'paid_time' => $paidTime,
                     'confirmations' => $latestRun === null ? [] : $this->repository->zeroConfirmationsForRun((int) $latestRun->id, (int) $employee->id),
@@ -560,7 +532,7 @@ final class PayrollService
 
     private function allDetails(array $prepared): array
     {
-        return array_merge($prepared['result']['details'], $prepared['claim_details'], $prepared['gross_up_details']);
+        return array_merge($prepared['result']['details'], $prepared['gross_up_details']);
     }
 
     private function insertPayrollProjection(object $period, object $employee, array $prepared, string $status, int $runId, int $revision): int
@@ -642,7 +614,6 @@ final class PayrollService
                 'formula' => array_values(array_filter($prepared['result']['formula_trace'], static fn (array $line): bool => ($line['component_code'] ?? '') === 'overtime_rate')),
             ], JSON_UNESCAPED_UNICODE), (string) $overtimeSource['source_hash']],
             ['paid_time', json_encode($prepared['paid_time'], JSON_UNESCAPED_UNICODE), hash('sha256', json_encode($prepared['paid_time'], JSON_UNESCAPED_UNICODE) ?: '{}')],
-            ['trip_verified', json_encode($prepared['trip_claims'], JSON_UNESCAPED_UNICODE), hash('sha256', json_encode($prepared['trip_claims'], JSON_UNESCAPED_UNICODE) ?: '[]')],
         ];
         foreach ($snapshots as [$source, $payload, $sourceHash]) {
             $this->connection->insert('hr_payroll_input_snapshots', [
