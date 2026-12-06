@@ -391,10 +391,11 @@ function verifyHris75Fixture(PDO $connection, array $fixture, int $periodId, int
         throw new RuntimeException('Finalized run paid_minutes breakdown did not match cross-module sources + #50 correction.');
     }
 
-    // 7. December guard remained intact (zero runs, still draft) and production policy stayed fail-closed!
+    // 7. December guard remained intact (zero runs, zero finalizations, still draft) and production policy stayed fail-closed!
     $december = hris75OneRow($connection, 'SELECT status FROM hr_payroll_periods WHERE id=? LIMIT 1', [$decemberPeriodId]);
     $decemberRuns = (int) $connection->query("SELECT COUNT(*) FROM hr_payroll_calculation_runs WHERE period_id={$decemberPeriodId}")->fetchColumn();
-    if ($december === null || (string) $december['status'] !== 'draft' || $decemberRuns !== 0) {
+    $decemberFinalizations = (int) $connection->query("SELECT COUNT(*) FROM hr_payroll_finalizations WHERE period_id={$decemberPeriodId}")->fetchColumn();
+    if ($december === null || (string) $december['status'] !== 'draft' || $decemberRuns !== 0 || $decemberFinalizations !== 0) {
         throw new RuntimeException('December PPh21 guard failed to keep December period blocked.');
     }
     hris75AssertPolicyFailClosed($connection, (int) $period['policy_id']);

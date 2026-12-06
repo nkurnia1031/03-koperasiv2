@@ -600,15 +600,15 @@ test('HRIS #75 unified cross-module E2E: attendance, paid leave, trip reimbursem
     expect(Number(fin2.data.finalization_id)).toBeGreaterThan(finalizationId1);
 
     // -------------------------------------------------------------------------
-    // 9. December PPh21 Guard (409 Conflict)
+    // 9. December Finalization Guard (Unconditional 409 Conflict)
     // -------------------------------------------------------------------------
     await openHtmlPage(admin.page, baseURL, 'HRD-Payroll');
     const decCsrf = await extractCsrfToken(admin.page);
-    const decPayload = await postJsonForm(admin.context, baseURL, 'HRD-Payroll-Calculate', {
+    const decPayload = await postJsonForm(admin.context, baseURL, 'HRD-Payroll-Finalize', {
       _hrd_csrf: decCsrf,
-      id: String(decemberPeriodId)
+      period_id: String(decemberPeriodId)
     }, 409);
-    expect(String(decPayload.message || '')).toMatch(/Desember|Pasal 17/i);
+    expect(String(decPayload.message || '')).toMatch(/Payroll Desember tetap diblokir/i);
   } finally {
     await Promise.all(contexts.map(context => context.close()));
   }
