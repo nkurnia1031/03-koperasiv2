@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 
 final class PayrollQuantityProvidersTest extends TestCase
 {
-    public function testAttendanceProviderRequiresExplicitAcceptanceAndExcludesNonWorkDates(): void
+    public function testAttendanceProviderTreatsCheckoutAsAutoValidUnlessInvalidatedAndExcludesNonWorkDates(): void
     {
         $connection = new PayrollQuantityProviderFakeConnection([
             (object) ['attendance_id' => 41, 'work_date' => '2026-09-01', 'work_minutes' => 120, 'reviewed_at' => '2026-09-02 10:00:00'],
@@ -31,11 +31,12 @@ final class PayrollQuantityProvidersTest extends TestCase
         self::assertSame([41, 42], $result['source_ids']);
         self::assertSame('2026-09-20 23:59:59', $result['cutoff']);
         self::assertSame('2026-09-20', $result['source_period']['end']);
-        self::assertStringContainsString("r.validity_status='accepted'", $connection->sql);
+        self::assertStringContainsString('LEFT JOIN hr_attendance_reviews r ON r.attendance_id=a.id', $connection->sql);
+        self::assertStringContainsString("COALESCE(r.validity_status,'accepted')='accepted'", $connection->sql);
         self::assertStringContainsString('hr_business_trips', $connection->sql);
         self::assertStringContainsString('hr_leave_days', $connection->sql);
         self::assertStringContainsString('hr_holidays', $connection->sql);
-        self::assertSame([21, '2026-09-01', '2026-09-20', '2026-09-20 23:59:59'], $connection->params);
+        self::assertSame([21, '2026-09-01', '2026-09-20'], $connection->params);
     }
 
     public function testOvertimeProviderUsesApprovedHoursFromPreviousCalendarMonth(): void
