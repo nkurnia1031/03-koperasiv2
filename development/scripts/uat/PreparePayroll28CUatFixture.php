@@ -184,7 +184,7 @@ function preparePayroll28CFixture(PDO $connection, int $periodId, int $employeeI
 
         $history = oneRow(
             $connection,
-            'SELECT f.id finalization_id,s.period_id,s.slip_hash
+            'SELECT f.id finalization_id,s.period_id,s.slip_hash,s.snapshot
              FROM hr_payroll_finalizations f
              JOIN hr_payroll_slips s ON s.finalization_id=f.id
              WHERE s.period_id=? ORDER BY s.id DESC LIMIT 1',
@@ -201,6 +201,7 @@ function preparePayroll28CFixture(PDO $connection, int $periodId, int $employeeI
             'PAYROLL_UAT_28C_BASELINE_PAYLOAD_HASH' => hash('sha256', (string) $baseline['input_payload']),
             'PAYROLL_UAT_28C_HISTORY_FINALIZATION_ID' => (string) $history['finalization_id'],
             'PAYROLL_UAT_28C_HISTORY_SLIP_HASH' => (string) $history['slip_hash'],
+            'PAYROLL_UAT_28C_HISTORY_SNAPSHOT_HASH' => hash('sha256', (string) $history['snapshot']),
         ];
     } catch (Throwable $exception) {
         if ($connection->inTransaction()) {
@@ -725,7 +726,7 @@ function verifyPayroll28CFixture(PDO $connection, int $periodId, int $employeeId
         );
         if ($history === null
             || !hash_equals((string) ($fixtureValues['PAYROLL_UAT_28C_HISTORY_SLIP_HASH'] ?? ''), (string) $history['slip_hash'])
-            || !hash_equals((string) $history['slip_hash'], hash('sha256', (string) $history['snapshot']))
+            || !hash_equals((string) ($fixtureValues['PAYROLL_UAT_28C_HISTORY_SNAPSHOT_HASH'] ?? ''), hash('sha256', (string) $history['snapshot']))
             || (int) $history['finalization_id'] !== positivePayrollUatFixtureId($fixtureValues, 'PAYROLL_UAT_28C_HISTORY_FINALIZATION_ID')) {
             throw new RuntimeException('Slip sintetis historis berubah.');
         }
