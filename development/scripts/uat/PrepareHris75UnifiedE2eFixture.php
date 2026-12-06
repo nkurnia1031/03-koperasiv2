@@ -237,9 +237,9 @@ function prepareHris75Fixture(PDO $connection, int $periodId, int $employeeId, s
 
         $failurePhase = 'seed_december_guard_period';
         $connection->prepare(
-            "INSERT INTO hr_payroll_periods (code,name,start_date,end_date,attendance_cutoff,payment_date,status,policy_id,version,created_by,created_at)
-             VALUES ('PR-2026-12-E2E75','Payroll Desember 2026 (Guard Test)','2026-12-01','2026-12-31','2026-12-31','2027-01-05','draft',?,1,?,CURRENT_TIMESTAMP)"
-        )->execute([(int) $period['policy_id'], (int) $admin['idAnggota']]);
+            "INSERT INTO hr_payroll_periods (code,start_date,end_date,attendance_cutoff,payment_date,status,policy_id,version,created_at)
+             VALUES ('PR-2026-12-E2E75','2026-12-01','2026-12-31','2026-12-31','2027-01-05','draft',?,1,CURRENT_TIMESTAMP)"
+        )->execute([(int) $period['policy_id']]);
         $decemberPeriodId = (int) $connection->lastInsertId();
 
         $failurePhase = 'verify_fail_closed_policy_and_activate_synthetic_gate';
