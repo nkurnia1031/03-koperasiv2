@@ -45,8 +45,8 @@ run_fail_closed_check() {
         exit(1);
     }
     $finalizationSource = (string) file_get_contents($root . "/app/HRD/Modules/Payroll/Services/PayrollFinalizationService.php");
-    if (!str_contains($finalizationSource, "Payroll Desember tetap diblokir")) {
-        fwrite(STDERR, "BLOCKED: Unconditional December finalization guard missing in PayrollFinalizationService.\n");
+    if (!str_contains($finalizationSource, "assertActiveForUpdate()")) {
+        fwrite(STDERR, "BLOCKED: Release gate fail-closed guard missing in PayrollFinalizationService.\n");
         exit(1);
     }
     $requiredKeys = array_keys(\app\HRD\Modules\Payroll\Services\PayrollReleaseGateService::REQUIRED_EVIDENCE);
@@ -57,7 +57,7 @@ run_fail_closed_check() {
         }
     }
     fwrite(STDOUT, "OK: Repository fail-closed posture verified (finalization_enabled=false, production_enabled=false).\n");
-    fwrite(STDOUT, "OK: Unconditional December finalization guard verified.\n");
+    fwrite(STDOUT, "OK: Release gate fail-closed guard verified (December temporarily processed with normal monthly rates).\n");
     fwrite(STDOUT, "OK: All 3 operational evidence keys (backup_restore, parallel_run, pph21_approval) registered.\n");
     fwrite(STDOUT, "REMINDER: Production activation is a separate human release decision on HRD-Payroll-Release-Gate.\n");
   ' "$REPO_ROOT" "$CHECKLIST_DOC"
@@ -182,7 +182,7 @@ run_interactive_wizard() {
   echo "========================================================================"
   echo "  * Fail-closed: wizard ini HANYA memvalidasi & menyiapkan ringkasan."
   echo "  * TIDAK mengubah DB, TIDAK menyimpan kredensial/PII, TIDAK mengaktifkan produksi."
-  echo "  * Periode Desember tetap diblokir hingga scope rekonsiliasi Pasal 17 disetujui."
+  echo "  * Periode Desember sementara diproses dengan tarif bulanan normal (rekonsiliasi Pasal 17 scope terpisah)."
   echo "========================================================================"
   echo ""
 

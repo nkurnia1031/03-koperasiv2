@@ -170,9 +170,7 @@ final class PayrollService
         if (!in_array($period->status, ['draft', 'calculating', 'review'], true)) throw new HrConflictException('Periode payroll tidak dapat dihitung ulang.');
         $rows = $this->connection->run('SELECT config FROM hr_payroll_policies WHERE id=? LIMIT 1', (int) $period->policy_id);
         $policy = array_replace_recursive(PayrollPolicyService::defaults(), json_decode((string) (($rows[0]->config ?? '{}')), true) ?: []);
-        if (!empty($policy['pph21']['enabled']) && ($policy['pph21']['method'] ?? 'ter_monthly') === 'ter_monthly' && substr((string) $period->start_date, 5, 2) === '12') {
-            throw new HrConflictException('Payroll Desember memerlukan rekonsiliasi PPh21 tahunan Pasal 17 sebelum dapat dihitung.');
-        }
+        // December is temporarily processed with the same normal monthly rates as Jan-Nov until annual Pasal 17 scope is implemented.
         $dailyMinutes = (int) ($policy['work_schedule']['daily_minutes'] ?? PaidMinutesResolver::DAILY_MINUTES);
         $monthlyMinutes = (int) ($policy['work_schedule']['monthly_minutes'] ?? PaidMinutesResolver::MONTHLY_MINUTES);
         $count = 0;

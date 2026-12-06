@@ -96,7 +96,7 @@ final class PayrollController extends HrdController
     {
         $status = $this->releaseGate()->activate($this->actorId($session));
 
-        return (new JsonResponder())->success(['status' => $status], 'Gate payroll diaktifkan. Periode Desember tetap diblokir oleh scope rekonsiliasi pajak tahunan.');
+        return (new JsonResponder())->success(['status' => $status], 'Gate payroll diaktifkan. Periode Desember sementara diproses dengan tarif bulanan normal hingga rekonsiliasi pajak tahunan disiapkan.');
     }
     public function CalendarIndex(mixed $request=null,mixed $session=null,mixed $blade=null):\app\HRD\Http\HrdResponse
     {
