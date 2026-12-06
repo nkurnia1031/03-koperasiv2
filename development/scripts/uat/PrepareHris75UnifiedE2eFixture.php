@@ -258,7 +258,7 @@ function prepareHris75Fixture(PDO $connection, int $periodId, int $employeeId, s
         $insertLog->execute([$decemberAttendanceId, 'check_out', '2026-12-01 17:00:00', '2026-12-01 17:00:00', -6.2000000, 106.8166667, 12.50, $empAccountId]);
         $connection->prepare(
             "INSERT INTO hr_overtime_requests (request_number,employee_id,work_date,planned_start,planned_end,actual_minutes,reason,status,submitted_at,approved_at)
-             VALUES ('E2E75-OT-20261110',?,'2026-11-10','17:00:00','18:00:00',60,'Lembur sintetis November untuk periode Desember E2E #75','approved','2026-11-10 16:00:00','2026-11-10 19:00:00')"
+             VALUES ('E2E75-OT-20261110',?,'2026-11-10','2026-11-10 17:00:00','2026-11-10 18:00:00',60,'Lembur sintetis November untuk periode Desember E2E #75','approved','2026-11-10 16:00:00','2026-11-10 19:00:00')"
         )->execute([$employeeId]);
         $novOvertimeId = (int) $connection->lastInsertId();
         $connection->prepare(
