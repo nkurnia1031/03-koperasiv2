@@ -270,10 +270,13 @@ test.describe('Payroll component checklist 28D @28d', () => {
       expect(String(rowForEmployee(afterStaleReview).payroll.input_hash || '')).toBe(initialInputHash);
 
       // 4. Select late-approved overtime source and explicitly recalculate to create revision N+1.
+      await expect(bendahara.page.locator('#adjustmentModal')).toBeHidden();
       const lateCheckbox = bendahara.page.locator(`#lateOvertime${lateOvertimeId}`);
+      const lateLabel = bendahara.page.locator(`label[for="lateOvertime${lateOvertimeId}"]`);
       await expect(lateCheckbox).toBeAttached();
       await expect(lateCheckbox).not.toBeDisabled();
-      await lateCheckbox.check({ force: true });
+      await expect(lateLabel).toBeVisible();
+      await lateLabel.click();
       await expect(lateCheckbox).toBeChecked();
 
       const secondRun = await recalculate(bendahara.page, 'complete');
