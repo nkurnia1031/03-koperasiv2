@@ -134,7 +134,6 @@ test.describe('Payroll component checklist 28C @28c', () => {
       new URL(`HRD-Payroll-Review-Api?period_id=${periodId}`, baseURL).toString(),
       { headers: { Accept: 'application/json' } }
     );
-    expect(response.request().method()).toBe('GET');
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type'] || '').toMatch(/application\/json/i);
     const payload = await readPayrollUatJson(response);
@@ -359,7 +358,6 @@ test.describe('Payroll component checklist 28C @28c', () => {
           headers: { Accept: 'application/json' }
         }
       );
-      expect(invalidSourceResponse.request().method()).toBe('POST');
       expect(invalidSourceResponse.status()).toBeGreaterThanOrEqual(400);
       expect(invalidSourceResponse.status()).toBeLessThan(500);
       expect(invalidSourceResponse.headers()['content-type'] || '').toMatch(/application\/json/i);

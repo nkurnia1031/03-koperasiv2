@@ -175,4 +175,30 @@ final class Payroll28CUatFixtureBootstrapTest extends TestCase
             'hrd.payroll.zero.confirm',
         ], $granted);
     }
+
+    public function testPayrollSlipViewsCompileToValidPhp(): void
+    {
+        $root = dirname(__DIR__, 4);
+        $cacheDir = sys_get_temp_dir() . '/kjppt-blade-compile-' . bin2hex(random_bytes(4));
+        mkdir($cacheDir, 0700, true);
+        try {
+            $blade = new \eftec\bladeone\BladeOne($root . '/views', $cacheDir);
+            foreach (['Slip.blade.php', 'MySlips.blade.php', 'MySlip.blade.php', 'SlipDetails.blade.php'] as $view) {
+                $source = (string) file_get_contents($root . '/views/Pages/HRD/Payroll/' . $view);
+                $compiled = $blade->compileString($source);
+                self::assertStringNotContainsString('@if(', $compiled, $view . ' contains uncompiled @if directive.');
+                $tempPhp = $cacheDir . '/' . $view . '.php';
+                file_put_contents($tempPhp, $compiled);
+                $output = [];
+                $exitCode = 0;
+                exec(escapeshellarg(PHP_BINARY) . ' -l ' . escapeshellarg($tempPhp), $output, $exitCode);
+                self::assertSame(0, $exitCode, $view . ' failed PHP lint: ' . implode("\n", $output));
+            }
+        } finally {
+            foreach (glob($cacheDir . '/*') ?: [] as $file) {
+                @unlink($file);
+            }
+            @rmdir($cacheDir);
+        }
+    }
 }
