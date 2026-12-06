@@ -4,6 +4,8 @@
     $management = $leave_management ?? [];
     $rows = $management['rows'] ?? [];
     $policy = $management['annual_policy'] ?? null;
+    $canManageLeaveTypes = !empty($can_manage_leave_types);
+    $leaveTypes = $leave_types ?? [];
 @endphp
 @extends('Layout.html')
 @section('isi')
@@ -12,6 +14,55 @@
 <div id="leaveManagementMessage" class="alert d-none" role="alert" aria-live="polite"></div>
 
 <div class="card shadow-sm border-0 mb-4"><div class="card-body d-flex flex-wrap justify-content-between align-items-center"><div><strong>Batas cuti tahunan</strong><div class="small text-muted">Berlaku untuk kebijakan baru mulai tanggal yang dipilih.</div></div><form id="annualPolicyForm" class="form-inline mt-3 mt-md-0"><input type="hidden" name="_hrd_csrf" value="{{ $csrf }}"><label class="mr-2" for="annualEntitlement">Hari per tahun</label><input id="annualEntitlement" class="form-control mr-2" type="number" name="entitlement_days" min="0" max="365" step="0.5" value="{{ $policy->entitlement_days ?? 12 }}" required><label class="mr-2" for="annualEffective">Mulai</label><input id="annualEffective" class="form-control mr-2" type="date" name="effective_from" value="{{ $policy->effective_from ?? date('Y-01-01') }}" required><button class="btn btn-outline-info" type="submit">Simpan batas</button></form></div></div>
+
+@if($canManageLeaveTypes)
+<div class="card shadow-sm border-0 mb-4" id="leaveTypesMasterCard">
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center">
+        <div>
+            <strong>Master Jenis Cuti</strong>
+            <div class="small text-muted">Kelola status berbayar (Menit dibayar), potong saldo, kewajiban lampiran, dan status aktif. Semua perubahan dicatat ke audit log.</div>
+        </div>
+        <button type="button" class="btn btn-sm btn-info mt-2 mt-md-0" id="addLeaveTypeButton" data-toggle="modal" data-target="#leaveTypeModal">Tambah jenis cuti</button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 w-100" id="leaveTypesTable">
+            <thead class="thead-light">
+                <tr>
+                    <th>Kode</th>
+                    <th>Nama</th>
+                    <th>Kategori</th>
+                    <th>Kuota Default</th>
+                    <th>Payroll</th>
+                    <th>Potong Saldo</th>
+                    <th>Wajib Lampiran</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+            @forelse($leaveTypes as $lt)
+                <tr data-leave-type-id="{{ (int) $lt['id'] }}">
+                    <td><code>{{ $lt['code'] }}</code></td>
+                    <td>{{ $lt['name'] }}</td>
+                    <td class="text-capitalize">{{ $lt['category'] }}</td>
+                    <td>{{ number_format((float) $lt['default_days'], (float) $lt['default_days'] != floor((float) $lt['default_days']) ? 2 : 0, ',', '.') }} Hari</td>
+                    <td><span class="badge {{ (int) $lt['is_paid'] === 1 ? 'badge-success' : 'badge-secondary' }}">{{ (int) $lt['is_paid'] === 1 ? 'Berbayar' : 'Tidak berbayar' }}</span></td>
+                    <td>{{ (int) $lt['deducts_balance'] === 1 ? 'Ya' : 'Tidak' }}</td>
+                    <td>{{ (int) $lt['requires_attachment'] === 1 ? 'Wajib' : 'Opsional' }}</td>
+                    <td><span class="badge {{ (int) $lt['active'] === 1 ? 'badge-info' : 'badge-light border text-muted' }}">{{ (int) $lt['active'] === 1 ? 'Aktif' : 'Nonaktif' }}</span></td>
+                    <td class="text-nowrap">
+                        <button type="button" class="btn btn-sm btn-outline-info edit-leave-type mr-1" data-type="{{ htmlspecialchars((string) json_encode($lt, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') }}">Edit</button>
+                        <button type="button" class="btn btn-sm {{ (int) $lt['active'] === 1 ? 'btn-outline-secondary' : 'btn-outline-success' }} toggle-leave-type" data-id="{{ (int) $lt['id'] }}" data-next-active="{{ (int) $lt['active'] === 1 ? '0' : '1' }}">{{ (int) $lt['active'] === 1 ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                    </td>
+                </tr>
+            @empty
+                <tr><td colspan="9" class="text-center text-muted py-3">Belum ada master jenis cuti.</td></tr>
+            @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+@endif
 
 <div class="card shadow-sm border-0 mb-4"><div class="card-body"><form id="leaveMonthForm" method="GET" action="" class="form-inline"><label class="mr-2" for="leaveMonth">Bulan pengajuan:</label><input id="leaveMonth" type="month" name="month" value="{{ $management['month'] ?? date('Y-m') }}" class="form-control mr-2" required><button type="submit" class="btn btn-info">Tampilkan</button></form></div></div>
 
@@ -79,6 +130,82 @@
         </div>
     </div>
 </div>
+@if($canManageLeaveTypes)
+<div class="modal fade" id="leaveTypeModal" tabindex="-1" role="dialog" aria-labelledby="leaveTypeModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable" role="document">
+        <form class="modal-content" id="leaveTypeForm" novalidate>
+            <div class="modal-header">
+                <h5 class="modal-title" id="leaveTypeModalTitle">Tambah Jenis Cuti</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="_hrd_csrf" value="{{ $csrf }}">
+                <input type="hidden" name="id" id="leaveTypeId" value="">
+                <div id="leaveTypeFormError" class="alert alert-danger d-none" role="alert"></div>
+                <div class="form-group">
+                    <label for="leaveTypeCode">Kode jenis cuti</label>
+                    <input type="text" class="form-control" id="leaveTypeCode" name="code" pattern="[a-z][a-z0-9_]{1,59}" maxlength="60" required placeholder="misal: paternity">
+                    <small class="form-text text-muted">Huruf kecil, angka, atau garis bawah (diawali huruf, 2-60 karakter).</small>
+                </div>
+                <div class="form-group">
+                    <label for="leaveTypeName">Nama jenis cuti</label>
+                    <input type="text" class="form-control" id="leaveTypeName" name="name" minlength="2" maxlength="120" required placeholder="misal: Cuti Istri Melahirkan">
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label for="leaveTypeCategory">Kategori</label>
+                        <select class="form-control" id="leaveTypeCategory" name="category" required>
+                            <option value="special">Khusus (special)</option>
+                            <option value="annual">Tahunan (annual)</option>
+                            <option value="unpaid">Tanpa upah (unpaid)</option>
+                            <option value="sick">Sakit (sick)</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="leaveTypeDefaultDays">Kuota default (hari)</label>
+                        <input type="number" class="form-control" id="leaveTypeDefaultDays" name="default_days" min="0" max="365" step="0.5" value="0" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="leaveTypeIsPaid">Dampak payroll</label>
+                    <select class="form-control" id="leaveTypeIsPaid" name="is_paid">
+                        <option value="1">Berbayar (menambah Menit dibayar)</option>
+                        <option value="0">Tidak berbayar (0 menit dibayar)</option>
+                    </select>
+                    <small class="form-text text-muted">Cuti berbayar menambah Menit dibayar saat disetujui, namun tidak pernah menjadi Hari hadir valid.</small>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label for="leaveTypeDeductsBalance">Potong saldo cuti</label>
+                        <select class="form-control" id="leaveTypeDeductsBalance" name="deducts_balance">
+                            <option value="0">Tidak memotong saldo</option>
+                            <option value="1">Ya, potong saldo</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="leaveTypeRequiresAttachment">Kewajiban lampiran</label>
+                        <select class="form-control" id="leaveTypeRequiresAttachment" name="requires_attachment">
+                            <option value="0">Opsional</option>
+                            <option value="1">Wajib lampiran</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group mb-0">
+                    <label for="leaveTypeActive">Status awal</label>
+                    <select class="form-control" id="leaveTypeActive" name="active">
+                        <option value="1">Aktif</option>
+                        <option value="0">Nonaktif</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-info" id="leaveTypeSubmitButton">Simpan jenis cuti</button>
+            </div>
+        </form>
+    </div>
+</div>
+@endif
 @endsection
 @section('js')
 <script>
@@ -101,6 +228,76 @@
     document.getElementById('leaveMonthForm').addEventListener('submit',async event=>{event.preventDefault();await loadMonth();});
     document.addEventListener('click',async event=>{const button=event.target.closest('.decide-leave');if(!button)return;const note=noteFor(button.dataset.decision);if(['rejected','returned'].includes(button.dataset.decision)&&!note)return;try{button.disabled=true;await decide(button.dataset.id,button.dataset.type,button.dataset.decision,note);const row=button.closest('tr');KjHrisUi.updateRowStatus(row,button.dataset.decision,button.dataset.decision==='approved'?'Disetujui':'Ditolak',button.dataset.decision==='approved'?'badge-success':'badge-danger');KjHrisUi.finishAction({button,row,hideSiblingActions:true,messageElement:message,message:'Validasi berhasil disimpan.'});}catch(Error){button.disabled=false;show('danger',Error.message);}});
     document.getElementById('bulkLeaveButton').addEventListener('click',async()=>{if(!selected.size){show('warning','Pilih minimal satu pengajuan.');return;}const decision=document.getElementById('bulkLeaveDecision').value,note=noteFor(decision);if(['rejected','returned'].includes(decision)&&!note)return;const groups={leave:[],permission:[]};selected.forEach((type,id)=>{if(groups[type])groups[type].push(id);});try{for(const type of Object.keys(groups)){if(!groups[type].length)continue;const data=new FormData();data.set('_hrd_csrf',csrf);data.set('request_type',type);data.set('decision',decision);if(note!==null)data.set('note',note);groups[type].forEach(id=>data.append('approval_request_ids[]',id));await send('HRD-Leave-Management-Bulk-Decide',{method:'POST',body:data,headers:{Accept:'application/json'}});}selected.clear();sync();show('success','Pengajuan terpilih berhasil divalidasi.');}catch(Error){show('danger',Error.message);}});
+    const leaveTypeForm=document.getElementById('leaveTypeForm'), leaveTypesBody=document.querySelector('#leaveTypesTable tbody'), leaveTypeError=document.getElementById('leaveTypeFormError');
+    function leaveTypeRowMarkup(lt){
+        const isPaid=Number(lt.is_paid)===1, isActive=Number(lt.active)===1, deducts=Number(lt.deducts_balance)===1, reqAttach=Number(lt.requires_attachment)===1;
+        return '<tr data-leave-type-id="'+escapeHtml(lt.id)+'"><td><code>'+escapeHtml(lt.code)+'</code></td><td>'+escapeHtml(lt.name)+'</td><td class="text-capitalize">'+escapeHtml(lt.category)+'</td><td>'+escapeHtml(number(lt.default_days))+' Hari</td><td><span class="badge '+(isPaid?'badge-success':'badge-secondary')+'">'+(isPaid?'Berbayar':'Tidak berbayar')+'</span></td><td>'+(deducts?'Ya':'Tidak')+'</td><td>'+(reqAttach?'Wajib':'Opsional')+'</td><td><span class="badge '+(isActive?'badge-info':'badge-light border text-muted')+'">'+(isActive?'Aktif':'Nonaktif')+'</span></td><td class="text-nowrap"><button type="button" class="btn btn-sm btn-outline-info edit-leave-type mr-1" data-type=\''+escapeHtml(JSON.stringify(lt))+'\'>Edit</button><button type="button" class="btn btn-sm '+(isActive?'btn-outline-secondary':'btn-outline-success')+' toggle-leave-type" data-id="'+escapeHtml(lt.id)+'" data-next-active="'+(isActive?'0':'1')+'">'+(isActive?'Nonaktifkan':'Aktifkan')+'</button></td></tr>';
+    }
+    async function refreshLeaveTypes(){
+        if(!leaveTypesBody)return;
+        const payload=await send('HRD-Leave-Types-Api',{headers:{Accept:'application/json'}});
+        const list=(payload.data&&payload.data.types)||[];
+        leaveTypesBody.innerHTML=list.length?list.map(leaveTypeRowMarkup).join(''):'<tr><td colspan="9" class="text-center text-muted py-3">Belum ada master jenis cuti.</td></tr>';
+    }
+    function openLeaveTypeModal(lt){
+        if(!leaveTypeForm)return;
+        leaveTypeError.classList.add('d-none');leaveTypeError.textContent='';
+        document.getElementById('leaveTypeModalTitle').textContent=lt?'Edit Jenis Cuti':'Tambah Jenis Cuti';
+        document.getElementById('leaveTypeId').value=lt?String(lt.id):'';
+        document.getElementById('leaveTypeCode').value=lt?String(lt.code):'';
+        document.getElementById('leaveTypeName').value=lt?String(lt.name):'';
+        document.getElementById('leaveTypeCategory').value=lt?String(lt.category):'special';
+        document.getElementById('leaveTypeDefaultDays').value=lt?String(lt.default_days??0):'0';
+        document.getElementById('leaveTypeIsPaid').value=lt?String(lt.is_paid??1):'1';
+        document.getElementById('leaveTypeDeductsBalance').value=lt?String(lt.deducts_balance??0):'0';
+        document.getElementById('leaveTypeRequiresAttachment').value=lt?String(lt.requires_attachment??0):'0';
+        document.getElementById('leaveTypeActive').value=lt?String(lt.active??1):'1';
+        if(window.jQuery)$('#leaveTypeModal').modal('show');
+    }
+    const addLeaveTypeBtn=document.getElementById('addLeaveTypeButton');
+    if(addLeaveTypeBtn){addLeaveTypeBtn.addEventListener('click',()=>openLeaveTypeModal(null));}
+    if(leaveTypeForm){
+        leaveTypeForm.addEventListener('submit',async event=>{
+            event.preventDefault();
+            leaveTypeError.classList.add('d-none');
+            const submitBtn=document.getElementById('leaveTypeSubmitButton');
+            submitBtn.disabled=true;
+            try{
+                await send('HRD-Leave-Type-Save',{method:'POST',body:new FormData(leaveTypeForm),headers:{Accept:'application/json'}});
+                if(window.jQuery)$('#leaveTypeModal').modal('hide');
+                await refreshLeaveTypes();
+                show('success','Master jenis cuti berhasil disimpan.');
+            }catch(error){
+                leaveTypeError.textContent=error.message;
+                leaveTypeError.classList.remove('d-none');
+            }finally{
+                submitBtn.disabled=false;
+            }
+        });
+    }
+    document.addEventListener('click',async event=>{
+        const editBtn=event.target.closest('.edit-leave-type');
+        if(editBtn){
+            try{openLeaveTypeModal(JSON.parse(editBtn.dataset.type||'null'));}catch(e){}
+            return;
+        }
+        const toggleBtn=event.target.closest('.toggle-leave-type');
+        if(!toggleBtn||toggleBtn.disabled)return;
+        const nextActive=toggleBtn.dataset.nextActive==='1';
+        toggleBtn.disabled=true;
+        try{
+            const data=new FormData();
+            data.set('_hrd_csrf',csrf);
+            data.set('id',toggleBtn.dataset.id);
+            data.set('active',nextActive?'1':'0');
+            await send('HRD-Leave-Type-Toggle',{method:'POST',body:data,headers:{Accept:'application/json'}});
+            await refreshLeaveTypes();
+            show('success',nextActive?'Jenis cuti diaktifkan.':'Jenis cuti dinonaktifkan.');
+        }catch(error){
+            toggleBtn.disabled=false;
+            show('danger',error.message);
+        }
+    });
     sync();
 })();
 </script>

@@ -1419,6 +1419,45 @@
             "module": "leave"
         },
         {
+            "route": "HRD-Leave-Type-Save",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Leave\\Controllers\\LeaveController::TypeSave",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.leave.type.manage",
+            "status": "migrated",
+            "module": "leave"
+        },
+        {
+            "route": "HRD-Leave-Type-Toggle",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Leave\\Controllers\\LeaveController::TypeToggle",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.leave.type.manage",
+            "status": "migrated",
+            "module": "leave"
+        },
+        {
+            "route": "HRD-Leave-Types-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\Leave\\Controllers\\LeaveController::TypesApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.leave.type.manage",
+            "status": "migrated",
+            "module": "leave"
+        },
+        {
             "route": "HRD-Leave-Update",
             "aliases": [],
             "handler": "app\\HRD\\Modules\\Leave\\Controllers\\LeaveController::Update",
