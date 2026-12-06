@@ -717,12 +717,6 @@ jobs:
         env:
           CI: true
 
-      - name: Report redacted payroll UAT server errors
-        if: failure()
-        run: php scripts/uat/ReportPayrollUatServerFailure.php
-        env:
-          PAYROLL_UAT_SERVER_LOG: ${{ runner.temp }}/payroll-uat-server.log
-
       - name: Prepare synthetic payroll 28C draft and historical slip
         if: inputs.payroll_uat_stage == '28c'
         run: php scripts/uat/PreparePayroll28CUatFixture.php --operation=prepare
@@ -749,6 +743,12 @@ jobs:
       - name: Verify payroll 28C leaves draft and historical snapshots unchanged
         if: inputs.payroll_uat_stage == '28c'
         run: php scripts/uat/PreparePayroll28CUatFixture.php --operation=verify
+
+      - name: Report redacted payroll UAT server errors
+        if: failure()
+        run: php scripts/uat/ReportPayrollUatServerFailure.php
+        env:
+          PAYROLL_UAT_SERVER_LOG: ${{ runner.temp }}/payroll-uat-server.log
 
       - name: Remove generated payroll UAT sessions and reports
         if: always()

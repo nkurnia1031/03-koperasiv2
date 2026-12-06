@@ -112,10 +112,20 @@ final class PayrollPresentationService
             }
         }
 
+        $hasTaxDetail = false;
+        foreach ($payload['details'] ?? [] as $detail) {
+            if (is_array($detail) && ($detail['source'] ?? '') === 'pph21_ter') {
+                $hasTaxDetail = true;
+                break;
+            }
+        }
         $formulaTrace = [];
         $traces = $input['formula_trace'] ?? $payload['formula_trace'] ?? [];
         foreach (is_array($traces) ? $traces : [] as $trace) {
             if (!is_array($trace)) {
+                continue;
+            }
+            if ($hasTaxDetail && ($trace['component_code'] ?? '') === 'pph21_ter') {
                 continue;
             }
             $baseCode = (string) ($trace['base_component_code'] ?? '');
@@ -240,6 +250,12 @@ final class PayrollPresentationService
             }
             $formulaTrace = [];
             $componentTraces = is_array($detailsPayload['formula_trace'] ?? null) ? $detailsPayload['formula_trace'] : [];
+            if ($taxTraces !== []) {
+                $componentTraces = array_values(array_filter(
+                    $componentTraces,
+                    static fn (mixed $trace): bool => !is_array($trace) || ($trace['component_code'] ?? '') !== 'pph21_ter'
+                ));
+            }
             foreach (array_merge($componentTraces, $taxTraces, $grossUpTraces) as $trace) {
                 if (!is_array($trace)) {
                     continue;
