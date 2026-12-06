@@ -12,7 +12,8 @@ yang melengkapi keputusan awal di
 | **Gaji Pokok / Upah Tetap Awal (`base_salary`)** | Nominal bulanan per karyawan yang menjadi dasar upah tetap. Payroll mengubahnya menjadi nominal periode memakai basis menit dibayar. |
 | **Upah Tetap Awal periode** | Hasil Gaji Pokok untuk satu periode payroll setelah formula menit dibayar diterapkan. Tunjangan Jabatan memakai hasil periode ini setelah kenaikan yang berlaku. |
 | **Menit dibayar** | Menit yang diakui oleh resolver payroll sebagai waktu dibayar. Sumber dapat mencakup kehadiran dan sumber berbayar lain sesuai policy payroll; nilai ini bukan hitungan hari hadir. |
-| **Hari hadir valid** | Tanggal kerja dengan catatan kehadiran yang memiliki `validity_status=accepted` secara eksplisit dan menit hadir aktual positif. Perjalanan dinas, cuti, dan hari libur tidak menjadi hari Tunjangan Kehadiran. |
+| **Hari hadir valid** | Tanggal kerja dengan catatan kehadiran yang telah check-out dan memiliki menit hadir aktual positif serta tidak dibatalkan oleh validator. Absen check-in tanpa check-out tidak dihitung sampai dilengkapi check-out atau koreksi menit kerja berbukti. Perjalanan dinas, cuti, dan hari libur tidak menjadi hari Tunjangan Kehadiran. |
+| **Cuti berbayar** | Jenis cuti aktif yang ditetapkan berbayar (mencakup cuti tahunan dan cuti khusus berbayar) dan telah disetujui sehingga menyumbang Menit dibayar, namun bukan Hari hadir valid. Cuti tidak berbayar serta izin tanpa upah tidak menyumbang Menit dibayar. |
 | **Komponen default terlindungi** | Empat komponen dengan jenis dan rumus terkunci: Gaji Pokok, Tunjangan Jabatan, Tunjangan Kehadiran, dan Tarif Lembur per Jam. Gaji Pokok selalu aktif; tiga komponen lain dapat dinonaktifkan global dengan tanggal efektif. Komponen yang sengaja nonaktif tidak menjadi blocker payroll. |
 | **Komponen dinamis** | Komponen tambahan yang dapat dikatalogkan dan ditugaskan secara eksplisit per karyawan. Rumusnya dibatasi ke nominal tetap, tarif per jam, tarif per hari, atau persentase dari komponen bernama. |
 | **Nominal tetap komponen gaji** | Nominal berulang pada periode payroll bulanan. Bonus/pembayaran sekali bayar dicatat sebagai adjustment payroll satu periode dengan komponen bernama, bukan sebagai assignment berulang. |
@@ -25,6 +26,7 @@ yang melengkapi keputusan awal di
 | **Snapshot payroll** | Salinan berversi atas input, assignment, policy, sumber transaksi, dan hasil kalkulasi untuk satu payroll. Hitung ulang eksplisit membuat snapshot baru; snapshot lama dan payroll final tidak ditimpa. |
 | **Revisi final payroll** | Versi baru hasil payroll yang disetujui Pimpinan untuk periode yang sama; revisi sebelumnya tetap sebagai riwayat. |
 | **Pembayaran manual payroll** | Pembayaran hak karyawan melalui transfer yang dijalankan di luar aplikasi. |
+| **Pembayaran manual reimbursement dinas** | Pencatatan pembayaran reimbursement perjalanan dinas yang telah terverifikasi di luar slip payroll, lengkap dengan status bayar, nominal, tanggal aktual, referensi transaksi, dan bukti pembayaran; terpisah dari pembayaran manual payroll. |
 | **Selisih pembayaran payroll** | Perbedaan antara nominal yang telah dibayar dan nominal bersih pada revisi final terbaru; diselesaikan pada periode payroll yang sama. |
 | **Tanggal pembayaran aktual** | Tanggal dana benar-benar ditransfer kepada karyawan; berbeda dari periode payroll. |
 | **Konfirmasi kuantitas nol** | Persetujuan manual Bendahara bahwa sumber tervalidasi memang menghasilkan kuantitas nol; actor, waktu, sumber, karyawan, komponen, dan revisi dicatat. |
