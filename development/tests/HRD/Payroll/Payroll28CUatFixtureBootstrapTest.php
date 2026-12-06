@@ -148,4 +148,31 @@ final class Payroll28CUatFixtureBootstrapTest extends TestCase
         self::assertSame(7, $versionCount);
         self::assertSame(7, $assignmentCount);
     }
+
+    public function testEnsurePayroll28CBendaharaPermissionsGrantsAndIsIdempotent(): void
+    {
+        $pdo = new PDO('sqlite::memory:');
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $pdo->exec('CREATE TABLE hr_roles (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL, is_active INTEGER NOT NULL DEFAULT 1, deleted_at TEXT NULL)');
+        $pdo->exec('CREATE TABLE hr_permissions (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL UNIQUE, name TEXT NOT NULL, is_active INTEGER NOT NULL DEFAULT 1)');
+        $pdo->exec('CREATE TABLE hr_role_permissions (role_id INTEGER NOT NULL, permission_id INTEGER NOT NULL, PRIMARY KEY (role_id, permission_id))');
+        $pdo->exec("INSERT INTO hr_roles (code, is_active, deleted_at) VALUES ('bendahara', 1, NULL)");
+
+        \ensurePayroll28CBendaharaPermissions($pdo);
+        \ensurePayroll28CBendaharaPermissions($pdo);
+
+        $granted = $pdo->query(
+            "SELECT p.code FROM hr_role_permissions rp
+             JOIN hr_roles r ON r.id=rp.role_id
+             JOIN hr_permissions p ON p.id=rp.permission_id
+             WHERE r.code='bendahara' ORDER BY p.code"
+        )->fetchAll(PDO::FETCH_COLUMN);
+
+        self::assertSame([
+            'hrd.payroll.recalculate',
+            'hrd.payroll.review',
+            'hrd.payroll.sensitive',
+            'hrd.payroll.zero.confirm',
+        ], $granted);
+    }
 }
