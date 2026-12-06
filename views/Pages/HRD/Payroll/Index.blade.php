@@ -24,7 +24,7 @@
         <div class="pr-md-3">
             <span class="text-uppercase text-info small font-weight-bold">Payroll · Siklus Penggajian</span>
             <h2 class="mb-1">Payroll</h2>
-            <p class="text-muted mb-0">Susun, hitung, dan pantau periode payroll berdasarkan data kehadiran, izin, dan komponen gaji yang sudah disetujui.</p>
+            <p class="text-muted mb-0">Susun, review, dan finalisasi gaji berdasarkan data yang sudah disetujui.</p>
         </div>
         <div class="d-flex flex-wrap align-items-center mt-2">
             @if(!isset($canReview) || !empty($canReview))
@@ -49,26 +49,6 @@
     ])
 
     <div id="payrollMessage" class="alert d-none" role="alert" aria-live="polite"></div>
-
-    @if($finalizationAllowed)
-        <div class="alert alert-info">
-            <strong>Gate produksi aktif.</strong>
-            @include('Pages.HRD.Payroll.Partials.HelpTip', [
-                'label' => 'Gate produksi aktif',
-                'text' => 'Finalisasi produksi telah diaktifkan. Setiap periode tetap memerlukan persetujuan Pimpinan pada revisi perhitungan yang tepat sebelum difinalisasi.',
-            ])
-            Finalisasi tetap membutuhkan approval Pimpinan untuk revisi yang tepat; periode Desember sementara diproses dengan tarif bulanan normal.
-        </div>
-    @else
-        <div class="alert alert-warning">
-            <strong>Finalisasi masih fail-closed.</strong>
-            @include('Pages.HRD.Payroll.Partials.HelpTip', [
-                'label' => 'Mode fail-closed',
-                'text' => 'Mode fail-closed mengunci tombol Finalisasi produksi sampai seluruh bukti kesiapan pada Gate Produksi diterima dan diaktifkan secara terpisah.',
-            ])
-            Draft dapat dihitung dan direview. Release gate #54 belum mengaktifkan finalisasi produksi.
-        </div>
-    @endif
 
     <div class="card shadow-sm border-0 mb-4">
         <div class="card-body">
