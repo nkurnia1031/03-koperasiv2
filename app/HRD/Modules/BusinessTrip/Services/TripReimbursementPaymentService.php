@@ -253,15 +253,18 @@ final class TripReimbursementPaymentService
                     'after_payload' => json_encode($auditAfter, JSON_UNESCAPED_UNICODE),
                     'created_at' => $now,
                 ]);
+                $commentBody = 'Pembayaran manual reimbursement dinas dicatat (Ref: ' . $reference . ', Tgl: ' . $paidDate . ', Nominal: Rp ' . number_format($paidAmount, 0, ',', '.') . ').';
+                if ($note !== '') {
+                    $commentBody .= ' Catatan: ' . $note;
+                }
                 $this->connection->insert('hr_business_trip_comments', [
                     'trip_id' => $tripId,
                     'settlement_id' => (int) $settlement->id,
-                    'parent_id' => null,
-                    'author_id' => $actorId,
-                    'action_type' => 'reimbursement.paid',
+                    'parent_comment_id' => null,
+                    'actor_id' => $actorId,
+                    'stage' => 'reimbursement',
                     'comment_type' => 'review_note',
-                    'body' => 'Pembayaran manual reimbursement dinas dicatat (Ref: ' . $reference . ', Tgl: ' . $paidDate . ', Nominal: Rp ' . number_format($paidAmount, 0, ',', '.') . ').',
-                    'defense' => $note !== '' ? $note : null,
+                    'body' => $commentBody,
                     'created_at' => $now,
                 ]);
             });
