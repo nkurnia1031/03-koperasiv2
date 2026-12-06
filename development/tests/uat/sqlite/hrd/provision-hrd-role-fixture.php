@@ -158,10 +158,17 @@ CREATE TABLE IF NOT EXISTS hr_salary_component_changes (
     id INTEGER PRIMARY KEY AUTOINCREMENT, component_id INTEGER NULL, component_code TEXT NOT NULL DEFAULT '',
     proposal_type TEXT NOT NULL, status TEXT NOT NULL, requested_by INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS hr_payroll_tax_rule_versions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, source_reference TEXT NOT NULL, source_version TEXT NOT NULL,
+    effective_from TEXT NOT NULL, draft_effective_date TEXT NULL, status TEXT NOT NULL DEFAULT 'draft',
+    approved_effective_date TEXT NULL, approved_by INTEGER NULL, approved_at TEXT NULL,
+    created_by INTEGER NULL, updated_by INTEGER NULL, created_at TEXT NULL, updated_at TEXT NULL
+);
 CREATE TABLE IF NOT EXISTS hr_payroll_tax_brackets (
-    id INTEGER PRIMARY KEY AUTOINCREMENT, ptkp_status TEXT NOT NULL, gross_min TEXT NOT NULL, gross_max TEXT NULL,
-    rate_percent TEXT NOT NULL, effective_from TEXT NOT NULL, effective_until TEXT NULL, active INTEGER NOT NULL DEFAULT 1,
-    deleted_at TEXT NULL, created_by INTEGER NULL, updated_by INTEGER NULL, created_at TEXT NULL, updated_at TEXT NULL
+    id INTEGER PRIMARY KEY AUTOINCREMENT, tax_rule_version_id INTEGER NOT NULL DEFAULT 0, ptkp_status TEXT NOT NULL,
+    gross_min TEXT NOT NULL, gross_max TEXT NULL, rate_percent TEXT NOT NULL, effective_from TEXT NOT NULL,
+    effective_until TEXT NULL, active INTEGER NOT NULL DEFAULT 1, deleted_at TEXT NULL,
+    created_by INTEGER NULL, updated_by INTEGER NULL, created_at TEXT NULL, updated_at TEXT NULL
 );
 SQL);
 
