@@ -665,6 +665,58 @@
             "module": "business-trip"
         },
         {
+            "route": "HRD-BusinessTrip-Reimbursement-Pay",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::RecordReimbursementPayment",
+            "methods": [
+                "POST"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.trip.reimbursement.pay",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Reimbursement-Proof",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::ReimbursementProofDownload",
+            "methods": [
+                "GET"
+            ],
+            "response": "file",
+            "workspace": "hrd",
+            "permission": "hrd.trip.reimbursement.view",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Reimbursements",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::ReimbursementsPage",
+            "methods": [
+                "GET"
+            ],
+            "response": "html",
+            "workspace": "hrd",
+            "permission": "hrd.trip.reimbursement.view",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
+            "route": "HRD-BusinessTrip-Reimbursements-Api",
+            "aliases": [],
+            "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::ReimbursementsApi",
+            "methods": [
+                "GET"
+            ],
+            "response": "json",
+            "workspace": "hrd",
+            "permission": "hrd.trip.reimbursement.view",
+            "status": "migrated",
+            "module": "business-trip"
+        },
+        {
             "route": "HRD-BusinessTrip-Self-Comment",
             "aliases": [],
             "handler": "app\\HRD\\Modules\\BusinessTrip\\Controllers\\BusinessTripVerificationController::SelfComment",

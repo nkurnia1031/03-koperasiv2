@@ -34,6 +34,8 @@ return [
         'hrd.trip.approve' => ['bendahara', 'ketua'],
         'hrd.trip.expense.manage' => ['bendahara'],
         'hrd.trip.comment' => ['bendahara', 'ketua', 'manager'],
+        'hrd.trip.reimbursement.view' => ['bendahara', 'ketua', 'auditor'],
+        'hrd.trip.reimbursement.pay' => ['bendahara'],
         'hrd.ess.self' => ['employee', 'manager'],
         'hrd.employee.manage' => [],
         'hrd.guide.view' => ['ketua', 'bendahara', 'manager', 'employee', 'auditor', 'payroll_admin'],
