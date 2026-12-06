@@ -302,6 +302,7 @@ function ensurePayroll28CBaselineState(PDO $connection, array $period, int $empl
     ]);
     $connection->prepare('UPDATE hr_payroll_periods SET active_calculation_run_id=? WHERE id=?')->execute([$runId, $periodId]);
     $connection->prepare('UPDATE hr_payrolls SET active_calculation_run_id=? WHERE id=?')->execute([$runId, (int) $payroll['id']]);
+    $connection->prepare('UPDATE hr_payroll_input_snapshots SET calculation_run_id=? WHERE payroll_id=? AND calculation_run_id IS NULL')->execute([$runId, (int) $payroll['id']]);
 
     return [
         'run_id' => $runId,
