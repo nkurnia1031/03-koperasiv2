@@ -191,6 +191,17 @@ function prepareHris75Fixture(PDO $connection, int $periodId, int $employeeId, s
         $insertAttendance->execute([$employeeId, $hangingDate, $hangingDate . ' 08:00:00', null, 0, 0, 'present']);
         $hangingAttendanceId = (int) $connection->lastInsertId();
 
+        $insertLog = $connection->prepare(
+            "INSERT INTO hr_attendance_logs (attendance_id,event,server_at,device_at,latitude,longitude,accuracy_meter,source,actor_id)
+             VALUES (?,?,?,?,?,?,?,'web_self',?)"
+        );
+        $empAccountId = (int) $employee['idAnggota'];
+        $insertLog->execute([$autoValidAttendanceId, 'check_in', $autoValidDate . ' 08:00:00', $autoValidDate . ' 08:00:00', -6.2000000, 106.8166667, 12.50, $empAccountId]);
+        $insertLog->execute([$autoValidAttendanceId, 'check_out', $autoValidDate . ' 17:00:00', $autoValidDate . ' 17:00:00', -6.2000000, 106.8166667, 12.50, $empAccountId]);
+        $insertLog->execute([$invalidateAttendanceId, 'check_in', $invalidateRestoreDate . ' 08:00:00', $invalidateRestoreDate . ' 08:00:00', -6.2000000, 106.8166667, 12.50, $empAccountId]);
+        $insertLog->execute([$invalidateAttendanceId, 'check_out', $invalidateRestoreDate . ' 17:00:00', $invalidateRestoreDate . ' 17:00:00', -6.2000000, 106.8166667, 12.50, $empAccountId]);
+        $insertLog->execute([$hangingAttendanceId, 'check_in', $hangingDate . ' 08:00:00', $hangingDate . ' 08:00:00', -6.2000000, 106.8166667, 12.50, $empAccountId]);
+
         $failurePhase = 'seed_leave_and_permission_sources';
         $annualType = hris75EnsureLeaveType($connection, 'annual', 'Cuti Tahunan', 'annual', 12.0, 0, 1, 1);
         $marriageType = hris75EnsureLeaveType($connection, 'marriage', 'Cuti Menikah', 'special', 3.0, 1, 0, 1);
