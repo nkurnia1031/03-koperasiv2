@@ -285,13 +285,19 @@ test.describe('Payroll component checklist 28D @28d', () => {
       const afterRecalcRow = rowForEmployee(afterRecalcReview);
       expect(String(afterRecalcRow.payroll.input_hash || '')).not.toBe(initialInputHash);
 
-      const adjustmentItem = (afterRecalcRow.input.compensation_items || []).find(item =>
-        String(item.component_code || '') === 'uat_28d_bonus_one_off'
+      const adjustmentDetail = (afterRecalcRow.preview.adjusted.details || []).find(detail =>
+        String(detail.metadata?.component_code || '') === 'uat_28d_bonus_one_off'
       );
-      expect(adjustmentItem).toBeTruthy();
-      expect(Number(adjustmentItem.amount)).toBe(250000);
-      expect(adjustmentItem.adjustment_reason).toBe(ADJUSTMENT_REASON);
-      expect(adjustmentItem.adjustment_description).toBe(ADJUSTMENT_DESCRIPTION);
+      expect(adjustmentDetail).toBeTruthy();
+      expect(Number(adjustmentDetail.amount)).toBe(250000);
+      expect(adjustmentDetail.metadata?.adjustment_reason).toBe(ADJUSTMENT_REASON);
+      expect(adjustmentDetail.metadata?.adjustment_description).toBe(ADJUSTMENT_DESCRIPTION);
+
+      const adjustmentTrace = (afterRecalcRow.preview.adjusted.formula_trace || []).find(trace =>
+        String(trace.component_code || '') === 'uat_28d_bonus_one_off'
+      );
+      expect(adjustmentTrace).toBeTruthy();
+      expect(Number(adjustmentTrace.amount)).toBe(250000);
 
       const overtimeSource = afterRecalcRow.input.quantity_sources?.approved_overtime_hours_previous_month;
       expect(overtimeSource?.status).toBe('valid');
