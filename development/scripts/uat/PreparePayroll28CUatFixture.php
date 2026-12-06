@@ -171,6 +171,7 @@ function preparePayroll28CFixture(PDO $connection, int $periodId, int $employeeI
             throw new RuntimeException('Policy draft 28C tidak dapat dikaitkan.');
         }
 
+        ensurePayroll28CBendaharaPermissions($connection);
         seedPayroll28CApprovedTaxVersion($connection, (string) $period['start_date']);
         setExistingAssignmentAmount($connection, $employeeId, 'base_salary', PAYROLL_28C_BASE_SALARY);
         setExistingAssignmentAmount($connection, $employeeId, 'position_allowance', PAYROLL_28C_POSITION_ALLOWANCE_RATE);
@@ -307,6 +308,53 @@ function ensurePayroll28CBaselineState(PDO $connection, array $period, int $empl
         'input_hash' => $inputHash,
         'input_payload' => $inputPayload,
     ];
+}
+
+function ensurePayroll28CBendaharaPermissions(PDO $connection): void
+{
+    $permissions = [
+        'hrd.payroll.review' => 'Review payroll',
+        'hrd.payroll.recalculate' => 'Hitung ulang payroll',
+        'hrd.payroll.zero.confirm' => 'Konfirmasi kuantitas nol payroll',
+        'hrd.payroll.sensitive' => 'Lihat rincian payroll sensitif',
+    ];
+    $role = oneRow(
+        $connection,
+        'SELECT id FROM hr_roles WHERE code=\'bendahara\' AND is_active=1 AND deleted_at IS NULL LIMIT 1',
+        []
+    );
+    if ($role === null) {
+        throw new RuntimeException('Role Bendahara aktif untuk UAT 28C tidak tersedia.');
+    }
+    $roleId = (int) $role['id'];
+    $insertPermission = $connection->prepare('INSERT INTO hr_permissions (code,name) VALUES (?,?)');
+    $insertGrant = $connection->prepare('INSERT INTO hr_role_permissions (role_id,permission_id) VALUES (?,?)');
+    $verify = $connection->prepare(
+        'SELECT COUNT(*) FROM hr_role_permissions rp
+         JOIN hr_roles r ON r.id=rp.role_id JOIN hr_permissions p ON p.id=rp.permission_id
+         WHERE r.code=\'bendahara\' AND r.is_active=1 AND r.deleted_at IS NULL AND p.code=? AND p.is_active=1'
+    );
+    foreach ($permissions as $code => $name) {
+        $permission = oneRow($connection, 'SELECT id FROM hr_permissions WHERE code=? LIMIT 1', [$code]);
+        if ($permission === null) {
+            $insertPermission->execute([$code, $name]);
+            $permissionId = (int) $connection->lastInsertId();
+        } else {
+            $permissionId = (int) $permission['id'];
+        }
+        $existingGrant = oneRow(
+            $connection,
+            'SELECT role_id FROM hr_role_permissions WHERE role_id=? AND permission_id=? LIMIT 1',
+            [$roleId, $permissionId]
+        );
+        if ($existingGrant === null) {
+            $insertGrant->execute([$roleId, $permissionId]);
+        }
+        $verify->execute([$code]);
+        if ((int) $verify->fetchColumn() !== 1) {
+            throw new RuntimeException('Grant role Bendahara untuk UAT 28C tidak lengkap.');
+        }
+    }
 }
 
 function seedPayroll28CApprovedTaxVersion(PDO $connection, string $effectiveFrom): void
