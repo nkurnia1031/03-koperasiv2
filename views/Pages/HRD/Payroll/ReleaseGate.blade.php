@@ -33,7 +33,7 @@
             @if($active)
                 <div class="alert alert-success" role="status">
                     Finalisasi payroll produksi aktif sejak {{ $activated_at ?: '-' }} (aktor #{{ (int)($activated_by ?? 0) }}).
-                    Payroll Desember tetap diblokir sampai scope rekonsiliasi pajak tahunan disetujui.
+                    Periode Desember sementara diproses dengan tarif bulanan normal hingga rekonsiliasi pajak tahunan Pasal 17 diimplementasikan.
                 </div>
             @elseif($accepted)
                 <div class="alert alert-info" role="status">

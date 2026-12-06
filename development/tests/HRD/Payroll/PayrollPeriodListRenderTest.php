@@ -42,12 +42,15 @@ final class PayrollPeriodListRenderTest extends TestCase
         self::assertStringContainsString('Hitung Draft', $html);
     }
 
-    public function testApprovedDecemberPeriodRemainsBlockedWhenGateIsActive(): void
+    public function testApprovedDecemberPeriodShowsFinalizeActionWhenGateIsActive(): void
     {
-        $html = $this->renderIndex('approved', '2026-12-01', true, true);
+        $blocked = $this->renderIndex('approved', '2026-12-01', false, true);
+        self::assertStringContainsString('Gate produksi belum aktif', $blocked);
+        self::assertStringNotContainsString('class="btn btn-sm btn-outline-success finalize-payroll"', $blocked);
 
-        self::assertStringContainsString('Menunggu scope pajak tahunan', $html);
-        self::assertStringNotContainsString('class="btn btn-sm btn-outline-success finalize-payroll"', $html);
+        $html = $this->renderIndex('approved', '2026-12-01', true, true);
+        self::assertStringContainsString('class="btn btn-sm btn-outline-success finalize-payroll"', $html);
+        self::assertStringNotContainsString('Menunggu scope pajak tahunan', $html);
     }
 
     public function testApprovedPeriodNeedsActiveGateBeforeShowingFinalizeAction(): void

@@ -246,12 +246,25 @@ function prepareHris75Fixture(PDO $connection, int $periodId, int $employeeId, s
         ]);
         $settlementId = (int) $connection->lastInsertId();
 
-        $failurePhase = 'seed_december_guard_period';
+        $failurePhase = 'seed_december_normal_rate_period';
         $connection->prepare(
             "INSERT INTO hr_payroll_periods (code,start_date,end_date,attendance_cutoff,payment_date,status,policy_id,version,created_at)
              VALUES ('PR-2026-12-E2E75','2026-12-01','2026-12-31','2026-12-31','2027-01-05','draft',?,1,CURRENT_TIMESTAMP)"
         )->execute([(int) $period['policy_id']]);
         $decemberPeriodId = (int) $connection->lastInsertId();
+        $insertAttendance->execute([$employeeId, '2026-12-01', '2026-12-01 08:00:00', '2026-12-01 17:00:00', 480, 480, 'present']);
+        $decemberAttendanceId = (int) $connection->lastInsertId();
+        $insertLog->execute([$decemberAttendanceId, 'check_in', '2026-12-01 08:00:00', '2026-12-01 08:00:00', -6.2000000, 106.8166667, 12.50, $empAccountId]);
+        $insertLog->execute([$decemberAttendanceId, 'check_out', '2026-12-01 17:00:00', '2026-12-01 17:00:00', -6.2000000, 106.8166667, 12.50, $empAccountId]);
+        $connection->prepare(
+            "INSERT INTO hr_overtime_requests (request_number,employee_id,work_date,planned_start,planned_end,actual_minutes,reason,status,submitted_at,approved_at)
+             VALUES ('E2E75-OT-20261110',?,'2026-11-10','17:00:00','18:00:00',60,'Lembur sintetis November untuk periode Desember E2E #75','approved','2026-11-10 16:00:00','2026-11-10 19:00:00')"
+        )->execute([$employeeId]);
+        $novOvertimeId = (int) $connection->lastInsertId();
+        $connection->prepare(
+            "INSERT INTO hr_overtime_calculations (overtime_id,rule_snapshot,eligible_minutes,calculated_at,calculation_version)
+             VALUES (?,?,60,'2026-11-10 19:00:00','uat-e2e75-v1')"
+        )->execute([$novOvertimeId, json_encode(['fixture' => 'synthetic', 'version' => 'uat-e2e75-v1'], JSON_THROW_ON_ERROR)]);
 
         $failurePhase = 'verify_fail_closed_policy_and_activate_synthetic_gate';
         hris75AssertPolicyFailClosed($connection, (int) $period['policy_id']);
@@ -391,12 +404,12 @@ function verifyHris75Fixture(PDO $connection, array $fixture, int $periodId, int
         throw new RuntimeException('Finalized run paid_minutes breakdown did not match cross-module sources + #50 correction.');
     }
 
-    // 7. December guard remained intact (zero runs, zero finalizations, still draft) and production policy stayed fail-closed!
+    // 7. December temporary normal-rate period finalized cleanly and production policy stayed fail-closed!
     $december = hris75OneRow($connection, 'SELECT status FROM hr_payroll_periods WHERE id=? LIMIT 1', [$decemberPeriodId]);
     $decemberRuns = (int) $connection->query("SELECT COUNT(*) FROM hr_payroll_calculation_runs WHERE period_id={$decemberPeriodId}")->fetchColumn();
     $decemberFinalizations = (int) $connection->query("SELECT COUNT(*) FROM hr_payroll_finalizations WHERE period_id={$decemberPeriodId}")->fetchColumn();
-    if ($december === null || (string) $december['status'] !== 'draft' || $decemberRuns !== 0 || $decemberFinalizations !== 0) {
-        throw new RuntimeException('December PPh21 guard failed to keep December period blocked.');
+    if ($december === null || (string) $december['status'] !== 'finalized' || $decemberRuns < 1 || $decemberFinalizations < 1) {
+        throw new RuntimeException('December normal-rate payroll period did not finalize cleanly.');
     }
     hris75AssertPolicyFailClosed($connection, (int) $period['policy_id']);
 }

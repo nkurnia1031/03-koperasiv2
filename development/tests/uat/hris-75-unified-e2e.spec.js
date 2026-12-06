@@ -600,15 +600,41 @@ test('HRIS #75 unified cross-module E2E: attendance, paid leave, trip reimbursem
     expect(Number(fin2.data.finalization_id)).toBeGreaterThan(finalizationId1);
 
     // -------------------------------------------------------------------------
-    // 9. December Finalization Guard (Unconditional 409 Conflict)
+    // 9. December Temporary Normal-Rate End-to-End (Calculate -> Approve -> Finalize)
     // -------------------------------------------------------------------------
     await openHtmlPage(admin.page, baseURL, 'HRD-Payroll');
     const decCsrf = await extractCsrfToken(admin.page);
-    const decPayload = await postJsonForm(admin.context, baseURL, 'HRD-Payroll-Finalize', {
+    const decCalc = await postJsonForm(admin.context, baseURL, 'HRD-Payroll-Calculate', {
       _hrd_csrf: decCsrf,
-      period_id: String(decemberPeriodId)
-    }, 409);
-    expect(String(decPayload.message || '')).toMatch(/Payroll Desember tetap diblokir/i);
+      id: String(decemberPeriodId)
+    });
+    expect(decCalc.data.status).toBe('complete');
+
+    await openHtmlPage(admin.page, baseURL, `HRD-Payroll-Review?period_id=${decemberPeriodId}`);
+    const decSubmitBtn = admin.page.locator('#SubmitApproval');
+    await expect(decSubmitBtn).toBeVisible();
+    admin.page.once('dialog', dialog => dialog.accept());
+    const decSubPromise = admin.page.waitForResponse(res =>
+      res.request().method() === 'POST' && res.url().includes('HRD-Payroll-Review-Submit')
+    );
+    await decSubmitBtn.click();
+    const decSub = await assertMutation(decSubPromise, 'HRD-Payroll-Review-Submit');
+    const decRequestId = Number(decSub.data.request_id);
+    expect(decRequestId).toBeGreaterThan(0);
+
+    await approvePayroll(bendahara, baseURL, decemberPeriodId, decRequestId);
+    await approvePayroll(pimpinan, baseURL, decemberPeriodId, decRequestId);
+
+    await openHtmlPage(admin.page, baseURL, 'HRD-Payroll');
+    const decFinBtn = admin.page.locator(`.finalize-payroll[data-id="${decemberPeriodId}"]`);
+    await expect(decFinBtn).toBeVisible();
+    admin.page.once('dialog', dialog => dialog.accept());
+    const decFinPromise = admin.page.waitForResponse(res =>
+      res.request().method() === 'POST' && res.url().includes('HRD-Payroll-Finalize')
+    );
+    await decFinBtn.click();
+    const decFin = await assertMutation(decFinPromise, 'HRD-Payroll-Finalize');
+    expect(Number(decFin.data.finalization_id)).toBeGreaterThan(0);
   } finally {
     await Promise.all(contexts.map(context => context.close()));
   }
