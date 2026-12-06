@@ -35,6 +35,7 @@ final class PayrollCalculator
         }
         $taxSnapshot = null;
         $items = $evaluation['evaluated_items'];
+        $formulaTrace = $evaluation['formula_trace'];
 
         if (!empty($policy['pph21']['enabled']) && ($policy['pph21']['method'] ?? 'ter_monthly') === 'ter_monthly') {
             $tax = ($this->taxCalculator ?? new Pph21TerCalculator())->calculate(
@@ -61,6 +62,38 @@ final class PayrollCalculator
                         'rate_percent' => $tax['rate'],
                         'effective_from' => $tax['effective_from'] ?? null,
                         'effective_until' => $tax['effective_until'] ?? null,
+                    ],
+                ];
+                $terRate = (float) ($tax['rate'] ?? 0);
+                $terAmount = (float) ($tax['amount'] ?? 0);
+                $terStatus = ($tax['category'] ?? '') === PtkpStatus::NONE ? 'exempt' : 'calculated';
+                $terExpression = 'Rp ' . number_format($evaluation['taxable_gross'], 2, ',', '.')
+                    . ' × ' . number_format($terRate, 2, ',', '.') . '% = Rp '
+                    . number_format($terAmount, 2, ',', '.');
+                $formulaTrace[] = [
+                    'component_code' => 'pph21_ter',
+                    'component_name' => 'PPh21 TER ' . $tax['category'] . ' (' . $tax['rate'] . '%)',
+                    'formula_type' => 'pph21_ter',
+                    'formula' => $terExpression,
+                    'formula_expression' => $terExpression,
+                    'amount' => $terAmount,
+                    'rate' => $terRate,
+                    'source_code' => 'pph21_ter',
+                    'source_status' => $terStatus,
+                    'source_ids' => [],
+                    'unit' => '',
+                    'source_summary' => [
+                        'code' => 'pph21_ter',
+                        'status' => $terStatus,
+                        'rate_percent' => $terRate,
+                        'effective_from' => (string) ($tax['effective_from'] ?? ''),
+                        'effective_until' => (string) ($tax['effective_until'] ?? ''),
+                        'tax_rule_version_id' => $tax['tax_rule_version_id'] ?? null,
+                        'tax_source_version' => (string) ($tax['source_version'] ?? ''),
+                        'tax_source_reference' => (string) ($tax['source_reference'] ?? ''),
+                        'tax_approved_by' => $tax['approved_by'] ?? null,
+                        'tax_approved_at' => (string) ($tax['approved_at'] ?? ''),
+                        'tax_version_effective_from' => (string) ($tax['version_effective_from'] ?? ''),
                     ],
                 ];
             }
@@ -116,7 +149,7 @@ final class PayrollCalculator
             'can_finalize' => $net >= 0 && $blockers === [],
             'can_review' => $blockers === [],
             'blockers' => $blockers,
-            'formula_trace' => $evaluation['formula_trace'],
+            'formula_trace' => $formulaTrace,
             'shortage_base' => $evaluation['shortage_base'],
             'tax' => $taxSnapshot,
         ];

@@ -432,6 +432,12 @@ final class PayrollCalculatorTest extends TestCase
         self::assertSame('payroll_gross_up', $result['details'][count($result['details']) - 1]['source']);
         self::assertSame(1, count($result['details'][count($result['details']) - 1]['metadata']['included_deductions']));
         self::assertSame('salary_compensation', $result['details'][count($result['details']) - 1]['metadata']['included_deductions'][0]['source']);
+        $terTraces = array_values(array_filter($result['formula_trace'], static fn (array $trace): bool => ($trace['component_code'] ?? '') === 'pph21_ter'));
+        self::assertCount(1, $terTraces);
+        self::assertSame('calculated', $terTraces[0]['source_status']);
+        self::assertSame(10.0, $terTraces[0]['rate']);
+        self::assertSame(10.0, $terTraces[0]['source_summary']['rate_percent']);
+        self::assertStringContainsString('Rp 1.000.000,00 × 10,00% = Rp 100.000,00', $terTraces[0]['formula']);
     }
 
     public function testNonTaxableOnePeriodEarningDoesNotIncreaseTerTaxBase(): void

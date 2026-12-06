@@ -21,7 +21,7 @@
         </div>
         @forelse($slips as $slip)
             <div class="card shadow-sm border-0 mb-3">
-                <div class="card-header bg-white d-flex justify-content-between"><strong>{{ $slip->employee_name ?? ('Employee #'.$slip->employee_id) }}</strong><span class="badge badge-success">Slip final@if(!empty($slip->final_revision)) · revisi #{{ (int) $slip->final_revision }}@endif</span></div>
+                <div class="card-header bg-white d-flex justify-content-between"><strong>{{ $slip->employee_name ?? ('Employee #'.$slip->employee_id) }}</strong><span class="badge badge-success">Slip final{{ !empty($slip->final_revision) ? ' · revisi #' . (int) $slip->final_revision : '' }}</span></div>
                 <div class="card-body">
                     <div class="small text-muted mb-3">{{ $slip->employee_number ?? '-' }} &middot; Finalized {{ $slip->finalized_at }}</div>
                     <p class="small"><strong>Status transfer:</strong> <span class="badge badge-warning">Belum dicatat</span></p>
