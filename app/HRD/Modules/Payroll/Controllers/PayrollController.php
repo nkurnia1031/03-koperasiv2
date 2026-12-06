@@ -40,6 +40,8 @@ final class PayrollController extends HrdController
         $actor = $this->actorId($session);
         $release = $this->releaseGate()->status();
 
+        $stepperPermissions = $this->payrollStepperPermissions($actor, $gate);
+
         return [
             'periods' => $service->periods(),
             'uatPolicy' => $uat,
@@ -48,6 +50,9 @@ final class PayrollController extends HrdController
             'canManagePolicy' => $gate->allows($actor, 'hrd.payroll.policy.manage'),
             'canFinalize' => $gate->allows($actor, 'hrd.payroll.finalize'),
             'canViewReleaseGate' => $gate->allows($actor, 'hrd.payroll.release.view'),
+            'canReview' => $stepperPermissions['review'],
+            'canViewPayments' => $stepperPermissions['payments'],
+            'stepperPermissions' => $stepperPermissions,
             'recommendedPeriod' => (new \app\HRD\Modules\Payroll\Services\PayrollCycleService())->recommended(),
         ];
     }
@@ -67,6 +72,7 @@ final class PayrollController extends HrdController
                 'canManageEvidence' => $permissionGate->allows($actor, 'hrd.payroll.release.evidence.manage'),
                 'canAccept' => $permissionGate->allows($actor, 'hrd.payroll.release.accept'),
                 'canActivate' => $permissionGate->allows($actor, 'hrd.payroll.release.activate'),
+                'stepperPermissions' => $this->payrollStepperPermissions($actor, $permissionGate),
             ]
         );
     }
@@ -103,12 +109,15 @@ final class PayrollController extends HrdController
         $session=is_array($session)?$session:$_SESSION;
         $year=(int)($this->value($request,'year')??date('Y'));
         $policy=$this->service()->uatPolicy();
-        $canManagePolicy=(new \app\HRD\Modules\Identity\Services\RbacPermissionGate(DB::con()))->allows($this->actorId($session),'hrd.payroll.policy.manage');
+        $gate=new \app\HRD\Modules\Identity\Services\RbacPermissionGate(DB::con());
+        $actor=$this->actorId($session);
+        $canManagePolicy=$gate->allows($actor,'hrd.payroll.policy.manage');
         return $this->renderCustomPage($blade,$session,['title'=>'Kalender Payroll','view'=>'Pages.HRD.Payroll.Calendar','route'=>'HRD-Payroll-Calendar','icon'=>'fa fa-calendar-alt'],[
             'calendarYear'=>$year,
             'calendarRows'=>$this->calendar()->list($year),
             'payrollPolicy'=>$policy['config'],
             'canManagePolicy'=>$canManagePolicy,
+            'stepperPermissions'=>$this->payrollStepperPermissions($actor,$gate),
         ]);
     }
     public function CalendarApi(mixed $request=null,mixed $session=null,mixed $blade=null):array
@@ -396,4 +405,15 @@ final class PayrollController extends HrdController
     private function releaseGate():PayrollReleaseGateService { $db=DB::con(); return new PayrollReleaseGateService($db,new \app\HRD\Modules\Identity\Services\RbacPermissionGate($db)); }
     private function calendar():\app\HRD\Modules\Payroll\Services\PayrollCalendarService { $db=DB::con(); return new \app\HRD\Modules\Payroll\Services\PayrollCalendarService($db,new TransactionManager($db)); }
     private function paymentService():PayrollPaymentService { $db=DB::con(); $gate=new \app\HRD\Modules\Identity\Services\RbacPermissionGate($db); return new PayrollPaymentService(new PayrollPaymentRepository($db),new TransactionManager($db),$gate,$gate,new PayrollPaymentProofStorage()); }
+
+    /** @return array{prepare: bool, review: bool, payments: bool, slip: bool} */
+    private function payrollStepperPermissions(int $actor, \app\HRD\Contracts\PermissionGate $gate): array
+    {
+        return [
+            'prepare' => $gate->allows($actor, 'hrd.payroll.prepare'),
+            'review' => $gate->allows($actor, 'hrd.payroll.review'),
+            'payments' => $gate->allows($actor, 'hrd.payroll.payment.view'),
+            'slip' => $gate->allows($actor, 'hrd.payroll.slip.view') || $gate->allows($actor, 'hrd.payroll.review'),
+        ];
+    }
 }

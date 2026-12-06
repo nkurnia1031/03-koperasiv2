@@ -532,6 +532,254 @@
     }
 }
 
+/* Contextual help tips & Payroll workflow guidance */
+.kj-help-tip {
+    align-items: center;
+    appearance: none;
+    background: var(--kj-color-info-soft);
+    border: 1px solid #b8dce1;
+    border-radius: 50%;
+    color: var(--kj-color-brand);
+    cursor: help;
+    display: inline-flex;
+    flex: 0 0 auto;
+    font-size: 0.75rem;
+    height: 1.35rem;
+    justify-content: center;
+    line-height: 1;
+    margin-left: 0.3rem;
+    padding: 0;
+    position: relative;
+    transition: background-color var(--kj-motion-fast), border-color var(--kj-motion-fast), color var(--kj-motion-fast);
+    vertical-align: middle;
+    width: 1.35rem;
+}
+
+.kj-help-tip:hover,
+.kj-help-tip:focus-visible {
+    background: var(--kj-color-brand);
+    border-color: var(--kj-color-brand);
+    color: #ffffff;
+    outline: none;
+    box-shadow: var(--kj-focus-ring);
+}
+
+@media (pointer: coarse) {
+    .kj-help-tip {
+        height: 1.75rem;
+        width: 1.75rem;
+        font-size: 0.85rem;
+    }
+
+    .kj-help-tip::after {
+        content: "";
+        position: absolute;
+        inset: -0.55rem;
+    }
+}
+
+.tooltip.kj-help-tooltip .tooltip-inner {
+    background-color: #132c31;
+    border-radius: var(--kj-radius-sm);
+    box-shadow: var(--kj-shadow-md);
+    color: #ffffff;
+    font-family: var(--kj-font-sans);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    max-width: min(22rem, calc(100vw - 2rem));
+    padding: 0.65rem 0.85rem;
+    text-align: left;
+    white-space: normal;
+}
+
+.tooltip.kj-help-tooltip.bs-tooltip-top .arrow::before { border-top-color: #132c31; }
+.tooltip.kj-help-tooltip.bs-tooltip-bottom .arrow::before { border-bottom-color: #132c31; }
+.tooltip.kj-help-tooltip.bs-tooltip-left .arrow::before { border-left-color: #132c31; }
+.tooltip.kj-help-tooltip.bs-tooltip-right .arrow::before { border-right-color: #132c31; }
+
+.kj-payroll-stepper {
+    background: var(--kj-color-surface);
+    border: 1px solid var(--kj-color-border);
+    border-radius: var(--kj-radius-md);
+    box-shadow: var(--kj-shadow-sm);
+    margin-bottom: var(--kj-space-4);
+    padding: 0.75rem 1rem;
+}
+
+.kj-payroll-stepper__top {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    justify-content: space-between;
+}
+
+.kj-payroll-stepper__list {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    padding: 0.15rem 0;
+}
+
+.kj-payroll-stepper__item {
+    align-items: center;
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 0.4rem;
+}
+
+.kj-payroll-stepper__item + .kj-payroll-stepper__item::before {
+    color: #9aa7b0;
+    content: "\203A";
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.kj-payroll-stepper__link {
+    align-items: center;
+    border: 1px solid transparent;
+    border-radius: var(--kj-radius-pill);
+    color: var(--kj-color-muted);
+    display: inline-flex;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    gap: 0.4rem;
+    padding: 0.3rem 0.65rem;
+    text-decoration: none;
+    transition: background-color var(--kj-motion-fast), border-color var(--kj-motion-fast), color var(--kj-motion-fast);
+    white-space: nowrap;
+}
+
+a.kj-payroll-stepper__link:hover {
+    background: var(--kj-color-canvas);
+    border-color: var(--kj-color-border);
+    color: var(--kj-color-ink);
+    text-decoration: none;
+}
+
+.kj-payroll-stepper__link.is-static {
+    cursor: default;
+}
+
+.kj-payroll-stepper__num {
+    align-items: center;
+    background: var(--kj-color-canvas);
+    border: 1px solid var(--kj-color-border);
+    border-radius: 50%;
+    color: var(--kj-color-muted);
+    display: inline-flex;
+    font-size: 0.72rem;
+    font-weight: 700;
+    height: 1.35rem;
+    justify-content: center;
+    width: 1.35rem;
+}
+
+.kj-payroll-stepper__item.is-active .kj-payroll-stepper__link {
+    background: var(--kj-color-info-soft);
+    border-color: #9ecfd6;
+    color: var(--kj-color-brand);
+}
+
+.kj-payroll-stepper__item.is-active .kj-payroll-stepper__num {
+    background: var(--kj-color-brand);
+    border-color: var(--kj-color-brand);
+    color: #ffffff;
+}
+
+.kj-payroll-stepper__item.is-done .kj-payroll-stepper__link {
+    color: var(--kj-color-success);
+}
+
+.kj-payroll-stepper__item.is-done .kj-payroll-stepper__num {
+    background: var(--kj-color-success-soft);
+    border-color: #aad9c4;
+    color: var(--kj-color-success);
+}
+
+.kj-payroll-stepper__guide {
+    align-items: center;
+    border: 1px solid var(--kj-color-border);
+    border-radius: var(--kj-radius-pill);
+    color: var(--kj-color-brand);
+    display: inline-flex;
+    flex: 0 0 auto;
+    font-size: 0.78rem;
+    font-weight: 600;
+    gap: 0.35rem;
+    padding: 0.3rem 0.7rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.kj-payroll-stepper__guide:hover {
+    background: var(--kj-color-info-soft);
+    border-color: var(--kj-color-info);
+    color: var(--kj-color-brand-hover);
+    text-decoration: none;
+}
+
+.kj-payroll-stepper__note {
+    border-top: 1px solid #edf2f2;
+    color: var(--kj-color-muted);
+    font-size: 0.8rem;
+    margin: 0.5rem 0 0;
+    padding-top: 0.45rem;
+}
+
+.kj-release-progress {
+    display: grid;
+    gap: 0.6rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+}
+
+.kj-release-progress__step {
+    background: var(--kj-color-canvas);
+    border: 1px solid var(--kj-color-border);
+    border-radius: var(--kj-radius-sm);
+    padding: 0.65rem 0.8rem;
+}
+
+.kj-release-progress__step.is-done {
+    background: var(--kj-color-success-soft);
+    border-color: #aad9c4;
+}
+
+.kj-release-progress__step.is-current {
+    background: var(--kj-color-info-soft);
+    border-color: #9ecfd6;
+}
+
+.kj-release-progress__title {
+    color: var(--kj-color-ink);
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.kj-release-progress__meta {
+    color: var(--kj-color-muted);
+    display: block;
+    font-size: 0.75rem;
+    margin-top: 0.15rem;
+}
+
+@media (max-width: 47.99rem) {
+    .kj-release-progress {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .kj-app *,
     .kj-app *::before,
