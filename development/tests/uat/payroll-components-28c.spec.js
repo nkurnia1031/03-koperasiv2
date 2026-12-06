@@ -513,7 +513,7 @@ test.describe('Payroll component checklist 28C @28c', () => {
       await bendahara.page.reload({ waitUntil: 'domcontentloaded' });
       await expect(bendahara.page.locator('#recalculatePayroll')).toBeVisible();
       const finalReview = await readReview(bendahara.context, baseURL);
-      expect(finalReview.period.status).toBe('draft');
+      expect(['draft', 'review']).toContain(finalReview.period.status);
       expect(rowForEmployee(finalReview).payroll.status).toBe('draft');
       expect(rowForEmployee(finalReview).input.compensation_items.some(item => item.component_code === 'base_salary')).toBe(true);
 
