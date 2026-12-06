@@ -20,6 +20,11 @@ const stateFilesByScope = {
     bendahara: 'payroll-28c-bendahara.json',
     denied: 'payroll-28c-employee-denied.json'
   },
+  '28d': {
+    admin: 'payroll-28d-admin.json',
+    bendahara: 'payroll-28d-bendahara.json',
+    denied: 'payroll-28d-employee-denied.json'
+  },
   '56': {
     admin: 'payroll-56-admin.json',
     bendahara: 'payroll-56-bendahara.json',
