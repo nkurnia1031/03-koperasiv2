@@ -1,0 +1,151 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\HRD\Payroll;
+
+use PDO;
+use PHPUnit\Framework\TestCase;
+
+require_once dirname(__DIR__, 4) . '/development/scripts/uat/PreparePayroll28CUatFixture.php';
+
+final class Payroll28CUatFixtureBootstrapTest extends TestCase
+{
+    private string|false $previousExpectedGross;
+
+    protected function setUp(): void
+    {
+        $this->previousExpectedGross = getenv('PAYROLL_UAT_28C_EXPECTED_TAXABLE_GROSS');
+    }
+
+    protected function tearDown(): void
+    {
+        if ($this->previousExpectedGross === false) {
+            putenv('PAYROLL_UAT_28C_EXPECTED_TAXABLE_GROSS');
+        } else {
+            putenv('PAYROLL_UAT_28C_EXPECTED_TAXABLE_GROSS=' . $this->previousExpectedGross);
+        }
+    }
+
+    public function testSeedApprovedTaxVersionResolvesTerBracketForReviewPeriod(): void
+    {
+        $pdo = new PDO('sqlite::memory:');
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $pdo->exec('CREATE TABLE anggota (idAnggota INTEGER PRIMARY KEY, nomorPekerja TEXT NOT NULL)');
+        $pdo->exec("INSERT INTO anggota (idAnggota, nomorPekerja) VALUES (99, 'UAT-ADMIN')");
+        $pdo->exec('CREATE TABLE hr_payroll_periods (id INTEGER PRIMARY KEY, start_date TEXT NOT NULL, status TEXT NOT NULL)');
+        $pdo->exec("INSERT INTO hr_payroll_periods (id, start_date, status) VALUES (1, '2026-08-01', 'review')");
+        $pdo->exec(
+            'CREATE TABLE hr_payroll_tax_rule_versions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                source_reference TEXT NOT NULL,
+                source_version TEXT NOT NULL,
+                effective_from TEXT NOT NULL,
+                draft_effective_date TEXT NULL,
+                status TEXT NOT NULL,
+                approved_effective_date TEXT NULL,
+                approved_by INTEGER NULL,
+                approved_at TEXT NULL,
+                created_by INTEGER NULL,
+                updated_by INTEGER NULL
+            )'
+        );
+        $pdo->exec(
+            'CREATE TABLE hr_payroll_tax_brackets (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                tax_rule_version_id INTEGER NOT NULL,
+                ptkp_status TEXT NOT NULL,
+                gross_min NUMERIC NOT NULL,
+                gross_max NUMERIC NULL,
+                rate_percent NUMERIC NOT NULL,
+                effective_from TEXT NOT NULL,
+                effective_until TEXT NULL,
+                active INTEGER NOT NULL,
+                deleted_at TEXT NULL,
+                created_by INTEGER NULL,
+                updated_by INTEGER NULL
+            )'
+        );
+
+        \seedPayroll28CApprovedTaxVersion($pdo, '2026-08-01');
+        putenv('PAYROLL_UAT_28C_EXPECTED_TAXABLE_GROSS=6700000.00');
+
+        $bracket = \expectedPayroll28CTerBracket($pdo, 1);
+
+        self::assertSame(1.0, $bracket['rate']);
+        self::assertSame(6300000.01, $bracket['gross_min']);
+        self::assertSame(6750000.0, $bracket['gross_max']);
+        self::assertSame('2026-01-01', $bracket['effective_from']);
+    }
+
+    public function testSeedPayroll28CComponentsSeedsApprovedCatalogVersions(): void
+    {
+        $pdo = new PDO('sqlite::memory:');
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $pdo->exec(
+            'CREATE TABLE hr_salary_components (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                code TEXT NOT NULL,
+                name TEXT NOT NULL,
+                category TEXT NOT NULL,
+                assignment_mode TEXT NOT NULL,
+                calculation_basis TEXT NOT NULL,
+                type TEXT NOT NULL,
+                taxable INTEGER NOT NULL,
+                include_in_gross_up INTEGER NOT NULL,
+                is_fixed INTEGER NOT NULL,
+                default_amount NUMERIC NOT NULL,
+                active INTEGER NOT NULL,
+                is_system_default INTEGER NOT NULL,
+                deleted_at TEXT NULL,
+                formula_type TEXT NULL,
+                quantity_source_code TEXT NULL,
+                base_component_code TEXT NULL
+            )'
+        );
+        $pdo->exec(
+            'CREATE TABLE hr_salary_component_changes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                proposal_type TEXT NOT NULL,
+                component_id INTEGER NULL,
+                component_code TEXT NULL,
+                employee_id INTEGER NULL,
+                version_no INTEGER NULL,
+                effective_from TEXT NOT NULL,
+                before_payload TEXT NULL,
+                payload TEXT NOT NULL,
+                source_proposal_id INTEGER NULL,
+                status TEXT NOT NULL,
+                requested_by INTEGER NOT NULL,
+                workflow_request_id INTEGER NULL,
+                idempotency_key TEXT NULL,
+                idempotency_hash TEXT NULL,
+                decided_by INTEGER NULL,
+                decided_at TEXT NULL
+            )'
+        );
+        $pdo->exec(
+            'CREATE TABLE hr_employee_compensations (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                employee_id INTEGER NOT NULL,
+                component_id INTEGER NOT NULL,
+                amount NUMERIC NOT NULL,
+                formula_key TEXT NULL,
+                effective_from TEXT NOT NULL,
+                effective_until TEXT NULL,
+                status TEXT NOT NULL,
+                treatment TEXT NOT NULL
+            )'
+        );
+
+        \seedPayroll28CComponents($pdo, 10, '2026-08-01');
+
+        $versionCount = (int) $pdo->query(
+            "SELECT COUNT(*) FROM hr_salary_component_changes WHERE proposal_type='catalog_version' AND status='approved'"
+        )->fetchColumn();
+        $assignmentCount = (int) $pdo->query('SELECT COUNT(*) FROM hr_employee_compensations')->fetchColumn();
+
+        self::assertSame(7, $versionCount);
+        self::assertSame(7, $assignmentCount);
+    }
+}
