@@ -2,25 +2,27 @@
 
 declare(strict_types=1);
 
-const PAYROLL_CI_LETTERHEAD_FILES = ['koperasi.png', 'logo2.png'];
+const PAYROLL_CI_LETTERHEAD_FILES = ['koperasi.png', 'logo.png', 'logo2.png'];
 
-$operation = $argv[1] ?? '';
-try {
-    if (!in_array($operation, ['create', 'cleanup'], true)) {
-        throw new RuntimeException('Invalid fixture operation.');
-    }
+if (PHP_SAPI === 'cli' && isset($_SERVER['SCRIPT_FILENAME']) && realpath((string) $_SERVER['SCRIPT_FILENAME']) === __FILE__) {
+    $operation = $argv[1] ?? '';
+    try {
+        if (!in_array($operation, ['create', 'cleanup'], true)) {
+            throw new RuntimeException('Invalid fixture operation.');
+        }
 
-    $context = payrollCiLetterheadContext();
-    if ($operation === 'create') {
-        createPayrollCiLetterheadAssets($context);
-        fwrite(STDOUT, "Synthetic letterhead assets prepared.\n");
-    } else {
-        cleanupPayrollCiLetterheadAssets($context);
-        fwrite(STDOUT, "Synthetic letterhead assets cleaned up.\n");
+        $context = payrollCiLetterheadContext();
+        if ($operation === 'create') {
+            createPayrollCiLetterheadAssets($context);
+            fwrite(STDOUT, "Synthetic letterhead assets prepared.\n");
+        } else {
+            cleanupPayrollCiLetterheadAssets($context);
+            fwrite(STDOUT, "Synthetic letterhead assets cleaned up.\n");
+        }
+    } catch (Throwable) {
+        fwrite(STDERR, "Synthetic letterhead fixture operation stopped safely.\n");
+        exit(1);
     }
-} catch (Throwable) {
-    fwrite(STDERR, "Synthetic letterhead fixture operation stopped safely.\n");
-    exit(1);
 }
 
 /** @return array{root:string,upload:string,marker:string} */
@@ -87,6 +89,7 @@ function createPayrollCiLetterheadAssets(array $context): void
 
     $assets = [
         'koperasi.png' => payrollCiSyntheticPng(19, 80, 88),
+        'logo.png' => payrollCiSyntheticPng(25, 110, 120),
         'logo2.png' => payrollCiSyntheticPng(45, 143, 156),
     ];
     $hashes = [];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use app\DB;
 
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'Payroll56RequestScopePolicy.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'PayrollUatStaticAssetPolicy.php';
 
 $root = dirname(__DIR__, 3);
 $pageDebugEnabled = getenv('PAYROLL_UAT_CI') === '1' && getenv('PAYROLL_UAT_PAGE_DEBUG') === '1';
@@ -86,14 +87,7 @@ if (str_contains($requestPath, "\0") || str_contains($requestPath, '\\') || in_a
 }
 
 $relativePath = ltrim($requestPath, '/');
-$candidatePath = $relativePath === '' ? false : realpath($root . DIRECTORY_SEPARATOR . $relativePath);
-$isPublicAsset = str_starts_with($relativePath, 'assets/') || $relativePath === 'favicon.svg';
-$staticExtensions = ['css', 'gif', 'ico', 'jpeg', 'jpg', 'js', 'png', 'svg', 'ttf', 'webp', 'woff', 'woff2'];
-if ($isPublicAsset
-    && $candidatePath !== false
-    && is_file($candidatePath)
-    && str_starts_with($candidatePath, rtrim($root, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)
-    && in_array(strtolower(pathinfo($candidatePath, PATHINFO_EXTENSION)), $staticExtensions, true)) {
+if (PayrollUatStaticAssetPolicy::isAllowedPublicAsset($root, $relativePath)) {
     return false;
 }
 
