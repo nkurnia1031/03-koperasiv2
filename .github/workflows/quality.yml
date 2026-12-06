@@ -72,8 +72,11 @@ jobs:
           set -euo pipefail
           for suite in \
             development/tests/HRD/ESS/EmployeePrivacyServiceTest.php \
+            development/tests/HRD/Leave/PaidLeaveTypesContractTest.php \
+            development/tests/HRD/BusinessTrip/TripReimbursementSeparationAndPaymentTest.php \
             development/tests/HRD/Runtime/DataTablesWidthContractTest.php \
             development/tests/HRD/UAT/Payroll28BProvisioningPolicyTest.php \
+            development/tests/HRD/UAT/Hris75UnifiedE2eFixtureContractTest.php \
             development/tests/HRD/Workflow/WorkflowServiceAuthorizationTest.php \
             development/tests/Access/HrdRouteRegistryTest.php \
             development/tests/Router/RouteRegistryTest.php; do
@@ -444,6 +447,162 @@ jobs:
           fi
           rm -rf "$RUNNER_TEMP/payroll-56-sessions"
           rm -f "$RUNNER_TEMP/payroll-uat-server.log" "$RUNNER_TEMP/payroll-56-server.pid"
+
+      - name: Remove synthetic letterhead assets
+        if: always()
+        run: php scripts/uat/PreparePayroll28BCiLetterheadAssets.php cleanup
+
+  hris-unified-e2e:
+    name: HRIS #75 unified E2E (MySQL disposable)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      APP_ENV: development
+      ENV: development
+      DB_DRIVER: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_USER: root
+      DB_PASS: ''
+      DB_NAME: payroll_ci_source
+      HRD_DEMO_FIXTURES_ENABLED: 'false'
+      AUTH_BYPASS_LOGIN_CHALLENGES: 'true'
+      PAYROLL_UAT_CI: '1'
+      HRIS_E2E_75: '1'
+      PAYROLL_UAT_AUTH_SCOPE: '75'
+      PAYROLL_UAT_PAGE_DEBUG: '1'
+      E2E_BASE_URL: http://127.0.0.1:8080
+      E2E_NO_PROXY: 'true'
+    defaults:
+      run:
+        working-directory: development
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: dom, fileinfo, gd, mbstring, pdo_mysql, pdo_sqlite, zip
+          coverage: none
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: development/package-lock.json
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+        working-directory: .
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Install Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Create the synthetic payroll source baseline
+        run: php scripts/uat/ProvisionPayroll28BCiSource.php
+
+      - name: Generate ephemeral synthetic fixture credentials
+        run: node scripts/uat/create-payroll-ci-credentials.cjs
+
+      - name: Generate ephemeral synthetic login signing key
+        run: |
+          key="$(openssl rand -hex 32)"
+          printf '::add-mask::%s\n' "$key"
+          printf 'JWT_KEY=%s\n' "$key" >> "$GITHUB_ENV"
+          unset key
+
+      - name: Prepare synthetic letterhead assets for payroll CI
+        run: php scripts/uat/PreparePayroll28BCiLetterheadAssets.php create
+
+      - name: Provision the disposable payroll schema
+        run: php scripts/uat/ProvisionPayroll28BSchema.php --target="$PAYROLL_UAT_TARGET_SCHEMA" --write --ci
+        env:
+          LOCALAPPDATA: ${{ runner.temp }}
+
+      - name: Prepare the unified HRIS #75 synthetic fixture
+        run: DB_NAME="$PAYROLL_UAT_TARGET_SCHEMA" php scripts/uat/PrepareHris75UnifiedE2eFixture.php --operation=prepare
+        env:
+          LOCALAPPDATA: ${{ runner.temp }}
+
+      - name: Start the guarded HRIS #75 app server
+        run: |
+          mkdir -m 700 "$PAYROLL_UAT_SESSION_DIRECTORY"
+          mkdir -m 700 "$HRD_PRIVATE_STORAGE_PATH"
+          php -d "session.save_path=$PAYROLL_UAT_SESSION_DIRECTORY" -S 127.0.0.1:8080 -t .. scripts/uat/payroll-server-router.php > "$RUNNER_TEMP/hris-75-server.log" 2>&1 &
+          printf '%s\n' "$!" > "$RUNNER_TEMP/hris-75-server.pid"
+          for _ in {1..30}; do
+            if curl --noproxy '*' --fail --silent --output /dev/null "$E2E_BASE_URL/Login"; then
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
+        env:
+          LOCALAPPDATA: ${{ runner.temp }}
+          PAYROLL_UAT_SESSION_DIRECTORY: ${{ runner.temp }}/hris-75-sessions
+          HRD_PRIVATE_STORAGE_PATH: ${{ runner.temp }}/hris-75-private-storage
+
+      - name: Create isolated Admin, Bendahara, Pimpinan, Auditor, and employee sessions
+        run: node scripts/uat/create-payroll-ci-auth-states.cjs
+        env:
+          PAYROLL_UAT_ADMIN_AUTH_FILE: tests/browser/.auth/hris-75-admin.json
+          PAYROLL_UAT_BENDAHARA_AUTH_FILE: tests/browser/.auth/hris-75-bendahara.json
+          PAYROLL_UAT_DENIED_AUTH_FILE: tests/browser/.auth/hris-75-employee.json
+          PAYROLL_UAT_PIMPINAN_AUTH_FILE: tests/browser/.auth/hris-75-pimpinan.json
+          PAYROLL_UAT_AUDITOR_AUTH_FILE: tests/browser/.auth/hris-75-auditor.json
+
+      - name: Run the unified HRIS #75 E2E Playwright suite
+        run: npm run hris:e2e-75
+        env:
+          CI: true
+          PAYROLL_UAT_ADMIN_AUTH_FILE: tests/browser/.auth/hris-75-admin.json
+          PAYROLL_UAT_BENDAHARA_AUTH_FILE: tests/browser/.auth/hris-75-bendahara.json
+          PAYROLL_UAT_DENIED_AUTH_FILE: tests/browser/.auth/hris-75-employee.json
+          PAYROLL_UAT_PIMPINAN_AUTH_FILE: tests/browser/.auth/hris-75-pimpinan.json
+          PAYROLL_UAT_AUDITOR_AUTH_FILE: tests/browser/.auth/hris-75-auditor.json
+
+      - name: Verify cross-module persistence, immutable revisions, reimbursement separation, and fail-closed policy
+        if: success()
+        run: DB_NAME="$PAYROLL_UAT_TARGET_SCHEMA" php scripts/uat/PrepareHris75UnifiedE2eFixture.php --operation=verify
+
+      - name: Report redacted HRIS #75 server errors
+        if: failure()
+        run: php scripts/uat/ReportPayrollUatServerFailure.php
+        env:
+          PAYROLL_UAT_SERVER_LOG: ${{ runner.temp }}/hris-75-server.log
+
+      - name: Remove generated HRIS #75 sessions, private storage, and reports
+        if: always()
+        run: |
+          rm -f tests/browser/.auth/hris-75-admin.json tests/browser/.auth/hris-75-bendahara.json
+          rm -f tests/browser/.auth/hris-75-employee.json tests/browser/.auth/hris-75-pimpinan.json
+          rm -f tests/browser/.auth/hris-75-auditor.json
+          rm -rf test-results/hris-75-e2e playwright-report/hris-75-e2e
+          if [ -s "$RUNNER_TEMP/hris-75-server.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/hris-75-server.pid")" 2>/dev/null || true
+          fi
+          rm -rf "$RUNNER_TEMP/hris-75-sessions" "$RUNNER_TEMP/hris-75-private-storage"
+          rm -f "$RUNNER_TEMP/hris-75-server.log" "$RUNNER_TEMP/hris-75-server.pid"
 
       - name: Remove synthetic letterhead assets
         if: always()
