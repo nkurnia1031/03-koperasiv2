@@ -8,39 +8,73 @@
     $active = !empty($active);
     $gateLabel = $active ? 'Aktif' : ($accepted ? 'Diterima' : ($ready ? 'Siap ditinjau' : 'Belum siap'));
     $gateBadge = $active ? 'success' : ($accepted ? 'primary' : ($ready ? 'info' : 'warning'));
+    $acceptedCount = count(array_filter($evidence, static fn (array $item): bool => ($item['status'] ?? '') === 'accepted'));
+    $totalEvidenceCount = count($evidence);
+    $step1Class = $ready || $accepted || $active ? 'is-done' : 'is-current';
+    $step2Class = $accepted || $active ? 'is-done' : ($ready ? 'is-current' : '');
+    $step3Class = $active ? 'is-done' : ($accepted ? 'is-current' : '');
 @endphp
 @extends('Layout.html')
 
 @section('isi')
 <div class="kj-page hrd-admin-page payroll-release-gate-page">
-    <header class="d-flex flex-wrap justify-content-between align-items-start mb-4">
+    <header class="d-flex flex-wrap justify-content-between align-items-start mb-3">
         <div class="pr-md-3">
-            <span class="text-uppercase text-info small font-weight-bold">Payroll · Release produksi</span>
+            <span class="text-uppercase text-info small font-weight-bold">Payroll · Release Produksi</span>
             <h2 class="mb-1">Gate kesiapan payroll produksi</h2>
             <p class="text-muted mb-0">Catat bukti rilis, terima kesiapan, lalu aktifkan finalisasi sebagai aksi terpisah.</p>
         </div>
-        <a class="btn btn-outline-secondary mt-3 mt-md-0" style="min-height:44px" href="HRD-Payroll">Kembali ke Payroll</a>
+        <a class="btn btn-outline-secondary mt-3 mt-md-0" style="min-height:44px" href="HRD-Payroll"><i class="fas fa-arrow-left mr-1" aria-hidden="true"></i>Kembali ke Payroll</a>
     </header>
+
+    @include('Pages.HRD.Payroll.Partials.WorkflowStepper', [
+        'activeStep' => 4,
+        'guideKey' => 'hrd-payroll-workflow',
+        'guideLabel' => 'Panduan Alur Payroll',
+        'stepperPermissions' => $stepperPermissions ?? [],
+        'hint' => 'Gate ini adalah pengaman fail-closed sebelum finalisasi payroll produksi diizinkan. Aktivasi hanya membuka tombol Finalisasi, bukan menjalankan transfer.',
+    ])
 
     <div id="payrollReleaseMessage" class="alert d-none" role="alert" aria-live="polite" tabindex="-1"></div>
 
     <section class="card border-0 shadow-sm mb-4" aria-labelledby="releaseStatusTitle">
         <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center">
-            <h3 id="releaseStatusTitle" class="h5 mb-0">Status gate</h3>
+            <div class="d-flex align-items-center">
+                <h3 id="releaseStatusTitle" class="h5 mb-0">Status gate</h3>
+                @include('Pages.HRD.Payroll.Partials.HelpTip', [
+                    'label' => 'Cara kerja mode fail-closed',
+                    'text' => 'Fail-closed berarti finalisasi payroll produksi tetap terkunci sampai ketiga langkah (Bukti lengkap, Terima gate, dan Aktivasi) selesai secara berurutan.',
+                ])
+            </div>
             <span class="badge badge-{{ $gateBadge }}">{{ $gateLabel }}</span>
         </div>
         <div class="card-body">
+            <ol class="kj-release-progress" aria-label="Progres kesiapan gate produksi">
+                <li class="kj-release-progress__step {{ $step1Class }}">
+                    <span class="kj-release-progress__title">1. Lengkapi Bukti</span>
+                    <span class="kj-release-progress__meta">{{ $acceptedCount }} / {{ $totalEvidenceCount }} kriteria diterima</span>
+                </li>
+                <li class="kj-release-progress__step {{ $step2Class }}">
+                    <span class="kj-release-progress__title">2. Terima Gate</span>
+                    <span class="kj-release-progress__meta">{{ $accepted || $active ? 'Sudah diterima' : ($ready ? 'Siap diterima Pimpinan' : 'Menunggu seluruh bukti') }}</span>
+                </li>
+                <li class="kj-release-progress__step {{ $step3Class }}">
+                    <span class="kj-release-progress__title">3. Aktifkan Finalisasi</span>
+                    <span class="kj-release-progress__meta">{{ $active ? 'Finalisasi produksi aktif' : ($accepted ? 'Siap diaktifkan terpisah' : 'Menunggu penerimaan gate') }}</span>
+                </li>
+            </ol>
+
             @if($active)
-                <div class="alert alert-success" role="status">
-                    Finalisasi payroll produksi aktif sejak {{ $activated_at ?: '-' }} (aktor #{{ (int)($activated_by ?? 0) }}).
+                <div class="alert alert-success mb-0" role="status">
+                    Finalisasi payroll produksi aktif sejak {{ $activated_at ?: '-' }} (aktor #{{ (int) ($activated_by ?? 0) }}).
                     Periode Desember sementara diproses dengan tarif bulanan normal hingga rekonsiliasi pajak tahunan Pasal 17 diimplementasikan.
                 </div>
             @elseif($accepted)
-                <div class="alert alert-info" role="status">
-                    Gate diterima pada {{ $accepted_at ?: '-' }} (aktor #{{ (int)($accepted_by ?? 0) }}). Finalisasi belum aktif; aktivasi adalah aksi terpisah.
+                <div class="alert alert-info mb-0" role="status">
+                    Gate diterima pada {{ $accepted_at ?: '-' }} (aktor #{{ (int) ($accepted_by ?? 0) }}). Finalisasi belum aktif; aktivasi adalah aksi terpisah.
                 </div>
             @elseif($ready)
-                <div class="alert alert-info" role="status">Semua bukti tersedia. Gate menunggu penerimaan yang tercatat; finalisasi tetap fail-closed sampai aktivasi.</div>
+                <div class="alert alert-info mb-0" role="status">Semua bukti tersedia. Gate menunggu penerimaan yang tercatat; finalisasi tetap fail-closed sampai aktivasi.</div>
             @else
                 <div class="alert alert-warning" role="status">Finalisasi payroll tetap fail-closed. Lengkapi setiap bukti yang kurang atau gagal sebelum penerimaan.</div>
                 <ul class="mb-0">
@@ -55,15 +89,21 @@
     <section class="mb-4" aria-labelledby="releaseEvidenceTitle">
         <div class="d-flex flex-wrap justify-content-between align-items-end mb-3">
             <div>
-                <h3 id="releaseEvidenceTitle" class="h5 mb-1">Bukti yang wajib tersedia</h3>
+                <div class="d-flex align-items-center mb-1">
+                    <h3 id="releaseEvidenceTitle" class="h5 mb-0">Bukti yang wajib tersedia</h3>
+                    @include('Pages.HRD.Payroll.Partials.HelpTip', [
+                        'label' => 'Dampak perubahan bukti',
+                        'text' => 'Mencatat ulang atau mengubah salah satu bukti otomatis membatalkan penerimaan dan aktivasi gate sebelumnya agar peninjauan selalu berbasis bukti terbaru.',
+                    ])
+                </div>
                 <p class="small text-muted mb-0">Setiap perubahan bukti membatalkan penerimaan dan aktivasi sebelumnya.</p>
             </div>
-            <span class="badge badge-light mt-2">{{ count(array_filter($evidence, static fn(array $item): bool => $item['status'] === 'accepted')) }} / {{ count($evidence) }} diterima</span>
+            <span class="badge badge-light mt-2">{{ $acceptedCount }} / {{ $totalEvidenceCount }} diterima</span>
         </div>
         <div class="row">
             @foreach($evidence as $key => $item)
                 @php
-                    $itemStatus = (string)($item['status'] ?? 'missing');
+                    $itemStatus = (string) ($item['status'] ?? 'missing');
                     $itemLabel = $itemStatus === 'accepted' ? 'Diterima' : ($itemStatus === 'failed' ? 'Gagal' : 'Belum ada');
                     $itemBadge = $itemStatus === 'accepted' ? 'success' : ($itemStatus === 'failed' ? 'danger' : 'secondary');
                 @endphp
@@ -83,7 +123,7 @@
                                 <p class="small text-muted mb-2">Sumber/versi: {{ $item['version'] ?: 'belum dicatat' }}</p>
                             @endif
                             @if(!empty($item['recorded_at']))
-                                <p class="small text-muted mb-0">Dicatat {{ $item['recorded_at'] }} oleh aktor #{{ (int)$item['actor_id'] }}</p>
+                                <p class="small text-muted mb-0">Dicatat {{ $item['recorded_at'] }} oleh aktor #{{ (int) $item['actor_id'] }}</p>
                             @endif
                         </div>
                     </article>
@@ -120,7 +160,13 @@
                         <small class="form-text text-muted">Gunakan tautan tanpa kredensial, token query, atau data sensitif di URL.</small>
                     </div>
                     <div class="form-group">
-                        <label for="releaseEvidenceVersion">Versi sumber PPh21</label>
+                        <div class="d-flex align-items-center mb-2">
+                            <label class="mb-0" for="releaseEvidenceVersion">Versi sumber PPh21</label>
+                            @include('Pages.HRD.Payroll.Partials.HelpTip', [
+                                'label' => 'Versi sumber PPh21',
+                                'text' => 'Isi nomor/versi regulasi atau tabel TER & PTKP yang disetujui (mis. PMK-168/2023 v1) saat mencatat kriteria persetujuan PPh21.',
+                            ])
+                        </div>
                         <input class="form-control" id="releaseEvidenceVersion" name="evidence_version" maxlength="160" aria-describedby="releaseEvidenceVersionHelp">
                         <small class="form-text text-muted" id="releaseEvidenceVersionHelp">Wajib untuk bukti persetujuan PPh21; kosongkan untuk kriteria lain.</small>
                     </div>
@@ -131,7 +177,15 @@
     @endif
 
     <section class="card border-0 shadow-sm mb-4" aria-labelledby="releaseDecisionTitle">
-        <div class="card-header bg-white"><h3 id="releaseDecisionTitle" class="h5 mb-0">Penerimaan dan aktivasi</h3></div>
+        <div class="card-header bg-white">
+            <div class="d-flex align-items-center">
+                <h3 id="releaseDecisionTitle" class="h5 mb-0">Penerimaan dan aktivasi</h3>
+                @include('Pages.HRD.Payroll.Partials.HelpTip', [
+                    'label' => 'Pemisahan penerimaan dan aktivasi',
+                    'text' => 'Terima gate mencatat persetujuan atas seluruh bukti, sedangkan Aktifkan finalisasi produksi adalah langkah terpisah untuk membuka tombol Finalisasi di menu Payroll.',
+                ])
+            </div>
+        </div>
         <div class="card-body">
             <p class="text-muted">Penerimaan mencatat bahwa seluruh bukti saat ini telah ditinjau. Aktivasi menyalakan finalisasi payroll produksi dan tidak menjalankan payroll atau transfer bank.</p>
             @if(!empty($canAccept))

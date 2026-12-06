@@ -58,6 +58,12 @@ final class GuideRenderTest extends TestCase
         self::assertStringContainsString('Kalau mengalami kendala', (string) $overtimeDetail->body());
         self::assertStringNotContainsString($this->cacheDirectory, (string) $overtimeDetail->body());
 
+        $workflowDetail = $controller->detail((object) ['key' => 'hrd-payroll-workflow'], $session, $blade);
+        self::assertSame(200, $workflowDetail->status());
+        self::assertStringContainsString('Alur payroll dari draft sampai pembayaran', (string) $workflowDetail->body());
+        self::assertStringContainsString('Buat periode dan hitung draft', (string) $workflowDetail->body());
+        self::assertStringNotContainsString($this->cacheDirectory, (string) $workflowDetail->body());
+
         $calendarDetail = $controller->detail((object) ['key' => 'hrd-payroll-calendar'], $session, $blade);
         self::assertSame(200, $calendarDetail->status());
         self::assertStringContainsString('Cara mengelola kalender payroll', (string) $calendarDetail->body());
