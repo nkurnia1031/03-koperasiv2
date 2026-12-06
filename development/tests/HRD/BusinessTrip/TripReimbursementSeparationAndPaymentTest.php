@@ -90,8 +90,9 @@ CREATE TABLE hr_business_trip_reimbursement_payments (
 );
 CREATE TABLE hr_business_trip_comments (
     id INTEGER PRIMARY KEY AUTOINCREMENT, trip_id INTEGER NOT NULL, settlement_id INTEGER NULL,
-    parent_id INTEGER NULL, author_id INTEGER NOT NULL, action_type TEXT NOT NULL,
-    comment_type TEXT NOT NULL, body TEXT NOT NULL, defense TEXT NULL, created_at TEXT NOT NULL
+    expense_id INTEGER NULL, parent_comment_id INTEGER NULL, actor_id INTEGER NULL,
+    actor_role TEXT NULL, stage TEXT NULL, comment_type TEXT NOT NULL DEFAULT 'review_note',
+    body TEXT NOT NULL, correlation_id TEXT NULL, created_at TEXT NOT NULL
 );
 CREATE TABLE hr_audit_logs (
     id INTEGER PRIMARY KEY AUTOINCREMENT, actor_id INTEGER NOT NULL, event_name TEXT NOT NULL,
