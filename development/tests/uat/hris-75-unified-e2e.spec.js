@@ -367,8 +367,8 @@ test('HRIS #75 unified cross-module E2E: attendance, paid leave, trip reimbursem
 
     // Employee self-service sees own reimbursement status and is denied on management route
     await openHtmlPage(employee.page, baseURL, `HRD-BusinessTrip-Settlement-Detail?id=${tripId}`);
-    await expect(employee.page.getByText('Sudah dibayar')).toBeVisible();
-    await expect(employee.page.getByText(tripTxRef)).toBeVisible();
+    await expect(employee.page.getByText('Sudah dibayar').first()).toBeVisible();
+    await expect(employee.page.getByText(tripTxRef, { exact: true })).toBeVisible();
     const empTripMgmtDenied = await employee.context.request.get(new URL('HRD-BusinessTrip-Reimbursements', baseURL).toString());
     expect(empTripMgmtDenied.status()).toBe(403);
 
