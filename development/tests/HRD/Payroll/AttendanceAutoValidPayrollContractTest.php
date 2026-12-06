@@ -60,7 +60,10 @@ CREATE TABLE hr_permission_requests (
     id INTEGER PRIMARY KEY AUTOINCREMENT, employee_id INTEGER NOT NULL, permission_date TEXT NOT NULL,
     kind TEXT NOT NULL, status TEXT NOT NULL, payroll_status TEXT NOT NULL
 );
-CREATE TABLE hr_leave_types (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL, category TEXT NOT NULL);
+CREATE TABLE hr_leave_types (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL, category TEXT NOT NULL,
+    is_paid INTEGER NOT NULL DEFAULT 1, active INTEGER NOT NULL DEFAULT 1, deleted_at TEXT NULL
+);
 CREATE TABLE hr_leave_requests (id INTEGER PRIMARY KEY AUTOINCREMENT, employee_id INTEGER NOT NULL, leave_type_id INTEGER NOT NULL, status TEXT NOT NULL);
 CREATE TABLE hr_leave_days (id INTEGER PRIMARY KEY AUTOINCREMENT, request_id INTEGER NOT NULL, leave_date TEXT NOT NULL, minutes INTEGER NOT NULL);
 CREATE TABLE hr_business_trips (
@@ -75,7 +78,7 @@ SQL);
         $this->pdo->exec("INSERT INTO hr_employees (id, employee_number) VALUES (10, 'EMP-72')");
         $this->pdo->exec("INSERT INTO hr_work_schedules (id, start_time, end_time, break_minutes, active) VALUES (1, '08:00:00', '17:00:00', 60, 1)");
         $this->pdo->exec("INSERT INTO hr_employee_assignments (id, employee_id, schedule_id, location_id, effective_from, effective_until) VALUES (100, 10, 1, 1, '2026-01-01', NULL)");
-        $this->pdo->exec("INSERT INTO hr_leave_types (id, code, category) VALUES (1, 'annual', 'annual')");
+        $this->pdo->exec("INSERT INTO hr_leave_types (id, code, category, is_paid, active) VALUES (1, 'annual', 'annual', 1, 1)");
 
         $this->db = new AttendanceAutoValidSqliteConnection($this->pdo);
     }

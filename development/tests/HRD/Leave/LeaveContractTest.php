@@ -21,6 +21,12 @@ final class LeaveContractTest extends TestCase
         self::assertSame(['GET'], $leave['routes']['HRD-Leave-Employee-Summary']['methods']);
         self::assertSame('json', $leave['routes']['HRD-Leave-Employee-Summary']['response']);
         self::assertSame('hrd.leave.manage', $leave['routes']['HRD-Leave-Employee-Summary']['permission']);
+        self::assertSame(['GET'], $leave['routes']['HRD-Leave-Types-Api']['methods']);
+        self::assertSame('hrd.leave.type.manage', $leave['routes']['HRD-Leave-Types-Api']['permission']);
+        self::assertSame(['POST'], $leave['routes']['HRD-Leave-Type-Save']['methods']);
+        self::assertSame('hrd.leave.type.manage', $leave['routes']['HRD-Leave-Type-Save']['permission']);
+        self::assertSame(['POST'], $leave['routes']['HRD-Leave-Type-Toggle']['methods']);
+        self::assertSame('hrd.leave.type.manage', $leave['routes']['HRD-Leave-Type-Toggle']['permission']);
         self::assertSame('json', $leave['routes']['HRD-Permission-Submit']['response']);
         self::assertSame('hrd.permission.self', $leave['routes']['HRD-Permission-Submit']['permission']);
         self::assertSame(['POST'], $leave['routes']['HRD-Permission-Update']['methods']);

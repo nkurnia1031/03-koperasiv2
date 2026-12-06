@@ -38,7 +38,9 @@ final class PaidMinutesResolverTest extends TestCase
         self::assertContains(41, $result['source_ids']);
         self::assertContains(12, $result['source_ids']);
         self::assertStringContainsString("r.status='approved'", $connection->queries['leaves']['sql']);
-        self::assertStringContainsString("t.category='annual'", $connection->queries['leaves']['sql']);
+        self::assertStringContainsString('t.active=1', $connection->queries['leaves']['sql']);
+        self::assertStringContainsString('t.deleted_at IS NULL', $connection->queries['leaves']['sql']);
+        self::assertStringContainsString('t.is_paid=1', $connection->queries['leaves']['sql']);
     }
 
     public function testUnpaidPermissionAddsNoMinutesButKeepsWorkedAttendance(): void
@@ -149,7 +151,9 @@ final class PaidMinutesResolverTest extends TestCase
 
         $sql = $connection->queries['leaves']['sql'];
         self::assertStringContainsString("r.status='approved'", $sql);
-        self::assertStringContainsString("t.category='annual'", $sql);
+        self::assertStringContainsString('t.active=1', $sql);
+        self::assertStringContainsString('t.deleted_at IS NULL', $sql);
+        self::assertStringContainsString('t.is_paid=1', $sql);
         self::assertStringContainsString('JOIN hr_leave_requests r', $sql);
         self::assertStringContainsString('JOIN hr_leave_types t', $sql);
     }
