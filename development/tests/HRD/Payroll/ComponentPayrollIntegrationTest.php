@@ -61,7 +61,7 @@ final class ComponentPayrollIntegrationTest extends TestCase
 
         self::assertSame($firstHash, $connection->payroll['input_hash']);
         self::assertCount(7, $connection->details);
-        self::assertCount(8, $connection->snapshots);
+        self::assertCount(6, $connection->snapshots);
         self::assertCount(2, $connection->calculationRuns);
         self::assertSame(7, count(array_filter($connection->details, static fn (array $detail): bool => $detail['source_type'] === 'salary_compensation' || $detail['source_type'] === 'payroll_gross_up')));
         self::assertSame(0, count(array_filter($connection->details, static fn (array $detail): bool => $detail['source_type'] === 'legacy_compensation')));

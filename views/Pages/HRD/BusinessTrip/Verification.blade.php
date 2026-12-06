@@ -10,6 +10,11 @@
 <div class="kj-page hrd-business-trip-management">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
         <div><span class="text-uppercase text-info small font-weight-bold">HRD / Perjalanan Dinas</span><h2 class="mb-1">Management Dinas &amp; Settlement</h2><p class="text-muted mb-0">Pilih detail dinas untuk meninjau rute, approval, dokumen, komentar, dan settlement.</p></div>
+        @if(!empty($canViewReimbursements))
+            <div class="mt-2 mt-md-0">
+                <a class="btn btn-info btn-sm" href="HRD-BusinessTrip-Reimbursements"><i class="fas fa-money-check-alt mr-1" aria-hidden="true"></i>Pembayaran Reimbursement</a>
+            </div>
+        @endif
     </div>
     <div id="tripManagementMessage" class="alert d-none" role="status"></div>
 

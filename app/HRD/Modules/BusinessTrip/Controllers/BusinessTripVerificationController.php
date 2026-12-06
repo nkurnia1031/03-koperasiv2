@@ -11,6 +11,9 @@ use app\HRD\Http\HrdResponse;
 use app\HRD\Modules\BusinessTrip\Repositories\BusinessTripRepository;
 use app\HRD\Modules\BusinessTrip\Services\BusinessTripService;
 use app\HRD\Modules\BusinessTrip\Services\SettlementCalculator;
+use app\HRD\Modules\BusinessTrip\Services\TripReimbursementPaymentService;
+use app\HRD\Modules\BusinessTrip\Services\TripReimbursementProofStorage;
+use app\HRD\Modules\Identity\Services\RbacPermissionGate;
 use app\HRD\Modules\Workflow\Services\WorkflowServiceFactory;
 use app\HRD\Support\JsonResponder;
 use app\HRD\Support\TransactionManager;
@@ -29,7 +32,15 @@ final class BusinessTripVerificationController extends HrdController
 
     protected function pagePayload(mixed $request, array $session): array
     {
-        return $this->service()->management($this->actorId($session), (string) ($this->input($request)['status'] ?? ''));
+        $actorId = $this->actorId($session);
+        $gate = new RbacPermissionGate(DB::con());
+        return array_merge(
+            $this->service()->management($actorId, (string) ($this->input($request)['status'] ?? '')),
+            [
+                'canViewReimbursements' => $gate->allows($actorId, 'hrd.trip.reimbursement.view') || $gate->allows($actorId, 'hrd.trip.reimbursement.pay'),
+                'canPayReimbursements' => $gate->allows($actorId, 'hrd.trip.reimbursement.pay'),
+            ]
+        );
     }
 
     public function ManagementApi(mixed $request = null, mixed $session = null, mixed $blade = null): array
@@ -55,12 +66,14 @@ final class BusinessTripVerificationController extends HrdController
     {
         $session = is_array($session) ? $session : $_SESSION;
         $tripId = (int) ($this->input($request)['id'] ?? 0);
+        $actorId = $this->actorId($session);
+        $gate = new RbacPermissionGate(DB::con());
         $detail = [];
         $error = null;
         $status = 200;
 
         try {
-            $detail = $this->service()->detail($this->actorId($session), $tripId, true);
+            $detail = $this->service()->detail($actorId, $tripId, true);
         } catch (HrValidationException $exception) {
             $error = $exception->getMessage();
             $status = 404;
@@ -80,6 +93,8 @@ final class BusinessTripVerificationController extends HrdController
             'detailError' => $error,
             'isManagement' => true,
             'settlementPage' => $settlementPage,
+            'canViewReimbursementPayment' => $gate->allows($actorId, 'hrd.trip.reimbursement.view') || $gate->allows($actorId, 'hrd.trip.reimbursement.pay'),
+            'canRecordReimbursementPayment' => $gate->allows($actorId, 'hrd.trip.reimbursement.pay'),
             'csrf' => (new \app\HRD\Support\CsrfGuard())->token(),
         ], $status);
     }
@@ -250,9 +265,70 @@ final class BusinessTripVerificationController extends HrdController
         return \app\HRD\Http\HrdResponse::inlineFile($document['content'], $document['mime'], $document['name']);
     }
 
+    public function ReimbursementsPage(mixed $request = null, mixed $session = null, mixed $blade = null): HrdResponse
+    {
+        $session = is_array($session) ? $session : $_SESSION;
+        $actorId = $this->actorId($session);
+        $statusFilter = strtolower(trim((string) ($this->input($request)['payment_status'] ?? '')));
+        $service = $this->reimbursementService();
+        return $this->renderCustomPage($blade, $session, [
+            'title' => 'Pembayaran Reimbursement Dinas',
+            'view' => 'Pages.HRD.BusinessTrip.Reimbursements',
+            'route' => 'HRD-BusinessTrip-Reimbursements',
+            'icon' => 'fa fa-money-check-alt',
+        ], [
+            'reimbursements' => $service->listForManagement($actorId, $statusFilter !== '' ? $statusFilter : null),
+            'statusFilter' => $statusFilter,
+            'canRecordPayment' => $service->canRecordPayment($actorId),
+            'csrf' => (new \app\HRD\Support\CsrfGuard())->token(),
+        ]);
+    }
+
+    public function ReimbursementsApi(mixed $request = null, mixed $session = null, mixed $blade = null): array
+    {
+        $statusFilter = strtolower(trim((string) ($this->input($request)['payment_status'] ?? '')));
+        $actorId = $this->actorId($session);
+        $service = $this->reimbursementService();
+        return (new JsonResponder())->success([
+            'rows' => $service->listForManagement($actorId, $statusFilter !== '' ? $statusFilter : null),
+            'can_record_payment' => $service->canRecordPayment($actorId),
+        ], 'Data pembayaran reimbursement dinas berhasil dimuat.');
+    }
+
+    public function RecordReimbursementPayment(mixed $request = null, mixed $session = null, mixed $blade = null): array
+    {
+        $input = $this->input($request);
+        $proof = isset($_FILES['proof']) && is_array($_FILES['proof']) ? $_FILES['proof'] : null;
+        $saved = $this->reimbursementService()->recordPayment(
+            $this->actorId($session),
+            (int) ($input['trip_id'] ?? 0),
+            $input,
+            $proof
+        );
+        return (new JsonResponder())->success($saved, 'Pembayaran manual reimbursement dinas berhasil dicatat.');
+    }
+
+    public function ReimbursementProofDownload(mixed $request = null, mixed $session = null, mixed $blade = null): HrdResponse
+    {
+        $tripId = (int) ($this->input($request)['trip_id'] ?? $this->input($request)['id'] ?? 0);
+        $proof = $this->reimbursementService()->readProof($this->actorId($session), $tripId);
+        return HrdResponse::inlineFile($proof['content'], $proof['mime_type'], $proof['filename']);
+    }
+
     private function service(): BusinessTripService
     {
         $db = DB::con();
         return new BusinessTripService($db, new BusinessTripRepository($db), new TransactionManager($db), WorkflowServiceFactory::make($db), new SettlementCalculator());
+    }
+
+    private function reimbursementService(): TripReimbursementPaymentService
+    {
+        $db = DB::con();
+        return new TripReimbursementPaymentService(
+            $db,
+            new TransactionManager($db),
+            new RbacPermissionGate($db),
+            new TripReimbursementProofStorage()
+        );
     }
 }
