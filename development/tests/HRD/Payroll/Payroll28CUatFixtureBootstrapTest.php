@@ -201,4 +201,51 @@ final class Payroll28CUatFixtureBootstrapTest extends TestCase
             @rmdir($cacheDir);
         }
     }
+
+    public function testPreviewPayrollPreservesCalculatedBreakdownWithoutAdjustments(): void
+    {
+        $service = new \app\HRD\Modules\Payroll\Services\PayrollAdjustmentPreviewService(
+            new \app\HRD\Modules\Payroll\Services\PayrollCalculator()
+        );
+        $input = [
+            'ptkp_status' => '0',
+            'payroll_date' => '2026-08-31',
+            'paid_minutes' => 9600,
+            'paid_minutes_target' => 9600,
+            'compensation_items' => [
+                [
+                    'component_code' => 'base_salary',
+                    'component_name' => 'Gaji Pokok',
+                    'category' => 'base_salary',
+                    'type' => 'earning',
+                    'treatment' => 'employee_earning',
+                    'formula_type' => 'fixed_monthly',
+                    'taxable' => 1,
+                    'include_in_gross_up' => 0,
+                    'amount' => 6000000.0,
+                ],
+                [
+                    'component_code' => 'bpjs_employer',
+                    'component_name' => 'BPJS Perusahaan',
+                    'category' => 'bpjs_kesehatan',
+                    'type' => 'earning',
+                    'treatment' => 'employer_contribution',
+                    'formula_type' => 'fixed_monthly',
+                    'taxable' => 0,
+                    'include_in_gross_up' => 0,
+                    'amount' => 75000.0,
+                ],
+            ],
+        ];
+        $policy = ['pph21' => ['enabled' => false], 'hourly_payroll' => ['enabled' => false]];
+        $payroll = (object) ['gross' => 6000000.0, 'deductions' => 0.0, 'net' => 6000000.0];
+
+        $preview = $service->previewPayroll($input, $policy, [], $payroll);
+
+        self::assertSame(6000000.0, $preview['adjusted']['taxable_gross']);
+        self::assertSame(75000.0, $preview['adjusted']['employer_contributions']);
+        self::assertSame(0.0, $preview['adjusted']['gross_up']);
+        self::assertNotEmpty($preview['adjusted']['details']);
+        self::assertNotEmpty($preview['adjusted']['formula_trace']);
+    }
 }
