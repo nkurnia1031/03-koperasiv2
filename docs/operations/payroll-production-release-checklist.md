@@ -29,11 +29,11 @@ Empat kriteria rekayasa pada `PayrollReleaseGateService::REQUIRED_EVIDENCE` (`im
 
 ---
 
-## 2. Batas Guard Bulan Desember & Status PPh21
+## 2. Kebijakan Sementara Bulan Desember & Status PPh21
 
-1. **Guard Finalisasi Desember Aktif Tanpa Syarat:** [`PayrollFinalizationService.php`](../../app/HRD/Modules/Payroll/Services/PayrollFinalizationService.php) menolak finalisasi periode bulan Desember (`HTTP 409`: *"Payroll Desember tetap diblokir sampai scope rekonsiliasi pajak tahunan disetujui."*) meskipun gate rilis produksi aktif dan meskipun flag PPh21 nonaktif.
-2. **Guard Kalkulasi Desember PPh21 TER:** Saat `pph21.enabled = true` dengan metode `ter_monthly`, [`PayrollService.php`](../../app/HRD/Modules/Payroll/Services/PayrollService.php) menolak kalkulasi bulan Desember (`HTTP 409`) sampai rekonsiliasi PPh21 tahunan Pasal 17 disetujui dan diimplementasikan pada tiket terpisah.
-3. **Logika PPh21 Bulanan Ditangguhkan Sementara:** Sesuai keputusan produk pada `#71`, tidak ada perubahan pada kalkulator PPh21 TER (`#49`) dalam cakupan ini. Persetujuan sumber/versi PPh21 oleh HR/Keuangan tetap wajib dicatat pada bukti `pph21_approval` sebelum aktivasi produksi.
+1. **Periode Desember Sementara Diizinkan dengan Tarif Bulanan Normal:** Atas keputusan eksplisit pemilik produk, periode bulan Desember (`start_date` bulan `12`) sementara diproses, disetujui, difinalisasi, dan dibayar menggunakan aturan & tarif bulanan normal yang sama seperti bulan Januari–November (baik saat `pph21.enabled = false` maupun memakai TER bulanan standar saat `pph21.enabled = true`).
+2. **Gate Produksi `#54` Tetap Fail-Closed:** Izin pemrosesan Desember ini **tidak** melemahkan gate rilis produksi. Finalisasi seluruh bulan (termasuk Desember) tetap diblokir sampai 7/7 bukti gate `#54` diterima dan diaktifkan secara terpisah.
+3. **Scope Masa Depan PPh21 Tahunan Pasal 17:** Rekonsiliasi PPh21 tahunan Pasal 17 khusus masa pajak Desember tetap menjadi pekerjaan terpisah di masa mendatang saat aturan pajak diaktifkan penuh.
 
 ---
 
@@ -70,7 +70,7 @@ Sesuai validasi `PayrollReleaseGateService::assertSafeReference()`:
 
 - **Penanggung jawab:** Admin HRD + Bendahara + Reviewer Keuangan
 - **Langkah verifikasi:**
-  1. Jalankan minimal **1 siklus payroll bulan non-Desember** secara paralel pada lingkungan uji terisolasi (atau draft pra-aktivasi) terhadap perhitungan payroll resmi yang berjalan saat ini.
+  1. Jalankan minimal **1 siklus payroll penuh** secara paralel pada lingkungan uji terisolasi (atau draft pra-aktivasi) terhadap perhitungan payroll resmi yang berjalan saat ini.
   2. Bandingkan hasil per komponen: gaji pokok & `paid_minutes` (absensi auto-valid, cuti berbayar termasuk cuti khusus `is_paid=1`, izin sakit/unpaid, hari dinas, koreksi menit `#50`), hari hadir valid, lembur SPKL bulan lalu, tunjangan/potongan, BPJS manual, PPh21 TER (bila aktif), dan total THP (`net`).
   3. Pastikan **reimbursement perjalanan dinas tidak masuk slip payroll** dan tercatat terpisah di `HRD-BusinessTrip-Reimbursements`.
   4. Pastikan selisih nominal (jika ada) terdokumentasi tuntas, disepakati HRD & Keuangan, serta tidak ada blocker `net < 0` yang lolos.
@@ -87,9 +87,9 @@ Sesuai validasi `PayrollReleaseGateService::assertSafeReference()`:
 
 - **Penanggung jawab:** HRD + Keuangan / Bendahara + Pimpinan
 - **Langkah verifikasi:**
-  1. Tinjau konfigurasi tarif/tabel PPh21 TER yang aktif (atau keputusan eksplisit status kebijakan PPh21 pada periode non-Desember) serta batas bahwa **periode Desember tetap diblokir** hingga scope rekonsiliasi Pasal 17 tahunan disetujui.
-  2. Tetapkan kode versi aturan PPh21 yang disetujui menggunakan format aman `^[A-Za-z0-9][A-Za-z0-9._:+\/-]{0,159}$` (contoh: `PMK-168-2023-TER-2026.1` atau `PPH21-POLICY-DEFERRED-NONDEC-2026.1`).
-  3. Dapatkan persetujuan tertulis dari HR dan Keuangan atas sumber, versi efektif, dan cakupan non-Desember tersebut.
+  1. Tinjau konfigurasi tarif/tabel PPh21 TER yang aktif (atau keputusan eksplisit status kebijakan PPh21 serta izin sementara pemrosesan Desember dengan tarif bulanan normal).
+  2. Tetapkan kode versi aturan PPh21 yang disetujui menggunakan format aman `^[A-Za-z0-9][A-Za-z0-9._:+\/-]{0,159}$` (contoh: `PMK-168-2023-TER-2026.1` atau `PPH21-POLICY-MONTHLY-2026.1`).
+  3. Dapatkan persetujuan tertulis dari HR dan Keuangan atas sumber dan versi efektif tersebut.
 - **Field pencatatan di `HRD-Payroll-Release-Gate`:**
   - `evidence_key`: `pph21_approval`
   - `evidence_status`: `accepted` (pilih `failed` jika belum disetujui)
@@ -103,7 +103,7 @@ Sesuai validasi `PayrollReleaseGateService::assertSafeReference()`:
 Gunakan wizard CLI untuk memverifikasi kesiapan fail-closed repositori dan memvalidasi format tautan/versi bukti sebelum dimasukkan ke halaman `HRD-Payroll-Release-Gate`:
 
 ```bash
-# 1. Self-check fail-closed & guard Desember (non-interaktif, aman dijalankan kapan saja)
+# 1. Self-check fail-closed (non-interaktif, aman dijalankan kapan saja)
 bash development/scripts/ops/payroll-release-gate-wizard.sh --check
 
 # 2. Mode interaktif untuk memandu pengisian & validasi 3 bukti operasional #54

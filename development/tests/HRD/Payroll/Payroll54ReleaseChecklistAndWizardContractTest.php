@@ -55,7 +55,7 @@ final class Payroll54ReleaseChecklistAndWizardContractTest extends TestCase
         $joined = implode("\n", $output);
         self::assertSame(0, $exitCode, "Wizard --check failed:\n" . $joined);
         self::assertStringContainsString('finalization_enabled=false', $joined);
-        self::assertStringContainsString('December finalization guard verified', $joined);
+        self::assertStringContainsString('Release gate fail-closed guard verified', $joined);
     }
 
     public function testWizardValidateJsonRejectsUnsafeUrlsAndInRepoFilesAndAcceptsCleanExternalPacket(): void

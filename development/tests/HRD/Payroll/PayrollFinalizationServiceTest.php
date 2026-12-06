@@ -84,22 +84,31 @@ final class PayrollFinalizationServiceTest extends TestCase
         self::assertTrue($releaseGate->checkedInsideTransaction);
     }
 
-    public function testDecemberRemainsBlockedAfterTheReleaseGateIsActive(): void
+    public function testDecemberFinalizesNormallyWhenTheReleaseGateIsActiveAndRemainsFailClosedWhenInactive(): void
     {
-        $connection = new PayrollFinalizationPolicyConnection();
+        $connection = new PayrollFinalizationAdjustedConnection();
         $connection->startDate = '2026-12-01';
-        $service = new PayrollFinalizationService(
-            $connection,
-            new PayrollAdjustmentRepository($connection),
-            new TransactionManager($connection),
+        $this->captureApprovalBinding($connection);
+        $service = $this->finalizationService($connection, null, new PayrollFinalizationActiveReleaseGate($connection));
+
+        $result = $service->finalize(3, 9);
+
+        self::assertSame(1, $result['slips']);
+        self::assertGreaterThan(0, $result['finalization_id']);
+
+        $blockedConnection = new PayrollFinalizationPolicyConnection();
+        $blockedConnection->startDate = '2026-12-01';
+        $blockedService = new PayrollFinalizationService(
+            $blockedConnection,
+            new PayrollAdjustmentRepository($blockedConnection),
+            new TransactionManager($blockedConnection),
             new PayrollFinalizationPermissionGate(),
             null,
-            new PayrollFinalizationActiveReleaseGate($connection)
+            new PayrollFinalizationInactiveReleaseGate()
         );
-
         $this->expectException(HrConflictException::class);
-        $this->expectExceptionMessage('Desember');
-        $service->finalize(3, 9);
+        $this->expectExceptionMessage('Gate kesiapan payroll produksi');
+        $blockedService->finalize(3, 9);
     }
 
     public function testNegativeNetBlocksFinalizationBeforeAnyWrite(): void
@@ -523,6 +532,7 @@ final class PayrollFinalizationAdjustedConnection
     public array $writes = [];
     public array $policyConfig = ['finalization_enabled' => true, 'production_enabled' => true];
     public bool $invalidSource = false;
+    public string $startDate = '2026-11-01';
     public string $ptkpStatus = '0';
     public ?object $previousFinalization = null;
 
@@ -612,6 +622,7 @@ final class PayrollFinalizationAdjustedConnection
         if (str_contains($sql, 'FROM hr_payroll_periods')) {
             return [(object) [
                 'id' => 3,
+                'start_date' => $this->startDate,
                 'status' => 'approved',
                 'version' => 7,
                 'active_calculation_run_id' => 51,
