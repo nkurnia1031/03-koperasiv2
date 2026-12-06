@@ -21,6 +21,7 @@ on:
         options:
           - 28b
           - 28c
+          - 28d
         required: true
         default: 28b
       run_payroll_release_uat:
@@ -744,6 +745,33 @@ jobs:
         if: inputs.payroll_uat_stage == '28c'
         run: php scripts/uat/PreparePayroll28CUatFixture.php --operation=verify
 
+      - name: Prepare synthetic payroll 28D adjustment and late-overtime fixture
+        if: inputs.payroll_uat_stage == '28d'
+        run: php scripts/uat/PreparePayroll28DUatFixture.php --operation=prepare
+
+      - name: Create isolated 28D Admin, Bendahara, and employee-denied sessions
+        if: inputs.payroll_uat_stage == '28d'
+        run: node scripts/uat/create-payroll-ci-auth-states.cjs
+        env:
+          PAYROLL_UAT_AUTH_SCOPE: 28d
+          PAYROLL_UAT_ADMIN_AUTH_FILE: tests/browser/.auth/payroll-28d-admin.json
+          PAYROLL_UAT_BENDAHARA_AUTH_FILE: tests/browser/.auth/payroll-28d-bendahara.json
+          PAYROLL_UAT_DENIED_AUTH_FILE: tests/browser/.auth/payroll-28d-employee-denied.json
+
+      - name: Run payroll 28D Playwright UAT
+        if: inputs.payroll_uat_stage == '28d'
+        run: npm run uat:playwright -- --grep=@28d
+        env:
+          CI: true
+          PAYROLL_UAT_AUTH_SCOPE: 28d
+          PAYROLL_UAT_ADMIN_AUTH_FILE: tests/browser/.auth/payroll-28d-admin.json
+          PAYROLL_UAT_BENDAHARA_AUTH_FILE: tests/browser/.auth/payroll-28d-bendahara.json
+          PAYROLL_UAT_DENIED_AUTH_FILE: tests/browser/.auth/payroll-28d-employee-denied.json
+
+      - name: Verify payroll 28D adjustment isolation, unique late-overtime allocation, and immutable snapshots
+        if: inputs.payroll_uat_stage == '28d'
+        run: php scripts/uat/PreparePayroll28DUatFixture.php --operation=verify
+
       - name: Report redacted payroll UAT server errors
         if: failure()
         run: php scripts/uat/ReportPayrollUatServerFailure.php
@@ -755,6 +783,7 @@ jobs:
         run: |
           rm -f tests/browser/.auth/admin.json tests/browser/.auth/payroll-28b-bendahara.json tests/browser/.auth/payroll-28b-employee-denied.json
           rm -f tests/browser/.auth/payroll-28c-admin.json tests/browser/.auth/payroll-28c-bendahara.json tests/browser/.auth/payroll-28c-employee-denied.json
+          rm -f tests/browser/.auth/payroll-28d-admin.json tests/browser/.auth/payroll-28d-bendahara.json tests/browser/.auth/payroll-28d-employee-denied.json
           rm -rf test-results/uat-playwright playwright-report/uat-playwright
           if [ -s "$RUNNER_TEMP/payroll-uat-server.pid" ]; then
             kill "$(cat "$RUNNER_TEMP/payroll-uat-server.pid")" 2>/dev/null || true
