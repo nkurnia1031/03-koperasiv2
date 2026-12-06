@@ -153,6 +153,7 @@ final class PaidMinutesResolver
              FROM hr_attendances a
              LEFT JOIN hr_attendance_reviews v ON v.attendance_id=a.id
              WHERE a.employee_id=? AND a.work_date BETWEEN ? AND ?
+               AND COALESCE(a.effective_work_minutes, a.work_minutes, 0) > 0
                AND COALESCE(v.validity_status, 'accepted')='accepted'",
             $employeeId,
             $from,
