@@ -42,6 +42,7 @@ return [
         'hrd.leave.self' => ['employee', 'manager'],
         'hrd.permission.self' => ['employee', 'manager'],
         'hrd.leave.manage' => ['ketua'],
+        'hrd.leave.type.manage' => [],
         'hrd.master.view' => ['ketua', 'manager'],
         'hrd.master.manage' => ['ketua', 'manager'],
         'hrd.assignment.manage' => ['ketua', 'manager'],

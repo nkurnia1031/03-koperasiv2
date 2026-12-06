@@ -1389,7 +1389,7 @@ PATTERN;
             'hr_salary_component_changes', 'hr_salary_component_global_statuses', 'hr_employee_compensations',
             'hr_payroll_policies', 'hr_payroll_periods', 'hr_payrolls', 'hr_payroll_input_snapshots',
             'hr_attendances', 'hr_attendance_reviews', 'hr_overtime_requests', 'hr_overtime_calculations',
-            'hr_uat_fixture_markers',
+            'hr_leave_types', 'hr_uat_fixture_markers',
         ];
         foreach ($this->sourceMetadata()['tables'] as $table) {
             if (in_array($table, $allowed, true)) {

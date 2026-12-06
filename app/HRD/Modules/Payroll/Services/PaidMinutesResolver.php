@@ -205,7 +205,7 @@ final class PaidMinutesResolver
              JOIN hr_leave_requests r ON r.id=d.request_id
              JOIN hr_leave_types t ON t.id=r.leave_type_id
              WHERE r.employee_id=? AND d.leave_date BETWEEN ? AND ?
-               AND r.status='approved' AND t.category='annual'
+               AND r.status='approved' AND t.active=1 AND t.deleted_at IS NULL AND t.is_paid=1
              ORDER BY d.leave_date, d.id",
             $employeeId,
             $from,

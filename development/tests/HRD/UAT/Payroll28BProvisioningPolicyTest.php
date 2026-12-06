@@ -103,7 +103,7 @@ final class Payroll28BProvisioningPolicyTest extends TestCase
     public function testCurrentSchemaAndSyntheticFixtureContractArePinned(): void
     {
         self::assertSame('20261015010000', \Payroll28BProvisioningPolicy::SOURCE_BASELINE_VERSION);
-        self::assertSame('20261129010000', \Payroll28BProvisioningPolicy::EXPECTED_MIGRATION_VERSION);
+        self::assertSame('20261206010000', \Payroll28BProvisioningPolicy::EXPECTED_MIGRATION_VERSION);
         self::assertSame(64, strlen(\Payroll28BProvisioningPolicy::EXPECTED_SOURCE_SCHEMA_FINGERPRINT));
         self::assertSame(64, strlen(\Payroll28BProvisioningPolicy::EXPECTED_CI_SOURCE_SCHEMA_FINGERPRINT));
         self::assertSame(64, strlen(\Payroll28BProvisioningPolicy::EXPECTED_TARGET_SCHEMA_FINGERPRINT));
@@ -153,6 +153,7 @@ final class Payroll28BProvisioningPolicyTest extends TestCase
                 '20261127050000',
                 '20261127060000',
                 '20261129010000',
+                '20261206010000',
             ]
         );
 

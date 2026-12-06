@@ -29,8 +29,20 @@ final class LeaveController extends HrdController
     public function Management(mixed $request=null,mixed $session=null,mixed $blade=null):HrdResponse
     {
         $this->requireManagement($session);
-        $data = $this->service()->management($this->actorId($session), (string) ($this->value($request, 'month') ?: date('Y-m')));
-        return $this->renderCustomPage($blade, is_array($session) ? $session : [], ['view'=>'Pages.HRD.Leave.Management','title'=>'Manajemen Cuti & Izin','route'=>'HRD-Leave-Management','icon'=>'fa fa-calendar-check'], ['leave_management'=>$data]);
+        $actorId = $this->actorId($session);
+        $service = $this->service();
+        $data = $service->management($actorId, (string) ($this->value($request, 'month') ?: date('Y-m')));
+        $canManageLeaveTypes = (new RbacPermissionGate(DB::con()))->allows($actorId, 'hrd.leave.type.manage');
+        return $this->renderCustomPage(
+            $blade,
+            is_array($session) ? $session : [],
+            ['view'=>'Pages.HRD.Leave.Management','title'=>'Manajemen Cuti & Izin','route'=>'HRD-Leave-Management','icon'=>'fa fa-calendar-check'],
+            [
+                'leave_management' => $data,
+                'can_manage_leave_types' => $canManageLeaveTypes,
+                'leave_types' => $canManageLeaveTypes ? $service->leaveTypes($actorId) : [],
+            ]
+        );
     }
 
     public function ManagementApi(mixed $request=null,mixed $session=null,mixed $blade=null):array
@@ -50,6 +62,9 @@ final class LeaveController extends HrdController
         return (new JsonResponder())->success($data, 'Ringkasan pengajuan berhasil dimuat.');
     }
     public function PolicySave(mixed $request=null,mixed $session=null,mixed $blade=null):array{$this->service()->saveAnnualPolicy($this->actorId($session),$this->input($request));return (new JsonResponder())->success(null,'Batas cuti tahunan berhasil disimpan.');}
+    public function TypesApi(mixed $request=null,mixed $session=null,mixed $blade=null):array{return (new JsonResponder())->success(['types'=>$this->service()->leaveTypes($this->actorId($session))],'Daftar jenis cuti berhasil dimuat.');}
+    public function TypeSave(mixed $request=null,mixed $session=null,mixed $blade=null):array{$saved=$this->service()->saveLeaveType($this->actorId($session),$this->input($request));return (new JsonResponder())->success($saved,'Master jenis cuti berhasil disimpan.');}
+    public function TypeToggle(mixed $request=null,mixed $session=null,mixed $blade=null):array{$input=$this->input($request);$active=in_array(strtolower(trim((string)($input['active']??''))),['1','true','on','yes'],true);$saved=$this->service()->toggleLeaveType($this->actorId($session),(int)($input['id']??0),$active);return (new JsonResponder())->success($saved,$active?'Jenis cuti diaktifkan.':'Jenis cuti dinonaktifkan.');}
     public function ManagementDecide(mixed $request=null,mixed $session=null,mixed $blade=null):array{$input=$this->input($request);$this->service()->decideManagement($this->actorId($session),(string)($input['request_type']??''),(int)($input['approval_request_id']??0),(string)($input['decision']??''),$input['note']??null);return (new JsonResponder())->success(null,'Validasi berhasil disimpan.');}
     public function ManagementBulkDecide(mixed $request=null,mixed $session=null,mixed $blade=null):array{$input=$this->input($request);$ids=$input['approval_request_ids']??[];$ids=is_array($ids)?$ids:[$ids];$count=$this->service()->bulkDecideManagement($this->actorId($session),(string)($input['request_type']??''),$ids,(string)($input['decision']??''),$input['note']??null);return (new JsonResponder())->success(['count'=>$count],$count.' pengajuan berhasil divalidasi.');}
     private function requireManagement(mixed $session):void{(new RbacPermissionGate(DB::con()))->assertAllowed($this->actorId($session),'hrd.leave.manage');}
