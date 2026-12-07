@@ -319,6 +319,145 @@ final class PayrollUiUxHelpAndStepperContractTest extends TestCase
         self::assertStringNotContainsString('href="HRD-Payroll-Slip?period_id=9"', $readOnlyHtml);
     }
 
+    public function testPayrollSlipsStandardizeCurrencyUseEmployeeClassAndCollapseTraceForEmployees(): void
+    {
+        $slip = (object) [
+            'id' => 19,
+            'period_id' => 9,
+            'period_code' => 'PAY-2026-11',
+            'employee_id' => 4,
+            'employee_name' => 'Siti',
+            'employee_number' => 'EMP-004',
+            'start_date' => '2026-11-01',
+            'end_date' => '2026-11-30',
+            'payment_date' => '2026-11-25',
+            'gross' => 5000000,
+            'deductions' => 250000,
+            'net' => 4750000,
+            'finalized_at' => '2026-11-25 09:00:00',
+            'final_revision' => 1,
+            'slip_hash' => str_repeat('c', 64),
+            'presentation' => [
+                'employee_details' => [[
+                    'description' => 'Gaji Pokok',
+                    'formula_expression' => 'Rp 5.000.000,00',
+                    'amount' => 5000000,
+                    'metadata' => [],
+                    'source_summary' => [],
+                ]],
+                'employer_contributions' => [],
+                'formula_trace' => [[
+                    'component_code' => 'base_salary',
+                    'component_name' => 'Gaji Pokok',
+                    'formula_expression' => 'Rp 5.000.000,00',
+                    'amount' => 5000000,
+                    'source_summary' => ['code' => 'paid_minutes', 'status' => 'valid'],
+                ]],
+            ],
+        ];
+
+        $adminSlipHtml = $this->render('Pages.HRD.Payroll.Slip', [
+            'periodId' => 9,
+            'finalization' => (object) ['id' => 5, 'revision_no' => 1, 'final_hash' => str_repeat('d', 64), 'finalized_at' => '2026-11-25 09:00:00'],
+            'slips' => [$slip],
+            'masked' => false,
+            'canViewPayments' => true,
+            'stepperPermissions' => ['prepare' => true, 'review' => true, 'payments' => true, 'slip' => true],
+            'data' => $this->pageMeta('Slip Payroll', 'Pages.HRD.Payroll.Slip', 'HRD-Payroll-Slip'),
+        ]);
+
+        self::assertStringContainsString('class="kj-payroll-stepper"', $adminSlipHtml);
+        self::assertStringContainsString('href="HRD-Payroll-Payments?period_id=9"', $adminSlipHtml);
+        self::assertStringContainsString('Rp 5.000.000,00', $adminSlipHtml);
+        self::assertStringContainsString('Rp 250.000,00', $adminSlipHtml);
+        self::assertStringContainsString('Rp 4.750.000,00', $adminSlipHtml);
+        self::assertMatchesRegularExpression('/<details\s+class="kj-payroll-disclosure"\s+open\s*>/', $adminSlipHtml);
+        self::assertStringContainsString('class="kj-help-tip"', $adminSlipHtml);
+        $this->assertNoButtonNestedInLabel($adminSlipHtml);
+
+        $mySlipsHtml = $this->render('Pages.HRD.Payroll.MySlips', [
+            'slips' => [$slip],
+            'data' => $this->pageMeta('Slip Gaji Saya', 'Pages.HRD.Payroll.MySlips', 'HRD-Payroll-My-Slips'),
+        ]);
+
+        self::assertStringContainsString('class="kj-page hrd-employee-page', $mySlipsHtml);
+        self::assertStringNotContainsString('class="kj-page hrd-admin-page', $mySlipsHtml);
+        self::assertStringContainsString('Rp 4.750.000,00', $mySlipsHtml);
+        self::assertStringContainsString('Belum dicatat', $mySlipsHtml);
+        self::assertStringContainsString('class="kj-help-tip"', $mySlipsHtml);
+
+        $mySlipHtml = $this->render('Pages.HRD.Payroll.MySlip', [
+            'slip' => $slip,
+            'slipPresentation' => $slip->presentation,
+            'data' => $this->pageMeta('Detail Slip Gaji', 'Pages.HRD.Payroll.MySlip', 'HRD-Payroll-My-Slips'),
+        ]);
+
+        self::assertStringContainsString('class="kj-page hrd-employee-page', $mySlipHtml);
+        self::assertStringNotContainsString('class="kj-page hrd-admin-page', $mySlipHtml);
+        self::assertStringContainsString('Belum dicatat', $mySlipHtml);
+        self::assertMatchesRegularExpression('/<details\s+class="kj-payroll-disclosure"\s*>/', $mySlipHtml);
+        self::assertStringContainsString('Jejak formula snapshot', $mySlipHtml);
+        self::assertStringContainsString('paid_minutes', $mySlipHtml);
+        self::assertStringContainsString('class="kj-help-tip"', $mySlipHtml);
+        $this->assertNoButtonNestedInLabel($mySlipHtml);
+    }
+
+    public function testComponentsAndTaxRulesRenderNavigationHelpTipsBoundLabelsAndNoNestedMain(): void
+    {
+        $componentsHtml = $this->render('Pages.HRD.Payroll.Components.Index', [
+            'components' => [],
+            'levels' => [],
+            'global_statuses' => [],
+            'archive_history' => [],
+            'archive_history_total' => 0,
+            'tax_brackets' => [],
+            'formula_definitions' => [],
+            'quantity_source_labels' => [],
+            'client_catalog' => ['components' => [], 'levels' => []],
+            'canManageComponents' => true,
+            'canManageTax' => true,
+            'canManageAssignments' => true,
+            'canAccessTaxRules' => true,
+            'canPreparePayroll' => true,
+            'data' => $this->pageMeta('Komponen Gaji', 'Pages.HRD.Payroll.Components.Index', 'HRD-Payroll-Components'),
+        ]);
+
+        self::assertStringContainsString('href="HRD-Payroll"', $componentsHtml);
+        self::assertStringContainsString('class="kj-help-tip"', $componentsHtml);
+        self::assertStringContainsString('for="taxModalPtkp"', $componentsHtml);
+        self::assertStringContainsString('id="taxModalPtkp"', $componentsHtml);
+        self::assertStringContainsString('for="taxModalGrossMin"', $componentsHtml);
+        self::assertStringContainsString('for="taxModalRate"', $componentsHtml);
+        self::assertStringContainsString('for="taxModalEffectiveFrom"', $componentsHtml);
+        $this->assertNoButtonNestedInLabel($componentsHtml);
+
+        $taxRulesHtml = $this->render('Pages.HRD.Payroll.TaxRules.Index', [
+            'versions' => [],
+            'brackets' => [],
+            'taxEmployees' => [],
+            'canManageTax' => true,
+            'canApproveTax' => true,
+            'canPreparePayroll' => true,
+            'canViewComponents' => true,
+            'data' => $this->pageMeta('Aturan PPh21', 'Pages.HRD.Payroll.TaxRules.Index', 'HRD-Payroll-Tax-Rules'),
+        ]);
+
+        self::assertStringContainsString('href="HRD-Payroll"', $taxRulesHtml);
+        self::assertStringContainsString('href="HRD-Payroll-Components"', $taxRulesHtml);
+        self::assertStringContainsString('class="kj-help-tip"', $taxRulesHtml);
+        $this->assertNoButtonNestedInLabel($taxRulesHtml);
+
+        $dom = new \DOMDocument();
+        $previous = libxml_use_internal_errors(true);
+        $dom->loadHTML($taxRulesHtml);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+        $xpath = new \DOMXPath($dom);
+        $nestedMains = $xpath->query('//main//main');
+        self::assertNotFalse($nestedMains);
+        self::assertSame(0, $nestedMains->length, 'TaxRules view must not nest a <main> inside Layout <main>.');
+    }
+
     private function assertNoButtonNestedInLabel(string $html): void
     {
         $dom = new \DOMDocument();

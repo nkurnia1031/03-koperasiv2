@@ -13,10 +13,15 @@
 @section('isi')
 <div class="kj-page kj-payroll-components" data-payroll-components data-csrf="{{ $csrf }}" data-can-manage-components="{{ ($canManageComponents ?? false) ? '1' : '0' }}" data-can-manage-tax="{{ ($canManageTax ?? false) ? '1' : '0' }}" data-can-manage-assignments="{{ ($canManageAssignments ?? false) ? '1' : '0' }}" data-catalog-api="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Komponen-Gaji-Api' : 'HRD-Payroll-Components-Api' }}" data-tax-api="HRD-Payroll-Tax-Brackets-Api" data-overview-api="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-Overview-Api' : 'HRD-Payroll-Employee-Overview-Api' }}" data-employee-options-api="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-Options-Api' : 'HRD-Payroll-Employee-Options-Api' }}" data-assignment-api="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-Api' : 'HRD-Payroll-Employee-Compensation-Api' }}" data-assignment-crud="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-CRUD' : 'HRD-Payroll-Employee-Compensation-CRUD' }}" data-assignment-archive="{{ (($data['link'] ?? '') === 'HRD-Karyawan-Komponen-Gaji') ? 'HRD-Karyawan-Salary-Archive' : 'HRD-Payroll-Employee-Compensation-Archive' }}">
     <section class="kj-payroll-hero p-3 mb-3" aria-labelledby="payrollComponentsTitle">
-        <div class="kj-payroll-hero-content">
-            <span class="eyebrow">Payroll · pengaturan karyawan</span>
-            <h1 id="payrollComponentsTitle" class="h3 mt-1 mb-1">{{ ($canManageAssignments ?? false) ? 'Komponen gaji karyawan' : 'Riwayat komponen gaji' }}</h1>
-            <p class="mb-0 text-white-50">{{ ($canManageAssignments ?? false) ? 'Lihat komponen efektif per karyawan. Pilih Atur komponen untuk memperbarui assignment.' : 'Lihat katalog serta catatan arsip dan pembatalan komponen.' }}</p>
+        <div class="kj-payroll-hero-content d-flex flex-wrap justify-content-between align-items-start">
+            <div class="pr-md-3">
+                <span class="eyebrow">Payroll · Pengaturan Karyawan</span>
+                <h1 id="payrollComponentsTitle" class="h3 mt-1 mb-1">{{ ($canManageAssignments ?? false) ? 'Komponen gaji karyawan' : 'Riwayat komponen gaji' }}</h1>
+                <p class="mb-0 text-white-50">{{ ($canManageAssignments ?? false) ? 'Lihat komponen efektif per karyawan. Pilih Atur komponen untuk memperbarui assignment.' : 'Lihat katalog serta catatan arsip dan pembatalan komponen.' }}</p>
+            </div>
+            @if(!empty($canPreparePayroll))
+                <a class="btn btn-sm btn-light mt-2 mt-md-0" href="HRD-Payroll"><i class="fas fa-arrow-left mr-1" aria-hidden="true"></i>Kembali ke Payroll</a>
+            @endif
         </div>
     </section>
 
@@ -106,8 +111,27 @@
                 <section class="kj-summary-grid" aria-label="Ringkasan komponen karyawan">
                     <article class="kj-summary-card"><h3><i class="fas fa-wallet mr-2" aria-hidden="true"></i>Komponen wajib</h3><ul id="payrollFixedSummary" class="kj-summary-list"></ul></article>
                     <article class="kj-summary-card"><h3><i class="fas fa-shield-alt mr-2" aria-hidden="true"></i>BPJS &amp; Jamsostek</h3><ul id="payrollContributionSummary" class="kj-summary-list"></ul></article>
-                    <article class="kj-summary-card"><h3><i class="fas fa-building mr-2" aria-hidden="true"></i>Kontribusi perusahaan · di luar THP</h3><ul id="payrollEmployerContributionSummary" class="kj-summary-list"></ul></article>
-                    <article class="kj-summary-card"><h3><i class="fas fa-calculator mr-2" aria-hidden="true"></i>Potongan gross-up</h3><ul id="payrollGrossUpSummary" class="kj-summary-list"></ul><p class="small text-muted mt-2 mb-0">Hanya potongan karyawan yang ditandai. Draft memakai offset setelah TER dan tidak menghitung ulang TER atas gross-up.</p></article>
+                    <article class="kj-summary-card">
+                        <div class="d-flex align-items-center mb-1">
+                            <h3 class="mb-0"><i class="fas fa-building mr-2" aria-hidden="true"></i>Kontribusi perusahaan · di luar THP</h3>
+                            @include('Pages.HRD.Payroll.Partials.HelpTip', [
+                                'label' => 'Kontribusi perusahaan di luar THP',
+                                'text' => 'Iuran yang dibayar perusahaan (mis. BPJS bagian pemberi kerja). Tidak mengurangi gaji bersih (take-home pay) karyawan.',
+                            ])
+                        </div>
+                        <ul id="payrollEmployerContributionSummary" class="kj-summary-list"></ul>
+                    </article>
+                    <article class="kj-summary-card">
+                        <div class="d-flex align-items-center mb-1">
+                            <h3 class="mb-0"><i class="fas fa-calculator mr-2" aria-hidden="true"></i>Potongan gross-up</h3>
+                            @include('Pages.HRD.Payroll.Partials.HelpTip', [
+                                'label' => 'Potongan gross-up pada draft',
+                                'text' => 'Potongan karyawan yang ditandai gross-up diganti kembali sebagai satu baris penghasilan tambahan pada draft payroll, tanpa menghitung ulang tarif TER atas gross-up.',
+                            ])
+                        </div>
+                        <ul id="payrollGrossUpSummary" class="kj-summary-list"></ul>
+                        <p class="small text-muted mt-2 mb-0">Hanya potongan karyawan yang ditandai. Draft memakai offset setelah TER dan tidak menghitung ulang TER atas gross-up.</p>
+                    </article>
                     <article class="kj-summary-card"><h3><i class="fas fa-plus-circle mr-2" aria-hidden="true"></i>Komponen lainnya</h3><ul id="payrollOtherSummary" class="kj-summary-list"></ul></article>
                     <article class="kj-summary-card"><h3><i class="fas fa-history mr-2" aria-hidden="true"></i>Riwayat perubahan</h3><ul id="payrollHistorySummary" class="kj-history-list"></ul><p class="small text-muted mt-2 mb-0">Aktor dan waktu pencatatan tersimpan di log audit.</p></article>
                 </section>
@@ -116,7 +140,16 @@
             <div class="col-xl-7 mb-4">
                 <section class="kj-panel" aria-labelledby="assignmentEditorTitle">
                     <div class="kj-panel-header">
-                    <div><h2 id="assignmentEditorTitle" class="kj-panel-title" tabindex="-1">Siapkan perubahan</h2><p class="kj-panel-help">Untuk membuat versi baru, gunakan tanggal mulai yang belum masuk payroll terkunci.</p></div>
+                    <div>
+                        <div class="d-flex align-items-center">
+                            <h2 id="assignmentEditorTitle" class="kj-panel-title" tabindex="-1">Siapkan perubahan</h2>
+                            @include('Pages.HRD.Payroll.Partials.HelpTip', [
+                                'label' => 'Effective Date Versioning',
+                                'text' => 'Setiap perubahan memakai tanggal mulai berlaku (effective date) sehingga membuat versi baru tanpa mengubah histori payroll periode sebelumnya yang sudah terkunci.',
+                            ])
+                        </div>
+                        <p class="kj-panel-help">Untuk membuat versi baru, gunakan tanggal mulai yang belum masuk payroll terkunci.</p>
+                    </div>
                         <span class="badge badge-light border px-3 py-2">Satu kali simpan</span>
                     </div>
                     <div class="kj-panel-body">
@@ -146,12 +179,36 @@
     <section class="tab-pane fade {{ ($canManageAssignments ?? false) ? '' : 'show active' }}" id="salaryCatalogPane" role="tabpanel" aria-labelledby="salaryCatalogTabLink" tabindex="0">
     <section class="kj-catalog-card mb-4" aria-labelledby="catalogTitle">
         <div class="kj-panel-header">
-            <div><h2 id="catalogTitle" class="kj-panel-title">Katalog komponen dan level</h2><p class="kj-panel-help">Kelola pilihan yang dapat dipakai pada pengaturan karyawan. Data assignment dan histori tidak dihapus saat komponen diarsipkan.</p></div>
+            <div>
+                <div class="d-flex align-items-center">
+                    <h2 id="catalogTitle" class="kj-panel-title">Katalog komponen dan level</h2>
+                    @include('Pages.HRD.Payroll.Partials.HelpTip', [
+                        'label' => 'Versi tanggal efektif dan pengarsipan katalog',
+                        'text' => 'Setiap perubahan tarif atau status global memakai tanggal efektif agar membentuk versi baru. Mengarsipkan komponen tidak menghapus riwayat assignment atau payroll yang sudah tercatat.',
+                    ])
+                </div>
+                <p class="kj-panel-help">Kelola pilihan yang dapat dipakai pada pengaturan karyawan. Data assignment dan histori tidak dihapus saat komponen diarsipkan.</p>
+            </div>
             @if ($canManageComponents ?? false)<button id="addSalaryComponentButton" type="button" class="btn btn-sm btn-outline-info"><i class="fas fa-plus mr-1" aria-hidden="true"></i>Tambah komponen</button>@endif
         </div>
         <div class="kj-table-wrap">
             <table id="salaryCatalogTable" class="table table-hover mb-0 w-100 kj-catalog-table">
-                <thead class="thead-light"><tr><th>Komponen</th><th>Kategori</th><th>Pengaturan</th><th>Gross-up</th><th>Status</th><th>Aksi</th></tr></thead>
+                <thead class="thead-light">
+                    <tr>
+                        <th>Komponen</th>
+                        <th>Kategori</th>
+                        <th>Pengaturan</th>
+                        <th>
+                            Gross-up
+                            @include('Pages.HRD.Payroll.Partials.HelpTip', [
+                                'label' => 'Gross-up pada katalog komponen',
+                                'text' => 'Jika Ya, potongan karyawan pada komponen ini ditambahkan kembali sebagai satu baris penghasilan gross-up pada draft payroll. Kontribusi perusahaan di luar THP tidak masuk gross-up.',
+                            ])
+                        </th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
                 <tbody>
                 @forelse ($components as $component)
                     @php($isSystemDefault = (int) ($component->is_system_default ?? 0) === 1)
@@ -271,7 +328,66 @@
 </div>
 @endif
 @if ($canManageTax ?? false)
-<div class="modal fade" id="taxBracketModal" tabindex="-1" role="dialog" aria-labelledby="taxBracketModalTitle" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-scrollable" role="document"><form class="modal-content" id="taxBracketForm" novalidate><div class="modal-header"><div><h2 class="modal-title h5" id="taxBracketModalTitle">Tambah acuan pajak</h2><small class="text-muted">Range bruto dan periode tidak boleh bertumpang tindih.</small></div><button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button></div><div class="modal-body"><div id="taxBracketMessage" class="alert d-none" role="alert"></div><input type="hidden" name="_hrd_csrf" value="{{ $csrf }}"><input type="hidden" name="id"><div class="form-row"><div class="form-group col-md-4"><label>PTKP *</label><select name="ptkp_status" class="form-control" required><option value="TK/0">TK/0</option><option value="TK/1">TK/1</option><option value="TK/2">TK/2</option><option value="TK/3">TK/3</option><option value="K/0">K/0</option><option value="K/1">K/1</option><option value="K/2">K/2</option><option value="K/3">K/3</option></select></div><div class="form-group col-md-4"><label>Bruto minimum *</label><input name="gross_min" type="number" min="0" step="0.01" class="form-control" required></div><div class="form-group col-md-4"><label>Bruto maksimum</label><input name="gross_max" type="number" min="0" step="0.01" class="form-control"><small class="form-text text-muted">Kosongkan untuk batas terakhir.</small></div></div><div class="form-row"><div class="form-group col-md-4"><label>Tarif (%) *</label><input name="rate_percent" type="number" min="0" max="100" step="0.0001" class="form-control" required></div><div class="form-group col-md-4"><label>Berlaku mulai *</label><input name="effective_from" type="date" class="form-control" required></div><div class="form-group col-md-4"><label>Berlaku sampai</label><input name="effective_until" type="date" class="form-control"></div></div></div><div class="modal-footer"><button type="button" class="btn btn-light" data-dismiss="modal">Batal</button><button type="submit" class="btn btn-info">Simpan acuan</button></div></form></div></div>
+<div class="modal fade" id="taxBracketModal" tabindex="-1" role="dialog" aria-labelledby="taxBracketModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+        <form class="modal-content" id="taxBracketForm" novalidate>
+            <div class="modal-header">
+                <div>
+                    <h2 class="modal-title h5" id="taxBracketModalTitle">Tambah acuan pajak</h2>
+                    <small class="text-muted">Range bruto dan periode tidak boleh bertumpang tindih.</small>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div id="taxBracketMessage" class="alert d-none" role="alert"></div>
+                <input type="hidden" name="_hrd_csrf" value="{{ $csrf }}">
+                <input type="hidden" name="id">
+                <div class="form-row">
+                    <div class="form-group col-md-4">
+                        <label for="taxModalPtkp">PTKP *</label>
+                        <select id="taxModalPtkp" name="ptkp_status" class="form-control" required>
+                            <option value="TK/0">TK/0</option>
+                            <option value="TK/1">TK/1</option>
+                            <option value="TK/2">TK/2</option>
+                            <option value="TK/3">TK/3</option>
+                            <option value="K/0">K/0</option>
+                            <option value="K/1">K/1</option>
+                            <option value="K/2">K/2</option>
+                            <option value="K/3">K/3</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label for="taxModalGrossMin">Bruto minimum *</label>
+                        <input id="taxModalGrossMin" name="gross_min" type="number" min="0" step="0.01" class="form-control" required>
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label for="taxModalGrossMax">Bruto maksimum</label>
+                        <input id="taxModalGrossMax" name="gross_max" type="number" min="0" step="0.01" class="form-control">
+                        <small class="form-text text-muted">Kosongkan untuk batas terakhir.</small>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-md-4">
+                        <label for="taxModalRate">Tarif (%) *</label>
+                        <input id="taxModalRate" name="rate_percent" type="number" min="0" max="100" step="0.0001" class="form-control" required>
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label for="taxModalEffectiveFrom">Berlaku mulai *</label>
+                        <input id="taxModalEffectiveFrom" name="effective_from" type="date" class="form-control" required>
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label for="taxModalEffectiveUntil">Berlaku sampai</label>
+                        <input id="taxModalEffectiveUntil" name="effective_until" type="date" class="form-control">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-info">Simpan acuan</button>
+            </div>
+        </form>
+    </div>
+</div>
 @endif
 @endsection
 

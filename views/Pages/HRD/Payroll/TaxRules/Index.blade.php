@@ -15,12 +15,22 @@
 @endsection
 
 @section('isi')
-<main class="kj-page kj-payroll-components" data-tax-rules data-csrf="{{ $csrf }}" data-can-manage="{{ ($canManageTax ?? false) ? '1' : '0' }}" data-can-approve="{{ ($canApproveTax ?? false) ? '1' : '0' }}" data-api="HRD-Payroll-Tax-Rules-Api" data-version-save="HRD-Payroll-Tax-Version-Save" data-version-approve="HRD-Payroll-Tax-Version-Approve" data-bracket-save="HRD-Payroll-Tax-Bracket-Save" data-bracket-archive="HRD-Payroll-Tax-Bracket-Archive-Draft" data-employees-api="HRD-Payroll-Tax-Employees-Api" data-employee-ptkp-save="HRD-Payroll-Tax-Employee-PTKP-Save">
+<div class="kj-page kj-payroll-components" data-tax-rules data-csrf="{{ $csrf }}" data-can-manage="{{ ($canManageTax ?? false) ? '1' : '0' }}" data-can-approve="{{ ($canApproveTax ?? false) ? '1' : '0' }}" data-api="HRD-Payroll-Tax-Rules-Api" data-version-save="HRD-Payroll-Tax-Version-Save" data-version-approve="HRD-Payroll-Tax-Version-Approve" data-bracket-save="HRD-Payroll-Tax-Bracket-Save" data-bracket-archive="HRD-Payroll-Tax-Bracket-Archive-Draft" data-employees-api="HRD-Payroll-Tax-Employees-Api" data-employee-ptkp-save="HRD-Payroll-Tax-Employee-PTKP-Save">
     <section class="kj-payroll-hero p-3 mb-3" aria-labelledby="taxRulesTitle">
-        <div class="kj-payroll-hero-content">
-            <span class="eyebrow">Payroll · aturan resmi</span>
-            <h1 id="taxRulesTitle" class="h3 mt-1 mb-1">Aturan PPh21</h1>
-            <p class="mb-0">Catat sumber, tanggal berlaku, dan tarif TER. Payroll hanya memakai versi yang sudah disetujui.</p>
+        <div class="kj-payroll-hero-content d-flex flex-wrap justify-content-between align-items-start">
+            <div class="pr-md-3">
+                <span class="eyebrow">Payroll · Aturan Resmi</span>
+                <h1 id="taxRulesTitle" class="h3 mt-1 mb-1">Aturan PPh21</h1>
+                <p class="mb-0">Catat sumber, tanggal berlaku, dan tarif TER. Payroll hanya memakai versi yang sudah disetujui.</p>
+            </div>
+            <div class="d-flex flex-wrap align-items-center mt-2 mt-md-0">
+                @if(!empty($canPreparePayroll))
+                    <a class="btn btn-sm btn-light mr-2 mb-1" href="HRD-Payroll"><i class="fas fa-arrow-left mr-1" aria-hidden="true"></i>Kembali ke Payroll</a>
+                @endif
+                @if(!empty($canViewComponents))
+                    <a class="btn btn-sm btn-outline-light mb-1" href="HRD-Payroll-Components"><i class="fas fa-sliders-h mr-1" aria-hidden="true"></i>Komponen Gaji</a>
+                @endif
+            </div>
         </div>
     </section>
 
@@ -28,7 +38,16 @@
 
     <section class="kj-catalog-card mb-4" aria-labelledby="taxVersionTitle">
         <div class="kj-panel-header">
-            <div><h2 id="taxVersionTitle" class="kj-panel-title">Versi sumber dan persetujuan</h2><p class="kj-panel-help">Versi draft belum dipakai untuk menghitung payroll. Persetujuan mengunci metadata dan bracket.</p></div>
+            <div>
+                <div class="d-flex align-items-center">
+                    <h2 id="taxVersionTitle" class="kj-panel-title">Versi sumber dan persetujuan</h2>
+                    @include('Pages.HRD.Payroll.Partials.HelpTip', [
+                        'label' => 'Effective Date Versioning aturan PPh21',
+                        'text' => 'Versi aturan pajak bersifat immutable setelah disetujui. Perubahan regulasi dicatat sebagai draft versi baru dengan tanggal berlaku baru tanpa mengubah snapshot payroll periode sebelumnya.',
+                    ])
+                </div>
+                <p class="kj-panel-help">Versi draft belum dipakai untuk menghitung payroll. Persetujuan mengunci metadata dan bracket.</p>
+            </div>
             @if ($canManageTax ?? false)<button id="taxNewVersion" type="button" class="btn btn-sm btn-outline-info">Buat draft dari versi disetujui</button>@endif
         </div>
         <div class="kj-panel-body">
@@ -82,7 +101,16 @@
 
     <section class="kj-catalog-card" aria-labelledby="taxBracketsTitle">
         <div class="kj-panel-header">
-            <div><h2 id="taxBracketsTitle" class="kj-panel-title">Bracket TER versi terpilih</h2><p class="kj-panel-help">Rentang harus berurutan dari Rp0 sampai tanpa batas atas untuk kedelapan status PTKP sebelum versi dapat disetujui.</p></div>
+            <div>
+                <div class="d-flex align-items-center">
+                    <h2 id="taxBracketsTitle" class="kj-panel-title">Bracket TER versi terpilih</h2>
+                    @include('Pages.HRD.Payroll.Partials.HelpTip', [
+                        'label' => 'Tarif Efektif Rata-rata (TER) dan PTKP',
+                        'text' => 'Setiap status PTKP (TK/0 s.d. K/3) harus memiliki rentang penghasilan bruto yang berurutan mulai dari Rp 0 sampai tanpa batas atas tanpa celah atau tumpang tindih sebelum versi dapat disetujui.',
+                    ])
+                </div>
+                <p class="kj-panel-help">Rentang harus berurutan dari Rp0 sampai tanpa batas atas untuk kedelapan status PTKP sebelum versi dapat disetujui.</p>
+            </div>
             @if ($canManageTax)<button id="taxAddBracket" type="button" class="btn btn-sm btn-outline-info">Tambah bracket</button>@endif
         </div>
         <div class="kj-table-wrap"><table class="table table-hover mb-0 w-100" id="taxBracketTable"><caption class="sr-only">Bracket tarif pajak TER untuk versi yang dipilih</caption><thead class="thead-light"><tr><th>PTKP</th><th>Bruto minimum</th><th>Bruto maksimum</th><th>Tarif</th><th>Berlaku mulai</th><th>Status</th><th>Aksi</th></tr></thead><tbody>@forelse ($selectedBrackets as $bracket)<tr><td>{{ $bracket->ptkp_status }}</td><td>Rp {{ number_format((float) $bracket->gross_min, 0, ',', '.') }}</td><td>{{ $bracket->gross_max === null ? 'Tanpa batas' : 'Rp '.number_format((float) $bracket->gross_max, 0, ',', '.') }}</td><td>{{ rtrim(rtrim(number_format((float) $bracket->rate_percent, 4, ',', '.'), '0'), ',') }}%</td><td>{{ $bracket->effective_from }}</td><td>{{ (int) $bracket->active === 1 ? 'Aktif' : 'Diarsipkan' }}</td><td></td></tr>@empty<tr><td colspan="7" class="kj-empty">Belum ada bracket untuk versi ini.</td></tr>@endforelse</tbody></table></div>
@@ -101,8 +129,16 @@
             </div>
         @endif
     </section>
-</main>
-<script>window.KJPPT_TAX_RULES = @json(['versions' => $versions, 'brackets' => $brackets, 'employees' => $taxEmployees ?? [], 'ptkpCodes' => $ptkpCodes]);</script>
+</div>
+@php
+    $taxRulesClientPayload = [
+        'versions' => $versions,
+        'brackets' => $brackets,
+        'employees' => $taxEmployees ?? [],
+        'ptkpCodes' => $ptkpCodes,
+    ];
+@endphp
+<script>window.KJPPT_TAX_RULES = @json($taxRulesClientPayload);</script>
 @endsection
 
 @section('js')

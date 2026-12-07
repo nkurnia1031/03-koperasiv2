@@ -36,6 +36,8 @@ final class TaxRuleController extends HrdController
             'brackets' => $this->brackets()->catalog(true, true),
             'canManageTax' => $gate->allows($actorId, 'hrd.payroll.tax.manage'),
             'canApproveTax' => $gate->allows($actorId, 'hrd.payroll.tax.approve'),
+            'canPreparePayroll' => $gate->allows($actorId, 'hrd.payroll.prepare'),
+            'canViewComponents' => $gate->allows($actorId, 'hrd.payroll.component.view'),
             'taxEmployees' => $gate->allows($actorId, 'hrd.payroll.tax.manage') ? $this->employeeStatuses()->employees() : [],
         ];
     }
