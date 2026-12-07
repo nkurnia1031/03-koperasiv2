@@ -189,6 +189,136 @@ final class PayrollUiUxHelpAndStepperContractTest extends TestCase
         $this->assertNoButtonNestedInLabel($html);
     }
 
+    public function testPayrollReviewReordersWorkTimeCorrectionBelowRowsFixesIconAndAddsHelpTips(): void
+    {
+        $html = $this->render('Pages.HRD.Payroll.Review', [
+            'periods' => [(object) ['id' => 7, 'code' => 'PAY-2026-11', 'status' => 'review']],
+            'review' => [
+                'period' => (object) ['id' => 7, 'code' => 'PAY-2026-11', 'start_date' => '2026-11-01', 'end_date' => '2026-11-30', 'status' => 'review'],
+                'approval' => null,
+                'rows' => [[
+                    'payroll' => (object) ['id' => 15, 'employee_id' => 3, 'employee_name' => 'Budi', 'employee_number' => 'EMP-003', 'status' => 'draft'],
+                    'preview' => [
+                        'adjusted' => ['can_finalize' => true, 'details' => [], 'net' => 5000000],
+                        'before_after' => [
+                            'gross' => ['before' => 5000000, 'after' => 5000000, 'delta' => 0],
+                            'deductions' => ['before' => 0, 'after' => 0, 'delta' => 0],
+                            'net' => ['before' => 5000000, 'after' => 5000000, 'delta' => 0],
+                            'paid_minutes' => ['delta' => 0],
+                        ],
+                        'adjusted_paid_minutes' => 9600,
+                    ],
+                    'adjustments' => [],
+                ]],
+                'components' => [],
+            ],
+            'calculationRuns' => ['active' => null, 'latest' => null, 'active_employees' => [], 'latest_employees' => []],
+            'workTimeCorrections' => [],
+            'canAdjust' => true,
+            'canReviewAdjustment' => true,
+            'canCreateWorkTimeCorrection' => true,
+            'canDecideWorkTimeCorrection' => true,
+            'canApprove' => false,
+            'canRecalculate' => true,
+            'canConfirmZero' => true,
+            'stepperPermissions' => ['prepare' => true, 'review' => true, 'payments' => true, 'slip' => true],
+            'data' => $this->pageMeta('Review Payroll', 'Pages.HRD.Payroll.Review', 'HRD-Payroll-Review'),
+        ]);
+
+        self::assertStringContainsString('class="kj-payroll-stepper"', $html);
+        self::assertStringContainsString('fa-arrow-left', $html);
+        self::assertStringNotContainsString('fa-trrow-left', $html);
+        self::assertStringContainsString('class="kj-help-tip"', $html);
+        self::assertStringContainsString('id="workTimeCorrectionDisclosure"', $html);
+        self::assertStringContainsString('class="kj-payroll-disclosure"', $html);
+        self::assertStringContainsString('<h3 id="payrollCalculationRunTitle" class="h5 mb-0">Snapshot kalkulasi komponen</h3>', $html);
+        self::assertStringContainsString('<h3 id="workTimeCorrectionsTitle" class="h5 mb-0">Koreksi menit kerja terjadwal</h3>', $html);
+        self::assertStringContainsString('for="adjustmentEmployee"', $html);
+        self::assertStringContainsString('id="adjustmentEmployee"', $html);
+        self::assertStringContainsString('for="adjustmentType"', $html);
+
+        $posStatus = strpos($html, 'id="payrollPeriodStatus"');
+        $posRun = strpos($html, 'id="payrollCalculationRun"');
+        $posRows = strpos($html, 'id="payrollReviewRows"');
+        $posCorrections = strpos($html, 'id="payrollWorkTimeCorrections"');
+        self::assertIsInt($posStatus);
+        self::assertIsInt($posRun);
+        self::assertIsInt($posRows);
+        self::assertIsInt($posCorrections);
+        self::assertLessThan($posRun, $posStatus);
+        self::assertLessThan($posRows, $posRun);
+        self::assertLessThan($posCorrections, $posRows, 'Work-time correction panel must appear below employee review rows.');
+
+        $this->assertNoButtonNestedInLabel($html);
+    }
+
+    public function testPayrollPaymentsRendersStepperKpiCardsPermissionLinksAndCompactForms(): void
+    {
+        $period = (object) ['id' => 9, 'code' => 'PAY-2026-11', 'start_date' => '2026-11-01', 'end_date' => '2026-11-30', 'status' => 'finalized', 'revision_no' => 1, 'slip_count' => 2];
+        $rows = [(object) [
+            'slip_id' => 41,
+            'employee_name' => 'Siti',
+            'employee_number' => 'EMP-004',
+            'net' => 4500000,
+            'payment_status' => 'unpaid',
+            'settlement_status' => 'unpaid',
+            'settlement_due_amount' => 0,
+            'base_payment_count' => 0,
+            'actual_net_paid' => 0,
+            'actual_payment_date' => null,
+            'transaction_reference' => null,
+            'payment_record_id' => null,
+            'revision_no' => 1,
+            'paid_revision' => null,
+            'settlement_movements' => [],
+        ]];
+
+        $baseParams = [
+            'periods' => [$period],
+            'selectedPeriod' => $period,
+            'periodId' => 9,
+            'rows' => $rows,
+            'paidCount' => 1,
+            'unpaidCount' => 1,
+            'settlementDueCount' => 0,
+            'canExport' => true,
+            'canRecord' => true,
+            'canViewProof' => true,
+            'canPrepare' => true,
+            'canViewSlips' => true,
+            'stepperPermissions' => ['prepare' => true, 'review' => true, 'payments' => true, 'slip' => true],
+            'data' => $this->pageMeta('Pembayaran Payroll', 'Pages.HRD.Payroll.Payments', 'HRD-Payroll-Payments'),
+        ];
+
+        $html = $this->render('Pages.HRD.Payroll.Payments', $baseParams);
+
+        self::assertStringContainsString('class="kj-payroll-stepper"', $html);
+        self::assertStringContainsString('href="HRD-Payroll"', $html);
+        self::assertStringContainsString('href="HRD-Payroll-Slip?period_id=9"', $html);
+        self::assertStringContainsString('class="kj-payment-kpi-grid"', $html);
+        self::assertStringContainsString('Total Slip Final', $html);
+        self::assertStringContainsString('2 slip', $html);
+        self::assertStringContainsString('1 dibayar', $html);
+        self::assertStringContainsString('1 belum dibayar', $html);
+        self::assertStringContainsString('class="kj-help-tip"', $html);
+        self::assertStringContainsString('data-payment-row', $html);
+        self::assertStringContainsString('data-payment-form', $html);
+        self::assertStringContainsString('data-payment-state', $html);
+        self::assertStringContainsString('data-paid-fields', $html);
+        $this->assertNoButtonNestedInLabel($html);
+
+        $readOnlyHtml = $this->render('Pages.HRD.Payroll.Payments', array_merge($baseParams, [
+            'canExport' => false,
+            'canRecord' => false,
+            'canPrepare' => false,
+            'canViewSlips' => false,
+            'stepperPermissions' => ['prepare' => false, 'review' => false, 'payments' => true, 'slip' => false],
+        ]));
+
+        self::assertStringNotContainsString('href="HRD-Payroll"', $readOnlyHtml);
+        self::assertStringNotContainsString('href="HRD-Payroll-Slip?period_id=9"', $readOnlyHtml);
+    }
+
     private function assertNoButtonNestedInLabel(string $html): void
     {
         $dom = new \DOMDocument();

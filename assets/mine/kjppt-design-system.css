@@ -69,7 +69,7 @@
     box-sizing: border-box;
 }
 
-.kj-app :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+.kj-app :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: 2px solid transparent;
     box-shadow: var(--kj-focus-ring);
 }
@@ -774,8 +774,115 @@ a.kj-payroll-stepper__link:hover {
     margin-top: 0.15rem;
 }
 
+.kj-payroll-disclosure {
+    background: var(--kj-color-surface);
+    border: 1px solid var(--kj-color-border);
+    border-radius: var(--kj-radius-md);
+}
+
+.kj-payroll-disclosure__summary {
+    align-items: center;
+    cursor: pointer;
+    display: flex;
+    flex-wrap: wrap;
+    font-weight: 700;
+    gap: 0.5rem;
+    justify-content: space-between;
+    list-style: none;
+    padding: 0.85rem 1rem;
+}
+
+.kj-payroll-disclosure__summary::-webkit-details-marker {
+    display: none;
+}
+
+.kj-payroll-disclosure__summary::after {
+    color: var(--kj-color-muted);
+    content: "\25BE";
+    font-size: 0.9rem;
+    margin-left: auto;
+    transition: transform var(--kj-motion-fast);
+}
+
+.kj-payroll-disclosure[open] > .kj-payroll-disclosure__summary::after {
+    transform: rotate(180deg);
+}
+
+.kj-payroll-disclosure__body {
+    border-top: 1px solid var(--kj-color-border);
+    padding: 1rem;
+}
+
+.kj-payment-kpi-grid {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 0.85rem;
+}
+
+.kj-payment-kpi {
+    background: var(--kj-color-canvas);
+    border: 1px solid var(--kj-color-border);
+    border-radius: var(--kj-radius-sm);
+    padding: 0.65rem 0.85rem;
+}
+
+.kj-payment-kpi--success {
+    background: var(--kj-color-success-soft);
+    border-color: #aad9c4;
+}
+
+.kj-payment-kpi--warning {
+    background: var(--kj-color-warning-soft);
+    border-color: #ead38f;
+}
+
+.kj-payment-kpi--info {
+    background: var(--kj-color-info-soft);
+    border-color: #aed7dc;
+}
+
+.kj-payment-kpi__label {
+    color: #49545e;
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.kj-payment-kpi--success .kj-payment-kpi__label {
+    color: var(--kj-color-success);
+}
+
+.kj-payment-kpi--warning .kj-payment-kpi__label {
+    color: var(--kj-color-warning);
+}
+
+.kj-payment-kpi--info .kj-payment-kpi__label {
+    color: var(--kj-color-brand);
+}
+
+.kj-payment-kpi__value {
+    color: var(--kj-color-ink);
+    display: block;
+    font-size: 1.15rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: 1.25;
+    margin-top: 0.15rem;
+}
+
+@media (max-width: 63.99rem) {
+    .kj-payment-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 47.99rem) {
     .kj-release-progress {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .kj-payment-kpi-grid {
         grid-template-columns: minmax(0, 1fr);
     }
 }
