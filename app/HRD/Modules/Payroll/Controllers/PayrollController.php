@@ -211,8 +211,13 @@ final class PayrollController extends HrdController
             $snapshot=json_decode((string)($slip->snapshot??''))?:new \stdClass();
             $slip->presentation=$presentation->finalSlipDetails($snapshot);
         }
+        $actor = $this->actorId($session);
+        $stepperPermissions = $this->payrollStepperPermissions($actor, $gate);
+
         return $this->renderCustomPage($blade,$session,['title'=>'Slip Payroll','view'=>'Pages.HRD.Payroll.Slip','route'=>'HRD-Payroll-Slip','icon'=>'fa fa-file-invoice-dollar'],[
             'periodId'=>$periodId,'finalization'=>$finalization,'slips'=>$slips,'masked'=>$employeeId!==null,
+            'stepperPermissions'=>$stepperPermissions,
+            'canViewPayments'=>$stepperPermissions['payments'],
         ]);
     }
     public function MySlipsPage(mixed $request=null,mixed $session=null,mixed $blade=null):\app\HRD\Http\HrdResponse
