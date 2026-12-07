@@ -394,6 +394,8 @@ final class PayrollUiUxHelpAndStepperContractTest extends TestCase
 
         self::assertStringContainsString('class="kj-page hrd-employee-page', $mySlipHtml);
         self::assertStringNotContainsString('class="kj-page hrd-admin-page', $mySlipHtml);
+        self::assertStringContainsString('Snapshot final', $mySlipHtml);
+        self::assertStringNotContainsString('Slip Gaji Final', $mySlipHtml);
         self::assertStringContainsString('Belum dicatat', $mySlipHtml);
         self::assertMatchesRegularExpression('/<details\s+class="kj-payroll-disclosure"\s*>/', $mySlipHtml);
         self::assertStringContainsString('Jejak formula snapshot', $mySlipHtml);

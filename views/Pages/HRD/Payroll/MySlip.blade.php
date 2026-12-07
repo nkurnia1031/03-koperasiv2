@@ -4,7 +4,7 @@
 <div class="kj-page hrd-employee-page payroll-my-slip-page">
     <div class="d-flex flex-wrap justify-content-between align-items-start mb-4">
         <div class="pr-md-3">
-            <span class="text-uppercase text-info small font-weight-bold">Slip Gaji Final</span>
+            <span class="text-uppercase text-info small font-weight-bold">Snapshot final</span>
             <h2 class="mb-1">Slip Gaji {{ $slip->period_code }}</h2>
             <p class="text-muted mb-0">{{ $slip->start_date }} – {{ $slip->end_date }} · Tanggal bayar {{ $slip->payment_date }}</p>
         </div>
