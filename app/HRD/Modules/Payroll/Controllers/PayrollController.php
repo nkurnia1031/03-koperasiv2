@@ -238,8 +238,14 @@ final class PayrollController extends HrdController
     public function PaymentsPage(mixed $request=null,mixed $session=null,mixed $blade=null):\app\HRD\Http\HrdResponse
     {
         $session=is_array($session)?$session:$_SESSION;
-        $payload=$this->paymentService()->page($this->actorId($session),(int)($this->value($request,'period_id')??0));
+        $actor=$this->actorId($session);
+        $gate=new \app\HRD\Modules\Identity\Services\RbacPermissionGate(DB::con());
+        $stepperPermissions=$this->payrollStepperPermissions($actor,$gate);
+        $payload=$this->paymentService()->page($actor,(int)($this->value($request,'period_id')??0));
         $payload['csrf']=(new CsrfGuard())->token();
+        $payload['stepperPermissions']=$stepperPermissions;
+        $payload['canPrepare']=$stepperPermissions['prepare'];
+        $payload['canViewSlips']=$stepperPermissions['slip'];
         return $this->renderCustomPage($blade,$session,['title'=>'Pembayaran Payroll','view'=>'Pages.HRD.Payroll.Payments','route'=>'HRD-Payroll-Payments','icon'=>'fa fa-money-check-alt'],$payload);
     }
     public function RecordPayment(mixed $request=null,mixed $session=null,mixed $blade=null):array
@@ -308,6 +314,7 @@ final class PayrollController extends HrdController
             $approvalBinding=(new PayrollApprovalRevisionRepository(DB::con()))->forRequest((int)$review['approval']->id);
         }
         $gate=new \app\HRD\Modules\Identity\Services\RbacPermissionGate(DB::con());
+        $actor=$this->actorId($session);
         $workTimeCorrections=$periodId>0?array_values(array_filter(
             $this->adjustments()->forPeriod($periodId),
             static fn(object $adjustment):bool=>(string)($adjustment->adjustment_type??'')==='paid_minutes_delta'
@@ -318,13 +325,14 @@ final class PayrollController extends HrdController
             'approvalBinding'=>$approvalBinding,
             'lateOvertimeCandidates'=>$periodId>0?$presentation->lateOvertimeCandidatesForPeriod($periodId):[],
             'workTimeCorrections'=>$workTimeCorrections,
-            'canAdjust'=>$gate->allows($this->actorId($session),'hrd.payroll.adjustment.one_period.create'),
-            'canReviewAdjustment'=>$gate->allows($this->actorId($session),'hrd.payroll.adjustment.review'),
-            'canCreateWorkTimeCorrection'=>$gate->allows($this->actorId($session),'hrd.payroll.correction.create'),
-            'canDecideWorkTimeCorrection'=>$gate->allows($this->actorId($session),'hrd.payroll.correction.decide'),
-            'canApprove'=>$gate->allows($this->actorId($session),'hrd.payroll.approve'),
-            'canRecalculate'=>$gate->allows($this->actorId($session),'hrd.payroll.recalculate'),
-            'canConfirmZero'=>$gate->allows($this->actorId($session),'hrd.payroll.zero.confirm'),
+            'canAdjust'=>$gate->allows($actor,'hrd.payroll.adjustment.one_period.create'),
+            'canReviewAdjustment'=>$gate->allows($actor,'hrd.payroll.adjustment.review'),
+            'canCreateWorkTimeCorrection'=>$gate->allows($actor,'hrd.payroll.correction.create'),
+            'canDecideWorkTimeCorrection'=>$gate->allows($actor,'hrd.payroll.correction.decide'),
+            'canApprove'=>$gate->allows($actor,'hrd.payroll.approve'),
+            'canRecalculate'=>$gate->allows($actor,'hrd.payroll.recalculate'),
+            'canConfirmZero'=>$gate->allows($actor,'hrd.payroll.zero.confirm'),
+            'stepperPermissions'=>$this->payrollStepperPermissions($actor,$gate),
             'csrf'=>$_SESSION['_hrd_csrf']??'',
         ]);
     }
