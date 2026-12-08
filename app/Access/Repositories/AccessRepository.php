@@ -222,6 +222,120 @@ final class AccessRepository
         ) ?: [];
     }
 
+    /**
+     * Paginated account search for AJAX account pickers.
+     *
+     * @return array{
+     *     items: list<array{id: int, nama: string, nomorPekerja: string, label: string}>,
+     *     page: int,
+     *     per_page: int,
+     *     has_more: bool
+     * }
+     */
+    public function searchAccountsPage(?string $workspace = null, string $search = '', int $page = 1, int $perPage = 10): array
+    {
+        if ($workspace !== 'hrd') {
+            return $this->searchCooperativeAccountsPage($search, $page, $perPage);
+        }
+
+        $page = max(1, $page);
+        $perPage = max(1, min(50, $perPage));
+        $offset = ($page - 1) * $perPage;
+        $limit = $perPage + 1;
+
+        $where = ['e.id IS NOT NULL', 'e.deleted_at IS NULL', '(a.noAnggota IS NULL OR a.noAnggota = \'\')'];
+        $parameters = [];
+        $search = trim($search);
+        if ($search !== '') {
+            $where[] = '(a.nama LIKE ? OR a.nomorPekerja LIKE ?)';
+            $like = '%' . $search . '%';
+            array_push($parameters, $like, $like);
+        }
+
+        $rows = $this->connection->run(
+            'SELECT a.idAnggota, a.nama, a.nomorPekerja
+             FROM anggota a
+             LEFT JOIN hr_employees e ON e.idAnggota = a.idAnggota
+             WHERE ' . implode(' AND ', $where) . '
+             ORDER BY a.nama ASC, a.idAnggota ASC
+             LIMIT ' . $limit . ' OFFSET ' . $offset,
+            ...$parameters
+        ) ?: [];
+
+        $hasMore = count($rows) > $perPage;
+        $slice = array_slice($rows, 0, $perPage);
+
+        return [
+            'items' => array_values(array_map([$this, 'formatAccountOption'], $slice)),
+            'page' => $page,
+            'per_page' => $perPage,
+            'has_more' => $hasMore,
+        ];
+    }
+
+    /**
+     * Paginated cooperative account search using login Nopek without exposing HRIS employee tables.
+     *
+     * @return array{
+     *     items: list<array{id: int, nama: string, nomorPekerja: string, label: string}>,
+     *     page: int,
+     *     per_page: int,
+     *     has_more: bool
+     * }
+     */
+    public function searchCooperativeAccountsPage(string $search = '', int $page = 1, int $perPage = 10): array
+    {
+        $page = max(1, $page);
+        $perPage = max(1, min(50, $perPage));
+        $offset = ($page - 1) * $perPage;
+        $limit = $perPage + 1;
+
+        $where = [];
+        $parameters = [];
+        $search = trim($search);
+        if ($search !== '') {
+            $where[] = '(a.nama LIKE ? OR a.nomorPekerja LIKE ?)';
+            $like = '%' . $search . '%';
+            array_push($parameters, $like, $like);
+        }
+
+        $rows = $this->connection->run(
+            'SELECT a.idAnggota, a.nama, a.nomorPekerja
+             FROM anggota a'
+            . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
+            . ' ORDER BY a.nama ASC, a.idAnggota ASC
+             LIMIT ' . $limit . ' OFFSET ' . $offset,
+            ...$parameters
+        ) ?: [];
+
+        $hasMore = count($rows) > $perPage;
+        $slice = array_slice($rows, 0, $perPage);
+
+        return [
+            'items' => array_values(array_map([$this, 'formatAccountOption'], $slice)),
+            'page' => $page,
+            'per_page' => $perPage,
+            'has_more' => $hasMore,
+        ];
+    }
+
+    /** @return array{id: int, nama: string, nomorPekerja: string, label: string} */
+    private function formatAccountOption(mixed $row): array
+    {
+        $id = (int) (is_object($row) ? ($row->idAnggota ?? 0) : ($row['idAnggota'] ?? 0));
+        $nama = trim((string) (is_object($row) ? ($row->nama ?? '') : ($row['nama'] ?? '')));
+        $nopek = trim((string) (is_object($row) ? ($row->nomorPekerja ?? '') : ($row['nomorPekerja'] ?? '')));
+        $displayName = $nama !== '' ? $nama : ('Akun #' . $id);
+        $label = $nopek !== '' ? ($displayName . ' · ' . $nopek) : ($displayName . ' · Tanpa Nopek');
+
+        return [
+            'id' => $id,
+            'nama' => $displayName,
+            'nomorPekerja' => $nopek,
+            'label' => $label,
+        ];
+    }
+
     /** @return list<object> */
     public function listAssignments(?string $workspace = null, ?int $roleId = null): array
     {

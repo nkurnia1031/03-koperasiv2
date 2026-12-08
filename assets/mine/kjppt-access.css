@@ -67,8 +67,14 @@
 .kj-access-permission-info:hover,.kj-access-permission-info:focus-visible { color:var(--access-accent); outline:2px solid rgba(45,143,156,.35); outline-offset:1px; }
 .kj-access-risk { flex:0 0 auto; border-radius:999px; padding:.1rem .35rem; font-size:.6rem; text-transform:uppercase; letter-spacing:.05em; font-weight:700; }
 .kj-access-risk-low { color:#17613b; background:#eaf7f0; }.kj-access-risk-medium { color:#6b5a10; background:#fff8d7; }.kj-access-risk-high,.kj-access-risk-critical { color:#8b1e2d; background:#fff0f2; }
-.kj-access-assignment-form { display:grid; grid-template-columns:minmax(180px,1.4fr) 145px 145px auto; gap:.65rem; align-items:end; margin-bottom:.8rem; }
-.kj-access-assignment-form .form-group { margin:0; }
+.kj-access-assignment-form { display:grid; grid-template-columns:minmax(220px,1.5fr) 145px 145px auto; gap:.65rem; align-items:end; margin-bottom:.8rem; }
+.kj-access-assignment-form .form-group { margin:0; min-width:0; }
+.kj-access-account-group .select2-container { width:100% !important; max-width:100%; }
+.kj-access-account-group .select2-container--bootstrap4 .select2-selection--single { min-height:38px; border-color:#ced4da; border-radius:.25rem; display:flex; align-items:center; }
+.kj-access-account-group .select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered { line-height:1.4; padding-right:2rem; color:var(--access-ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.kj-access-account-group .select2-container--bootstrap4 .select2-selection--single:focus,
+.kj-access-account-group .select2-container--bootstrap4.select2-container--focus .select2-selection--single { border-color:var(--access-accent); box-shadow:0 0 0 .2rem rgba(45,143,156,.2); outline:0; }
+.kj-access-account-group .select2-container--bootstrap4.select2-container--disabled .select2-selection--single { background-color:#e9ecef; }
 .kj-access-assignment-table-wrap { max-height:230px; overflow:auto; border:1px solid #edf1f1; border-radius:.45rem; }
 .kj-access-assignment-table-wrap table { min-width:520px; }
 .kj-access-assignment-table-wrap th { color:var(--access-muted); font-size:.72rem; font-weight:650; }
@@ -79,6 +85,13 @@
 .kj-access-page button:focus-visible,.kj-access-page input:focus-visible,.kj-access-page select:focus-visible { outline:3px solid rgba(45,143,156,.35); outline-offset:2px; }
 @media (prefers-reduced-motion:reduce) { .kj-access-page *,.kj-access-page *::before,.kj-access-page *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
 @media (max-width:1199.98px) { .kj-access-layout { grid-template-columns:1fr; }.kj-access-role-panel { min-height:0; }.kj-access-role-list { max-height:250px; overflow:auto; }.kj-access-role-form { grid-template-columns:1fr 1fr; }.kj-access-role-form .form-group:last-of-type { grid-column:1/-1; } }
+@media (max-width:767.98px) {
+    .kj-access-header { flex-direction:column; gap:.85rem; }
+    .kj-access-detail-heading,.kj-access-section-heading,.kj-access-save-bar { flex-direction:column; align-items:stretch; }
+    .kj-access-role-form,.kj-access-permission-groups,.kj-access-assignment-form { grid-template-columns:1fr; }
+    .kj-access-detail-panel { padding:.95rem; }
+    .kj-access-save-bar .btn { width:100%; }
+}
 .tooltip.kj-access-permission-tooltip .tooltip-inner {
     max-width: min(30rem, calc(100vw - 2rem));
     padding: .75rem .9rem;
