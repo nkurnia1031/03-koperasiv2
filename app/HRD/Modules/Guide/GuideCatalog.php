@@ -100,8 +100,12 @@ final class GuideCatalog
             ], [
                 ['title' => 'Jika tombol Ajukan Lembur tidak muncul', 'text' => 'Pastikan akun Anda memiliki profil karyawan aktif dan absensi dapat diakses.'],
                 ['title' => 'Jika jam lembur ditolak formulir', 'text' => 'Pastikan jam selesai lebih besar dari jam mulai dan tidak bertabrakan dengan jadwal jam kerja reguler.'],
-                ['title' => 'Jika status pengajuan belum berubah', 'text' => 'Pengajuan lembur menunggu validasi sesuai workflow manajemen yang aktif.'],
-            ]),
+                ['title' => 'Jika status pengajuan belum berubah', 'text' => 'Pengajuan lembur berjalan berjenjang 3 tahap: Manager SDM → Bendahara (I/II) → Ketua / Admin.'],
+            ], self::video(
+                'assets/guides/hrd-overtime/panduan-lembur.mp4',
+                'Video Panduan Interaktif: Pengajuan Lembur & Persetujuan 3 Tahap',
+                'Simulasi klik & pengisian form lembur hingga approval berjenjang (Manager SDM → Bendahara I/II → Ketua/Admin) serta rekap Excel dan sinkron Payroll.'
+            )),
             self::guide('hrd-business-trip', 'Pengajuan', 'Cara mengajukan dinas dan laporan biaya', 'Buat pengajuan perjalanan dinas luar kota, cetak SPPD, dan laporkan klaim settlement biaya riil.', 'HRD-BusinessTrip', [
                 self::step('Buka menu Perjalanan Dinas dan pilih Ajukan Dinas', 'Pilih Perjalanan Dinas dari menu HRIS, lalu klik tombol Ajukan Dinas untuk membuka form SPPD.', 'Modal formulir pengajuan perjalanan dinas tampil dengan kolom isian tugas.', self::bakedScreenshots('hrd-business-trip', '01-ajukan-dinas'), 'Tombol Ajukan Dinas.'),
                 self::step('Isi tujuan dan jadwal penugasan dinas', 'Masukkan nama penugasan, tanggal mulai, tanggal selesai, maksud tujuan perjalanan dinas, serta kota destinasi.', 'Informasi dasar tugas dinas dan estimasi durasi penugasan terisi dengan benar.', self::bakedScreenshots('hrd-business-trip', '02-formulir-tugas-dan-tujuan'), 'Nama, tanggal, tujuan, dan lokasi dinas.'),
@@ -123,11 +127,11 @@ final class GuideCatalog
                 ['title' => 'Kenapa tombol Isi Klaim / Deklarasi belum muncul?', 'text' => 'Klaim hanya bisa diisi setelah pengajuan perjalanan dinas selesai disetujui. Periksa status persetujuan pada tab Semua Perjalanan Dinas atau tab Klaim Reimburse Dinas.'],
                 ['title' => 'Kenapa biaya hotel tidak masuk subtotal estimasi reimburse karyawan?', 'text' => 'Sesuai kebijakan, hotel dipesankan oleh kantor dan nilai aktualnya diinput oleh Admin. Subtotal estimasi karyawan hanya menjumlahkan komponen reimburse seperti Transport PP, Daily Allowance, dan Laundry.'],
                 ['title' => 'Bagaimana jika klaim dikembalikan untuk perbaikan?', 'text' => 'Buka tab Klaim Reimburse Dinas, klik tombol Perbaiki Klaim / Deklarasi, lengkapi catatan atau bukti struk yang diminta, lalu kirim ulang untuk verifikasi.'],
-            ], [
-                'src' => 'assets/guides/hrd-business-trip-reimburse/panduan-dinas-reimburse.mp4',
-                'title' => 'Video Panduan Lintas Role: Pengajuan Dinas sampai Pembayaran Reimburse',
-                'caption' => 'Simulasi tampilan nyata HRIS KJPPT dari sudut pandang 4 peran (Karyawan, Admin HRD, Bendahara, dan Ketua) dengan studi kasus Dinas ke Pekanbaru 3 hari / 2 malam.',
-            ]),
+            ], self::video(
+                'assets/guides/hrd-business-trip-reimburse/panduan-dinas-reimburse.mp4',
+                'Video Panduan Lintas Role: Pengajuan Dinas sampai Pembayaran Reimburse',
+                'Simulasi detail buka form, input data & estimasi SK, masuk tabel, approval 3 tahap (Admin → Bendahara → Ketua), deklarasi biaya, input hotel Admin, hingga pembayaran manual.'
+            )),
             self::guide('hrd-payroll-workflow', 'Payroll', 'Alur payroll dari draft sampai pembayaran', 'Pahami urutan buat periode draft, hitung gaji, review, persetujuan, finalisasi, hingga pencatatan pembayaran manual.', 'HRD-Payroll', [
                 self::step('1. Buat periode dan hitung draft', 'Buka menu Payroll, periksa kalender kerja dan komponen gaji, lalu pilih Buat Periode Draft dan jalankan Hitung Draft pada baris periode.', 'Sistem menyusun perhitungan draft berdasarkan menit berbayar (absensi valid, libur nasional, sakit/cuti berbayar, dinas disetujui) dan komponen gaji aktif.'),
                 self::step('2. Tinjau hasil di halaman Review', 'Buka halaman Review untuk memeriksa total gaji, potongan, kontribusi perusahaan, serta blocker seperti lembur terlambat atau komponen bernilai nol.', 'Admin atau Bendahara dapat menyelesaikan koreksi jam kerja atau adjustment terpisah sebelum pengajuan persetujuan.'),
@@ -138,7 +142,11 @@ final class GuideCatalog
                 ['title' => 'Jika tombol Finalisasi belum tersedia', 'text' => 'Finalisasi produksi berjalan dalam mode fail-closed. Pastikan periode sudah berstatus Disetujui dan seluruh tahapan pada Gate Kesiapan Produksi telah diterima lalu diaktifkan secara terpisah.'],
                 ['title' => 'Jika ada lembur terlambat atau komponen bernilai nol', 'text' => 'Selesaikan konfirmasi pada halaman Review lalu jalankan Hitung Ulang Draft secara eksplisit agar snapshot perhitungan dan revisi terbaru sinkron.'],
                 ['title' => 'Jika ada perbedaan hari libur atau cuti bersama', 'text' => 'Periksa menu Kalender Payroll sebelum menghitung draft. Hanya libur nasional yang otomatis menambah menit berbayar; cuti bersama memerlukan peninjauan manual.'],
-            ]),
+            ], self::video(
+                'assets/guides/hrd-payroll-workflow/panduan-payroll.mp4',
+                'Video Panduan Interaktif: Alur Payroll dari Draft sampai Pembayaran',
+                'Simulasi detail lintas peran (Admin Payroll, Bendahara, Ketua, Karyawan): Buat Periode Draft, Hitung Draft, Review & Adjustment, Approval, Finalisasi Gate Produksi, dan Pembayaran Manual.'
+            )),
             self::guide('hrd-payroll-calendar', 'Payroll', 'Cara mengelola kalender payroll', 'Perbarui hari libur, periksa tanggal yang memengaruhi perhitungan gaji, dan lakukan koreksi bila diperlukan.', 'HRD-Payroll-Calendar', [
                 self::step('Buka kalender payroll', 'Buka menu Payroll, lalu pilih Kelola kalender payroll. Pilih tahun yang ingin diperiksa.', 'Daftar kalender kerja dan hari libur untuk tahun yang dipilih tampil di halaman.'),
                 self::step('Ambil pembaruan hari libur', 'Pilih Ambil pembaruan untuk mengisi daftar hari libur nasional terbaru. Proses ini hanya memperbarui daftar kalender, bukan langsung menghitung gaji.', 'Tanggal hari libur nasional tampil di daftar dan tersimpan untuk digunakan pada perhitungan payroll.'),
@@ -244,5 +252,11 @@ final class GuideCatalog
     private static function step(string $title, string $description, string $result, ?array $screenshots = null, string $alt = ''): array
     {
         return ['title' => $title, 'description' => $description, 'result' => $result, 'screenshots' => $screenshots, 'alt' => $alt];
+    }
+
+    /** @return array{src: string, title: string, caption: string} */
+    private static function video(string $src, string $title, string $caption): array
+    {
+        return ['src' => $src, 'title' => $title, 'caption' => $caption];
     }
 }

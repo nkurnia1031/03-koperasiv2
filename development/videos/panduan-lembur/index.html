@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="id" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Panduan Lembur Bertingkat 3 Tahap &amp; Rekap — HRIS KJPPT</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg: #f3f6f8; --ink: #1e293b; --muted: #64748b; --border: #dfe7ec;
+        --sidebar: #15535c; --sidebar-dark: #10424a; --cream: #f5f2be;
+        --teal: #1ca3b4; --teal-dark: #135058; --green: #166534; --green-bg: #dcfce7;
+        --amber: #92400e; --amber-bg: #fef3c7;
+        --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0d2b31; font-family: var(--font-sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+      .scene { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+
+      .kjppt-shell { position: absolute; inset: 0 0 100px 0; display: grid; grid-template-columns: 244px 1fr; background: var(--bg); }
+      .kjppt-sidebar { background: linear-gradient(180deg, var(--sidebar) 0%, var(--sidebar-dark) 100%); color: #d9ecef; display: flex; flex-direction: column; }
+      .kjppt-logo-box { background: var(--cream); margin: 10px 10px 0; border-radius: 6px; padding: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.16); }
+      .kjppt-logo-box img { width: 100%; height: auto; display: block; }
+      .kjppt-sidebar-kicker { text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #9ac6cc; padding: 12px 12px 9px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+      .kjppt-nav { padding: 10px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
+      .kjppt-nav-item { padding: 9px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: #d6eaed; display: flex; align-items: center; justify-content: space-between; }
+      .kjppt-nav-item.active { background: rgba(255,255,255,0.17); color: #fff; font-weight: 700; box-shadow: inset 3px 0 0 #5eead4; }
+      .kjppt-nav-dot { width: 7px; height: 7px; border-radius: 999px; background: #5eead4; }
+      .kjppt-collapse { width: 34px; height: 34px; border-radius: 999px; background: rgba(255,255,255,0.14); color: #fff; display: grid; place-items: center; margin: 0 auto 16px; font-weight: 700; }
+
+      .kjppt-main-col { display: flex; flex-direction: column; min-width: 0; }
+      .kjppt-topbar { height: 60px; background: #fff; border-bottom: 1px solid var(--border); padding: 0 26px; display: flex; align-items: center; justify-content: space-between; }
+      .topbar-left { display: flex; align-items: center; gap: 14px; }
+      .topbar-title small { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); }
+      .topbar-title strong { font-size: 17px; color: var(--ink); font-weight: 750; }
+      .topbar-right { display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--muted); }
+      .btn-coop { border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 12px; font-size: 12.5px; font-weight: 650; color: var(--ink); background: #fff; }
+      .user-chip { display: flex; align-items: center; padding: 5px 13px; border-radius: 999px; border: 1.5px solid var(--border); background: #f8fafc; }
+      .user-chip strong { display: block; font-size: 13px; color: var(--ink); line-height: 1.15; }
+      .user-chip span { display: block; font-size: 11px; font-weight: 700; }
+      .role-employee { border-color: #38bdf8; background: #f0f9ff; } .role-employee span { color: #0369a1; }
+      .role-manager { border-color: #2dd4bf; background: #f0fdfa; } .role-manager span { color: #0f766e; }
+      .role-bendahara { border-color: #fbbf24; background: #fffbeb; } .role-bendahara span { color: #b45309; }
+      .role-ketua { border-color: #a855f7; background: #faf5ff; } .role-ketua span { color: #7e22ce; }
+
+      .kjppt-body { padding: 20px 28px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+      .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 3px 12px rgba(15,23,42,0.04); }
+      .card-head { padding: 13px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+      .card-head strong { font-size: 15px; }
+      .card-head small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+      .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+      .badge-info { background: #e0f5f8; color: #0e6b78; }
+      .badge-success { background: var(--green-bg); color: var(--green); }
+      .badge-warning { background: var(--amber-bg); color: var(--amber); }
+      .badge-muted { background: #edf2f7; color: #475569; }
+      .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px; border-radius: 8px; font-size: 13.5px; font-weight: 650; border: 1px solid transparent; }
+      .btn-teal { background: var(--teal); color: #fff; }
+      .btn-green { background: #16a34a; color: #fff; }
+      .btn-outline-green { background: #fff; color: var(--green); border-color: #86efac; }
+      .btn-light { background: #fff; color: var(--ink); border-color: var(--border); }
+      .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 7px; }
+      .toast-success { background: #dcfce7; border: 1px solid #86efac; color: #166534; border-radius: 10px; padding: 10px 16px; font-size: 13.5px; font-weight: 650; opacity: 0; }
+
+      table { width: 100%; border-collapse: collapse; }
+      th { text-align: left; background: #f6f9fb; color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+      td { padding: 13px 14px; font-size: 13.5px; border-bottom: 1px solid #eef2f6; vertical-align: middle; }
+
+      /* Modal & Live Typing */
+      .modal-backdrop { position: absolute; inset: 0 0 100px 0; background: rgba(15,35,42,0.56); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; z-index: 20; }
+      .modal-box { width: 780px; background: #fff; border-radius: 16px; box-shadow: 0 28px 60px rgba(0,0,0,0.35); overflow: hidden; }
+      .modal-head { padding: 16px 22px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #f9fcfc; }
+      .modal-head h2 { font-size: 20px; font-weight: 750; }
+      .modal-body { padding: 18px 22px; display: flex; flex-direction: column; gap: 13px; }
+      .field label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+      .input-box { position: relative; height: 42px; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 0 12px; display: flex; align-items: center; font-size: 14.5px; font-weight: 600; background: #fff; overflow: hidden; }
+      .input-box .placeholder { position: absolute; left: 12px; color: #94a3b8; font-weight: 400; }
+      .typed-text { display: inline-block; white-space: nowrap; clip-path: inset(0 100% 0 0); color: var(--ink); }
+      .check-row { display: flex; align-items: center; gap: 10px; font-size: 14px; padding: 6px 0; }
+      .chk-box { width: 20px; height: 20px; border-radius: 5px; border: 2px solid #94a3b8; display: grid; place-items: center; color: #fff; font-size: 13px; font-weight: 800; }
+      .modal-foot { padding: 14px 22px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; background: #f8fafc; }
+
+      .tier-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .tier-card { background: #fff; border: 1.5px solid var(--border); border-radius: 12px; padding: 15px 18px; }
+      .tier-card.active { border-color: var(--teal); background: #effafb; }
+      .tier-card.done { border-color: #86efac; background: #f0fdf4; }
+
+      /* Intro */
+      .intro-wrap { position: absolute; inset: 0 0 100px 0; background: radial-gradient(circle at 18% 20%, #1b6b78 0%, #10424a 55%, #0a252a 100%); color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 0 120px; gap: 22px; }
+      .intro-brand { display: flex; align-items: center; gap: 18px; }
+      .intro-logo { background: var(--cream); padding: 10px 14px; border-radius: 10px; width: 230px; box-shadow: 0 8px 24px rgba(0,0,0,0.28); }
+      .intro-logo img { width: 100%; height: auto; display: block; }
+      .intro-pill { padding: 7px 16px; border-radius: 999px; background: rgba(94,234,212,0.18); border: 1px solid rgba(94,234,212,0.45); color: #99f6e4; font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+      .intro-title { font-size: 58px; font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; }
+      .intro-sub { font-size: 21px; color: #cfe8eb; max-width: 1220px; line-height: 1.45; }
+      .tier-intro-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+      .tier-intro { background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.2); border-radius: 14px; padding: 16px 18px; }
+      .tier-intro span { display: inline-block; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; }
+      .tier-intro strong { display: block; font-size: 18px; margin-bottom: 4px; }
+      .tier-intro p { font-size: 13.5px; color: #cde4e7; line-height: 1.4; }
+
+      #cursor { position: absolute; left: 0; top: 0; width: 42px; height: 42px; z-index: 70; opacity: 0; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.35)); }
+      #clickRipple { position: absolute; left: 0; top: 0; width: 62px; height: 62px; margin-left: -31px; margin-top: -31px; border-radius: 999px; border: 4px solid var(--teal); background: rgba(28,163,180,0.25); z-index: 65; opacity: 0; transform: scale(0.2); }
+      .caption-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 100px; background: #0d2b31; border-top: 3px solid #22a6b3; color: #fff; padding: 0 44px; display: flex; align-items: center; justify-content: space-between; gap: 24px; z-index: 80; }
+      .role-badge-wrap { position: relative; width: 175px; height: 38px; flex: 0 0 auto; }
+      .role-pill { position: absolute; inset: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 13.5px; font-weight: 800; letter-spacing: 0.04em; opacity: 0; }
+      .rp-intro { background: #22a6b3; color: #052026; } .rp-emp { background: #38bdf8; color: #082f49; } .rp-mgr { background: #2dd4bf; color: #042f2e; } .rp-bend { background: #fbbf24; color: #451a03; } .rp-ketua { background: #c084fc; color: #2e1065; }
+      .caption-text-wrap { position: relative; flex: 1; height: 60px; display: flex; align-items: center; }
+      .caption-line { position: absolute; left: 0; right: 0; font-size: 21px; font-weight: 650; line-height: 1.3; color: #fff; opacity: 0; }
+      .progress-track { width: 200px; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.2); overflow: hidden; flex: 0 0 auto; }
+      .progress-fill { width: 0%; height: 100%; background: #5eead4; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="62" data-width="1920" data-height="1080">
+
+      <!-- S1 (0-4s): INTRO -->
+      <section id="s1" class="scene" data-start="0" data-duration="4.5" data-track-index="0">
+        <div class="intro-wrap">
+          <div class="intro-brand">
+            <div class="intro-logo"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
+            <div class="intro-pill">Panduan Lembur Bertingkat · HRIS KJPPT</div>
+          </div>
+          <h1 class="intro-title">Pengajuan &amp; Persetujuan Lembur 3 Tahap</h1>
+          <p class="intro-sub">
+            Alur nyata sesuai sistem: <strong>Karyawan ajukan lembur &rarr; 1. Manager SDM &rarr; 2. Bendahara (I/II) &rarr; 3. Ketua / Admin &rarr; Rekap &amp; Sinkron Payroll</strong>.
+          </p>
+          <div class="tier-intro-grid">
+            <div class="tier-intro" id="ti1"><span style="background:#38bdf8;color:#082f49;">INPUT KARYAWAN</span><strong>Ajukan Lembur</strong><p>Isi tanggal, jam mulai–selesai, durasi otomatis, dan justifikasi.</p></div>
+            <div class="tier-intro" id="ti2"><span style="background:#2dd4bf;color:#042f2e;">TAHAP 1/3</span><strong>Manager SDM</strong><p>Validasi beban kerja dan alasan lembur karyawan.</p></div>
+            <div class="tier-intro" id="ti3"><span style="background:#fbbf24;color:#451a03;">TAHAP 2/3</span><strong>Bendahara (I / II)</strong><p>Pemeriksaan anggaran lembur sebelum persetujuan akhir.</p></div>
+            <div class="tier-intro" id="ti4"><span style="background:#c084fc;color:#2e1065;">TAHAP 3/3</span><strong>Ketua / Admin</strong><p>Persetujuan akhir agar lembur masuk Rekap &amp; Payroll.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S2 (4-23s): KARYAWAN — BUKA MODAL LEMBUR, KETIK DATA, DURASI OTOMATIS, MASUK TABEL TAHAP 1/3 -->
+      <section id="s2" class="scene" data-start="4" data-duration="19.5" data-track-index="1">
+        <div class="kjppt-shell">
+          <aside class="kjppt-sidebar">
+            <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
+            <div class="kjppt-sidebar-kicker">HRIS KJPPT</div>
+            <div class="kjppt-nav"><div class="kjppt-nav-item">Dashboard HRD</div><div class="kjppt-nav-item">Absensi Saya</div><div class="kjppt-nav-item">Cuti &amp; Izin</div><div class="kjppt-nav-item active">Lembur <span class="kjppt-nav-dot"></span></div><div class="kjppt-nav-item">Perjalanan Dinas</div></div>
+            <div class="kjppt-collapse">&lsaquo;</div>
+          </aside>
+          <div class="kjppt-main-col">
+            <header class="kjppt-topbar">
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Lembur</strong></div></div>
+              <div class="topbar-right"><span class="btn-coop">&harr; Kelola Koperasi</span><div class="user-chip role-employee"><div><strong>Rina Saputri</strong><span>Karyawan</span></div></div></div>
+            </header>
+            <div class="kjppt-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div><div style="font-size:11px;font-weight:700;color:#1ca3b4;">EMPLOYEE SELF SERVICE</div><h2 style="font-size:24px;font-weight:800;">Lembur</h2><p style="font-size:13.5px;color:#64748b;">Persetujuan berjenjang: <strong>1. Manager SDM &rarr; 2. Bendahara (I/II) &rarr; 3. Ketua / Admin</strong>.</p></div>
+                <span class="btn btn-teal" id="otBtnOpen">+ Ajukan lembur</span>
+              </div>
+              <div class="toast-success" id="otToast">✓ Pengajuan lembur OT-20261208-015 (3,00 Jam) berhasil dikirim ke Tahap 1/3 (Manager SDM).</div>
+              <div class="card">
+                <div class="card-head"><strong>Riwayat pengajuan</strong></div>
+                <table>
+                  <thead><tr><th>Nomor</th><th>Tanggal</th><th>Total Jam</th><th>Mulai</th><th>Selesai</th><th>Status &amp; Tahap Persetujuan</th><th>Aksi</th></tr></thead>
+                  <tbody>
+                    <tr id="otNewRow" style="background:#effafb;opacity:0;">
+                      <td><strong>OT-20261208-015</strong> <span class="badge badge-info">Baru</span></td>
+                      <td>08 Des 2026</td>
+                      <td><strong>3,00 Jam</strong></td>
+                      <td>17:30</td>
+                      <td>20:30</td>
+                      <td><span class="badge badge-info">Menunggu Persetujuan</span><div style="font-size:12px;color:#64748b;margin-top:3px;">Tahap 1/3 · Persetujuan Manager SDM</div></td>
+                      <td><span class="btn btn-sm btn-light">Edit</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>OT-20261128-009</strong></td>
+                      <td>28 Nov 2026</td>
+                      <td>2,00 Jam</td>
+                      <td>17:30</td>
+                      <td>19:30</td>
+                      <td><span class="badge badge-success">Disetujui</span></td>
+                      <td>-</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- OVERTIME CREATE MODAL -->
+        <div class="modal-backdrop" id="otModalBackdrop" data-layout-allow-overlap>
+          <div class="modal-box" id="otModalBox" data-layout-allow-overlap>
+            <div class="modal-head"><h2>Ajukan lembur</h2><span class="badge badge-info">Form Pengajuan Lembur</span></div>
+            <div class="modal-body">
+              <div style="background:#e6f6f8;border:1px solid #a8dde4;border-radius:8px;padding:10px 13px;font-size:13px;color:#0f4f59;">Total jam dihitung otomatis dari interval lembur. Persetujuan berjalan berjenjang 3 tahap.</div>
+              <div class="field"><label>Tanggal kerja *</label><div class="input-box" id="otDateBox"><span class="placeholder" id="otDatePh">dd/mm/yyyy</span><span class="typed-text" id="otDateVal">08 Des 2026</span></div></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                <div class="field"><label>Jam mulai lembur *</label><div class="input-box" id="otStartBox"><span class="placeholder" id="otStartPh">--:--</span><span class="typed-text" id="otStartVal">17:30</span></div></div>
+                <div class="field"><label>Jam selesai lembur *</label><div class="input-box" id="otEndBox"><span class="placeholder" id="otEndPh">--:--</span><span class="typed-text" id="otEndVal">20:30</span></div></div>
+              </div>
+              <div style="position:relative;height:24px;font-size:13.5px;">
+                <span id="otDurBefore" style="position:absolute;left:0;color:#64748b;">Isi jam mulai dan selesai untuk melihat durasi.</span>
+                <strong id="otDurAfter" style="position:absolute;left:0;color:#166534;opacity:0;">Durasi terhitung otomatis: 3 jam 0 menit (3,00 Jam)</strong>
+              </div>
+              <div class="field"><label>Jenis pekerjaan</label><div class="input-box" id="otProjBox"><span class="placeholder" id="otProjPh">Contoh: Penginputan payroll akhir bulan</span><span class="typed-text" id="otProjVal">Rekonsiliasi Payroll Desember 2026</span></div></div>
+              <div class="field">
+                <label>Justifikasi *</label>
+                <div class="check-row"><div class="chk-box" id="otChk1">✓</div><span>Penyelesaian target operasional bulanan</span></div>
+                <div class="check-row"><div class="chk-box"></div><span>Pekerjaan mendesak atas arahan manajemen</span></div>
+              </div>
+            </div>
+            <div class="modal-foot"><span class="btn btn-light">Batal</span><span class="btn btn-teal" id="otBtnSubmit">Kirim pengajuan</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S3 (23-33s): MANAGER SDM — TAHAP 1/3 -->
+      <section id="s3" class="scene" data-start="23" data-duration="10.5" data-track-index="2">
+        <div class="kjppt-shell">
+          <aside class="kjppt-sidebar">
+            <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
+            <div class="kjppt-sidebar-kicker">HRIS KJPPT</div>
+            <div class="kjppt-nav"><div class="kjppt-nav-item">Dashboard HRD</div><div class="kjppt-nav-item active">Kotak Persetujuan <span class="kjppt-nav-dot"></span></div><div class="kjppt-nav-item">Rekap Lembur</div></div>
+            <div class="kjppt-collapse">&lsaquo;</div>
+          </aside>
+          <div class="kjppt-main-col">
+            <header class="kjppt-topbar">
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Kotak Persetujuan — Lembur</strong></div></div>
+              <div class="topbar-right"><div class="user-chip role-manager"><div><strong>Manager SDM</strong><span>Role: manager</span></div></div></div>
+            </header>
+            <div class="kjppt-body">
+              <div class="tier-grid">
+                <div class="tier-card active" id="t1Card"><span class="badge badge-info">TAHAP 1/3 · AKTIF</span><h3 style="margin-top:8px;font-size:17px;">Manager SDM</h3><small style="color:#64748b;">Memeriksa &amp; menyetujui lembur pertama kali.</small></div>
+                <div class="tier-card"><span class="badge badge-muted">TAHAP 2/3</span><h3 style="margin-top:8px;font-size:17px;">Bendahara (I / II)</h3><small style="color:#64748b;">Menunggu tahap 1 selesai.</small></div>
+                <div class="tier-card"><span class="badge badge-muted">TAHAP 3/3</span><h3 style="margin-top:8px;font-size:17px;">Ketua / Admin</h3><small style="color:#64748b;">Persetujuan akhir.</small></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><div><strong>Antrean Persetujuan Lembur (Tahap 1)</strong><small>Bendahara &amp; Ketua belum dapat memutus sebelum Manager SDM menyetujui.</small></div></div>
+                <table>
+                  <thead><tr><th>Nomor</th><th>Karyawan</th><th>Tanggal &amp; Jam</th><th>Total</th><th>Pekerjaan</th><th>Aksi</th></tr></thead>
+                  <tbody><tr style="background:#f0fdfa;"><td><strong>OT-20261208-015</strong></td><td>Rina Saputri</td><td>08 Des 2026 · 17:30–20:30</td><td><strong>3,00 Jam</strong></td><td>Rekonsiliasi Payroll Desember</td><td><span class="btn btn-sm btn-green" id="s3BtnApp">✓ Setujui (Tahap 1)</span> <span class="btn btn-sm btn-light">Tolak</span></td></tr></tbody>
+                </table>
+              </div>
+              <div class="toast-success" id="s3Toast">✓ Disetujui Manager SDM · Otomatis diteruskan ke Tahap 2/3 (Bendahara I / II).</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S4 (33-42s): BENDAHARA (I / II) — TAHAP 2/3 -->
+      <section id="s4" class="scene" data-start="33" data-duration="9.5" data-track-index="3">
+        <div class="kjppt-shell">
+          <aside class="kjppt-sidebar">
+            <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
+            <div class="kjppt-sidebar-kicker">HRIS KJPPT</div>
+            <div class="kjppt-nav"><div class="kjppt-nav-item">Dashboard HRD</div><div class="kjppt-nav-item active">Kotak Persetujuan <span class="kjppt-nav-dot"></span></div><div class="kjppt-nav-item">Payroll</div></div>
+            <div class="kjppt-collapse">&lsaquo;</div>
+          </aside>
+          <div class="kjppt-main-col">
+            <header class="kjppt-topbar">
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Kotak Persetujuan — Lembur</strong></div></div>
+              <div class="topbar-right"><div class="user-chip role-bendahara"><div><strong>Bendahara</strong><span>Role: bendahara (I / II)</span></div></div></div>
+            </header>
+            <div class="kjppt-body">
+              <div class="tier-grid">
+                <div class="tier-card done"><span class="badge badge-success">✓ TAHAP 1/3 SELESAI</span><h3 style="margin-top:8px;font-size:17px;">Manager SDM</h3><small style="color:#166534;">Disetujui</small></div>
+                <div class="tier-card active" id="t2Card"><span class="badge badge-warning">TAHAP 2/3 · AKTIF</span><h3 style="margin-top:8px;font-size:17px;">Bendahara (I / II)</h3><small style="color:#92400e;">Pemeriksaan anggaran lembur.</small></div>
+                <div class="tier-card"><span class="badge badge-muted">TAHAP 3/3</span><h3 style="margin-top:8px;font-size:17px;">Ketua / Admin</h3><small style="color:#64748b;">Menunggu tahap 2 selesai.</small></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><div><strong>Antrean Persetujuan Lembur (Tahap 2)</strong></div></div>
+                <table>
+                  <thead><tr><th>Nomor</th><th>Karyawan</th><th>Tanggal &amp; Jam</th><th>Total</th><th>Tahap Sebelumnya</th><th>Aksi</th></tr></thead>
+                  <tbody><tr style="background:#fffdf5;"><td><strong>OT-20261208-015</strong></td><td>Rina Saputri</td><td>08 Des 2026 · 17:30–20:30</td><td><strong>3,00 Jam</strong></td><td><span class="badge badge-success">✓ Manager SDM</span></td><td><span class="btn btn-sm btn-green" id="s4BtnApp">✓ Setujui (Tahap 2)</span> <span class="btn btn-sm btn-light">Tolak</span></td></tr></tbody>
+                </table>
+              </div>
+              <div class="toast-success" id="s4Toast">✓ Disetujui Bendahara · Diteruskan ke Tahap 3/3 (Ketua atau Admin).</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S5 (42-51s): KETUA / ADMIN — TAHAP 3/3 FINAL -->
+      <section id="s5" class="scene" data-start="42" data-duration="9.5" data-track-index="4">
+        <div class="kjppt-shell">
+          <aside class="kjppt-sidebar">
+            <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
+            <div class="kjppt-sidebar-kicker">HRIS KJPPT</div>
+            <div class="kjppt-nav"><div class="kjppt-nav-item">Dashboard HRD</div><div class="kjppt-nav-item active">Kotak Persetujuan <span class="kjppt-nav-dot"></span></div><div class="kjppt-nav-item">Rekap Lembur</div></div>
+            <div class="kjppt-collapse">&lsaquo;</div>
+          </aside>
+          <div class="kjppt-main-col">
+            <header class="kjppt-topbar">
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Kotak Persetujuan — Lembur (Final)</strong></div></div>
+              <div class="topbar-right"><div class="user-chip role-ketua"><div><strong>Ketua / Admin</strong><span>Role: ketua | super_admin</span></div></div></div>
+            </header>
+            <div class="kjppt-body">
+              <div class="tier-grid">
+                <div class="tier-card done"><span class="badge badge-success">✓ TAHAP 1/3 SELESAI</span><h3 style="margin-top:8px;font-size:17px;">Manager SDM</h3><small style="color:#166534;">Disetujui</small></div>
+                <div class="tier-card done"><span class="badge badge-success">✓ TAHAP 2/3 SELESAI</span><h3 style="margin-top:8px;font-size:17px;">Bendahara (I / II)</h3><small style="color:#166534;">Disetujui</small></div>
+                <div class="tier-card active" id="t3Card"><span class="badge badge-info">TAHAP 3/3 · FINAL</span><h3 style="margin-top:8px;font-size:17px;">Ketua atau Admin</h3><small style="color:#135058;">Salah satu dapat memutus final.</small></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><div><strong>Persetujuan Akhir Lembur (Tahap 3)</strong></div></div>
+                <table>
+                  <thead><tr><th>Nomor</th><th>Karyawan</th><th>Total Jam</th><th>Riwayat</th><th>Aksi</th></tr></thead>
+                  <tbody><tr style="background:#faf5ff;"><td><strong>OT-20261208-015</strong></td><td>Rina Saputri</td><td><strong>3,00 Jam</strong></td><td><span class="badge badge-success">✓ Manager SDM</span> <span class="badge badge-success">✓ Bendahara</span></td><td><span class="btn btn-sm btn-green" id="s5BtnApp">✓ Setujui Final (Tahap 3)</span></td></tr></tbody>
+                </table>
+              </div>
+              <div class="toast-success" id="s5Toast">✓ Pengajuan lembur OT-20261208-015 resmi DISETUJUI dan siap ditarik ke Rekap &amp; Payroll.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S6 (51-62s): REKAP LEMBUR + EKSPOR EXCEL + SINKRON PAYROLL -->
+      <section id="s6" class="scene" data-start="51" data-duration="11" data-track-index="5">
+        <div class="kjppt-shell">
+          <aside class="kjppt-sidebar">
+            <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
+            <div class="kjppt-sidebar-kicker">HRIS KJPPT</div>
+            <div class="kjppt-nav"><div class="kjppt-nav-item">Dashboard HRD</div><div class="kjppt-nav-item active">Rekap Lembur <span class="kjppt-nav-dot"></span></div><div class="kjppt-nav-item">Payroll</div></div>
+            <div class="kjppt-collapse">&lsaquo;</div>
+          </aside>
+          <div class="kjppt-main-col">
+            <header class="kjppt-topbar">
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Rekap &amp; Manajemen Lembur</strong></div></div>
+              <div class="topbar-right"><div class="user-chip role-manager"><div><strong>Admin / Bendahara</strong><span>Rekap &amp; Payroll Sync</span></div></div></div>
+            </header>
+            <div class="kjppt-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div><h2 style="font-size:23px;font-weight:800;">Rekap per Pengajuan (Desember 2026)</h2><p style="font-size:13px;color:#64748b;">Seluruh lembur yang lolos 3 tahap approval tampil bersama riwayat persetujuan dan otomatis terbaca saat Hitung Draft Payroll.</p></div>
+                <span class="btn btn-outline-green" id="s6BtnExcel">Ekspor Excel (.xlsx)</span>
+              </div>
+              <div class="card" id="s6RecapCard" style="border:2px solid #86efac;">
+                <table>
+                  <thead><tr><th>Nomor</th><th>Karyawan</th><th>Tanggal</th><th>Jam Eligible</th><th>Riwayat Persetujuan (3 Tahap)</th><th>Status</th></tr></thead>
+                  <tbody>
+                    <tr style="background:#f0fdf4;">
+                      <td><strong>OT-20261208-015</strong></td>
+                      <td><strong>Rina Saputri</strong></td>
+                      <td>08 Des 2026</td>
+                      <td><strong>3,00 Jam</strong></td>
+                      <td><small>1. Manager SDM ✓ &rarr; 2. Bendahara ✓ &rarr; 3. Ketua ✓</small></td>
+                      <td><span class="badge badge-success">Disetujui · Siap Payroll</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="toast-success" id="s6Toast">✓ File Rekap Lembur (.xlsx) berhasil diunduh &amp; 3,00 Jam lembur otomatis masuk perhitungan Draft Payroll.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="clickRipple"></div>
+      <svg id="cursor" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M6 3L29 17.5L18.2 19.6L13.5 30L6 3Z" fill="#135058" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round" />
+      </svg>
+
+      <footer class="caption-bar">
+        <div class="role-badge-wrap">
+          <span class="role-pill rp-intro" id="rpIntro">PANDUAN LEMBUR</span>
+          <span class="role-pill rp-emp" id="rpEmp">KARYAWAN</span>
+          <span class="role-pill rp-mgr" id="rpMgr">MANAGER SDM</span>
+          <span class="role-pill rp-bend" id="rpBend">BENDAHARA</span>
+          <span class="role-pill rp-ketua" id="rpKetua">KETUA / ADMIN</span>
+        </div>
+        <div class="caption-text-wrap">
+          <div class="caption-line" id="c1">Panduan lengkap Lembur HRIS KJPPT: input pengajuan karyawan hingga persetujuan bertingkat 3 tahap dan sinkron Payroll.</div>
+          <div class="caption-line" id="c2a">Karyawan: Buka menu Lembur, lalu klik + Ajukan lembur untuk membuka formulir pengajuan.</div>
+          <div class="caption-line" id="c2b">Karyawan: Ketik tanggal, jam mulai &amp; selesai (durasi otomatis 3,00 Jam), isi pekerjaan, centang justifikasi, lalu klik Kirim pengajuan.</div>
+          <div class="caption-line" id="c2c">Karyawan: Baris OT-20261208-015 langsung muncul di tabel Riwayat dengan status Menunggu Persetujuan · Tahap 1/3.</div>
+          <div class="caption-line" id="c3">Tahap 1/3 — Manager SDM: Buka Kotak Persetujuan, tinjau jam &amp; alasan lembur, lalu klik Setujui (Tahap 1).</div>
+          <div class="caption-line" id="c4">Tahap 2/3 — Bendahara (I / II): Setelah Tahap 1 selesai, Bendahara memeriksa dan klik Setujui (Tahap 2).</div>
+          <div class="caption-line" id="c5">Tahap 3/3 — Ketua atau Admin: Salah satu memberi persetujuan akhir. Pengajuan resmi berubah menjadi Disetujui.</div>
+          <div class="caption-line" id="c6">Rekap Lembur &amp; Payroll: Lembur Disetujui dapat diekspor ke Excel (.xlsx) dan otomatis dihitung saat Draft Payroll.</div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </footer>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.to("#progressFill", { width: "100%", duration: 62, ease: "none" }, 0);
+
+      function clickAt(x, y, at) {
+        tl.to("#cursor", { x, y, opacity: 1, duration: 0.58, ease: "power2.out" }, at);
+        tl.to("#cursor", { scale: 0.84, duration: 0.1, ease: "power1.in" }, at + 0.6);
+        tl.to("#cursor", { scale: 1, duration: 0.12, ease: "power1.out" }, at + 0.7);
+        tl.fromTo("#clickRipple", { x: x + 8, y: y + 6, scale: 0.2, opacity: 0.9 }, { scale: 1.45, opacity: 0, duration: 0.45, ease: "power2.out" }, at + 0.62);
+      }
+      function typeField(phSel, valSel, boxSel, at, dur) {
+        if (phSel) tl.to(phSel, { opacity: 0, duration: 0.12 }, at);
+        if (boxSel) tl.to(boxSel, { borderColor: "#1ca3b4", backgroundColor: "#f4fbfc", duration: 0.15 }, at);
+        tl.to(valSel, { clipPath: "inset(0 0% 0 0)", duration: dur, ease: "none" }, at + 0.08);
+      }
+      function showCap(sel, start, end) {
+        tl.to(sel, { opacity: 1, duration: 0.25 }, start);
+        if (end < 62) tl.to(sel, { opacity: 0, duration: 0.2 }, end);
+      }
+      function showRole(sel, start, end) {
+        tl.to(sel, { opacity: 1, duration: 0.25 }, start);
+        if (end < 62) tl.to(sel, { opacity: 0, duration: 0.2 }, end);
+      }
+
+      // S1 (0-4s): Intro
+      tl.set(["#s1", "#c1", "#rpIntro"], { opacity: 1 }, 0);
+      tl.fromTo("#ti1", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3 }, 0.4);
+      tl.fromTo("#ti2", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3 }, 0.75);
+      tl.fromTo("#ti3", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3 }, 1.1);
+      tl.fromTo("#ti4", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3 }, 1.45);
+      tl.to(["#s1", "#c1", "#rpIntro"], { opacity: 0, duration: 0.35 }, 3.7);
+
+      // S2 (4-23s): Karyawan — Open modal, type date/start/end -> live duration -> type project -> check justification -> submit -> row enters table!
+      tl.to("#s2", { opacity: 1, duration: 0.35 }, 4.0);
+      showRole("#rpEmp", 4.0, 22.7);
+      showCap("#c2a", 4.0, 7.2);
+      tl.set("#cursor", { x: 1810, y: 112, opacity: 1 }, 4.4);
+      clickAt(1810, 112, 4.6); // + Ajukan lembur
+      tl.to("#otModalBackdrop", { opacity: 1, duration: 0.35 }, 5.5);
+      tl.fromTo("#otModalBox", { y: 18, scale: 0.97 }, { y: 0, scale: 1, duration: 0.35 }, 5.5);
+
+      showCap("#c2b", 7.4, 17.5);
+      typeField("#otDatePh", "#otDateVal", "#otDateBox", 6.8, 0.7);
+      typeField("#otStartPh", "#otStartVal", "#otStartBox", 8.0, 0.6);
+      typeField("#otEndPh", "#otEndVal", "#otEndBox", 9.0, 0.6);
+      tl.to("#otDurBefore", { opacity: 0, duration: 0.2 }, 9.9);
+      tl.to("#otDurAfter", { opacity: 1, duration: 0.3 }, 10.0);
+      typeField("#otProjPh", "#otProjVal", "#otProjBox", 11.2, 1.3);
+      clickAt(600, 622, 13.0); // Check justification
+      tl.to("#otChk1", { backgroundColor: "#1ca3b4", borderColor: "#1ca3b4", duration: 0.2 }, 13.6);
+      clickAt(1260, 725, 15.8); // Submit
+
+      showCap("#c2c", 17.7, 22.7);
+      tl.to("#otModalBackdrop", { opacity: 0, duration: 0.3 }, 16.7);
+      tl.to("#otToast", { opacity: 1, duration: 0.35 }, 17.1);
+      tl.fromTo("#otNewRow", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.45 }, 17.2);
+      tl.to("#s2", { opacity: 0, duration: 0.35 }, 22.7);
+
+      // S3 (23-33s): Manager SDM Tahap 1/3
+      tl.to("#s3", { opacity: 1, duration: 0.35 }, 23.0);
+      showRole("#rpMgr", 23.0, 32.7);
+      showCap("#c3", 23.0, 32.7);
+      clickAt(1635, 295, 27.2);
+      tl.to("#s3BtnApp", { boxShadow: "0 0 0 6px rgba(22,163,74,0.4)", duration: 0.3 }, 27.6);
+      tl.to("#s3Toast", { opacity: 1, duration: 0.35 }, 28.2);
+      tl.to("#s3", { opacity: 0, duration: 0.35 }, 32.7);
+
+      // S4 (33-42s): Bendahara Tahap 2/3
+      tl.to("#s4", { opacity: 1, duration: 0.35 }, 33.0);
+      showRole("#rpBend", 33.0, 41.7);
+      showCap("#c4", 33.0, 41.7);
+      clickAt(1635, 295, 36.8);
+      tl.to("#s4BtnApp", { boxShadow: "0 0 0 6px rgba(22,163,74,0.4)", duration: 0.3 }, 37.2);
+      tl.to("#s4Toast", { opacity: 1, duration: 0.35 }, 37.8);
+      tl.to("#s4", { opacity: 0, duration: 0.35 }, 41.7);
+
+      // S5 (42-51s): Ketua / Admin Tahap 3/3 Final
+      tl.to("#s5", { opacity: 1, duration: 0.35 }, 42.0);
+      showRole("#rpKetua", 42.0, 50.7);
+      showCap("#c5", 42.0, 50.7);
+      clickAt(1680, 295, 45.8);
+      tl.to("#s5BtnApp", { boxShadow: "0 0 0 6px rgba(22,163,74,0.4)", duration: 0.3 }, 46.2);
+      tl.to("#s5Toast", { opacity: 1, duration: 0.35 }, 46.8);
+      tl.to("#s5", { opacity: 0, duration: 0.35 }, 50.7);
+
+      // S6 (51-62s): Rekap Lembur & Payroll Sync
+      tl.to("#s6", { opacity: 1, duration: 0.35 }, 51.0);
+      showRole("#rpBend", 51.0, 62.0);
+      showCap("#c6", 51.0, 62.0);
+      clickAt(1800, 108, 54.4); // Ekspor Excel
+      tl.to("#s6Toast", { opacity: 1, duration: 0.35 }, 55.3);
+      tl.to("#s6RecapCard", { boxShadow: "0 0 0 6px rgba(22,163,74,0.28)", duration: 0.4 }, 56.0);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
