@@ -3,7 +3,6 @@
 
 @section('isi')
 <div class="kj-page hrd-admin-page">
-    @include('Komponen.DemoReadiness')
     <section class="kj-panel hrd-admin-hero" aria-labelledby="hrdDashboardTitle">
         <div class="kj-panel__body d-flex flex-wrap justify-content-between align-items-center">
             <div class="kj-page-header__content">

@@ -1,7 +1,9 @@
 @php
-    $demoReadiness = $demoReadiness ?? ['items' => [], 'total_gap' => 0, 'partial' => 0, 'not_ready' => 0];
+    $demoReadiness = $demoReadiness ?? \app\DemoReadinessCatalog::emptySummary();
+    $readinessItems = is_array($demoReadiness['items'] ?? null) ? $demoReadiness['items'] : [];
+    $latestUpdatedAt = (string) ($demoReadiness['updated_at'] ?? '');
     $statusLabels = [
-        'ready' => 'Siap dicoba',
+        'ready' => 'Siap digunakan',
         'partial' => 'Sedang disempurnakan',
         'not_ready' => 'Belum siap untuk penggunaan resmi',
     ];
@@ -15,10 +17,12 @@
 <section class="alert alert-warning shadow-sm demo-readiness-alert" role="status" aria-labelledby="demoReadinessTitle">
     <div class="d-flex flex-wrap align-items-center justify-content-between">
         <div class="mr-3">
-            <strong id="demoReadinessTitle"><i class="fas fa-flask mr-1" aria-hidden="true"></i>Demo masih dalam tahap penyempurnaan</strong>
-            <div class="small mt-1">{{ (int) $demoReadiness['partial'] }} bagian sedang disempurnakan dan {{ (int) $demoReadiness['not_ready'] }} bagian belum siap digunakan secara resmi.</div>
+            <strong id="demoReadinessTitle"><i class="fas fa-clipboard-list mr-1" aria-hidden="true"></i>Status kesiapan modul (catatan rilis)</strong>
+            <div class="small mt-1">
+                {{ (int) $demoReadiness['partial'] }} modul masih memiliki catatan penyempurnaan dan {{ (int) $demoReadiness['not_ready'] }} bagian belum siap untuk aktivasi produksi resmi.@if($latestUpdatedAt !== '') <span class="text-muted">Diperbarui {{ $latestUpdatedAt }}.</span>@endif
+            </div>
         </div>
-        <button class="btn btn-sm btn-outline-dark mt-2 mt-md-0" type="button" data-toggle="modal" data-target="#demoReadinessModal">Lihat yang bisa dicoba</button>
+        <button class="btn btn-sm btn-outline-dark mt-2 mt-md-0" type="button" data-toggle="modal" data-target="#demoReadinessModal">Lihat rincian kesiapan</button>
     </div>
 </section>
 
@@ -26,12 +30,12 @@
     <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="demoReadinessModalTitle">Yang bisa dicoba di demo</h5>
+                <h5 class="modal-title" id="demoReadinessModalTitle">Rincian kesiapan modul per revisi</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button>
             </div>
             <div class="modal-body">
-                <p class="text-muted small">Gunakan halaman ini untuk memahami alur aplikasi. Data yang tampil adalah data contoh dan belum digunakan untuk keputusan resmi.</p>
-                @foreach (($demoReadiness['items'] ?? []) as $item)
+                <p class="text-muted small">Daftar ini diperbarui setiap revisi untuk memantau bagian sistem yang sudah berjalan dan bagian yang masih menunggu verifikasi atau gate produksi.</p>
+                @foreach ($readinessItems as $item)
                     @php
                         $status = (string) ($item['status'] ?? 'not_ready');
                         $statusLabel = $statusLabels[$status] ?? $statusLabels['not_ready'];
@@ -42,10 +46,15 @@
                             <strong>{{ $item['module'] }}</strong>
                             <span class="badge badge-{{ $statusClass }}">{{ $statusLabel }}</span>
                         </div>
-                        <div class="small mt-2"><strong>Yang sudah bisa dicoba:</strong> {{ $item['public_ready'] ?? $item['ready'] }}</div>
-                        <div class="small mt-1"><strong>Yang masih disiapkan:</strong> {{ $item['public_gap'] ?? $item['gap'] }}</div>
-                        <div class="small text-muted mt-1"><strong>Saran berikutnya:</strong> {{ $item['public_recommendation'] ?? $item['recommendation'] }}</div>
-                        <a class="btn btn-sm btn-link px-0 mt-2" href="{{ $item['route'] }}">Coba fitur ini <span aria-hidden="true">&rarr;</span></a>
+                        <div class="small mt-2"><strong>Yang sudah berjalan:</strong> {{ $item['ready'] ?? $item['public_ready'] ?? '' }}</div>
+                        <div class="small mt-1"><strong>Yang masih disiapkan:</strong> {{ $item['gap'] ?? $item['public_gap'] ?? '' }}</div>
+                        <div class="small text-muted mt-1"><strong>Tindak lanjut:</strong> {{ $item['recommendation'] ?? $item['public_recommendation'] ?? '' }}</div>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mt-2">
+                            <a class="btn btn-sm btn-link px-0" href="{{ $item['route'] }}">Buka modul <span aria-hidden="true">&rarr;</span></a>
+                            @if(!empty($item['updated_at']))
+                                <small class="text-muted">Revisi {{ $item['updated_at'] }}</small>
+                            @endif
+                        </div>
                     </article>
                 @endforeach
             </div>

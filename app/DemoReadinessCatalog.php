@@ -6,8 +6,15 @@ namespace app;
 
 use app\HRD\Contracts\PermissionGate;
 
+/**
+ * Revision-tracked readiness catalog rendered on Migration-Web.
+ * Keep module statuses and updated_at synchronized whenever a revision
+ * completes or changes production readiness.
+ */
 final class DemoReadinessCatalog
 {
+    private const LAST_REVISION_DATE = '2026-12-07';
+
     /** @return list<array<string, mixed>> */
     public static function forAudience(PermissionGate $permissionGate, int $actorId): array
     {
@@ -19,72 +26,72 @@ final class DemoReadinessCatalog
             self::item(
                 'Absensi',
                 'partial',
-                'Check-in/out webcam dan GPS tersedia.',
-                'QR signed/expiry, koreksi dengan approval, monitor Admin, dan retention foto perlu UAT perangkat nyata.',
-                'Uji kamera, GPS, dan QR pada perangkat production-like.',
-                'Anda dapat mencoba absen masuk dan pulang menggunakan webcam serta lokasi perangkat.',
-                'Beberapa kondisi khusus perangkat dan koreksi data masih disempurnakan.',
-                'Coba alur ini pada perangkat yang akan digunakan karyawan.'
+                'Check-in/out webcam & GPS, auto-validasi log lengkap, dan invalidasi/restore Admin tersedia serta teruji E2E CI.',
+                'UAT perangkat nyata untuk kamera, GPS, dan QR signed/expiry di jaringan lapangan masih perlu verifikasi.',
+                'Uji kamera, GPS, dan QR pada perangkat production-like sebelum rollout penuh.',
+                'Anda dapat mencatat absensi masuk/pulang dengan webcam dan lokasi serta memantau validitasnya.',
+                'Verifikasi perangkat lapangan untuk kondisi kamera dan GPS tertentu masih perlu dijalankan.',
+                'Lakukan uji coba pada perangkat karyawan yang akan dipakai sehari-hari.'
             ),
             self::item(
                 'Cuti & Izin',
                 'partial',
-                'Saldo, pengajuan, lampiran, dan approval dasar tersedia.',
-                'Kalender libur dan koreksi lintas periode belum menjadi gate production.',
-                'Konfirmasi kalender dan kebijakan saldo saat UAT.',
-                'Anda dapat melihat saldo dan mencoba membuat pengajuan cuti atau izin.',
-                'Kalender dan beberapa aturan pengajuan masih disempurnakan.',
-                'Buat satu pengajuan contoh, lalu lihat statusnya.'
+                'Saldo cuti, pengajuan cuti/izin sakit berbayar, lampiran, dan integrasi menit berbayar ke payroll sudah berjalan dan teruji E2E CI.',
+                'Aturan koreksi saldo lintas tahun buku dan kebijakan khusus lokal perlu konfirmasi final HRD.',
+                'Konfirmasi aturan saldo tahunan bersama HRD sebelum tutup buku.',
+                'Anda dapat melihat saldo, mengajukan cuti atau izin sakit, dan memantau persetujuannya.',
+                'Beberapa aturan khusus lintas tahun buku masih menunggu konfirmasi akhir HRD.',
+                'Periksa kesesuaian saldo cuti sebelum menjalankan periode payroll baru.'
             ),
             self::item(
                 'Lembur',
                 'partial',
-                'Pengajuan dan bukti absensi dapat dicatat.',
-                'Approval berjenjang dan integrasi payroll final perlu sign-off.',
-                'Selesaikan approval sebelum memasukkan lembur ke payroll.',
-                'Anda dapat mencoba mengajukan lembur dan melihat statusnya.',
-                'Persetujuan berurutan dan pengaruhnya ke perhitungan gaji masih disempurnakan.',
-                'Gunakan data contoh dan jangan menjadikannya dasar pembayaran.'
+                'Pengajuan SPKL, rekap Excel (#25), dan alokasi lembur terlambat pada halaman Review Payroll sudah berjalan.',
+                'Penerimaan UAT lintas peran untuk pengajuan lembur baru dari sumber absensi nyata (#24) masih perlu dilengkapi.',
+                'Lengkapi UAT lintas peran pada sumber absensi nyata sebelum menandai modul selesai penuh.',
+                'Anda dapat mengajukan lembur, melihat status persetujuan, dan mengunduh rekap Excel.',
+                'Pengujian lintas peran pada data absensi lapangan masih dilengkapi.',
+                'Pastikan lembur telah disetujui sebelum batas cutoff absensi payroll.'
             ),
             self::item(
                 'Perjalanan Dinas',
                 'partial',
-                'Pengajuan dan settlement manual tersedia.',
-                'Integrasi booking, reimbursement otomatis, dan settlement production belum tersedia.',
-                'Uji settlement dan bukti biaya dengan Bendahara.',
-                'Anda dapat mencoba mengajukan perjalanan dan mengisi penyelesaian biaya.',
-                'Penggantian biaya otomatis dan beberapa pemeriksaan masih disiapkan.',
-                'Coba gunakan contoh perjalanan dengan bukti biaya.'
+                'Pengajuan SPPD, cetak surat tugas, dan reimbursement biaya dinas terpisah dari gaji (teruji E2E CI #74–#75) sudah berjalan.',
+                'Integrasi pemesanan tiket/hotel otomatis belum masuk cakupan saat ini.',
+                'Gunakan alur settlement dan bukti transaksi manual bersama Bendahara.',
+                'Anda dapat mengajukan perjalanan dinas, mencetak SPPD, dan melaporkan klaim biaya terpisah dari gaji.',
+                'Pemesanan transportasi atau akomodasi otomatis belum tersedia.',
+                'Lampirkan bukti biaya riil saat melaporkan klaim perjalanan dinas.'
             ),
             self::item(
                 'Payroll',
                 'partial',
-                'Draft payroll, policy bertanggal efektif, BPJS/PPh21 configurable tersedia.',
-                'Finalisasi, slip gaji PDF, pinjaman/kasbon, transfer bank, dan rekonsiliasi PPh21 Desember belum menjadi gate.',
-                'Jangan aktifkan payroll production sebelum policy disetujui.',
-                'Anda dapat melihat contoh perhitungan gaji dan pengaturan potongan.',
-                'Pengesahan gaji, slip, pinjaman, dan pembayaran belum siap digunakan secara resmi.',
-                'Gunakan halaman ini hanya untuk memahami alurnya.'
+                'Siklus lengkap draft, komponen, kalender lokal, koreksi menit kerja, review/approval terikat revisi, slip final, pembayaran manual, dan UX stepper/help-tip (#88–#91) lulus CI E2E.',
+                'Finalisasi produksi tetap fail-closed menunggu aktivasi Release Gate #54; rekonsiliasi pajak tahunan PPh21 Pasal 17 Desember belum tersedia (Desember sementara memakai tarif bulanan normal).',
+                'Lengkapi bukti gate #54, terima gate, lalu aktifkan finalisasi produksi secara terpisah.',
+                'Anda dapat menyusun draft payroll, meninjau perhitungan, dan mencatat pembayaran manual pada lingkungan uji.',
+                'Aktivasi finalisasi produksi resmi dan rekonsiliasi pajak tahunan Desember masih menunggu persetujuan gate rilis.',
+                'Periksa status Gate Produksi sebelum menggunakan finalisasi untuk penggajian resmi.'
             ),
             self::item(
                 'Laporan',
                 'partial',
-                'Laporan absensi dan export Excel tersedia.',
-                'Laporan PDF dan laporan domain tambahan belum lengkap.',
-                'Validasi periode dan pembatasan data sensitif.',
-                'Anda dapat melihat laporan absensi dan mencoba mengunduh Excel.',
-                'Beberapa jenis laporan dan format PDF masih disiapkan.',
-                'Pilih periode pendek agar hasil mudah diperiksa.'
+                'Laporan absensi dan ekspor Excel rekap lembur serta daftar transfer payroll tersedia.',
+                'Tambahan laporan PDF manajemen lintas modul masih menunggu keputusan produk.',
+                'Validasi periode dan pembatasan data sensitif pada setiap ekspor laporan.',
+                'Anda dapat melihat laporan absensi dan mengunduh data ekspor Excel yang tersedia.',
+                'Beberapa format laporan PDF tambahan masih disiapkan.',
+                'Pilih rentang periode yang tepat agar laporan mudah diperiksa.'
             ),
             self::item(
                 'UAT & Rollout',
                 'not_ready',
-                'Checklist dan browser evidence tersedia.',
-                'UAT perangkat nyata, parallel payroll, backup restore drill, dan sign-off production belum lengkap.',
-                'Jalankan drill backup/restore sebelum deployment.',
-                'Alur demo dan daftar pemeriksaannya dapat dilihat.',
-                'Pengujian perangkat nyata dan persiapan penggunaan resmi belum selesai.',
-                'Gunakan data contoh sampai seluruh pemeriksaan dinyatakan selesai.'
+                'Checklist rilis produksi (#76), wizard bukti gate #54, dan suite E2E terpadu di GitHub Actions sudah tersedia.',
+                'Backup/restore drill di server target, parallel run produksi, dan penandatanganan aktivasi gate #54 belum selesai.',
+                'Jalankan drill backup/restore pada server target dan lengkapi seluruh bukti di halaman Gate Produksi.',
+                'Anda dapat memeriksa daftar pemeriksaan kesiapan dan alur uji di halaman ini.',
+                'Uji pemulihan backup di server tujuan dan aktivasi resmi produksi belum selesai.',
+                'Selesaikan seluruh bukti kesiapan sebelum mengaktifkan finalisasi produksi.'
             ),
         ];
     }
@@ -96,7 +103,19 @@ final class DemoReadinessCatalog
         $partial = count(array_filter($items, static fn (array $item): bool => $item['status'] === 'partial'));
         $notReady = count(array_filter($items, static fn (array $item): bool => $item['status'] === 'not_ready'));
 
-        return ['items' => $items, 'partial' => $partial, 'not_ready' => $notReady, 'total_gap' => $partial + $notReady];
+        return [
+            'items' => $items,
+            'partial' => $partial,
+            'not_ready' => $notReady,
+            'total_gap' => $partial + $notReady,
+            'updated_at' => $items === [] ? '' : self::LAST_REVISION_DATE,
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public static function emptySummary(): array
+    {
+        return ['items' => [], 'partial' => 0, 'not_ready' => 0, 'total_gap' => 0, 'updated_at' => ''];
     }
 
     private static function canView(PermissionGate $permissionGate, int $actorId): bool
@@ -126,7 +145,7 @@ final class DemoReadinessCatalog
             'public_gap' => $publicGap,
             'public_recommendation' => $publicRecommendation,
             'route' => self::routeForModule($module),
-            'updated_at' => '2026-08-13',
+            'updated_at' => self::LAST_REVISION_DATE,
         ];
     }
 
@@ -139,7 +158,7 @@ final class DemoReadinessCatalog
             'Perjalanan Dinas' => 'HRD-BusinessTrip',
             'Payroll' => 'HRD-Payroll',
             'Laporan' => 'HRD-Reporting',
-            'UAT & Rollout' => 'Migration-Web',
+            'UAT & Rollout' => 'HRD-Payroll-Release-Gate',
         ][$module] ?? 'HRD-Dashboard';
     }
 }

@@ -451,3 +451,11 @@ Use the five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `r
 ### Domain docs
 
 Single-context: read the root `GLOSSARY.md` and relevant ADRs in `docs/adr/`. See `docs/agents/domain.md`.
+
+### Readiness catalog synchronization
+
+Status kesiapan modul (`app/DemoReadinessCatalog.php` + `views/Komponen/DemoReadiness.blade.php`)
+hanya ditampilkan di halaman `Migration-Web` (bukan di Dashboard HRIS atau Dashboard Koperasi).
+Setiap kali sebuah revisi menyelesaikan fitur, menutup blocker, atau mengubah kesiapan produksi
+suatu modul, wajib memperbarui entri modul terkait dan `LAST_REVISION_DATE` di
+`app/DemoReadinessCatalog.php` agar catatan kesiapan di `Migration-Web` selalu akurat.

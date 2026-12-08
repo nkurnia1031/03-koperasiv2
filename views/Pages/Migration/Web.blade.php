@@ -64,6 +64,8 @@
                     <div class="alert alert-success" role="status">{{ $result['message'] ?? 'Whitelist superadmin berhasil diperbarui.' }}</div>
                 @endif
 
+                @include('Komponen.DemoReadiness')
+
                 <section class="card border-primary mb-4" aria-labelledby="superadminWhitelistTitle">
                     <div class="card-header bg-white">
                         <h2 id="superadminWhitelistTitle" class="h6 mb-0"><i class="fas fa-user-shield text-primary mr-1" aria-hidden="true"></i>Whitelist Superadmin</h2>

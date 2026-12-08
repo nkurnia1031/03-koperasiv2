@@ -612,16 +612,10 @@ class Master
 
         ];
 
-        $admin = \app\HRD\Support\SessionAdmin::fromSession($Session);
         return $blade->run($data['path'], [
             'data' => $data,
             'Request' => $Request,
             'Session' => $Session,
-            'demoReadiness' => \app\DemoReadinessCatalog::summary(
-                new \app\Access\AccessPermissionGate(DB::con()),
-                (int) ($admin->idAnggota ?? 0)
-            ),
-
         ]);
     }
     public function Pengaturan($Request, $Session, $blade)
