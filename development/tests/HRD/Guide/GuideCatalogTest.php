@@ -192,4 +192,35 @@ final class GuideCatalogTest extends TestCase
         self::assertIsString($text);
         self::assertStringContainsString('belum tersedia', strtolower($text));
     }
+
+    public function testPublishedGuideVideosExistAndAreConfigured(): void
+    {
+        $projectRoot = dirname(__DIR__, 4);
+        $expectedVideos = [
+            'hrd-overtime' => 'assets/guides/hrd-overtime/panduan-lembur.mp4',
+            'hrd-business-trip-reimburse' => 'assets/guides/hrd-business-trip-reimburse/panduan-dinas-reimburse.mp4',
+            'hrd-payroll-workflow' => 'assets/guides/hrd-payroll-workflow/panduan-payroll.mp4',
+        ];
+
+        $foundVideos = [];
+        foreach (GuideCatalog::all() as $guide) {
+            if (empty($guide['video'])) {
+                continue;
+            }
+            $video = $guide['video'];
+            self::assertIsArray($video, $guide['id']);
+            self::assertNotEmpty($video['src'] ?? '', $guide['id']);
+            self::assertNotEmpty($video['title'] ?? '', $guide['id']);
+            self::assertNotEmpty($video['caption'] ?? '', $guide['id']);
+
+            $assetPath = $projectRoot . '/' . $video['src'];
+            self::assertFileExists($assetPath, (string) $video['src']);
+            self::assertGreaterThan(0, filesize($assetPath), (string) $video['src']);
+            $foundVideos[$guide['id']] = $video['src'];
+        }
+
+        foreach ($expectedVideos as $guideId => $expectedRelativePath) {
+            self::assertSame($expectedRelativePath, $foundVideos[$guideId] ?? null, $guideId);
+        }
+    }
 }
