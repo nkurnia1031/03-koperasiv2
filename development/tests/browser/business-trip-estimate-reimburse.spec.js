@@ -29,6 +29,7 @@ test.describe('HRIS-102 Estimasi SK Dinas, Tab Klaim Reimburse & Panduan', () =>
     const guideResponse = await page.goto('HRD-Guide-Detail?key=hrd-business-trip-reimburse', { waitUntil: 'domcontentloaded' });
     await expectHealthyHtmlPage(page, guideResponse, /\/HRD-Guide-Detail/);
     await expect(page.locator('body')).toContainText('Panduan estimasi SK & klaim reimburse (deklarasi) dinas');
+    await expect(page.locator('video source[src*="panduan-dinas-reimburse.mp4"]')).toHaveCount(1);
     await expectNoHorizontalOverflow(page);
 
     await page.setViewportSize({ width: 390, height: 844 });

@@ -60,5 +60,9 @@ final class TripEstimateAndGuideTest extends TestCase
         self::assertSame('HRD-BusinessTrip?tab=reimburse', $guide['route']);
         self::assertGreaterThanOrEqual(5, count($guide['steps'] ?? []));
         self::assertNotEmpty($guide['tips'] ?? []);
+        self::assertSame(
+            'assets/guides/hrd-business-trip-reimburse/panduan-dinas-reimburse.mp4',
+            $guide['video']['src'] ?? null
+        );
     }
 }

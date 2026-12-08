@@ -123,6 +123,10 @@ final class GuideCatalog
                 ['title' => 'Kenapa tombol Isi Klaim / Deklarasi belum muncul?', 'text' => 'Klaim hanya bisa diisi setelah pengajuan perjalanan dinas selesai disetujui. Periksa status persetujuan pada tab Semua Perjalanan Dinas atau tab Klaim Reimburse Dinas.'],
                 ['title' => 'Kenapa biaya hotel tidak masuk subtotal estimasi reimburse karyawan?', 'text' => 'Sesuai kebijakan, hotel dipesankan oleh kantor dan nilai aktualnya diinput oleh Admin. Subtotal estimasi karyawan hanya menjumlahkan komponen reimburse seperti Transport PP, Daily Allowance, dan Laundry.'],
                 ['title' => 'Bagaimana jika klaim dikembalikan untuk perbaikan?', 'text' => 'Buka tab Klaim Reimburse Dinas, klik tombol Perbaiki Klaim / Deklarasi, lengkapi catatan atau bukti struk yang diminta, lalu kirim ulang untuk verifikasi.'],
+            ], [
+                'src' => 'assets/guides/hrd-business-trip-reimburse/panduan-dinas-reimburse.mp4',
+                'title' => 'Video Panduan Lintas Role: Pengajuan Dinas sampai Pembayaran Reimburse',
+                'caption' => 'Simulasi tampilan nyata HRIS KJPPT dari sudut pandang 4 peran (Karyawan, Admin HRD, Bendahara, dan Ketua) dengan studi kasus Dinas ke Pekanbaru 3 hari / 2 malam.',
             ]),
             self::guide('hrd-payroll-workflow', 'Payroll', 'Alur payroll dari draft sampai pembayaran', 'Pahami urutan buat periode draft, hitung gaji, review, persetujuan, finalisasi, hingga pencatatan pembayaran manual.', 'HRD-Payroll', [
                 self::step('1. Buat periode dan hitung draft', 'Buka menu Payroll, periksa kalender kerja dan komponen gaji, lalu pilih Buat Periode Draft dan jalankan Hitung Draft pada baris periode.', 'Sistem menyusun perhitungan draft berdasarkan menit berbayar (absensi valid, libur nasional, sakit/cuti berbayar, dinas disetujui) dan komponen gaji aktif.'),
@@ -220,9 +224,9 @@ final class GuideCatalog
     }
 
     /** @return array<string, mixed> */
-    private static function guide(string $id, string $category, string $title, string $summary, string $route, array $steps, array $tips = []): array
+    private static function guide(string $id, string $category, string $title, string $summary, string $route, array $steps, array $tips = [], ?array $video = null): array
     {
-        return compact('id', 'category', 'title', 'summary', 'route', 'steps', 'tips');
+        return compact('id', 'category', 'title', 'summary', 'route', 'steps', 'tips', 'video');
     }
 
     /** @return array{mobile: string, desktop: string} */
