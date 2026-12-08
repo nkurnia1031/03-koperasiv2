@@ -78,31 +78,42 @@ function createPayrollCiLetterheadAssets(array $context): void
         throw new RuntimeException('Fixture asset directory is outside the expected location.');
     }
 
-    $paths = [];
+    $syntheticPalette = [
+        'koperasi.png' => [19, 80, 88],
+        'logo.png' => [25, 110, 120],
+        'logo2.png' => [45, 143, 156],
+    ];
+    $pathsToCreate = [];
     foreach (PAYROLL_CI_LETTERHEAD_FILES as $filename) {
         $path = $upload . DIRECTORY_SEPARATOR . $filename;
-        if (file_exists($path) || is_link($path)) {
-            throw new RuntimeException('Fixture asset already exists.');
+        if (is_link($path)) {
+            throw new RuntimeException('Fixture asset path is an unsafe symlink.');
         }
-        $paths[$filename] = $path;
+        if (file_exists($path)) {
+            if (!is_file($path)) {
+                throw new RuntimeException('Fixture asset path is not a regular file.');
+            }
+            continue;
+        }
+        $pathsToCreate[$filename] = $path;
     }
 
-    $assets = [
-        'koperasi.png' => payrollCiSyntheticPng(19, 80, 88),
-        'logo.png' => payrollCiSyntheticPng(25, 110, 120),
-        'logo2.png' => payrollCiSyntheticPng(45, 143, 156),
-    ];
+    $assets = [];
     $hashes = [];
-    foreach ($assets as $filename => $bytes) {
+    foreach ($pathsToCreate as $filename => $path) {
+        [$r, $g, $b] = $syntheticPalette[$filename];
+        $bytes = payrollCiSyntheticPng($r, $g, $b);
+        $assets[$filename] = $bytes;
         $hashes[$filename] = hash('sha256', $bytes);
     }
+
     writePayrollCiLetterheadMarker($marker, [
         'directory_created' => $directoryCreated,
         'files' => $hashes,
     ]);
 
     foreach ($assets as $filename => $bytes) {
-        writePayrollCiLetterheadFile($paths[$filename], $bytes);
+        writePayrollCiLetterheadFile($pathsToCreate[$filename], $bytes);
     }
 }
 
@@ -121,12 +132,13 @@ function cleanupPayrollCiLetterheadAssets(array $context): void
     $manifest = is_string($contents) ? json_decode($contents, true) : null;
     if (!is_array($manifest)
         || !is_bool($manifest['directory_created'] ?? null)
-        || !is_array($manifest['files'] ?? null)
-        || array_keys($manifest['files']) !== PAYROLL_CI_LETTERHEAD_FILES) {
+        || !is_array($manifest['files'] ?? null)) {
         throw new RuntimeException('Fixture marker is invalid.');
     }
-    foreach ($manifest['files'] as $hash) {
-        if (!is_string($hash) || preg_match('/^[a-f0-9]{64}$/', $hash) !== 1) {
+    foreach ($manifest['files'] as $filename => $hash) {
+        if (!in_array($filename, PAYROLL_CI_LETTERHEAD_FILES, true)
+            || !is_string($hash)
+            || preg_match('/^[a-f0-9]{64}$/', $hash) !== 1) {
             throw new RuntimeException('Fixture marker is invalid.');
         }
     }
@@ -135,7 +147,7 @@ function cleanupPayrollCiLetterheadAssets(array $context): void
     if (is_link($upload) || (file_exists($upload) && !is_dir($upload))) {
         throw new RuntimeException('Fixture asset directory changed unexpectedly.');
     }
-    foreach (PAYROLL_CI_LETTERHEAD_FILES as $filename) {
+    foreach ($manifest['files'] as $filename => $expectedHash) {
         $path = $upload . DIRECTORY_SEPARATOR . $filename;
         if (!file_exists($path) && !is_link($path)) {
             continue;
@@ -144,7 +156,7 @@ function cleanupPayrollCiLetterheadAssets(array $context): void
             throw new RuntimeException('Fixture asset changed unexpectedly.');
         }
         $actualHash = @hash_file('sha256', $path);
-        if (!is_string($actualHash) || !hash_equals($manifest['files'][$filename], $actualHash)) {
+        if (!is_string($actualHash) || !hash_equals($expectedHash, $actualHash)) {
             throw new RuntimeException('Fixture asset changed unexpectedly.');
         }
         if (!@unlink($path)) {
