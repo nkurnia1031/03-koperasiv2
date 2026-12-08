@@ -33,6 +33,12 @@
 !/export/.gitkeep
 /upload/*
 !/upload/.gitkeep
+!/upload/koperasi.png
+!/upload/logo.png
+!/upload/logo2.png
+!/upload/no-img-placeholder.png
+!/upload/profil.png
+!/upload/template.xlsx
 /development/output/
 /development/temp/
 /ref/
