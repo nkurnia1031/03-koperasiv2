@@ -13,7 +13,7 @@ final class GuideCatalogTest extends TestCase
     {
         $guides = GuideCatalog::all();
         self::assertNotEmpty($guides);
-        self::assertCount(13, $guides);
+        self::assertCount(14, $guides);
         self::assertCount(count($guides), array_unique(array_column($guides, 'id')));
 
         $expectedIds = [
@@ -24,6 +24,7 @@ final class GuideCatalogTest extends TestCase
             'hrd-leave',
             'hrd-overtime',
             'hrd-business-trip',
+            'hrd-business-trip-reimburse',
             'hrd-payroll-workflow',
             'hrd-payroll-calendar',
             'coop-umrah-simulation',
@@ -67,8 +68,8 @@ final class GuideCatalogTest extends TestCase
         self::assertSame('hrd-overtime', $overtime[0]['id']);
 
         $trip = GuideCatalog::search('dinas', 'Pengajuan');
-        self::assertCount(1, $trip);
-        self::assertSame('hrd-business-trip', $trip[0]['id']);
+        self::assertCount(2, $trip);
+        self::assertSame(['hrd-business-trip', 'hrd-business-trip-reimburse'], array_column($trip, 'id'));
 
         $workflow = GuideCatalog::search('alur payroll', 'Payroll');
         self::assertCount(1, $workflow);
