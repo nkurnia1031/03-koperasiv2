@@ -61,22 +61,48 @@ final class WorkflowRepository
         ) ?: [];
     }
 
+    /** @return list<string> */
+    public static function parseRoles(string $roleSpec): array
+    {
+        $parts = array_map('trim', explode(',', $roleSpec));
+        return array_values(array_unique(array_filter($parts, static fn (string $code): bool => $code !== '')));
+    }
+
+    /** @param list<string> $actorRoles */
+    public static function matchesAnyRole(string $roleSpec, array $actorRoles): bool
+    {
+        $stepRoles = self::parseRoles($roleSpec);
+        if ($stepRoles === [] || $actorRoles === []) {
+            return false;
+        }
+        return array_intersect($stepRoles, $actorRoles) !== [];
+    }
+
     public function inbox(int $actorId, array $roles, int $limit = 100): array
     {
         if ($roles === []) return [];
         $placeholders = implode(',', array_fill(0, count($roles), '?'));
         $limit = max(1, min($limit, 200));
-        return $this->connection->run(
+        $rows = $this->connection->run(
             "SELECT r.id, r.entity_type, r.entity_id, r.status, r.current_sequence, r.submitted_at,
                     r.requester_id, a.nama requester_name, s.action_label, s.approver_role_code,
                     d.code definition_code
              FROM hr_approval_requests r JOIN hr_workflow_definitions d ON d.id=r.definition_id
              JOIN hr_workflow_steps s ON s.definition_id=r.definition_id AND s.sequence_no=r.current_sequence
              LEFT JOIN anggota a ON a.idAnggota=r.requester_id
-             WHERE r.status IN ('submitted','in_progress') AND s.approver_role_code IN ({$placeholders})
+             WHERE r.status IN ('submitted','in_progress')
+               AND (s.approver_role_code IN ({$placeholders}) OR s.approver_role_code LIKE '%,%')
              ORDER BY r.submitted_at ASC LIMIT {$limit}",
             ...$roles
         ) ?: [];
+
+        return array_values(array_filter($rows, static function (mixed $row) use ($roles): bool {
+            $roleSpec = is_object($row) ? ($row->approver_role_code ?? null) : ($row['approver_role_code'] ?? null);
+            if ($roleSpec === null || $roleSpec === '') {
+                return true;
+            }
+            return self::matchesAnyRole((string) $roleSpec, $roles);
+        }));
     }
 
     public function inboxForSuperAdmin(int $limit = 100): array

@@ -11,7 +11,7 @@
     <div>
         <span class="text-uppercase text-info small font-weight-bold">Employee Self Service</span>
         <h2 class="mb-1">Lembur</h2>
-            <p class="text-muted mb-0">Ajukan lembur berdasarkan tanggal dan interval kerja. Validasi dilakukan oleh manajemen.</p>
+            <p class="text-muted mb-0">Ajukan lembur berdasarkan tanggal dan interval kerja. Persetujuan berjenjang: <strong>1. Manager SDM &rarr; 2. Bendahara (I/II) &rarr; 3. Ketua / Admin</strong>.</p>
     </div>
     <button data-tour-action="create" class="btn btn-info mt-2" data-toggle="modal" data-target="#overtimeModal">
         <i class="fas fa-plus mr-1"></i>Ajukan lembur
@@ -34,19 +34,38 @@
                         <th>Total Jam</th>
                         <th>Jam mulai lembur</th>
                         <th>Jam selesai lembur</th>
-                        <th>Status</th>
+                        <th>Status &amp; Tahap Persetujuan</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                 @forelse(($overtime['requests'] ?? []) as $item)
+                    @php
+                        $statusCode = (string) ($item->status ?? '');
+                        $statusBadge = match ($statusCode) {
+                            'approved', 'payroll_locked' => ['badge-success', $statusCode === 'payroll_locked' ? 'Terkunci Payroll' : 'Disetujui'],
+                            'rejected' => ['badge-danger', 'Ditolak'],
+                            'returned' => ['badge-warning', 'Dikembalikan'],
+                            'cancelled' => ['badge-secondary', 'Dibatalkan'],
+                            'in_approval', 'submitted' => ['badge-info', 'Menunggu Persetujuan'],
+                            default => ['badge-light', $statusCode !== '' ? $statusCode : '-'],
+                        };
+                        $stepNo = (int) ($item->current_sequence ?? 0);
+                        $totalSteps = (int) ($item->approval_total_steps ?? 0);
+                        $stepLabel = trim((string) ($item->approval_step_label ?? ''));
+                    @endphp
                     <tr>
                         <td>{{ $item->request_number }}</td>
                         <td>{{ date('d M Y', strtotime($item->work_date)) }}</td>
                         <td>{{ number_format((float)($item->eligible_minutes ?? $item->actual_minutes ?? 0) / 60, 2, ',', '.') }} Jam</td>
                         <td>{{ date('H:i', strtotime($item->planned_start)) }}</td>
                         <td>{{ date('H:i', strtotime($item->planned_end)) }}</td>
-                        <td><span class="badge badge-info">{{ $item->status }}</span></td>
+                        <td>
+                            <span class="badge {{ $statusBadge[0] }}">{{ $statusBadge[1] }}</span>
+                            @if(in_array($statusCode, ['submitted', 'in_approval'], true) && $stepNo > 0)
+                                <small class="d-block text-muted mt-1">Tahap {{ $stepNo }}/{{ $totalSteps > 0 ? $totalSteps : 3 }}{{ $stepLabel !== '' ? ' · ' . $stepLabel : '' }}</small>
+                            @endif
+                        </td>
                         <td>
                             @if(!empty($item->can_edit))
                                 <button type="button" class="btn btn-sm btn-outline-info edit-overtime mr-1" data-toggle="modal" data-target="#overtimeModal" data-id="{{ $item->id }}" data-date="{{ $item->work_date }}" data-start="{{ date('H:i', strtotime($item->planned_start)) }}" data-end="{{ date('H:i', strtotime($item->planned_end)) }}" data-project="{{ htmlspecialchars((string) ($item->project ?? ''), ENT_QUOTES, 'UTF-8') }}" data-justifications="{{ htmlspecialchars((string) ($item->justification_codes ?? '[]'), ENT_QUOTES, 'UTF-8') }}">Edit</button>
