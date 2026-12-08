@@ -24,7 +24,8 @@ class AccessController extends HrdController
     public function __construct(
         ?HrdPageContext $pageContext = null,
         ?RequestNormalizer $requestNormalizer = null,
-        private readonly ?RoleService $roleServiceOverride = null
+        private readonly ?RoleService $roleServiceOverride = null,
+        private readonly ?object $connectionOverride = null
     ) {
         parent::__construct($pageContext, $requestNormalizer);
     }
@@ -41,7 +42,7 @@ class AccessController extends HrdController
 
     protected function pagePayload(mixed $request, array $session): array
     {
-        $db = DB::con();
+        $db = $this->connection();
         $gate = new AccessPermissionGate($db);
         $actorId = $this->actorId($session);
 
@@ -59,9 +60,26 @@ class AccessController extends HrdController
     {
         $input = $this->input($request);
         $workspace = $this->workspace($input['workspace'] ?? null);
-        $repository = new AccessRepository(DB::con());
-        $canAssign = (new AccessPermissionGate(DB::con()))->allows($this->actorId($session), $this->assignmentManagementPermission());
+        $db = $this->connection();
+        $repository = new AccessRepository($db);
+        $canAssign = (new AccessPermissionGate($db))->allows($this->actorId($session), $this->assignmentManagementPermission());
         $strictCooperative = $this->lockedWorkspace() === 'cooperative';
+
+        $resource = strtolower(trim((string) ($input['resource'] ?? ($_GET['resource'] ?? ''))));
+        if ($resource === 'accounts') {
+            if (!$canAssign) {
+                throw new HrAuthorizationException('Anda tidak memiliki izin untuk mencari akun penugasan peran.');
+            }
+            $query = (string) ($input['q'] ?? ($_GET['q'] ?? ''));
+            $page = max(1, (int) ($input['page'] ?? ($_GET['page'] ?? 1)));
+            $perPage = max(1, min(50, (int) ($input['per_page'] ?? ($_GET['per_page'] ?? 10))));
+            $result = $strictCooperative
+                ? $repository->searchCooperativeAccountsPage($query, $page, $perPage)
+                : $repository->searchAccountsPage($workspace, $query, $page, $perPage);
+
+            return (new JsonResponder())->success(['workspace' => $workspace] + $result, 'Daftar akun berhasil dimuat.');
+        }
+
         $roles = $strictCooperative
             ? $repository->listCooperativeRoles($this->boolean($input['include_archived'] ?? false))
             : $repository->listRoles($workspace, $this->boolean($input['include_archived'] ?? false));
@@ -82,10 +100,10 @@ class AccessController extends HrdController
                 return $row;
             }, $roles),
             'assignments' => $assignments,
-            'accounts' => !$canAssign ? [] : ($strictCooperative ? $repository->listCooperativeAccounts() : $repository->listAccounts($workspace)),
+            'accounts' => [],
         ];
 
-        return (new JsonResponder())->success($data, 'Data role berhasil dimuat.');
+        return (new JsonResponder())->success($data, 'Data peran berhasil dimuat.');
     }
 
     public function PermissionApi(mixed $request = null, mixed $session = null, mixed $blade = null): array
@@ -264,14 +282,19 @@ class AccessController extends HrdController
             return $this->roleServiceOverride;
         }
 
-        $db = DB::con();
+        $db = $this->connection();
         return new RoleService($db, null, new AccessAuditLogger($db));
     }
 
     private function accountRoleService(): AccountRoleService
     {
-        $db = DB::con();
+        $db = $this->connection();
         return new AccountRoleService($db, null, new AccessAuditLogger($db));
+    }
+
+    private function connection(): object
+    {
+        return $this->connectionOverride ?? DB::con();
     }
 
     protected function workspace(mixed $workspace): string
