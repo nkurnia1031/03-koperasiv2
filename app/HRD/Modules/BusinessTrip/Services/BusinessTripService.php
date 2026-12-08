@@ -26,14 +26,43 @@ final class BusinessTripService
     public function status(int $actorId): array
     {
         $employee = $this->repository->employee($actorId);
+        $defaults = $this->repository->defaults();
+        $employeeTier = TripEstimateCalculator::resolveEmployeeTier($this->actorRoleCodes($actorId));
 
         return [
             'employee' => $employee,
             // Compatibility for older view payloads; new views use lower-case employee.
             'Employee' => $employee,
             'trips' => $employee ? $this->repository->trips((int) $employee->id) : [],
-            'defaults' => $this->repository->defaults(),
+            'defaults' => $defaults,
+            'employee_tier' => $employeeTier,
+            'estimate_defaults' => TripEstimateCalculator::applicableDefaults($defaults, $employeeTier),
         ];
+    }
+
+    /** @return list<string> */
+    private function actorRoleCodes(int $actorId): array
+    {
+        if ($actorId < 1) {
+            return [];
+        }
+        try {
+            $rows = $this->connection->run(
+                'SELECT DISTINCT r.code
+                 FROM hr_account_roles ar
+                 JOIN hr_roles r ON r.id=ar.role_id
+                 WHERE ar.idAnggota=? AND r.is_active=1 AND r.deleted_at IS NULL
+                   AND ar.effective_from<=CURRENT_DATE()
+                   AND (ar.effective_until IS NULL OR ar.effective_until>=CURRENT_DATE())',
+                $actorId
+            ) ?: [];
+            return array_values(array_filter(array_map(
+                static fn (mixed $row): string => (string) (is_object($row) ? ($row->code ?? '') : ($row['code'] ?? '')),
+                $rows
+            )));
+        } catch (\Throwable) {
+            return [];
+        }
     }
 
     public function management(int $actorId, ?string $status = null): array
