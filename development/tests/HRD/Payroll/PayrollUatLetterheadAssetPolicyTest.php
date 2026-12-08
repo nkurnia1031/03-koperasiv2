@@ -61,6 +61,38 @@ final class PayrollUatLetterheadAssetPolicyTest extends TestCase
         self::assertFileDoesNotExist($context['marker']);
     }
 
+    public function testSyntheticLetterheadFixturePreservesPreExistingTrackedLogos(): void
+    {
+        require_once dirname(__DIR__, 4) . '/development/scripts/uat/PreparePayroll28BCiLetterheadAssets.php';
+
+        $workspace = realpath($this->tempRoot . '/workspace');
+        $runnerTemp = realpath($this->tempRoot . '/runner-temp');
+        self::assertIsString($workspace);
+        self::assertIsString($runnerTemp);
+
+        $context = [
+            'root' => $workspace,
+            'upload' => $workspace . DIRECTORY_SEPARATOR . 'upload',
+            'marker' => $runnerTemp . DIRECTORY_SEPARATOR . 'payroll-ci-letterhead-existing.json',
+        ];
+
+        $trackedLogoPath = $context['upload'] . DIRECTORY_SEPARATOR . 'logo.png';
+        file_put_contents($trackedLogoPath, 'tracked-logo-bytes');
+
+        \createPayrollCiLetterheadAssets($context);
+
+        self::assertSame('tracked-logo-bytes', file_get_contents($trackedLogoPath));
+        self::assertFileExists($context['upload'] . DIRECTORY_SEPARATOR . 'koperasi.png');
+        self::assertFileExists($context['upload'] . DIRECTORY_SEPARATOR . 'logo2.png');
+
+        \cleanupPayrollCiLetterheadAssets($context);
+
+        self::assertSame('tracked-logo-bytes', file_get_contents($trackedLogoPath));
+        self::assertFileDoesNotExist($context['upload'] . DIRECTORY_SEPARATOR . 'koperasi.png');
+        self::assertFileDoesNotExist($context['upload'] . DIRECTORY_SEPARATOR . 'logo2.png');
+        self::assertFileDoesNotExist($context['marker']);
+    }
+
     public function testStaticAssetPolicyAllowsOnlyPublicAssetsAndExplicitUploadLogos(): void
     {
         $policyPath = dirname(__DIR__, 4) . '/development/scripts/uat/PayrollUatStaticAssetPolicy.php';
