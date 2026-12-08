@@ -125,8 +125,8 @@ final class GuideCatalog
                 ['title' => 'Bagaimana jika klaim dikembalikan untuk perbaikan?', 'text' => 'Buka tab Klaim Reimburse Dinas, klik tombol Perbaiki Klaim / Deklarasi, lengkapi catatan atau bukti struk yang diminta, lalu kirim ulang untuk verifikasi.'],
             ], [
                 'src' => 'assets/guides/hrd-business-trip-reimburse/panduan-dinas-reimburse.mp4',
-                'title' => 'Video Panduan Interaktif: Pengajuan Dinas sampai Klaim Reimburse',
-                'caption' => 'Simulasi klik langkah demi langkah (studi kasus Dinas ke Pekanbaru 3 hari / 2 malam): ajukan dinas, cek estimasi SK, approval, klaim deklarasi, input hotel Admin, hingga pembayaran manual.',
+                'title' => 'Video Panduan Lintas Role: Pengajuan Dinas sampai Pembayaran Reimburse',
+                'caption' => 'Simulasi tampilan nyata HRIS KJPPT dari sudut pandang 4 peran (Karyawan, Admin HRD, Bendahara, dan Ketua) dengan studi kasus Dinas ke Pekanbaru 3 hari / 2 malam.',
             ]),
             self::guide('hrd-payroll-workflow', 'Payroll', 'Alur payroll dari draft sampai pembayaran', 'Pahami urutan buat periode draft, hitung gaji, review, persetujuan, finalisasi, hingga pencatatan pembayaran manual.', 'HRD-Payroll', [
                 self::step('1. Buat periode dan hitung draft', 'Buka menu Payroll, periksa kalender kerja dan komponen gaji, lalu pilih Buat Periode Draft dan jalankan Hitung Draft pada baris periode.', 'Sistem menyusun perhitungan draft berdasarkan menit berbayar (absensi valid, libur nasional, sakit/cuti berbayar, dinas disetujui) dan komponen gaji aktif.'),
