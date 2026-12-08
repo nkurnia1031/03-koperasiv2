@@ -7,6 +7,7 @@ namespace app;
 use app\HRD\Support\CsrfGuard;
 use app\HRD\Support\SessionAdmin;
 use app\DB;
+use app\Access\AccessPermissionGate;
 use app\Access\SuperAdminResolver;
 use app\Access\SuperAdminWhitelistException;
 use app\Access\SuperAdminWhitelistService;
@@ -282,9 +283,26 @@ final class MigrationWebController
             'hrdCsrf' => (new CsrfGuard())->token(),
             'whitelist' => $whitelist ?? $this->safeWhitelist(),
             'salaryProposalImport' => $importStatus ?? MigrationWebSalaryProposalImport::status(),
+            'demoReadiness' => $this->safeDemoReadiness(),
             'Session' => $_SESSION,
             'Request' => null,
         ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function safeDemoReadiness(): array
+    {
+        try {
+            $admin = SessionAdmin::fromSession($_SESSION);
+            return DemoReadinessCatalog::summary(
+                new AccessPermissionGate(DB::con()),
+                (int) ($admin->idAnggota ?? 0)
+            );
+        } catch (Throwable $exception) {
+            error_log('[MigrationWeb] readiness: ' . $exception::class . ': ' . $exception->getMessage());
+
+            return DemoReadinessCatalog::emptySummary();
+        }
     }
 
     /** @return array<string, mixed> */
