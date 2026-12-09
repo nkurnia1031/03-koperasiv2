@@ -1,0 +1,50 @@
+[
+  {
+    "id": "b1",
+    "dur": 9.504,
+    "text": "Halo tim! Ini alur lengkap Payroll KJPPT dari Draft sampai Slip Gaji terbit. Yuk simak gate pentingnya!",
+    "words": []
+  },
+  {
+    "id": "b2a",
+    "dur": 12.456,
+    "text": "Admin Payroll buka Hub Payroll, pastikan Kalender dan Konfigurasi aktif, lalu klik Buat Periode Draft. Ingat: tanggal bayar wajib tanggal dua lima bulan berikutnya!",
+    "words": []
+  },
+  {
+    "id": "b2b",
+    "dur": 9.36,
+    "text": "Periode baru masuk tabel. Klik Hitung Draft untuk menarik absensi, cuti, dan lembur yang sudah disetujui.",
+    "words": []
+  },
+  {
+    "id": "b3",
+    "dur": 21.312,
+    "text": "Masuk Review dan Penyesuaian! Cek kartu tiap pegawai. Kalau ada bonus atau koreksi, pakai Adjustment Satu Periode, nggak mengubah master gaji. Wajib klik Hitung ulang, lalu Ajukan Persetujuan. Ingat: net minus otomatis memblokir finalisasi!",
+    "words": []
+  },
+  {
+    "id": "b4",
+    "dur": 9.432,
+    "text": "Persetujuan berjenjang dua tahap: Bendahara setujui tahap satu, lalu Ketua setujui tahap dua atas revisi yang sudah terkunci.",
+    "words": []
+  },
+  {
+    "id": "b5",
+    "dur": 12.432,
+    "text": "Khusus Admin: buka Gate Kesiapan Produksi. Lengkapi tujuh bukti rilis, klik Terima gate dan Aktifkan finalisasi produksi, baru klik Finalisasi di Hub Payroll!",
+    "words": []
+  },
+  {
+    "id": "b6",
+    "dur": 13.536,
+    "text": "Menu Pembayaran Payroll hanya di Bendahara atau Admin! Unduh file transfer CSV atau XLSX, hanya status Belum dibayar yang ikut, lalu catat referensi dan bukti transfer.",
+    "words": []
+  },
+  {
+    "id": "b7",
+    "dur": 13.056,
+    "text": "Terakhir, Karyawan buka Slip Gaji Saya untuk melihat rincian Pendapatan, Potongan, Kontribusi Perusahaan, dan Jejak Formula. Reimburse dinas dibayar terpisah ya!",
+    "words": []
+  }
+]

@@ -128,13 +128,69 @@
       .caption-line { position: absolute; left: 0; right: 0; font-size: 20.5px; font-weight: 650; line-height: 1.3; color: #fff; opacity: 0; }
       .progress-track { width: 200px; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.2); overflow: hidden; flex: 0 0 auto; }
       .progress-fill { width: 0%; height: 100%; background: #5eead4; }
+
+      /* Gen-Z / Gen-Alpha Kinetic Caption + Dynamic Camera Layer */
+      #cameraStage { position: absolute; inset: 0; width: 1920px; height: 1080px; transform-origin: 50% 50%; will-change: transform; }
+      .caption-bar { display: none !important; }
+      #genzCapWrap {
+        position: absolute; left: 0; right: 0; margin: 0 auto; bottom: 24px;
+        z-index: 95; display: flex; flex-direction: column; align-items: center; gap: 8px;
+        pointer-events: none; max-width: 1260px; width: max-content;
+      }
+      .genz-pill {
+        display: flex; align-items: center; gap: 14px;
+        background: rgba(15, 23, 42, 0.94);
+        border: 2px solid rgba(56, 189, 248, 0.72);
+        box-shadow: 0 18px 44px rgba(2, 6, 23, 0.48), 0 0 0 1px rgba(255,255,255,0.08) inset;
+        border-radius: 18px; padding: 12px 24px;
+      }
+      .genz-role-tag {
+        font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+        padding: 5px 12px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+        background: #38bdf8; color: #0f172a;
+      }
+      .genz-role-tag.admin { background: #34d399; color: #064e3b; }
+      .genz-role-tag.bendahara { background: #fbbf24; color: #451a03; }
+      .genz-role-tag.ketua { background: #c084fc; color: #2e1065; }
+      .genz-role-tag.mgr { background: #2dd4bf; color: #042f2e; }
+      .genz-words {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+        font-size: 24px; font-weight: 800; line-height: 1.25; color: #f8fafc;
+        letter-spacing: -0.01em;
+      }
+      .genz-w {
+        display: inline-block; padding: 2px 7px; border-radius: 8px;
+        color: #f1f5f9;
+      }
+      .genz-w.hot {
+        background: #fde047; color: #0f172a;
+        box-shadow: 0 4px 14px rgba(253, 224, 71, 0.35);
+      }
+      #gateSticker {
+        position: absolute; right: 36px; bottom: 112px; z-index: 96;
+        background: linear-gradient(135deg, #fef08a 0%, #fde047 100%);
+        color: #0f172a; border: 2px solid #0f172a;
+        border-radius: 14px; padding: 10px 18px;
+        font-size: 16px; font-weight: 800; letter-spacing: 0.01em;
+        box-shadow: 6px 6px 0 #0f172a; opacity: 0; pointer-events: none;
+
+      }
+      #roleFlash {
+        position: absolute; top: 76px; left: 0; right: 0; margin: 0 auto; width: max-content;
+        z-index: 97; background: #0f172a; color: #fde047;
+        border: 2px solid #38bdf8; border-radius: 999px;
+        padding: 8px 22px; font-size: 15px; font-weight: 800; letter-spacing: 0.06em;
+        box-shadow: 0 12px 28px rgba(2, 6, 23, 0.38); opacity: 0; pointer-events: none;
+      }
+
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="88" data-width="1920" data-height="1080">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="109" data-width="1920" data-height="1080">
 
       <!-- S1 (0-4s): INTRO -->
-      <section id="s1" class="scene" data-start="0" data-duration="4.5" data-track-index="0">
+      <div id="cameraStage">
+      <section id="s1" class="scene">
         <div class="intro-wrap">
           <div class="intro-brand">
             <div class="intro-logo"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
@@ -155,7 +211,7 @@
       </section>
 
       <!-- S2 (4-23s): REAL HUB PAYROLL — ACTION BAR, STEPPER, 2 CONFIG CARDS, TABLE (NO KARYAWAN COL) -> REAL 5-FIELD MODAL -> HITUNG DRAFT -->
-      <section id="s2" class="scene" data-start="4" data-duration="19.5" data-track-index="1">
+      <section id="s2" class="scene">
         <div class="kjppt-shell">
           <aside class="kjppt-sidebar">
             <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
@@ -236,7 +292,7 @@
       </section>
 
       <!-- S3 (23-39s): REAL REVIEW DAN PENYESUAIAN (PER-EMPLOYEE CARDS + MODAL ADJUSTMENT SATU PERIODE + KOREKSI MENIT KERJA + HITUNG ULANG) -->
-      <section id="s3" class="scene" data-start="23" data-duration="16.5" data-track-index="2">
+      <section id="s3" class="scene">
         <div class="kjppt-shell">
           <aside class="kjppt-sidebar">
             <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
@@ -303,7 +359,7 @@
       </section>
 
       <!-- S4 (39-49s): PERSETUJUAN BERJENJANG 2 TAHAP DI REVIEW (BENDAHARA -> KETUA) -->
-      <section id="s4" class="scene" data-start="39" data-duration="10.5" data-track-index="3">
+      <section id="s4" class="scene">
         <div class="kjppt-shell">
           <aside class="kjppt-sidebar">
             <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
@@ -345,7 +401,7 @@
       </section>
 
       <!-- S5 (49-61s): REAL GATE KESIAPAN PAYROLL PRODUKSI (7 BUKTI + TERIMA GATE + AKTIFKAN) -> FINALISASI ADMIN DI HUB PAYROLL -->
-      <section id="s5" class="scene" data-start="49" data-duration="12.5" data-track-index="4">
+      <section id="s5" class="scene">
         <div class="kjppt-shell">
           <aside class="kjppt-sidebar">
             <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
@@ -388,7 +444,7 @@
       </section>
 
       <!-- S6 (61-74s): REAL PEMBAYARAN PAYROLL (LIHAT SLIP, UNDUH CSV, UNDUH XLSX, 4 KPI, SETTLEMENT & STATUS) -->
-      <section id="s6" class="scene" data-start="61" data-duration="13.5" data-track-index="5">
+      <section id="s6" class="scene">
         <div class="kjppt-shell">
           <aside class="kjppt-sidebar">
             <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
@@ -435,7 +491,7 @@
       </section>
 
       <!-- S7 (74-88s): KARYAWAN — REAL SLIP GAJI SAYA (CARD LIST -> DETAIL SLIP GAJI 3 PANEL + JEJAK FORMULA) -->
-      <section id="s7" class="scene" data-start="74" data-duration="14" data-track-index="6">
+      <section id="s7" class="scene">
         <div class="kjppt-shell">
           <aside class="kjppt-sidebar">
             <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
@@ -493,7 +549,19 @@
         <path d="M6 3L29 17.5L18.2 19.6L13.5 30L6 3Z" fill="#135058" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round" />
       </svg>
 
-      <footer class="caption-bar">
+
+      </div>
+
+      <audio id="voMaster" src="audio/vo-master.mp3" data-start="0"></audio>
+      <div id="roleFlash" data-layout-allow-overlap></div>
+      <div id="gateSticker" data-layout-allow-overlap></div>
+      <div id="genzCapWrap" data-layout-allow-overlap>
+        <div class="genz-pill">
+          <span class="genz-role-tag" id="genzRoleTag">PANDUAN</span>
+          <div class="genz-words" id="genzWords"></div>
+        </div>
+      </div>
+<footer class="caption-bar">
         <div class="role-badge-wrap">
           <span class="role-pill rp-intro" id="rpIntro">PANDUAN PAYROLL</span>
           <span class="role-pill rp-admin" id="rpAdmin">ADMIN PAYROLL</span>
@@ -517,7 +585,7 @@
 
     <script>
       const tl = gsap.timeline({ paused: true });
-      tl.to("#progressFill", { width: "100%", duration: 88, ease: "none" }, 0);
+      tl.to("#progressFill", { width: "100%", duration: 109, ease: "none" }, 0);
 
       function clickAt(x, y, at) {
         tl.to("#cursor", { x, y, opacity: 1, duration: 0.55, ease: "power2.out" }, at);
@@ -545,93 +613,173 @@
       }
       function showBanner(sel, start, end) {
         tl.to(sel, { opacity: 1, duration: 0.25 }, start);
-        if (end < 88) tl.to(sel, { opacity: 0, duration: 0.2 }, end);
+        if (end < 109) tl.to(sel, { opacity: 0, duration: 0.2 }, end);
       }
 
-      // S1 (0-4s)
-      tl.set(["#s1", "#c1", "#rpIntro"], { opacity: 1 }, 0);
-      tl.fromTo("#ps1", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26 }, 0.3);
-      tl.fromTo("#ps2", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26 }, 0.55);
-      tl.fromTo("#ps3", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26 }, 0.8);
-      tl.fromTo("#ps4", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26 }, 1.05);
-      tl.fromTo("#ps5", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26 }, 1.3);
-      tl.to(["#s1", "#c1", "#rpIntro"], { opacity: 0, duration: 0.35 }, 3.7);
+      const VO_BEATS = [{"id": "b1", "start": 0.2, "end": 9.704, "text": "Halo tim! Ini alur lengkap Payroll KJPPT dari Draft sampai Slip Gaji terbit. Yuk simak gate pentingnya!", "role": "PANDUAN PAYROLL", "cls": ""}, {"id": "b2a", "start": 10.5, "end": 22.956, "text": "Admin Payroll buka Hub Payroll, pastikan Kalender dan Konfigurasi aktif, lalu klik Buat Periode Draft. Ingat: tanggal bayar wajib tanggal dua lima bulan berikutnya!", "role": "ADMIN PAYROLL", "cls": "admin"}, {"id": "b2b", "start": 23.4, "end": 32.76, "text": "Periode baru masuk tabel. Klik Hitung Draft untuk menarik absensi, cuti, dan lembur yang sudah disetujui.", "role": "ADMIN · HITUNG DRAFT", "cls": "admin"}, {"id": "b3", "start": 33.8, "end": 55.112, "text": "Masuk Review dan Penyesuaian! Cek kartu tiap pegawai. Kalau ada bonus atau koreksi, pakai Adjustment Satu Periode, nggak mengubah master gaji. Wajib klik Hitung ulang, lalu Ajukan Persetujuan. Ingat: net minus otomatis memblokir finalisasi!", "role": "REVIEW & ADJUSTMENT", "cls": "bendahara"}, {"id": "b4", "start": 56.2, "end": 65.632, "text": "Persetujuan berjenjang dua tahap: Bendahara setujui tahap satu, lalu Ketua setujui tahap dua atas revisi yang sudah terkunci.", "role": "BENDAHARA → KETUA", "cls": "ketua"}, {"id": "b5", "start": 66.7, "end": 79.132, "text": "Khusus Admin: buka Gate Kesiapan Produksi. Lengkapi tujuh bukti rilis, klik Terima gate dan Aktifkan finalisasi produksi, baru klik Finalisasi di Hub Payroll!", "role": "ADMIN · GATE 7 BUKTI", "cls": "admin"}, {"id": "b6", "start": 80.2, "end": 93.736, "text": "Menu Pembayaran Payroll hanya di Bendahara atau Admin! Unduh file transfer CSV atau XLSX, hanya status Belum dibayar yang ikut, lalu catat referensi dan bukti transfer.", "role": "BENDAHARA · BAYAR", "cls": "bendahara"}, {"id": "b7", "start": 94.8, "end": 107.856, "text": "Terakhir, Karyawan buka Slip Gaji Saya untuk melihat rincian Pendapatan, Potongan, Kontribusi Perusahaan, dan Jejak Formula. Reimburse dinas dibayar terpisah ya!", "role": "KARYAWAN · SLIP GAJI", "cls": ""}];
 
-      // S2 (4-23s): Hub Payroll -> Real 5-Field Modal -> Row Enters -> Hitung Draft
-      tl.to("#s2", { opacity: 1, duration: 0.35 }, 4.0);
-      showBanner("#rpAdmin", 4.0, 22.7);
-      showBanner("#c2a", 4.0, 12.8);
-      tl.set("#cursor", { x: 665, y: 132, opacity: 1 }, 4.4);
-      clickAt(665, 132, 4.6); // + Buat Periode Draft (real left bar!)
-      tl.to("#pModalBackdrop", { opacity: 1, duration: 0.35 }, 5.4);
-      typeField("#pmPerPh", "#pmPerVal", "#pmPerBox", 6.2, 0.7);
-      typeField(null, "#pmStartVal", null, 7.0, 0.5);
-      typeField(null, "#pmEndVal", null, 7.6, 0.5);
-      typeField(null, "#pmCutVal", null, 8.2, 0.5);
-      typeField(null, "#pmPolVal", null, 8.8, 0.6);
-      clickAt(1285, 675, 9.9); // Buat Draft
-      tl.to("#pModalBackdrop", { opacity: 0, duration: 0.3 }, 10.8);
-      tl.fromTo("#pNewRow", { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.45 }, 11.2);
+      function camFocus(scale, ox, oy, at, dur) {
+        tl.to("#cameraStage", {
+          scale: scale,
+          transformOrigin: ox + "% " + oy + "%",
+          duration: dur || 0.7,
+          ease: "power2.inOut"
+        }, at);
+      }
+      function showGate(text, start, end) {
+        const el = document.getElementById("gateSticker");
+        if (!el) return;
+        tl.call(() => { el.textContent = text; }, null, start);
+        tl.fromTo(el, { opacity: 0, y: 16, scale: 0.86, rotation: -3 }, { opacity: 1, y: 0, scale: 1, rotation: -1.2, duration: 0.32, ease: "back.out(1.7)" }, start + 0.02);
+        tl.to(el, { opacity: 0, y: -8, scale: 0.94, duration: 0.24, ease: "power2.in" }, end);
+      }
+      function flashRole(text, at) {
+        const el = document.getElementById("roleFlash");
+        if (!el) return;
+        tl.call(() => { el.textContent = text; }, null, at);
+        tl.fromTo(el, { opacity: 0, y: -14, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.25, ease: "back.out(1.6)" }, at + 0.02);
+        tl.to(el, { opacity: 0, y: -10, duration: 0.25 }, at + 1.85);
+      }
+      function mountGenzCaptions(beats) {
+        const tagEl = document.getElementById("genzRoleTag");
+        const wordsEl = document.getElementById("genzWords");
+        if (!tagEl || !wordsEl) return;
+        const chunks = [];
+        beats.forEach(b => {
+          const toks = b.text.split(/\s+/).filter(Boolean);
+          const groups = [];
+          for (let i = 0; i < toks.length; i += 6) {
+            groups.push(toks.slice(i, i + 6));
+          }
+          const span = Math.max(0.8, (b.end - b.start) - 0.15);
+          const totalChars = groups.reduce((s, g) => s + g.join("").length, 0) || 1;
+          let cur = b.start + 0.05;
+          groups.forEach((g, gi) => {
+            const gChars = g.join("").length || 1;
+            const gDur = span * (gChars / totalChars);
+            chunks.push({ role: b.role, cls: b.cls || "", words: g, start: cur, end: cur + gDur, pop: gi === 0 });
+            cur += gDur;
+          });
+        });
+        chunks.forEach((ch, ci) => {
+          const wSpans = ch.words.map((w, wi) => '<span class="genz-w" id="gw_' + ci + '_' + wi + '">' + w.replace(/&/g,"&amp;").replace(/</g,"&lt;") + '</span>').join(" ");
+          tl.call(() => {
+            tagEl.textContent = ch.role;
+            tagEl.className = "genz-role-tag " + ch.cls;
+            wordsEl.innerHTML = wSpans;
+          }, null, ch.start);
+          if (ch.pop) {
+            tl.fromTo("#genzCapWrap", { y: 10, scale: 0.95 }, { y: 0, scale: 1, duration: 0.22, ease: "back.out(1.5)" }, ch.start + 0.01);
+          }
+          const wDur = (ch.end - ch.start) / Math.max(1, ch.words.length);
+          ch.words.forEach((_, wi) => {
+            const wt = ch.start + wi * wDur;
+            tl.call(() => {
+              const all = wordsEl.querySelectorAll(".genz-w");
+              all.forEach((n, idx) => n.classList.toggle("hot", idx === wi));
+            }, null, wt + 0.01);
+          });
+        });
+      }
 
-      showBanner("#c2b", 13.0, 22.7);
-      clickEl("#pBtnCalc", 1535, 444, 14.5); // Hitung Draft
-      tl.to("#pStatDraft", { opacity: 0, duration: 0.2 }, 15.5);
-      tl.to("#pStatReview", { opacity: 1, duration: 0.3 }, 15.6);
-      tl.to("#pToast", { opacity: 1, duration: 0.35 }, 15.8);
-      tl.to("#s2", { opacity: 0, duration: 0.35 }, 22.7);
+      mountGenzCaptions(VO_BEATS);
 
-      // S3 (23-39s): Review (Per-Employee Cards) -> Adjustment Modal -> Recalc Rev #2 -> Ajukan Persetujuan
-      tl.to("#s3", { opacity: 1, duration: 0.35 }, 23.0);
-      showBanner("#rpBend", 23.0, 38.7);
-      showBanner("#c3", 23.0, 38.7);
-      clickAt(1615, 98, 24.4); // + Adjustment Satu Periode
-      tl.to("#adjModal", { opacity: 1, duration: 0.3 }, 25.3);
-      typeField(null, "#adjAmtVal", null, 26.0, 0.7);
-      typeField(null, "#adjDescVal", null, 26.9, 1.0);
-      typeField(null, "#adjRefVal", null, 28.1, 0.8);
-      clickAt(1275, 682, 29.4); // Simpan Adjustment
-      tl.to("#adjModal", { opacity: 0, duration: 0.3 }, 30.3);
-      clickAt(1750, 165, 31.2); // Hitung ulang · buat revisi baru
-      clickAt(1795, 98, 33.6); // Ajukan Persetujuan
-      tl.to("#rToast", { opacity: 1, duration: 0.35 }, 34.5);
-      tl.to("#s3", { opacity: 0, duration: 0.35 }, 38.7);
+      // S1 (0 - 10.3s)
+      tl.set(["#s1", "#rpIntro"], { opacity: 1 }, 0);
+      tl.fromTo("#ps1", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "back.out(1.4)" }, 0.4);
+      tl.fromTo("#ps2", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "back.out(1.4)" }, 1.0);
+      tl.fromTo("#ps3", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "back.out(1.4)" }, 1.6);
+      tl.fromTo("#ps4", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "back.out(1.4)" }, 2.2);
+      tl.fromTo("#ps5", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "back.out(1.4)" }, 2.8);
+      showGate("🛡️ 7 BUKTI GATE · FAIL-CLOSED POLICY", 3.6, 9.7);
+      tl.to(["#s1", "#rpIntro"], { opacity: 0, duration: 0.35 }, 9.9);
 
-      // S4 (39-49s): 2-Step Approval (Bendahara -> Ketua)
-      tl.to("#s4", { opacity: 1, duration: 0.35 }, 39.0);
-      showBanner("#rpKetua", 39.0, 48.7);
-      showBanner("#c4", 39.0, 48.7);
-      clickAt(375, 250, 40.5); // Setujui Bendahara
-      tl.to("#appToast1", { opacity: 1, duration: 0.3 }, 41.4);
-      clickAt(1220, 250, 43.8); // Setujui Ketua
-      tl.to("#appToast2", { opacity: 1, duration: 0.3 }, 44.7);
-      tl.to("#s4", { opacity: 0, duration: 0.35 }, 48.7);
+      // S2 (10.3 - 33.4s)
+      tl.to("#s2", { opacity: 1, duration: 0.35 }, 10.3);
+      showBanner("#rpAdmin", 10.3, 33.1);
+      flashRole("🛡️ LOGIN: ADMIN PAYROLL · HUB PAYROLL", 10.5);
+      tl.set("#cursor", { x: 665, y: 132, opacity: 1 }, 11.4);
+      clickAt(665, 132, 13.8);
+      tl.to("#pModalBackdrop", { opacity: 1, duration: 0.35 }, 14.6);
+      typeField("#pmPerPh", "#pmPerVal", "#pmPerBox", 15.2, 0.8);
+      typeField(null, "#pmStartVal", null, 16.1, 0.6);
+      typeField(null, "#pmEndVal", null, 16.8, 0.6);
+      typeField(null, "#pmCutVal", null, 17.5, 0.6);
+      typeField(null, "#pmPolVal", null, 18.2, 0.8);
+      showGate("📅 TANGGAL BAYAR WAJIB TGL 25 BLN BERIKUTNYA", 18.8, 23.0);
+      clickAt(1285, 675, 20.5);
+      tl.to("#pModalBackdrop", { opacity: 0, duration: 0.3 }, 21.4);
+      tl.fromTo("#pNewRow", { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.4)" }, 21.8);
 
-      // S5 (49-61s): Gate Kesiapan Produksi (7 Bukti -> Terima -> Aktifkan -> Finalisasi)
-      tl.to("#s5", { opacity: 1, duration: 0.35 }, 49.0);
-      showBanner("#rpAdmin", 49.0, 60.7);
-      showBanner("#c5", 49.0, 60.7);
-      clickEl("#gBtnAccept", 1560, 344, 51.8); // Terima gate
-      clickEl("#gBtnActivate", 1755, 344, 54.4); // Aktifkan finalisasi produksi
-      tl.to("#gToast", { opacity: 1, duration: 0.35 }, 55.3);
-      tl.to("#s5", { opacity: 0, duration: 0.35 }, 60.7);
+      // b2b
+      camFocus(1.12, 82, 48, 24.5, 0.7);
+      clickEl("#pBtnCalc", 1535, 444, 25.8);
+      tl.to("#pStatDraft", { opacity: 0, duration: 0.2 }, 26.8);
+      tl.to("#pStatReview", { opacity: 1, duration: 0.3 }, 26.9);
+      tl.to("#pToast", { opacity: 1, duration: 0.35 }, 27.1);
+      camFocus(1.0, 50, 50, 31.2, 0.5);
+      tl.to("#s2", { opacity: 0, duration: 0.35 }, 33.0);
 
-      // S6 (61-74s): Bendahara Pembayaran Payroll (Unduh XLSX + Catat Status + Bukti)
-      tl.to("#s6", { opacity: 1, duration: 0.35 }, 61.0);
-      showBanner("#rpBend", 61.0, 73.7);
-      showBanner("#c6", 61.0, 73.7);
-      clickAt(1830, 98, 62.5); // Unduh XLSX
-      typeField(null, "#payRefVal", null, 64.6, 1.3);
-      clickEl("#payBtnSave", 1725, 344, 67.2); // Simpan status
-      tl.to("#payStatUnpaid", { opacity: 0, duration: 0.2 }, 68.1);
-      tl.to("#payStatPaid", { opacity: 1, duration: 0.3 }, 68.2);
-      tl.to("#payToast", { opacity: 1, duration: 0.35 }, 68.4);
-      tl.to("#s6", { opacity: 0, duration: 0.35 }, 73.7);
+      // S3 (33.4 - 55.8s)
+      tl.to("#s3", { opacity: 1, duration: 0.35 }, 33.4);
+      showBanner("#rpBend", 33.4, 55.5);
+      flashRole("🔍 REVIEW & KOREKSI · REVISI TERKONTROL", 33.6);
+      clickAt(1615, 98, 37.5);
+      tl.to("#adjModal", { opacity: 1, duration: 0.3 }, 38.4);
+      typeField(null, "#adjAmtVal", null, 39.2, 0.9);
+      typeField(null, "#adjDescVal", null, 40.3, 1.2);
+      typeField(null, "#adjRefVal", null, 41.7, 0.9);
+      clickAt(1275, 682, 43.2);
+      tl.to("#adjModal", { opacity: 0, duration: 0.3 }, 44.1);
+      camFocus(1.12, 88, 14, 45.2, 0.7);
+      clickAt(1750, 165, 46.5);
+      clickAt(1795, 98, 49.0);
+      tl.to("#rToast", { opacity: 1, duration: 0.35 }, 49.9);
+      showGate("🚫 NET MINUS OTOMATIS BLOKIR FINALISASI", 50.2, 55.2);
+      camFocus(1.0, 50, 50, 53.8, 0.5);
+      tl.to("#s3", { opacity: 0, duration: 0.35 }, 55.4);
 
-      // S7 (74-88s): Karyawan Detail Slip Gaji (3 sections + Jejak Formula)
-      tl.to("#s7", { opacity: 1, duration: 0.35 }, 74.0);
-      showBanner("#rpEmp", 74.0, 88.0);
-      showBanner("#c7", 74.0, 88.0);
-      tl.to("#cursor", { opacity: 0, duration: 0.2 }, 74.0);
+      // S4 (55.8 - 66.3s)
+      tl.to("#s4", { opacity: 1, duration: 0.35 }, 55.8);
+      showBanner("#rpKetua", 55.8, 66.0);
+      flashRole("💼 TAHAP 1 BENDAHARA → 🏛️ TAHAP 2 KETUA", 56.0);
+      clickAt(375, 250, 58.2);
+      tl.to("#appToast1", { opacity: 1, duration: 0.3 }, 59.1);
+      clickAt(1220, 250, 61.5);
+      tl.to("#appToast2", { opacity: 1, duration: 0.3 }, 62.4);
+      tl.to("#s4", { opacity: 0, duration: 0.35 }, 65.9);
+
+      // S5 (66.3 - 79.8s)
+      tl.to("#s5", { opacity: 1, duration: 0.35 }, 66.3);
+      showBanner("#rpAdmin", 66.3, 79.5);
+      flashRole("🛡️ KHUSUS ADMIN: GATE KESIAPAN PRODUKSI", 66.5);
+      showGate("🛡️ GATE 7 BUKTI & FINALISASI KHUSUS ADMIN", 67.2, 78.8);
+      camFocus(1.12, 82, 34, 69.5, 0.7);
+      clickEl("#gBtnAccept", 1560, 344, 71.2);
+      clickEl("#gBtnActivate", 1755, 344, 74.0);
+      tl.to("#gToast", { opacity: 1, duration: 0.35 }, 74.9);
+      camFocus(1.0, 50, 50, 77.5, 0.5);
+      tl.to("#s5", { opacity: 0, duration: 0.35 }, 79.4);
+
+      // S6 (79.8 - 94.4s)
+      tl.to("#s6", { opacity: 1, duration: 0.35 }, 79.8);
+      showBanner("#rpBend", 79.8, 94.1);
+      flashRole("💳 MENU KHUSUS BENDAHARA / ADMIN", 80.0);
+      showGate("💳 CSV/XLSX HANYA IKUTKAN STATUS BELUM DIBAYAR", 81.5, 93.2);
+      clickAt(1830, 98, 83.2);
+      typeField(null, "#payRefVal", null, 85.8, 1.5);
+      clickEl("#payBtnSave", 1725, 344, 88.8);
+      tl.to("#payStatUnpaid", { opacity: 0, duration: 0.2 }, 89.7);
+      tl.to("#payStatPaid", { opacity: 1, duration: 0.3 }, 89.8);
+      tl.to("#payToast", { opacity: 1, duration: 0.35 }, 90.0);
+      tl.to("#s6", { opacity: 0, duration: 0.35 }, 94.0);
+
+      // S7 (94.4 - 109.0s)
+      tl.to("#s7", { opacity: 1, duration: 0.35 }, 94.4);
+      showBanner("#rpEmp", 94.4, 109.0);
+      flashRole("👤 KARYAWAN: DETAIL SLIP GAJI FINAL", 94.6);
+      showGate("💡 REIMBURSE DINAS DIBAYAR TERPISAH DARI SLIP", 102.0, 108.4);
+      tl.to("#cursor", { opacity: 0, duration: 0.2 }, 94.4);
 
       window.__timelines["main"] = tl;
       tl.seek(0);

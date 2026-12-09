@@ -1,0 +1,50 @@
+[
+  {
+    "id": "b1",
+    "dur": 10.056,
+    "text": "Hai guys! Ini alur Lembur terbaru KJPPT. Wajib lewat tiga tahap approval berurutan, no skip-skip!",
+    "words": []
+  },
+  {
+    "id": "b2a",
+    "dur": 6.312,
+    "text": "Dari akun Karyawan, buka menu Lembur lalu klik Ajukan lembur di kiri atas.",
+    "words": []
+  },
+  {
+    "id": "b2b",
+    "dur": 12.888,
+    "text": "Isi tanggal, jam mulai dan selesai, durasi otomatis terhitung tiga jam. Tulis jenis pekerjaan, wajib pilih salah satu dari tiga justifikasi, lalu kirim!",
+    "words": []
+  },
+  {
+    "id": "b2c",
+    "dur": 7.968,
+    "text": "Pengajuan langsung masuk tabel Riwayat dengan status Menunggu Persetujuan Tahap satu dari tiga di Manager SDM.",
+    "words": []
+  },
+  {
+    "id": "b3",
+    "dur": 8.784,
+    "text": "Tahap satu: Manager SDM buka Inbox Approval di menu Approval HRD, cek detailnya, lalu klik Setujui.",
+    "words": []
+  },
+  {
+    "id": "b4",
+    "dur": 11.064,
+    "text": "Tahap dua: Bendahara satu atau dua! Antrean baru muncul setelah Manager SDM menyetujui. Cek dan klik Setujui lagi.",
+    "words": []
+  },
+  {
+    "id": "b5",
+    "dur": 8.832,
+    "text": "Tahap tiga final: Ketua atau Admin memberi persetujuan akhir. Status resmi berubah jadi Disetujui!",
+    "words": []
+  },
+  {
+    "id": "b6",
+    "dur": 16.824,
+    "text": "Info penting: menu Manajemen Lembur khusus Admin dan Bendahara. Di sini bisa atur batas jam bulanan, filter grafik, cetak PDF SPKL, dan Ekspor Excel. Jam lembur otomatis siap masuk Payroll!",
+    "words": []
+  }
+]
