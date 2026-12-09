@@ -13,7 +13,7 @@ final class GuideCatalogTest extends TestCase
     {
         $guides = GuideCatalog::all();
         self::assertNotEmpty($guides);
-        self::assertCount(14, $guides);
+        self::assertCount(19, $guides);
         self::assertCount(count($guides), array_unique(array_column($guides, 'id')));
 
         $expectedIds = [
@@ -27,6 +27,11 @@ final class GuideCatalogTest extends TestCase
             'hrd-business-trip-reimburse',
             'hrd-payroll-workflow',
             'hrd-payroll-calendar',
+            'hrd-master-data',
+            'hrd-ess',
+            'hrd-reporting',
+            'hrd-approval-notifications',
+            'hrd-access-roles',
             'coop-umrah-simulation',
             'coop-surat-kuasa',
             'coop-shu',
@@ -221,6 +226,28 @@ final class GuideCatalogTest extends TestCase
 
         foreach ($expectedVideos as $guideId => $expectedRelativePath) {
             self::assertSame($expectedRelativePath, $foundVideos[$guideId] ?? null, $guideId);
+        }
+    }
+
+    public function testGuideDetailViewDoesNotRenderStepScreenshots(): void
+    {
+        $detailView = (string) file_get_contents(dirname(__DIR__, 4) . '/views/Pages/HRD/Guide/Detail.blade.php');
+        self::assertStringNotContainsString('guide-step__figure', $detailView);
+        self::assertStringNotContainsString('guide-step__image', $detailView);
+        self::assertStringContainsString('<video', $detailView);
+        self::assertStringContainsString('guide-step__result', $detailView);
+    }
+
+    public function testOvertimeGuideCoversFullFivePovWorkflowWithDummyUseCase(): void
+    {
+        $overtime = GuideCatalog::find('hrd-overtime');
+        self::assertIsArray($overtime);
+        self::assertCount(8, $overtime['steps']);
+
+        $payload = json_encode($overtime, JSON_UNESCAPED_UNICODE);
+        self::assertIsString($payload);
+        foreach (['Rina Wulandari', 'OVT-20261209-001', 'Manager SDM', 'Bendahara I/II', 'Ketua / Admin', 'Manajemen Lembur'] as $expected) {
+            self::assertStringContainsString($expected, $payload);
         }
     }
 }

@@ -22,7 +22,7 @@
     @endif
     <div class="guide-steps">
         @foreach (($guide['steps'] ?? []) as $index => $step)
-            <article class="kj-panel guide-step mb-3"><div class="kj-panel__body"><div class="guide-step__number" aria-hidden="true">{{ $index + 1 }}</div><div class="guide-step__content"><h3 class="guide-step__title">{{ $step['title'] }}</h3><p>{{ $step['description'] }}</p>@if (!empty($step['screenshots']['desktop']) && !empty($step['screenshots']['mobile']))<figure class="guide-step__figure"><picture class="guide-step__picture"><source media="(max-width: 767px)" srcset="{{ $step['screenshots']['mobile'] }}"><img class="guide-step__image" src="{{ $step['screenshots']['desktop'] }}" alt="{{ $step['alt'] }}"></picture></figure>@endif<div class="guide-step__result"><strong>Hasil yang diharapkan</strong><span>{{ $step['result'] }}</span></div></div></div></article>
+            <article class="kj-panel guide-step mb-3"><div class="kj-panel__body"><div class="guide-step__number" aria-hidden="true">{{ $index + 1 }}</div><div class="guide-step__content"><h3 class="guide-step__title">{{ $step['title'] }}</h3><p>{{ $step['description'] }}</p><div class="guide-step__result"><strong>Hasil yang diharapkan</strong><span>{{ $step['result'] }}</span></div></div></div></article>
         @endforeach
     </div>
     @if (!empty($guide['tips']))
