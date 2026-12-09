@@ -153,13 +153,69 @@
       .caption-line { position: absolute; left: 0; right: 0; font-size: 20.5px; font-weight: 650; line-height: 1.3; color: #fff; opacity: 0; }
       .progress-track { width: 200px; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.2); overflow: hidden; flex: 0 0 auto; }
       .progress-fill { width: 0%; height: 100%; background: #5eead4; }
+
+      /* Gen-Z / Gen-Alpha Kinetic Caption + Dynamic Camera Layer */
+      #cameraStage { position: absolute; inset: 0; width: 1920px; height: 1080px; transform-origin: 50% 50%; will-change: transform; }
+      .caption-bar { display: none !important; }
+      #genzCapWrap {
+        position: absolute; left: 0; right: 0; margin: 0 auto; bottom: 24px;
+        z-index: 95; display: flex; flex-direction: column; align-items: center; gap: 8px;
+        pointer-events: none; max-width: 1260px; width: max-content;
+      }
+      .genz-pill {
+        display: flex; align-items: center; gap: 14px;
+        background: rgba(15, 23, 42, 0.94);
+        border: 2px solid rgba(56, 189, 248, 0.72);
+        box-shadow: 0 18px 44px rgba(2, 6, 23, 0.48), 0 0 0 1px rgba(255,255,255,0.08) inset;
+        border-radius: 18px; padding: 12px 24px;
+      }
+      .genz-role-tag {
+        font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+        padding: 5px 12px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+        background: #38bdf8; color: #0f172a;
+      }
+      .genz-role-tag.admin { background: #34d399; color: #064e3b; }
+      .genz-role-tag.bendahara { background: #fbbf24; color: #451a03; }
+      .genz-role-tag.ketua { background: #c084fc; color: #2e1065; }
+      .genz-role-tag.mgr { background: #2dd4bf; color: #042f2e; }
+      .genz-words {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+        font-size: 24px; font-weight: 800; line-height: 1.25; color: #f8fafc;
+        letter-spacing: -0.01em;
+      }
+      .genz-w {
+        display: inline-block; padding: 2px 7px; border-radius: 8px;
+        color: #f1f5f9;
+      }
+      .genz-w.hot {
+        background: #fde047; color: #0f172a;
+        box-shadow: 0 4px 14px rgba(253, 224, 71, 0.35);
+      }
+      #gateSticker {
+        position: absolute; right: 36px; bottom: 112px; z-index: 96;
+        background: linear-gradient(135deg, #fef08a 0%, #fde047 100%);
+        color: #0f172a; border: 2px solid #0f172a;
+        border-radius: 14px; padding: 10px 18px;
+        font-size: 16px; font-weight: 800; letter-spacing: 0.01em;
+        box-shadow: 6px 6px 0 #0f172a; opacity: 0; pointer-events: none;
+
+      }
+      #roleFlash {
+        position: absolute; top: 76px; left: 0; right: 0; margin: 0 auto; width: max-content;
+        z-index: 97; background: #0f172a; color: #fde047;
+        border: 2px solid #38bdf8; border-radius: 999px;
+        padding: 8px 22px; font-size: 15px; font-weight: 800; letter-spacing: 0.06em;
+        box-shadow: 0 12px 28px rgba(2, 6, 23, 0.38); opacity: 0; pointer-events: none;
+      }
+
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="92" data-width="1920" data-height="1080">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="136" data-width="1920" data-height="1080">
 
       <!-- S1 (0-4s): INTRO -->
-      <section id="s1" class="scene" data-start="0" data-duration="4.5" data-track-index="0">
+      <div id="cameraStage">
+      <section id="s1" class="scene">
         <div class="intro-wrap">
           <div class="intro-brand">
             <div class="intro-logo"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
@@ -179,7 +235,7 @@
       </section>
 
       <!-- S2 (4-24s): KARYAWAN — INDEX (REAL LEFT BUTTONS + DATATABLES + AKSI) -> MODAL (CATATAN + ESTIMASI SK + TUJUAN DINAS + ASAL/TUJUAN + SURAT TUGAS) -> ROW MASUK TABEL -->
-      <section id="s2" class="scene" data-start="4" data-duration="20.5" data-track-index="1">
+      <section id="s2" class="scene">
         <div class="kjppt-shell">
           <aside class="kjppt-sidebar">
             <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
@@ -239,8 +295,8 @@
         </div>
 
         <!-- REAL BUSINESS TRIP CREATE MODAL -->
-        <div class="modal-backdrop" id="s2ModalBackdrop" data-layout-allow-overlap>
-          <div class="modal-box" id="s2ModalBox" data-layout-allow-overlap>
+        <div class="modal-backdrop" id="s2ModalBackdrop" data-layout-allow-overlap data-layout-allow-occlusion data-layout-allow-overlap data-layout-allow-occlusion>
+          <div class="modal-box" id="s2ModalBox" data-layout-allow-overlap data-layout-allow-occlusion data-layout-allow-overlap data-layout-allow-occlusion>
             <div class="modal-head"><h2>Ajukan perjalanan dinas</h2><span class="badge badge-info">Form Pengajuan &amp; Estimasi SK</span></div>
             <div class="modal-body">
               <div class="info-banner"><strong>Catatan:</strong> sistem mencatat pengajuan, itinerary, approval, dokumen, dan klaim/deklarasi. Pemesanan hotel atau tiket kantor tetap mengikuti kebijakan kantor dan nilainya diinput oleh Admin.</div>
@@ -286,7 +342,7 @@
       </section>
 
       <!-- S3 (24-33s): ADMIN HRD — MANAGEMENT DINAS & SETTLEMENT + DEFAULT EXPENSE SK -->
-      <section id="s3" class="scene" data-start="24" data-duration="9.5" data-track-index="2">
+      <section id="s3" class="scene">
         <div class="kjppt-shell">
           <aside class="kjppt-sidebar">
             <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
@@ -339,7 +395,7 @@
       </section>
 
       <!-- S4 (33-43s): DETAIL PERJALANAN DINAS (6 ANCHOR TABS, KARYAWAN, APPROVAL BENDAHARA TAHAP 2, KOMENTAR) -->
-      <section id="s4" class="scene" data-start="33" data-duration="10.5" data-track-index="3">
+      <section id="s4" class="scene">
         <div class="kjppt-shell">
           <aside class="kjppt-sidebar">
             <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
@@ -384,7 +440,7 @@
       </section>
 
       <!-- S5 (43-51s): KETUA — PERSETUJUAN AKHIR TAHAP 3/3 DI DETAIL DINAS -->
-      <section id="s5" class="scene" data-start="43" data-duration="8.5" data-track-index="4">
+      <section id="s5" class="scene">
         <div class="kjppt-shell">
           <aside class="kjppt-sidebar">
             <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
@@ -416,7 +472,7 @@
       </section>
 
       <!-- S6 (51-61s): KARYAWAN — HALAMAN PENUH SETTLEMENT PERJALANAN DINAS (BUKAN MODAL!) -->
-      <section id="s6" class="scene" data-start="51" data-duration="10.5" data-track-index="5">
+      <section id="s6" class="scene">
         <div class="kjppt-shell">
           <aside class="kjppt-sidebar">
             <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
@@ -468,7 +524,7 @@
       </section>
 
       <!-- S7 (61-71s): ADMIN & BENDAHARA — HALAMAN SETTLEMENT (INPUT HOTEL KANTOR + VERIFIKASI) -->
-      <section id="s7" class="scene" data-start="61" data-duration="10.5" data-track-index="6">
+      <section id="s7" class="scene">
         <div class="kjppt-shell">
           <aside class="kjppt-sidebar">
             <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
@@ -504,7 +560,7 @@
       </section>
 
       <!-- S8 (71-83s): BENDAHARA — HALAMAN PEMBAYARAN REIMBURSEMENT DINAS + MODAL CATAT PEMBAYARAN -->
-      <section id="s8" class="scene" data-start="71" data-duration="12.5" data-track-index="7">
+      <section id="s8" class="scene">
         <div class="kjppt-shell">
           <aside class="kjppt-sidebar">
             <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
@@ -562,7 +618,7 @@
       </section>
 
       <!-- S9 (83-92s): KARYAWAN — TAB KLAIM REIMBURSE DINAS LUNAS -->
-      <section id="s9" class="scene" data-start="83" data-duration="9" data-track-index="8">
+      <section id="s9" class="scene">
         <div class="kjppt-shell">
           <aside class="kjppt-sidebar">
             <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
@@ -607,7 +663,19 @@
         <path d="M6 3L29 17.5L18.2 19.6L13.5 30L6 3Z" fill="#135058" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round" />
       </svg>
 
-      <footer class="caption-bar">
+
+      </div>
+
+      <audio id="voMaster" src="audio/vo-master.mp3" data-start="0"></audio>
+      <div id="roleFlash" data-layout-allow-overlap></div>
+      <div id="gateSticker" data-layout-allow-overlap></div>
+      <div id="genzCapWrap" data-layout-allow-overlap>
+        <div class="genz-pill">
+          <span class="genz-role-tag" id="genzRoleTag">PANDUAN</span>
+          <div class="genz-words" id="genzWords"></div>
+        </div>
+      </div>
+<footer class="caption-bar">
         <div class="role-badge-wrap">
           <span class="role-pill rp-intro" id="rpIntro">PANDUAN DINAS</span>
           <span class="role-pill rp-emp" id="rpEmp">KARYAWAN</span>
@@ -634,7 +702,7 @@
 
     <script>
       const tl = gsap.timeline({ paused: true });
-      tl.to("#progressFill", { width: "100%", duration: 92, ease: "none" }, 0);
+      tl.to("#progressFill", { width: "100%", duration: 136, ease: "none" }, 0);
 
       function clickAt(x, y, at) {
         tl.to("#cursor", { x, y, opacity: 1, duration: 0.55, ease: "power2.out" }, at);
@@ -662,116 +730,199 @@
       }
       function showBanner(sel, start, end) {
         tl.to(sel, { opacity: 1, duration: 0.25 }, start);
-        if (end < 92) tl.to(sel, { opacity: 0, duration: 0.2 }, end);
+        if (end < 136) tl.to(sel, { opacity: 0, duration: 0.2 }, end);
       }
 
-      // S1 (0-4s)
-      tl.set(["#s1", "#c1", "#rpIntro"], { opacity: 1 }, 0);
-      tl.fromTo("#rc1", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28 }, 0.35);
-      tl.fromTo("#rc2", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28 }, 0.65);
-      tl.fromTo("#rc3", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28 }, 0.95);
-      tl.fromTo("#rc4", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28 }, 1.25);
-      tl.to(["#s1", "#c1", "#rpIntro"], { opacity: 0, duration: 0.35 }, 3.7);
+      const VO_BEATS = [{"id": "b1", "start": 0.2, "end": 10.856, "text": "Halo tim KJPPT! Ini panduan lengkap Perjalanan Dinas sampai Reimburse cair. Cek role-nya baik-baik biar nggak nyasar menu ya!", "role": "PANDUAN DINAS", "cls": ""}, {"id": "b2a", "start": 11.6, "end": 19.712, "text": "Pertama, dari akun Karyawan, masuk menu Perjalanan Dinas lalu klik Ajukan perjalanan di kiri atas.", "role": "KARYAWAN", "cls": ""}, {"id": "b2b", "start": 20.2, "end": 32.872, "text": "Isi nama dan tanggal dinas. Estimasi hak terima langsung auto-hitung! Ingat ya: hotel dipesan dan diinput Admin, jadi nggak mengurangi hak terima kamu.", "role": "KARYAWAN · ESTIMATOR", "cls": ""}, {"id": "b2c", "start": 33.3, "end": 43.932, "text": "Lengkapi tujuan, asal, dan upload surat tugas PDF, lalu klik Kirim untuk approval. Baris pengajuan langsung masuk tabel!", "role": "KARYAWAN", "cls": ""}, {"id": "b3", "start": 45.2, "end": 57.896, "text": "Sekarang pindah ke Admin HRD di Management Dinas. Di sini Admin bisa filter, aksi massal, atur Default Expense SK, lalu klik Setujui tahap satu.", "role": "ADMIN HRD", "cls": "admin"}, {"id": "b4", "start": 59.0, "end": 69.752, "text": "Lanjut tahap dua oleh Bendahara di Detail Perjalanan Dinas. Cek ringkasan, rute, dan dokumen, lalu klik Setujui Tahap dua.", "role": "BENDAHARA", "cls": "bendahara"}, {"id": "b5", "start": 70.8, "end": 80.832, "text": "Tahap tiga oleh Ketua. Begitu disetujui, status resmi aktif dan tombol Isi Settlement otomatis terbuka buat karyawan!", "role": "KETUA", "cls": "ketua"}, {"id": "b6", "start": 81.9, "end": 95.436, "text": "Balik ke karyawan! Buka tab Klaim Reimburse Dinas lalu isi Settlement. Masukkan nominal riil, upload struk PDF atau foto, lalu kirim untuk verifikasi.", "role": "KARYAWAN · KLAIM", "cls": ""}, {"id": "b7", "start": 96.5, "end": 108.236, "text": "Penting nih: Admin input nilai aktual hotel kantor, lalu Bendahara verifikasi settlement-nya. Hak terima karyawan tetap utuh sesuai klaim terverifikasi!", "role": "ADMIN & BENDAHARA", "cls": "admin"}, {"id": "b8", "start": 109.3, "end": 124.036, "text": "Catat! Menu Pembayaran Reimbursement hanya muncul di login Bendahara atau Admin HRD. Klik Catat pembayaran, isi tanggal, referensi, upload bukti transfer, lalu simpan!", "role": "BENDAHARA · GATE", "cls": "bendahara"}, {"id": "b9", "start": 125.2, "end": 134.992, "text": "Selesai! Di akun karyawan, tab Klaim Reimburse Dinas langsung berubah Lunas dan siap cetak. Gampang banget kan?", "role": "KARYAWAN · LUNAS", "cls": ""}];
 
-      // S2 (4-24s): Employee left button -> Modal -> Live SK estimate + Tujuan dinas + Asal/Tujuan + Doc -> Row enters table
-      tl.to("#s2", { opacity: 1, duration: 0.35 }, 4.0);
-      showBanner("#rpEmp", 4.0, 23.7);
-      showBanner("#c2a", 4.0, 7.2);
-      tl.set("#cursor", { x: 540, y: 155, opacity: 1 }, 4.4);
-      clickAt(540, 155, 4.6); // + Ajukan perjalanan (real left position!)
-      tl.to("#s2ModalBackdrop", { opacity: 1, duration: 0.35 }, 5.4);
-      tl.fromTo("#s2ModalBox", { y: 16, scale: 0.98 }, { y: 0, scale: 1, duration: 0.35 }, 5.4);
+      function camFocus(scale, ox, oy, at, dur) {
+        tl.to("#cameraStage", {
+          scale: scale,
+          transformOrigin: ox + "% " + oy + "%",
+          duration: dur || 0.7,
+          ease: "power2.inOut"
+        }, at);
+      }
+      function showGate(text, start, end) {
+        const el = document.getElementById("gateSticker");
+        if (!el) return;
+        tl.call(() => { el.textContent = text; }, null, start);
+        tl.fromTo(el, { opacity: 0, y: 16, scale: 0.86, rotation: -3 }, { opacity: 1, y: 0, scale: 1, rotation: -1.2, duration: 0.32, ease: "back.out(1.7)" }, start + 0.02);
+        tl.to(el, { opacity: 0, y: -8, scale: 0.94, duration: 0.24, ease: "power2.in" }, end);
+      }
+      function flashRole(text, at) {
+        const el = document.getElementById("roleFlash");
+        if (!el) return;
+        tl.call(() => { el.textContent = text; }, null, at);
+        tl.fromTo(el, { opacity: 0, y: -14, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.25, ease: "back.out(1.6)" }, at + 0.02);
+        tl.to(el, { opacity: 0, y: -10, duration: 0.25 }, at + 1.85);
+      }
+      function mountGenzCaptions(beats) {
+        const tagEl = document.getElementById("genzRoleTag");
+        const wordsEl = document.getElementById("genzWords");
+        if (!tagEl || !wordsEl) return;
+        const chunks = [];
+        beats.forEach(b => {
+          const toks = b.text.split(/\s+/).filter(Boolean);
+          const groups = [];
+          for (let i = 0; i < toks.length; i += 6) {
+            groups.push(toks.slice(i, i + 6));
+          }
+          const span = Math.max(0.8, (b.end - b.start) - 0.15);
+          const totalChars = groups.reduce((s, g) => s + g.join("").length, 0) || 1;
+          let cur = b.start + 0.05;
+          groups.forEach((g, gi) => {
+            const gChars = g.join("").length || 1;
+            const gDur = span * (gChars / totalChars);
+            chunks.push({ role: b.role, cls: b.cls || "", words: g, start: cur, end: cur + gDur, pop: gi === 0 });
+            cur += gDur;
+          });
+        });
+        chunks.forEach((ch, ci) => {
+          const wSpans = ch.words.map((w, wi) => '<span class="genz-w" id="gw_' + ci + '_' + wi + '">' + w.replace(/&/g,"&amp;").replace(/</g,"&lt;") + '</span>').join(" ");
+          tl.call(() => {
+            tagEl.textContent = ch.role;
+            tagEl.className = "genz-role-tag " + ch.cls;
+            wordsEl.innerHTML = wSpans;
+          }, null, ch.start);
+          if (ch.pop) {
+            tl.fromTo("#genzCapWrap", { y: 10, scale: 0.95 }, { y: 0, scale: 1, duration: 0.22, ease: "back.out(1.5)" }, ch.start + 0.01);
+          }
+          const wDur = (ch.end - ch.start) / Math.max(1, ch.words.length);
+          ch.words.forEach((_, wi) => {
+            const wt = ch.start + wi * wDur;
+            tl.call(() => {
+              const all = wordsEl.querySelectorAll(".genz-w");
+              all.forEach((n, idx) => n.classList.toggle("hot", idx === wi));
+            }, null, wt + 0.01);
+          });
+        });
+      }
 
-      showBanner("#c2b", 7.4, 17.4);
-      typeField("#fNamePh", "#fNameVal", "#fNameBox", 6.6, 1.1);
-      typeField("#fStartPh", "#fStartVal", "#fStartBox", 8.0, 0.6);
-      typeField("#fEndPh", "#fEndVal", "#fEndBox", 8.9, 0.6);
-      tl.to(["#durBefore", "#daSubBefore", "#daBefore", "#totBefore", "#hotSubBefore", "#hotBefore", "#hotTotBefore"], { opacity: 0, duration: 0.22 }, 9.8);
-      tl.to(["#durAfter", "#daSubAfter", "#daAfter", "#totAfter", "#hotSubAfter", "#hotAfter", "#hotTotAfter"], { opacity: 1, duration: 0.28 }, 9.9);
-      tl.to("#estReimbCard", { boxShadow: "0 0 0 5px rgba(22,101,52,0.28)", duration: 0.35 }, 10.1);
-      typeField("#fPurpPh", "#fPurpVal", "#fPurpBox", 11.4, 1.3);
-      typeField(null, "#fOrigVal", null, 13.0, 0.5);
-      typeField("#fDestPh", "#fDestVal", "#fDestBox", 13.7, 0.7);
-      tl.to("#fDocBadge", { opacity: 1, duration: 0.3 }, 14.8);
+      mountGenzCaptions(VO_BEATS);
 
-      showBanner("#c2c", 17.6, 23.7);
-      clickAt(1560, 818, 17.5); // Kirim untuk approval
-      tl.to("#s2ModalBackdrop", { opacity: 0, duration: 0.3 }, 18.4);
-      tl.to("#s2Toast", { opacity: 1, duration: 0.35 }, 18.8);
-      tl.fromTo("#s2NewRow", { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.45 }, 18.9);
-      tl.to("#s2", { opacity: 0, duration: 0.35 }, 23.7);
+      // S1 (0 - 11.4s)
+      tl.set(["#s1", "#rpIntro"], { opacity: 1 }, 0);
+      tl.fromTo("#rc1", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "back.out(1.4)" }, 0.4);
+      tl.fromTo("#rc2", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "back.out(1.4)" }, 1.2);
+      tl.fromTo("#rc3", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "back.out(1.4)" }, 2.0);
+      tl.fromTo("#rc4", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "back.out(1.4)" }, 2.8);
+      showGate("🎯 4 ROLE · 1 ALUR LENGKAP", 3.5, 10.6);
+      tl.to(["#s1", "#rpIntro"], { opacity: 0, duration: 0.35 }, 11.0);
 
-      // S3 (24-33s): Admin HRD Management Dinas + Default Expense SK
-      tl.to("#s3", { opacity: 1, duration: 0.35 }, 24.0);
-      showBanner("#rpAdmin", 24.0, 32.7);
-      showBanner("#c3", 24.0, 32.7);
-      clickEl("#s3BtnApprove", 1580, 290, 28.0); // Setujui
-      tl.to("#s3BtnApprove", { boxShadow: "0 0 0 6px rgba(21,128,61,0.4)", duration: 0.3 }, 28.5);
-      tl.to("#s3", { opacity: 0, duration: 0.35 }, 32.7);
+      // S2 (11.4 - 44.8s)
+      tl.to("#s2", { opacity: 1, duration: 0.35 }, 11.4);
+      showBanner("#rpEmp", 11.4, 44.5);
+      flashRole("👤 LOGIN: KARYAWAN (RINA SAPUTRI)", 11.6);
+      tl.set("#cursor", { x: 540, y: 155, opacity: 1 }, 12.2);
+      camFocus(1.12, 28, 16, 13.5, 0.7);
+      clickAt(540, 155, 14.8);
+      camFocus(1.0, 50, 50, 16.0, 0.6);
+      tl.to("#s2ModalBackdrop", { opacity: 1, duration: 0.35 }, 16.2);
+      tl.fromTo("#s2ModalBox", { y: 18, scale: 0.97 }, { y: 0, scale: 1, duration: 0.35, ease: "back.out(1.3)" }, 16.2);
 
-      // S4 (33-43s): Bendahara Detail Dinas (6 tabs + Approval Tahap 2)
-      tl.to("#s4", { opacity: 1, duration: 0.35 }, 33.0);
-      showBanner("#rpBend", 33.0, 42.7);
-      showBanner("#c4", 33.0, 42.7);
-      clickAt(1545, 165, 37.5); // Setujui Tahap 2
-      tl.to("#s4Dot2", { backgroundColor: "#15803d", duration: 0.25 }, 38.3);
-      tl.to("#s4Toast", { opacity: 1, duration: 0.35 }, 38.4);
-      tl.to("#s4", { opacity: 0, duration: 0.35 }, 42.7);
+      // b2b
+      typeField("#fNamePh", "#fNameVal", "#fNameBox", 20.3, 1.3);
+      typeField("#fStartPh", "#fStartVal", "#fStartBox", 21.8, 0.7);
+      typeField("#fEndPh", "#fEndVal", "#fEndBox", 22.7, 0.7);
+      camFocus(1.14, 52, 46, 23.6, 0.8);
+      tl.to(["#durBefore", "#daSubBefore", "#daBefore", "#totBefore", "#hotSubBefore", "#hotBefore", "#hotTotBefore"], { opacity: 0, duration: 0.22 }, 24.1);
+      tl.to(["#durAfter", "#daSubAfter", "#daAfter", "#totAfter", "#hotSubAfter", "#hotAfter", "#hotTotAfter"], { opacity: 1, duration: 0.28 }, 24.2);
+      tl.to("#estReimbCard", { boxShadow: "0 0 0 5px rgba(22,101,52,0.34)", duration: 0.35 }, 24.5);
+      showGate("🏨 HOTEL DIINPUT ADMIN · HAK TERIMA UTUH", 26.8, 32.6);
+      camFocus(1.0, 50, 50, 32.5, 0.6);
 
-      // S5 (43-51s): Ketua Detail Dinas Tahap 3 Final
-      tl.to("#s5", { opacity: 1, duration: 0.35 }, 43.0);
-      showBanner("#rpKetua", 43.0, 50.7);
-      showBanner("#c5", 43.0, 50.7);
-      clickAt(1545, 165, 46.2); // Setujui Tahap 3
-      tl.to(["#s5StatBefore", "#s5CardBefore", "#s5TlBefore"], { opacity: 0, duration: 0.2 }, 47.0);
-      tl.to(["#s5StatAfter", "#s5CardAfter", "#s5TlAfter"], { opacity: 1, duration: 0.3 }, 47.1);
-      tl.to("#s5Dot3", { backgroundColor: "#15803d", duration: 0.25 }, 47.1);
-      tl.to("#s5", { opacity: 0, duration: 0.35 }, 50.7);
+      // b2c
+      typeField("#fPurpPh", "#fPurpVal", "#fPurpBox", 33.4, 1.4);
+      typeField(null, "#fOrigVal", null, 35.0, 0.6);
+      typeField("#fDestPh", "#fDestVal", "#fDestBox", 35.8, 0.8);
+      tl.to("#fDocBadge", { opacity: 1, duration: 0.3 }, 36.8);
+      clickAt(1560, 818, 38.2);
+      tl.to("#s2ModalBackdrop", { opacity: 0, duration: 0.3 }, 39.1);
+      tl.to("#s2Toast", { opacity: 1, duration: 0.35 }, 39.5);
+      tl.fromTo("#s2NewRow", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.4)" }, 39.6);
+      tl.to("#s2", { opacity: 0, duration: 0.35 }, 44.4);
 
-      // S6 (51-61s): Karyawan — Real Full Page Settlement Perjalanan Dinas
-      tl.to("#s6", { opacity: 1, duration: 0.35 }, 51.0);
-      showBanner("#rpEmp", 51.0, 60.7);
-      showBanner("#c6", 51.0, 60.7);
-      typeField(null, "#cVal1", null, 52.0, 0.7);
-      tl.to("#cFile1", { opacity: 1, duration: 0.25 }, 52.8);
-      typeField(null, "#cVal2", null, 53.5, 0.7);
-      typeField(null, "#cVal3", null, 54.6, 0.7);
-      tl.to("#cFile3", { opacity: 1, duration: 0.25 }, 55.4);
-      clickAt(1775, 110, 56.8); // Kirim klaim untuk verifikasi
-      tl.to("#s6Toast", { opacity: 1, duration: 0.35 }, 57.6);
-      tl.to("#s6", { opacity: 0, duration: 0.35 }, 60.7);
+      // S3 (44.8 - 58.6s)
+      tl.to("#s3", { opacity: 1, duration: 0.35 }, 44.8);
+      showBanner("#rpAdmin", 44.8, 58.3);
+      flashRole("🛡️ PINDAH AKUN: ADMIN HRD · TAHAP 1/3", 45.0);
+      camFocus(1.12, 82, 32, 51.5, 0.7);
+      clickEl("#s3BtnApprove", 1580, 290, 53.5);
+      tl.to("#s3BtnApprove", { boxShadow: "0 0 0 6px rgba(21,128,61,0.4)", duration: 0.3 }, 54.1);
+      camFocus(1.0, 50, 50, 56.5, 0.6);
+      tl.to("#s3", { opacity: 0, duration: 0.35 }, 58.2);
 
-      // S7 (61-71s): Admin & Bendahara Settlement — Input Hotel Aktual & Verifikasi
-      tl.to("#s7", { opacity: 1, duration: 0.35 }, 61.0);
-      showBanner("#rpAdmin", 61.0, 70.7);
-      showBanner("#c7", 61.0, 70.7);
-      typeField(null, "#s7HotelVal", null, 62.2, 1.4);
-      clickAt(1560, 200, 65.2); // Verifikasi Settlement
-      tl.to("#s7Toast", { opacity: 1, duration: 0.35 }, 66.1);
-      tl.to("#s7", { opacity: 0, duration: 0.35 }, 70.7);
+      // S4 (58.6 - 70.4s)
+      tl.to("#s4", { opacity: 1, duration: 0.35 }, 58.6);
+      showBanner("#rpBend", 58.6, 70.1);
+      flashRole("💼 PINDAH AKUN: BENDAHARA · TAHAP 2/3", 58.8);
+      camFocus(1.12, 80, 22, 63.5, 0.7);
+      clickAt(1545, 165, 65.5);
+      tl.to("#s4Dot2", { backgroundColor: "#15803d", duration: 0.25 }, 66.3);
+      tl.to("#s4Toast", { opacity: 1, duration: 0.35 }, 66.4);
+      camFocus(1.0, 50, 50, 68.5, 0.5);
+      tl.to("#s4", { opacity: 0, duration: 0.35 }, 70.0);
 
-      // S8 (71-83s): Bendahara — Pembayaran Reimbursement Dinas + Real Payment Modal
-      tl.to("#s8", { opacity: 1, duration: 0.35 }, 71.0);
-      showBanner("#rpBend", 71.0, 82.7);
-      showBanner("#c8", 71.0, 82.7);
-      clickEl("#s8BtnPay", 1700, 294, 72.2); // Catat pembayaran
-      tl.to("#s8PayModal", { opacity: 1, duration: 0.3 }, 73.1);
-      typeField(null, "#pDateVal", null, 74.0, 0.6);
-      typeField(null, "#pRefVal", null, 74.9, 1.0);
-      tl.to("#pProofFile", { opacity: 1, duration: 0.3 }, 76.2);
-      clickEl("#s8BtnSavePay", 1240, 655, 77.6); // Simpan pembayaran
-      tl.to("#s8PayModal", { opacity: 0, duration: 0.3 }, 78.5);
-      tl.to(["#s8StatUnpaid", "#s8RefBefore"], { opacity: 0, duration: 0.2 }, 78.8);
-      tl.to(["#s8StatPaid", "#s8RefAfter", "#s8ProofBadge"], { opacity: 1, duration: 0.3 }, 78.9);
-      tl.to("#s8Toast", { opacity: 1, duration: 0.35 }, 79.0);
-      tl.to("#s8", { opacity: 0, duration: 0.35 }, 82.7);
+      // S5 (70.4 - 81.5s)
+      tl.to("#s5", { opacity: 1, duration: 0.35 }, 70.4);
+      showBanner("#rpKetua", 70.4, 81.2);
+      flashRole("🏛️ PINDAH AKUN: KETUA · TAHAP 3/3 FINAL", 70.6);
+      showGate("🔒 WAJIB 3 TAHAP APPROVAL DULU", 71.5, 79.5);
+      clickAt(1545, 165, 74.2);
+      tl.to(["#s5StatBefore", "#s5CardBefore", "#s5TlBefore"], { opacity: 0, duration: 0.2 }, 75.0);
+      tl.to(["#s5StatAfter", "#s5CardAfter", "#s5TlAfter"], { opacity: 1, duration: 0.3 }, 75.1);
+      tl.to("#s5Dot3", { backgroundColor: "#15803d", duration: 0.25 }, 75.1);
+      tl.to("#s5", { opacity: 0, duration: 0.35 }, 81.1);
 
-      // S9 (83-92s): Karyawan Final Lunas
-      tl.to("#s9", { opacity: 1, duration: 0.35 }, 83.0);
-      showBanner("#rpEmp", 83.0, 92.0);
-      showBanner("#c9", 83.0, 92.0);
-      tl.to("#cursor", { opacity: 0, duration: 0.2 }, 83.0);
-      tl.to("#s9FinalCard", { boxShadow: "0 0 0 6px rgba(21,128,61,0.28)", duration: 0.4 }, 84.2);
+      // S6 (81.5 - 96.1s)
+      tl.to("#s6", { opacity: 1, duration: 0.35 }, 81.5);
+      showBanner("#rpEmp", 81.5, 95.8);
+      flashRole("👤 BALIK KE KARYAWAN: ISI SETTLEMENT", 81.7);
+      typeField(null, "#cVal1", null, 85.0, 0.9);
+      tl.to("#cFile1", { opacity: 1, duration: 0.25 }, 86.1);
+      typeField(null, "#cVal2", null, 87.2, 0.8);
+      typeField(null, "#cVal3", null, 88.5, 0.8);
+      tl.to("#cFile3", { opacity: 1, duration: 0.25 }, 89.6);
+      camFocus(1.12, 88, 16, 90.2, 0.7);
+      clickAt(1775, 110, 91.5);
+      tl.to("#s6Toast", { opacity: 1, duration: 0.35 }, 92.3);
+      camFocus(1.0, 50, 50, 94.0, 0.5);
+      tl.to("#s6", { opacity: 0, duration: 0.35 }, 95.7);
+
+      // S7 (96.1 - 108.9s)
+      tl.to("#s7", { opacity: 1, duration: 0.35 }, 96.1);
+      showBanner("#rpAdmin", 96.1, 108.6);
+      flashRole("🛡️ ADMIN INPUT HOTEL · 💼 BENDAHARA VERIFIKASI", 96.3);
+      typeField(null, "#s7HotelVal", null, 98.2, 1.6);
+      showGate("🏨 HOTEL DIINPUT ADMIN · HAK TERIMA TETAP UTUH", 100.2, 107.8);
+      clickAt(1560, 200, 103.5);
+      tl.to("#s7Toast", { opacity: 1, duration: 0.35 }, 104.3);
+      tl.to("#s7", { opacity: 0, duration: 0.35 }, 108.5);
+
+      // S8 (108.9 - 124.8s)
+      tl.to("#s8", { opacity: 1, duration: 0.35 }, 108.9);
+      showBanner("#rpBend", 108.9, 124.5);
+      flashRole("💼 MENU KHUSUS BENDAHARA / ADMIN HRD", 109.1);
+      showGate("⚠️ MENU BAYAR HANYA MUNCUL DI BENDAHARA / ADMIN HRD", 109.6, 123.8);
+      clickEl("#s8BtnPay", 1700, 294, 113.5);
+      tl.to("#s8PayModal", { opacity: 1, duration: 0.3 }, 114.4);
+      typeField(null, "#pDateVal", null, 115.6, 0.8);
+      typeField(null, "#pRefVal", null, 116.7, 1.1);
+      tl.to("#pProofFile", { opacity: 1, duration: 0.3 }, 118.2);
+      clickEl("#s8BtnSavePay", 1240, 655, 119.8);
+      tl.to("#s8PayModal", { opacity: 0, duration: 0.3 }, 120.7);
+      tl.to(["#s8StatUnpaid", "#s8RefBefore"], { opacity: 0, duration: 0.2 }, 121.0);
+      tl.to(["#s8StatPaid", "#s8RefAfter", "#s8ProofBadge"], { opacity: 1, duration: 0.3 }, 121.1);
+      tl.to("#s8Toast", { opacity: 1, duration: 0.35 }, 121.3);
+      tl.to("#s8", { opacity: 0, duration: 0.35 }, 124.4);
+
+      // S9 (124.8 - 136.0s)
+      tl.to("#s9", { opacity: 1, duration: 0.35 }, 124.8);
+      showBanner("#rpEmp", 124.8, 136.0);
+      flashRole("✅ KARYAWAN: REIMBURSE CAIR & LUNAS!", 125.0);
+      showGate("🎉 STATUS LUNAS · TERPISAH DARI SLIP PAYROLL", 127.0, 135.2);
+      tl.to("#cursor", { opacity: 0, duration: 0.2 }, 124.8);
 
       window.__timelines["main"] = tl;
       tl.seek(0);

@@ -1,0 +1,69 @@
+{
+  "total": 90.0,
+  "beats": [
+    {
+      "id": "b1",
+      "dur": 10.056,
+      "text": "Hai guys! Ini alur Lembur terbaru KJPPT. Wajib lewat tiga tahap approval berurutan, no skip-skip!",
+      "words": [],
+      "start": 0.2,
+      "end": 10.256
+    },
+    {
+      "id": "b2a",
+      "dur": 6.312,
+      "text": "Dari akun Karyawan, buka menu Lembur lalu klik Ajukan lembur di kiri atas.",
+      "words": [],
+      "start": 11.0,
+      "end": 17.312
+    },
+    {
+      "id": "b2b",
+      "dur": 12.888,
+      "text": "Isi tanggal, jam mulai dan selesai, durasi otomatis terhitung tiga jam. Tulis jenis pekerjaan, wajib pilih salah satu dari tiga justifikasi, lalu kirim!",
+      "words": [],
+      "start": 17.7,
+      "end": 30.588
+    },
+    {
+      "id": "b2c",
+      "dur": 7.968,
+      "text": "Pengajuan langsung masuk tabel Riwayat dengan status Menunggu Persetujuan Tahap satu dari tiga di Manager SDM.",
+      "words": [],
+      "start": 31.0,
+      "end": 38.968
+    },
+    {
+      "id": "b3",
+      "dur": 8.784,
+      "text": "Tahap satu: Manager SDM buka Inbox Approval di menu Approval HRD, cek detailnya, lalu klik Setujui.",
+      "words": [],
+      "start": 40.0,
+      "end": 48.784
+    },
+    {
+      "id": "b4",
+      "dur": 11.064,
+      "text": "Tahap dua: Bendahara satu atau dua! Antrean baru muncul setelah Manager SDM menyetujui. Cek dan klik Setujui lagi.",
+      "words": [],
+      "start": 49.8,
+      "end": 60.864
+    },
+    {
+      "id": "b5",
+      "dur": 8.832,
+      "text": "Tahap tiga final: Ketua atau Admin memberi persetujuan akhir. Status resmi berubah jadi Disetujui!",
+      "words": [],
+      "start": 61.9,
+      "end": 70.732
+    },
+    {
+      "id": "b6",
+      "dur": 16.824,
+      "text": "Info penting: menu Manajemen Lembur khusus Admin dan Bendahara. Di sini bisa atur batas jam bulanan, filter grafik, cetak PDF SPKL, dan Ekspor Excel. Jam lembur otomatis siap masuk Payroll!",
+      "words": [],
+      "start": 71.8,
+      "end": 88.624
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "total": 136.0,
+  "beats": [
+    {
+      "id": "b1",
+      "dur": 10.656,
+      "text": "Halo tim KJPPT! Ini panduan lengkap Perjalanan Dinas sampai Reimburse cair. Cek role-nya baik-baik biar nggak nyasar menu ya!",
+      "words": [],
+      "start": 0.2,
+      "end": 10.856
+    },
+    {
+      "id": "b2a",
+      "dur": 8.112,
+      "text": "Pertama, dari akun Karyawan, masuk menu Perjalanan Dinas lalu klik Ajukan perjalanan di kiri atas.",
+      "words": [],
+      "start": 11.6,
+      "end": 19.712
+    },
+    {
+      "id": "b2b",
+      "dur": 12.672,
+      "text": "Isi nama dan tanggal dinas. Estimasi hak terima langsung auto-hitung! Ingat ya: hotel dipesan dan diinput Admin, jadi nggak mengurangi hak terima kamu.",
+      "words": [],
+      "start": 20.2,
+      "end": 32.872
+    },
+    {
+      "id": "b2c",
+      "dur": 10.632,
+      "text": "Lengkapi tujuan, asal, dan upload surat tugas PDF, lalu klik Kirim untuk approval. Baris pengajuan langsung masuk tabel!",
+      "words": [],
+      "start": 33.3,
+      "end": 43.932
+    },
+    {
+      "id": "b3",
+      "dur": 12.696,
+      "text": "Sekarang pindah ke Admin HRD di Management Dinas. Di sini Admin bisa filter, aksi massal, atur Default Expense SK, lalu klik Setujui tahap satu.",
+      "words": [],
+      "start": 45.2,
+      "end": 57.896
+    },
+    {
+      "id": "b4",
+      "dur": 10.752,
+      "text": "Lanjut tahap dua oleh Bendahara di Detail Perjalanan Dinas. Cek ringkasan, rute, dan dokumen, lalu klik Setujui Tahap dua.",
+      "words": [],
+      "start": 59.0,
+      "end": 69.752
+    },
+    {
+      "id": "b5",
+      "dur": 10.032,
+      "text": "Tahap tiga oleh Ketua. Begitu disetujui, status resmi aktif dan tombol Isi Settlement otomatis terbuka buat karyawan!",
+      "words": [],
+      "start": 70.8,
+      "end": 80.832
+    },
+    {
+      "id": "b6",
+      "dur": 13.536,
+      "text": "Balik ke karyawan! Buka tab Klaim Reimburse Dinas lalu isi Settlement. Masukkan nominal riil, upload struk PDF atau foto, lalu kirim untuk verifikasi.",
+      "words": [],
+      "start": 81.9,
+      "end": 95.436
+    },
+    {
+      "id": "b7",
+      "dur": 11.736,
+      "text": "Penting nih: Admin input nilai aktual hotel kantor, lalu Bendahara verifikasi settlement-nya. Hak terima karyawan tetap utuh sesuai klaim terverifikasi!",
+      "words": [],
+      "start": 96.5,
+      "end": 108.236
+    },
+    {
+      "id": "b8",
+      "dur": 14.736,
+      "text": "Catat! Menu Pembayaran Reimbursement hanya muncul di login Bendahara atau Admin HRD. Klik Catat pembayaran, isi tanggal, referensi, upload bukti transfer, lalu simpan!",
+      "words": [],
+      "start": 109.3,
+      "end": 124.036
+    },
+    {
+      "id": "b9",
+      "dur": 9.792,
+      "text": "Selesai! Di akun karyawan, tab Klaim Reimburse Dinas langsung berubah Lunas dan siap cetak. Gampang banget kan?",
+      "words": [],
+      "start": 125.2,
+      "end": 134.992
+    }
+  ]
+}
