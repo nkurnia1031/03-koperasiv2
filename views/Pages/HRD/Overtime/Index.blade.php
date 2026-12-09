@@ -13,9 +13,12 @@
         <h2 class="mb-1">Lembur</h2>
             <p class="text-muted mb-0">Ajukan lembur berdasarkan tanggal dan interval kerja. Persetujuan berjenjang: <strong>1. Manager SDM &rarr; 2. Bendahara (I/II) &rarr; 3. Ketua / Admin</strong>.</p>
     </div>
-    <button data-tour-action="create" class="btn btn-info mt-2" data-toggle="modal" data-target="#overtimeModal">
-        <i class="fas fa-plus mr-1"></i>Ajukan lembur
-    </button>
+    <div class="d-flex flex-wrap align-items-center mt-2" style="gap:.5rem;">
+        <a href="HRD-Guide-Detail?key=hrd-overtime" class="btn btn-light border"><i class="fas fa-book-open mr-1" aria-hidden="true"></i>Panduan Lembur</a>
+        <button data-tour-action="create" class="btn btn-info" data-toggle="modal" data-target="#overtimeModal">
+            <i class="fas fa-plus mr-1"></i>Ajukan lembur
+        </button>
+    </div>
 </div>
 
 <div id="overtimeMessage" class="alert d-none"></div>
@@ -47,7 +50,7 @@
                             'rejected' => ['badge-danger', 'Ditolak'],
                             'returned' => ['badge-warning', 'Dikembalikan'],
                             'cancelled' => ['badge-secondary', 'Dibatalkan'],
-                            'in_approval', 'submitted' => ['badge-info', 'Menunggu Persetujuan'],
+                            'in_approval', 'submitted', 'pending_approval' => ['badge-info', 'Menunggu Persetujuan'],
                             default => ['badge-light', $statusCode !== '' ? $statusCode : '-'],
                         };
                         $stepNo = (int) ($item->current_sequence ?? 0);
@@ -62,7 +65,7 @@
                         <td>{{ date('H:i', strtotime($item->planned_end)) }}</td>
                         <td>
                             <span class="badge {{ $statusBadge[0] }}">{{ $statusBadge[1] }}</span>
-                            @if(in_array($statusCode, ['submitted', 'in_approval'], true) && $stepNo > 0)
+                            @if(in_array($statusCode, ['submitted', 'in_approval', 'pending_approval'], true) && $stepNo > 0)
                                 <small class="d-block text-muted mt-1">Tahap {{ $stepNo }}/{{ $totalSteps > 0 ? $totalSteps : 3 }}{{ $stepLabel !== '' ? ' · ' . $stepLabel : '' }}</small>
                             @endif
                         </td>

@@ -10,13 +10,16 @@
                 <h2 class="kj-page-title" id="hrdDashboardTitle">HRIS KJPPT</h2>
                 <p class="kj-page-description">Pusat kerja untuk memantau karyawan, persetujuan, dan payroll secara terkontrol.</p>
             </div>
-            @if (in_array('cooperative', $availableWorkspaces ?? [], true))
-                <form method="post" action="Workspace-Switch" class="mt-3 mt-md-0">
-                    <input type="hidden" name="workspace" value="cooperative">
-                    <input type="hidden" name="_hrd_csrf" value="{{ (new CsrfGuard())->token() }}">
-                    <button class="kj-btn kj-btn--secondary" type="submit"><i class="fas fa-exchange-alt" aria-hidden="true"></i> Kembali ke Kelola Koperasi</button>
-                </form>
-            @endif
+            <div class="d-flex flex-wrap align-items-center mt-3 mt-md-0" style="gap:.5rem;">
+                <a class="kj-btn kj-btn--secondary" href="HRD-Guide-Detail?key=hrd-dashboard"><i class="fas fa-book-open" aria-hidden="true"></i> Panduan HRIS</a>
+                @if (in_array('cooperative', $availableWorkspaces ?? [], true))
+                    <form method="post" action="Workspace-Switch" class="mb-0">
+                        <input type="hidden" name="workspace" value="cooperative">
+                        <input type="hidden" name="_hrd_csrf" value="{{ (new CsrfGuard())->token() }}">
+                        <button class="kj-btn kj-btn--secondary" type="submit"><i class="fas fa-exchange-alt" aria-hidden="true"></i> Kembali ke Kelola Koperasi</button>
+                    </form>
+                @endif
+            </div>
         </div>
     </section>
 

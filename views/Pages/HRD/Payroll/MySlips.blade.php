@@ -2,10 +2,13 @@
 
 @section('isi')
 <div class="kj-page hrd-employee-page payroll-my-slips-page">
-    <div class="mb-4">
-        <span class="text-uppercase text-info small font-weight-bold">Layanan Mandiri Karyawan</span>
-        <h2 class="mb-1">Slip Gaji Saya</h2>
-        <p class="text-muted mb-0">Riwayat ini hanya menampilkan slip dari periode payroll yang sudah difinalkan.</p>
+    <div class="d-flex flex-wrap justify-content-between align-items-start mb-4">
+        <div class="pr-md-3">
+            <span class="text-uppercase text-info small font-weight-bold">Layanan Mandiri Karyawan</span>
+            <h2 class="mb-1">Slip Gaji Saya</h2>
+            <p class="text-muted mb-0">Riwayat ini hanya menampilkan slip dari periode payroll yang sudah difinalkan.</p>
+        </div>
+        <a class="btn btn-light border mt-2" href="HRD-Guide-Detail?key=hrd-payroll-workflow"><i class="fas fa-book-open mr-1" aria-hidden="true"></i>Panduan Alur Payroll</a>
     </div>
     @if (count($slips ?? []) === 0)
         <div class="card shadow-sm border-0">

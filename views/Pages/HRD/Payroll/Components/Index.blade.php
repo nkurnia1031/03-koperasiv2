@@ -19,9 +19,12 @@
                 <h1 id="payrollComponentsTitle" class="h3 mt-1 mb-1">{{ ($canManageAssignments ?? false) ? 'Komponen gaji karyawan' : 'Riwayat komponen gaji' }}</h1>
                 <p class="mb-0 text-white-50">{{ ($canManageAssignments ?? false) ? 'Lihat komponen efektif per karyawan. Pilih Atur komponen untuk memperbarui assignment.' : 'Lihat katalog serta catatan arsip dan pembatalan komponen.' }}</p>
             </div>
-            @if(!empty($canPreparePayroll))
-                <a class="btn btn-sm btn-light mt-2 mt-md-0" href="HRD-Payroll"><i class="fas fa-arrow-left mr-1" aria-hidden="true"></i>Kembali ke Payroll</a>
-            @endif
+            <div class="d-flex flex-wrap align-items-center mt-2 mt-md-0" style="gap:.5rem;">
+                <a class="btn btn-sm btn-outline-light" href="HRD-Guide-Detail?key=hrd-payroll-workflow"><i class="fas fa-book-open mr-1" aria-hidden="true"></i>Panduan Alur Payroll</a>
+                @if(!empty($canPreparePayroll))
+                    <a class="btn btn-sm btn-light" href="HRD-Payroll"><i class="fas fa-arrow-left mr-1" aria-hidden="true"></i>Kembali ke Payroll</a>
+                @endif
+            </div>
         </div>
     </section>
 

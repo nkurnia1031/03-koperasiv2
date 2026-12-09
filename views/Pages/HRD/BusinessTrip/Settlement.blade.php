@@ -63,6 +63,7 @@
                     @if($settlement)
                         <a class="btn btn-light btn-sm" href="{{ $isManagement ? 'HRD-BusinessTrip-Verification-PrintSettlement' : 'HRD-BusinessTrip-PrintSettlement' }}?id={{ $tripId }}" target="_blank" rel="noopener">Cetak</a>
                     @endif
+                    <a class="btn btn-light border btn-sm" href="HRD-Guide-Detail?key=hrd-business-trip-reimburse"><i class="fas fa-book-open mr-1" aria-hidden="true"></i>Panduan</a>
                 </div>
             </aside>
         </header>

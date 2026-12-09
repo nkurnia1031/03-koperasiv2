@@ -47,12 +47,15 @@ $csrf = (new CsrfGuard())->token();
             <h2 class="mb-1">Absensi Saya</h2>
             <p class="text-muted mb-0">Waktu server Asia/Jakarta adalah waktu resmi.</p>
         </div>
-        <div class="d-flex align-items-center mt-2">
-            <a href="HRD-Dashboard" class="btn btn-outline-secondary btn-sm d-md-none attendance-mobile-home mr-2">
+        <div class="d-flex flex-wrap align-items-center mt-2" style="gap:.5rem;">
+            <a href="HRD-Dashboard" class="btn btn-outline-secondary btn-sm d-md-none attendance-mobile-home">
                 <i class="fas fa-home mr-1" aria-hidden="true"></i>Beranda
             </a>
+            <a href="HRD-Guide-Detail?key=hrd-attendance" class="btn btn-sm btn-light border">
+                <i class="fas fa-book-open mr-1" aria-hidden="true"></i>Panduan Absensi
+            </a>
             @if ($canManageAttendance ?? false)
-                <a href="HRD-Absensi-QR" target="_blank" rel="noopener" class="btn btn-sm btn-outline-info mr-2">
+                <a href="HRD-Absensi-QR" target="_blank" rel="noopener" class="btn btn-sm btn-outline-info">
                     <i class="fas fa-qrcode mr-1" aria-hidden="true"></i>Cetak QR
                 </a>
             @endif

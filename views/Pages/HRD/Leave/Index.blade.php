@@ -8,7 +8,7 @@
 @extends('Layout.html')
 @section('isi')
 <div class="kj-page hrd-employee-page">
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4"><div><h2 class="mb-1">Cuti dan Izin</h2><p class="text-muted mb-0">Ajukan Cuti atau Izin dengan status validasi dan Dampak payroll Yang jelas.</p></div><div class="mt-2"><button data-tour-action="create" class="btn btn-outline-info mr-1" data-toggle="modal" data-target="#permissionModal"><i class="fas fa-clock mr-1"></i>Ajukan Izin</button><button class="btn btn-info" data-toggle="modal" data-target="#leaveModal"><i class="fas fa-calendar-plus mr-1"></i>Ajukan Cuti</button></div></div>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4"><div><h2 class="mb-1">Cuti dan Izin</h2><p class="text-muted mb-0">Ajukan Cuti atau Izin dengan status validasi dan Dampak payroll Yang jelas.</p></div><div class="d-flex flex-wrap align-items-center mt-2" style="gap:.5rem;"><a href="HRD-Guide-Detail?key=hrd-leave" class="btn btn-light border"><i class="fas fa-book-open mr-1" aria-hidden="true"></i>Panduan Cuti &amp; Izin</a><button data-tour-action="create" class="btn btn-outline-info" data-toggle="modal" data-target="#permissionModal"><i class="fas fa-clock mr-1"></i>Ajukan Izin</button><button class="btn btn-info" data-toggle="modal" data-target="#leaveModal"><i class="fas fa-calendar-plus mr-1"></i>Ajukan Cuti</button></div></div>
 <div id="leaveMessage" class="alert d-none" role="alert" aria-live="polite"></div>
 @if(empty($leave['employee']) && empty($leave['Employee']))
     <div class="alert alert-warning">Profil karyawan aktif belum tersedia.</div>
