@@ -13,7 +13,7 @@ use app\HRD\Contracts\PermissionGate;
  */
 final class DemoReadinessCatalog
 {
-    private const LAST_REVISION_DATE = '2026-12-07';
+    private const LAST_REVISION_DATE = '2026-12-09';
 
     /** @return list<array<string, mixed>> */
     public static function forAudience(PermissionGate $permissionGate, int $actorId): array
@@ -56,7 +56,7 @@ final class DemoReadinessCatalog
             self::item(
                 'Perjalanan Dinas',
                 'partial',
-                'Pengajuan SPPD, cetak surat tugas, dan reimbursement biaya dinas terpisah dari gaji (teruji E2E CI #74–#75) sudah berjalan.',
+                'Pengajuan SPPD, cetak surat tugas, reimbursement biaya dinas terpisah dari gaji (teruji E2E CI #74–#75), menu sidebar Pembayaran Reimbursement, serta panduan video HRIS V5 sudah tersedia.',
                 'Integrasi pemesanan tiket/hotel otomatis belum masuk cakupan saat ini.',
                 'Gunakan alur settlement dan bukti transaksi manual bersama Bendahara.',
                 'Anda dapat mengajukan perjalanan dinas, mencetak SPPD, dan melaporkan klaim biaya terpisah dari gaji.',

@@ -1,0 +1,62 @@
+{
+  "guide_id": "hrd-access-roles",
+  "method": "pillow-baked",
+  "annotation_version": "2026-12-09.4",
+  "source_viewports": {
+    "desktop": "1440x900",
+    "mobile": "390x844"
+  },
+  "steps": {
+    "01-menu-role-akses": {
+      "target_label": "Pilih Role & Akses",
+      "variants": {
+        "desktop": {
+          "file": "01-menu-role-akses.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "1459f3e39c6e3f372ebbfaee8c5257aac06df456a7e7d108132dbefb7b666b32"
+        },
+        "mobile": {
+          "file": "01-menu-role-akses.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "f845ef7ae0fbd7cd60aaa675ccb034726a5b3a6184a00332beefe0f77c792f6a"
+        }
+      }
+    },
+    "02-pilih-role": {
+      "target_label": "Tab HRIS",
+      "variants": {
+        "desktop": {
+          "file": "02-pilih-role.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "d8d0994b402dd27438dfbe517863c4b3308ec6fc762f8630f9d415309585715f"
+        },
+        "mobile": {
+          "file": "02-pilih-role.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "cf5b2646a1b18378023830a9d62f2d8d7877e03bd803519c3e85ff912bfb3f68"
+        }
+      }
+    },
+    "03-permission-aktif": {
+      "target_label": "Izin HRIS",
+      "variants": {
+        "desktop": {
+          "file": "03-permission-aktif.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "d7d7f22c9d00fc22d89af88ddab482f478c5a3a0c0259258b220b6044077828e"
+        },
+        "mobile": {
+          "file": "03-permission-aktif.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "4e1b6638983d62f1804a53c0966d5e55670f0621fa7ebbf48ef9870ec657a96e"
+        }
+      }
+    }
+  }
+}

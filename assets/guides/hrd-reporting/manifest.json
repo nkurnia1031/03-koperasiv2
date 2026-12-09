@@ -1,0 +1,62 @@
+{
+  "guide_id": "hrd-reporting",
+  "method": "pillow-baked",
+  "annotation_version": "2026-12-09.3",
+  "source_viewports": {
+    "desktop": "1440x900",
+    "mobile": "390x844"
+  },
+  "steps": {
+    "01-ringkasan-hrd": {
+      "target_label": "Ringkasan HRD",
+      "variants": {
+        "desktop": {
+          "file": "01-ringkasan-hrd.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "0bfd046e9667ce6024ca8af0b1a1f035e541efddd9d3f8cc1b028ec1f44b0acb"
+        },
+        "mobile": {
+          "file": "01-ringkasan-hrd.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "6cb21983b3af828c6923b8f26de97407d0dc2af27d2d74a014144612ad05bf43"
+        }
+      }
+    },
+    "02-filter-laporan": {
+      "target_label": "Filter Laporan",
+      "variants": {
+        "desktop": {
+          "file": "02-filter-laporan.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "bdde566f013e3ffad2745bd17099d917059099e06577e06214aa4e6b9923afa7"
+        },
+        "mobile": {
+          "file": "02-filter-laporan.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "84ca001ddbae1992fd25df86f06ee77b59b15159efc1f0c55c15e95693171908"
+        }
+      }
+    },
+    "03-hasil-laporan": {
+      "target_label": "Hasil Laporan",
+      "variants": {
+        "desktop": {
+          "file": "03-hasil-laporan.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "95fef7a3fe82dbc9ef35950aa3bd1ee8b80fab0973f90a81c091199d04bc2877"
+        },
+        "mobile": {
+          "file": "03-hasil-laporan.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "56e4413129ab3c87e773a109b14dd954fea92f2ac01f85f91740076ab1f309b1"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=1920,height=1080" />
+  <title>Layanan Karyawan — Panduan HRIS</title>
+  <script src="assets/gsap.min.js"></script>
+  <style>
+    * { box-sizing:border-box; }
+    html, body { width:1920px; height:1080px; margin:0; overflow:hidden; background:#0b343b; color:#fff; font-family:Inter,Arial,sans-serif; }
+    #root { position:relative; width:1920px; height:1080px; overflow:hidden; background:#0b343b; }
+    .scene { position:absolute; inset:0; opacity:0; pointer-events:none; }
+    .shot-wrap { position:absolute; inset:0; transform-origin:50% 50%; overflow:hidden; }
+    .screen { position:absolute; display:block; object-fit:contain; max-width:none; max-height:none; }
+    .desktop-screen { left:240px; top:54px; width:1440px; height:900px; }
+    .mobile-screen { left:765px; top:72px; width:390px; height:844px; }
+    .route-label { position:absolute; left:78px; top:14px; max-width:1320px; min-height:34px; color:#f8fafc; font-size:26px; line-height:34px; font-weight:700; letter-spacing:.01em; }
+    .access-label { position:absolute; right:78px; top:14px; max-width:480px; padding:6px 13px; border-radius:9px; background:#f6c85f; color:#152c33; font-size:20px; line-height:26px; font-weight:750; text-align:center; }
+    .caption-box { position:absolute; left:210px; right:210px; bottom:20px; height:100px; padding:13px 24px; display:flex; flex-direction:column; justify-content:center; background:rgba(5,35,41,.96); border-left:6px solid #ed8b46; border-radius:10px; box-shadow:0 12px 35px rgba(0,0,0,.24); opacity:0; }
+    .caption-title { color:#83d7d3; font-size:15px; line-height:20px; font-weight:800; letter-spacing:.08em; }
+    .caption-words { display:flex; flex-wrap:wrap; gap:2px 7px; align-items:center; color:white; font-size:29px; line-height:38px; font-weight:750; }
+    .word { display:inline-block; padding:0 3px; border-radius:5px; }
+    audio { display:none; }
+  </style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="27.296" data-width="1920" data-height="1080" data-fps="30">
+  <section id="scene-01" class="clip scene" data-start="0.000" data-duration="6.805" data-track-index="1" data-layout-allow-overlap>
+  <div id="scene-01-shot" class="shot-wrap"><img id="scene-01-screen" class="screen desktop-screen" src="assets/screens/scene-01.png" alt="Buka Beranda Saya dari sidebar; di mobile gunakan Beranda pada navigasi bawah atau menu lengkap." /></div>
+  <div class="route-label">Sidebar / Navigasi bawah › Beranda Saya</div>
+  <div class="access-label">Akses: hrd.ess.self dan profil karyawan aktif</div>
+  <div id="scene-01-caption" class="caption-box"><span class="caption-title">PANDUAN HRIS</span><span class="caption-words"><span id="scene-01-w0" class="word">Buka</span> <span id="scene-01-w1" class="word">Beranda</span> <span id="scene-01-w2" class="word">Saya</span> <span id="scene-01-w3" class="word">dari</span> <span id="scene-01-w4" class="word">sidebar;</span> <span id="scene-01-w5" class="word">di</span> <span id="scene-01-w6" class="word">mobile</span> <span id="scene-01-w7" class="word">gunakan</span> <span id="scene-01-w8" class="word">Beranda</span> <span id="scene-01-w9" class="word">pada</span> <span id="scene-01-w10" class="word">navigasi</span> <span id="scene-01-w11" class="word">bawah</span> <span id="scene-01-w12" class="word">atau</span> <span id="scene-01-w13" class="word">menu</span> <span id="scene-01-w14" class="word">lengkap.</span></span></div>
+</section><section id="scene-02" class="clip scene" data-start="6.805" data-duration="5.740" data-track-index="1" data-layout-allow-overlap>
+  <div id="scene-02-shot" class="shot-wrap"><img id="scene-02-screen" class="screen desktop-screen" src="assets/screens/scene-02.png" alt="Pilih Profil Saya dari sidebar untuk meninjau data pribadi milik akun sendiri." /></div>
+  <div class="route-label">Sidebar HRIS › Profil Saya</div>
+  <div class="access-label">Akses: hrd.ess.self; simpan hanya setelah memeriksa perubahan</div>
+  <div id="scene-02-caption" class="caption-box"><span class="caption-title">PANDUAN HRIS</span><span class="caption-words"><span id="scene-02-w0" class="word">Pilih</span> <span id="scene-02-w1" class="word">Profil</span> <span id="scene-02-w2" class="word">Saya</span> <span id="scene-02-w3" class="word">dari</span> <span id="scene-02-w4" class="word">sidebar</span> <span id="scene-02-w5" class="word">untuk</span> <span id="scene-02-w6" class="word">meninjau</span> <span id="scene-02-w7" class="word">data</span> <span id="scene-02-w8" class="word">pribadi</span> <span id="scene-02-w9" class="word">milik</span> <span id="scene-02-w10" class="word">akun</span> <span id="scene-02-w11" class="word">sendiri.</span></span></div>
+</section><section id="scene-03" class="clip scene" data-start="12.545" data-duration="5.695" data-track-index="1" data-layout-allow-overlap>
+  <div id="scene-03-shot" class="shot-wrap"><img id="scene-03-screen" class="screen desktop-screen" src="assets/screens/scene-03.png" alt="Pilih Unduhan Saya untuk membuka dokumen yang sudah diterbitkan bagi akun Anda." /></div>
+  <div class="route-label">Sidebar HRIS › Unduhan Saya</div>
+  <div class="access-label">Akses: hrd.ess.self; halaman capture belum memiliki dokumen</div>
+  <div id="scene-03-caption" class="caption-box"><span class="caption-title">PANDUAN HRIS</span><span class="caption-words"><span id="scene-03-w0" class="word">Pilih</span> <span id="scene-03-w1" class="word">Unduhan</span> <span id="scene-03-w2" class="word">Saya</span> <span id="scene-03-w3" class="word">untuk</span> <span id="scene-03-w4" class="word">membuka</span> <span id="scene-03-w5" class="word">dokumen</span> <span id="scene-03-w6" class="word">yang</span> <span id="scene-03-w7" class="word">sudah</span> <span id="scene-03-w8" class="word">diterbitkan</span> <span id="scene-03-w9" class="word">bagi</span> <span id="scene-03-w10" class="word">akun</span> <span id="scene-03-w11" class="word">Anda.</span></span></div>
+</section><section id="scene-04" class="clip scene" data-start="18.240" data-duration="9.056" data-track-index="1" data-layout-allow-overlap>
+  <div id="scene-04-shot" class="shot-wrap"><img id="scene-04-screen" class="screen desktop-screen" src="assets/screens/scene-04.png" alt="Dari kartu cepat atau sidebar buka Cuti, Lembur, Dinas, dan Absensi sesuai izin tiap modul." /></div>
+  <div class="route-label">Beranda Saya › Kartu cepat / Sidebar HRIS</div>
+  <div class="access-label">Akses: Setiap modul memeriksa grant self-service masing-masing</div>
+  <div id="scene-04-caption" class="caption-box"><span class="caption-title">PANDUAN HRIS</span><span class="caption-words"><span id="scene-04-w0" class="word">Dari</span> <span id="scene-04-w1" class="word">kartu</span> <span id="scene-04-w2" class="word">cepat</span> <span id="scene-04-w3" class="word">atau</span> <span id="scene-04-w4" class="word">sidebar</span> <span id="scene-04-w5" class="word">buka</span> <span id="scene-04-w6" class="word">Cuti,</span> <span id="scene-04-w7" class="word">Lembur,</span> <span id="scene-04-w8" class="word">Dinas,</span> <span id="scene-04-w9" class="word">dan</span> <span id="scene-04-w10" class="word">Absensi</span> <span id="scene-04-w11" class="word">sesuai</span> <span id="scene-04-w12" class="word">izin</span> <span id="scene-04-w13" class="word">tiap</span> <span id="scene-04-w14" class="word">modul.</span></span></div>
+</section>
+  <audio id="voiceover" class="clip" data-start="0" data-duration="26.496" data-track-index="20" data-volume="1" src="assets/voiceover.wav"></audio>
+  <audio id="music" class="clip" data-start="0" data-duration="27.296" data-track-index="21" data-volume="0.14" data-fade-out="0.8" src="assets/music.wav"></audio>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({paused:true});
+  tl.set(".scene", {opacity:0});
+  tl.set("#scene-01", {opacity:1}, 0);
+  tl.fromTo("#scene-01-shot", {scale: 1.025, x: 0, y: 8}, {scale:1, x:0, y:0, duration:2.400, ease:"power1.out"}, 0.000);
+tl.fromTo("#scene-01-caption", {opacity:0, y:14}, {opacity:1, y:0, duration:0.18, ease:"power2.out"}, 0.060);
+tl.to("#scene-01-caption", {opacity:0, duration:0.12, ease:"power1.in"}, 6.685);
+tl.set("#scene-01-w0", {backgroundColor:"#fde047", color:"#102a32"}, 0.100);
+tl.set("#scene-01-w0", {backgroundColor:"transparent", color:"#ffffff"}, 0.435);
+tl.set("#scene-01-w1", {backgroundColor:"#fde047", color:"#102a32"}, 0.435);
+tl.set("#scene-01-w1", {backgroundColor:"transparent", color:"#ffffff"}, 1.022);
+tl.set("#scene-01-w2", {backgroundColor:"#fde047", color:"#102a32"}, 1.022);
+tl.set("#scene-01-w2", {backgroundColor:"transparent", color:"#ffffff"}, 1.358);
+tl.set("#scene-01-w3", {backgroundColor:"#fde047", color:"#102a32"}, 1.358);
+tl.set("#scene-01-w3", {backgroundColor:"transparent", color:"#ffffff"}, 1.693);
+tl.set("#scene-01-w4", {backgroundColor:"#fde047", color:"#102a32"}, 1.693);
+tl.set("#scene-01-w4", {backgroundColor:"transparent", color:"#ffffff"}, 2.364);
+tl.set("#scene-01-w5", {backgroundColor:"#fde047", color:"#102a32"}, 2.364);
+tl.set("#scene-01-w5", {backgroundColor:"transparent", color:"#ffffff"}, 2.531);
+tl.set("#scene-01-w6", {backgroundColor:"#fde047", color:"#102a32"}, 2.531);
+tl.set("#scene-01-w6", {backgroundColor:"transparent", color:"#ffffff"}, 3.034);
+tl.set("#scene-01-w7", {backgroundColor:"#fde047", color:"#102a32"}, 3.034);
+tl.set("#scene-01-w7", {backgroundColor:"transparent", color:"#ffffff"}, 3.621);
+tl.set("#scene-01-w8", {backgroundColor:"#fde047", color:"#102a32"}, 3.621);
+tl.set("#scene-01-w8", {backgroundColor:"transparent", color:"#ffffff"}, 4.208);
+tl.set("#scene-01-w9", {backgroundColor:"#fde047", color:"#102a32"}, 4.208);
+tl.set("#scene-01-w9", {backgroundColor:"transparent", color:"#ffffff"}, 4.544);
+tl.set("#scene-01-w10", {backgroundColor:"#fde047", color:"#102a32"}, 4.544);
+tl.set("#scene-01-w10", {backgroundColor:"transparent", color:"#ffffff"}, 5.214);
+tl.set("#scene-01-w11", {backgroundColor:"#fde047", color:"#102a32"}, 5.214);
+tl.set("#scene-01-w11", {backgroundColor:"transparent", color:"#ffffff"}, 5.634);
+tl.set("#scene-01-w12", {backgroundColor:"#fde047", color:"#102a32"}, 5.634);
+tl.set("#scene-01-w12", {backgroundColor:"transparent", color:"#ffffff"}, 5.969);
+tl.set("#scene-01-w13", {backgroundColor:"#fde047", color:"#102a32"}, 5.969);
+tl.set("#scene-01-w13", {backgroundColor:"transparent", color:"#ffffff"}, 6.304);
+tl.set("#scene-01-w14", {backgroundColor:"#fde047", color:"#102a32"}, 6.304);
+tl.set("#scene-01-w14", {backgroundColor:"transparent", color:"#ffffff"}, 6.975);
+tl.fromTo("#scene-02-shot", {scale: 1.018, x: -14, y: 0}, {scale:1, x:0, y:0, duration:2.400, ease:"power1.out"}, 6.805);
+tl.fromTo("#scene-02-caption", {opacity:0, y:14}, {opacity:1, y:0, duration:0.18, ease:"power2.out"}, 6.885);
+tl.to("#scene-02-caption", {opacity:0, duration:0.12, ease:"power1.in"}, 12.425);
+tl.set("#scene-02-w0", {backgroundColor:"#fde047", color:"#102a32"}, 6.925);
+tl.set("#scene-02-w0", {backgroundColor:"transparent", color:"#ffffff"}, 7.353);
+tl.set("#scene-02-w1", {backgroundColor:"#fde047", color:"#102a32"}, 7.353);
+tl.set("#scene-02-w1", {backgroundColor:"transparent", color:"#ffffff"}, 7.867);
+tl.set("#scene-02-w2", {backgroundColor:"#fde047", color:"#102a32"}, 7.867);
+tl.set("#scene-02-w2", {backgroundColor:"transparent", color:"#ffffff"}, 8.210);
+tl.set("#scene-02-w3", {backgroundColor:"#fde047", color:"#102a32"}, 8.210);
+tl.set("#scene-02-w3", {backgroundColor:"transparent", color:"#ffffff"}, 8.553);
+tl.set("#scene-02-w4", {backgroundColor:"#fde047", color:"#102a32"}, 8.553);
+tl.set("#scene-02-w4", {backgroundColor:"transparent", color:"#ffffff"}, 9.152);
+tl.set("#scene-02-w5", {backgroundColor:"#fde047", color:"#102a32"}, 9.152);
+tl.set("#scene-02-w5", {backgroundColor:"transparent", color:"#ffffff"}, 9.581);
+tl.set("#scene-02-w6", {backgroundColor:"#fde047", color:"#102a32"}, 9.581);
+tl.set("#scene-02-w6", {backgroundColor:"transparent", color:"#ffffff"}, 10.266);
+tl.set("#scene-02-w7", {backgroundColor:"#fde047", color:"#102a32"}, 10.266);
+tl.set("#scene-02-w7", {backgroundColor:"transparent", color:"#ffffff"}, 10.609);
+tl.set("#scene-02-w8", {backgroundColor:"#fde047", color:"#102a32"}, 10.609);
+tl.set("#scene-02-w8", {backgroundColor:"transparent", color:"#ffffff"}, 11.209);
+tl.set("#scene-02-w9", {backgroundColor:"#fde047", color:"#102a32"}, 11.209);
+tl.set("#scene-02-w9", {backgroundColor:"transparent", color:"#ffffff"}, 11.637);
+tl.set("#scene-02-w10", {backgroundColor:"#fde047", color:"#102a32"}, 11.637);
+tl.set("#scene-02-w10", {backgroundColor:"transparent", color:"#ffffff"}, 11.980);
+tl.set("#scene-02-w11", {backgroundColor:"#fde047", color:"#102a32"}, 11.980);
+tl.set("#scene-02-w11", {backgroundColor:"transparent", color:"#ffffff"}, 12.665);
+tl.fromTo("#scene-03-shot", {scale: 1.018, x: 14, y: -4}, {scale:1, x:0, y:0, duration:2.400, ease:"power1.out"}, 12.545);
+tl.fromTo("#scene-03-caption", {opacity:0, y:14}, {opacity:1, y:0, duration:0.18, ease:"power2.out"}, 12.625);
+tl.to("#scene-03-caption", {opacity:0, duration:0.12, ease:"power1.in"}, 18.120);
+tl.set("#scene-03-w0", {backgroundColor:"#fde047", color:"#102a32"}, 12.665);
+tl.set("#scene-03-w0", {backgroundColor:"transparent", color:"#ffffff"}, 13.084);
+tl.set("#scene-03-w1", {backgroundColor:"#fde047", color:"#102a32"}, 13.084);
+tl.set("#scene-03-w1", {backgroundColor:"transparent", color:"#ffffff"}, 13.670);
+tl.set("#scene-03-w2", {backgroundColor:"#fde047", color:"#102a32"}, 13.670);
+tl.set("#scene-03-w2", {backgroundColor:"transparent", color:"#ffffff"}, 14.005);
+tl.set("#scene-03-w3", {backgroundColor:"#fde047", color:"#102a32"}, 14.005);
+tl.set("#scene-03-w3", {backgroundColor:"transparent", color:"#ffffff"}, 14.424);
+tl.set("#scene-03-w4", {backgroundColor:"#fde047", color:"#102a32"}, 14.424);
+tl.set("#scene-03-w4", {backgroundColor:"transparent", color:"#ffffff"}, 15.010);
+tl.set("#scene-03-w5", {backgroundColor:"#fde047", color:"#102a32"}, 15.010);
+tl.set("#scene-03-w5", {backgroundColor:"transparent", color:"#ffffff"}, 15.596);
+tl.set("#scene-03-w6", {backgroundColor:"#fde047", color:"#102a32"}, 15.596);
+tl.set("#scene-03-w6", {backgroundColor:"transparent", color:"#ffffff"}, 15.931);
+tl.set("#scene-03-w7", {backgroundColor:"#fde047", color:"#102a32"}, 15.931);
+tl.set("#scene-03-w7", {backgroundColor:"transparent", color:"#ffffff"}, 16.350);
+tl.set("#scene-03-w8", {backgroundColor:"#fde047", color:"#102a32"}, 16.350);
+tl.set("#scene-03-w8", {backgroundColor:"transparent", color:"#ffffff"}, 17.271);
+tl.set("#scene-03-w9", {backgroundColor:"#fde047", color:"#102a32"}, 17.271);
+tl.set("#scene-03-w9", {backgroundColor:"transparent", color:"#ffffff"}, 17.606);
+tl.set("#scene-03-w10", {backgroundColor:"#fde047", color:"#102a32"}, 17.606);
+tl.set("#scene-03-w10", {backgroundColor:"transparent", color:"#ffffff"}, 17.941);
+tl.set("#scene-03-w11", {backgroundColor:"#fde047", color:"#102a32"}, 17.941);
+tl.set("#scene-03-w11", {backgroundColor:"transparent", color:"#ffffff"}, 18.360);
+tl.fromTo("#scene-04-shot", {scale: 1.025, x: 0, y: 8}, {scale:1, x:0, y:0, duration:2.400, ease:"power1.out"}, 18.240);
+tl.fromTo("#scene-04-caption", {opacity:0, y:14}, {opacity:1, y:0, duration:0.18, ease:"power2.out"}, 18.320);
+tl.to("#scene-04-caption", {opacity:0, duration:0.12, ease:"power1.in"}, 27.176);
+tl.set("#scene-04-w0", {backgroundColor:"#fde047", color:"#102a32"}, 18.360);
+tl.set("#scene-04-w0", {backgroundColor:"transparent", color:"#ffffff"}, 18.782);
+tl.set("#scene-04-w1", {backgroundColor:"#fde047", color:"#102a32"}, 18.782);
+tl.set("#scene-04-w1", {backgroundColor:"transparent", color:"#ffffff"}, 19.310);
+tl.set("#scene-04-w2", {backgroundColor:"#fde047", color:"#102a32"}, 19.310);
+tl.set("#scene-04-w2", {backgroundColor:"transparent", color:"#ffffff"}, 19.837);
+tl.set("#scene-04-w3", {backgroundColor:"#fde047", color:"#102a32"}, 19.837);
+tl.set("#scene-04-w3", {backgroundColor:"transparent", color:"#ffffff"}, 20.259);
+tl.set("#scene-04-w4", {backgroundColor:"#fde047", color:"#102a32"}, 20.259);
+tl.set("#scene-04-w4", {backgroundColor:"transparent", color:"#ffffff"}, 20.998);
+tl.set("#scene-04-w5", {backgroundColor:"#fde047", color:"#102a32"}, 20.998);
+tl.set("#scene-04-w5", {backgroundColor:"transparent", color:"#ffffff"}, 21.420);
+tl.set("#scene-04-w6", {backgroundColor:"#fde047", color:"#102a32"}, 21.420);
+tl.set("#scene-04-w6", {backgroundColor:"transparent", color:"#ffffff"}, 21.948);
+tl.set("#scene-04-w7", {backgroundColor:"#fde047", color:"#102a32"}, 21.948);
+tl.set("#scene-04-w7", {backgroundColor:"transparent", color:"#ffffff"}, 22.686);
+tl.set("#scene-04-w8", {backgroundColor:"#fde047", color:"#102a32"}, 22.686);
+tl.set("#scene-04-w8", {backgroundColor:"transparent", color:"#ffffff"}, 23.319);
+tl.set("#scene-04-w9", {backgroundColor:"#fde047", color:"#102a32"}, 23.319);
+tl.set("#scene-04-w9", {backgroundColor:"transparent", color:"#ffffff"}, 23.636);
+tl.set("#scene-04-w10", {backgroundColor:"#fde047", color:"#102a32"}, 23.636);
+tl.set("#scene-04-w10", {backgroundColor:"transparent", color:"#ffffff"}, 24.375);
+tl.set("#scene-04-w11", {backgroundColor:"#fde047", color:"#102a32"}, 24.375);
+tl.set("#scene-04-w11", {backgroundColor:"transparent", color:"#ffffff"}, 25.008);
+tl.set("#scene-04-w12", {backgroundColor:"#fde047", color:"#102a32"}, 25.008);
+tl.set("#scene-04-w12", {backgroundColor:"transparent", color:"#ffffff"}, 25.430);
+tl.set("#scene-04-w13", {backgroundColor:"#fde047", color:"#102a32"}, 25.430);
+tl.set("#scene-04-w13", {backgroundColor:"transparent", color:"#ffffff"}, 25.852);
+tl.set("#scene-04-w14", {backgroundColor:"#fde047", color:"#102a32"}, 25.852);
+tl.set("#scene-04-w14", {backgroundColor:"transparent", color:"#ffffff"}, 26.485);
+  tl.set("#scene-02", {opacity:1}, 6.805);tl.set("#scene-03", {opacity:1}, 12.545);tl.set("#scene-04", {opacity:1}, 18.240);
+  tl.set("#scene-01", {opacity:0}, 6.805);tl.set("#scene-02", {opacity:0}, 12.545);tl.set("#scene-03", {opacity:0}, 18.240);tl.set("#scene-04", {opacity:0}, 27.296);
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

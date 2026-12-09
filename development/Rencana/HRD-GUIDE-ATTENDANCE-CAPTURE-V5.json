@@ -1,0 +1,137 @@
+{
+  "guide_id": "hrd-attendance",
+  "annotation_version": "2026-12-09.1",
+  "viewports": {
+    "mobile": {"width": 390, "height": 844},
+    "desktop": {"width": 1440, "height": 900}
+  },
+  "steps": {
+    "01-buka-absensi": {
+      "target_label": "Absensi Saya",
+      "variants": {
+        "mobile": {
+          "source": "development/test-results/hrd-guide-v5/raw/routes/employee/HRD-Absensi/mobile.png",
+          "target": [0.08, 0.30, 0.76, 0.08],
+          "label_position": [0.08, 0.22]
+        },
+        "desktop": {
+          "source": "development/test-results/hrd-guide-v5/raw/routes/employee/HRD-Absensi/desktop.png",
+          "target": [0.11, 0.22, 0.25, 0.07],
+          "label_position": [0.42, 0.16]
+        }
+      }
+    },
+    "02-izin-kamera": {
+      "target_label": "Kamera siap",
+      "source_note": "Kamera memakai fake stream sintetis pada staging lokal; tidak ada foto atau absensi yang dikirim.",
+      "variants": {
+        "mobile": {
+          "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-attendance/04-ready-action.mobile.png",
+          "target": [0.13, 0.22, 0.54, 0.05],
+          "label_position": [0.43, 0.14]
+        },
+        "desktop": {
+          "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-attendance/04-ready-action.desktop.png",
+          "target": [0.12, 0.18, 0.18, 0.04],
+          "label_position": [0.35, 0.13]
+        }
+      }
+    },
+    "03-izin-lokasi": {
+      "target_label": "Status lokasi dan Coba lagi",
+      "source_note": "Feed kamera adalah fake stream sintetis; izin lokasi sengaja ditolak pada browser staging lokal dan aplikasi menonaktifkan tombol absensi.",
+      "variants": {
+        "mobile": {
+          "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-attendance/02-camera-location-ready.mobile.png",
+          "target": [0.13, 0.42, 0.70, 0.31],
+          "label_position": [0.07, 0.33]
+        },
+        "desktop": {
+          "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-attendance/05-location-denied.desktop.png",
+          "target": [0.24, 0.53, 0.40, 0.20],
+          "label_position": [0.59, 0.44]
+        }
+      }
+    },
+    "04-periksa-kamera-lokasi": {
+      "target_label": "Kamera dan lokasi siap",
+      "source_note": "Kamera dan koordinat adalah sintetis; state ini tidak mengirim absensi.",
+      "variants": {
+        "mobile": {
+          "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-attendance/04-ready-action.mobile.png",
+          "target": [0.13, 0.22, 0.70, 0.36],
+          "label_position": [0.44, 0.13]
+        },
+        "desktop": {
+          "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-attendance/04-ready-action.desktop.png",
+          "target": [0.12, 0.18, 0.46, 0.23],
+          "label_position": [0.48, 0.10]
+        }
+      }
+    },
+    "05-ambil-foto": {
+      "target_label": "Tombol gabungan",
+      "source_note": "Feed kamera adalah fake stream sintetis. Teks tombol aktual menyatukan pengambilan foto dan pengiriman absensi.",
+      "variants": {
+        "mobile": {
+          "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-attendance/04-ready-action.mobile.png",
+          "target": [0.13, 0.60, 0.70, 0.10],
+          "label_position": [0.43, 0.49]
+        },
+        "desktop": {
+          "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-attendance/04-ready-action.desktop.png",
+          "target": [0.12, 0.43, 0.46, 0.06],
+          "label_position": [0.44, 0.33]
+        }
+      }
+    },
+    "06-pilih-jenis-absensi": {
+      "target_label": "Foto langsung dikirim",
+      "source_note": "Feed kamera adalah fake stream sintetis. Peringatan dikutip dari UI aktual; panduan tidak menekan tombol kirim.",
+      "variants": {
+        "mobile": {
+          "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-attendance/04-ready-action.mobile.png",
+          "target": [0.16, 0.70, 0.66, 0.06],
+          "label_position": [0.44, 0.60]
+        },
+        "desktop": {
+          "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-attendance/04-ready-action.desktop.png",
+          "target": [0.22, 0.49, 0.28, 0.04],
+          "label_position": [0.51, 0.39]
+        }
+      }
+    },
+    "07-tunggu-konfirmasi": {
+      "target_label": "Status berhasil tersimpan",
+      "source_note": "State berasal dari fixture UAT-EMPLOYEE yang sudah berisi absensi sintetis; tidak dibuat selama capture.",
+      "variants": {
+        "mobile": {
+          "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-attendance/06-employee-complete.mobile.png",
+          "target": [0.13, 0.74, 0.70, 0.10],
+          "label_position": [0.44, 0.62]
+        },
+        "desktop": {
+          "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-attendance/06-employee-complete.desktop.png",
+          "target": [0.24, 0.51, 0.39, 0.07],
+          "label_position": [0.55, 0.40]
+        }
+      }
+    },
+    "08-riwayat-absensi": {
+      "target_label": "Riwayat dan status hari ini",
+      "source_note": "Desktop menampilkan tabel Riwayat Absensi; pada viewport 390px, halaman menampilkan kartu status hari ini tanpa tabel riwayat.",
+      "variants": {
+        "mobile": {
+          "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-attendance/06-employee-complete.mobile.png",
+          "target": [0.08, 0.57, 0.80, 0.30],
+          "label_position": [0.25, 0.47]
+        },
+        "desktop": {
+          "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-attendance/07-employee-history.desktop.png",
+          "target": [0.22, 0.52, 0.74, 0.37],
+          "label_position": [0.46, 0.40]
+        }
+      }
+    }
+  }
+}

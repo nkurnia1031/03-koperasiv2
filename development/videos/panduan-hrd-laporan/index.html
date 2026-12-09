@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=1920,height=1080" />
+  <title>Dashboard dan Laporan HRD — Panduan HRIS</title>
+  <script src="assets/gsap.min.js"></script>
+  <style>
+    * { box-sizing:border-box; }
+    html, body { width:1920px; height:1080px; margin:0; overflow:hidden; background:#0b343b; color:#fff; font-family:Inter,Arial,sans-serif; }
+    #root { position:relative; width:1920px; height:1080px; overflow:hidden; background:#0b343b; }
+    .scene { position:absolute; inset:0; opacity:0; pointer-events:none; }
+    .shot-wrap { position:absolute; inset:0; transform-origin:50% 50%; overflow:hidden; }
+    .screen { position:absolute; display:block; object-fit:contain; max-width:none; max-height:none; }
+    .desktop-screen { left:240px; top:54px; width:1440px; height:900px; }
+    .mobile-screen { left:765px; top:72px; width:390px; height:844px; }
+    .route-label { position:absolute; left:78px; top:14px; max-width:1320px; min-height:34px; color:#f8fafc; font-size:26px; line-height:34px; font-weight:700; letter-spacing:.01em; }
+    .access-label { position:absolute; right:78px; top:14px; max-width:480px; padding:6px 13px; border-radius:9px; background:#f6c85f; color:#152c33; font-size:20px; line-height:26px; font-weight:750; text-align:center; }
+    .caption-box { position:absolute; left:210px; right:210px; bottom:20px; height:100px; padding:13px 24px; display:flex; flex-direction:column; justify-content:center; background:rgba(5,35,41,.96); border-left:6px solid #ed8b46; border-radius:10px; box-shadow:0 12px 35px rgba(0,0,0,.24); opacity:0; }
+    .caption-title { color:#83d7d3; font-size:15px; line-height:20px; font-weight:800; letter-spacing:.08em; }
+    .caption-words { display:flex; flex-wrap:wrap; gap:2px 7px; align-items:center; color:white; font-size:29px; line-height:38px; font-weight:750; }
+    .word { display:inline-block; padding:0 3px; border-radius:5px; }
+    audio { display:none; }
+  </style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="18.224" data-width="1920" data-height="1080" data-fps="30">
+  <section id="scene-01" class="clip scene" data-start="0.000" data-duration="5.867" data-track-index="1" data-layout-allow-overlap>
+  <div id="scene-01-shot" class="shot-wrap"><img id="scene-01-screen" class="screen desktop-screen" src="assets/screens/scene-01.png" alt="Dari sidebar HRIS buka Dashboard dan Laporan untuk membaca ringkasan operasional." /></div>
+  <div class="route-label">Sidebar HRIS › Dashboard &amp; Laporan</div>
+  <div class="access-label">Akses: hrd.dashboard.view</div>
+  <div id="scene-01-caption" class="caption-box"><span class="caption-title">PANDUAN HRIS</span><span class="caption-words"><span id="scene-01-w0" class="word">Dari</span> <span id="scene-01-w1" class="word">sidebar</span> <span id="scene-01-w2" class="word">HRIS</span> <span id="scene-01-w3" class="word">buka</span> <span id="scene-01-w4" class="word">Dashboard</span> <span id="scene-01-w5" class="word">dan</span> <span id="scene-01-w6" class="word">Laporan</span> <span id="scene-01-w7" class="word">untuk</span> <span id="scene-01-w8" class="word">membaca</span> <span id="scene-01-w9" class="word">ringkasan</span> <span id="scene-01-w10" class="word">operasional.</span></span></div>
+</section><section id="scene-02" class="clip scene" data-start="5.867" data-duration="5.648" data-track-index="1" data-layout-allow-overlap>
+  <div id="scene-02-shot" class="shot-wrap"><img id="scene-02-screen" class="screen desktop-screen" src="assets/screens/scene-02.png" alt="Atur tanggal mulai dan selesai lalu pilih Tampilkan untuk memuat hasil laporan." /></div>
+  <div class="route-label">Dashboard &amp; Laporan › Filter tanggal › Tampilkan</div>
+  <div class="access-label">Akses: State tabel bergantung pada data rentang terpilih</div>
+  <div id="scene-02-caption" class="caption-box"><span class="caption-title">PANDUAN HRIS</span><span class="caption-words"><span id="scene-02-w0" class="word">Atur</span> <span id="scene-02-w1" class="word">tanggal</span> <span id="scene-02-w2" class="word">mulai</span> <span id="scene-02-w3" class="word">dan</span> <span id="scene-02-w4" class="word">selesai</span> <span id="scene-02-w5" class="word">lalu</span> <span id="scene-02-w6" class="word">pilih</span> <span id="scene-02-w7" class="word">Tampilkan</span> <span id="scene-02-w8" class="word">untuk</span> <span id="scene-02-w9" class="word">memuat</span> <span id="scene-02-w10" class="word">hasil</span> <span id="scene-02-w11" class="word">laporan.</span></span></div>
+</section><section id="scene-03" class="clip scene" data-start="11.515" data-duration="6.709" data-track-index="1" data-layout-allow-overlap>
+  <div id="scene-03-shot" class="shot-wrap"><img id="scene-03-screen" class="screen desktop-screen" src="assets/screens/scene-03.png" alt="Periksa periode dan baris hasil, lalu pilih Download Excel bila tersedia." /></div>
+  <div class="route-label">Dashboard &amp; Laporan › Tabel › Download Excel</div>
+  <div class="access-label">Akses: Unduhan mengikuti hasil dan permission akun</div>
+  <div id="scene-03-caption" class="caption-box"><span class="caption-title">PANDUAN HRIS</span><span class="caption-words"><span id="scene-03-w0" class="word">Periksa</span> <span id="scene-03-w1" class="word">periode</span> <span id="scene-03-w2" class="word">dan</span> <span id="scene-03-w3" class="word">baris</span> <span id="scene-03-w4" class="word">hasil,</span> <span id="scene-03-w5" class="word">lalu</span> <span id="scene-03-w6" class="word">pilih</span> <span id="scene-03-w7" class="word">Download</span> <span id="scene-03-w8" class="word">Excel</span> <span id="scene-03-w9" class="word">bila</span> <span id="scene-03-w10" class="word">tersedia.</span></span></div>
+</section>
+  <audio id="voiceover" class="clip" data-start="0" data-duration="17.424" data-track-index="20" data-volume="1" src="assets/voiceover.wav"></audio>
+  <audio id="music" class="clip" data-start="0" data-duration="18.224" data-track-index="21" data-volume="0.14" data-fade-out="0.8" src="assets/music.wav"></audio>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({paused:true});
+  tl.set(".scene", {opacity:0});
+  tl.set("#scene-01", {opacity:1}, 0);
+  tl.fromTo("#scene-01-shot", {scale: 1.025, x: 0, y: 8}, {scale:1, x:0, y:0, duration:2.400, ease:"power1.out"}, 0.000);
+tl.fromTo("#scene-01-caption", {opacity:0, y:14}, {opacity:1, y:0, duration:0.18, ease:"power2.out"}, 0.060);
+tl.to("#scene-01-caption", {opacity:0, duration:0.12, ease:"power1.in"}, 5.747);
+tl.set("#scene-01-w0", {backgroundColor:"#fde047", color:"#102a32"}, 0.100);
+tl.set("#scene-01-w0", {backgroundColor:"transparent", color:"#ffffff"}, 0.434);
+tl.set("#scene-01-w1", {backgroundColor:"#fde047", color:"#102a32"}, 0.434);
+tl.set("#scene-01-w1", {backgroundColor:"transparent", color:"#ffffff"}, 1.020);
+tl.set("#scene-01-w2", {backgroundColor:"#fde047", color:"#102a32"}, 1.020);
+tl.set("#scene-01-w2", {backgroundColor:"transparent", color:"#ffffff"}, 1.354);
+tl.set("#scene-01-w3", {backgroundColor:"#fde047", color:"#102a32"}, 1.354);
+tl.set("#scene-01-w3", {backgroundColor:"transparent", color:"#ffffff"}, 1.689);
+tl.set("#scene-01-w4", {backgroundColor:"#fde047", color:"#102a32"}, 1.689);
+tl.set("#scene-01-w4", {backgroundColor:"transparent", color:"#ffffff"}, 2.441);
+tl.set("#scene-01-w5", {backgroundColor:"#fde047", color:"#102a32"}, 2.441);
+tl.set("#scene-01-w5", {backgroundColor:"transparent", color:"#ffffff"}, 2.692);
+tl.set("#scene-01-w6", {backgroundColor:"#fde047", color:"#102a32"}, 2.692);
+tl.set("#scene-01-w6", {backgroundColor:"transparent", color:"#ffffff"}, 3.278);
+tl.set("#scene-01-w7", {backgroundColor:"#fde047", color:"#102a32"}, 3.278);
+tl.set("#scene-01-w7", {backgroundColor:"transparent", color:"#ffffff"}, 3.696);
+tl.set("#scene-01-w8", {backgroundColor:"#fde047", color:"#102a32"}, 3.696);
+tl.set("#scene-01-w8", {backgroundColor:"transparent", color:"#ffffff"}, 4.281);
+tl.set("#scene-01-w9", {backgroundColor:"#fde047", color:"#102a32"}, 4.281);
+tl.set("#scene-01-w9", {backgroundColor:"transparent", color:"#ffffff"}, 5.034);
+tl.set("#scene-01-w10", {backgroundColor:"#fde047", color:"#102a32"}, 5.034);
+tl.set("#scene-01-w10", {backgroundColor:"transparent", color:"#ffffff"}, 6.037);
+tl.fromTo("#scene-02-shot", {scale: 1.018, x: -14, y: 0}, {scale:1, x:0, y:0, duration:2.400, ease:"power1.out"}, 5.867);
+tl.fromTo("#scene-02-caption", {opacity:0, y:14}, {opacity:1, y:0, duration:0.18, ease:"power2.out"}, 5.947);
+tl.to("#scene-02-caption", {opacity:0, duration:0.12, ease:"power1.in"}, 11.395);
+tl.set("#scene-02-w0", {backgroundColor:"#fde047", color:"#102a32"}, 5.987);
+tl.set("#scene-02-w0", {backgroundColor:"transparent", color:"#ffffff"}, 6.319);
+tl.set("#scene-02-w1", {backgroundColor:"#fde047", color:"#102a32"}, 6.319);
+tl.set("#scene-02-w1", {backgroundColor:"transparent", color:"#ffffff"}, 6.901);
+tl.set("#scene-02-w2", {backgroundColor:"#fde047", color:"#102a32"}, 6.901);
+tl.set("#scene-02-w2", {backgroundColor:"transparent", color:"#ffffff"}, 7.316);
+tl.set("#scene-02-w3", {backgroundColor:"#fde047", color:"#102a32"}, 7.316);
+tl.set("#scene-02-w3", {backgroundColor:"transparent", color:"#ffffff"}, 7.565);
+tl.set("#scene-02-w4", {backgroundColor:"#fde047", color:"#102a32"}, 7.565);
+tl.set("#scene-02-w4", {backgroundColor:"transparent", color:"#ffffff"}, 8.147);
+tl.set("#scene-02-w5", {backgroundColor:"#fde047", color:"#102a32"}, 8.147);
+tl.set("#scene-02-w5", {backgroundColor:"transparent", color:"#ffffff"}, 8.479);
+tl.set("#scene-02-w6", {backgroundColor:"#fde047", color:"#102a32"}, 8.479);
+tl.set("#scene-02-w6", {backgroundColor:"transparent", color:"#ffffff"}, 8.894);
+tl.set("#scene-02-w7", {backgroundColor:"#fde047", color:"#102a32"}, 8.894);
+tl.set("#scene-02-w7", {backgroundColor:"transparent", color:"#ffffff"}, 9.642);
+tl.set("#scene-02-w8", {backgroundColor:"#fde047", color:"#102a32"}, 9.642);
+tl.set("#scene-02-w8", {backgroundColor:"transparent", color:"#ffffff"}, 10.057);
+tl.set("#scene-02-w9", {backgroundColor:"#fde047", color:"#102a32"}, 10.057);
+tl.set("#scene-02-w9", {backgroundColor:"transparent", color:"#ffffff"}, 10.555);
+tl.set("#scene-02-w10", {backgroundColor:"#fde047", color:"#102a32"}, 10.555);
+tl.set("#scene-02-w10", {backgroundColor:"transparent", color:"#ffffff"}, 10.971);
+tl.set("#scene-02-w11", {backgroundColor:"#fde047", color:"#102a32"}, 10.971);
+tl.set("#scene-02-w11", {backgroundColor:"transparent", color:"#ffffff"}, 11.635);
+tl.fromTo("#scene-03-shot", {scale: 1.018, x: 14, y: -4}, {scale:1, x:0, y:0, duration:2.400, ease:"power1.out"}, 11.515);
+tl.fromTo("#scene-03-caption", {opacity:0, y:14}, {opacity:1, y:0, duration:0.18, ease:"power2.out"}, 11.595);
+tl.to("#scene-03-caption", {opacity:0, duration:0.12, ease:"power1.in"}, 18.104);
+tl.set("#scene-03-w0", {backgroundColor:"#fde047", color:"#102a32"}, 11.635);
+tl.set("#scene-03-w0", {backgroundColor:"transparent", color:"#ffffff"}, 12.271);
+tl.set("#scene-03-w1", {backgroundColor:"#fde047", color:"#102a32"}, 12.271);
+tl.set("#scene-03-w1", {backgroundColor:"transparent", color:"#ffffff"}, 12.907);
+tl.set("#scene-03-w2", {backgroundColor:"#fde047", color:"#102a32"}, 12.907);
+tl.set("#scene-03-w2", {backgroundColor:"transparent", color:"#ffffff"}, 13.180);
+tl.set("#scene-03-w3", {backgroundColor:"#fde047", color:"#102a32"}, 13.180);
+tl.set("#scene-03-w3", {backgroundColor:"transparent", color:"#ffffff"}, 13.635);
+tl.set("#scene-03-w4", {backgroundColor:"#fde047", color:"#102a32"}, 13.635);
+tl.set("#scene-03-w4", {backgroundColor:"transparent", color:"#ffffff"}, 14.180);
+tl.set("#scene-03-w5", {backgroundColor:"#fde047", color:"#102a32"}, 14.180);
+tl.set("#scene-03-w5", {backgroundColor:"transparent", color:"#ffffff"}, 14.543);
+tl.set("#scene-03-w6", {backgroundColor:"#fde047", color:"#102a32"}, 14.543);
+tl.set("#scene-03-w6", {backgroundColor:"transparent", color:"#ffffff"}, 14.998);
+tl.set("#scene-03-w7", {backgroundColor:"#fde047", color:"#102a32"}, 14.998);
+tl.set("#scene-03-w7", {backgroundColor:"transparent", color:"#ffffff"}, 15.725);
+tl.set("#scene-03-w8", {backgroundColor:"#fde047", color:"#102a32"}, 15.725);
+tl.set("#scene-03-w8", {backgroundColor:"transparent", color:"#ffffff"}, 16.179);
+tl.set("#scene-03-w9", {backgroundColor:"#fde047", color:"#102a32"}, 16.179);
+tl.set("#scene-03-w9", {backgroundColor:"transparent", color:"#ffffff"}, 16.543);
+tl.set("#scene-03-w10", {backgroundColor:"#fde047", color:"#102a32"}, 16.543);
+tl.set("#scene-03-w10", {backgroundColor:"transparent", color:"#ffffff"}, 17.361);
+  tl.set("#scene-02", {opacity:1}, 5.867);tl.set("#scene-03", {opacity:1}, 11.515);
+  tl.set("#scene-01", {opacity:0}, 5.867);tl.set("#scene-02", {opacity:0}, 11.515);tl.set("#scene-03", {opacity:0}, 18.224);
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

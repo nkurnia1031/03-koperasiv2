@@ -1,99 +1,80 @@
 {
   "guide_id": "hrd-leave",
   "method": "pillow-baked",
-  "annotation_version": "2026-08-16.1",
+  "annotation_version": "2026-12-09.2",
   "source_viewports": {
-    "mobile": "390x844",
-    "desktop": "1440x900"
+    "desktop": "1440x900",
+    "mobile": "390x844"
   },
   "steps": {
     "01-saldo-dan-ajukan": {
-      "target_label": "Saldo cuti dan tombol pengajuan",
-      "instruction": "Periksa saldo cuti, lalu pilih Ajukan Cuti untuk cuti atau Ajukan Izin untuk izin/ketidakhadiran.",
-      "expected": "Anda memilih jenis pengajuan yang sesuai dan dapat melanjutkan ke formulir.",
-      "if_problem": "Jika saldo tidak sesuai atau tombol tidak tersedia, jangan mengirim pengajuan. Hubungi pengelola untuk pemeriksaan data karyawan.",
+      "target_label": "Ajukan Cuti / Izin",
       "variants": {
         "desktop": {
           "file": "01-saldo-dan-ajukan.desktop.png",
           "width": 1440,
           "height": 900,
-          "sha256": "a8f58a49c88c0772d95e691cb90104f5603bad191e0770e89f2bb755ffab8a1d",
-          "source_raw": "01-saldo-dan-ajukan.desktop.raw.png"
+          "sha256": "94ebc0ce01a9e2f57f2be6629d764cf4737b6120d7cb72e73f0fb073f30f2d4a"
         },
         "mobile": {
           "file": "01-saldo-dan-ajukan.mobile.png",
           "width": 390,
           "height": 844,
-          "sha256": "f646a5a897a2e94eeb094d7f233790ce4d32df2cdf8df69d7e0014880808f321",
-          "source_raw": "01-saldo-dan-ajukan.mobile.raw.png"
+          "sha256": "d49875443f989c17fc2a8033adacb76111594829d5eea32f99fa8afc762f4c19"
         }
       }
     },
     "02-jenis-dan-tanggal": {
-      "target_label": "Jenis cuti dan rentang tanggal",
-      "instruction": "Pilih jenis cuti, kemudian isi tanggal mulai dan tanggal selesai.",
-      "expected": "Jenis dan periode pengajuan terisi dengan benar sebelum menulis alasan.",
-      "if_problem": "Pastikan tanggal selesai tidak lebih awal dari tanggal mulai. Bila kuota tidak cukup, jangan memaksa mengirim pengajuan.",
+      "target_label": "Jenis & tanggal",
       "variants": {
         "desktop": {
           "file": "02-jenis-dan-tanggal.desktop.png",
           "width": 1440,
           "height": 900,
-          "sha256": "bbaf7a8ada0ef5f2020f30c6b5db3f1aa3c448a3078f0beb92d43cd9aa582d53",
-          "source_raw": "02-jenis-dan-tanggal.desktop.raw.png"
+          "sha256": "5e5156c86446e9aa41e568ce81d086d090bb787ba5d176ef310417d1bcc9f6bb"
         },
         "mobile": {
           "file": "02-jenis-dan-tanggal.mobile.png",
           "width": 390,
           "height": 844,
-          "sha256": "6ff8ccd29ff7a2fe81d82c0638fa5b2ffff0553d0e67f57f57b0016c4563fafc",
-          "source_raw": "02-jenis-dan-tanggal.mobile.raw.png"
+          "sha256": "5a6806e7b76a0d54e1fb5a446e82a743ada2135981e91f552ee8b0c2aa65f295"
         }
       }
     },
     "03-alasan-lampiran-estimasi": {
-      "target_label": "Alasan, lampiran, estimasi saldo, dan kirim",
-      "instruction": "Tulis alasan yang mudah dipahami, lampirkan dokumen bila diperlukan, baca estimasi saldo, lalu pilih Kirim Pengajuan.",
-      "expected": "Pengajuan masuk ke proses approval Manager dan saldo menjadi reservasi sesuai estimasi.",
-      "if_problem": "Jika lampiran gagal atau estimasi tidak sesuai, periksa format dan ukuran file. Jangan mengirim berulang kali; simpan pesan kesalahan untuk pengelola.",
+      "target_label": "Alasan & lampiran",
       "variants": {
         "desktop": {
           "file": "03-alasan-lampiran-estimasi.desktop.png",
           "width": 1440,
           "height": 900,
-          "sha256": "6313e703ca08db058d05776c9866d854d7b86093b2ed6b830a998b9d1f0cc01c",
-          "source_raw": "02-jenis-dan-tanggal.desktop.raw.png"
+          "sha256": "851aa774a4adedb84cee99b38c22235d12224b0b2f6c0cdd68c890cc106a1132"
         },
         "mobile": {
           "file": "03-alasan-lampiran-estimasi.mobile.png",
           "width": 390,
           "height": 844,
-          "sha256": "414adbca93f0913e7b4751a19bdcf95059ecae4175f1c33e34e86476e821f554",
-          "source_raw": "02-jenis-dan-tanggal.mobile.raw.png"
+          "sha256": "a18980f52e873f19d91dd5f56dd6e6bf0db963110a1ca9b82cec6cd7754f087e"
         }
       }
     },
     "04-riwayat-dan-status": {
-      "target_label": "Riwayat cuti/izin dan status approval",
-      "instruction": "Setelah mengirim, pantau Riwayat Cuti dan Riwayat Izin. Status approved, submitted, atau in_progress menunjukkan tahap proses.",
-      "expected": "Riwayat menampilkan jenis, tanggal, jumlah hari/waktu, status, dan aksi yang tersedia.",
-      "if_problem": "Jika status masih menunggu, tunggu proses approval Manager. Batalkan hanya pengajuan yang memang masih dapat dibatalkan dan jangan membuat pengajuan duplikat.",
+      "target_label": "Riwayat pengajuan",
       "variants": {
         "desktop": {
           "file": "04-riwayat-dan-status.desktop.png",
           "width": 1440,
           "height": 900,
-          "sha256": "641b4fc3355eedaabf69b2ebc9cf93eef7c18a3d335b8f9a39af7c57d6f1ae8c",
-          "source_raw": "04-riwayat-pengajuan.desktop.raw.png"
+          "sha256": "037861631e60533c9914deb894f75031260d002397e373b47c5034a4153c476c"
         },
         "mobile": {
           "file": "04-riwayat-dan-status.mobile.png",
           "width": 390,
           "height": 844,
-          "sha256": "2a0b4e2be7d5f8200cc32724ca9375c7fe8812fda9e005865c19e86ecc96e575",
-          "source_raw": "04-riwayat-pengajuan.mobile.raw.png"
+          "sha256": "96d579fe111b05c6c3231ae12db601d5f9c1cb63dea8be6f4ed76b98e0038f77"
         }
-      }
+      },
+      "source_note": "Mobile shows the Cuti/Izin responsive table; some columns require horizontal scrolling."
     }
   }
 }

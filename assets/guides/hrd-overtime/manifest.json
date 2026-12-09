@@ -1,99 +1,80 @@
 {
   "guide_id": "hrd-overtime",
   "method": "pillow-baked",
-  "annotation_version": "2026-08-16.1",
+  "annotation_version": "2026-12-09.2",
   "source_viewports": {
-    "mobile": "390x844",
-    "desktop": "1440x900"
+    "desktop": "1440x900",
+    "mobile": "390x844"
   },
   "steps": {
     "01-perintah-dan-ajukan-lembur": {
-      "target_label": "Tombol Ajukan Lembur",
-      "instruction": "Buka halaman Lembur lalu pilih Ajukan Lembur.",
-      "expected": "Form pengajuan lembur terbuka.",
-      "if_problem": "Jika tombol tidak ada, pastikan Anda masuk sebagai karyawan dan hubungi pengelola untuk perintah lembur resmi.",
+      "target_label": "Ajukan Lembur",
       "variants": {
         "desktop": {
           "file": "01-perintah-dan-ajukan-lembur.desktop.png",
           "width": 1440,
           "height": 900,
-          "sha256": "4dd8d55ebe3ba5d8bb4603b084894a66807bb039e812e65d71df462047a55def",
-          "source_raw": "01-perintah-dan-ajukan-lembur.desktop.raw.png"
+          "sha256": "90f9d4f724c0fdbd4e9576acd60f9a34279918c5e8bbdf2fc7362c2d8503ac55"
         },
         "mobile": {
           "file": "01-perintah-dan-ajukan-lembur.mobile.png",
           "width": 390,
           "height": 844,
-          "sha256": "9be89e8478a379bca053a6a3b494aa8b11fbcd69994ce8e1949178bc8e559ccd",
-          "source_raw": "01-perintah-dan-ajukan-lembur.mobile.raw.png"
+          "sha256": "6cfdbfb5d5ea3d21f09345cddfa05ba4cd4f95125d045a7ac0aaf7763cbd4003"
         }
       }
     },
     "02-pilih-perintah-dan-jadwal": {
-      "target_label": "Perintah lembur, tanggal kerja, dan waktu rencana",
-      "instruction": "Pilih perintah lembur resmi, tanggal kerja, lalu isi waktu mulai dan selesai.",
-      "expected": "Kolom wajib siap diisi dan bukti absensi pada tanggal tersebut dapat diperiksa.",
-      "if_problem": "Jika tidak ada perintah yang dapat dipilih, jangan mengirim formulir dan hubungi pengelola.",
+      "target_label": "Tanggal & jam",
       "variants": {
         "desktop": {
           "file": "02-pilih-perintah-dan-jadwal.desktop.png",
           "width": 1440,
           "height": 900,
-          "sha256": "5ab46d793c34249dc4bc2c5cbcf27d1312a79b3d5e52c84db11e5a2830aa1928",
-          "source_raw": "02-pilih-perintah-dan-jadwal.desktop.raw.png"
+          "sha256": "6b773f6a58941362cce0d52893fe7cd78a55bafde4f596b993de1e83aee079d1"
         },
         "mobile": {
           "file": "02-pilih-perintah-dan-jadwal.mobile.png",
           "width": 390,
           "height": 844,
-          "sha256": "9b663442285e8cb285b8f7bbf0ae2f79c5354831248fb2c7e6219b16dd8601a1",
-          "source_raw": "02-pilih-perintah-dan-jadwal.mobile.raw.png"
+          "sha256": "c3fadec27c68fe834ae6162046a8c7c73ac1b6fadf2c38fecb4ece323ac46e91"
         }
       }
     },
     "03-lengkapi-uraian-dan-alasan": {
-      "target_label": "Jenis pekerjaan, alasan, dan catatan bukti",
-      "instruction": "Jelaskan pekerjaan lembur, alasan pengajuan, dan catatan bukti atau pengawas bila ada.",
-      "expected": "Isi pengajuan terlihat jelas sebelum dikirim.",
-      "if_problem": "Jika tanggal atau bukti absensi belum sesuai, kembali ke kolom jadwal dan periksa sebelum melanjutkan.",
+      "target_label": "Pekerjaan & alasan",
       "variants": {
         "desktop": {
           "file": "03-lengkapi-uraian-dan-alasan.desktop.png",
           "width": 1440,
           "height": 900,
-          "sha256": "1d6096f9126cb32190268956634949b074349d018f9334550b747239288bf79d",
-          "source_raw": "03-lengkapi-uraian-dan-alasan.desktop.raw.png"
+          "sha256": "5f5123c80c9bae5ca67bba413344b526cb1d4b32c112f52dc2ae5ea12c5eb562"
         },
         "mobile": {
           "file": "03-lengkapi-uraian-dan-alasan.mobile.png",
           "width": 390,
           "height": 844,
-          "sha256": "5bfec1d0bb1cad17baadcc87381eb4e2f1801bb7c2540ef3fd69dff96eab8646",
-          "source_raw": "03-lengkapi-uraian-dan-alasan.mobile.raw.png"
+          "sha256": "575497407c17de0c55b14e3d84c80d2a588db53a10e72753756f70c82863fc71"
         }
       }
     },
     "04-kirim-dan-pantau-status": {
-      "target_label": "Kirim pengajuan dan pantau Riwayat Pengajuan",
-      "instruction": "Setelah semua data benar, kirim pengajuan. Pantau hasilnya pada Riwayat Pengajuan.",
-      "expected": "Pengajuan tersimpan dan statusnya terlihat pada riwayat setelah diproses.",
-      "if_problem": "Jika pengajuan ditolak atau belum berubah status, baca pesan pada halaman dan hubungi pengelola; jangan mengirim berulang kali.",
+      "target_label": "Riwayat pengajuan",
       "variants": {
         "desktop": {
           "file": "04-kirim-dan-pantau-status.desktop.png",
           "width": 1440,
           "height": 900,
-          "sha256": "7a3c60c65468015a027bb456dbbc419352e77e21848e59e9175fc63e5676b14d",
-          "source_raw": "04-kirim-dan-pantau-status.desktop.raw.png"
+          "sha256": "a54eac5cf1ce153b0ab6f84f45e7b91117aba342df5f03b93d24c391977b2b09"
         },
         "mobile": {
           "file": "04-kirim-dan-pantau-status.mobile.png",
           "width": 390,
           "height": 844,
-          "sha256": "de09acb17cfc12f29a59b5a84aee17af475dd8968b91f856a0b3bc46be4c1805",
-          "source_raw": "04-kirim-dan-pantau-status.mobile.raw.png"
+          "sha256": "bcb68aac5a128405f8dff94017c93feb566bd957261e389f66547bb2941c5e0d"
         }
-      }
+      },
+      "source_note": "Capture shows a synthetic request already in the table. The guide does not submit a new request."
     }
   }
 }

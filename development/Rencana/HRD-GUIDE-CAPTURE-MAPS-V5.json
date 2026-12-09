@@ -1,0 +1,1913 @@
+{
+  "title": "HRIS screenshot capture maps V5",
+  "annotation_version": "2026-12-09.3",
+  "viewports": {
+    "desktop": {
+      "width": 1440,
+      "height": 900
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  "guides": [
+    {
+      "guide_id": "hrd-dashboard",
+      "annotation_version": "2026-12-09.4",
+      "steps": {
+        "01-buka-hris": {
+          "id": "01-buka-hris",
+          "target_label": "Workspace HRIS",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Dashboard/desktop.png",
+              "target": [
+                0.11,
+                0.14,
+                0.84,
+                0.16
+              ],
+              "label_position": [
+                0.44,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Dashboard/mobile.png",
+              "target": [
+                0.08,
+                0.12,
+                0.84,
+                0.34
+              ],
+              "label_position": [
+                0.1,
+                0.05
+              ]
+            }
+          }
+        },
+        "02-berpindah-workspace": {
+          "id": "02-berpindah-workspace",
+          "target_label": "Kelola Koperasi",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Dashboard/desktop.png",
+              "target": [
+                0.77,
+                0.2,
+                0.16,
+                0.07
+              ],
+              "label_position": [
+                0.56,
+                0.17
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Dashboard/mobile.png",
+              "target": [
+                0.1,
+                0.39,
+                0.73,
+                0.07
+              ],
+              "label_position": [
+                0.11,
+                0.31
+              ]
+            }
+          }
+        },
+        "03-pilih-modul": {
+          "id": "03-pilih-modul",
+          "target_label": "Modul kerja",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Dashboard/desktop.png",
+              "target": [
+                0.11,
+                0.32,
+                0.84,
+                0.58
+              ],
+              "label_position": [
+                0.44,
+                0.28
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Dashboard/mobile.png",
+              "target": [
+                0.08,
+                0.55,
+                0.84,
+                0.22
+              ],
+              "label_position": [
+                0.12,
+                0.5
+              ]
+            }
+          }
+        },
+        "04-panduan": {
+          "id": "04-panduan",
+          "target_label": "Cari atau pilih panduan",
+          "source_note": "Indeks Panduan Penggunaan saat ini menampilkan 19 panduan; detail dibuka melalui tombol Buka panduan pada kartu.",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Guide/desktop.png",
+              "target": [
+                0.22,
+                0.72,
+                0.23,
+                0.18
+              ],
+              "label_position": [
+                0.56,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Guide/mobile.png",
+              "target": [
+                0.07,
+                0.66,
+                0.86,
+                0.2
+              ],
+              "label_position": [
+                0.08,
+                0.05
+              ],
+              "target_label": "Cari atau filter panduan"
+            }
+          }
+        }
+      }
+    },
+    {
+      "guide_id": "hrd-employee-create",
+      "annotation_version": "2026-12-09.2",
+      "steps": {
+        "01-daftar-karyawan": {
+          "id": "01-daftar-karyawan",
+          "target_label": "Tambah Karyawan",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Karyawan/desktop.png",
+              "target": [
+                0.79,
+                0.19,
+                0.17,
+                0.06
+              ],
+              "label_position": [
+                0.58,
+                0.15
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Karyawan/mobile.png",
+              "target": [
+                0.08,
+                0.31,
+                0.62,
+                0.06
+              ],
+              "label_position": [
+                0.18,
+                0.24
+              ]
+            }
+          }
+        },
+        "02-sumber-akun-dan-identitas": {
+          "id": "02-sumber-akun-dan-identitas",
+          "target_label": "Sumber akun & identitas",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-employee-create/02-add-form-top.desktop.png",
+              "target": [
+                0.11,
+                0.14,
+                0.76,
+                0.44
+              ],
+              "label_position": [
+                0.52,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-employee-create/02-add-form-top.mobile.png",
+              "target": [
+                0.06,
+                0.12,
+                0.85,
+                0.52
+              ],
+              "label_position": [
+                0.11,
+                0.06
+              ]
+            }
+          }
+        },
+        "03-data-kerja-organisasi-dan-gaji": {
+          "id": "03-data-kerja-organisasi-dan-gaji",
+          "target_label": "Organisasi & jadwal",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-employee-create/03-form-work-organization.desktop.png",
+              "target": [
+                0.11,
+                0.43,
+                0.76,
+                0.34
+              ],
+              "label_position": [
+                0.54,
+                0.37
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-employee-create/03-form-work-organization.mobile.png",
+              "target": [
+                0.06,
+                0.28,
+                0.85,
+                0.5
+              ],
+              "label_position": [
+                0.12,
+                0.22
+              ]
+            }
+          }
+        },
+        "04-simpan-karyawan": {
+          "id": "04-simpan-karyawan",
+          "target_label": "Simpan Karyawan",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-employee-create/04-form-save.desktop.png",
+              "target": [
+                0.75,
+                0.9,
+                0.16,
+                0.06
+              ],
+              "label_position": [
+                0.56,
+                0.83
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-employee-create/04-form-organization-save.mobile.png",
+              "target": [
+                0.5,
+                0.9,
+                0.45,
+                0.07
+              ],
+              "label_position": [
+                0.08,
+                0.84
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "guide_id": "hrd-login-as",
+      "annotation_version": "2026-12-09.2",
+      "steps": {
+        "01-cari-karyawan-tabel": {
+          "id": "01-cari-karyawan-tabel",
+          "target_label": "Aksi pada baris",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-login-as-action.desktop.png",
+              "target": [
+                0.77,
+                0.52,
+                0.16,
+                0.34
+              ],
+              "label_position": [
+                0.54,
+                0.45
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-login-as-action.mobile.png",
+              "target": [
+                0.28,
+                0.52,
+                0.5,
+                0.38
+              ],
+              "label_position": [
+                0.07,
+                0.45
+              ]
+            }
+          }
+        },
+        "02-banner-mode-uji-coba": {
+          "id": "02-banner-mode-uji-coba",
+          "target_label": "Mode uji coba",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-login-as/02-impersonation-banner.desktop.png",
+              "target": [
+                0.19,
+                0.08,
+                0.8,
+                0.07
+              ],
+              "label_position": [
+                0.55,
+                0.16
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-login-as/02-impersonation-banner.mobile.png",
+              "target": [
+                0.02,
+                0.08,
+                0.96,
+                0.14
+              ],
+              "label_position": [
+                0.08,
+                0.03
+              ]
+            }
+          }
+        },
+        "03-kembali-ke-admin": {
+          "id": "03-kembali-ke-admin",
+          "target_label": "Kembali ke Admin",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-login-as/03-return-admin.desktop.png",
+              "target": [
+                0.8,
+                0.09,
+                0.14,
+                0.05
+              ],
+              "label_position": [
+                0.56,
+                0.13
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-login-as/03-return-admin.mobile.png",
+              "target": [
+                0.03,
+                0.08,
+                0.46,
+                0.06
+              ],
+              "label_position": [
+                0.5,
+                0.04
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "guide_id": "hrd-leave",
+      "annotation_version": "2026-12-09.2",
+      "steps": {
+        "01-saldo-dan-ajukan": {
+          "id": "01-saldo-dan-ajukan",
+          "target_label": "Ajukan Cuti / Izin",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/employee/HRD-Leave/desktop.png",
+              "target": [
+                0.22,
+                0.2,
+                0.74,
+                0.2
+              ],
+              "label_position": [
+                0.49,
+                0.14
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/employee/HRD-Leave/mobile.png",
+              "target": [
+                0.08,
+                0.4,
+                0.84,
+                0.3
+              ],
+              "label_position": [
+                0.12,
+                0.33
+              ]
+            }
+          }
+        },
+        "02-jenis-dan-tanggal": {
+          "id": "02-jenis-dan-tanggal",
+          "target_label": "Jenis & tanggal",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-leave-step-form.desktop.png",
+              "target": [
+                0.33,
+                0.14,
+                0.34,
+                0.22
+              ],
+              "label_position": [
+                0.51,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-leave-step-form.mobile.png",
+              "target": [
+                0.06,
+                0.14,
+                0.84,
+                0.29
+              ],
+              "label_position": [
+                0.16,
+                0.06
+              ]
+            }
+          }
+        },
+        "03-alasan-lampiran-estimasi": {
+          "id": "03-alasan-lampiran-estimasi",
+          "target_label": "Alasan & lampiran",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-leave-step-form.desktop.png",
+              "target": [
+                0.33,
+                0.36,
+                0.34,
+                0.27
+              ],
+              "label_position": [
+                0.52,
+                0.31
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-leave-step-form.mobile.png",
+              "target": [
+                0.06,
+                0.41,
+                0.84,
+                0.33
+              ],
+              "label_position": [
+                0.16,
+                0.35
+              ]
+            }
+          }
+        },
+        "04-riwayat-dan-status": {
+          "id": "04-riwayat-dan-status",
+          "target_label": "Riwayat pengajuan",
+          "source_note": "Mobile shows the Cuti/Izin responsive table; some columns require horizontal scrolling.",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/employee/HRD-Leave/desktop.png",
+              "target": [
+                0.22,
+                0.52,
+                0.74,
+                0.32
+              ],
+              "label_position": [
+                0.5,
+                0.45
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-leave-history.mobile.png",
+              "target": [
+                0.1,
+                0.09,
+                0.8,
+                0.38
+              ],
+              "label_position": [
+                0.16,
+                0.02
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "guide_id": "hrd-overtime",
+      "annotation_version": "2026-12-09.2",
+      "steps": {
+        "01-perintah-dan-ajukan-lembur": {
+          "id": "01-perintah-dan-ajukan-lembur",
+          "target_label": "Ajukan Lembur",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/employee/HRD-Overtime/desktop.png",
+              "target": [
+                0.22,
+                0.24,
+                0.48,
+                0.18
+              ],
+              "label_position": [
+                0.48,
+                0.17
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/employee/HRD-Overtime/mobile.png",
+              "target": [
+                0.08,
+                0.43,
+                0.82,
+                0.23
+              ],
+              "label_position": [
+                0.11,
+                0.35
+              ]
+            }
+          }
+        },
+        "02-pilih-perintah-dan-jadwal": {
+          "id": "02-pilih-perintah-dan-jadwal",
+          "target_label": "Tanggal & jam",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-overtime-form.desktop.png",
+              "target": [
+                0.33,
+                0.2,
+                0.34,
+                0.29
+              ],
+              "label_position": [
+                0.52,
+                0.13
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-overtime-form.mobile.png",
+              "target": [
+                0.06,
+                0.2,
+                0.85,
+                0.4
+              ],
+              "label_position": [
+                0.13,
+                0.13
+              ]
+            }
+          }
+        },
+        "03-lengkapi-uraian-dan-alasan": {
+          "id": "03-lengkapi-uraian-dan-alasan",
+          "target_label": "Pekerjaan & alasan",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-overtime-form.desktop.png",
+              "target": [
+                0.33,
+                0.51,
+                0.34,
+                0.27
+              ],
+              "label_position": [
+                0.52,
+                0.44
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-overtime-form-lower.mobile.png",
+              "target": [
+                0.06,
+                0.48,
+                0.85,
+                0.4
+              ],
+              "label_position": [
+                0.13,
+                0.39
+              ]
+            }
+          }
+        },
+        "04-kirim-dan-pantau-status": {
+          "id": "04-kirim-dan-pantau-status",
+          "target_label": "Riwayat pengajuan",
+          "source_note": "Capture shows a synthetic request already in the table. The guide does not submit a new request.",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/employee/HRD-Overtime/desktop.png",
+              "target": [
+                0.22,
+                0.45,
+                0.74,
+                0.34
+              ],
+              "label_position": [
+                0.5,
+                0.39
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-overtime-history.mobile.png",
+              "target": [
+                0.08,
+                0.39,
+                0.84,
+                0.4
+              ],
+              "label_position": [
+                0.1,
+                0.31
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "guide_id": "hrd-business-trip",
+      "annotation_version": "2026-12-09.2",
+      "steps": {
+        "01-ajukan-dinas": {
+          "id": "01-ajukan-dinas",
+          "target_label": "Ajukan perjalanan",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/employee/HRD-BusinessTrip/desktop.png",
+              "target": [
+                0.22,
+                0.28,
+                0.36,
+                0.08
+              ],
+              "label_position": [
+                0.43,
+                0.22
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/employee/HRD-BusinessTrip/mobile.png",
+              "target": [
+                0.73,
+                0.25,
+                0.27,
+                0.07
+              ],
+              "label_position": [
+                0.1,
+                0.18
+              ]
+            }
+          }
+        },
+        "02-formulir-tugas-dan-tujuan": {
+          "id": "02-formulir-tugas-dan-tujuan",
+          "target_label": "Nama & tanggal",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-trip-form-top.desktop.png",
+              "target": [
+                0.11,
+                0.2,
+                0.77,
+                0.18
+              ],
+              "label_position": [
+                0.5,
+                0.14
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-trip-form-top.mobile.png",
+              "target": [
+                0.06,
+                0.12,
+                0.84,
+                0.4
+              ],
+              "label_position": [
+                0.14,
+                0.06
+              ]
+            }
+          }
+        },
+        "03-transportasi-hotel-dokumen": {
+          "id": "03-transportasi-hotel-dokumen",
+          "target_label": "Tujuan & transport",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-trip-form-bottom.desktop.png",
+              "target": [
+                0.11,
+                0.18,
+                0.77,
+                0.58
+              ],
+              "label_position": [
+                0.52,
+                0.12
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-trip-form-bottom.mobile.png",
+              "target": [
+                0.06,
+                0.12,
+                0.84,
+                0.7
+              ],
+              "label_position": [
+                0.14,
+                0.05
+              ]
+            }
+          }
+        },
+        "04-riwayat-dan-cetak-sppd": {
+          "id": "04-riwayat-dan-cetak-sppd",
+          "target_label": "Riwayat & aksi baris",
+          "source_note": "On mobile, the table scrolls horizontally; SPPD is a visible row action on desktop.",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/employee/HRD-BusinessTrip/desktop.png",
+              "target": [
+                0.22,
+                0.64,
+                0.74,
+                0.27
+              ],
+              "label_position": [
+                0.48,
+                0.58
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-trip-history.mobile.png",
+              "target": [
+                0.1,
+                0.25,
+                0.8,
+                0.4
+              ],
+              "label_position": [
+                0.14,
+                0.18
+              ]
+            }
+          }
+        },
+        "05-klaim-settlement-biaya": {
+          "id": "05-klaim-settlement-biaya",
+          "target_label": "Tab Klaim Reimburse",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-trip-claim-tab.desktop.png",
+              "target": [
+                0.22,
+                0.55,
+                0.74,
+                0.34
+              ],
+              "label_position": [
+                0.46,
+                0.47
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-trip-claim-tab.mobile.png",
+              "target": [
+                0.02,
+                0.41,
+                0.96,
+                0.44
+              ],
+              "label_position": [
+                0.1,
+                0.34
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "guide_id": "hrd-payroll-workflow",
+      "annotation_version": "2026-12-09.5",
+      "steps": {
+        "01-buat-periode-dan-hitung-draft": {
+          "id": "01-buat-periode-dan-hitung-draft",
+          "target_label": "Halaman Payroll",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Payroll/desktop.png",
+              "target": [
+                0.22,
+                0.13,
+                0.4,
+                0.08
+              ],
+              "label_position": [
+                0.55,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Payroll/mobile.png",
+              "target": [
+                0.08,
+                0.12,
+                0.55,
+                0.08
+              ],
+              "label_position": [
+                0.52,
+                0.08
+              ]
+            }
+          }
+        },
+        "02-tinjau-hasil-review": {
+          "id": "02-tinjau-hasil-review",
+          "target_label": "Review Payroll",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Payroll-Review/desktop.png",
+              "target": [
+                0.22,
+                0.14,
+                0.62,
+                0.08
+              ],
+              "label_position": [
+                0.55,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Payroll-Review/mobile.png",
+              "target": [
+                0.08,
+                0.12,
+                0.84,
+                0.08
+              ],
+              "label_position": [
+                0.52,
+                0.08
+              ]
+            }
+          }
+        },
+        "03-ajukan-dan-putuskan": {
+          "id": "03-ajukan-dan-putuskan",
+          "target_label": "Inbox Approval",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Approval/desktop.png",
+              "target": [
+                0.22,
+                0.13,
+                0.55,
+                0.08
+              ],
+              "label_position": [
+                0.55,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Approval/mobile.png",
+              "target": [
+                0.08,
+                0.12,
+                0.84,
+                0.08
+              ],
+              "label_position": [
+                0.52,
+                0.08
+              ]
+            }
+          }
+        },
+        "04-gate-kesiapan-produksi": {
+          "id": "04-gate-kesiapan-produksi",
+          "target_label": "Gate Produksi",
+          "source_note": "Local synthetic staging only. The production gate is not active and the video must never imply activation.",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Payroll-Release-Gate/desktop.png",
+              "target": [
+                0.22,
+                0.13,
+                0.55,
+                0.08
+              ],
+              "label_position": [
+                0.55,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Payroll-Release-Gate/mobile.png",
+              "target": [
+                0.08,
+                0.12,
+                0.84,
+                0.08
+              ],
+              "label_position": [
+                0.52,
+                0.08
+              ]
+            }
+          }
+        },
+        "05-pembayaran-manual": {
+          "id": "05-pembayaran-manual",
+          "target_label": "Pembayaran Payroll",
+          "source_note": "Synthetic staging has no finalized payroll for payment. The screenshot documents the real empty state.",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Payroll-Payments/desktop.png",
+              "target": [
+                0.22,
+                0.13,
+                0.55,
+                0.08
+              ],
+              "label_position": [
+                0.55,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Payroll-Payments/mobile.png",
+              "target": [
+                0.08,
+                0.12,
+                0.84,
+                0.08
+              ],
+              "label_position": [
+                0.52,
+                0.08
+              ]
+            }
+          }
+        },
+        "06-slip-gaji-saya": {
+          "id": "06-slip-gaji-saya",
+          "target_label": "Slip Gaji Saya",
+          "source_note": "Current local synthetic staging UI; no finalized payroll, so the real empty state is shown.",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Payroll-My-Slips/desktop.png",
+              "target": [
+                0.1,
+                0.13,
+                0.5,
+                0.08
+              ],
+              "label_position": [
+                0.55,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Payroll-My-Slips/mobile.png",
+              "target": [
+                0.08,
+                0.12,
+                0.65,
+                0.08
+              ],
+              "label_position": [
+                0.52,
+                0.08
+              ]
+            }
+          }
+        },
+        "07-aturan-pph21": {
+          "id": "07-aturan-pph21",
+          "target_label": "Aturan PPh21",
+          "source_note": "Current local synthetic staging UI; the screenshot displays draft fields only and no rule is saved.",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Payroll-Tax-Rules/desktop.png",
+              "target": [
+                0.23,
+                0.16,
+                0.4,
+                0.08
+              ],
+              "label_position": [
+                0.55,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Payroll-Tax-Rules/mobile.png",
+              "target": [
+                0.08,
+                0.12,
+                0.84,
+                0.1
+              ],
+              "label_position": [
+                0.52,
+                0.08
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "guide_id": "hrd-payroll-calendar",
+      "annotation_version": "2026-12-09.2",
+      "steps": {
+        "01-buka-kalender-payroll": {
+          "id": "01-buka-kalender-payroll",
+          "target_label": "Buka Kalender Payroll",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Payroll-Calendar/desktop.png",
+              "target": [
+                0.22,
+                0.14,
+                0.74,
+                0.16
+              ],
+              "label_position": [
+                0.5,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Payroll-Calendar/mobile.png",
+              "target": [
+                0.08,
+                0.12,
+                0.9,
+                0.18
+              ],
+              "label_position": [
+                0.12,
+                0.05
+              ]
+            }
+          }
+        },
+        "02-ambil-pembaruan": {
+          "id": "02-ambil-pembaruan",
+          "target_label": "Ambil Pembaruan",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Payroll-Calendar/desktop.png",
+              "target": [
+                0.22,
+                0.14,
+                0.2,
+                0.06
+              ],
+              "label_position": [
+                0.45,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Payroll-Calendar/mobile.png",
+              "target": [
+                0.08,
+                0.2,
+                0.45,
+                0.07
+              ],
+              "label_position": [
+                0.1,
+                0.12
+              ]
+            }
+          }
+        },
+        "03-periksa-hasil": {
+          "id": "03-periksa-hasil",
+          "target_label": "Daftar hari libur",
+          "source_note": "No calendar rows exist in the synthetic stage; the real empty-state instruction is visible.",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Payroll-Calendar/desktop.png",
+              "target": [
+                0.22,
+                0.4,
+                0.74,
+                0.38
+              ],
+              "label_position": [
+                0.5,
+                0.35
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Payroll-Calendar/mobile.png",
+              "target": [
+                0.08,
+                0.48,
+                0.9,
+                0.38
+              ],
+              "label_position": [
+                0.12,
+                0.42
+              ]
+            }
+          }
+        },
+        "04-tambah-atau-ubah-tanggal": {
+          "id": "04-tambah-atau-ubah-tanggal",
+          "target_label": "Form perubahan tanggal",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-payroll-calendar-form.desktop.png",
+              "target": [
+                0.22,
+                0.15,
+                0.6,
+                0.68
+              ],
+              "label_position": [
+                0.48,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-payroll-calendar-form.mobile.png",
+              "target": [
+                0.06,
+                0.12,
+                0.87,
+                0.73
+              ],
+              "label_position": [
+                0.12,
+                0.06
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "guide_id": "hrd-business-trip-reimburse",
+      "annotation_version": "2026-12-09.2",
+      "steps": {
+        "01-temukan-menu-pembayaran": {
+          "id": "01-temukan-menu-pembayaran",
+          "target_label": "Buka dari menu",
+          "source_note": "The menu requires hrd.trip.reimbursement.view. Desktop sidebar scroll and mobile Menu/Buka semua menu were captured from staging.",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/admin/reimbursements-sidebar-desktop.png",
+              "target": [
+                0.01,
+                0.54,
+                0.18,
+                0.05
+              ],
+              "label_position": [
+                0.21,
+                0.5
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/auditor/reimbursements-mobile-menu-open.png",
+              "target": [
+                0.03,
+                0.86,
+                0.72,
+                0.06
+              ],
+              "label_position": [
+                0.08,
+                0.79
+              ]
+            }
+          }
+        },
+        "02-buka-daftar-pembayaran": {
+          "id": "02-buka-daftar-pembayaran",
+          "target_label": "Daftar pembayaran",
+          "source_note": "The synthetic stage contains no verified reimbursement rows; the current empty state is shown.",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/admin/reimbursements-desktop.png",
+              "target": [
+                0.22,
+                0.33,
+                0.74,
+                0.4
+              ],
+              "label_position": [
+                0.5,
+                0.26
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/admin/reimbursements-mobile.png",
+              "target": [
+                0.08,
+                0.38,
+                0.84,
+                0.4
+              ],
+              "label_position": [
+                0.12,
+                0.31
+              ]
+            }
+          }
+        },
+        "03-periksa-akses-baca": {
+          "id": "03-periksa-akses-baca",
+          "target_label": "Ketua / Auditor baca",
+          "source_note": "Ketua and Auditor default to read-only under hrd.trip.reimbursement.view.",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/auditor/reimbursements-desktop.png",
+              "target": [
+                0.22,
+                0.25,
+                0.74,
+                0.45
+              ],
+              "label_position": [
+                0.5,
+                0.19
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/auditor/reimbursements-mobile.png",
+              "target": [
+                0.08,
+                0.33,
+                0.84,
+                0.44
+              ],
+              "label_position": [
+                0.12,
+                0.27
+              ]
+            }
+          }
+        },
+        "04-akses-catatan-pembayaran": {
+          "id": "04-akses-catatan-pembayaran",
+          "target_label": "Hak bayar terpisah",
+          "source_note": "Bendahara has the default .pay grant; the empty fixture has no Catat pembayaran action to display. Admin access depends on its explicit grant, and payroll_admin does not inherit it by name.",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/bendahara/reimbursements-desktop.png",
+              "target": [
+                0.22,
+                0.25,
+                0.74,
+                0.45
+              ],
+              "label_position": [
+                0.5,
+                0.19
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/bendahara/reimbursements-mobile.png",
+              "target": [
+                0.08,
+                0.33,
+                0.84,
+                0.44
+              ],
+              "label_position": [
+                0.12,
+                0.27
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "guide_id": "hrd-master-data",
+      "annotation_version": "2026-12-09.3",
+      "steps": {
+        "01-organisasi": {
+          "id": "01-organisasi",
+          "target_label": "Struktur Organisasi",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Organisasi/desktop.png",
+              "target": [
+                0.12,
+                0.2,
+                0.82,
+                0.62
+              ],
+              "label_position": [
+                0.56,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Organisasi/mobile.png",
+              "target": [
+                0.06,
+                0.2,
+                0.88,
+                0.48
+              ],
+              "label_position": [
+                0.1,
+                0.06
+              ]
+            }
+          }
+        },
+        "02-data-karyawan": {
+          "id": "02-data-karyawan",
+          "target_label": "Daftar Karyawan",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Karyawan/desktop.png",
+              "target": [
+                0.12,
+                0.3,
+                0.82,
+                0.55
+              ],
+              "label_position": [
+                0.56,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Karyawan/mobile.png",
+              "target": [
+                0.06,
+                0.3,
+                0.88,
+                0.37
+              ],
+              "label_position": [
+                0.1,
+                0.06
+              ]
+            }
+          }
+        },
+        "03-komponen-gaji": {
+          "id": "03-komponen-gaji",
+          "target_label": "Komponen Gaji",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Karyawan-Komponen-Gaji/desktop.png",
+              "target": [
+                0.12,
+                0.22,
+                0.82,
+                0.64
+              ],
+              "label_position": [
+                0.56,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Karyawan-Komponen-Gaji/mobile.png",
+              "target": [
+                0.05,
+                0.22,
+                0.9,
+                0.48
+              ],
+              "label_position": [
+                0.1,
+                0.06
+              ]
+            }
+          }
+        },
+        "04-dokumen-karyawan": {
+          "id": "04-dokumen-karyawan",
+          "target_label": "Dokumen Karyawan",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-ESS-Documents-Admin/desktop.png",
+              "target": [
+                0.12,
+                0.23,
+                0.82,
+                0.56
+              ],
+              "label_position": [
+                0.56,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-ESS-Documents-Admin/mobile.png",
+              "target": [
+                0.06,
+                0.22,
+                0.88,
+                0.5
+              ],
+              "label_position": [
+                0.1,
+                0.06
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "guide_id": "hrd-ess",
+      "annotation_version": "2026-12-09.3",
+      "steps": {
+        "01-beranda-saya": {
+          "id": "01-beranda-saya",
+          "target_label": "Beranda Saya",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-ESS/desktop.png",
+              "target": [
+                0.12,
+                0.23,
+                0.82,
+                0.56
+              ],
+              "label_position": [
+                0.56,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-ESS/mobile.png",
+              "target": [
+                0.06,
+                0.23,
+                0.88,
+                0.42
+              ],
+              "label_position": [
+                0.1,
+                0.06
+              ]
+            }
+          },
+          "source_note": "Sesi employee UAT-EMPLOYEE dengan profil sintetis aktif; dibuka melalui menu Beranda Saya."
+        },
+        "02-profil-saya": {
+          "id": "02-profil-saya",
+          "target_label": "Profil Saya",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-ESS-Profile/desktop.png",
+              "target": [
+                0.12,
+                0.22,
+                0.82,
+                0.55
+              ],
+              "label_position": [
+                0.56,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-ESS-Profile/mobile.png",
+              "target": [
+                0.06,
+                0.22,
+                0.88,
+                0.43
+              ],
+              "label_position": [
+                0.1,
+                0.06
+              ]
+            }
+          },
+          "source_note": "Profil aktor karyawan sintetis. Capture hanya membuka halaman dan tidak menyimpan perubahan."
+        },
+        "03-unduhan-saya": {
+          "id": "03-unduhan-saya",
+          "target_label": "Unduhan Saya",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-ESS-Downloads/desktop.png",
+              "target": [
+                0.12,
+                0.22,
+                0.82,
+                0.58
+              ],
+              "label_position": [
+                0.56,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-ESS-Downloads/mobile.png",
+              "target": [
+                0.06,
+                0.22,
+                0.88,
+                0.46
+              ],
+              "label_position": [
+                0.1,
+                0.06
+              ]
+            }
+          },
+          "source_note": "Halaman Unduhan Saya menampilkan state kosong aktual pada aktor sintetis; belum ada dokumen diterbitkan."
+        },
+        "04-cuti-dan-izin": {
+          "id": "04-cuti-dan-izin",
+          "target_label": "Cuti & Izin",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Leave/desktop.png",
+              "target": [
+                0.12,
+                0.22,
+                0.82,
+                0.58
+              ],
+              "label_position": [
+                0.56,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Leave/mobile.png",
+              "target": [
+                0.06,
+                0.22,
+                0.88,
+                0.44
+              ],
+              "label_position": [
+                0.1,
+                0.06
+              ]
+            }
+          },
+          "source_note": "Halaman Cuti & Izin aktor employee; riwayat memakai fixture sintetis yang sudah ada."
+        }
+      }
+    },
+    {
+      "guide_id": "hrd-reporting",
+      "annotation_version": "2026-12-09.3",
+      "steps": {
+        "01-ringkasan-hrd": {
+          "id": "01-ringkasan-hrd",
+          "target_label": "Ringkasan HRD",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Reporting/desktop.png",
+              "target": [
+                0.12,
+                0.18,
+                0.82,
+                0.25
+              ],
+              "label_position": [
+                0.56,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Reporting/mobile.png",
+              "target": [
+                0.06,
+                0.18,
+                0.88,
+                0.3
+              ],
+              "label_position": [
+                0.1,
+                0.06
+              ]
+            }
+          }
+        },
+        "02-filter-laporan": {
+          "id": "02-filter-laporan",
+          "target_label": "Filter Laporan",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Reporting/desktop.png",
+              "target": [
+                0.12,
+                0.44,
+                0.82,
+                0.22
+              ],
+              "label_position": [
+                0.56,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Reporting/mobile.png",
+              "target": [
+                0.06,
+                0.43,
+                0.88,
+                0.28
+              ],
+              "label_position": [
+                0.1,
+                0.06
+              ]
+            }
+          }
+        },
+        "03-hasil-laporan": {
+          "id": "03-hasil-laporan",
+          "target_label": "Hasil Laporan",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Reporting/desktop.png",
+              "target": [
+                0.12,
+                0.66,
+                0.82,
+                0.24
+              ],
+              "label_position": [
+                0.56,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Reporting/mobile.png",
+              "target": [
+                0.06,
+                0.68,
+                0.88,
+                0.22
+              ],
+              "label_position": [
+                0.1,
+                0.06
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "guide_id": "hrd-approval-notifications",
+      "annotation_version": "2026-12-09.3",
+      "steps": {
+        "01-inbox-approval": {
+          "id": "01-inbox-approval",
+          "target_label": "Inbox Approval",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Approval/desktop.png",
+              "target": [
+                0.12,
+                0.19,
+                0.82,
+                0.49
+              ],
+              "label_position": [
+                0.56,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Approval/mobile.png",
+              "target": [
+                0.06,
+                0.18,
+                0.88,
+                0.39
+              ],
+              "label_position": [
+                0.1,
+                0.06
+              ]
+            }
+          }
+        },
+        "02-keputusan-permohonan": {
+          "id": "02-keputusan-permohonan",
+          "target_label": "Tindakan Tersedia",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Approval/desktop.png",
+              "target": [
+                0.63,
+                0.4,
+                0.25,
+                0.12
+              ],
+              "label_position": [
+                0.56,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Approval/mobile.png",
+              "target": [
+                0.49,
+                0.38,
+                0.47,
+                0.13
+              ],
+              "label_position": [
+                0.1,
+                0.06
+              ]
+            }
+          }
+        },
+        "03-notifikasi": {
+          "id": "03-notifikasi",
+          "target_label": "Notifikasi",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Notifikasi/desktop.png",
+              "target": [
+                0.24,
+                0.3,
+                0.58,
+                0.4
+              ],
+              "label_position": [
+                0.56,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/HRD-Notifikasi/mobile.png",
+              "target": [
+                0.12,
+                0.28,
+                0.76,
+                0.38
+              ],
+              "label_position": [
+                0.1,
+                0.06
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "guide_id": "hrd-access-roles",
+      "annotation_version": "2026-12-09.4",
+      "steps": {
+        "01-menu-role-akses": {
+          "id": "01-menu-role-akses",
+          "target_label": "Pilih Role & Akses",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/Access-Role/desktop.png",
+              "target": [
+                0.01,
+                0.65,
+                0.19,
+                0.06
+              ],
+              "label_position": [
+                0.56,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/Access-Role/mobile-menu-open.png",
+              "target": [
+                0.02,
+                0.68,
+                0.69,
+                0.06
+              ],
+              "label_position": [
+                0.08,
+                0.06
+              ],
+              "target_label": "Role & Akses"
+            }
+          }
+        },
+        "02-pilih-role": {
+          "id": "02-pilih-role",
+          "target_label": "Tab HRIS",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/Access-Role/desktop-hris-tab-selected.png",
+              "target": [
+                0.3,
+                0.33,
+                0.08,
+                0.06
+              ],
+              "label_position": [
+                0.56,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/Access-Role/mobile-hris-tab-selected.png",
+              "target": [
+                0.38,
+                0.46,
+                0.23,
+                0.06
+              ],
+              "label_position": [
+                0.08,
+                0.06
+              ],
+              "target_label": "Pilih tab HRIS"
+            }
+          }
+        },
+        "03-permission-aktif": {
+          "id": "03-permission-aktif",
+          "target_label": "Izin HRIS",
+          "variants": {
+            "desktop": {
+              "source": "development/test-results/hrd-guide-v5/raw/guide/hrd-access-role-permissions.desktop.png",
+              "target": [
+                0.45,
+                0.82,
+                0.48,
+                0.14
+              ],
+              "label_position": [
+                0.56,
+                0.08
+              ]
+            },
+            "mobile": {
+              "source": "development/test-results/hrd-guide-v5/raw/routes/Access-Role/mobile-hris-permissions.png",
+              "target": [
+                0.12,
+                0.43,
+                0.72,
+                0.22
+              ],
+              "label_position": [
+                0.67,
+                0.03
+              ],
+              "target_label": "Daftar izin HRIS"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

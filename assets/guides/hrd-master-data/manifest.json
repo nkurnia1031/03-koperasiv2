@@ -1,0 +1,79 @@
+{
+  "guide_id": "hrd-master-data",
+  "method": "pillow-baked",
+  "annotation_version": "2026-12-09.3",
+  "source_viewports": {
+    "desktop": "1440x900",
+    "mobile": "390x844"
+  },
+  "steps": {
+    "01-organisasi": {
+      "target_label": "Struktur Organisasi",
+      "variants": {
+        "desktop": {
+          "file": "01-organisasi.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "223fc87b8af1346d183129c1d500232fb1184e05e0cf21d5f9954655272db487"
+        },
+        "mobile": {
+          "file": "01-organisasi.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "bd262eeb80dc6a1b74e7789a6c63ed120480479147fb95e4c903de8cb9a15566"
+        }
+      }
+    },
+    "02-data-karyawan": {
+      "target_label": "Daftar Karyawan",
+      "variants": {
+        "desktop": {
+          "file": "02-data-karyawan.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "c25c5eef2edcffb9749c251e40762bd97d6644b508ea83851e731cbfea3c3840"
+        },
+        "mobile": {
+          "file": "02-data-karyawan.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "c3f8f29003c871f3a9774a0055cda0bae29032ef1b6d572ab65009b1d4371742"
+        }
+      }
+    },
+    "03-komponen-gaji": {
+      "target_label": "Komponen Gaji",
+      "variants": {
+        "desktop": {
+          "file": "03-komponen-gaji.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "7f8fe26a0428382c608980569cd0414a0018aaaa55c4085e0f73d5782e53e9af"
+        },
+        "mobile": {
+          "file": "03-komponen-gaji.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "21dd00ce2764a5534b3f0e2816bc2ff18ce37eac8ba9163e05e7a24750357cc5"
+        }
+      }
+    },
+    "04-dokumen-karyawan": {
+      "target_label": "Dokumen Karyawan",
+      "variants": {
+        "desktop": {
+          "file": "04-dokumen-karyawan.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "8ab4f640dc65f743f1ad5ade8f2f8e1ac6131b52da900a76e656492340471171"
+        },
+        "mobile": {
+          "file": "04-dokumen-karyawan.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "74ba2fdf44ca5964a2778c543cae43c98f492c67dfe4c4516590317e09b053ef"
+        }
+      }
+    }
+  }
+}

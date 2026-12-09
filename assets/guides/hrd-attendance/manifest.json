@@ -1,68 +1,154 @@
 {
   "guide_id": "hrd-attendance",
   "method": "pillow-baked",
-  "annotation_version": "2026-08-14.4",
+  "annotation_version": "2026-12-09.1",
   "source_viewports": {
     "mobile": "390x844",
     "desktop": "1440x900"
   },
   "steps": {
     "01-buka-absensi": {
-      "target_label": "Judul halaman Absensi",
+      "target_label": "Absensi Saya",
       "variants": {
-        "mobile": {"file": "01-buka-absensi.mobile.png", "width": 390, "height": 844, "sha256": "bdab801c9860c4aa9cefafcb39b9831bde8a1bcb6d70b0401d48d688331ae1a1"},
-        "desktop": {"file": "01-buka-absensi.desktop.png", "width": 1440, "height": 900, "sha256": "ececd6414b3156079a48a134e72b38425be795c28b4bdaf2865570a3779d2e81"}
+        "mobile": {
+          "file": "01-buka-absensi.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "3fe31dac45a4a0dd20e35022121c39c6a64e519afd771657f29f35f282481fe4"
+        },
+        "desktop": {
+          "file": "01-buka-absensi.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "09fe3af31194c751f6bca9c19dde16db7b8f1e0a2d315294096f55ebd0acce96"
+        }
       }
     },
     "02-izin-kamera": {
-      "target_label": "Tombol Izinkan untuk kamera",
+      "target_label": "Kamera siap",
       "variants": {
-        "mobile": {"file": "02-izin-kamera.mobile.png", "width": 390, "height": 844, "sha256": "7d7a5db1789e49f05bf5f607ecdaabf760098d3ed57a3509c34728c911e0255c"},
-        "desktop": {"file": "02-izin-kamera.desktop.png", "width": 1440, "height": 900, "sha256": "28e2b077a7cfba62feae33d0dbee5ebb884dd45b18db3090f588f476ce5d6954"}
-      }
+        "mobile": {
+          "file": "02-izin-kamera.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "e35dc59359a13409cd29f127dc05f46e4549c1ce9029b51a16adf47fba99d961"
+        },
+        "desktop": {
+          "file": "02-izin-kamera.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "ab9e5d38ecffa86170550fbceaa94caead16f18955b4f02bc153e918acfe7e8c"
+        }
+      },
+      "source_note": "Kamera memakai fake stream sintetis pada staging lokal; tidak ada foto atau absensi yang dikirim."
     },
     "03-izin-lokasi": {
-      "target_label": "Tombol Izinkan untuk lokasi",
+      "target_label": "Status lokasi dan Coba lagi",
       "variants": {
-        "mobile": {"file": "03-izin-lokasi.mobile.png", "width": 390, "height": 844, "sha256": "38a924d1b4a8dc128aff16fcc222c1e18db3ac5794ea88834cb2d49c5708c0d6"},
-        "desktop": {"file": "03-izin-lokasi.desktop.png", "width": 1440, "height": 900, "sha256": "542320590a5f644238dbc7f026579bdc7b4f8786f9b551bdff1c829622289553"}
-      }
+        "mobile": {
+          "file": "03-izin-lokasi.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "ebff7b384bc434d194591b46207f07ad7d79027947d186d48911aba8ef54cf5b"
+        },
+        "desktop": {
+          "file": "03-izin-lokasi.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "a36a0691fa1b447ec8a7b37cf569a1192c3b85f136b2b07a965b65fd61d8cf50"
+        }
+      },
+      "source_note": "Feed kamera adalah fake stream sintetis; izin lokasi sengaja ditolak pada browser staging lokal dan aplikasi menonaktifkan tombol absensi."
     },
     "04-periksa-kamera-lokasi": {
-      "target_label": "Area foto webcam",
+      "target_label": "Kamera dan lokasi siap",
       "variants": {
-        "mobile": {"file": "01-izin-kamera-lokasi.mobile.png", "width": 390, "height": 844, "sha256": "6fbe3eb4eec3e0da41fc7fffcf31971d4cb3a772a2ede1b28dbc331d122e8d4c"},
-        "desktop": {"file": "01-izin-kamera-lokasi.desktop.png", "width": 1440, "height": 900, "sha256": "4707d4e482b8247258ee849d582343930097d17dc80da3d19351f3cc2d209645"}
-      }
+        "mobile": {
+          "file": "04-periksa-kamera-lokasi.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "cdc41c18bffbf16e1706c9183540456ac42ebe8bae1ba00e15f7c8acb2bc2db6"
+        },
+        "desktop": {
+          "file": "04-periksa-kamera-lokasi.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "1abae725fb404a9dbd4f84d09a91411bfbc67c830fc42c143291da73cb7e5021"
+        }
+      },
+      "source_note": "Kamera dan koordinat adalah sintetis; state ini tidak mengirim absensi."
     },
     "05-ambil-foto": {
-      "target_label": "Pilih Ambil Foto",
-      "source_note": "Preview kamera sintetis hanya untuk dokumentasi; bukan foto orang atau bukti absensi.",
+      "target_label": "Tombol gabungan",
       "variants": {
-        "mobile": {"file": "05-ambil-foto.mobile.png", "width": 390, "height": 844, "sha256": "3eb6ad3f08bce7bfa2e4266c77ab08a9b5447b84e440e06b314105f8e965c672"},
-        "desktop": {"file": "05-ambil-foto.desktop.png", "width": 1440, "height": 900, "sha256": "d38354f259631148c6a8b0e9335b4da4e3a501f09de9df93ffb9d4cdc2e0d9c0"}
-      }
+        "mobile": {
+          "file": "05-ambil-foto.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "6e49a2ac70d71a45a9300a3b7efdcad473aa39040ee23620501bfef34fb9e4cf"
+        },
+        "desktop": {
+          "file": "05-ambil-foto.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "ca3179aedafcefec5004cb77c05cfd04ad7b1bb6682bd18aed5f3de443713d57"
+        }
+      },
+      "source_note": "Feed kamera adalah fake stream sintetis. Teks tombol aktual menyatukan pengambilan foto dan pengiriman absensi."
     },
     "06-pilih-jenis-absensi": {
-      "target_label": "Pilih jenis absensi",
+      "target_label": "Foto langsung dikirim",
       "variants": {
-        "mobile": {"file": "06-pilih-jenis-absensi.mobile.png", "width": 390, "height": 844, "sha256": "31a2d249aef94f8288977a7bdb610dbf3cd25923c3f90b65c96807367f2aa76e"},
-        "desktop": {"file": "06-pilih-jenis-absensi.desktop.png", "width": 1440, "height": 900, "sha256": "cc5e3ef893e59267b4eab434d7040650efff4c9b5fdffee7418fd6fd9bc93d50"}
-      }
+        "mobile": {
+          "file": "06-pilih-jenis-absensi.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "d7c4c3565423d8b2453b775a560f57d7710127db47160be7cef55a2e0f952e4f"
+        },
+        "desktop": {
+          "file": "06-pilih-jenis-absensi.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "59c7c6b339b70b378758c7b989a14028492d84ded7a5b37f75cecc379335cbdc"
+        }
+      },
+      "source_note": "Feed kamera adalah fake stream sintetis. Peringatan dikutip dari UI aktual; panduan tidak menekan tombol kirim."
     },
     "07-tunggu-konfirmasi": {
-      "target_label": "Tunggu konfirmasi",
+      "target_label": "Status berhasil tersimpan",
       "variants": {
-        "mobile": {"file": "07-tunggu-konfirmasi.mobile.png", "width": 390, "height": 844, "sha256": "2e48c56720c4fd88ee244f05a18aacdcaf2c22fc156ee712d2fa2c4371e2f9c8"},
-        "desktop": {"file": "07-tunggu-konfirmasi.desktop.png", "width": 1440, "height": 900, "sha256": "eec6c3d39f58a4e848b2d9ee98434957721927fa2617fb1e2e7cfd4c2268d6b8"}
-      }
+        "mobile": {
+          "file": "07-tunggu-konfirmasi.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "754652de2225d94224810fa32c159f50f4785ff2f58609fef1b3658b8a6b3945"
+        },
+        "desktop": {
+          "file": "07-tunggu-konfirmasi.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "8ea53b5b78b29918c95190e39a7da7fc295156f5b74f4aaede8cf12f428a916f"
+        }
+      },
+      "source_note": "State berasal dari fixture UAT-EMPLOYEE yang sudah berisi absensi sintetis; tidak dibuat selama capture."
     },
     "08-riwayat-absensi": {
-      "target_label": "Riwayat absensi",
+      "target_label": "Riwayat dan status hari ini",
       "variants": {
-        "mobile": {"file": "08-riwayat-absensi.mobile.png", "width": 390, "height": 844, "sha256": "59dacce598f27aa751225576106672a29df922e5004442757458b4b2a54584d7"},
-        "desktop": {"file": "08-riwayat-absensi.desktop.png", "width": 1440, "height": 900, "sha256": "6f7affbfd458b8eb51c9d4a6eb4f43418b6cf8838c811367aa3aec546fa49916"}
-      }
+        "mobile": {
+          "file": "08-riwayat-absensi.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "4972eb5454dae4e49f6d3c4142a16cc8fd901c0fe52251942f900af28cae0986"
+        },
+        "desktop": {
+          "file": "08-riwayat-absensi.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "27b37fd9cbb981af24bc8c3634f45143c1ec6f50dadce4621b60e75f99876dda"
+        }
+      },
+      "source_note": "Desktop menampilkan tabel Riwayat Absensi; pada viewport 390px, halaman menampilkan kartu status hari ini tanpa tabel riwayat."
     }
   }
 }

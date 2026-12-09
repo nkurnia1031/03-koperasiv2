@@ -1,0 +1,83 @@
+{
+  "guide_id": "hrd-ess",
+  "method": "pillow-baked",
+  "annotation_version": "2026-12-09.3",
+  "source_viewports": {
+    "desktop": "1440x900",
+    "mobile": "390x844"
+  },
+  "steps": {
+    "01-beranda-saya": {
+      "target_label": "Beranda Saya",
+      "variants": {
+        "desktop": {
+          "file": "01-beranda-saya.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "e10f20a359d150301d48b0ed3d6c20dd16c4a24870f7993b5579f04a9259e99e"
+        },
+        "mobile": {
+          "file": "01-beranda-saya.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "89711d10d3adf93189302e2957a1085ece9f274e013a51189726d40e034c8dc1"
+        }
+      },
+      "source_note": "Sesi employee UAT-EMPLOYEE dengan profil sintetis aktif; dibuka melalui menu Beranda Saya."
+    },
+    "02-profil-saya": {
+      "target_label": "Profil Saya",
+      "variants": {
+        "desktop": {
+          "file": "02-profil-saya.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "5184059077e8e2f8a054ecc9505a4164227b64d3d444e42636a947bbe808fc20"
+        },
+        "mobile": {
+          "file": "02-profil-saya.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "dd55be8d329252ed28b596fe8d8f0034f5a23cf79b6b2765b099eab4823ff5da"
+        }
+      },
+      "source_note": "Profil aktor karyawan sintetis. Capture hanya membuka halaman dan tidak menyimpan perubahan."
+    },
+    "03-unduhan-saya": {
+      "target_label": "Unduhan Saya",
+      "variants": {
+        "desktop": {
+          "file": "03-unduhan-saya.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "00db19390b1bbb33618d8d9778c15e188897cbd18775f46caafb13978da828fb"
+        },
+        "mobile": {
+          "file": "03-unduhan-saya.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "b74aada6677b3defe2bcc3cdd64a7dd524022e7b6de144bd3f6b2834333e6a6b"
+        }
+      },
+      "source_note": "Halaman Unduhan Saya menampilkan state kosong aktual pada aktor sintetis; belum ada dokumen diterbitkan."
+    },
+    "04-cuti-dan-izin": {
+      "target_label": "Cuti & Izin",
+      "variants": {
+        "desktop": {
+          "file": "04-cuti-dan-izin.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "5399234727e3fd900aaa18fb6bb9c94940bfab3c523e9611e6802f05af3ff102"
+        },
+        "mobile": {
+          "file": "04-cuti-dan-izin.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "477da51f3e14451eb4ee8011c876036f342f505073a1eac7fbc6f36484be71ea"
+        }
+      },
+      "source_note": "Halaman Cuti & Izin aktor employee; riwayat memakai fixture sintetis yang sudah ada."
+    }
+  }
+}

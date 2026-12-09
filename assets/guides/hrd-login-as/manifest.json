@@ -1,75 +1,60 @@
 {
   "guide_id": "hrd-login-as",
   "method": "pillow-baked",
-  "annotation_version": "2026-08-16.1",
+  "annotation_version": "2026-12-09.2",
   "source_viewports": {
-    "mobile": "390x844",
-    "desktop": "1440x900"
+    "desktop": "1440x900",
+    "mobile": "390x844"
   },
   "steps": {
     "01-cari-karyawan-tabel": {
-      "target_label": "Tabel karyawan dan tombol Login as",
-      "instruction": "Buka menu Karyawan, cari akun demo yang akan diperiksa, lalu pilih Login as pada barisnya.",
-      "expected": "Aplikasi membuka HRIS sebagai karyawan dan menampilkan penanda Mode uji coba.",
-      "if_problem": "Jika tombol tidak tersedia, pastikan Anda Admin HRD. Jangan mengubah data karyawan untuk sekadar mencoba alur ini.",
+      "target_label": "Aksi pada baris",
       "variants": {
         "desktop": {
           "file": "01-cari-karyawan-tabel.desktop.png",
           "width": 1440,
           "height": 900,
-          "sha256": "88cde16625f1a2a29da2a2acebe4bc8223cb970b96cec8553bd097c2b0839aef",
-          "source_raw": "01-cari-karyawan-tabel.desktop.raw.png"
+          "sha256": "44152ba265c710b768f91b87ec14774eb190b111f16200f6ec9e68f8864c0f71"
         },
         "mobile": {
           "file": "01-cari-karyawan-tabel.mobile.png",
           "width": 390,
           "height": 844,
-          "sha256": "c9a1cdc3e4e3ffbc2a703555b6da359ffff1e3c9e3f4f4de8ea5fda3adcde2d4",
-          "source_raw": "01-cari-karyawan-tabel.mobile.raw.png"
+          "sha256": "42edee9d9e94de4aa7c96a8235d61c380938499eefa9452fb4789fbcd2b869fe"
         }
       }
     },
     "02-banner-mode-uji-coba": {
-      "target_label": "Penanda mode uji coba",
-      "instruction": "Periksa banner kuning di bagian atas. Banner menjelaskan bahwa OTP dilewati dan sesi Admin disimpan sementara.",
-      "expected": "Anda dapat mencoba halaman sebagai karyawan tanpa mengira sesi tersebut sebagai login produksi biasa.",
-      "if_problem": "Jika banner tidak muncul, jangan lanjutkan pengujian. Kembali ke Admin lalu ulangi Login as dari daftar Karyawan.",
+      "target_label": "Mode uji coba",
       "variants": {
         "desktop": {
           "file": "02-banner-mode-uji-coba.desktop.png",
           "width": 1440,
           "height": 900,
-          "sha256": "7da0909579b3d4522d9e5666f5f1c5ea02744e0822b2546a87abcece58b76543",
-          "source_raw": "02-banner-mode-uji-coba.desktop.raw.png"
+          "sha256": "27e037c360ee18115dcc02ddf36eb3c58c7e71b7351742a9b2ad07201d0559b6"
         },
         "mobile": {
           "file": "02-banner-mode-uji-coba.mobile.png",
           "width": 390,
           "height": 844,
-          "sha256": "44cbf75686ff1407061b4fc1c93ceecd1a6e72fda73ea4f63b1d8451406295d0",
-          "source_raw": "02-banner-mode-uji-coba.mobile.raw.png"
+          "sha256": "8f78584202b04f8730c2321e9ca6716d6fd77dc4da2e3bb718e7c3410f7917dc"
         }
       }
     },
     "03-kembali-ke-admin": {
       "target_label": "Kembali ke Admin",
-      "instruction": "Setelah selesai memeriksa tampilan karyawan, pilih Kembali ke Admin dari banner kuning.",
-      "expected": "Sesi kembali ke Admin dan daftar Karyawan dapat dibuka lagi.",
-      "if_problem": "Jika tombol tidak merespons, muat ulang sekali. Jangan menutup browser sebelum memastikan Anda kembali ke akun Admin.",
       "variants": {
         "desktop": {
           "file": "03-kembali-ke-admin.desktop.png",
           "width": 1440,
           "height": 900,
-          "sha256": "bac7df62b4fc8a11749e19af38c03c1a8b02a3f81c7549243a41bf4303c55e43",
-          "source_raw": "03-kembali-ke-admin.desktop.raw.png"
+          "sha256": "97e62eef1ac341564c6f38a7cb516781ad0d8830bce2519c05fd5fc82320516e"
         },
         "mobile": {
           "file": "03-kembali-ke-admin.mobile.png",
           "width": 390,
           "height": 844,
-          "sha256": "1df1bb1f88c7f3f9af0ad5be0d58410488687b882a3c68a45161106f48bcb014",
-          "source_raw": "03-kembali-ke-admin.mobile.raw.png"
+          "sha256": "4b00ef183ae4f9501e7bbfa210b3c15a8e4453492ffa58c820fd2800533e0c77"
         }
       }
     }

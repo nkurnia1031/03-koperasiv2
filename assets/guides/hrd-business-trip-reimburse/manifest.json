@@ -1,0 +1,83 @@
+{
+  "guide_id": "hrd-business-trip-reimburse",
+  "method": "pillow-baked",
+  "annotation_version": "2026-12-09.2",
+  "source_viewports": {
+    "desktop": "1440x900",
+    "mobile": "390x844"
+  },
+  "steps": {
+    "01-temukan-menu-pembayaran": {
+      "target_label": "Buka dari menu",
+      "variants": {
+        "desktop": {
+          "file": "01-temukan-menu-pembayaran.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "2a0382307b7e9843197f65284511c8dd5fa61c14a13725bfe403b669b9dbacd9"
+        },
+        "mobile": {
+          "file": "01-temukan-menu-pembayaran.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "24c38f74878b738d50e1d3179f59169087dad75b1310d8986488b59ae13dd387"
+        }
+      },
+      "source_note": "The menu requires hrd.trip.reimbursement.view. Desktop sidebar scroll and mobile Menu/Buka semua menu were captured from staging."
+    },
+    "02-buka-daftar-pembayaran": {
+      "target_label": "Daftar pembayaran",
+      "variants": {
+        "desktop": {
+          "file": "02-buka-daftar-pembayaran.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "c272df62e20e1d7eda177794914b626d33a213cf7c421d29b98f456676ae545d"
+        },
+        "mobile": {
+          "file": "02-buka-daftar-pembayaran.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "91e10067c6c094db523c77872ac2ca4f8443cc42a7f63a78dfdca7e52ab0a488"
+        }
+      },
+      "source_note": "The synthetic stage contains no verified reimbursement rows; the current empty state is shown."
+    },
+    "03-periksa-akses-baca": {
+      "target_label": "Ketua / Auditor baca",
+      "variants": {
+        "desktop": {
+          "file": "03-periksa-akses-baca.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "0e8a1e3402dfc423cea5a73292e2b57225384e3d51ba10be3765c8af43563301"
+        },
+        "mobile": {
+          "file": "03-periksa-akses-baca.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "d90549120a074dc57af707506fa443e438279ed2943a6ee5ab98376903876e0a"
+        }
+      },
+      "source_note": "Ketua and Auditor default to read-only under hrd.trip.reimbursement.view."
+    },
+    "04-akses-catatan-pembayaran": {
+      "target_label": "Hak bayar terpisah",
+      "variants": {
+        "desktop": {
+          "file": "04-akses-catatan-pembayaran.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "658b6fad8caa345bade87b944b28cc3546144413cbd298edf7dabfe2a7b658fa"
+        },
+        "mobile": {
+          "file": "04-akses-catatan-pembayaran.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "e011f18e356243d05a86a8e7d509cb5d32453d13e856b2e76c61cd09b6d77c32"
+        }
+      },
+      "source_note": "Bendahara has the default .pay grant; the empty fixture has no Catat pembayaran action to display. Admin access depends on its explicit grant, and payroll_admin does not inherit it by name."
+    }
+  }
+}

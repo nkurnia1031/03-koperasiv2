@@ -1,0 +1,5357 @@
+{
+  "version": "2026-12-09.6",
+  "capture_environment": "staging sintetis lokal, bukan production",
+  "resolution": "1920x1080",
+  "fps": 30,
+  "music_intent": "gentle unobtrusive modern corporate tutorial background, instrumental only, no vocals, soft warm tones, steady slow pulse",
+  "guides": [
+    {
+      "id": "hrd-dashboard",
+      "project": "development/videos/panduan-hrd-dashboard",
+      "title": "Workspace dan Panduan HRIS",
+      "route": "HRD-Dashboard",
+      "output": "assets/guides/hrd-dashboard/panduan-hrd-dashboard.mp4",
+      "duration_seconds": 26.552,
+      "voice": "id-ID-GadisNeural",
+      "rate": "+8%",
+      "voiceover": "development/videos/panduan-hrd-dashboard/assets/voiceover.wav",
+      "voiceover_mp3_source": "development/videos/panduan-hrd-dashboard/assets/voiceover.mp3",
+      "subtitles": "development/videos/panduan-hrd-dashboard/assets/voiceover.vtt",
+      "music": "development/videos/panduan-hrd-dashboard/assets/music.wav",
+      "audio_duration_seconds": 25.752,
+      "scenes": [
+        {
+          "screen": "assets/guides/hrd-dashboard/01-buka-hris.desktop.png",
+          "narration": "Setelah masuk ke HRIS, periksa ringkasan dan kartu fitur yang tersedia untuk akun Anda.",
+          "path": "Workspace HRIS › Dashboard HRD",
+          "access": "hrd.workspace.access",
+          "mode": "desktop",
+          "screen_project_path": "assets/screens/scene-01.png",
+          "id": "scene-01",
+          "screen_asset": "assets/screens/scene-01.png",
+          "start": 0.0,
+          "end": 6.249,
+          "subtitle": "Setelah masuk ke HRIS, periksa ringkasan dan kartu fitur yang tersedia untuk akun Anda.",
+          "cue_start": 0.1,
+          "cue_end": 6.419,
+          "words": [
+            {
+              "text": "Setelah",
+              "start": 0.1,
+              "end": 0.698
+            },
+            {
+              "text": "masuk",
+              "start": 0.698,
+              "end": 1.125
+            },
+            {
+              "text": "ke",
+              "start": 1.125,
+              "end": 1.295
+            },
+            {
+              "text": "HRIS,",
+              "start": 1.295,
+              "end": 1.722
+            },
+            {
+              "text": "periksa",
+              "start": 1.722,
+              "end": 2.32
+            },
+            {
+              "text": "ringkasan",
+              "start": 2.32,
+              "end": 3.089
+            },
+            {
+              "text": "dan",
+              "start": 3.089,
+              "end": 3.345
+            },
+            {
+              "text": "kartu",
+              "start": 3.345,
+              "end": 3.772
+            },
+            {
+              "text": "fitur",
+              "start": 3.772,
+              "end": 4.199
+            },
+            {
+              "text": "yang",
+              "start": 4.199,
+              "end": 4.54
+            },
+            {
+              "text": "tersedia",
+              "start": 4.54,
+              "end": 5.224
+            },
+            {
+              "text": "untuk",
+              "start": 5.224,
+              "end": 5.65
+            },
+            {
+              "text": "akun",
+              "start": 5.65,
+              "end": 5.992
+            },
+            {
+              "text": "Anda.",
+              "start": 5.992,
+              "end": 6.419
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-dashboard/03-pilih-modul.desktop.png",
+          "narration": "Pilih modul dari kartu, atau gunakan sidebar untuk membuka fitur yang ingin dikerjakan.",
+          "path": "Dashboard HRD › Kartu modul / Sidebar",
+          "access": "Grant modul menentukan menu yang tampil",
+          "mode": "desktop",
+          "screen_project_path": "assets/screens/scene-02.png",
+          "id": "scene-02",
+          "screen_asset": "assets/screens/scene-02.png",
+          "start": 6.249,
+          "end": 12.649,
+          "subtitle": "Pilih modul dari kartu, atau gunakan sidebar untuk membuka fitur yang ingin dikerjakan.",
+          "cue_start": 6.369,
+          "cue_end": 12.769,
+          "words": [
+            {
+              "text": "Pilih",
+              "start": 6.369,
+              "end": 6.796
+            },
+            {
+              "text": "modul",
+              "start": 6.796,
+              "end": 7.222
+            },
+            {
+              "text": "dari",
+              "start": 7.222,
+              "end": 7.564
+            },
+            {
+              "text": "kartu,",
+              "start": 7.564,
+              "end": 8.076
+            },
+            {
+              "text": "atau",
+              "start": 8.076,
+              "end": 8.417
+            },
+            {
+              "text": "gunakan",
+              "start": 8.417,
+              "end": 9.014
+            },
+            {
+              "text": "sidebar",
+              "start": 9.014,
+              "end": 9.612
+            },
+            {
+              "text": "untuk",
+              "start": 9.612,
+              "end": 10.038
+            },
+            {
+              "text": "membuka",
+              "start": 10.038,
+              "end": 10.636
+            },
+            {
+              "text": "fitur",
+              "start": 10.636,
+              "end": 11.062
+            },
+            {
+              "text": "yang",
+              "start": 11.062,
+              "end": 11.404
+            },
+            {
+              "text": "ingin",
+              "start": 11.404,
+              "end": 11.83
+            },
+            {
+              "text": "dikerjakan.",
+              "start": 11.83,
+              "end": 12.769
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-dashboard/04-panduan.desktop.png",
+          "narration": "Untuk bantuan, buka Panduan di sidebar lalu cari judul atau pilih kategori.",
+          "path": "Sidebar HRIS › Panduan",
+          "access": "hrd.guide.view",
+          "mode": "desktop",
+          "screen_project_path": "assets/screens/scene-03.png",
+          "id": "scene-03",
+          "screen_asset": "assets/screens/scene-03.png",
+          "start": 12.649,
+          "end": 18.853,
+          "subtitle": "Untuk bantuan, buka Panduan di sidebar lalu cari judul atau pilih kategori.",
+          "cue_start": 12.769,
+          "cue_end": 18.973,
+          "words": [
+            {
+              "text": "Untuk",
+              "start": 12.769,
+              "end": 13.254
+            },
+            {
+              "text": "bantuan,",
+              "start": 13.254,
+              "end": 14.029
+            },
+            {
+              "text": "buka",
+              "start": 14.029,
+              "end": 14.417
+            },
+            {
+              "text": "Panduan",
+              "start": 14.417,
+              "end": 15.095
+            },
+            {
+              "text": "di",
+              "start": 15.095,
+              "end": 15.289
+            },
+            {
+              "text": "sidebar",
+              "start": 15.289,
+              "end": 15.968
+            },
+            {
+              "text": "lalu",
+              "start": 15.968,
+              "end": 16.356
+            },
+            {
+              "text": "cari",
+              "start": 16.356,
+              "end": 16.743
+            },
+            {
+              "text": "judul",
+              "start": 16.743,
+              "end": 17.228
+            },
+            {
+              "text": "atau",
+              "start": 17.228,
+              "end": 17.616
+            },
+            {
+              "text": "pilih",
+              "start": 17.616,
+              "end": 18.101
+            },
+            {
+              "text": "kategori.",
+              "start": 18.101,
+              "end": 18.973
+            }
+          ]
+        },
+        {
+          "screen": "development/test-results/hrd-guide-v5/raw/guide/hrd-dashboard-guide-detail.desktop.png",
+          "narration": "Pilih Buka panduan pada kartu untuk melihat langkah, screenshot, dan video sesuai fitur.",
+          "path": "Panduan › Kartu › Buka panduan",
+          "access": "hrd.guide.view",
+          "mode": "desktop",
+          "screen_project_path": "assets/screens/scene-04.png",
+          "id": "scene-04",
+          "screen_asset": "assets/screens/scene-04.png",
+          "start": 18.853,
+          "end": 26.552,
+          "subtitle": "Pilih Buka panduan pada kartu untuk melihat langkah, screenshot, dan video sesuai fitur.",
+          "cue_start": 18.973,
+          "cue_end": 25.756,
+          "words": [
+            {
+              "text": "Pilih",
+              "start": 18.973,
+              "end": 19.419
+            },
+            {
+              "text": "Buka",
+              "start": 19.419,
+              "end": 19.776
+            },
+            {
+              "text": "panduan",
+              "start": 19.776,
+              "end": 20.401
+            },
+            {
+              "text": "pada",
+              "start": 20.401,
+              "end": 20.758
+            },
+            {
+              "text": "kartu",
+              "start": 20.758,
+              "end": 21.204
+            },
+            {
+              "text": "untuk",
+              "start": 21.204,
+              "end": 21.651
+            },
+            {
+              "text": "melihat",
+              "start": 21.651,
+              "end": 22.275
+            },
+            {
+              "text": "langkah,",
+              "start": 22.275,
+              "end": 22.989
+            },
+            {
+              "text": "screenshot,",
+              "start": 22.989,
+              "end": 23.971
+            },
+            {
+              "text": "dan",
+              "start": 23.971,
+              "end": 24.239
+            },
+            {
+              "text": "video",
+              "start": 24.239,
+              "end": 24.685
+            },
+            {
+              "text": "sesuai",
+              "start": 24.685,
+              "end": 25.221
+            },
+            {
+              "text": "fitur.",
+              "start": 25.221,
+              "end": 25.756
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hrd-master-data",
+      "project": "development/videos/panduan-hrd-master-data",
+      "title": "Master Data dan Organisasi",
+      "route": "HRD-Organisasi",
+      "output": "assets/guides/hrd-master-data/panduan-master-data-organisasi.mp4",
+      "duration_seconds": 29.048,
+      "voice": "id-ID-GadisNeural",
+      "rate": "+8%",
+      "voiceover": "development/videos/panduan-hrd-master-data/assets/voiceover.wav",
+      "voiceover_mp3_source": "development/videos/panduan-hrd-master-data/assets/voiceover.mp3",
+      "subtitles": "development/videos/panduan-hrd-master-data/assets/voiceover.vtt",
+      "music": "development/videos/panduan-hrd-master-data/assets/music.wav",
+      "audio_duration_seconds": 28.248,
+      "scenes": [
+        {
+          "screen": "assets/guides/hrd-master-data/01-organisasi.desktop.png",
+          "narration": "Buka Organisasi dari sidebar untuk membaca departemen, jabatan, grade, lokasi, jadwal, dan kebijakan.",
+          "path": "Sidebar HRIS › Organisasi",
+          "access": "hrd.master.view; MasterData-Index adalah alias",
+          "mode": "desktop",
+          "id": "scene-01",
+          "screen_asset": "assets/screens/scene-01.png",
+          "start": 0.0,
+          "end": 9.27,
+          "subtitle": "Buka Organisasi dari sidebar untuk membaca departemen, jabatan, grade, lokasi, jadwal, dan kebijakan.",
+          "cue_start": 0.1,
+          "cue_end": 9.44,
+          "words": [
+            {
+              "text": "Buka",
+              "start": 0.1,
+              "end": 0.52
+            },
+            {
+              "text": "Organisasi",
+              "start": 0.52,
+              "end": 1.569
+            },
+            {
+              "text": "dari",
+              "start": 1.569,
+              "end": 1.989
+            },
+            {
+              "text": "sidebar",
+              "start": 1.989,
+              "end": 2.724
+            },
+            {
+              "text": "untuk",
+              "start": 2.724,
+              "end": 3.248
+            },
+            {
+              "text": "membaca",
+              "start": 3.248,
+              "end": 3.983
+            },
+            {
+              "text": "departemen,",
+              "start": 3.983,
+              "end": 5.137
+            },
+            {
+              "text": "jabatan,",
+              "start": 5.137,
+              "end": 5.977
+            },
+            {
+              "text": "grade,",
+              "start": 5.977,
+              "end": 6.607
+            },
+            {
+              "text": "lokasi,",
+              "start": 6.607,
+              "end": 7.341
+            },
+            {
+              "text": "jadwal,",
+              "start": 7.341,
+              "end": 8.076
+            },
+            {
+              "text": "dan",
+              "start": 8.076,
+              "end": 8.391
+            },
+            {
+              "text": "kebijakan.",
+              "start": 8.391,
+              "end": 9.44
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-master-data/02-data-karyawan.desktop.png",
+          "narration": "Pilih Karyawan di sidebar untuk mencari profil; Tambah Karyawan memerlukan izin kelola.",
+          "path": "Sidebar HRIS › Karyawan › Tambah Karyawan",
+          "access": "Daftar: hrd.employee.view; ubah: hrd.employee.manage",
+          "mode": "desktop",
+          "id": "scene-02",
+          "screen_asset": "assets/screens/scene-02.png",
+          "start": 9.27,
+          "end": 15.659,
+          "subtitle": "Pilih Karyawan di sidebar untuk mencari profil; Tambah Karyawan memerlukan izin kelola.",
+          "cue_start": 9.39,
+          "cue_end": 15.779,
+          "words": [
+            {
+              "text": "Pilih",
+              "start": 9.39,
+              "end": 9.81
+            },
+            {
+              "text": "Karyawan",
+              "start": 9.81,
+              "end": 10.483
+            },
+            {
+              "text": "di",
+              "start": 10.483,
+              "end": 10.651
+            },
+            {
+              "text": "sidebar",
+              "start": 10.651,
+              "end": 11.239
+            },
+            {
+              "text": "untuk",
+              "start": 11.239,
+              "end": 11.66
+            },
+            {
+              "text": "mencari",
+              "start": 11.66,
+              "end": 12.248
+            },
+            {
+              "text": "profil;",
+              "start": 12.248,
+              "end": 12.837
+            },
+            {
+              "text": "Tambah",
+              "start": 12.837,
+              "end": 13.341
+            },
+            {
+              "text": "Karyawan",
+              "start": 13.341,
+              "end": 14.014
+            },
+            {
+              "text": "memerlukan",
+              "start": 14.014,
+              "end": 14.854
+            },
+            {
+              "text": "izin",
+              "start": 14.854,
+              "end": 15.191
+            },
+            {
+              "text": "kelola.",
+              "start": 15.191,
+              "end": 15.779
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-master-data/03-komponen-gaji.desktop.png",
+          "narration": "Buka Komponen Gaji di sidebar, atau pilih Atur Komponen Gaji dari halaman Payroll.",
+          "path": "Sidebar › Komponen Gaji / Payroll › Atur Komponen",
+          "access": "Baca: hrd.payroll.component.view; assign: hrd.payroll.component.assign",
+          "mode": "desktop",
+          "id": "scene-03",
+          "screen_asset": "assets/screens/scene-03.png",
+          "start": 15.659,
+          "end": 22.082,
+          "subtitle": "Buka Komponen Gaji di sidebar, atau pilih Atur Komponen Gaji dari halaman Payroll.",
+          "cue_start": 15.779,
+          "cue_end": 22.202,
+          "words": [
+            {
+              "text": "Buka",
+              "start": 15.779,
+              "end": 16.146
+            },
+            {
+              "text": "Komponen",
+              "start": 16.146,
+              "end": 16.88
+            },
+            {
+              "text": "Gaji",
+              "start": 16.88,
+              "end": 17.247
+            },
+            {
+              "text": "di",
+              "start": 17.247,
+              "end": 17.431
+            },
+            {
+              "text": "sidebar,",
+              "start": 17.431,
+              "end": 18.165
+            },
+            {
+              "text": "atau",
+              "start": 18.165,
+              "end": 18.532
+            },
+            {
+              "text": "pilih",
+              "start": 18.532,
+              "end": 18.991
+            },
+            {
+              "text": "Atur",
+              "start": 18.991,
+              "end": 19.358
+            },
+            {
+              "text": "Komponen",
+              "start": 19.358,
+              "end": 20.092
+            },
+            {
+              "text": "Gaji",
+              "start": 20.092,
+              "end": 20.459
+            },
+            {
+              "text": "dari",
+              "start": 20.459,
+              "end": 20.826
+            },
+            {
+              "text": "halaman",
+              "start": 20.826,
+              "end": 21.468
+            },
+            {
+              "text": "Payroll.",
+              "start": 21.468,
+              "end": 22.202
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-master-data/04-dokumen-karyawan.desktop.png",
+          "narration": "Pilih Dokumen Karyawan dari sidebar untuk melihat dokumen yang diterbitkan bagi karyawan.",
+          "path": "Sidebar HRIS › Dokumen Karyawan",
+          "access": "hrd.employee.manage; unggah mengikuti grant kelola",
+          "mode": "desktop",
+          "id": "scene-04",
+          "screen_asset": "assets/screens/scene-04.png",
+          "start": 22.082,
+          "end": 29.048,
+          "subtitle": "Pilih Dokumen Karyawan dari sidebar untuk melihat dokumen yang diterbitkan bagi karyawan.",
+          "cue_start": 22.202,
+          "cue_end": 28.244,
+          "words": [
+            {
+              "text": "Pilih",
+              "start": 22.202,
+              "end": 22.589
+            },
+            {
+              "text": "Dokumen",
+              "start": 22.589,
+              "end": 23.132
+            },
+            {
+              "text": "Karyawan",
+              "start": 23.132,
+              "end": 23.751
+            },
+            {
+              "text": "dari",
+              "start": 23.751,
+              "end": 24.061
+            },
+            {
+              "text": "sidebar",
+              "start": 24.061,
+              "end": 24.603
+            },
+            {
+              "text": "untuk",
+              "start": 24.603,
+              "end": 24.991
+            },
+            {
+              "text": "melihat",
+              "start": 24.991,
+              "end": 25.533
+            },
+            {
+              "text": "dokumen",
+              "start": 25.533,
+              "end": 26.075
+            },
+            {
+              "text": "yang",
+              "start": 26.075,
+              "end": 26.385
+            },
+            {
+              "text": "diterbitkan",
+              "start": 26.385,
+              "end": 27.237
+            },
+            {
+              "text": "bagi",
+              "start": 27.237,
+              "end": 27.547
+            },
+            {
+              "text": "karyawan.",
+              "start": 27.547,
+              "end": 28.244
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hrd-employee-create",
+      "project": "development/videos/panduan-hrd-karyawan",
+      "title": "Menambahkan Karyawan",
+      "route": "HRD-Karyawan",
+      "output": "assets/guides/hrd-employee-create/panduan-karyawan.mp4",
+      "duration_seconds": 27.992,
+      "voice": "id-ID-GadisNeural",
+      "rate": "+8%",
+      "voiceover": "development/videos/panduan-hrd-karyawan/assets/voiceover.wav",
+      "voiceover_mp3_source": "development/videos/panduan-hrd-karyawan/assets/voiceover.mp3",
+      "subtitles": "development/videos/panduan-hrd-karyawan/assets/voiceover.vtt",
+      "music": "development/videos/panduan-hrd-karyawan/assets/music.wav",
+      "audio_duration_seconds": 27.192,
+      "scenes": [
+        {
+          "screen": "assets/guides/hrd-employee-create/01-daftar-karyawan.desktop.png",
+          "narration": "Dari sidebar HRIS, buka Karyawan lalu pilih Tambah Karyawan.",
+          "path": "Sidebar HRIS › Karyawan › Tambah Karyawan",
+          "access": "Daftar: hrd.employee.view; tambah: hrd.employee.manage",
+          "mode": "desktop",
+          "id": "scene-01",
+          "screen_asset": "assets/screens/scene-01.png",
+          "start": 0.0,
+          "end": 5.092,
+          "subtitle": "Dari sidebar HRIS, buka Karyawan lalu pilih Tambah Karyawan.",
+          "cue_start": 0.1,
+          "cue_end": 5.262,
+          "words": [
+            {
+              "text": "Dari",
+              "start": 0.1,
+              "end": 0.497
+            },
+            {
+              "text": "sidebar",
+              "start": 0.497,
+              "end": 1.192
+            },
+            {
+              "text": "HRIS,",
+              "start": 1.192,
+              "end": 1.688
+            },
+            {
+              "text": "buka",
+              "start": 1.688,
+              "end": 2.085
+            },
+            {
+              "text": "Karyawan",
+              "start": 2.085,
+              "end": 2.88
+            },
+            {
+              "text": "lalu",
+              "start": 2.88,
+              "end": 3.277
+            },
+            {
+              "text": "pilih",
+              "start": 3.277,
+              "end": 3.773
+            },
+            {
+              "text": "Tambah",
+              "start": 3.773,
+              "end": 4.369
+            },
+            {
+              "text": "Karyawan.",
+              "start": 4.369,
+              "end": 5.262
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-employee-create/02-sumber-akun-dan-identitas.desktop.png",
+          "narration": "Pilih buat akun non-anggota atau tautkan akun lama, lalu isi identitas wajib.",
+          "path": "Form Tambah Karyawan › Sumber akun dan identitas",
+          "access": "Akun baru memerlukan password sementara",
+          "mode": "desktop",
+          "id": "scene-02",
+          "screen_asset": "assets/screens/scene-02.png",
+          "start": 5.092,
+          "end": 11.268,
+          "subtitle": "Pilih buat akun non-anggota atau tautkan akun lama, lalu isi identitas wajib.",
+          "cue_start": 5.212,
+          "cue_end": 11.388,
+          "words": [
+            {
+              "text": "Pilih",
+              "start": 5.212,
+              "end": 5.68
+            },
+            {
+              "text": "buat",
+              "start": 5.68,
+              "end": 6.054
+            },
+            {
+              "text": "akun",
+              "start": 6.054,
+              "end": 6.428
+            },
+            {
+              "text": "non-anggota",
+              "start": 6.428,
+              "end": 7.458
+            },
+            {
+              "text": "atau",
+              "start": 7.458,
+              "end": 7.832
+            },
+            {
+              "text": "tautkan",
+              "start": 7.832,
+              "end": 8.487
+            },
+            {
+              "text": "akun",
+              "start": 8.487,
+              "end": 8.861
+            },
+            {
+              "text": "lama,",
+              "start": 8.861,
+              "end": 9.329
+            },
+            {
+              "text": "lalu",
+              "start": 9.329,
+              "end": 9.704
+            },
+            {
+              "text": "isi",
+              "start": 9.704,
+              "end": 9.984
+            },
+            {
+              "text": "identitas",
+              "start": 9.984,
+              "end": 10.827
+            },
+            {
+              "text": "wajib.",
+              "start": 10.827,
+              "end": 11.388
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-employee-create/03-data-kerja-organisasi-dan-gaji.desktop.png",
+          "narration": "Lengkapi data kerja, organisasi, jadwal, BPJS, dan rekening sesuai berkas yang disetujui.",
+          "path": "Form Tambah Karyawan › Data kerja dan organisasi",
+          "access": "Komponen gaji dikelola terpisah",
+          "mode": "desktop",
+          "id": "scene-03",
+          "screen_asset": "assets/screens/scene-03.png",
+          "start": 11.268,
+          "end": 19.976,
+          "subtitle": "Lengkapi data kerja, organisasi, jadwal, BPJS, dan rekening sesuai berkas yang disetujui.",
+          "cue_start": 11.388,
+          "cue_end": 20.096,
+          "words": [
+            {
+              "text": "Lengkapi",
+              "start": 11.388,
+              "end": 12.281
+            },
+            {
+              "text": "data",
+              "start": 12.281,
+              "end": 12.728
+            },
+            {
+              "text": "kerja,",
+              "start": 12.728,
+              "end": 13.398
+            },
+            {
+              "text": "organisasi,",
+              "start": 13.398,
+              "end": 14.626
+            },
+            {
+              "text": "jadwal,",
+              "start": 14.626,
+              "end": 15.407
+            },
+            {
+              "text": "BPJS,",
+              "start": 15.407,
+              "end": 15.965
+            },
+            {
+              "text": "dan",
+              "start": 15.965,
+              "end": 16.3
+            },
+            {
+              "text": "rekening",
+              "start": 16.3,
+              "end": 17.193
+            },
+            {
+              "text": "sesuai",
+              "start": 17.193,
+              "end": 17.863
+            },
+            {
+              "text": "berkas",
+              "start": 17.863,
+              "end": 18.533
+            },
+            {
+              "text": "yang",
+              "start": 18.533,
+              "end": 18.98
+            },
+            {
+              "text": "disetujui.",
+              "start": 18.98,
+              "end": 20.096
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-employee-create/04-simpan-karyawan.desktop.png",
+          "narration": "Tinjau kolom wajib lalu simpan satu kali; Kelola gaji tersedia dari Aksi setelah akun tercatat.",
+          "path": "Form › Simpan Karyawan › Aksi baris › Kelola gaji",
+          "access": "Simpan perlu hrd.employee.manage; gaji perlu hrd.payroll.component.assign",
+          "mode": "desktop",
+          "id": "scene-04",
+          "screen_asset": "assets/screens/scene-04.png",
+          "start": 19.976,
+          "end": 27.992,
+          "subtitle": "Tinjau kolom wajib lalu simpan satu kali; Kelola gaji tersedia dari Aksi setelah akun tercatat.",
+          "cue_start": 20.096,
+          "cue_end": 27.179,
+          "words": [
+            {
+              "text": "Tinjau",
+              "start": 20.096,
+              "end": 20.621
+            },
+            {
+              "text": "kolom",
+              "start": 20.621,
+              "end": 21.058
+            },
+            {
+              "text": "wajib",
+              "start": 21.058,
+              "end": 21.495
+            },
+            {
+              "text": "lalu",
+              "start": 21.495,
+              "end": 21.845
+            },
+            {
+              "text": "simpan",
+              "start": 21.845,
+              "end": 22.37
+            },
+            {
+              "text": "satu",
+              "start": 22.37,
+              "end": 22.719
+            },
+            {
+              "text": "kali;",
+              "start": 22.719,
+              "end": 23.157
+            },
+            {
+              "text": "Kelola",
+              "start": 23.157,
+              "end": 23.681
+            },
+            {
+              "text": "gaji",
+              "start": 23.681,
+              "end": 24.031
+            },
+            {
+              "text": "tersedia",
+              "start": 24.031,
+              "end": 24.731
+            },
+            {
+              "text": "dari",
+              "start": 24.731,
+              "end": 25.08
+            },
+            {
+              "text": "Aksi",
+              "start": 25.08,
+              "end": 25.43
+            },
+            {
+              "text": "setelah",
+              "start": 25.43,
+              "end": 26.042
+            },
+            {
+              "text": "akun",
+              "start": 26.042,
+              "end": 26.392
+            },
+            {
+              "text": "tercatat.",
+              "start": 26.392,
+              "end": 27.179
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hrd-login-as",
+      "project": "development/videos/panduan-hrd-login-as",
+      "title": "Mode Uji Coba sebagai Karyawan",
+      "route": "HRD-Karyawan",
+      "output": "assets/guides/hrd-login-as/panduan-login-sebagai-karyawan.mp4",
+      "duration_seconds": 20.24,
+      "voice": "id-ID-GadisNeural",
+      "rate": "+8%",
+      "voiceover": "development/videos/panduan-hrd-login-as/assets/voiceover.wav",
+      "voiceover_mp3_source": "development/videos/panduan-hrd-login-as/assets/voiceover.mp3",
+      "subtitles": "development/videos/panduan-hrd-login-as/assets/voiceover.vtt",
+      "music": "development/videos/panduan-hrd-login-as/assets/music.wav",
+      "audio_duration_seconds": 19.44,
+      "scenes": [
+        {
+          "screen": "assets/guides/hrd-login-as/01-cari-karyawan-tabel.desktop.png",
+          "narration": "Dari sidebar buka Karyawan, cari akun aktif, lalu buka Aksi pada baris yang diizinkan.",
+          "path": "Sidebar HRIS › Karyawan › Aksi",
+          "access": "hrd.employee.manage; development atau HRD_IMPERSONATION_ENABLED",
+          "mode": "desktop",
+          "id": "scene-01",
+          "screen_asset": "assets/screens/scene-01.png",
+          "start": 0.0,
+          "end": 7.071,
+          "subtitle": "Dari sidebar buka Karyawan, cari akun aktif, lalu buka Aksi pada baris yang diizinkan.",
+          "cue_start": 0.1,
+          "cue_end": 7.241,
+          "words": [
+            {
+              "text": "Dari",
+              "start": 0.1,
+              "end": 0.491
+            },
+            {
+              "text": "sidebar",
+              "start": 0.491,
+              "end": 1.176
+            },
+            {
+              "text": "buka",
+              "start": 1.176,
+              "end": 1.567
+            },
+            {
+              "text": "Karyawan,",
+              "start": 1.567,
+              "end": 2.448
+            },
+            {
+              "text": "cari",
+              "start": 2.448,
+              "end": 2.839
+            },
+            {
+              "text": "akun",
+              "start": 2.839,
+              "end": 3.23
+            },
+            {
+              "text": "aktif,",
+              "start": 3.23,
+              "end": 3.817
+            },
+            {
+              "text": "lalu",
+              "start": 3.817,
+              "end": 4.209
+            },
+            {
+              "text": "buka",
+              "start": 4.209,
+              "end": 4.6
+            },
+            {
+              "text": "Aksi",
+              "start": 4.6,
+              "end": 4.991
+            },
+            {
+              "text": "pada",
+              "start": 4.991,
+              "end": 5.382
+            },
+            {
+              "text": "baris",
+              "start": 5.382,
+              "end": 5.871
+            },
+            {
+              "text": "yang",
+              "start": 5.871,
+              "end": 6.263
+            },
+            {
+              "text": "diizinkan.",
+              "start": 6.263,
+              "end": 7.241
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-login-as/02-banner-mode-uji-coba.desktop.png",
+          "narration": "Pilih Login sebagai karyawan dan baca konfirmasi bahwa OTP dilewati serta sesi Admin disimpan.",
+          "path": "Aksi › Login sebagai karyawan › Konfirmasi browser",
+          "access": "Target tertentu dilindungi; gunakan hanya untuk uji coba",
+          "mode": "desktop",
+          "id": "scene-02",
+          "screen_asset": "assets/screens/scene-02.png",
+          "start": 7.071,
+          "end": 13.992,
+          "subtitle": "Pilih Login sebagai karyawan dan baca konfirmasi bahwa OTP dilewati serta sesi Admin disimpan.",
+          "cue_start": 7.191,
+          "cue_end": 14.112,
+          "words": [
+            {
+              "text": "Pilih",
+              "start": 7.191,
+              "end": 7.618
+            },
+            {
+              "text": "Login",
+              "start": 7.618,
+              "end": 8.045
+            },
+            {
+              "text": "sebagai",
+              "start": 8.045,
+              "end": 8.644
+            },
+            {
+              "text": "karyawan",
+              "start": 8.644,
+              "end": 9.327
+            },
+            {
+              "text": "dan",
+              "start": 9.327,
+              "end": 9.583
+            },
+            {
+              "text": "baca",
+              "start": 9.583,
+              "end": 9.925
+            },
+            {
+              "text": "konfirmasi",
+              "start": 9.925,
+              "end": 10.78
+            },
+            {
+              "text": "bahwa",
+              "start": 10.78,
+              "end": 11.207
+            },
+            {
+              "text": "OTP",
+              "start": 11.207,
+              "end": 11.463
+            },
+            {
+              "text": "dilewati",
+              "start": 11.463,
+              "end": 12.147
+            },
+            {
+              "text": "serta",
+              "start": 12.147,
+              "end": 12.574
+            },
+            {
+              "text": "sesi",
+              "start": 12.574,
+              "end": 12.916
+            },
+            {
+              "text": "Admin",
+              "start": 12.916,
+              "end": 13.343
+            },
+            {
+              "text": "disimpan.",
+              "start": 13.343,
+              "end": 14.112
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-login-as/03-kembali-ke-admin.desktop.png",
+          "narration": "Akhiri mode uji coba melalui tombol Kembali ke Admin pada banner kuning.",
+          "path": "Banner Mode uji coba › Kembali ke Admin",
+          "access": "Akun utama dipulihkan tanpa mengubah password atau role",
+          "mode": "desktop",
+          "id": "scene-03",
+          "screen_asset": "assets/screens/scene-03.png",
+          "start": 13.992,
+          "end": 20.24,
+          "subtitle": "Akhiri mode uji coba melalui tombol Kembali ke Admin pada banner kuning.",
+          "cue_start": 14.112,
+          "cue_end": 19.424,
+          "words": [
+            {
+              "text": "Akhiri",
+              "start": 14.112,
+              "end": 14.634
+            },
+            {
+              "text": "mode",
+              "start": 14.634,
+              "end": 14.983
+            },
+            {
+              "text": "uji",
+              "start": 14.983,
+              "end": 15.244
+            },
+            {
+              "text": "coba",
+              "start": 15.244,
+              "end": 15.592
+            },
+            {
+              "text": "melalui",
+              "start": 15.592,
+              "end": 16.202
+            },
+            {
+              "text": "tombol",
+              "start": 16.202,
+              "end": 16.724
+            },
+            {
+              "text": "Kembali",
+              "start": 16.724,
+              "end": 17.334
+            },
+            {
+              "text": "ke",
+              "start": 17.334,
+              "end": 17.508
+            },
+            {
+              "text": "Admin",
+              "start": 17.508,
+              "end": 17.944
+            },
+            {
+              "text": "pada",
+              "start": 17.944,
+              "end": 18.292
+            },
+            {
+              "text": "banner",
+              "start": 18.292,
+              "end": 18.814
+            },
+            {
+              "text": "kuning.",
+              "start": 18.814,
+              "end": 19.424
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hrd-attendance",
+      "project": "development/videos/panduan-hrd-absensi",
+      "title": "Absensi dengan Kamera dan Lokasi",
+      "route": "HRD-Absensi",
+      "output": "assets/guides/hrd-attendance/panduan-absensi.mp4",
+      "duration_seconds": 30.92,
+      "voice": "id-ID-GadisNeural",
+      "rate": "+8%",
+      "voiceover": "development/videos/panduan-hrd-absensi/assets/voiceover.wav",
+      "voiceover_mp3_source": "development/videos/panduan-hrd-absensi/assets/voiceover.mp3",
+      "subtitles": "development/videos/panduan-hrd-absensi/assets/voiceover.vtt",
+      "music": "development/videos/panduan-hrd-absensi/assets/music.wav",
+      "audio_duration_seconds": 30.12,
+      "scenes": [
+        {
+          "screen": "assets/guides/hrd-attendance/01-buka-absensi.desktop.png",
+          "narration": "Buka Absensi dari sidebar HRIS di desktop atau navigasi bawah di mobile.",
+          "path": "Sidebar / Navigasi bawah › Absensi",
+          "access": "Akun karyawan aktif dengan hrd.attendance.self",
+          "mode": "desktop",
+          "id": "scene-01",
+          "screen_asset": "assets/screens/scene-01.png",
+          "start": 0.0,
+          "end": 5.462,
+          "subtitle": "Buka Absensi dari sidebar HRIS di desktop atau navigasi bawah di mobile.",
+          "cue_start": 0.1,
+          "cue_end": 5.632,
+          "words": [
+            {
+              "text": "Buka",
+              "start": 0.1,
+              "end": 0.463
+            },
+            {
+              "text": "Absensi",
+              "start": 0.463,
+              "end": 1.098
+            },
+            {
+              "text": "dari",
+              "start": 1.098,
+              "end": 1.46
+            },
+            {
+              "text": "sidebar",
+              "start": 1.46,
+              "end": 2.095
+            },
+            {
+              "text": "HRIS",
+              "start": 2.095,
+              "end": 2.458
+            },
+            {
+              "text": "di",
+              "start": 2.458,
+              "end": 2.639
+            },
+            {
+              "text": "desktop",
+              "start": 2.639,
+              "end": 3.274
+            },
+            {
+              "text": "atau",
+              "start": 3.274,
+              "end": 3.637
+            },
+            {
+              "text": "navigasi",
+              "start": 3.637,
+              "end": 4.362
+            },
+            {
+              "text": "bawah",
+              "start": 4.362,
+              "end": 4.816
+            },
+            {
+              "text": "di",
+              "start": 4.816,
+              "end": 4.997
+            },
+            {
+              "text": "mobile.",
+              "start": 4.997,
+              "end": 5.632
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-attendance/02-izin-kamera.desktop.png",
+          "narration": "Izinkan kamera dan lokasi pada setelan situs, lalu muat ulang jika browser pernah menolak izin.",
+          "path": "Halaman Absensi › Izin kamera dan lokasi browser",
+          "access": "Tanpa izin, kontrol absensi tetap nonaktif",
+          "mode": "desktop",
+          "id": "scene-02",
+          "screen_asset": "assets/screens/scene-02.png",
+          "start": 5.462,
+          "end": 12.58,
+          "subtitle": "Izinkan kamera dan lokasi pada setelan situs, lalu muat ulang jika browser pernah menolak izin.",
+          "cue_start": 5.582,
+          "cue_end": 12.7,
+          "words": [
+            {
+              "text": "Izinkan",
+              "start": 5.582,
+              "end": 6.197
+            },
+            {
+              "text": "kamera",
+              "start": 6.197,
+              "end": 6.724
+            },
+            {
+              "text": "dan",
+              "start": 6.724,
+              "end": 6.988
+            },
+            {
+              "text": "lokasi",
+              "start": 6.988,
+              "end": 7.515
+            },
+            {
+              "text": "pada",
+              "start": 7.515,
+              "end": 7.867
+            },
+            {
+              "text": "setelan",
+              "start": 7.867,
+              "end": 8.482
+            },
+            {
+              "text": "situs,",
+              "start": 8.482,
+              "end": 9.009
+            },
+            {
+              "text": "lalu",
+              "start": 9.009,
+              "end": 9.361
+            },
+            {
+              "text": "muat",
+              "start": 9.361,
+              "end": 9.712
+            },
+            {
+              "text": "ulang",
+              "start": 9.712,
+              "end": 10.152
+            },
+            {
+              "text": "jika",
+              "start": 10.152,
+              "end": 10.503
+            },
+            {
+              "text": "browser",
+              "start": 10.503,
+              "end": 11.118
+            },
+            {
+              "text": "pernah",
+              "start": 11.118,
+              "end": 11.645
+            },
+            {
+              "text": "menolak",
+              "start": 11.645,
+              "end": 12.261
+            },
+            {
+              "text": "izin.",
+              "start": 12.261,
+              "end": 12.7
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-attendance/04-periksa-kamera-lokasi.desktop.png",
+          "narration": "Pastikan status Kamera siap dan Lokasi siap sebelum mengirim absensi.",
+          "path": "Halaman Absensi › Status kamera dan lokasi",
+          "access": "Tombol aktif mengikuti pemeriksaan aplikasi",
+          "mode": "desktop",
+          "id": "scene-03",
+          "screen_asset": "assets/screens/scene-03.png",
+          "start": 12.58,
+          "end": 17.878,
+          "subtitle": "Pastikan status Kamera siap dan Lokasi siap sebelum mengirim absensi.",
+          "cue_start": 12.7,
+          "cue_end": 17.998,
+          "words": [
+            {
+              "text": "Pastikan",
+              "start": 12.7,
+              "end": 13.406
+            },
+            {
+              "text": "status",
+              "start": 13.406,
+              "end": 13.936
+            },
+            {
+              "text": "Kamera",
+              "start": 13.936,
+              "end": 14.466
+            },
+            {
+              "text": "siap",
+              "start": 14.466,
+              "end": 14.819
+            },
+            {
+              "text": "dan",
+              "start": 14.819,
+              "end": 15.084
+            },
+            {
+              "text": "Lokasi",
+              "start": 15.084,
+              "end": 15.614
+            },
+            {
+              "text": "siap",
+              "start": 15.614,
+              "end": 15.967
+            },
+            {
+              "text": "sebelum",
+              "start": 15.967,
+              "end": 16.585
+            },
+            {
+              "text": "mengirim",
+              "start": 16.585,
+              "end": 17.292
+            },
+            {
+              "text": "absensi.",
+              "start": 17.292,
+              "end": 17.998
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-attendance/06-pilih-jenis-absensi.desktop.png",
+          "narration": "Pilih tombol gabungan Absen Masuk atau Absen Pulang satu kali sesuai status hari ini.",
+          "path": "Halaman Absensi › Ambil Foto & Absen Masuk / Pulang",
+          "access": "Aksi langsung mengambil foto dan mengirim data",
+          "mode": "desktop",
+          "id": "scene-04",
+          "screen_asset": "assets/screens/scene-04.png",
+          "start": 17.878,
+          "end": 24.244,
+          "subtitle": "Pilih tombol gabungan Absen Masuk atau Absen Pulang satu kali sesuai status hari ini.",
+          "cue_start": 17.998,
+          "cue_end": 24.364,
+          "words": [
+            {
+              "text": "Pilih",
+              "start": 17.998,
+              "end": 18.44
+            },
+            {
+              "text": "tombol",
+              "start": 18.44,
+              "end": 18.971
+            },
+            {
+              "text": "gabungan",
+              "start": 18.971,
+              "end": 19.678
+            },
+            {
+              "text": "Absen",
+              "start": 19.678,
+              "end": 20.12
+            },
+            {
+              "text": "Masuk",
+              "start": 20.12,
+              "end": 20.562
+            },
+            {
+              "text": "atau",
+              "start": 20.562,
+              "end": 20.916
+            },
+            {
+              "text": "Absen",
+              "start": 20.916,
+              "end": 21.358
+            },
+            {
+              "text": "Pulang",
+              "start": 21.358,
+              "end": 21.888
+            },
+            {
+              "text": "satu",
+              "start": 21.888,
+              "end": 22.242
+            },
+            {
+              "text": "kali",
+              "start": 22.242,
+              "end": 22.596
+            },
+            {
+              "text": "sesuai",
+              "start": 22.596,
+              "end": 23.126
+            },
+            {
+              "text": "status",
+              "start": 23.126,
+              "end": 23.657
+            },
+            {
+              "text": "hari",
+              "start": 23.657,
+              "end": 24.01
+            },
+            {
+              "text": "ini.",
+              "start": 24.01,
+              "end": 24.364
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-attendance/08-riwayat-absensi.desktop.png",
+          "narration": "Sesudah respons muncul, periksa status hari ini dan riwayat pada desktop.",
+          "path": "Halaman Absensi › Status hari ini / Riwayat Absensi",
+          "access": "Capture panduan tidak mengirim record; kamera dan lokasi stage sintetis",
+          "mode": "desktop",
+          "id": "scene-05",
+          "screen_asset": "assets/screens/scene-05.png",
+          "start": 24.244,
+          "end": 30.92,
+          "subtitle": "Sesudah respons muncul, periksa status hari ini dan riwayat pada desktop.",
+          "cue_start": 24.364,
+          "cue_end": 30.119,
+          "words": [
+            {
+              "text": "Sesudah",
+              "start": 24.364,
+              "end": 25.003
+            },
+            {
+              "text": "respons",
+              "start": 25.003,
+              "end": 25.643
+            },
+            {
+              "text": "muncul,",
+              "start": 25.643,
+              "end": 26.282
+            },
+            {
+              "text": "periksa",
+              "start": 26.282,
+              "end": 26.922
+            },
+            {
+              "text": "status",
+              "start": 26.922,
+              "end": 27.47
+            },
+            {
+              "text": "hari",
+              "start": 27.47,
+              "end": 27.835
+            },
+            {
+              "text": "ini",
+              "start": 27.835,
+              "end": 28.109
+            },
+            {
+              "text": "dan",
+              "start": 28.109,
+              "end": 28.383
+            },
+            {
+              "text": "riwayat",
+              "start": 28.383,
+              "end": 29.023
+            },
+            {
+              "text": "pada",
+              "start": 29.023,
+              "end": 29.388
+            },
+            {
+              "text": "desktop.",
+              "start": 29.388,
+              "end": 30.119
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hrd-ess",
+      "project": "development/videos/panduan-hrd-ess",
+      "title": "Layanan Karyawan",
+      "route": "HRD-ESS",
+      "output": "assets/guides/hrd-ess/panduan-layanan-karyawan.mp4",
+      "duration_seconds": 27.296,
+      "voice": "id-ID-GadisNeural",
+      "rate": "+8%",
+      "voiceover": "development/videos/panduan-hrd-ess/assets/voiceover.wav",
+      "voiceover_mp3_source": "development/videos/panduan-hrd-ess/assets/voiceover.mp3",
+      "subtitles": "development/videos/panduan-hrd-ess/assets/voiceover.vtt",
+      "music": "development/videos/panduan-hrd-ess/assets/music.wav",
+      "audio_duration_seconds": 26.496,
+      "scenes": [
+        {
+          "screen": "assets/guides/hrd-ess/01-beranda-saya.desktop.png",
+          "narration": "Buka Beranda Saya dari sidebar; di mobile gunakan Beranda pada navigasi bawah atau menu lengkap.",
+          "path": "Sidebar / Navigasi bawah › Beranda Saya",
+          "access": "hrd.ess.self dan profil karyawan aktif",
+          "mode": "desktop",
+          "id": "scene-01",
+          "screen_asset": "assets/screens/scene-01.png",
+          "start": 0.0,
+          "end": 6.805,
+          "subtitle": "Buka Beranda Saya dari sidebar; di mobile gunakan Beranda pada navigasi bawah atau menu lengkap.",
+          "cue_start": 0.1,
+          "cue_end": 6.975,
+          "words": [
+            {
+              "text": "Buka",
+              "start": 0.1,
+              "end": 0.435
+            },
+            {
+              "text": "Beranda",
+              "start": 0.435,
+              "end": 1.022
+            },
+            {
+              "text": "Saya",
+              "start": 1.022,
+              "end": 1.358
+            },
+            {
+              "text": "dari",
+              "start": 1.358,
+              "end": 1.693
+            },
+            {
+              "text": "sidebar;",
+              "start": 1.693,
+              "end": 2.364
+            },
+            {
+              "text": "di",
+              "start": 2.364,
+              "end": 2.531
+            },
+            {
+              "text": "mobile",
+              "start": 2.531,
+              "end": 3.034
+            },
+            {
+              "text": "gunakan",
+              "start": 3.034,
+              "end": 3.621
+            },
+            {
+              "text": "Beranda",
+              "start": 3.621,
+              "end": 4.208
+            },
+            {
+              "text": "pada",
+              "start": 4.208,
+              "end": 4.544
+            },
+            {
+              "text": "navigasi",
+              "start": 4.544,
+              "end": 5.214
+            },
+            {
+              "text": "bawah",
+              "start": 5.214,
+              "end": 5.634
+            },
+            {
+              "text": "atau",
+              "start": 5.634,
+              "end": 5.969
+            },
+            {
+              "text": "menu",
+              "start": 5.969,
+              "end": 6.304
+            },
+            {
+              "text": "lengkap.",
+              "start": 6.304,
+              "end": 6.975
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-ess/02-profil-saya.desktop.png",
+          "narration": "Pilih Profil Saya dari sidebar untuk meninjau data pribadi milik akun sendiri.",
+          "path": "Sidebar HRIS › Profil Saya",
+          "access": "hrd.ess.self; simpan hanya setelah memeriksa perubahan",
+          "mode": "desktop",
+          "id": "scene-02",
+          "screen_asset": "assets/screens/scene-02.png",
+          "start": 6.805,
+          "end": 12.545,
+          "subtitle": "Pilih Profil Saya dari sidebar untuk meninjau data pribadi milik akun sendiri.",
+          "cue_start": 6.925,
+          "cue_end": 12.665,
+          "words": [
+            {
+              "text": "Pilih",
+              "start": 6.925,
+              "end": 7.353
+            },
+            {
+              "text": "Profil",
+              "start": 7.353,
+              "end": 7.867
+            },
+            {
+              "text": "Saya",
+              "start": 7.867,
+              "end": 8.21
+            },
+            {
+              "text": "dari",
+              "start": 8.21,
+              "end": 8.553
+            },
+            {
+              "text": "sidebar",
+              "start": 8.553,
+              "end": 9.152
+            },
+            {
+              "text": "untuk",
+              "start": 9.152,
+              "end": 9.581
+            },
+            {
+              "text": "meninjau",
+              "start": 9.581,
+              "end": 10.266
+            },
+            {
+              "text": "data",
+              "start": 10.266,
+              "end": 10.609
+            },
+            {
+              "text": "pribadi",
+              "start": 10.609,
+              "end": 11.209
+            },
+            {
+              "text": "milik",
+              "start": 11.209,
+              "end": 11.637
+            },
+            {
+              "text": "akun",
+              "start": 11.637,
+              "end": 11.98
+            },
+            {
+              "text": "sendiri.",
+              "start": 11.98,
+              "end": 12.665
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-ess/03-unduhan-saya.desktop.png",
+          "narration": "Pilih Unduhan Saya untuk membuka dokumen yang sudah diterbitkan bagi akun Anda.",
+          "path": "Sidebar HRIS › Unduhan Saya",
+          "access": "hrd.ess.self; halaman capture belum memiliki dokumen",
+          "mode": "desktop",
+          "id": "scene-03",
+          "screen_asset": "assets/screens/scene-03.png",
+          "start": 12.545,
+          "end": 18.24,
+          "subtitle": "Pilih Unduhan Saya untuk membuka dokumen yang sudah diterbitkan bagi akun Anda.",
+          "cue_start": 12.665,
+          "cue_end": 18.36,
+          "words": [
+            {
+              "text": "Pilih",
+              "start": 12.665,
+              "end": 13.084
+            },
+            {
+              "text": "Unduhan",
+              "start": 13.084,
+              "end": 13.67
+            },
+            {
+              "text": "Saya",
+              "start": 13.67,
+              "end": 14.005
+            },
+            {
+              "text": "untuk",
+              "start": 14.005,
+              "end": 14.424
+            },
+            {
+              "text": "membuka",
+              "start": 14.424,
+              "end": 15.01
+            },
+            {
+              "text": "dokumen",
+              "start": 15.01,
+              "end": 15.596
+            },
+            {
+              "text": "yang",
+              "start": 15.596,
+              "end": 15.931
+            },
+            {
+              "text": "sudah",
+              "start": 15.931,
+              "end": 16.35
+            },
+            {
+              "text": "diterbitkan",
+              "start": 16.35,
+              "end": 17.271
+            },
+            {
+              "text": "bagi",
+              "start": 17.271,
+              "end": 17.606
+            },
+            {
+              "text": "akun",
+              "start": 17.606,
+              "end": 17.941
+            },
+            {
+              "text": "Anda.",
+              "start": 17.941,
+              "end": 18.36
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-ess/04-cuti-dan-izin.desktop.png",
+          "narration": "Dari kartu cepat atau sidebar buka Cuti, Lembur, Dinas, dan Absensi sesuai izin tiap modul.",
+          "path": "Beranda Saya › Kartu cepat / Sidebar HRIS",
+          "access": "Setiap modul memeriksa grant self-service masing-masing",
+          "mode": "desktop",
+          "id": "scene-04",
+          "screen_asset": "assets/screens/scene-04.png",
+          "start": 18.24,
+          "end": 27.296,
+          "subtitle": "Dari kartu cepat atau sidebar buka Cuti, Lembur, Dinas, dan Absensi sesuai izin tiap modul.",
+          "cue_start": 18.36,
+          "cue_end": 26.485,
+          "words": [
+            {
+              "text": "Dari",
+              "start": 18.36,
+              "end": 18.782
+            },
+            {
+              "text": "kartu",
+              "start": 18.782,
+              "end": 19.31
+            },
+            {
+              "text": "cepat",
+              "start": 19.31,
+              "end": 19.837
+            },
+            {
+              "text": "atau",
+              "start": 19.837,
+              "end": 20.259
+            },
+            {
+              "text": "sidebar",
+              "start": 20.259,
+              "end": 20.998
+            },
+            {
+              "text": "buka",
+              "start": 20.998,
+              "end": 21.42
+            },
+            {
+              "text": "Cuti,",
+              "start": 21.42,
+              "end": 21.948
+            },
+            {
+              "text": "Lembur,",
+              "start": 21.948,
+              "end": 22.686
+            },
+            {
+              "text": "Dinas,",
+              "start": 22.686,
+              "end": 23.319
+            },
+            {
+              "text": "dan",
+              "start": 23.319,
+              "end": 23.636
+            },
+            {
+              "text": "Absensi",
+              "start": 23.636,
+              "end": 24.375
+            },
+            {
+              "text": "sesuai",
+              "start": 24.375,
+              "end": 25.008
+            },
+            {
+              "text": "izin",
+              "start": 25.008,
+              "end": 25.43
+            },
+            {
+              "text": "tiap",
+              "start": 25.43,
+              "end": 25.852
+            },
+            {
+              "text": "modul.",
+              "start": 25.852,
+              "end": 26.485
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hrd-leave",
+      "project": "development/videos/panduan-hrd-cuti-izin",
+      "title": "Cuti dan Izin",
+      "route": "HRD-Leave",
+      "output": "assets/guides/hrd-leave/panduan-cuti-izin.mp4",
+      "duration_seconds": 31.952,
+      "voice": "id-ID-GadisNeural",
+      "rate": "+8%",
+      "voiceover": "development/videos/panduan-hrd-cuti-izin/assets/voiceover.wav",
+      "voiceover_mp3_source": "development/videos/panduan-hrd-cuti-izin/assets/voiceover.mp3",
+      "subtitles": "development/videos/panduan-hrd-cuti-izin/assets/voiceover.vtt",
+      "music": "development/videos/panduan-hrd-cuti-izin/assets/music.wav",
+      "audio_duration_seconds": 31.152,
+      "scenes": [
+        {
+          "screen": "assets/guides/hrd-leave/01-saldo-dan-ajukan.desktop.png",
+          "narration": "Dari sidebar HRIS buka Cuti dan Izin, tinjau saldo, lalu pilih Ajukan Cuti atau Ajukan Izin.",
+          "path": "Sidebar HRIS › Cuti & Izin › Ajukan Cuti / Ajukan Izin",
+          "access": "Pengajuan sendiri: hrd.leave.self",
+          "mode": "desktop",
+          "id": "scene-01",
+          "screen_asset": "assets/screens/scene-01.png",
+          "start": 0.0,
+          "end": 7.997,
+          "subtitle": "Dari sidebar HRIS buka Cuti dan Izin, tinjau saldo, lalu pilih Ajukan Cuti atau Ajukan Izin.",
+          "cue_start": 0.1,
+          "cue_end": 8.167,
+          "words": [
+            {
+              "text": "Dari",
+              "start": 0.1,
+              "end": 0.519
+            },
+            {
+              "text": "sidebar",
+              "start": 0.519,
+              "end": 1.252
+            },
+            {
+              "text": "HRIS",
+              "start": 1.252,
+              "end": 1.671
+            },
+            {
+              "text": "buka",
+              "start": 1.671,
+              "end": 2.091
+            },
+            {
+              "text": "Cuti",
+              "start": 2.091,
+              "end": 2.51
+            },
+            {
+              "text": "dan",
+              "start": 2.51,
+              "end": 2.824
+            },
+            {
+              "text": "Izin,",
+              "start": 2.824,
+              "end": 3.348
+            },
+            {
+              "text": "tinjau",
+              "start": 3.348,
+              "end": 3.976
+            },
+            {
+              "text": "saldo,",
+              "start": 3.976,
+              "end": 4.605
+            },
+            {
+              "text": "lalu",
+              "start": 4.605,
+              "end": 5.024
+            },
+            {
+              "text": "pilih",
+              "start": 5.024,
+              "end": 5.548
+            },
+            {
+              "text": "Ajukan",
+              "start": 5.548,
+              "end": 6.176
+            },
+            {
+              "text": "Cuti",
+              "start": 6.176,
+              "end": 6.596
+            },
+            {
+              "text": "atau",
+              "start": 6.596,
+              "end": 7.015
+            },
+            {
+              "text": "Ajukan",
+              "start": 7.015,
+              "end": 7.643
+            },
+            {
+              "text": "Izin.",
+              "start": 7.643,
+              "end": 8.167
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-leave/02-jenis-dan-tanggal.desktop.png",
+          "narration": "Pilih jenis cuti dan isi tanggal mulai serta tanggal selesai pada formulir.",
+          "path": "Form Ajukan Cuti › Jenis dan tanggal",
+          "access": "Jenis izin mengikuti kebijakan yang tersedia",
+          "mode": "desktop",
+          "id": "scene-02",
+          "screen_asset": "assets/screens/scene-02.png",
+          "start": 7.997,
+          "end": 13.355,
+          "subtitle": "Pilih jenis cuti dan isi tanggal mulai serta tanggal selesai pada formulir.",
+          "cue_start": 8.117,
+          "cue_end": 13.475,
+          "words": [
+            {
+              "text": "Pilih",
+              "start": 8.117,
+              "end": 8.536
+            },
+            {
+              "text": "jenis",
+              "start": 8.536,
+              "end": 8.954
+            },
+            {
+              "text": "cuti",
+              "start": 8.954,
+              "end": 9.289
+            },
+            {
+              "text": "dan",
+              "start": 9.289,
+              "end": 9.54
+            },
+            {
+              "text": "isi",
+              "start": 9.54,
+              "end": 9.791
+            },
+            {
+              "text": "tanggal",
+              "start": 9.791,
+              "end": 10.377
+            },
+            {
+              "text": "mulai",
+              "start": 10.377,
+              "end": 10.796
+            },
+            {
+              "text": "serta",
+              "start": 10.796,
+              "end": 11.215
+            },
+            {
+              "text": "tanggal",
+              "start": 11.215,
+              "end": 11.801
+            },
+            {
+              "text": "selesai",
+              "start": 11.801,
+              "end": 12.387
+            },
+            {
+              "text": "pada",
+              "start": 12.387,
+              "end": 12.722
+            },
+            {
+              "text": "formulir.",
+              "start": 12.722,
+              "end": 13.475
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-leave/03-alasan-lampiran-estimasi.desktop.png",
+          "narration": "Isi alasan dan lampirkan bukti jika diminta sebelum memilih Kirim Pengajuan.",
+          "path": "Form Ajukan Cuti › Alasan dan lampiran",
+          "access": "Periksa estimasi dan format file; kirim akan membuat pengajuan",
+          "mode": "desktop",
+          "id": "scene-03",
+          "screen_asset": "assets/screens/scene-03.png",
+          "start": 13.355,
+          "end": 18.934,
+          "subtitle": "Isi alasan dan lampirkan bukti jika diminta sebelum memilih Kirim Pengajuan.",
+          "cue_start": 13.475,
+          "cue_end": 19.054,
+          "words": [
+            {
+              "text": "Isi",
+              "start": 13.475,
+              "end": 13.729
+            },
+            {
+              "text": "alasan",
+              "start": 13.729,
+              "end": 14.236
+            },
+            {
+              "text": "dan",
+              "start": 14.236,
+              "end": 14.489
+            },
+            {
+              "text": "lampirkan",
+              "start": 14.489,
+              "end": 15.25
+            },
+            {
+              "text": "bukti",
+              "start": 15.25,
+              "end": 15.673
+            },
+            {
+              "text": "jika",
+              "start": 15.673,
+              "end": 16.011
+            },
+            {
+              "text": "diminta",
+              "start": 16.011,
+              "end": 16.603
+            },
+            {
+              "text": "sebelum",
+              "start": 16.603,
+              "end": 17.194
+            },
+            {
+              "text": "memilih",
+              "start": 17.194,
+              "end": 17.786
+            },
+            {
+              "text": "Kirim",
+              "start": 17.786,
+              "end": 18.209
+            },
+            {
+              "text": "Pengajuan.",
+              "start": 18.209,
+              "end": 19.054
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-leave/04-riwayat-dan-status.desktop.png",
+          "narration": "Pantau status dari Riwayat Cuti dan Izin setelah keputusan atasan tercatat.",
+          "path": "Cuti & Izin › Riwayat Cuti / Riwayat Izin",
+          "access": "Pembatalan atau edit hanya jika tombol tersedia",
+          "mode": "desktop",
+          "id": "scene-04",
+          "screen_asset": "assets/screens/scene-04.png",
+          "start": 18.934,
+          "end": 24.409,
+          "subtitle": "Pantau status dari Riwayat Cuti dan Izin setelah keputusan atasan tercatat.",
+          "cue_start": 19.054,
+          "cue_end": 24.529,
+          "words": [
+            {
+              "text": "Pantau",
+              "start": 19.054,
+              "end": 19.559
+            },
+            {
+              "text": "status",
+              "start": 19.559,
+              "end": 20.065
+            },
+            {
+              "text": "dari",
+              "start": 20.065,
+              "end": 20.402
+            },
+            {
+              "text": "Riwayat",
+              "start": 20.402,
+              "end": 20.991
+            },
+            {
+              "text": "Cuti",
+              "start": 20.991,
+              "end": 21.328
+            },
+            {
+              "text": "dan",
+              "start": 21.328,
+              "end": 21.581
+            },
+            {
+              "text": "Izin",
+              "start": 21.581,
+              "end": 21.918
+            },
+            {
+              "text": "setelah",
+              "start": 21.918,
+              "end": 22.507
+            },
+            {
+              "text": "keputusan",
+              "start": 22.507,
+              "end": 23.266
+            },
+            {
+              "text": "atasan",
+              "start": 23.266,
+              "end": 23.771
+            },
+            {
+              "text": "tercatat.",
+              "start": 23.771,
+              "end": 24.529
+            }
+          ]
+        },
+        {
+          "screen": "development/test-results/hrd-guide-v5/raw/routes/HRD-Leave-Management/desktop.png",
+          "narration": "Admin membuka Manajemen Cuti dan Izin dari sidebar untuk meninjau kebijakan serta pengajuan.",
+          "path": "Sidebar HRIS › Manajemen Cuti & Izin",
+          "access": "hrd.leave.manage",
+          "mode": "desktop",
+          "id": "scene-05",
+          "screen_asset": "assets/screens/scene-05.png",
+          "start": 24.409,
+          "end": 31.952,
+          "subtitle": "Admin membuka Manajemen Cuti dan Izin dari sidebar untuk meninjau kebijakan serta pengajuan.",
+          "cue_start": 24.529,
+          "cue_end": 31.149,
+          "words": [
+            {
+              "text": "Admin",
+              "start": 24.529,
+              "end": 24.943
+            },
+            {
+              "text": "membuka",
+              "start": 24.943,
+              "end": 25.522
+            },
+            {
+              "text": "Manajemen",
+              "start": 25.522,
+              "end": 26.267
+            },
+            {
+              "text": "Cuti",
+              "start": 26.267,
+              "end": 26.598
+            },
+            {
+              "text": "dan",
+              "start": 26.598,
+              "end": 26.846
+            },
+            {
+              "text": "Izin",
+              "start": 26.846,
+              "end": 27.177
+            },
+            {
+              "text": "dari",
+              "start": 27.177,
+              "end": 27.508
+            },
+            {
+              "text": "sidebar",
+              "start": 27.508,
+              "end": 28.087
+            },
+            {
+              "text": "untuk",
+              "start": 28.087,
+              "end": 28.501
+            },
+            {
+              "text": "meninjau",
+              "start": 28.501,
+              "end": 29.163
+            },
+            {
+              "text": "kebijakan",
+              "start": 29.163,
+              "end": 29.908
+            },
+            {
+              "text": "serta",
+              "start": 29.908,
+              "end": 30.322
+            },
+            {
+              "text": "pengajuan.",
+              "start": 30.322,
+              "end": 31.149
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hrd-overtime",
+      "project": "development/videos/panduan-lembur",
+      "title": "Pengajuan dan Pengelolaan Lembur",
+      "route": "HRD-Overtime",
+      "output": "assets/guides/hrd-overtime/panduan-lembur.mp4",
+      "duration_seconds": 27.848,
+      "voice": "id-ID-GadisNeural",
+      "rate": "+8%",
+      "voiceover": "development/videos/panduan-lembur/assets/voiceover.wav",
+      "voiceover_mp3_source": "development/videos/panduan-lembur/assets/voiceover.mp3",
+      "subtitles": "development/videos/panduan-lembur/assets/voiceover.vtt",
+      "music": "development/videos/panduan-lembur/assets/music.wav",
+      "audio_duration_seconds": 27.048,
+      "scenes": [
+        {
+          "screen": "assets/guides/hrd-overtime/01-perintah-dan-ajukan-lembur.desktop.png",
+          "narration": "Dari sidebar HRIS buka Lembur lalu pilih Ajukan Lembur.",
+          "path": "Sidebar HRIS › Lembur › Ajukan Lembur",
+          "access": "Pengajuan sendiri: hrd.overtime.self",
+          "mode": "desktop",
+          "id": "scene-01",
+          "screen_asset": "assets/screens/scene-01.png",
+          "start": 0.0,
+          "end": 4.744,
+          "subtitle": "Dari sidebar HRIS buka Lembur lalu pilih Ajukan Lembur.",
+          "cue_start": 0.1,
+          "cue_end": 4.914,
+          "words": [
+            {
+              "text": "Dari",
+              "start": 0.1,
+              "end": 0.51
+            },
+            {
+              "text": "sidebar",
+              "start": 0.51,
+              "end": 1.227
+            },
+            {
+              "text": "HRIS",
+              "start": 1.227,
+              "end": 1.636
+            },
+            {
+              "text": "buka",
+              "start": 1.636,
+              "end": 2.046
+            },
+            {
+              "text": "Lembur",
+              "start": 2.046,
+              "end": 2.661
+            },
+            {
+              "text": "lalu",
+              "start": 2.661,
+              "end": 3.07
+            },
+            {
+              "text": "pilih",
+              "start": 3.07,
+              "end": 3.582
+            },
+            {
+              "text": "Ajukan",
+              "start": 3.582,
+              "end": 4.197
+            },
+            {
+              "text": "Lembur.",
+              "start": 4.197,
+              "end": 4.914
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-overtime/02-pilih-perintah-dan-jadwal.desktop.png",
+          "narration": "Isi tanggal kerja, jam mulai, dan jam selesai tanpa mencari surat perintah lembur.",
+          "path": "Form Ajukan Lembur › Tanggal dan jam",
+          "access": "Bukti absensi hari yang sama dapat menjadi referensi",
+          "mode": "desktop",
+          "id": "scene-02",
+          "screen_asset": "assets/screens/scene-02.png",
+          "start": 4.744,
+          "end": 11.295,
+          "subtitle": "Isi tanggal kerja, jam mulai, dan jam selesai tanpa mencari surat perintah lembur.",
+          "cue_start": 4.864,
+          "cue_end": 11.415,
+          "words": [
+            {
+              "text": "Isi",
+              "start": 4.864,
+              "end": 5.145
+            },
+            {
+              "text": "tanggal",
+              "start": 5.145,
+              "end": 5.8
+            },
+            {
+              "text": "kerja,",
+              "start": 5.8,
+              "end": 6.361
+            },
+            {
+              "text": "jam",
+              "start": 6.361,
+              "end": 6.642
+            },
+            {
+              "text": "mulai,",
+              "start": 6.642,
+              "end": 7.204
+            },
+            {
+              "text": "dan",
+              "start": 7.204,
+              "end": 7.484
+            },
+            {
+              "text": "jam",
+              "start": 7.484,
+              "end": 7.765
+            },
+            {
+              "text": "selesai",
+              "start": 7.765,
+              "end": 8.42
+            },
+            {
+              "text": "tanpa",
+              "start": 8.42,
+              "end": 8.888
+            },
+            {
+              "text": "mencari",
+              "start": 8.888,
+              "end": 9.543
+            },
+            {
+              "text": "surat",
+              "start": 9.543,
+              "end": 10.011
+            },
+            {
+              "text": "perintah",
+              "start": 10.011,
+              "end": 10.76
+            },
+            {
+              "text": "lembur.",
+              "start": 10.76,
+              "end": 11.415
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-overtime/03-lengkapi-uraian-dan-alasan.desktop.png",
+          "narration": "Pilih justifikasi yang sesuai dan jelaskan jenis pekerjaan sebelum mengirim.",
+          "path": "Form Ajukan Lembur › Jenis pekerjaan dan justifikasi",
+          "access": "Periksa rentang jam sebelum memilih Kirim Pengajuan",
+          "mode": "desktop",
+          "id": "scene-03",
+          "screen_asset": "assets/screens/scene-03.png",
+          "start": 11.295,
+          "end": 16.504,
+          "subtitle": "Pilih justifikasi yang sesuai dan jelaskan jenis pekerjaan sebelum mengirim.",
+          "cue_start": 11.415,
+          "cue_end": 16.624,
+          "words": [
+            {
+              "text": "Pilih",
+              "start": 11.415,
+              "end": 11.804
+            },
+            {
+              "text": "justifikasi",
+              "start": 11.804,
+              "end": 12.659
+            },
+            {
+              "text": "yang",
+              "start": 12.659,
+              "end": 12.97
+            },
+            {
+              "text": "sesuai",
+              "start": 12.97,
+              "end": 13.436
+            },
+            {
+              "text": "dan",
+              "start": 13.436,
+              "end": 13.67
+            },
+            {
+              "text": "jelaskan",
+              "start": 13.67,
+              "end": 14.292
+            },
+            {
+              "text": "jenis",
+              "start": 14.292,
+              "end": 14.68
+            },
+            {
+              "text": "pekerjaan",
+              "start": 14.68,
+              "end": 15.38
+            },
+            {
+              "text": "sebelum",
+              "start": 15.38,
+              "end": 15.924
+            },
+            {
+              "text": "mengirim.",
+              "start": 15.924,
+              "end": 16.624
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-overtime/04-kirim-dan-pantau-status.desktop.png",
+          "narration": "Pantau status dari Riwayat Pengajuan sesudah pengajuan dikirim.",
+          "path": "Lembur › Riwayat Pengajuan",
+          "access": "Keputusan mengikuti tahap approval yang ditugaskan",
+          "mode": "desktop",
+          "id": "scene-04",
+          "screen_asset": "assets/screens/scene-04.png",
+          "start": 16.504,
+          "end": 21.307,
+          "subtitle": "Pantau status dari Riwayat Pengajuan sesudah pengajuan dikirim.",
+          "cue_start": 16.624,
+          "cue_end": 21.427,
+          "words": [
+            {
+              "text": "Pantau",
+              "start": 16.624,
+              "end": 17.139
+            },
+            {
+              "text": "status",
+              "start": 17.139,
+              "end": 17.653
+            },
+            {
+              "text": "dari",
+              "start": 17.653,
+              "end": 17.996
+            },
+            {
+              "text": "Riwayat",
+              "start": 17.996,
+              "end": 18.597
+            },
+            {
+              "text": "Pengajuan",
+              "start": 18.597,
+              "end": 19.369
+            },
+            {
+              "text": "sesudah",
+              "start": 19.369,
+              "end": 19.969
+            },
+            {
+              "text": "pengajuan",
+              "start": 19.969,
+              "end": 20.741
+            },
+            {
+              "text": "dikirim.",
+              "start": 20.741,
+              "end": 21.427
+            }
+          ]
+        },
+        {
+          "screen": "development/test-results/hrd-guide-v5/raw/routes/HRD-Overtime-Management/desktop.png",
+          "narration": "Admin membuka Manajemen Lembur dari sidebar untuk memeriksa antrean dan rekap.",
+          "path": "Sidebar HRIS › Manajemen Lembur",
+          "access": "hrd.overtime.manage; recap route adalah alias",
+          "mode": "desktop",
+          "id": "scene-05",
+          "screen_asset": "assets/screens/scene-05.png",
+          "start": 21.307,
+          "end": 27.848,
+          "subtitle": "Admin membuka Manajemen Lembur dari sidebar untuk memeriksa antrean dan rekap.",
+          "cue_start": 21.427,
+          "cue_end": 27.04,
+          "words": [
+            {
+              "text": "Admin",
+              "start": 21.427,
+              "end": 21.84
+            },
+            {
+              "text": "membuka",
+              "start": 21.84,
+              "end": 22.418
+            },
+            {
+              "text": "Manajemen",
+              "start": 22.418,
+              "end": 23.16
+            },
+            {
+              "text": "Lembur",
+              "start": 23.16,
+              "end": 23.656
+            },
+            {
+              "text": "dari",
+              "start": 23.656,
+              "end": 23.986
+            },
+            {
+              "text": "sidebar",
+              "start": 23.986,
+              "end": 24.564
+            },
+            {
+              "text": "untuk",
+              "start": 24.564,
+              "end": 24.976
+            },
+            {
+              "text": "memeriksa",
+              "start": 24.976,
+              "end": 25.719
+            },
+            {
+              "text": "antrean",
+              "start": 25.719,
+              "end": 26.297
+            },
+            {
+              "text": "dan",
+              "start": 26.297,
+              "end": 26.545
+            },
+            {
+              "text": "rekap.",
+              "start": 26.545,
+              "end": 27.04
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hrd-business-trip",
+      "project": "development/videos/panduan-perjalanan-dinas",
+      "title": "Perjalanan Dinas dan Settlement",
+      "route": "HRD-BusinessTrip",
+      "output": "assets/guides/hrd-business-trip/panduan-perjalanan-dinas.mp4",
+      "duration_seconds": 32.456,
+      "voice": "id-ID-GadisNeural",
+      "rate": "+8%",
+      "voiceover": "development/videos/panduan-perjalanan-dinas/assets/voiceover.wav",
+      "voiceover_mp3_source": "development/videos/panduan-perjalanan-dinas/assets/voiceover.mp3",
+      "subtitles": "development/videos/panduan-perjalanan-dinas/assets/voiceover.vtt",
+      "music": "development/videos/panduan-perjalanan-dinas/assets/music.wav",
+      "audio_duration_seconds": 31.656,
+      "scenes": [
+        {
+          "screen": "assets/guides/hrd-business-trip/01-ajukan-dinas.desktop.png",
+          "narration": "Dari sidebar buka Perjalanan Dinas, lalu pilih Ajukan perjalanan.",
+          "path": "Sidebar HRIS › Perjalanan Dinas › Ajukan perjalanan",
+          "access": "Pengajuan sendiri: hrd.trip.self",
+          "mode": "desktop",
+          "id": "scene-01",
+          "screen_asset": "assets/screens/scene-01.png",
+          "start": 0.0,
+          "end": 5.497,
+          "subtitle": "Dari sidebar buka Perjalanan Dinas, lalu pilih Ajukan perjalanan.",
+          "cue_start": 0.1,
+          "cue_end": 5.667,
+          "words": [
+            {
+              "text": "Dari",
+              "start": 0.1,
+              "end": 0.491
+            },
+            {
+              "text": "sidebar",
+              "start": 0.491,
+              "end": 1.174
+            },
+            {
+              "text": "buka",
+              "start": 1.174,
+              "end": 1.565
+            },
+            {
+              "text": "Perjalanan",
+              "start": 1.565,
+              "end": 2.542
+            },
+            {
+              "text": "Dinas,",
+              "start": 2.542,
+              "end": 3.128
+            },
+            {
+              "text": "lalu",
+              "start": 3.128,
+              "end": 3.518
+            },
+            {
+              "text": "pilih",
+              "start": 3.518,
+              "end": 4.007
+            },
+            {
+              "text": "Ajukan",
+              "start": 4.007,
+              "end": 4.593
+            },
+            {
+              "text": "perjalanan.",
+              "start": 4.593,
+              "end": 5.667
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-business-trip/02-formulir-tugas-dan-tujuan.desktop.png",
+          "narration": "Isi nama tugas, tanggal perjalanan, maksud dinas, dan lokasi tujuan utama.",
+          "path": "Form perjalanan › Nama, tanggal, tujuan",
+          "access": "Estimasi biaya mengikuti tanggal dan kebijakan SK",
+          "mode": "desktop",
+          "id": "scene-02",
+          "screen_asset": "assets/screens/scene-02.png",
+          "start": 5.497,
+          "end": 12.348,
+          "subtitle": "Isi nama tugas, tanggal perjalanan, maksud dinas, dan lokasi tujuan utama.",
+          "cue_start": 5.617,
+          "cue_end": 12.468,
+          "words": [
+            {
+              "text": "Isi",
+              "start": 5.617,
+              "end": 5.938
+            },
+            {
+              "text": "nama",
+              "start": 5.938,
+              "end": 6.366
+            },
+            {
+              "text": "tugas,",
+              "start": 6.366,
+              "end": 7.009
+            },
+            {
+              "text": "tanggal",
+              "start": 7.009,
+              "end": 7.758
+            },
+            {
+              "text": "perjalanan,",
+              "start": 7.758,
+              "end": 8.935
+            },
+            {
+              "text": "maksud",
+              "start": 8.935,
+              "end": 9.578
+            },
+            {
+              "text": "dinas,",
+              "start": 9.578,
+              "end": 10.22
+            },
+            {
+              "text": "dan",
+              "start": 10.22,
+              "end": 10.541
+            },
+            {
+              "text": "lokasi",
+              "start": 10.541,
+              "end": 11.183
+            },
+            {
+              "text": "tujuan",
+              "start": 11.183,
+              "end": 11.826
+            },
+            {
+              "text": "utama.",
+              "start": 11.826,
+              "end": 12.468
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-business-trip/03-transportasi-hotel-dokumen.desktop.png",
+          "narration": "Lengkapi rencana transportasi, hotel, itinerary, dan dokumen pendukung.",
+          "path": "Form perjalanan › Transportasi, hotel, itinerary, dokumen",
+          "access": "Kirim untuk approval hanya setelah data diperiksa",
+          "mode": "desktop",
+          "id": "scene-03",
+          "screen_asset": "assets/screens/scene-03.png",
+          "start": 12.348,
+          "end": 18.923,
+          "subtitle": "Lengkapi rencana transportasi, hotel, itinerary, dan dokumen pendukung.",
+          "cue_start": 12.468,
+          "cue_end": 19.043,
+          "words": [
+            {
+              "text": "Lengkapi",
+              "start": 12.468,
+              "end": 13.29
+            },
+            {
+              "text": "rencana",
+              "start": 13.29,
+              "end": 14.009
+            },
+            {
+              "text": "transportasi,",
+              "start": 14.009,
+              "end": 15.345
+            },
+            {
+              "text": "hotel,",
+              "start": 15.345,
+              "end": 15.961
+            },
+            {
+              "text": "itinerary,",
+              "start": 15.961,
+              "end": 16.988
+            },
+            {
+              "text": "dan",
+              "start": 16.988,
+              "end": 17.297
+            },
+            {
+              "text": "dokumen",
+              "start": 17.297,
+              "end": 18.016
+            },
+            {
+              "text": "pendukung.",
+              "start": 18.016,
+              "end": 19.043
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-business-trip/05-klaim-settlement-biaya.desktop.png",
+          "narration": "Sesudah status memenuhi syarat, buka tab Klaim Reimburse Dinas dan pilih Isi Klaim.",
+          "path": "Perjalanan Dinas › Tab Klaim Reimburse Dinas › Isi Klaim",
+          "access": "Tersedia setelah status perjalanan memenuhi syarat",
+          "mode": "desktop",
+          "id": "scene-04",
+          "screen_asset": "assets/screens/scene-04.png",
+          "start": 18.923,
+          "end": 25.3,
+          "subtitle": "Sesudah status memenuhi syarat, buka tab Klaim Reimburse Dinas dan pilih Isi Klaim.",
+          "cue_start": 19.043,
+          "cue_end": 25.42,
+          "words": [
+            {
+              "text": "Sesudah",
+              "start": 19.043,
+              "end": 19.672
+            },
+            {
+              "text": "status",
+              "start": 19.672,
+              "end": 20.211
+            },
+            {
+              "text": "memenuhi",
+              "start": 20.211,
+              "end": 20.929
+            },
+            {
+              "text": "syarat,",
+              "start": 20.929,
+              "end": 21.558
+            },
+            {
+              "text": "buka",
+              "start": 21.558,
+              "end": 21.917
+            },
+            {
+              "text": "tab",
+              "start": 21.917,
+              "end": 22.187
+            },
+            {
+              "text": "Klaim",
+              "start": 22.187,
+              "end": 22.636
+            },
+            {
+              "text": "Reimburse",
+              "start": 22.636,
+              "end": 23.444
+            },
+            {
+              "text": "Dinas",
+              "start": 23.444,
+              "end": 23.893
+            },
+            {
+              "text": "dan",
+              "start": 23.893,
+              "end": 24.163
+            },
+            {
+              "text": "pilih",
+              "start": 24.163,
+              "end": 24.612
+            },
+            {
+              "text": "Isi",
+              "start": 24.612,
+              "end": 24.881
+            },
+            {
+              "text": "Klaim.",
+              "start": 24.881,
+              "end": 25.42
+            }
+          ]
+        },
+        {
+          "screen": "development/test-results/hrd-guide-v5/raw/guide/hrd-trip-management-settlement.desktop.png",
+          "narration": "Reviewer membuka Management Dinas dan Settlement dari sidebar untuk meninjau deklarasi.",
+          "path": "Sidebar HRIS › Management Dinas & Settlement › Detail / Settlement",
+          "access": "Review: hrd.trip.review; verifikasi: hrd.trip.verify",
+          "mode": "desktop",
+          "id": "scene-05",
+          "screen_asset": "assets/screens/scene-05.png",
+          "start": 25.3,
+          "end": 32.456,
+          "subtitle": "Reviewer membuka Management Dinas dan Settlement dari sidebar untuk meninjau deklarasi.",
+          "cue_start": 25.42,
+          "cue_end": 31.658,
+          "words": [
+            {
+              "text": "Reviewer",
+              "start": 25.42,
+              "end": 26.068
+            },
+            {
+              "text": "membuka",
+              "start": 26.068,
+              "end": 26.635
+            },
+            {
+              "text": "Management",
+              "start": 26.635,
+              "end": 27.445
+            },
+            {
+              "text": "Dinas",
+              "start": 27.445,
+              "end": 27.85
+            },
+            {
+              "text": "dan",
+              "start": 27.85,
+              "end": 28.093
+            },
+            {
+              "text": "Settlement",
+              "start": 28.093,
+              "end": 28.904
+            },
+            {
+              "text": "dari",
+              "start": 28.904,
+              "end": 29.228
+            },
+            {
+              "text": "sidebar",
+              "start": 29.228,
+              "end": 29.795
+            },
+            {
+              "text": "untuk",
+              "start": 29.795,
+              "end": 30.2
+            },
+            {
+              "text": "meninjau",
+              "start": 30.2,
+              "end": 30.848
+            },
+            {
+              "text": "deklarasi.",
+              "start": 30.848,
+              "end": 31.658
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hrd-business-trip-reimburse",
+      "project": "development/videos/panduan-dinas-reimburse",
+      "title": "Pembayaran Reimbursement Dinas",
+      "route": "HRD-BusinessTrip-Reimbursements",
+      "output": "assets/guides/hrd-business-trip-reimburse/panduan-dinas-reimburse.mp4",
+      "duration_seconds": 35.336,
+      "voice": "id-ID-GadisNeural",
+      "rate": "+8%",
+      "voiceover": "development/videos/panduan-dinas-reimburse/assets/voiceover.wav",
+      "voiceover_mp3_source": "development/videos/panduan-dinas-reimburse/assets/voiceover.mp3",
+      "subtitles": "development/videos/panduan-dinas-reimburse/assets/voiceover.vtt",
+      "music": "development/videos/panduan-dinas-reimburse/assets/music.wav",
+      "audio_duration_seconds": 34.536,
+      "scenes": [
+        {
+          "screen": "assets/guides/hrd-business-trip-reimburse/01-temukan-menu-pembayaran.desktop.png",
+          "narration": "Desktop membuka pembayaran reimbursement langsung dari sidebar HRIS.",
+          "path": "Sidebar HRIS › Pembayaran Reimbursement",
+          "access": "hrd.trip.reimbursement.view; entry mengikuti grant route",
+          "mode": "desktop",
+          "screen_project_path": "assets/screens/scene-01.png",
+          "id": "scene-01",
+          "screen_asset": "assets/screens/scene-01.png",
+          "start": 0.0,
+          "end": 4.814,
+          "subtitle": "Desktop membuka pembayaran reimbursement langsung dari sidebar HRIS.",
+          "cue_start": 0.1,
+          "cue_end": 4.984,
+          "words": [
+            {
+              "text": "Desktop",
+              "start": 0.1,
+              "end": 0.66
+            },
+            {
+              "text": "membuka",
+              "start": 0.66,
+              "end": 1.221
+            },
+            {
+              "text": "pembayaran",
+              "start": 1.221,
+              "end": 2.022
+            },
+            {
+              "text": "reimbursement",
+              "start": 2.022,
+              "end": 3.062
+            },
+            {
+              "text": "langsung",
+              "start": 3.062,
+              "end": 3.703
+            },
+            {
+              "text": "dari",
+              "start": 3.703,
+              "end": 4.023
+            },
+            {
+              "text": "sidebar",
+              "start": 4.023,
+              "end": 4.584
+            },
+            {
+              "text": "HRIS.",
+              "start": 4.584,
+              "end": 4.984
+            }
+          ]
+        },
+        {
+          "screen": "development/test-results/hrd-guide-v5/raw/auditor/reimbursements-mobile-menu-open.png",
+          "narration": "Di mobile ketuk Menu pada navigasi bawah untuk membuka daftar menu, lalu pilih Pembayaran Reimbursement.",
+          "path": "Navigasi bawah › Menu › Pembayaran Reimbursement",
+          "access": "Jalur header Management perlu hrd.trip.review dan izin baca",
+          "mode": "mobile",
+          "screen_project_path": "assets/screens/scene-02.png",
+          "id": "scene-02",
+          "screen_asset": "assets/screens/scene-02.png",
+          "start": 4.814,
+          "end": 11.955,
+          "subtitle": "Di mobile ketuk Menu pada navigasi bawah untuk membuka daftar menu, lalu pilih Pembayaran Reimbursement.",
+          "cue_start": 4.934,
+          "cue_end": 12.075,
+          "words": [
+            {
+              "text": "Di",
+              "start": 4.934,
+              "end": 5.093
+            },
+            {
+              "text": "mobile",
+              "start": 5.093,
+              "end": 5.569
+            },
+            {
+              "text": "ketuk",
+              "start": 5.569,
+              "end": 5.965
+            },
+            {
+              "text": "Menu",
+              "start": 5.965,
+              "end": 6.283
+            },
+            {
+              "text": "pada",
+              "start": 6.283,
+              "end": 6.6
+            },
+            {
+              "text": "navigasi",
+              "start": 6.6,
+              "end": 7.235
+            },
+            {
+              "text": "bawah",
+              "start": 7.235,
+              "end": 7.632
+            },
+            {
+              "text": "untuk",
+              "start": 7.632,
+              "end": 8.028
+            },
+            {
+              "text": "membuka",
+              "start": 8.028,
+              "end": 8.584
+            },
+            {
+              "text": "daftar",
+              "start": 8.584,
+              "end": 9.06
+            },
+            {
+              "text": "menu,",
+              "start": 9.06,
+              "end": 9.457
+            },
+            {
+              "text": "lalu",
+              "start": 9.457,
+              "end": 9.774
+            },
+            {
+              "text": "pilih",
+              "start": 9.774,
+              "end": 10.171
+            },
+            {
+              "text": "Pembayaran",
+              "start": 10.171,
+              "end": 10.964
+            },
+            {
+              "text": "Reimbursement.",
+              "start": 10.964,
+              "end": 12.075
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-business-trip-reimburse/02-buka-daftar-pembayaran.desktop.png",
+          "narration": "Pada halaman pembayaran, gunakan filter status lalu periksa daftar yang sudah diverifikasi.",
+          "path": "Pembayaran Reimbursement › Status pembayaran › Tampilkan",
+          "access": "Hanya klaim terverifikasi dengan nominal reimbursement masuk daftar",
+          "mode": "desktop",
+          "screen_project_path": "assets/screens/scene-03.png",
+          "id": "scene-03",
+          "screen_asset": "assets/screens/scene-03.png",
+          "start": 11.955,
+          "end": 18.908,
+          "subtitle": "Pada halaman pembayaran, gunakan filter status lalu periksa daftar yang sudah diverifikasi.",
+          "cue_start": 12.075,
+          "cue_end": 19.028,
+          "words": [
+            {
+              "text": "Pada",
+              "start": 12.075,
+              "end": 12.423
+            },
+            {
+              "text": "halaman",
+              "start": 12.423,
+              "end": 13.031
+            },
+            {
+              "text": "pembayaran,",
+              "start": 13.031,
+              "end": 13.987
+            },
+            {
+              "text": "gunakan",
+              "start": 13.987,
+              "end": 14.595
+            },
+            {
+              "text": "filter",
+              "start": 14.595,
+              "end": 15.117
+            },
+            {
+              "text": "status",
+              "start": 15.117,
+              "end": 15.638
+            },
+            {
+              "text": "lalu",
+              "start": 15.638,
+              "end": 15.986
+            },
+            {
+              "text": "periksa",
+              "start": 15.986,
+              "end": 16.594
+            },
+            {
+              "text": "daftar",
+              "start": 16.594,
+              "end": 17.116
+            },
+            {
+              "text": "yang",
+              "start": 17.116,
+              "end": 17.464
+            },
+            {
+              "text": "sudah",
+              "start": 17.464,
+              "end": 17.898
+            },
+            {
+              "text": "diverifikasi.",
+              "start": 17.898,
+              "end": 19.028
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-business-trip-reimburse/03-periksa-akses-baca.desktop.png",
+          "narration": "Bendahara, Ketua, dan Auditor default dapat membaca; Ketua dan Auditor bersifat baca saja.",
+          "path": "Halaman Pembayaran Reimbursement › Status dan bukti",
+          "access": "Default view: Bendahara, Ketua, Auditor; grant lain dinilai terpisah",
+          "mode": "desktop",
+          "screen_project_path": "assets/screens/scene-04.png",
+          "id": "scene-04",
+          "screen_asset": "assets/screens/scene-04.png",
+          "start": 18.908,
+          "end": 26.909,
+          "subtitle": "Bendahara, Ketua, dan Auditor default dapat membaca; Ketua dan Auditor bersifat baca saja.",
+          "cue_start": 19.028,
+          "cue_end": 27.029,
+          "words": [
+            {
+              "text": "Bendahara,",
+              "start": 19.028,
+              "end": 20.054
+            },
+            {
+              "text": "Ketua,",
+              "start": 20.054,
+              "end": 20.669
+            },
+            {
+              "text": "dan",
+              "start": 20.669,
+              "end": 20.977
+            },
+            {
+              "text": "Auditor",
+              "start": 20.977,
+              "end": 21.695
+            },
+            {
+              "text": "default",
+              "start": 21.695,
+              "end": 22.413
+            },
+            {
+              "text": "dapat",
+              "start": 22.413,
+              "end": 22.926
+            },
+            {
+              "text": "membaca;",
+              "start": 22.926,
+              "end": 23.747
+            },
+            {
+              "text": "Ketua",
+              "start": 23.747,
+              "end": 24.259
+            },
+            {
+              "text": "dan",
+              "start": 24.259,
+              "end": 24.567
+            },
+            {
+              "text": "Auditor",
+              "start": 24.567,
+              "end": 25.285
+            },
+            {
+              "text": "bersifat",
+              "start": 25.285,
+              "end": 26.106
+            },
+            {
+              "text": "baca",
+              "start": 26.106,
+              "end": 26.516
+            },
+            {
+              "text": "saja.",
+              "start": 26.516,
+              "end": 27.029
+            }
+          ]
+        },
+        {
+          "screen": "development/test-results/hrd-guide-v5/raw/bendahara/reimbursements-desktop.png",
+          "narration": "Pencatatan butuh izin bayar dan baris eligible; daftar capture kosong sehingga tombol catat tidak tampak.",
+          "path": "Halaman Pembayaran Reimbursement › Aksi pada baris eligible",
+          "access": "Default pay: Bendahara dan super_admin; payroll_admin tidak otomatis",
+          "mode": "desktop",
+          "screen_project_path": "assets/screens/scene-05.png",
+          "id": "scene-05",
+          "screen_asset": "assets/screens/scene-05.png",
+          "start": 26.909,
+          "end": 35.336,
+          "subtitle": "Pencatatan butuh izin bayar dan baris eligible; daftar capture kosong sehingga tombol catat tidak tampak.",
+          "cue_start": 27.029,
+          "cue_end": 34.491,
+          "words": [
+            {
+              "text": "Pencatatan",
+              "start": 27.029,
+              "end": 27.849
+            },
+            {
+              "text": "butuh",
+              "start": 27.849,
+              "end": 28.259
+            },
+            {
+              "text": "izin",
+              "start": 28.259,
+              "end": 28.587
+            },
+            {
+              "text": "bayar",
+              "start": 28.587,
+              "end": 28.997
+            },
+            {
+              "text": "dan",
+              "start": 28.997,
+              "end": 29.243
+            },
+            {
+              "text": "baris",
+              "start": 29.243,
+              "end": 29.653
+            },
+            {
+              "text": "eligible;",
+              "start": 29.653,
+              "end": 30.391
+            },
+            {
+              "text": "daftar",
+              "start": 30.391,
+              "end": 30.883
+            },
+            {
+              "text": "capture",
+              "start": 30.883,
+              "end": 31.457
+            },
+            {
+              "text": "kosong",
+              "start": 31.457,
+              "end": 31.949
+            },
+            {
+              "text": "sehingga",
+              "start": 31.949,
+              "end": 32.605
+            },
+            {
+              "text": "tombol",
+              "start": 32.605,
+              "end": 33.097
+            },
+            {
+              "text": "catat",
+              "start": 33.097,
+              "end": 33.507
+            },
+            {
+              "text": "tidak",
+              "start": 33.507,
+              "end": 33.917
+            },
+            {
+              "text": "tampak.",
+              "start": 33.917,
+              "end": 34.491
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hrd-payroll-workflow",
+      "project": "development/videos/panduan-payroll",
+      "title": "Alur Payroll dari Draft ke Pembayaran",
+      "route": "HRD-Payroll",
+      "output": "assets/guides/hrd-payroll-workflow/panduan-payroll.mp4",
+      "duration_seconds": 57.944,
+      "voice": "id-ID-GadisNeural",
+      "rate": "+8%",
+      "voiceover": "development/videos/panduan-payroll/assets/voiceover.wav",
+      "voiceover_mp3_source": "development/videos/panduan-payroll/assets/voiceover.mp3",
+      "subtitles": "development/videos/panduan-payroll/assets/voiceover.vtt",
+      "music": "development/videos/panduan-payroll/assets/music.wav",
+      "audio_duration_seconds": 57.144,
+      "scenes": [
+        {
+          "screen": "development/test-results/hrd-guide-v5/raw/routes/HRD-Payroll/desktop.png",
+          "narration": "Buka Payroll dari sidebar untuk memeriksa periode draft, kalender, dan komponen gaji.",
+          "path": "Sidebar HRIS › Payroll",
+          "access": "Siapkan draft: hrd.payroll.prepare",
+          "mode": "desktop",
+          "screen_project_path": "assets/screens/scene-01.png",
+          "id": "scene-01",
+          "screen_asset": "assets/screens/scene-01.png",
+          "start": 0.0,
+          "end": 6.781,
+          "subtitle": "Buka Payroll dari sidebar untuk memeriksa periode draft, kalender, dan komponen gaji.",
+          "cue_start": 0.1,
+          "cue_end": 6.951,
+          "words": [
+            {
+              "text": "Buka",
+              "start": 0.1,
+              "end": 0.47
+            },
+            {
+              "text": "Payroll",
+              "start": 0.47,
+              "end": 1.118
+            },
+            {
+              "text": "dari",
+              "start": 1.118,
+              "end": 1.489
+            },
+            {
+              "text": "sidebar",
+              "start": 1.489,
+              "end": 2.137
+            },
+            {
+              "text": "untuk",
+              "start": 2.137,
+              "end": 2.6
+            },
+            {
+              "text": "memeriksa",
+              "start": 2.6,
+              "end": 3.433
+            },
+            {
+              "text": "periode",
+              "start": 3.433,
+              "end": 4.081
+            },
+            {
+              "text": "draft,",
+              "start": 4.081,
+              "end": 4.636
+            },
+            {
+              "text": "kalender,",
+              "start": 4.636,
+              "end": 5.47
+            },
+            {
+              "text": "dan",
+              "start": 5.47,
+              "end": 5.747
+            },
+            {
+              "text": "komponen",
+              "start": 5.747,
+              "end": 6.488
+            },
+            {
+              "text": "gaji.",
+              "start": 6.488,
+              "end": 6.951
+            }
+          ]
+        },
+        {
+          "screen": "development/test-results/hrd-guide-v5/raw/routes/HRD-Payroll-Review/desktop.png",
+          "narration": "Dari Payroll pilih Buka Review atau Review pada baris periode untuk memeriksa blocker dan snapshot.",
+          "path": "Payroll › Buka Review / Baris periode › Review",
+          "access": "hrd.payroll.review",
+          "mode": "desktop",
+          "screen_project_path": "assets/screens/scene-02.png",
+          "id": "scene-02",
+          "screen_asset": "assets/screens/scene-02.png",
+          "start": 6.781,
+          "end": 13.39,
+          "subtitle": "Dari Payroll pilih Buka Review atau Review pada baris periode untuk memeriksa blocker dan snapshot.",
+          "cue_start": 6.901,
+          "cue_end": 13.51,
+          "words": [
+            {
+              "text": "Dari",
+              "start": 6.901,
+              "end": 7.212
+            },
+            {
+              "text": "Payroll",
+              "start": 7.212,
+              "end": 7.756
+            },
+            {
+              "text": "pilih",
+              "start": 7.756,
+              "end": 8.145
+            },
+            {
+              "text": "Buka",
+              "start": 8.145,
+              "end": 8.456
+            },
+            {
+              "text": "Review",
+              "start": 8.456,
+              "end": 8.923
+            },
+            {
+              "text": "atau",
+              "start": 8.923,
+              "end": 9.234
+            },
+            {
+              "text": "Review",
+              "start": 9.234,
+              "end": 9.7
+            },
+            {
+              "text": "pada",
+              "start": 9.7,
+              "end": 10.011
+            },
+            {
+              "text": "baris",
+              "start": 10.011,
+              "end": 10.4
+            },
+            {
+              "text": "periode",
+              "start": 10.4,
+              "end": 10.944
+            },
+            {
+              "text": "untuk",
+              "start": 10.944,
+              "end": 11.333
+            },
+            {
+              "text": "memeriksa",
+              "start": 11.333,
+              "end": 12.033
+            },
+            {
+              "text": "blocker",
+              "start": 12.033,
+              "end": 12.577
+            },
+            {
+              "text": "dan",
+              "start": 12.577,
+              "end": 12.81
+            },
+            {
+              "text": "snapshot.",
+              "start": 12.81,
+              "end": 13.51
+            }
+          ]
+        },
+        {
+          "screen": "development/test-results/hrd-guide-v5/raw/routes/HRD-Approval/desktop.png",
+          "narration": "Setelah diajukan dari Review, approver membuka sidebar Approval, pilih Detail pada tugas yang ditugaskan, lalu tinjau sebelum memutuskan.",
+          "path": "Review › Ajukan Persetujuan → Sidebar HRIS › Approval › Detail",
+          "access": "hrd.approval.inbox; keputusan mengikuti tahap approver aktif",
+          "mode": "desktop",
+          "screen_project_path": "assets/screens/scene-03.png",
+          "id": "scene-03",
+          "screen_asset": "assets/screens/scene-03.png",
+          "start": 13.39,
+          "end": 23.309,
+          "subtitle": "Setelah diajukan dari Review, approver membuka sidebar Approval, pilih Detail pada tugas yang ditugaskan, lalu tinjau sebelum memutuskan.",
+          "cue_start": 13.51,
+          "cue_end": 23.429,
+          "words": [
+            {
+              "text": "Setelah",
+              "start": 13.51,
+              "end": 14.089
+            },
+            {
+              "text": "diajukan",
+              "start": 14.089,
+              "end": 14.75
+            },
+            {
+              "text": "dari",
+              "start": 14.75,
+              "end": 15.081
+            },
+            {
+              "text": "Review,",
+              "start": 15.081,
+              "end": 15.659
+            },
+            {
+              "text": "approver",
+              "start": 15.659,
+              "end": 16.32
+            },
+            {
+              "text": "membuka",
+              "start": 16.32,
+              "end": 16.899
+            },
+            {
+              "text": "sidebar",
+              "start": 16.899,
+              "end": 17.478
+            },
+            {
+              "text": "Approval,",
+              "start": 17.478,
+              "end": 18.222
+            },
+            {
+              "text": "pilih",
+              "start": 18.222,
+              "end": 18.635
+            },
+            {
+              "text": "Detail",
+              "start": 18.635,
+              "end": 19.131
+            },
+            {
+              "text": "pada",
+              "start": 19.131,
+              "end": 19.461
+            },
+            {
+              "text": "tugas",
+              "start": 19.461,
+              "end": 19.875
+            },
+            {
+              "text": "yang",
+              "start": 19.875,
+              "end": 20.205
+            },
+            {
+              "text": "ditugaskan,",
+              "start": 20.205,
+              "end": 21.115
+            },
+            {
+              "text": "lalu",
+              "start": 21.115,
+              "end": 21.445
+            },
+            {
+              "text": "tinjau",
+              "start": 21.445,
+              "end": 21.941
+            },
+            {
+              "text": "sebelum",
+              "start": 21.941,
+              "end": 22.52
+            },
+            {
+              "text": "memutuskan.",
+              "start": 22.52,
+              "end": 23.429
+            }
+          ]
+        },
+        {
+          "screen": "development/test-results/hrd-guide-v5/raw/routes/HRD-Payroll-Release-Gate/desktop.png",
+          "narration": "Dari Payroll buka Gate Produksi untuk memeriksa kesiapan; halaman ini tidak mengaktifkan finalisasi.",
+          "path": "Payroll › Gate Produksi",
+          "access": "hrd.payroll.release.view; gate tetap fail-closed",
+          "mode": "desktop",
+          "screen_project_path": "assets/screens/scene-04.png",
+          "id": "scene-04",
+          "screen_asset": "assets/screens/scene-04.png",
+          "start": 23.309,
+          "end": 30.589,
+          "subtitle": "Dari Payroll buka Gate Produksi untuk memeriksa kesiapan; halaman ini tidak mengaktifkan finalisasi.",
+          "cue_start": 23.429,
+          "cue_end": 30.709,
+          "words": [
+            {
+              "text": "Dari",
+              "start": 23.429,
+              "end": 23.76
+            },
+            {
+              "text": "Payroll",
+              "start": 23.76,
+              "end": 24.339
+            },
+            {
+              "text": "buka",
+              "start": 24.339,
+              "end": 24.67
+            },
+            {
+              "text": "Gate",
+              "start": 24.67,
+              "end": 25.001
+            },
+            {
+              "text": "Produksi",
+              "start": 25.001,
+              "end": 25.663
+            },
+            {
+              "text": "untuk",
+              "start": 25.663,
+              "end": 26.076
+            },
+            {
+              "text": "memeriksa",
+              "start": 26.076,
+              "end": 26.821
+            },
+            {
+              "text": "kesiapan;",
+              "start": 26.821,
+              "end": 27.565
+            },
+            {
+              "text": "halaman",
+              "start": 27.565,
+              "end": 28.144
+            },
+            {
+              "text": "ini",
+              "start": 28.144,
+              "end": 28.393
+            },
+            {
+              "text": "tidak",
+              "start": 28.393,
+              "end": 28.806
+            },
+            {
+              "text": "mengaktifkan",
+              "start": 28.806,
+              "end": 29.799
+            },
+            {
+              "text": "finalisasi.",
+              "start": 29.799,
+              "end": 30.709
+            }
+          ]
+        },
+        {
+          "screen": "development/test-results/hrd-guide-v5/raw/routes/HRD-Payroll-Payments/desktop.png",
+          "narration": "Pemegang izin membuka Pembayaran Payroll dari sidebar, Payroll, atau tautan pada slip final.",
+          "path": "Sidebar HRIS › Pembayaran Payroll / Payroll › Pembayaran / Slip final › Pembayaran",
+          "access": "hrd.payroll.payment.view; tidak ada pembayaran di capture",
+          "mode": "desktop",
+          "screen_project_path": "assets/screens/scene-05.png",
+          "id": "scene-05",
+          "screen_asset": "assets/screens/scene-05.png",
+          "start": 30.589,
+          "end": 37.472,
+          "subtitle": "Pemegang izin membuka Pembayaran Payroll dari sidebar, Payroll, atau tautan pada slip final.",
+          "cue_start": 30.709,
+          "cue_end": 37.592,
+          "words": [
+            {
+              "text": "Pemegang",
+              "start": 30.709,
+              "end": 31.397
+            },
+            {
+              "text": "izin",
+              "start": 31.397,
+              "end": 31.741
+            },
+            {
+              "text": "membuka",
+              "start": 31.741,
+              "end": 32.344
+            },
+            {
+              "text": "Pembayaran",
+              "start": 32.344,
+              "end": 33.204
+            },
+            {
+              "text": "Payroll",
+              "start": 33.204,
+              "end": 33.806
+            },
+            {
+              "text": "dari",
+              "start": 33.806,
+              "end": 34.151
+            },
+            {
+              "text": "sidebar,",
+              "start": 34.151,
+              "end": 34.839
+            },
+            {
+              "text": "Payroll,",
+              "start": 34.839,
+              "end": 35.527
+            },
+            {
+              "text": "atau",
+              "start": 35.527,
+              "end": 35.871
+            },
+            {
+              "text": "tautan",
+              "start": 35.871,
+              "end": 36.387
+            },
+            {
+              "text": "pada",
+              "start": 36.387,
+              "end": 36.732
+            },
+            {
+              "text": "slip",
+              "start": 36.732,
+              "end": 37.076
+            },
+            {
+              "text": "final.",
+              "start": 37.076,
+              "end": 37.592
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-payroll-workflow/06-slip-gaji-saya.mobile.png",
+          "narration": "Akun dengan izin hrd.payroll.self membuka Menu di navigasi bawah, memilih Slip Gaji Saya, lalu melihat slip pada periode final yang tersedia.",
+          "path": "Navigasi bawah › Menu › Slip Gaji Saya › Lihat Slip",
+          "access": "hrd.payroll.self; capture Admin staging tanpa periode final",
+          "mode": "mobile",
+          "screen_project_path": "assets/screens/scene-06.png",
+          "id": "scene-06",
+          "screen_asset": "assets/screens/scene-06.png",
+          "start": 37.472,
+          "end": 47.429,
+          "subtitle": "Akun dengan izin hrd.payroll.self membuka Menu di navigasi bawah, memilih Slip Gaji Saya, lalu melihat slip pada periode final yang tersedia.",
+          "cue_start": 37.592,
+          "cue_end": 47.549,
+          "words": [
+            {
+              "text": "Akun",
+              "start": 37.592,
+              "end": 37.921
+            },
+            {
+              "text": "dengan",
+              "start": 37.921,
+              "end": 38.415
+            },
+            {
+              "text": "izin",
+              "start": 38.415,
+              "end": 38.744
+            },
+            {
+              "text": "hrd.payroll.self",
+              "start": 38.744,
+              "end": 40.061
+            },
+            {
+              "text": "membuka",
+              "start": 40.061,
+              "end": 40.637
+            },
+            {
+              "text": "Menu",
+              "start": 40.637,
+              "end": 40.966
+            },
+            {
+              "text": "di",
+              "start": 40.966,
+              "end": 41.13
+            },
+            {
+              "text": "navigasi",
+              "start": 41.13,
+              "end": 41.789
+            },
+            {
+              "text": "bawah,",
+              "start": 41.789,
+              "end": 42.282
+            },
+            {
+              "text": "memilih",
+              "start": 42.282,
+              "end": 42.859
+            },
+            {
+              "text": "Slip",
+              "start": 42.859,
+              "end": 43.188
+            },
+            {
+              "text": "Gaji",
+              "start": 43.188,
+              "end": 43.517
+            },
+            {
+              "text": "Saya,",
+              "start": 43.517,
+              "end": 43.928
+            },
+            {
+              "text": "lalu",
+              "start": 43.928,
+              "end": 44.257
+            },
+            {
+              "text": "melihat",
+              "start": 44.257,
+              "end": 44.833
+            },
+            {
+              "text": "slip",
+              "start": 44.833,
+              "end": 45.163
+            },
+            {
+              "text": "pada",
+              "start": 45.163,
+              "end": 45.492
+            },
+            {
+              "text": "periode",
+              "start": 45.492,
+              "end": 46.068
+            },
+            {
+              "text": "final",
+              "start": 46.068,
+              "end": 46.479
+            },
+            {
+              "text": "yang",
+              "start": 46.479,
+              "end": 46.808
+            },
+            {
+              "text": "tersedia.",
+              "start": 46.808,
+              "end": 47.549
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-payroll-workflow/07-aturan-pph21.desktop.png",
+          "narration": "Pemegang izin membuka Aturan PPh21 dari sidebar atau Komponen Gaji, tab Pajak, lalu Kelola aturan PPh21.",
+          "path": "Sidebar HRIS › Aturan PPh21 / Komponen Gaji › Pajak › Kelola aturan PPh21",
+          "access": "hrd.payroll.tax.view; aturan tidak diubah",
+          "mode": "desktop",
+          "screen_project_path": "assets/screens/scene-07.png",
+          "id": "scene-07",
+          "screen_asset": "assets/screens/scene-07.png",
+          "start": 47.429,
+          "end": 57.944,
+          "subtitle": "Pemegang izin membuka Aturan PPh21 dari sidebar atau Komponen Gaji, tab Pajak, lalu Kelola aturan PPh21.",
+          "cue_start": 47.549,
+          "cue_end": 57.083,
+          "words": [
+            {
+              "text": "Pemegang",
+              "start": 47.549,
+              "end": 48.406
+            },
+            {
+              "text": "izin",
+              "start": 48.406,
+              "end": 48.834
+            },
+            {
+              "text": "membuka",
+              "start": 48.834,
+              "end": 49.584
+            },
+            {
+              "text": "Aturan",
+              "start": 49.584,
+              "end": 50.227
+            },
+            {
+              "text": "PPh21",
+              "start": 50.227,
+              "end": 50.763
+            },
+            {
+              "text": "dari",
+              "start": 50.763,
+              "end": 51.191
+            },
+            {
+              "text": "sidebar",
+              "start": 51.191,
+              "end": 51.941
+            },
+            {
+              "text": "atau",
+              "start": 51.941,
+              "end": 52.37
+            },
+            {
+              "text": "Komponen",
+              "start": 52.37,
+              "end": 53.227
+            },
+            {
+              "text": "Gaji,",
+              "start": 53.227,
+              "end": 53.762
+            },
+            {
+              "text": "tab",
+              "start": 53.762,
+              "end": 54.084
+            },
+            {
+              "text": "Pajak,",
+              "start": 54.084,
+              "end": 54.726
+            },
+            {
+              "text": "lalu",
+              "start": 54.726,
+              "end": 55.155
+            },
+            {
+              "text": "Kelola",
+              "start": 55.155,
+              "end": 55.798
+            },
+            {
+              "text": "aturan",
+              "start": 55.798,
+              "end": 56.44
+            },
+            {
+              "text": "PPh21.",
+              "start": 56.44,
+              "end": 57.083
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hrd-payroll-calendar",
+      "project": "development/videos/panduan-payroll-kalender",
+      "title": "Kalender Payroll",
+      "route": "HRD-Payroll-Calendar",
+      "output": "assets/guides/hrd-payroll-calendar/panduan-kalender-payroll.mp4",
+      "duration_seconds": 25.808,
+      "voice": "id-ID-GadisNeural",
+      "rate": "+8%",
+      "voiceover": "development/videos/panduan-payroll-kalender/assets/voiceover.wav",
+      "voiceover_mp3_source": "development/videos/panduan-payroll-kalender/assets/voiceover.mp3",
+      "subtitles": "development/videos/panduan-payroll-kalender/assets/voiceover.vtt",
+      "music": "development/videos/panduan-payroll-kalender/assets/music.wav",
+      "audio_duration_seconds": 25.008,
+      "scenes": [
+        {
+          "screen": "assets/guides/hrd-payroll-calendar/01-buka-kalender-payroll.desktop.png",
+          "narration": "Dari halaman Payroll pilih Kelola Kalender Payroll untuk membuka hari kerja dan libur.",
+          "path": "Sidebar Payroll › Kelola Kalender Payroll",
+          "access": "hrd.payroll.prepare",
+          "mode": "desktop",
+          "id": "scene-01",
+          "screen_asset": "assets/screens/scene-01.png",
+          "start": 0.0,
+          "end": 6.041,
+          "subtitle": "Dari halaman Payroll pilih Kelola Kalender Payroll untuk membuka hari kerja dan libur.",
+          "cue_start": 0.1,
+          "cue_end": 6.211,
+          "words": [
+            {
+              "text": "Dari",
+              "start": 0.1,
+              "end": 0.43
+            },
+            {
+              "text": "halaman",
+              "start": 0.43,
+              "end": 1.008
+            },
+            {
+              "text": "Payroll",
+              "start": 1.008,
+              "end": 1.586
+            },
+            {
+              "text": "pilih",
+              "start": 1.586,
+              "end": 1.999
+            },
+            {
+              "text": "Kelola",
+              "start": 1.999,
+              "end": 2.495
+            },
+            {
+              "text": "Kalender",
+              "start": 2.495,
+              "end": 3.156
+            },
+            {
+              "text": "Payroll",
+              "start": 3.156,
+              "end": 3.734
+            },
+            {
+              "text": "untuk",
+              "start": 3.734,
+              "end": 4.146
+            },
+            {
+              "text": "membuka",
+              "start": 4.146,
+              "end": 4.725
+            },
+            {
+              "text": "hari",
+              "start": 4.725,
+              "end": 5.055
+            },
+            {
+              "text": "kerja",
+              "start": 5.055,
+              "end": 5.468
+            },
+            {
+              "text": "dan",
+              "start": 5.468,
+              "end": 5.716
+            },
+            {
+              "text": "libur.",
+              "start": 5.716,
+              "end": 6.211
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-payroll-calendar/02-ambil-pembaruan.desktop.png",
+          "narration": "Pilih Ambil Pembaruan untuk memuat daftar hari libur nasional ke kalender lokal.",
+          "path": "Kalender Payroll › Ambil Pembaruan",
+          "access": "Perubahan kalender tidak langsung menghitung payroll",
+          "mode": "desktop",
+          "id": "scene-02",
+          "screen_asset": "assets/screens/scene-02.png",
+          "start": 6.041,
+          "end": 11.677,
+          "subtitle": "Pilih Ambil Pembaruan untuk memuat daftar hari libur nasional ke kalender lokal.",
+          "cue_start": 6.161,
+          "cue_end": 11.797,
+          "words": [
+            {
+              "text": "Pilih",
+              "start": 6.161,
+              "end": 6.569
+            },
+            {
+              "text": "Ambil",
+              "start": 6.569,
+              "end": 6.978
+            },
+            {
+              "text": "Pembaruan",
+              "start": 6.978,
+              "end": 7.713
+            },
+            {
+              "text": "untuk",
+              "start": 7.713,
+              "end": 8.121
+            },
+            {
+              "text": "memuat",
+              "start": 8.121,
+              "end": 8.611
+            },
+            {
+              "text": "daftar",
+              "start": 8.611,
+              "end": 9.102
+            },
+            {
+              "text": "hari",
+              "start": 9.102,
+              "end": 9.428
+            },
+            {
+              "text": "libur",
+              "start": 9.428,
+              "end": 9.837
+            },
+            {
+              "text": "nasional",
+              "start": 9.837,
+              "end": 10.49
+            },
+            {
+              "text": "ke",
+              "start": 10.49,
+              "end": 10.653
+            },
+            {
+              "text": "kalender",
+              "start": 10.653,
+              "end": 11.307
+            },
+            {
+              "text": "lokal.",
+              "start": 11.307,
+              "end": 11.797
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-payroll-calendar/03-periksa-hasil.desktop.png",
+          "narration": "Periksa tanggal, jenis, sumber, dan status sebelum memakai kalender untuk periode payroll.",
+          "path": "Kalender Payroll › Tabel hari libur",
+          "access": "Verifikasi tanggal resmi sebelum hitung draft",
+          "mode": "desktop",
+          "id": "scene-03",
+          "screen_asset": "assets/screens/scene-03.png",
+          "start": 11.677,
+          "end": 19.012,
+          "subtitle": "Periksa tanggal, jenis, sumber, dan status sebelum memakai kalender untuk periode payroll.",
+          "cue_start": 11.797,
+          "cue_end": 19.132,
+          "words": [
+            {
+              "text": "Periksa",
+              "start": 11.797,
+              "end": 12.447
+            },
+            {
+              "text": "tanggal,",
+              "start": 12.447,
+              "end": 13.19
+            },
+            {
+              "text": "jenis,",
+              "start": 13.19,
+              "end": 13.747
+            },
+            {
+              "text": "sumber,",
+              "start": 13.747,
+              "end": 14.397
+            },
+            {
+              "text": "dan",
+              "start": 14.397,
+              "end": 14.675
+            },
+            {
+              "text": "status",
+              "start": 14.675,
+              "end": 15.232
+            },
+            {
+              "text": "sebelum",
+              "start": 15.232,
+              "end": 15.882
+            },
+            {
+              "text": "memakai",
+              "start": 15.882,
+              "end": 16.532
+            },
+            {
+              "text": "kalender",
+              "start": 16.532,
+              "end": 17.275
+            },
+            {
+              "text": "untuk",
+              "start": 17.275,
+              "end": 17.739
+            },
+            {
+              "text": "periode",
+              "start": 17.739,
+              "end": 18.389
+            },
+            {
+              "text": "payroll.",
+              "start": 18.389,
+              "end": 19.132
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-payroll-calendar/04-tambah-atau-ubah-tanggal.desktop.png",
+          "narration": "Gunakan Tambah atau Ubah Tanggal dan tulis alasan jika perlu koreksi manual.",
+          "path": "Kalender Payroll › Tambah / Ubah Tanggal",
+          "access": "Simpan perubahan hanya setelah pemeriksaan",
+          "mode": "desktop",
+          "id": "scene-04",
+          "screen_asset": "assets/screens/scene-04.png",
+          "start": 19.012,
+          "end": 25.808,
+          "subtitle": "Gunakan Tambah atau Ubah Tanggal dan tulis alasan jika perlu koreksi manual.",
+          "cue_start": 19.132,
+          "cue_end": 25.003,
+          "words": [
+            {
+              "text": "Gunakan",
+              "start": 19.132,
+              "end": 19.764
+            },
+            {
+              "text": "Tambah",
+              "start": 19.764,
+              "end": 20.306
+            },
+            {
+              "text": "atau",
+              "start": 20.306,
+              "end": 20.667
+            },
+            {
+              "text": "Ubah",
+              "start": 20.667,
+              "end": 21.029
+            },
+            {
+              "text": "Tanggal",
+              "start": 21.029,
+              "end": 21.661
+            },
+            {
+              "text": "dan",
+              "start": 21.661,
+              "end": 21.932
+            },
+            {
+              "text": "tulis",
+              "start": 21.932,
+              "end": 22.384
+            },
+            {
+              "text": "alasan",
+              "start": 22.384,
+              "end": 22.926
+            },
+            {
+              "text": "jika",
+              "start": 22.926,
+              "end": 23.287
+            },
+            {
+              "text": "perlu",
+              "start": 23.287,
+              "end": 23.738
+            },
+            {
+              "text": "koreksi",
+              "start": 23.738,
+              "end": 24.371
+            },
+            {
+              "text": "manual.",
+              "start": 24.371,
+              "end": 25.003
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hrd-reporting",
+      "project": "development/videos/panduan-hrd-laporan",
+      "title": "Dashboard dan Laporan HRD",
+      "route": "HRD-Reporting",
+      "output": "assets/guides/hrd-reporting/panduan-laporan-hrd.mp4",
+      "duration_seconds": 18.224,
+      "voice": "id-ID-GadisNeural",
+      "rate": "+8%",
+      "voiceover": "development/videos/panduan-hrd-laporan/assets/voiceover.wav",
+      "voiceover_mp3_source": "development/videos/panduan-hrd-laporan/assets/voiceover.mp3",
+      "subtitles": "development/videos/panduan-hrd-laporan/assets/voiceover.vtt",
+      "music": "development/videos/panduan-hrd-laporan/assets/music.wav",
+      "audio_duration_seconds": 17.424,
+      "scenes": [
+        {
+          "screen": "assets/guides/hrd-reporting/01-ringkasan-hrd.desktop.png",
+          "narration": "Dari sidebar HRIS buka Dashboard dan Laporan untuk membaca ringkasan operasional.",
+          "path": "Sidebar HRIS › Dashboard & Laporan",
+          "access": "hrd.dashboard.view",
+          "mode": "desktop",
+          "id": "scene-01",
+          "screen_asset": "assets/screens/scene-01.png",
+          "start": 0.0,
+          "end": 5.867,
+          "subtitle": "Dari sidebar HRIS buka Dashboard dan Laporan untuk membaca ringkasan operasional.",
+          "cue_start": 0.1,
+          "cue_end": 6.037,
+          "words": [
+            {
+              "text": "Dari",
+              "start": 0.1,
+              "end": 0.434
+            },
+            {
+              "text": "sidebar",
+              "start": 0.434,
+              "end": 1.02
+            },
+            {
+              "text": "HRIS",
+              "start": 1.02,
+              "end": 1.354
+            },
+            {
+              "text": "buka",
+              "start": 1.354,
+              "end": 1.689
+            },
+            {
+              "text": "Dashboard",
+              "start": 1.689,
+              "end": 2.441
+            },
+            {
+              "text": "dan",
+              "start": 2.441,
+              "end": 2.692
+            },
+            {
+              "text": "Laporan",
+              "start": 2.692,
+              "end": 3.278
+            },
+            {
+              "text": "untuk",
+              "start": 3.278,
+              "end": 3.696
+            },
+            {
+              "text": "membaca",
+              "start": 3.696,
+              "end": 4.281
+            },
+            {
+              "text": "ringkasan",
+              "start": 4.281,
+              "end": 5.034
+            },
+            {
+              "text": "operasional.",
+              "start": 5.034,
+              "end": 6.037
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-reporting/02-filter-laporan.desktop.png",
+          "narration": "Atur tanggal mulai dan selesai lalu pilih Tampilkan untuk memuat hasil laporan.",
+          "path": "Dashboard & Laporan › Filter tanggal › Tampilkan",
+          "access": "State tabel bergantung pada data rentang terpilih",
+          "mode": "desktop",
+          "id": "scene-02",
+          "screen_asset": "assets/screens/scene-02.png",
+          "start": 5.867,
+          "end": 11.515,
+          "subtitle": "Atur tanggal mulai dan selesai lalu pilih Tampilkan untuk memuat hasil laporan.",
+          "cue_start": 5.987,
+          "cue_end": 11.635,
+          "words": [
+            {
+              "text": "Atur",
+              "start": 5.987,
+              "end": 6.319
+            },
+            {
+              "text": "tanggal",
+              "start": 6.319,
+              "end": 6.901
+            },
+            {
+              "text": "mulai",
+              "start": 6.901,
+              "end": 7.316
+            },
+            {
+              "text": "dan",
+              "start": 7.316,
+              "end": 7.565
+            },
+            {
+              "text": "selesai",
+              "start": 7.565,
+              "end": 8.147
+            },
+            {
+              "text": "lalu",
+              "start": 8.147,
+              "end": 8.479
+            },
+            {
+              "text": "pilih",
+              "start": 8.479,
+              "end": 8.894
+            },
+            {
+              "text": "Tampilkan",
+              "start": 8.894,
+              "end": 9.642
+            },
+            {
+              "text": "untuk",
+              "start": 9.642,
+              "end": 10.057
+            },
+            {
+              "text": "memuat",
+              "start": 10.057,
+              "end": 10.555
+            },
+            {
+              "text": "hasil",
+              "start": 10.555,
+              "end": 10.971
+            },
+            {
+              "text": "laporan.",
+              "start": 10.971,
+              "end": 11.635
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-reporting/03-hasil-laporan.desktop.png",
+          "narration": "Periksa periode dan baris hasil, lalu pilih Download Excel bila tersedia.",
+          "path": "Dashboard & Laporan › Tabel › Download Excel",
+          "access": "Unduhan mengikuti hasil dan permission akun",
+          "mode": "desktop",
+          "id": "scene-03",
+          "screen_asset": "assets/screens/scene-03.png",
+          "start": 11.515,
+          "end": 18.224,
+          "subtitle": "Periksa periode dan baris hasil, lalu pilih Download Excel bila tersedia.",
+          "cue_start": 11.635,
+          "cue_end": 17.361,
+          "words": [
+            {
+              "text": "Periksa",
+              "start": 11.635,
+              "end": 12.271
+            },
+            {
+              "text": "periode",
+              "start": 12.271,
+              "end": 12.907
+            },
+            {
+              "text": "dan",
+              "start": 12.907,
+              "end": 13.18
+            },
+            {
+              "text": "baris",
+              "start": 13.18,
+              "end": 13.635
+            },
+            {
+              "text": "hasil,",
+              "start": 13.635,
+              "end": 14.18
+            },
+            {
+              "text": "lalu",
+              "start": 14.18,
+              "end": 14.543
+            },
+            {
+              "text": "pilih",
+              "start": 14.543,
+              "end": 14.998
+            },
+            {
+              "text": "Download",
+              "start": 14.998,
+              "end": 15.725
+            },
+            {
+              "text": "Excel",
+              "start": 15.725,
+              "end": 16.179
+            },
+            {
+              "text": "bila",
+              "start": 16.179,
+              "end": 16.543
+            },
+            {
+              "text": "tersedia.",
+              "start": 16.543,
+              "end": 17.361
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hrd-approval-notifications",
+      "project": "development/videos/panduan-hrd-approval-notifikasi",
+      "title": "Approval dan Notifikasi",
+      "route": "HRD-Approval",
+      "output": "assets/guides/hrd-approval-notifications/panduan-approval-notifikasi.mp4",
+      "duration_seconds": 19.952,
+      "voice": "id-ID-GadisNeural",
+      "rate": "+8%",
+      "voiceover": "development/videos/panduan-hrd-approval-notifikasi/assets/voiceover.wav",
+      "voiceover_mp3_source": "development/videos/panduan-hrd-approval-notifikasi/assets/voiceover.mp3",
+      "subtitles": "development/videos/panduan-hrd-approval-notifikasi/assets/voiceover.vtt",
+      "music": "development/videos/panduan-hrd-approval-notifikasi/assets/music.wav",
+      "audio_duration_seconds": 19.152,
+      "scenes": [
+        {
+          "screen": "assets/guides/hrd-approval-notifications/01-inbox-approval.desktop.png",
+          "narration": "Pilih Approval pada sidebar untuk membuka Inbox dengan permohonan yang menunggu Anda.",
+          "path": "Sidebar HRIS › Approval",
+          "access": "hrd.approval.inbox; daftar mengikuti penugasan approver",
+          "mode": "desktop",
+          "id": "scene-01",
+          "screen_asset": "assets/screens/scene-01.png",
+          "start": 0.0,
+          "end": 5.659,
+          "subtitle": "Pilih Approval pada sidebar untuk membuka Inbox dengan permohonan yang menunggu Anda.",
+          "cue_start": 0.1,
+          "cue_end": 5.829,
+          "words": [
+            {
+              "text": "Pilih",
+              "start": 0.1,
+              "end": 0.487
+            },
+            {
+              "text": "Approval",
+              "start": 0.487,
+              "end": 1.106
+            },
+            {
+              "text": "pada",
+              "start": 1.106,
+              "end": 1.416
+            },
+            {
+              "text": "sidebar",
+              "start": 1.416,
+              "end": 1.958
+            },
+            {
+              "text": "untuk",
+              "start": 1.958,
+              "end": 2.345
+            },
+            {
+              "text": "membuka",
+              "start": 2.345,
+              "end": 2.887
+            },
+            {
+              "text": "Inbox",
+              "start": 2.887,
+              "end": 3.274
+            },
+            {
+              "text": "dengan",
+              "start": 3.274,
+              "end": 3.739
+            },
+            {
+              "text": "permohonan",
+              "start": 3.739,
+              "end": 4.513
+            },
+            {
+              "text": "yang",
+              "start": 4.513,
+              "end": 4.823
+            },
+            {
+              "text": "menunggu",
+              "start": 4.823,
+              "end": 5.442
+            },
+            {
+              "text": "Anda.",
+              "start": 5.442,
+              "end": 5.829
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-approval-notifications/02-keputusan-permohonan.desktop.png",
+          "narration": "Buka detail, periksa tahap dan bukti, lalu bertindak hanya jika Anda approver yang ditugaskan.",
+          "path": "Approval › Baris permohonan › Detail / Tindakan",
+          "access": "Setujui, kembalikan, atau tolak mengubah status",
+          "mode": "desktop",
+          "id": "scene-02",
+          "screen_asset": "assets/screens/scene-02.png",
+          "start": 5.659,
+          "end": 12.927,
+          "subtitle": "Buka detail, periksa tahap dan bukti, lalu bertindak hanya jika Anda approver yang ditugaskan.",
+          "cue_start": 5.779,
+          "cue_end": 13.047,
+          "words": [
+            {
+              "text": "Buka",
+              "start": 5.779,
+              "end": 6.138
+            },
+            {
+              "text": "detail,",
+              "start": 6.138,
+              "end": 6.766
+            },
+            {
+              "text": "periksa",
+              "start": 6.766,
+              "end": 7.394
+            },
+            {
+              "text": "tahap",
+              "start": 7.394,
+              "end": 7.843
+            },
+            {
+              "text": "dan",
+              "start": 7.843,
+              "end": 8.112
+            },
+            {
+              "text": "bukti,",
+              "start": 8.112,
+              "end": 8.65
+            },
+            {
+              "text": "lalu",
+              "start": 8.65,
+              "end": 9.009
+            },
+            {
+              "text": "bertindak",
+              "start": 9.009,
+              "end": 9.817
+            },
+            {
+              "text": "hanya",
+              "start": 9.817,
+              "end": 10.265
+            },
+            {
+              "text": "jika",
+              "start": 10.265,
+              "end": 10.624
+            },
+            {
+              "text": "Anda",
+              "start": 10.624,
+              "end": 10.983
+            },
+            {
+              "text": "approver",
+              "start": 10.983,
+              "end": 11.701
+            },
+            {
+              "text": "yang",
+              "start": 11.701,
+              "end": 12.06
+            },
+            {
+              "text": "ditugaskan.",
+              "start": 12.06,
+              "end": 13.047
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-approval-notifications/03-notifikasi.desktop.png",
+          "narration": "Pilih Notifikasi di sidebar atau Lihat semua dari Beranda Saya untuk membaca riwayat.",
+          "path": "Sidebar HRIS › Notifikasi / Beranda Saya › Lihat semua",
+          "access": "hrd.notification.view",
+          "mode": "desktop",
+          "id": "scene-03",
+          "screen_asset": "assets/screens/scene-03.png",
+          "start": 12.927,
+          "end": 19.952,
+          "subtitle": "Pilih Notifikasi di sidebar atau Lihat semua dari Beranda Saya untuk membaca riwayat.",
+          "cue_start": 13.047,
+          "cue_end": 19.135,
+          "words": [
+            {
+              "text": "Pilih",
+              "start": 13.047,
+              "end": 13.464
+            },
+            {
+              "text": "Notifikasi",
+              "start": 13.464,
+              "end": 14.298
+            },
+            {
+              "text": "di",
+              "start": 14.298,
+              "end": 14.465
+            },
+            {
+              "text": "sidebar",
+              "start": 14.465,
+              "end": 15.049
+            },
+            {
+              "text": "atau",
+              "start": 15.049,
+              "end": 15.382
+            },
+            {
+              "text": "Lihat",
+              "start": 15.382,
+              "end": 15.799
+            },
+            {
+              "text": "semua",
+              "start": 15.799,
+              "end": 16.216
+            },
+            {
+              "text": "dari",
+              "start": 16.216,
+              "end": 16.55
+            },
+            {
+              "text": "Beranda",
+              "start": 16.55,
+              "end": 17.133
+            },
+            {
+              "text": "Saya",
+              "start": 17.133,
+              "end": 17.467
+            },
+            {
+              "text": "untuk",
+              "start": 17.467,
+              "end": 17.884
+            },
+            {
+              "text": "membaca",
+              "start": 17.884,
+              "end": 18.468
+            },
+            {
+              "text": "riwayat.",
+              "start": 18.468,
+              "end": 19.135
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hrd-access-roles",
+      "project": "development/videos/panduan-hrd-role-akses",
+      "title": "Role dan Akses HRD",
+      "route": "Access-Role",
+      "output": "assets/guides/hrd-access-roles/panduan-role-akses.mp4",
+      "duration_seconds": 21.944,
+      "voice": "id-ID-GadisNeural",
+      "rate": "+8%",
+      "voiceover": "development/videos/panduan-hrd-role-akses/assets/voiceover.wav",
+      "voiceover_mp3_source": "development/videos/panduan-hrd-role-akses/assets/voiceover.mp3",
+      "subtitles": "development/videos/panduan-hrd-role-akses/assets/voiceover.vtt",
+      "music": "development/videos/panduan-hrd-role-akses/assets/music.wav",
+      "audio_duration_seconds": 21.144,
+      "scenes": [
+        {
+          "screen": "assets/guides/hrd-access-roles/01-menu-role-akses.desktop.png",
+          "narration": "Ketuk Menu untuk membuka daftar pada mobile, atau pilih Role dan Akses di sidebar HRIS desktop.",
+          "path": "Menu mobile / Sidebar HRIS › Role & Akses",
+          "access": "access.role.view",
+          "mode": "desktop",
+          "screen_project_path": "assets/screens/scene-01.png",
+          "id": "scene-01",
+          "screen_asset": "assets/screens/scene-01.png",
+          "start": 0.0,
+          "end": 6.758,
+          "subtitle": "Ketuk Menu untuk membuka daftar pada mobile, atau pilih Role dan Akses di sidebar HRIS desktop.",
+          "cue_start": 0.1,
+          "cue_end": 6.928,
+          "words": [
+            {
+              "text": "Ketuk",
+              "start": 0.1,
+              "end": 0.527
+            },
+            {
+              "text": "Menu",
+              "start": 0.527,
+              "end": 0.868
+            },
+            {
+              "text": "untuk",
+              "start": 0.868,
+              "end": 1.295
+            },
+            {
+              "text": "membuka",
+              "start": 1.295,
+              "end": 1.892
+            },
+            {
+              "text": "daftar",
+              "start": 1.892,
+              "end": 2.404
+            },
+            {
+              "text": "pada",
+              "start": 2.404,
+              "end": 2.746
+            },
+            {
+              "text": "mobile,",
+              "start": 2.746,
+              "end": 3.343
+            },
+            {
+              "text": "atau",
+              "start": 3.343,
+              "end": 3.685
+            },
+            {
+              "text": "pilih",
+              "start": 3.685,
+              "end": 4.111
+            },
+            {
+              "text": "Role",
+              "start": 4.111,
+              "end": 4.453
+            },
+            {
+              "text": "dan",
+              "start": 4.453,
+              "end": 4.709
+            },
+            {
+              "text": "Akses",
+              "start": 4.709,
+              "end": 5.136
+            },
+            {
+              "text": "di",
+              "start": 5.136,
+              "end": 5.306
+            },
+            {
+              "text": "sidebar",
+              "start": 5.306,
+              "end": 5.904
+            },
+            {
+              "text": "HRIS",
+              "start": 5.904,
+              "end": 6.245
+            },
+            {
+              "text": "desktop.",
+              "start": 6.245,
+              "end": 6.928
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-access-roles/02-pilih-role.desktop.png",
+          "narration": "Pilih tab HRIS untuk melihat daftar role, lalu buka role yang ingin Anda periksa.",
+          "path": "Role & Akses › Tab HRIS › Pilih role",
+          "access": "access.role.view; daftar HRIS menampilkan role bawaan",
+          "mode": "desktop",
+          "screen_project_path": "assets/screens/scene-02.png",
+          "id": "scene-02",
+          "screen_asset": "assets/screens/scene-02.png",
+          "start": 6.758,
+          "end": 12.962,
+          "subtitle": "Pilih tab HRIS untuk melihat daftar role, lalu buka role yang ingin Anda periksa.",
+          "cue_start": 6.878,
+          "cue_end": 13.082,
+          "words": [
+            {
+              "text": "Pilih",
+              "start": 6.878,
+              "end": 7.334
+            },
+            {
+              "text": "tab",
+              "start": 7.334,
+              "end": 7.608
+            },
+            {
+              "text": "HRIS",
+              "start": 7.608,
+              "end": 7.973
+            },
+            {
+              "text": "untuk",
+              "start": 7.973,
+              "end": 8.429
+            },
+            {
+              "text": "melihat",
+              "start": 8.429,
+              "end": 9.068
+            },
+            {
+              "text": "daftar",
+              "start": 9.068,
+              "end": 9.615
+            },
+            {
+              "text": "role,",
+              "start": 9.615,
+              "end": 10.071
+            },
+            {
+              "text": "lalu",
+              "start": 10.071,
+              "end": 10.436
+            },
+            {
+              "text": "buka",
+              "start": 10.436,
+              "end": 10.801
+            },
+            {
+              "text": "role",
+              "start": 10.801,
+              "end": 11.166
+            },
+            {
+              "text": "yang",
+              "start": 11.166,
+              "end": 11.531
+            },
+            {
+              "text": "ingin",
+              "start": 11.531,
+              "end": 11.987
+            },
+            {
+              "text": "Anda",
+              "start": 11.987,
+              "end": 12.352
+            },
+            {
+              "text": "periksa.",
+              "start": 12.352,
+              "end": 13.082
+            }
+          ]
+        },
+        {
+          "screen": "assets/guides/hrd-access-roles/03-permission-aktif.desktop.png",
+          "narration": "Periksa kelompok izin dan tingkat aksesnya; role sistem terlindungi, sedangkan perubahan perlu hak kelola role.",
+          "path": "Role & Akses › Detail role › Izin menu dan tindakan",
+          "access": "access.role.manage untuk perubahan; video hanya membaca detail",
+          "mode": "desktop",
+          "screen_project_path": "assets/screens/scene-03.png",
+          "id": "scene-03",
+          "screen_asset": "assets/screens/scene-03.png",
+          "start": 12.962,
+          "end": 21.944,
+          "subtitle": "Periksa kelompok izin dan tingkat aksesnya; role sistem terlindungi, sedangkan perubahan perlu hak kelola role.",
+          "cue_start": 13.082,
+          "cue_end": 21.076,
+          "words": [
+            {
+              "text": "Periksa",
+              "start": 13.082,
+              "end": 13.659
+            },
+            {
+              "text": "kelompok",
+              "start": 13.659,
+              "end": 14.318
+            },
+            {
+              "text": "izin",
+              "start": 14.318,
+              "end": 14.648
+            },
+            {
+              "text": "dan",
+              "start": 14.648,
+              "end": 14.895
+            },
+            {
+              "text": "tingkat",
+              "start": 14.895,
+              "end": 15.472
+            },
+            {
+              "text": "aksesnya;",
+              "start": 15.472,
+              "end": 16.214
+            },
+            {
+              "text": "role",
+              "start": 16.214,
+              "end": 16.543
+            },
+            {
+              "text": "sistem",
+              "start": 16.543,
+              "end": 17.038
+            },
+            {
+              "text": "terlindungi,",
+              "start": 17.038,
+              "end": 18.027
+            },
+            {
+              "text": "sedangkan",
+              "start": 18.027,
+              "end": 18.768
+            },
+            {
+              "text": "perubahan",
+              "start": 18.768,
+              "end": 19.51
+            },
+            {
+              "text": "perlu",
+              "start": 19.51,
+              "end": 19.922
+            },
+            {
+              "text": "hak",
+              "start": 19.922,
+              "end": 20.169
+            },
+            {
+              "text": "kelola",
+              "start": 20.169,
+              "end": 20.664
+            },
+            {
+              "text": "role.",
+              "start": 20.664,
+              "end": 21.076
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

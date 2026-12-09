@@ -1,0 +1,80 @@
+{
+  "guide_id": "hrd-payroll-calendar",
+  "method": "pillow-baked",
+  "annotation_version": "2026-12-09.2",
+  "source_viewports": {
+    "desktop": "1440x900",
+    "mobile": "390x844"
+  },
+  "steps": {
+    "01-buka-kalender-payroll": {
+      "target_label": "Buka Kalender Payroll",
+      "variants": {
+        "desktop": {
+          "file": "01-buka-kalender-payroll.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "767b2255339fe5d3971063d8339f35b933e020e9ada1240fb94ba90e7f881bda"
+        },
+        "mobile": {
+          "file": "01-buka-kalender-payroll.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "02381a635a3738af018a80772aea42f7f41cb2183027c8235e2754d489617aa6"
+        }
+      }
+    },
+    "02-ambil-pembaruan": {
+      "target_label": "Ambil Pembaruan",
+      "variants": {
+        "desktop": {
+          "file": "02-ambil-pembaruan.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "0ad65bd503fe573345064424d412fd80e1a15bacb492e5414d5d6e556b9d0173"
+        },
+        "mobile": {
+          "file": "02-ambil-pembaruan.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "a36a8c6d68dfbb1817683b2d298aee490b959cf3134112beee71cde3abd09cda"
+        }
+      }
+    },
+    "03-periksa-hasil": {
+      "target_label": "Daftar hari libur",
+      "variants": {
+        "desktop": {
+          "file": "03-periksa-hasil.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "d66d66797bcfc6f14ff9a9fff5e253134bd30a1210aecc6f14a2285197890289"
+        },
+        "mobile": {
+          "file": "03-periksa-hasil.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "4ddc26a47715dbc69c2d1bd6678292960130743cd46d8e1508d3568fc5916543"
+        }
+      },
+      "source_note": "No calendar rows exist in the synthetic stage; the real empty-state instruction is visible."
+    },
+    "04-tambah-atau-ubah-tanggal": {
+      "target_label": "Form perubahan tanggal",
+      "variants": {
+        "desktop": {
+          "file": "04-tambah-atau-ubah-tanggal.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "ac47461251306a9cd088f72bc155159c65a8bea4c1f4aa61d0b20d12a867fbf5"
+        },
+        "mobile": {
+          "file": "04-tambah-atau-ubah-tanggal.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "433ed6a32af90f2cf77611bfe9073f15c9b0d200a6fcba0f8a78e3962f385e77"
+        }
+      }
+    }
+  }
+}

@@ -1,62 +1,80 @@
 {
   "guide_id": "hrd-dashboard",
   "method": "pillow-baked",
-  "annotation_version": "2026-08-15.1",
+  "annotation_version": "2026-12-09.4",
   "source_viewports": {
-    "mobile": "390x844",
-    "desktop": "1440x900"
+    "desktop": "1440x900",
+    "mobile": "390x844"
   },
   "steps": {
     "01-buka-hris": {
-      "target_label": "Header hero workspace HRIS KJPPT",
+      "target_label": "Workspace HRIS",
       "variants": {
-        "mobile": {
-          "file": "01-buka-hris.mobile.png",
-          "width": 390,
-          "height": 844,
-          "sha256": "f62306e08ea5bbe43f384a385c0963ad21e2a34748d6facd81c1947cdbd9d0ad"
-        },
         "desktop": {
           "file": "01-buka-hris.desktop.png",
           "width": 1440,
           "height": 900,
-          "sha256": "62344312ab6cf0d2f9df36ed34d7ecbd46c707b4d357e26d78fc21eb85ae9c9b"
+          "sha256": "eb5e5c80e5d30b2aa87a12bd6a82e5ae8b3c86aa71f2c23efea44137f4177aaa"
+        },
+        "mobile": {
+          "file": "01-buka-hris.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "b87fc651dd7d57dcab29c1566743cc70c1f323afa2ac611f0b184f221e657d95"
         }
       }
     },
     "02-berpindah-workspace": {
-      "target_label": "Tombol Kembali ke Kelola Koperasi",
+      "target_label": "Kelola Koperasi",
       "variants": {
-        "mobile": {
-          "file": "02-berpindah-workspace.mobile.png",
-          "width": 390,
-          "height": 844,
-          "sha256": "9a85eb4ccc4d4ae96d7039a811c68d9f510853df73a055c1dc6635533c4167c5"
-        },
         "desktop": {
           "file": "02-berpindah-workspace.desktop.png",
           "width": 1440,
           "height": 900,
-          "sha256": "b1a9f1db7c9f301e86aba4126b10e16eedf8b4f6e90639ff50327bf8c92bbba9"
+          "sha256": "750a9399d3779d77078f8e58abe7bdc3b323e0cc99fdddf0ac659221b508eeac"
+        },
+        "mobile": {
+          "file": "02-berpindah-workspace.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "ddff814ab9e411e599fdcd1d90d05673c8d77099bf38b6814a5d5dd66c89e437"
         }
       }
     },
     "03-pilih-modul": {
-      "target_label": "Pilihan kartu modul kerja",
+      "target_label": "Modul kerja",
       "variants": {
-        "mobile": {
-          "file": "03-pilih-modul.mobile.png",
-          "width": 390,
-          "height": 844,
-          "sha256": "d2d0e73a531697f2969ec27728ac191b82b3f637d491ed536d22f43f85adbd1d"
-        },
         "desktop": {
           "file": "03-pilih-modul.desktop.png",
           "width": 1440,
           "height": 900,
-          "sha256": "e81f43abba9c474e24e25ef73225d4103bce06e99113a0324a25468be8617b28"
+          "sha256": "8f3dd0c7320a82da87db45cfc3bf6dfcb20b3d07b81c7e19712201d60c00c533"
+        },
+        "mobile": {
+          "file": "03-pilih-modul.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "693f73de13e16ac39f528cec507dadd1c6413c12ecbe6c8df74e0b4830213c5e"
         }
       }
+    },
+    "04-panduan": {
+      "target_label": "Cari atau pilih panduan",
+      "variants": {
+        "desktop": {
+          "file": "04-panduan.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "ac89bdb066de958e898bd9313533f8ef4b63f41f7f96c897927b302b67be2107"
+        },
+        "mobile": {
+          "file": "04-panduan.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "75a96a8e8b728b965184c808ed42dd71706b4336074ba06e9042394bf13f7491"
+        }
+      },
+      "source_note": "Indeks Panduan Penggunaan saat ini menampilkan 19 panduan; detail dibuka melalui tombol Buka panduan pada kartu."
     }
   }
 }

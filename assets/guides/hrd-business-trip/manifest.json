@@ -1,119 +1,95 @@
 {
   "guide_id": "hrd-business-trip",
   "method": "pillow-baked",
-  "annotation_version": "2026-08-16.1",
+  "annotation_version": "2026-12-09.2",
   "source_viewports": {
-    "mobile": "390x844",
-    "desktop": "1440x900"
+    "desktop": "1440x900",
+    "mobile": "390x844"
   },
   "steps": {
     "01-ajukan-dinas": {
-      "target_label": "Tombol Ajukan Dinas",
-      "instruction": "Buka Perjalanan Dinas lalu pilih Ajukan Dinas.",
-      "expected": "Formulir pengajuan perjalanan dinas terbuka.",
-      "if_problem": "Jika tombol tidak terlihat, pastikan Anda masuk sebagai karyawan. Jangan membuat pengajuan ganda; hubungi pengelola bila akses belum tersedia.",
+      "target_label": "Ajukan perjalanan",
       "variants": {
         "desktop": {
           "file": "01-ajukan-dinas.desktop.png",
           "width": 1440,
           "height": 900,
-          "sha256": "63baf1aa8289065133d2290a7bd5820e8d36a0e5d51cee17a4faf5d3cdeeebc9",
-          "source_raw": "01-ajukan-dinas.desktop.raw.png"
+          "sha256": "86adad10ef3a5dafe089e4fbe07a6c5c1eb77757a2868c7fba6f6848df3b53f1"
         },
         "mobile": {
           "file": "01-ajukan-dinas.mobile.png",
           "width": 390,
           "height": 844,
-          "sha256": "5014f09edf7095930580bb2460c49186bc611a5c7129ad964c84c602bde618fb",
-          "source_raw": "01-ajukan-dinas.mobile.raw.png"
+          "sha256": "821f2e4996deb0173ac8fc3d4c2e4298a3bb478bf982aac649d75360de4da3ad"
         }
       }
     },
     "02-formulir-tugas-dan-tujuan": {
-      "target_label": "Nama, tanggal, tujuan, dan lokasi dinas",
-      "instruction": "Isi nama dinas, tanggal mulai dan selesai, tujuan tugas, serta lokasi tujuan.",
-      "expected": "Rincian tugas dan periode perjalanan siap diperiksa sebelum melengkapi transportasi.",
-      "if_problem": "Pastikan tanggal selesai tidak mendahului tanggal mulai. Jika tujuan belum jelas, simpan dulu informasinya dan tanyakan kepada atasan.",
+      "target_label": "Nama & tanggal",
       "variants": {
         "desktop": {
           "file": "02-formulir-tugas-dan-tujuan.desktop.png",
           "width": 1440,
           "height": 900,
-          "sha256": "d459918f56a2edd1a6be3b1064b0effe6b45e447a2393a9c7b539369a9ad5a57",
-          "source_raw": "02-formulir-tugas-dan-tujuan.desktop.raw.png"
+          "sha256": "6d14dec04761a2453dd4e823817953ecbe1147cb87607a1799a2f6b528fadbfa"
         },
         "mobile": {
           "file": "02-formulir-tugas-dan-tujuan.mobile.png",
           "width": 390,
           "height": 844,
-          "sha256": "aa1ba39923b030795bc7431bec2ed29e5c8b536847db3746902bd53eca597eeb",
-          "source_raw": "02-formulir-tugas-dan-tujuan.mobile.raw.png"
+          "sha256": "a46f251ff3807bcbbe1c28883c62c9fa66b348480c3d97d736667bde863c4bad"
         }
       }
     },
     "03-transportasi-hotel-dokumen": {
-      "target_label": "Transportasi, hotel, dan dokumen perintah dinas",
-      "instruction": "Lengkapi moda transportasi yang digunakan, hotel atau rencana penginapan, lalu lampirkan dokumen perintah dinas.",
-      "expected": "Informasi pendukung perjalanan lengkap dan siap dikirim untuk persetujuan.",
-      "if_problem": "Jika dokumen belum tersedia, jangan mengunggah file yang salah. Tanyakan format yang diterima kepada pengelola; sistem menerima PDF/JPG/PNG sampai 5 MB per file.",
+      "target_label": "Tujuan & transport",
       "variants": {
         "desktop": {
           "file": "03-transportasi-hotel-dokumen.desktop.png",
           "width": 1440,
           "height": 900,
-          "sha256": "4b6174dfa3b1c3f6f42531209d523ef0c34905fd0150337c4fedceaeabb8e385",
-          "source_raw": "03-transportasi-hotel-dokumen.desktop.raw.png"
+          "sha256": "df5f401ae12d768f7f3d15ca24201004001a358475756d607137f3c0567cffca"
         },
         "mobile": {
           "file": "03-transportasi-hotel-dokumen.mobile.png",
           "width": 390,
           "height": 844,
-          "sha256": "a291145f22c24ff801178edf6db82b30cc7c4aef8d0ce28cfa811604ad133032",
-          "source_raw": "03-transportasi-hotel-dokumen.mobile.raw.png"
+          "sha256": "03c259c77a99ed38048d1027a2cce35fc66519e354791edeaa375d8966bb833c"
         }
       }
     },
     "04-riwayat-dan-cetak-sppd": {
-      "target_label": "Riwayat, cetak klaim, dan SPPD",
-      "instruction": "Geser tabel ke samping bila perlu, lalu gunakan Cetak Klaim atau SPPD pada perjalanan yang sesuai.",
-      "expected": "Dokumen yang tersedia dapat dibuka tanpa mengubah status perjalanan.",
-      "if_problem": "Jika tombol tidak tersedia, periksa status pengajuan. Perjalanan yang belum selesai diproses mungkin belum memiliki dokumen klaim.",
+      "target_label": "Riwayat & aksi baris",
       "variants": {
         "desktop": {
           "file": "04-riwayat-dan-cetak-sppd.desktop.png",
           "width": 1440,
           "height": 900,
-          "sha256": "8e49e206a3e1e9ff87c92c9ab74dfbc190dd7478fe552947bee9f020915d562b",
-          "source_raw": "04-riwayat-dan-cetak-sppd.desktop.raw.png"
+          "sha256": "6e64cfa69e5579b12a842979a998ffb79d5f63a0d093072cd642b00ee618d073"
         },
         "mobile": {
           "file": "04-riwayat-dan-cetak-sppd.mobile.png",
           "width": 390,
           "height": 844,
-          "sha256": "48820f7b8960d2abfb6698f56ee786d62386f1984e7cb56bfceb4b40dd751148",
-          "source_raw": "04-riwayat-dan-cetak-sppd.mobile.raw.png"
+          "sha256": "172ff4f10abbe6b1ed1638b8ae7288022bbc894f6efe2424e5af04d0fe8cb7d5"
         }
-      }
+      },
+      "source_note": "On mobile, the table scrolls horizontally; SPPD is a visible row action on desktop."
     },
     "05-klaim-settlement-biaya": {
-      "target_label": "Klaim Biaya untuk perjalanan yang sedang berlangsung",
-      "instruction": "Pada perjalanan yang dapat diklaim, pilih Klaim Biaya dan isi settlement sesuai bukti pengeluaran.",
-      "expected": "Formulir klaim biaya terbuka untuk perjalanan yang dipilih.",
-      "if_problem": "Jika status belum dapat diklaim, jangan mengirim berulang kali. Pastikan perjalanan sudah berada pada tahap yang diizinkan dan siapkan bukti biaya.",
+      "target_label": "Tab Klaim Reimburse",
       "variants": {
         "desktop": {
           "file": "05-klaim-settlement-biaya.desktop.png",
           "width": 1440,
           "height": 900,
-          "sha256": "18765354200d98c241bec3fd541764d554b14c757f81a5e746771f836eef1e80",
-          "source_raw": "05-klaim-settlement-biaya.desktop.raw.png"
+          "sha256": "594adecccb0318b24f3df968064d2b09c7ae9e3a0e41b6487b39350901e6059f"
         },
         "mobile": {
           "file": "05-klaim-settlement-biaya.mobile.png",
           "width": 390,
           "height": 844,
-          "sha256": "afe2932d1e6afa407c8d8dcc3c9452dec5759c32a8d52931787e70e3d94ddcc1",
-          "source_raw": "05-klaim-settlement-biaya.mobile.raw.png"
+          "sha256": "1bfb845cc33add9fbf8d7ab68fad642719d6858d00ac2f193254e2caa2b9dc41"
         }
       }
     }

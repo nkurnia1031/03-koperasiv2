@@ -37,7 +37,7 @@ final class BusinessTripVerificationController extends HrdController
         return array_merge(
             $this->service()->management($actorId, (string) ($this->input($request)['status'] ?? '')),
             [
-                'canViewReimbursements' => $gate->allows($actorId, 'hrd.trip.reimbursement.view') || $gate->allows($actorId, 'hrd.trip.reimbursement.pay'),
+                'canViewReimbursements' => $gate->allows($actorId, 'hrd.trip.reimbursement.view'),
                 'canPayReimbursements' => $gate->allows($actorId, 'hrd.trip.reimbursement.pay'),
             ]
         );

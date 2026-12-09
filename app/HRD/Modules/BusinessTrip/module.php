@@ -20,5 +20,12 @@ return array (
       'icon' => 'fa fa-clipboard-check',
       'order' => 37,
     ),
+    2 =>
+    array (
+      'label' => 'Pembayaran Reimbursement',
+      'route' => 'HRD-BusinessTrip-Reimbursements',
+      'icon' => 'fa fa-money-check-alt',
+      'order' => 38,
+    ),
   ),
 );

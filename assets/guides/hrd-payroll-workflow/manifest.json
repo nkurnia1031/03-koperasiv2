@@ -1,0 +1,134 @@
+{
+  "guide_id": "hrd-payroll-workflow",
+  "method": "pillow-baked",
+  "annotation_version": "2026-12-09.5",
+  "source_viewports": {
+    "desktop": "1440x900",
+    "mobile": "390x844"
+  },
+  "steps": {
+    "01-buat-periode-dan-hitung-draft": {
+      "target_label": "Halaman Payroll",
+      "variants": {
+        "desktop": {
+          "file": "01-buat-periode-dan-hitung-draft.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "53460c97b084fc6a5b4da324e88b33483aa50815d0267ef91af1b840d59e221f"
+        },
+        "mobile": {
+          "file": "01-buat-periode-dan-hitung-draft.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "5a742acf37e291d558c0f72d94e6ac904c8cd75e57f106d87c05b4d11d64fbb1"
+        }
+      }
+    },
+    "02-tinjau-hasil-review": {
+      "target_label": "Review Payroll",
+      "variants": {
+        "desktop": {
+          "file": "02-tinjau-hasil-review.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "c3a99a0416f21e791d08b967e8de09a07b5b7598759292aa1adba780f86177d7"
+        },
+        "mobile": {
+          "file": "02-tinjau-hasil-review.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "7018e43d7855c33b91eb392d6c0cee4328cab93790da3a559cf5d225ba21fc7e"
+        }
+      }
+    },
+    "03-ajukan-dan-putuskan": {
+      "target_label": "Inbox Approval",
+      "variants": {
+        "desktop": {
+          "file": "03-ajukan-dan-putuskan.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "8a895e5c258803e3396b0408363c593e53dab02b81c18fb3cbda647dbbd7c97f"
+        },
+        "mobile": {
+          "file": "03-ajukan-dan-putuskan.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "00adcfedb5ecf49c141112c90f2ba5de2a41f041aa39e9d471459de9d8e33f57"
+        }
+      }
+    },
+    "04-gate-kesiapan-produksi": {
+      "target_label": "Gate Produksi",
+      "variants": {
+        "desktop": {
+          "file": "04-gate-kesiapan-produksi.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "de02df36095a290e32fa55ddbf47a588f7f1ec906968fca88668352cd0a25152"
+        },
+        "mobile": {
+          "file": "04-gate-kesiapan-produksi.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "f704eba0880a65a0117f95b80cef26c80817a9bca0da7f54174dc7c499199d1a"
+        }
+      },
+      "source_note": "Local synthetic staging only. The production gate is not active and the video must never imply activation."
+    },
+    "05-pembayaran-manual": {
+      "target_label": "Pembayaran Payroll",
+      "variants": {
+        "desktop": {
+          "file": "05-pembayaran-manual.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "54c790f9f89b1df990ea30d34467806b7b37f8ac61bea97bf135ed6d92e3e873"
+        },
+        "mobile": {
+          "file": "05-pembayaran-manual.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "9fd1b32f14daf3bd0a6b620e924264ce99cf69544542813a3b4539da89e841c5"
+        }
+      },
+      "source_note": "Synthetic staging has no finalized payroll for payment. The screenshot documents the real empty state."
+    },
+    "06-slip-gaji-saya": {
+      "target_label": "Slip Gaji Saya",
+      "variants": {
+        "desktop": {
+          "file": "06-slip-gaji-saya.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "3c5d341d8fae31e10247b6ee11d09f91fdc1fb2c23cb1ee753d58f94909d415c"
+        },
+        "mobile": {
+          "file": "06-slip-gaji-saya.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "22080c99f91c0050066d8254d751d1d9d1ead25f96cad6607d8f603f0dde8321"
+        }
+      },
+      "source_note": "Current local synthetic staging UI; no finalized payroll, so the real empty state is shown."
+    },
+    "07-aturan-pph21": {
+      "target_label": "Aturan PPh21",
+      "variants": {
+        "desktop": {
+          "file": "07-aturan-pph21.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "8d4e0dfec37f03d8529e236233a4a2b74eec58e88fc616a5cb306ce4e36f6e11"
+        },
+        "mobile": {
+          "file": "07-aturan-pph21.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "4d16775d61e48e56ea0b49293105a203ffb16f9b29b45ef2afa0cfd18d19af29"
+        }
+      },
+      "source_note": "Current local synthetic staging UI; the screenshot displays draft fields only and no rule is saved."
+    }
+  }
+}

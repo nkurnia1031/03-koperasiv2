@@ -54,3 +54,7 @@
 graphify-out/cost.json
 graphify-out/20*/
 
+# HyperFrames build caches and uncompressed intermediate audio
+/development/videos/*/.hyperframes/
+/development/videos/*/.media/
+/development/videos/*/assets/*.wav

@@ -47,7 +47,7 @@
         <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center">
             <div>
                 <strong>Daftar Reimbursement Terverifikasi</strong>
-                <div class="small text-muted">Hanya Admin HRD dan Bendahara yang dapat mencatat pembayaran manual. Pimpinan dan Auditor melihat status serta bukti secara read-only.</div>
+                <div class="small text-muted">Pembayaran dapat dicatat oleh Bendahara atau akun yang diberi hak catat pembayaran. Pimpinan dan Auditor melihat status serta bukti secara read-only sesuai hak akses.</div>
             </div>
             <span class="badge badge-light">{{ count($reimbursements) }} data</span>
         </div>

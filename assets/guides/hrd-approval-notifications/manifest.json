@@ -1,0 +1,62 @@
+{
+  "guide_id": "hrd-approval-notifications",
+  "method": "pillow-baked",
+  "annotation_version": "2026-12-09.3",
+  "source_viewports": {
+    "desktop": "1440x900",
+    "mobile": "390x844"
+  },
+  "steps": {
+    "01-inbox-approval": {
+      "target_label": "Inbox Approval",
+      "variants": {
+        "desktop": {
+          "file": "01-inbox-approval.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "c5a4aa2e39fd3e98e18dc25386b6116fbb8b05a0b4198c791324f4a4c02cc364"
+        },
+        "mobile": {
+          "file": "01-inbox-approval.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "9d0203f7ebd6c77f24399b11f4bfc95f0c750cbb161a4587a50131bebfe6593f"
+        }
+      }
+    },
+    "02-keputusan-permohonan": {
+      "target_label": "Tindakan Tersedia",
+      "variants": {
+        "desktop": {
+          "file": "02-keputusan-permohonan.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "2a4ee959c61f5fa8780d98567c8110f139c606df04ce441cf23d59aa349565b5"
+        },
+        "mobile": {
+          "file": "02-keputusan-permohonan.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "839a2891647cdf537c77683821b5b441ba40e8482ff2da8541c85d1559d93437"
+        }
+      }
+    },
+    "03-notifikasi": {
+      "target_label": "Notifikasi",
+      "variants": {
+        "desktop": {
+          "file": "03-notifikasi.desktop.png",
+          "width": 1440,
+          "height": 900,
+          "sha256": "600b53b064a76f4a6197f332228369437dafb420d29dc602500d4a055d72dbb3"
+        },
+        "mobile": {
+          "file": "03-notifikasi.mobile.png",
+          "width": 390,
+          "height": 844,
+          "sha256": "d28c65ce098229e2b66ee466c5927309f9d94559399e0fdc8c7186333b51cb56"
+        }
+      }
+    }
+  }
+}
