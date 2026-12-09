@@ -23,6 +23,9 @@
         <h2 class="mb-1">{{ $title }}</h2>
         <p class="text-muted mb-0">Kelola batas, pilihan justifikasi, dan validasi pengajuan lembur.</p>
     </div>
+    <div class="mt-2 mt-md-0">
+        <a href="HRD-Guide-Detail?key=hrd-overtime" class="btn btn-light border btn-sm"><i class="fas fa-book-open mr-1" aria-hidden="true"></i>Panduan Lembur</a>
+    </div>
 </div>
 
 <div id="recapMessage" class="alert d-none" role="alert" aria-live="polite"></div>

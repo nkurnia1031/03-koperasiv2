@@ -23,9 +23,10 @@
                 <h1 id="taxRulesTitle" class="h3 mt-1 mb-1">Aturan PPh21</h1>
                 <p class="mb-0">Catat sumber, tanggal berlaku, dan tarif TER. Payroll hanya memakai versi yang sudah disetujui.</p>
             </div>
-            <div class="d-flex flex-wrap align-items-center mt-2 mt-md-0">
+            <div class="d-flex flex-wrap align-items-center mt-2 mt-md-0" style="gap:.5rem;">
+                <a class="btn btn-sm btn-outline-light mb-1" href="HRD-Guide-Detail?key=hrd-payroll-workflow"><i class="fas fa-book-open mr-1" aria-hidden="true"></i>Panduan Alur Payroll</a>
                 @if(!empty($canPreparePayroll))
-                    <a class="btn btn-sm btn-light mr-2 mb-1" href="HRD-Payroll"><i class="fas fa-arrow-left mr-1" aria-hidden="true"></i>Kembali ke Payroll</a>
+                    <a class="btn btn-sm btn-light mb-1" href="HRD-Payroll"><i class="fas fa-arrow-left mr-1" aria-hidden="true"></i>Kembali ke Payroll</a>
                 @endif
                 @if(!empty($canViewComponents))
                     <a class="btn btn-sm btn-outline-light mb-1" href="HRD-Payroll-Components"><i class="fas fa-sliders-h mr-1" aria-hidden="true"></i>Komponen Gaji</a>

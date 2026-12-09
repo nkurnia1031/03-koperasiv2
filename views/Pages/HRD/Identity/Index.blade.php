@@ -25,7 +25,10 @@
 <div class="kj-page hrd-admin-page">
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
     <div><span class="text-uppercase text-info small font-weight-bold">Master HRD</span><h2 class="mb-1">Data Karyawan</h2><p class="text-muted mb-0">Identitas bersama, data kerja, organisasi, BPJS, dan rekening dalam satu profil.</p></div>
-    @if ($canManageEmployees ?? false)<button data-tour-action="create" class="btn btn-info mt-3 mt-md-0" id="addEmployeeButton" type="button"><i class="fas fa-user-plus mr-1"></i> Tambah Karyawan</button>@endif
+    <div class="d-flex flex-wrap align-items-center mt-3 mt-md-0" style="gap:.5rem;">
+        <a class="btn btn-light border" href="HRD-Guide-Detail?key=hrd-employee-create"><i class="fas fa-book-open mr-1" aria-hidden="true"></i>Panduan Karyawan</a>
+        @if ($canManageEmployees ?? false)<button data-tour-action="create" class="btn btn-info" id="addEmployeeButton" type="button"><i class="fas fa-user-plus mr-1"></i> Tambah Karyawan</button>@endif
+    </div>
 </div>
 @if (!empty($error))<div class="alert alert-danger">{{ $error }}</div>@endif
 @if ($canManageEmployees ?? false)<div id="employeeActionMessage" class="alert d-none" role="status" aria-live="polite" tabindex="-1"></div>@endif

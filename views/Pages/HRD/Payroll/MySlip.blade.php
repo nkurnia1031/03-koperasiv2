@@ -8,7 +8,10 @@
             <h2 class="mb-1">Slip Gaji {{ $slip->period_code }}</h2>
             <p class="text-muted mb-0">{{ $slip->start_date }} – {{ $slip->end_date }} · Tanggal bayar {{ $slip->payment_date }}</p>
         </div>
-        <a class="btn btn-light mt-2" href="HRD-Payroll-My-Slips"><i class="fas fa-arrow-left mr-1" aria-hidden="true"></i>Riwayat Slip</a>
+        <div class="d-flex flex-wrap align-items-center mt-2" style="gap:.5rem;">
+            <a class="btn btn-light border" href="HRD-Guide-Detail?key=hrd-payroll-workflow"><i class="fas fa-book-open mr-1" aria-hidden="true"></i>Panduan Alur Payroll</a>
+            <a class="btn btn-light" href="HRD-Payroll-My-Slips"><i class="fas fa-arrow-left mr-1" aria-hidden="true"></i>Riwayat Slip</a>
+        </div>
     </div>
     <div class="alert alert-light border small" role="status">
         <div><strong>Status slip:</strong> <span class="badge badge-success">Final{{ !empty($slip->final_revision) ? ' · revisi #' . (int) $slip->final_revision : '' }}</span> · difinalkan {{ $slip->finalized_at }}</div>

@@ -22,11 +22,12 @@
     $tripStatusLabel = static function (string $status): array {
         return match ($status) {
             'draft' => ['badge-secondary', 'Draf'],
-            'submitted', 'in_approval' => ['badge-info', 'Menunggu Persetujuan'],
+            'submitted', 'in_approval', 'pending_approval' => ['badge-info', 'Menunggu Persetujuan'],
             'approved' => ['badge-success', 'Disetujui'],
             'ongoing' => ['badge-primary', 'Sedang Berlangsung'],
             'awaiting_settlement' => ['badge-warning', 'Menunggu Klaim / Deklarasi'],
-            'completed' => ['badge-success', 'Selesai'],
+            'completed', 'settled' => ['badge-success', 'Selesai'],
+            'returned' => ['badge-warning', 'Perlu Perbaikan'],
             'rejected' => ['badge-danger', 'Ditolak'],
             'cancelled' => ['badge-secondary', 'Dibatalkan'],
             default => ['badge-light', $status !== '' ? $status : '-'],
@@ -139,7 +140,9 @@
                                     <td><span class="badge {{ $statusClass }}">{{ $statusText }}</span></td>
                                     <td>
                                         <span class="badge {{ $settleClass }}">{{ $settleText }}</span>
-                                        @if($item->total_expense !== null)
+                                        @if($item->payable_to_employee !== null)
+                                            <small class="d-block text-muted">Hak terima: Rp {{ number_format((float)$item->payable_to_employee,0,',','.') }}</small>
+                                        @elseif($item->total_expense !== null)
                                             <small class="d-block text-muted">Rp {{ number_format((float)$item->total_expense,0,',','.') }}</small>
                                         @endif
                                     </td>
@@ -201,7 +204,7 @@
                                     [$settleClass, $settleText] = $settlementStatusLabel($settleCode);
                                     $canClaim = in_array($statusCode, ['approved', 'ongoing', 'awaiting_settlement'], true)
                                         && in_array($settleCode, ['', 'returned'], true);
-                                    $waitingApproval = in_array($statusCode, ['draft', 'submitted', 'in_approval'], true);
+                                    $waitingApproval = in_array($statusCode, ['draft', 'submitted', 'in_approval', 'pending_approval'], true);
                                     $isPaid = ((string) ($item->reimbursement_payment_status ?? 'unpaid')) === 'paid';
                                 @endphp
                                 <tr>

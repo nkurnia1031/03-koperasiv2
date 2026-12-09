@@ -21,7 +21,8 @@
                 @endif
             </p>
         </div>
-        <div class="mt-2 mt-md-0">
+        <div class="d-flex flex-wrap align-items-center mt-2 mt-md-0" style="gap:.5rem;">
+            <a class="btn btn-light border btn-sm" href="HRD-Guide-Detail?key=hrd-business-trip-reimburse"><i class="fas fa-book-open mr-1" aria-hidden="true"></i>Panduan Dinas &amp; Reimburse</a>
             <a class="btn btn-outline-info btn-sm" href="HRD-BusinessTrip-Management"><i class="fas fa-arrow-left mr-1" aria-hidden="true"></i>Management Dinas</a>
         </div>
     </div>

@@ -3,6 +3,31 @@
     $csrf = (new CsrfGuard())->token();
     $trips = $trips ?? [];
     $defaults = $defaults ?? [];
+    $tripStatusLabel = static function (string $status): array {
+        return match ($status) {
+            'draft' => ['badge-secondary', 'Draf'],
+            'submitted', 'in_approval', 'pending_approval' => ['badge-info', 'Menunggu Persetujuan'],
+            'approved' => ['badge-success', 'Disetujui'],
+            'ongoing' => ['badge-primary', 'Sedang Berlangsung'],
+            'awaiting_settlement' => ['badge-warning', 'Menunggu Settlement'],
+            'settled', 'completed' => ['badge-success', 'Selesai'],
+            'returned' => ['badge-warning', 'Perlu Perbaikan'],
+            'rejected' => ['badge-danger', 'Ditolak'],
+            'cancelled' => ['badge-secondary', 'Dibatalkan'],
+            default => ['badge-light', $status !== '' ? $status : '-'],
+        };
+    };
+    $settlementStatusLabel = static function (?string $status): array {
+        return match ((string) ($status ?? '')) {
+            '' => ['badge-light text-muted', 'Belum ada'],
+            'submitted' => ['badge-info', 'Menunggu Verifikasi'],
+            'returned' => ['badge-warning', 'Perlu Perbaikan'],
+            'verified', 'approved' => ['badge-success', 'Terverifikasi'],
+            'settled', 'posted' => ['badge-success', 'Selesai'],
+            'rejected' => ['badge-danger', 'Ditolak'],
+            default => ['badge-light', (string) $status],
+        };
+    };
 @endphp
 @extends('Layout.html')
 
@@ -10,11 +35,12 @@
 <div class="kj-page hrd-business-trip-management">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
         <div><span class="text-uppercase text-info small font-weight-bold">HRD / Perjalanan Dinas</span><h2 class="mb-1">Management Dinas &amp; Settlement</h2><p class="text-muted mb-0">Pilih detail dinas untuk meninjau rute, approval, dokumen, komentar, dan settlement.</p></div>
-        @if(!empty($canViewReimbursements))
-            <div class="mt-2 mt-md-0">
+        <div class="d-flex flex-wrap align-items-center mt-2 mt-md-0" style="gap:.5rem;">
+            <a class="btn btn-light border btn-sm" href="HRD-Guide-Detail?key=hrd-business-trip-reimburse"><i class="fas fa-book-open mr-1" aria-hidden="true"></i>Panduan Dinas &amp; Reimburse</a>
+            @if(!empty($canViewReimbursements))
                 <a class="btn btn-info btn-sm" href="HRD-BusinessTrip-Reimbursements"><i class="fas fa-money-check-alt mr-1" aria-hidden="true"></i>Pembayaran Reimbursement</a>
-            </div>
-        @endif
+            @endif
+        </div>
     </div>
     <div id="tripManagementMessage" class="alert d-none" role="status"></div>
 
@@ -23,19 +49,23 @@
         <div class="px-3 py-2 border-bottom bg-light"><form id="tripFilter" class="form-row align-items-end"><div class="form-group col-sm-4 col-lg-3 mb-2"><label class="small mb-1" for="tripStatusFilter">Status perjalanan</label><select class="form-control form-control-sm" id="tripStatusFilter"><option value="">Semua status</option><option value="in_approval">Menunggu approval</option><option value="approved">Disetujui</option><option value="awaiting_settlement">Menunggu settlement</option><option value="settled">Selesai</option><option value="returned">Dikembalikan</option></select></div><div class="form-group col-sm-4 col-lg-3 mb-2"><label class="small mb-1" for="settlementFilter">Status settlement</label><select class="form-control form-control-sm" id="settlementFilter"><option value="">Semua settlement</option><option value="submitted">Menunggu pemeriksaan</option><option value="verified">Terverifikasi</option><option value="returned">Perlu perbaikan</option></select></div><div class="col-sm-4 col-lg-3 mb-2"><button class="btn btn-sm btn-outline-info mr-1" type="button" id="refreshTrips"><i class="fas fa-sync-alt mr-1" aria-hidden="true"></i>Muat ulang</button><button class="btn btn-sm btn-outline-secondary" type="button" id="clearTripFilter">Reset filter</button></div></form></div>
         <div class="table-responsive" role="region" aria-label="Daftar management perjalanan dinas" tabindex="0"><table id="businessTripManagementTable" class="table table-hover table-sm mb-0 w-100"><thead class="thead-light"><tr><th class="text-center"><input type="checkbox" id="selectAllTrips" aria-label="Pilih semua perjalanan"></th><th>Karyawan</th><th>Perjalanan</th><th>Periode</th><th>Tujuan</th><th>Status</th><th>Settlement</th><th class="text-right">Total</th><th class="all text-nowrap">Aksi</th></tr></thead><tbody>
         @forelse($trips as $item)
+            @php
+                [$tripBadgeClass, $tripBadgeText] = $tripStatusLabel((string) ($item->status ?? ''));
+                [$settleBadgeClass, $settleBadgeText] = $settlementStatusLabel($item->settlement_status ?? null);
+            @endphp
             <tr>
                 <td class="text-center"><input type="checkbox" class="trip-select" value="{{ (int) $item->id }}" aria-label="Pilih {{ $item->trip_number }}"></td>
                 <td><strong>{{ $item->employee_name }}</strong><small class="d-block text-muted">{{ $item->trip_number }}</small></td>
                 <td>{{ $item->trip_name ?? $item->purpose }}</td>
                 <td class="text-nowrap">{{ date('d M Y', strtotime($item->start_date)) }}<br><small class="text-muted">sampai {{ date('d M Y', strtotime($item->end_date)) }}</small></td>
                 <td>{{ $item->destination }}</td>
-                <td>
-                    <span class="badge badge-info">{{ $item->status }}</span>
+                <td data-search="{{ (string) ($item->status ?? '') }} {{ $tripBadgeText }}">
+                    <span class="badge {{ $tripBadgeClass }}">{{ $tripBadgeText }}</span>
                     @if(!empty($item->approval_role))
                         <small class="d-block text-muted">{{ $item->approval_label ?? $item->approval_role }}</small>
                     @endif
                 </td>
-                <td><span class="badge badge-light">{{ $item->settlement_status ?? 'Belum ada' }}</span></td>
+                <td data-search="{{ (string) ($item->settlement_status ?? '') }} {{ $settleBadgeText }}"><span class="badge {{ $settleBadgeClass }}">{{ $settleBadgeText }}</span></td>
                 <td class="text-right text-nowrap">Rp {{ number_format((float) ($item->total_expense ?? $item->manual_claim_total ?? 0), 0, ',', '.') }}</td>
                 <td class="all text-nowrap">
                     <a class="btn btn-sm btn-outline-info" href="HRD-BusinessTrip-Management-Detail?id={{ (int) $item->id }}">Detail dinas</a>

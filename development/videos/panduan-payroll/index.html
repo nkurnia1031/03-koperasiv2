@@ -3,14 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1920, height=1080" />
-    <title>Panduan Alur Payroll dari Draft sampai Slip Gaji — HRIS KJPPT</title>
+    <title>Panduan Alur Payroll Lengkap (v3) — HRIS KJPPT</title>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
       :root {
-        --bg: #f3f6f8; --ink: #1e293b; --muted: #64748b; --border: #dfe7ec;
-        --sidebar: #15535c; --sidebar-dark: #10424a; --cream: #f5f2be;
-        --teal: #1ca3b4; --teal-dark: #135058; --green: #166534; --green-bg: #dcfce7;
-        --amber: #92400e; --amber-bg: #fef3c7;
+        --bg: #f3f6f8;
+        --ink: #1e293b;
+        --muted: #475569;
+        --border: #dfe7ec;
+        --sidebar: #15535c;
+        --sidebar-dark: #10424a;
+        --cream: #f5f2be;
+        --teal: #0e7490;
+        --teal-dark: #135058;
+        --green: #166534;
+        --green-bg: #dcfce7;
+        --amber: #92400e;
+        --amber-bg: #fef3c7;
         --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
       }
       * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -22,125 +31,131 @@
       .kjppt-sidebar { background: linear-gradient(180deg, var(--sidebar) 0%, var(--sidebar-dark) 100%); color: #d9ecef; display: flex; flex-direction: column; }
       .kjppt-logo-box { background: var(--cream); margin: 10px 10px 0; border-radius: 6px; padding: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.16); }
       .kjppt-logo-box img { width: 100%; height: auto; display: block; }
-      .kjppt-sidebar-kicker { text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #9ac6cc; padding: 12px 12px 9px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+      .kjppt-sidebar-kicker { text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #9ac6cc; padding: 10px 12px 8px; border-bottom: 1px solid rgba(255,255,255,0.12); }
       .kjppt-nav { padding: 10px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
-      .kjppt-nav-item { padding: 9px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: #d6eaed; display: flex; align-items: center; justify-content: space-between; }
+      .kjppt-nav-item { padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; color: #d6eaed; display: flex; align-items: center; justify-content: space-between; }
       .kjppt-nav-item.active { background: rgba(255,255,255,0.17); color: #fff; font-weight: 700; box-shadow: inset 3px 0 0 #5eead4; }
       .kjppt-nav-dot { width: 7px; height: 7px; border-radius: 999px; background: #5eead4; }
-      .kjppt-collapse { width: 34px; height: 34px; border-radius: 999px; background: rgba(255,255,255,0.14); color: #fff; display: grid; place-items: center; margin: 0 auto 16px; font-weight: 700; }
+      .kjppt-collapse { width: 34px; height: 34px; border-radius: 999px; background: rgba(255,255,255,0.14); color: #fff; display: grid; place-items: center; margin: 0 auto 14px; font-weight: 700; }
 
       .kjppt-main-col { display: flex; flex-direction: column; min-width: 0; }
-      .kjppt-topbar { height: 60px; background: #fff; border-bottom: 1px solid var(--border); padding: 0 26px; display: flex; align-items: center; justify-content: space-between; }
-      .topbar-left { display: flex; align-items: center; gap: 14px; }
+      .kjppt-topbar { height: 56px; background: #fff; border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; }
+      .topbar-left { display: flex; align-items: center; gap: 12px; }
       .topbar-title small { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); }
-      .topbar-title strong { font-size: 17px; color: var(--ink); font-weight: 750; }
-      .topbar-right { display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--muted); }
-      .btn-coop { border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 12px; font-size: 12.5px; font-weight: 650; color: var(--ink); background: #fff; }
-      .user-chip { display: flex; align-items: center; padding: 5px 13px; border-radius: 999px; border: 1.5px solid var(--border); background: #f8fafc; }
-      .user-chip strong { display: block; font-size: 13px; color: var(--ink); line-height: 1.15; }
+      .topbar-title strong { font-size: 16.5px; color: var(--ink); font-weight: 750; }
+      .topbar-right { display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--muted); }
+      .btn-coop { border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px 11px; font-size: 12px; font-weight: 650; color: var(--ink); background: #fff; }
+      .user-chip { display: flex; align-items: center; padding: 4px 12px; border-radius: 999px; border: 1.5px solid var(--border); background: #f8fafc; }
+      .user-chip strong { display: block; font-size: 12.5px; color: var(--ink); line-height: 1.15; }
       .user-chip span { display: block; font-size: 11px; font-weight: 700; }
       .role-admin { border-color: #2dd4bf; background: #f0fdfa; } .role-admin span { color: #0f766e; }
       .role-bendahara { border-color: #fbbf24; background: #fffbeb; } .role-bendahara span { color: #b45309; }
       .role-ketua { border-color: #a855f7; background: #faf5ff; } .role-ketua span { color: #7e22ce; }
       .role-employee { border-color: #38bdf8; background: #f0f9ff; } .role-employee span { color: #0369a1; }
 
-      .kjppt-body { padding: 18px 26px; display: flex; flex-direction: column; gap: 13px; flex: 1; }
-      .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 3px 12px rgba(15,23,42,0.04); }
-      .card-pad { padding: 15px 18px; }
-      .card-head { padding: 12px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
-      .card-head strong { font-size: 15px; }
-      .card-head small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
-      .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+      .kjppt-body { padding: 14px 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; overflow: hidden; }
+      .card { background: #fff; border: 1px solid var(--border); border-radius: 11px; box-shadow: 0 3px 10px rgba(15,23,42,0.04); }
+      .card-pad { padding: 11px 15px; }
+      .card-head { padding: 10px 15px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+      .card-head strong { font-size: 14px; }
+      .card-head small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+      .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
       .badge-info { background: #e0f5f8; color: #0e6b78; }
       .badge-success { background: var(--green-bg); color: var(--green); }
       .badge-warning { background: var(--amber-bg); color: var(--amber); }
       .badge-muted { background: #edf2f7; color: #475569; }
-      .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 15px; border-radius: 8px; font-size: 13.5px; font-weight: 650; border: 1px solid transparent; }
+      .btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 650; border: 1px solid transparent; }
       .btn-teal { background: var(--teal); color: #fff; }
-      .btn-green { background: #16a34a; color: #fff; }
+      .btn-green { background: #15803d; color: #fff; }
+      .btn-blue { background: #2563eb; color: #fff; }
+      .btn-red { background: #b91c1c; color: #fff; }
       .btn-outline { background: #fff; color: var(--teal-dark); border-color: #9ad4dd; }
+      .btn-amber-out { background: #fff; color: #92400e; border-color: #f59e0b; }
       .btn-light { background: #fff; color: var(--ink); border-color: var(--border); }
-      .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 7px; }
-      .toast-success { background: #dcfce7; border: 1px solid #86efac; color: #166534; border-radius: 10px; padding: 10px 16px; font-size: 13.5px; font-weight: 650; opacity: 0; }
+      .btn-sm { padding: 4px 10px; font-size: 11.5px; border-radius: 7px; }
+      .toast-success { background: #dcfce7; border: 1px solid #86efac; color: #166534; border-radius: 9px; padding: 8px 14px; font-size: 12.5px; font-weight: 650; opacity: 0; }
 
-      .stepper-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
-      .step-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
-      .step-card.active { border-color: var(--teal); background: #effafb; }
-      .step-card.done { border-color: #86efac; background: #f0fdf4; }
-      .step-card strong { font-size: 13px; display: block; }
-      .step-card small { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
-
-      .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-      .kpi { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 12px 15px; }
-      .kpi small { display: block; font-size: 11.5px; color: var(--muted); }
-      .kpi strong { font-size: 20px; color: var(--ink); }
+      .pill-stepper { background: #fff; border: 1px solid var(--border); border-radius: 11px; padding: 9px 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; }
+      .pill-steps { display: flex; align-items: center; gap: 10px; }
+      .p-step { padding: 4px 11px; border-radius: 999px; color: var(--muted); font-weight: 650; }
+      .p-step.active { background: #e0f5f8; color: var(--teal-dark); border: 1.5px solid var(--teal); }
+      .p-step.done { color: var(--green); }
+      .kpi-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+      .kpi { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 13px; }
+      .kpi small { display: block; font-size: 11px; color: var(--muted); }
+      .kpi strong { display: block; font-size: 18px; font-weight: 800; margin-top: 2px; }
+      .emp-card { background: #fff; border: 1px solid var(--border); border-radius: 11px; padding: 11px 15px; display: flex; flex-direction: column; gap: 7px; }
+      .emp-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; font-size: 12px; }
+      .emp-metrics strong { display: block; font-size: 15px; color: var(--ink); }
+      .gate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .gate-ev { background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
 
       table { width: 100%; border-collapse: collapse; }
-      th { text-align: left; background: #f6f9fb; color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; padding: 10px 14px; border-bottom: 1px solid var(--border); }
-      td { padding: 12px 14px; font-size: 13.5px; border-bottom: 1px solid #eef2f6; vertical-align: middle; }
+      th { text-align: left; background: #f6f9fb; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+      td { padding: 9px 12px; font-size: 12.5px; border-bottom: 1px solid #eef2f6; vertical-align: middle; }
 
       .modal-backdrop { position: absolute; inset: 0 0 100px 0; background: rgba(15,35,42,0.56); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; z-index: 20; }
-      .modal-box { width: 720px; background: #fff; border-radius: 16px; box-shadow: 0 28px 60px rgba(0,0,0,0.35); overflow: hidden; }
-      .modal-head { padding: 15px 22px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #f9fcfc; }
-      .modal-head h2 { font-size: 19px; font-weight: 750; }
-      .modal-body { padding: 18px 22px; display: flex; flex-direction: column; gap: 13px; }
-      .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
-      .input-box { position: relative; height: 42px; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 0 12px; display: flex; align-items: center; font-size: 14.5px; font-weight: 600; background: #fff; overflow: hidden; }
-      .input-box .placeholder { position: absolute; left: 12px; color: #94a3b8; font-weight: 400; }
+      .modal-box { width: 820px; background: #fff; border-radius: 15px; box-shadow: 0 28px 60px rgba(0,0,0,0.35); overflow: hidden; }
+      .modal-head { padding: 13px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #f9fcfc; }
+      .modal-head h2 { font-size: 18.5px; font-weight: 750; }
+      .modal-body { padding: 14px 20px; display: flex; flex-direction: column; gap: 10px; }
+      .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+      .input-box { position: relative; height: 37px; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 0 11px; display: flex; align-items: center; font-size: 13.5px; font-weight: 600; background: #fff; overflow: hidden; }
+      .input-box .placeholder { position: absolute; left: 11px; color: #64748b; font-weight: 400; }
       .typed-text { display: inline-block; white-space: nowrap; clip-path: inset(0 100% 0 0); color: var(--ink); }
-      .modal-foot { padding: 13px 22px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; background: #f8fafc; }
+      .modal-foot { padding: 11px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; background: #f8fafc; }
 
-      .intro-wrap { position: absolute; inset: 0 0 100px 0; background: radial-gradient(circle at 18% 20%, #1b6b78 0%, #10424a 55%, #0a252a 100%); color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 0 120px; gap: 22px; }
-      .intro-brand { display: flex; align-items: center; gap: 18px; }
-      .intro-logo { background: var(--cream); padding: 10px 14px; border-radius: 10px; width: 230px; box-shadow: 0 8px 24px rgba(0,0,0,0.28); }
+      .intro-wrap { position: absolute; inset: 0 0 100px 0; background: linear-gradient(135deg, #0f3f47 0%, #15535c 55%, #0d2b31 100%); color: #fff; padding: 62px 86px; display: flex; flex-direction: column; justify-content: center; gap: 20px; }
+      .intro-brand { display: flex; align-items: center; gap: 20px; }
+      .intro-logo { width: 225px; background: var(--cream); border-radius: 12px; padding: 10px 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.28); }
       .intro-logo img { width: 100%; height: auto; display: block; }
-      .intro-pill { padding: 7px 16px; border-radius: 999px; background: rgba(94,234,212,0.18); border: 1px solid rgba(94,234,212,0.45); color: #99f6e4; font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-      .intro-title { font-size: 56px; font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; }
-      .intro-sub { font-size: 20.5px; color: #cfe8eb; max-width: 1260px; line-height: 1.45; }
-      .pay-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 13px; }
-      .pay-step { background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; padding: 15px 16px; }
-      .pay-step span { display: inline-block; font-size: 11.5px; font-weight: 800; color: #99f6e4; margin-bottom: 6px; }
-      .pay-step strong { display: block; font-size: 16.5px; margin-bottom: 4px; }
-      .pay-step p { font-size: 13px; color: #cde4e7; line-height: 1.38; }
+      .intro-pill { background: rgba(94,234,212,0.16); border: 1px solid rgba(94,234,212,0.45); color: #99f6e4; padding: 7px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+      .intro-title { font-size: 54px; font-weight: 850; line-height: 1.08; letter-spacing: -0.025em; }
+      .intro-sub { font-size: 20px; color: #d5ecef; max-width: 1380px; line-height: 1.45; }
+      .p-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 13px; margin-top: 4px; }
+      .p-card { background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.2); border-radius: 13px; padding: 14px 15px; opacity: 0; }
+      .p-card span { display: inline-block; font-size: 11px; font-weight: 800; color: #99f6e4; margin-bottom: 5px; }
+      .p-card strong { display: block; font-size: 15.5px; margin-bottom: 4px; }
+      .p-card p { font-size: 12.5px; color: #cde4e7; line-height: 1.35; }
 
-      #cursor { position: absolute; left: 0; top: 0; width: 42px; height: 42px; z-index: 70; opacity: 0; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.35)); }
-      #clickRipple { position: absolute; left: 0; top: 0; width: 62px; height: 62px; margin-left: -31px; margin-top: -31px; border-radius: 999px; border: 4px solid var(--teal); background: rgba(28,163,180,0.25); z-index: 65; opacity: 0; transform: scale(0.2); }
-      .caption-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 100px; background: #0d2b31; border-top: 3px solid #22a6b3; color: #fff; padding: 0 44px; display: flex; align-items: center; justify-content: space-between; gap: 24px; z-index: 80; }
+      #cursor { position: absolute; left: 0; top: 0; width: 40px; height: 40px; z-index: 70; opacity: 0; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.35)); }
+      #clickRipple { position: absolute; left: 0; top: 0; width: 60px; height: 60px; margin-left: -30px; margin-top: -30px; border-radius: 999px; border: 4px solid var(--teal); background: rgba(14,116,144,0.25); z-index: 65; opacity: 0; transform: scale(0.2); }
+      .caption-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 100px; background: #0d2b31; border-top: 3px solid #22a6b3; color: #fff; padding: 0 42px; display: flex; align-items: center; justify-content: space-between; gap: 22px; z-index: 80; }
       .role-badge-wrap { position: relative; width: 175px; height: 38px; flex: 0 0 auto; }
       .role-pill { position: absolute; inset: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 13.5px; font-weight: 800; letter-spacing: 0.04em; opacity: 0; }
       .rp-intro { background: #22a6b3; color: #052026; } .rp-admin { background: #2dd4bf; color: #042f2e; } .rp-bend { background: #fbbf24; color: #451a03; } .rp-ketua { background: #c084fc; color: #2e1065; } .rp-emp { background: #38bdf8; color: #082f49; }
       .caption-text-wrap { position: relative; flex: 1; height: 60px; display: flex; align-items: center; }
-      .caption-line { position: absolute; left: 0; right: 0; font-size: 21px; font-weight: 650; line-height: 1.3; color: #fff; opacity: 0; }
+      .caption-line { position: absolute; left: 0; right: 0; font-size: 20.5px; font-weight: 650; line-height: 1.3; color: #fff; opacity: 0; }
       .progress-track { width: 200px; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.2); overflow: hidden; flex: 0 0 auto; }
       .progress-fill { width: 0%; height: 100%; background: #5eead4; }
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="72" data-width="1920" data-height="1080">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="88" data-width="1920" data-height="1080">
 
       <!-- S1 (0-4s): INTRO -->
       <section id="s1" class="scene" data-start="0" data-duration="4.5" data-track-index="0">
         <div class="intro-wrap">
           <div class="intro-brand">
             <div class="intro-logo"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
-            <div class="intro-pill">Panduan Siklus Payroll · HRIS KJPPT</div>
+            <div class="intro-pill">Panduan Interaktif 1:1 UI Aktual · HRIS KJPPT</div>
           </div>
-          <h1 class="intro-title">Alur Payroll dari Draft sampai Slip Gaji</h1>
+          <h1 class="intro-title">Alur Payroll dari Draft sampai Pembayaran &amp; Slip</h1>
           <p class="intro-sub">
-            Langkah demi langkah sesuai alur sistem: <strong>Buat Periode Draft &rarr; Hitung &amp; Review &rarr; Approval Pimpinan &rarr; Finalisasi (Gate Aktif) &rarr; Pembayaran Manual &rarr; Slip Gaji Karyawan</strong>.
+            Sesuai tampilan aplikasi: <strong>Hub Payroll (Kalender &amp; Konfigurasi) &rarr; Buat Draft &amp; Hitung &rarr; Review &amp; Adjustment (Kartu Pegawai) &rarr; Persetujuan 2 Tahap &rarr; Gate Produksi (7 Bukti) &amp; Finalisasi Admin &rarr; Pembayaran Manual &rarr; Slip Gaji Saya</strong>.
           </p>
-          <div class="pay-steps">
-            <div class="pay-step" id="ps1"><span>1 · DRAFT</span><strong>Buat &amp; Hitung</strong><p>Tarik absensi, cuti berbayar, libur nasional &amp; lembur.</p></div>
-            <div class="pay-step" id="ps2"><span>2 · REVIEW</span><strong>Koreksi &amp; Cek</strong><p>Adjustment satu periode &amp; koreksi menit kerja berbukti.</p></div>
-            <div class="pay-step" id="ps3"><span>3 · APPROVAL</span><strong>Persetujuan</strong><p>Pimpinan tinjau revisi kalkulasi terkunci lalu setujui.</p></div>
-            <div class="pay-step" id="ps4"><span>4 · FINALISASI</span><strong>Gate Produksi</strong><p>Kunci permanen (immutable) saat Gate Kesiapan aktif.</p></div>
-            <div class="pay-step" id="ps5"><span>5 · BAYAR &amp; SLIP</span><strong>Transfer &amp; Slip</strong><p>Ekspor transfer unpaid, catat bayar, slip tampil di karyawan.</p></div>
+          <div class="p-grid">
+            <div class="p-card" id="ps1"><span>1 · DRAFT &amp; HITUNG</span><strong>Hub Payroll</strong><p>Cek Kalender &amp; Policy, Buat Draft (tgl bayar 25 bln berikut), Hitung.</p></div>
+            <div class="p-card" id="ps2"><span>2 · REVIEW</span><strong>Koreksi &amp; Adjustment</strong><p>Tinjau kartu pegawai, Adjustment Satu Periode, &amp; Koreksi Menit Kerja.</p></div>
+            <div class="p-card" id="ps3"><span>3 · PERSETUJUAN</span><strong>Bendahara &rarr; Ketua</strong><p>Persetujuan berjenjang atas snapshot revisi terkunci.</p></div>
+            <div class="p-card" id="ps4"><span>4 · FINALISASI</span><strong>Gate 7 Bukti &amp; Admin</strong><p>Terima &amp; Aktifkan Gate Produksi, lalu Admin klik Finalisasi.</p></div>
+            <div class="p-card" id="ps5"><span>5 · PEMBAYARAN</span><strong>CSV/XLSX &amp; Slip</strong><p>Bendahara unduh transfer, catat bayar + bukti; Karyawan buka Slip.</p></div>
           </div>
         </div>
       </section>
 
-      <!-- S2 (4-21s): HUB PAYROLL — BUAT PERIODE DRAFT (MODAL TYPING) -> MASUK TABEL -> HITUNG DRAFT -->
-      <section id="s2" class="scene" data-start="4" data-duration="17.5" data-track-index="1">
+      <!-- S2 (4-23s): REAL HUB PAYROLL — ACTION BAR, STEPPER, 2 CONFIG CARDS, TABLE (NO KARYAWAN COL) -> REAL 5-FIELD MODAL -> HITUNG DRAFT -->
+      <section id="s2" class="scene" data-start="4" data-duration="19.5" data-track-index="1">
         <div class="kjppt-shell">
           <aside class="kjppt-sidebar">
             <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
@@ -150,45 +165,48 @@
           </aside>
           <div class="kjppt-main-col">
             <header class="kjppt-topbar">
-              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Hub Payroll</strong></div></div>
-              <div class="topbar-right"><span class="btn-coop">&harr; Kelola Koperasi</span><div class="user-chip role-admin"><div><strong>Admin Payroll</strong><span>Admin HRD / Payroll</span></div></div></div>
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Payroll</strong></div></div>
+              <div class="topbar-right"><span class="btn-coop">&harr; Kelola Koperasi</span><div class="user-chip role-admin"><div><strong>Admin HRD</strong><span>Admin Payroll</span></div></div></div>
             </header>
             <div class="kjppt-body">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <div><div style="font-size:11px;font-weight:700;color:#1ca3b4;">PENGGAJIAN HRIS</div><h2 style="font-size:23px;font-weight:800;">Siklus Payroll Bulanan</h2></div>
-                <div style="display:flex;gap:10px;"><span class="btn btn-light">Kalender Payroll</span><span class="btn btn-light">Gate Produksi</span><span class="btn btn-teal" id="pBtnCreate">+ Buat Periode Draft</span></div>
+              <div>
+                <div style="font-size:10.5px;font-weight:700;color:#0e7490;">PAYROLL · SIKLUS PENGGAJIAN</div>
+                <h2 style="font-size:21px;font-weight:800;">Payroll</h2>
+                <div style="display:flex;gap:8px;margin-top:6px;"><span class="btn btn-sm btn-outline">Buka Review</span><span class="btn btn-sm btn-light">Pembayaran</span><span class="btn btn-sm btn-light">Gate Produksi</span><span class="btn btn-sm btn-teal" id="pBtnCreate">+ Buat Periode Draft</span></div>
               </div>
-              <div class="stepper-5">
-                <div class="step-card active"><strong>1. Draft &amp; Hitung</strong><small>Buat periode &amp; kalkulasi</small></div>
-                <div class="step-card"><strong>2. Review</strong><small>Koreksi &amp; adjustment</small></div>
-                <div class="step-card"><strong>3. Approval</strong><small>Persetujuan Pimpinan</small></div>
-                <div class="step-card"><strong>4. Finalisasi</strong><small>Kunci dokumen final</small></div>
-                <div class="step-card"><strong>5. Pembayaran</strong><small>Ekspor &amp; catat transfer</small></div>
+              <div class="pill-stepper">
+                <div class="pill-steps"><span class="p-step active">1 Periode &amp; Draft</span><span class="p-step">2 Review &amp; Koreksi</span><span class="p-step">3 Persetujuan</span><span class="p-step">4 Finalisasi</span><span class="p-step">5 Slip &amp; Pembayaran</span></div>
+                <span class="btn btn-sm btn-light">Panduan Alur Payroll</span>
               </div>
-              <div class="toast-success" id="pToast">✓ Periode Desember 2026 berhasil dihitung (Revisi #1) · Siap dibuka di halaman Review.</div>
+              <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:10px;">
+                <div class="card card-pad" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                  <div><div style="font-size:10px;font-weight:800;color:#0e7490;">ATURAN PERHITUNGAN AKTIF</div><strong style="font-size:14px;">Gaji pokok dihitung dari menit berbayar</strong><div style="font-size:11.5px;color:#475569;">Tarif/jam = gaji pokok &divide; 160 jam · Bayar tgl 25 bulan berikutnya.</div></div>
+                  <span class="btn btn-sm btn-outline" style="white-space:nowrap;">Kelola Kalender Payroll</span>
+                </div>
+                <div class="card card-pad" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                  <div><strong style="font-size:13.5px;">Konfigurasi Payroll</strong><div style="font-size:11.5px;color:#475569;">Policy: <strong>draft-default v1</strong> · 8 Jam · 9.600 mnt · BPJS &amp; PPh21</div></div>
+                  <div style="display:flex;gap:6px;"><span class="btn btn-sm btn-teal">Atur Komponen</span><span class="btn btn-sm btn-outline">Atur Policy</span></div>
+                </div>
+              </div>
+              <div class="toast-success" id="pToast">✓ Periode PAY-2026-12 berhasil dihitung (Revisi #1) · Status menjadi Review.</div>
               <div class="card">
-                <div class="card-head"><div><strong>Daftar Periode Payroll</strong></div></div>
+                <div class="card-head"><div><strong>Periode Payroll</strong><small>Hitung draft terlebih dahulu, tinjau di halaman Review, lalu finalisasi setelah disetujui.</small></div></div>
                 <table>
-                  <thead><tr><th>Periode</th><th>Rentang Tanggal</th><th>Karyawan</th><th>Status</th><th>Aksi</th></tr></thead>
+                  <thead><tr><th>Kode</th><th>Periode Kerja</th><th>Tanggal Bayar</th><th>Status</th><th>Aksi</th></tr></thead>
                   <tbody>
                     <tr id="pNewRow" style="background:#effafb;opacity:0;">
-                      <td><strong>Desember 2026 (2026-12)</strong> <span class="badge badge-info">Baru</span></td>
-                      <td>01 Des – 31 Des 2026</td>
-                      <td>24 Karyawan</td>
-                      <td>
-                        <div style="position:relative;height:24px;">
-                          <span class="badge badge-muted" id="pStatDraft" style="position:absolute;left:0;top:0;">Draft</span>
-                          <span class="badge badge-info" id="pStatReview" style="position:absolute;left:0;top:0;opacity:0;">Review (Rev #1)</span>
-                        </div>
-                      </td>
-                      <td><span class="btn btn-sm btn-teal" id="pBtnCalc">Hitung Draft</span> <span class="btn btn-sm btn-outline">Buka Review</span></td>
+                      <td><strong>PAY-2026-12</strong></td>
+                      <td>2026-12-01 s/d 2026-12-31</td>
+                      <td>2027-01-25</td>
+                      <td><div style="position:relative;height:22px;"><span class="badge badge-muted" id="pStatDraft" style="position:absolute;left:0;top:0;">Draft</span><span class="badge badge-info" id="pStatReview" style="position:absolute;left:0;top:0;opacity:0;">Review</span></div></td>
+                      <td><span class="btn btn-sm btn-amber-out" id="pBtnCalc">Hitung Draft</span> <span class="btn btn-sm btn-outline">Review</span></td>
                     </tr>
                     <tr>
-                      <td><strong>November 2026 (2026-11)</strong></td>
-                      <td>01 Nov – 30 Nov 2026</td>
-                      <td>24 Karyawan</td>
-                      <td><span class="badge badge-success">Final · Dibayar</span></td>
-                      <td><span class="btn btn-sm btn-light">Lihat Slip</span></td>
+                      <td><strong>2026-11</strong></td>
+                      <td>2026-11-01 s/d 2026-11-30</td>
+                      <td>2026-12-25</td>
+                      <td><span class="badge badge-muted" style="background:#1e293b;color:#fff;">Final</span></td>
+                      <td><span class="btn btn-sm btn-outline">Lihat Slip</span> <span class="btn btn-sm btn-light">Pembayaran</span></td>
                     </tr>
                   </tbody>
                 </table>
@@ -197,97 +215,127 @@
           </div>
         </div>
 
-        <!-- CREATE DRAFT MODAL -->
+        <!-- REAL 5-FIELD CREATE DRAFT MODAL -->
         <div class="modal-backdrop" id="pModalBackdrop" data-layout-allow-overlap>
           <div class="modal-box" id="pModalBox" data-layout-allow-overlap>
-            <div class="modal-head"><h2>Buat Periode Draft Payroll</h2><span class="badge badge-info">Langkah 1</span></div>
+            <div class="modal-head"><h2>Buat Periode Payroll Draft</h2><span class="badge badge-info">Langkah 1</span></div>
             <div class="modal-body">
-              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
-                <div class="field"><label>Kode Periode *</label><div class="input-box" id="pmPerBox"><span class="placeholder" id="pmPerPh">Contoh: 2026-12</span><span class="typed-text" id="pmPerVal">2026-12</span></div></div>
-                <div class="field"><label>Tanggal Mulai *</label><div class="input-box"><span class="typed-text" id="pmStartVal">01 Des 2026</span></div></div>
-                <div class="field"><label>Tanggal Selesai *</label><div class="input-box"><span class="typed-text" id="pmEndVal">31 Des 2026</span></div></div>
+              <div class="field"><label>Kode Periode (opsional — boleh dikosongkan untuk otomatis)</label><div class="input-box" id="pmPerBox"><span class="placeholder" id="pmPerPh">PAY-2026-12</span><span class="typed-text" id="pmPerVal">PAY-2026-12</span></div></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div class="field"><label>Tanggal Mulai *</label><div class="input-box"><span class="typed-text" id="pmStartVal">01/12/2026</span></div></div>
+                <div class="field"><label>Tanggal Selesai *</label><div class="input-box"><span class="typed-text" id="pmEndVal">31/12/2026</span></div></div>
               </div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-                <div class="field"><label>Cutoff Absensi *</label><div class="input-box"><span class="typed-text" id="pmCutVal">31 Des 2026</span></div></div>
-                <div class="field"><label>Tanggal Bayar (Tgl 25 bln berikutnya) *</label><div class="input-box"><span class="typed-text" id="pmPolVal">25 Jan 2027</span></div></div>
+                <div class="field"><label>Cutoff Absensi *</label><div class="input-box"><span class="typed-text" id="pmCutVal">31/12/2026</span></div></div>
+                <div class="field"><label>Tanggal Bayar * (Gunakan tanggal 25 bulan berikutnya)</label><div class="input-box"><span class="typed-text" id="pmPolVal">25/01/2027</span></div></div>
               </div>
-              <div style="font-size:13px;color:#0f4f59;background:#e6f6f8;border:1px solid #a8dde4;border-radius:8px;padding:10px 13px;">Menit dibayar menggabungkan absensi check-out valid, libur nasional, cuti berbayar (is_paid), dinas disetujui, dan lembur 3-tahap disetujui.</div>
             </div>
-            <div class="modal-foot"><span class="btn btn-light">Batal</span><span class="btn btn-teal" id="pmBtnSave">Buat Periode Draft</span></div>
+            <div class="modal-foot"><span class="btn btn-light">Batal</span><span class="btn btn-teal" id="pmBtnSave">Buat Draft</span></div>
           </div>
         </div>
       </section>
 
-      <!-- S3 (21-35s): HALAMAN REVIEW — SNAPSHOT, ADJUSTMENT SATU PERIODE, AJUKAN PERSETUJUAN -->
-      <section id="s3" class="scene" data-start="21" data-duration="14.5" data-track-index="2">
+      <!-- S3 (23-39s): REAL REVIEW DAN PENYESUAIAN (PER-EMPLOYEE CARDS + MODAL ADJUSTMENT SATU PERIODE + KOREKSI MENIT KERJA + HITUNG ULANG) -->
+      <section id="s3" class="scene" data-start="23" data-duration="16.5" data-track-index="2">
         <div class="kjppt-shell">
           <aside class="kjppt-sidebar">
             <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
             <div class="kjppt-sidebar-kicker">HRIS KJPPT</div>
-            <div class="kjppt-nav"><div class="kjppt-nav-item">Dashboard HRD</div><div class="kjppt-nav-item active">Payroll · Review <span class="kjppt-nav-dot"></span></div><div class="kjppt-nav-item">Pembayaran Payroll</div></div>
+            <div class="kjppt-nav"><div class="kjppt-nav-item">Dashboard HRD</div><div class="kjppt-nav-item active">Review &amp; Penyesuaian <span class="kjppt-nav-dot"></span></div><div class="kjppt-nav-item">Pembayaran Payroll</div></div>
             <div class="kjppt-collapse">&lsaquo;</div>
           </aside>
           <div class="kjppt-main-col">
             <header class="kjppt-topbar">
-              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Review &amp; Approval Payroll — Desember 2026</strong></div></div>
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Review dan Penyesuaian Payroll</strong></div></div>
               <div class="topbar-right"><div class="user-chip role-bendahara"><div><strong>Bendahara / Admin</strong><span>Review &amp; Adjustment</span></div></div></div>
             </header>
             <div class="kjppt-body">
-              <div class="kpi-grid">
-                <div class="kpi"><small>Total Karyawan</small><strong>24 Orang</strong></div>
-                <div class="kpi"><small>Total Bruto</small><strong>Rp 118.450.000</strong></div>
-                <div class="kpi"><small>Total Potongan &amp; PPh21</small><strong>Rp 6.820.000</strong></div>
-                <div class="kpi" style="border-color:#86efac;background:#f0fdf4;"><small style="color:#166534;">Total Net Dibayarkan</small><strong style="color:#166534;">Rp 111.630.000</strong></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div><div style="font-size:10.5px;font-weight:700;color:#0e7490;">PAYROLL · MAKER-CHECKER</div><h2 style="font-size:20px;font-weight:800;">Review dan Penyesuaian — PAY-2026-12</h2></div>
+                <div style="display:flex;gap:8px;"><span class="btn btn-sm btn-light">&larr; Payroll</span><span class="btn btn-sm btn-outline" id="rBtnAdj">+ Adjustment Satu Periode</span><span class="btn btn-sm btn-teal" id="rBtnSubmit">Ajukan Persetujuan</span></div>
               </div>
-              <div class="card">
-                <div class="card-head">
-                  <div><strong>Snapshot Kalkulasi Komponen (Revisi #1 · Bebas Blocker)</strong><small>Net negatif memblokir finalisasi · Reimbursement dinas dipisahkan dari payroll.</small></div>
-                  <div style="display:flex;gap:8px;"><span class="btn btn-sm btn-outline">+ Adjustment Satu Periode</span><span class="btn btn-sm btn-light">Hitung Ulang Draft</span><span class="btn btn-sm btn-teal" id="rBtnSubmit">Ajukan Persetujuan</span></div>
+              <div class="card card-pad" style="display:flex;justify-content:space-between;align-items:center;">
+                <div><strong style="font-size:14px;">Snapshot kalkulasi komponen</strong><div style="font-size:12px;color:#475569;">Revisi aktif: <strong id="rRevLabel">#1</strong> · Sumber snapshot terverifikasi · Net negatif memblokir finalisasi.</div></div>
+                <span class="btn btn-sm btn-teal" id="rBtnRecalc">Hitung ulang · buat revisi baru</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div class="emp-card">
+                  <div style="display:flex;justify-content:space-between;"><div><strong>Rina Saputri</strong><div style="font-size:11px;color:#475569;">NPK-1042</div></div><span class="badge badge-success">Siap ditinjau</span></div>
+                  <div class="emp-metrics"><div><span>Gross</span><strong>Rp 4.985.000</strong></div><div><span>Potongan</span><strong>Rp 165.000</strong></div><div><span>Net (THP)</span><strong style="color:#166534;">Rp 4.820.000</strong></div><div><span>Menit Dibayar</span><strong>10.080</strong></div></div>
+                  <div style="font-size:11.5px;color:#0e7490;border-top:1px solid #eef2f6;padding-top:5px;">&#9656; Komponen, formula, dan sumber pada revisi aktif (termasuk Lembur 3 Jam)</div>
                 </div>
-                <table>
-                  <thead><tr><th>Karyawan</th><th>Menit Dibayar</th><th>Gaji + Tunjangan</th><th>Lembur (3-Tahap)</th><th>Potongan / PPh21</th><th>Take Home Pay</th></tr></thead>
-                  <tbody>
-                    <tr style="background:#f8fcfd;"><td><strong>Rina Saputri</strong></td><td>10.080 mnt (21 hr)</td><td>Rp 4.800.000</td><td><strong>Rp 185.000</strong> (3 jam)</td><td>- Rp 165.000</td><td><strong style="color:#166534;">Rp 4.820.000</strong></td></tr>
-                    <tr><td><strong>Budi Santoso</strong></td><td>10.080 mnt (21 hr)</td><td>Rp 5.200.000</td><td>Rp 0</td><td>- Rp 190.000</td><td><strong>Rp 5.010.000</strong></td></tr>
-                  </tbody>
-                </table>
+                <div class="emp-card">
+                  <div style="display:flex;justify-content:space-between;"><div><strong>Budi Santoso</strong><div style="font-size:11px;color:#475569;">NPK-1043</div></div><span class="badge badge-success">Siap ditinjau</span></div>
+                  <div class="emp-metrics"><div><span>Gross</span><strong>Rp 5.200.000</strong></div><div><span>Potongan</span><strong>Rp 190.000</strong></div><div><span>Net (THP)</span><strong style="color:#166534;">Rp 5.010.000</strong></div><div><span>Menit Dibayar</span><strong>10.080</strong></div></div>
+                  <div style="font-size:11.5px;color:#0e7490;border-top:1px solid #eef2f6;padding-top:5px;">&#9656; Komponen, formula, dan sumber pada revisi aktif</div>
+                </div>
               </div>
-              <div class="toast-success" id="rToast">✓ Revisi #1 terkunci dan dikirim ke antrean Persetujuan (Bendahara &rarr; Ketua).</div>
+              <div class="card card-pad" style="display:flex;justify-content:space-between;align-items:center;padding:9px 15px;">
+                <div><strong style="font-size:13.5px;">Koreksi menit kerja terjadwal</strong><div style="font-size:11.5px;color:#475569;">Absensi asli tetap utuh · + Tambah Usulan Koreksi Menit Kerja (konfirmasi supervisor &amp; bukti).</div></div>
+                <span class="badge badge-muted">0 koreksi</span>
+              </div>
+              <div class="toast-success" id="rToast">✓ Adjustment tersimpan, Revisi #2 dihitung ulang, &amp; dikirim ke antrean Persetujuan (Bendahara &rarr; Ketua).</div>
             </div>
+          </div>
+        </div>
+
+        <!-- REAL ADJUSTMENT SATU PERIODE MODAL -->
+        <div class="modal-backdrop" id="adjModal" data-layout-allow-overlap>
+          <div class="modal-box" style="width:860px;" data-layout-allow-overlap>
+            <div class="modal-head"><h2>Adjustment Payroll Satu Periode</h2><span class="badge badge-info">Tidak mengubah master gaji</span></div>
+            <div class="modal-body">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div class="field"><label>Karyawan</label><div class="input-box">Rina Saputri (NPK-1042)</div></div>
+                <div class="field"><label>Jenis</label><div class="input-box">Bonus one-off</div></div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div class="field"><label>Nominal tetap (Rp)</label><div class="input-box"><span class="typed-text" id="adjAmtVal">250000.00</span></div></div>
+                <div class="field"><label>Arah &amp; Perlakuan</label><div class="input-box">Pendapatan karyawan</div></div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div class="field"><label>Keterangan adjustment</label><div class="input-box"><span class="typed-text" id="adjDescVal">Insentif tutup buku Desember</span></div></div>
+                <div class="field"><label>Referensi bukti</label><div class="input-box"><span class="typed-text" id="adjRefVal">MEMO-HRD-2026-12</span></div></div>
+              </div>
+            </div>
+            <div class="modal-foot"><span class="btn btn-light">Batal</span><span class="btn btn-teal" id="adjBtnSave">Simpan Adjustment</span></div>
           </div>
         </div>
       </section>
 
-      <!-- S4 (35-48s): APPROVAL BERJENJANG (REVIEW) + FINALISASI ADMIN (HUB PAYROLL, GATE AKTIF) -->
-      <section id="s4" class="scene" data-start="35" data-duration="13.5" data-track-index="3">
+      <!-- S4 (39-49s): PERSETUJUAN BERJENJANG 2 TAHAP DI REVIEW (BENDAHARA -> KETUA) -->
+      <section id="s4" class="scene" data-start="39" data-duration="10.5" data-track-index="3">
         <div class="kjppt-shell">
           <aside class="kjppt-sidebar">
             <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
             <div class="kjppt-sidebar-kicker">HRIS KJPPT</div>
-            <div class="kjppt-nav"><div class="kjppt-nav-item">Dashboard HRD</div><div class="kjppt-nav-item active">Payroll · Approval &amp; Finalisasi <span class="kjppt-nav-dot"></span></div><div class="kjppt-nav-item">Gate Kesiapan Produksi</div></div>
+            <div class="kjppt-nav"><div class="kjppt-nav-item">Dashboard HRD</div><div class="kjppt-nav-item active">Review &amp; Persetujuan <span class="kjppt-nav-dot"></span></div><div class="kjppt-nav-item">Inbox Approval</div></div>
             <div class="kjppt-collapse">&lsaquo;</div>
           </aside>
           <div class="kjppt-main-col">
             <header class="kjppt-topbar">
-              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Persetujuan Pimpinan &amp; Finalisasi Admin Payroll</strong></div></div>
-              <div class="topbar-right"><div class="user-chip role-ketua"><div><strong>Ketua &amp; Admin (super_admin)</strong><span>Review &rarr; Hub Payroll</span></div></div></div>
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Persetujuan Payroll Berjenjang — PAY-2026-12 (Revisi #2)</strong></div></div>
+              <div class="topbar-right"><div class="user-chip role-ketua"><div><strong>Bendahara &rarr; Ketua</strong><span>Persetujuan 2 Tahap</span></div></div></div>
             </header>
             <div class="kjppt-body">
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+              <div class="pill-stepper">
+                <div class="pill-steps"><span class="p-step done">✓ Periode &amp; Draft</span><span class="p-step done">✓ Review &amp; Koreksi</span><span class="p-step active">3 Persetujuan</span><span class="p-step">4 Finalisasi</span><span class="p-step">5 Slip &amp; Pembayaran</span></div>
+                <span class="btn btn-sm btn-light">Panduan Alur Payroll</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
                 <div class="card">
-                  <div class="card-head"><div><strong>1. Persetujuan di Review (Bendahara &rarr; Ketua)</strong><small>Ketua menyetujui revisi #1 terkunci pada halaman Review.</small></div><span class="badge badge-info">Tahap Approval</span></div>
-                  <div class="card-pad" style="display:flex;flex-direction:column;gap:12px;">
-                    <div style="font-size:14px;">Total Net 24 Karyawan: <strong style="color:#166534;">Rp 111.630.000</strong> · Net Negatif: <strong>0</strong></div>
-                    <div><span class="btn btn-green" id="aBtnApprove">✓ Setujui Payroll</span></div>
-                    <div class="toast-success" id="aToast1">✓ Payroll Desember 2026 resmi DISETUJUI oleh Ketua.</div>
+                  <div class="card-head"><div><strong>Tahap 1 — Persetujuan Bendahara</strong><small>Verifikasi angka net, PPh21, &amp; bebas blocker.</small></div><span class="badge badge-warning">Tahap 1/2</span></div>
+                  <div class="card-pad" style="display:flex;flex-direction:column;gap:10px;">
+                    <div style="font-size:13.5px;">Total Net: <strong style="color:#166534;">Rp 111.880.000</strong> · Net Negatif: <strong>0</strong></div>
+                    <div><span class="btn btn-green" id="appBtn1">✓ Setujui (Bendahara)</span></div>
+                    <div class="toast-success" id="appToast1">✓ Tahap 1 disetujui Bendahara · Lanjut ke Ketua.</div>
                   </div>
                 </div>
                 <div class="card">
-                  <div class="card-head"><div><strong>2. Finalisasi di Hub Payroll (Admin / super_admin)</strong><small>Fail-closed: hanya aktif saat Gate Kesiapan Produksi berstatus Aktif.</small></div><span class="badge badge-success">Gate Aktif ✓</span></div>
-                  <div class="card-pad" style="display:flex;flex-direction:column;gap:12px;">
-                    <div style="font-size:13.5px;color:#475569;">✓ Backup &amp; restore teruji · ✓ PPh21 efektif aktif · ✓ Tidak ada net negatif</div>
-                    <div><span class="btn btn-teal" id="aBtnFinalize">Finalisasi Periode (Immutable)</span></div>
-                    <div class="toast-success" id="aToast2">✓ Periode Desember 2026 FINAL oleh Admin! Dokumen gaji terkunci &amp; siap dibayar.</div>
+                  <div class="card-head"><div><strong>Tahap 2 — Persetujuan Ketua</strong><small>Keputusan akhir atas snapshot Revisi #2 terkunci.</small></div><span class="badge badge-info">Tahap 2/2</span></div>
+                  <div class="card-pad" style="display:flex;flex-direction:column;gap:10px;">
+                    <div style="font-size:13.5px;">Revisi terikat: <strong>#2</strong> (perubahan baru wajib hitung ulang).</div>
+                    <div><span class="btn btn-green" id="appBtn2">✓ Setujui Payroll (Ketua)</span></div>
+                    <div class="toast-success" id="appToast2">✓ Payroll PAY-2026-12 resmi DISETUJUI! Siap difinalisasi Admin.</div>
                   </div>
                 </div>
               </div>
@@ -296,41 +344,87 @@
         </div>
       </section>
 
-      <!-- S5 (48-61s): BENDAHARA — PEMBAYARAN PAYROLL (EKSPOR TRANSFER + CATAT SUDAH DIBAYAR) -->
-      <section id="s5" class="scene" data-start="48" data-duration="13.5" data-track-index="4">
+      <!-- S5 (49-61s): REAL GATE KESIAPAN PAYROLL PRODUKSI (7 BUKTI + TERIMA GATE + AKTIFKAN) -> FINALISASI ADMIN DI HUB PAYROLL -->
+      <section id="s5" class="scene" data-start="49" data-duration="12.5" data-track-index="4">
         <div class="kjppt-shell">
           <aside class="kjppt-sidebar">
             <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
             <div class="kjppt-sidebar-kicker">HRIS KJPPT</div>
-            <div class="kjppt-nav"><div class="kjppt-nav-item">Dashboard HRD</div><div class="kjppt-nav-item">Payroll</div><div class="kjppt-nav-item active">Pembayaran Payroll <span class="kjppt-nav-dot"></span></div></div>
+            <div class="kjppt-nav"><div class="kjppt-nav-item">Payroll</div><div class="kjppt-nav-item active">Gate Produksi <span class="kjppt-nav-dot"></span></div></div>
             <div class="kjppt-collapse">&lsaquo;</div>
           </aside>
           <div class="kjppt-main-col">
             <header class="kjppt-topbar">
-              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Pembayaran Payroll — Desember 2026</strong></div></div>
-              <div class="topbar-right"><div class="user-chip role-bendahara"><div><strong>Bendahara</strong><span>Pembayaran Manual</span></div></div></div>
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Gate Kesiapan Payroll Produksi</strong></div></div>
+              <div class="topbar-right"><div class="user-chip role-admin"><div><strong>Admin HRD (super_admin)</strong><span>Gate &amp; Finalisasi</span></div></div></div>
             </header>
             <div class="kjppt-body">
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <div><h2 style="font-size:23px;font-weight:800;">Pembayaran dan Selisih per Pegawai</h2><p style="font-size:13px;color:#64748b;">Ekspor transfer hanya memuat status Belum dibayar untuk mencegah transfer ganda.</p></div>
-                <span class="btn btn-outline" id="payBtnExport">Ekspor Daftar Transfer (.xlsx)</span>
+                <div><div style="font-size:10.5px;font-weight:700;color:#0e7490;">PAYROLL · RELEASE PRODUKSI (FAIL-CLOSED)</div><h2 style="font-size:20px;font-weight:800;">Gate kesiapan payroll produksi</h2></div>
+                <span class="btn btn-sm btn-light">&larr; Kembali ke Payroll</span>
               </div>
-              <div class="toast-success" id="payToast">✓ Status pembayaran Rina Saputri tercatat Sudah dibayar (Ref: PAY-20270125-001).</div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+                <div class="card card-pad" style="background:#f0fdf4;border-color:#86efac;"><strong style="font-size:13px;color:#166534;">1. Lengkapi Bukti (7 / 7 diterima)</strong></div>
+                <div class="card card-pad"><strong style="font-size:13px;">2. Terima Gate</strong></div>
+                <div class="card card-pad"><strong style="font-size:13px;">3. Aktifkan Finalisasi</strong></div>
+              </div>
+              <div class="gate-grid">
+                <div class="gate-ev"><span>1. Review implementasi</span><span class="badge badge-success">Diterima</span></div>
+                <div class="gate-ev"><span>2. GitHub Actions — unit payroll</span><span class="badge badge-success">Diterima</span></div>
+                <div class="gate-ev"><span>3. GitHub Actions — service/DB integration</span><span class="badge badge-success">Diterima</span></div>
+                <div class="gate-ev"><span>4. GitHub Actions — payroll UAT role-valid</span><span class="badge badge-success">Diterima</span></div>
+                <div class="gate-ev"><span>5. Rehearsal backup/restore</span><span class="badge badge-success">Diterima</span></div>
+                <div class="gate-ev"><span>6. Rekonsiliasi parallel run</span><span class="badge badge-success">Diterima</span></div>
+                <div class="gate-ev"><span>7. Persetujuan sumber/versi PPh21 HR/Keuangan</span><span class="badge badge-success">Diterima</span></div>
+                <div class="gate-ev" style="background:#f8fafc;gap:8px;justify-content:flex-end;">
+                  <span class="btn btn-sm btn-outline" id="gBtnAccept">Terima gate</span>
+                  <span class="btn btn-sm btn-red" id="gBtnActivate">Aktifkan finalisasi produksi</span>
+                </div>
+              </div>
+              <div class="toast-success" id="gToast">✓ Gate Aktif! Kembali ke Hub Payroll &rarr; Admin (super_admin) klik Finalisasi &rarr; Periode PAY-2026-12 resmi FINAL (Immutable).</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S6 (61-74s): REAL PEMBAYARAN PAYROLL (LIHAT SLIP, UNDUH CSV, UNDUH XLSX, 4 KPI, SETTLEMENT & STATUS) -->
+      <section id="s6" class="scene" data-start="61" data-duration="13.5" data-track-index="5">
+        <div class="kjppt-shell">
+          <aside class="kjppt-sidebar">
+            <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
+            <div class="kjppt-sidebar-kicker">HRIS KJPPT</div>
+            <div class="kjppt-nav"><div class="kjppt-nav-item">Payroll</div><div class="kjppt-nav-item active">Pembayaran Payroll <span class="kjppt-nav-dot"></span></div></div>
+            <div class="kjppt-collapse">&lsaquo;</div>
+          </aside>
+          <div class="kjppt-main-col">
+            <header class="kjppt-topbar">
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Pembayaran Payroll</strong></div></div>
+              <div class="topbar-right"><div class="user-chip role-bendahara"><div><strong>Siti Rahma</strong><span>Bendahara</span></div></div></div>
+            </header>
+            <div class="kjppt-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div><div style="font-size:10.5px;font-weight:700;color:#0e7490;">PAYROLL · PEMBAYARAN &amp; SETTLEMENT</div><h2 style="font-size:20px;font-weight:800;">Pembayaran Payroll — PAY-2026-12</h2></div>
+                <div style="display:flex;gap:7px;"><span class="btn btn-sm btn-light">&larr; Kembali ke Payroll</span><span class="btn btn-sm btn-outline">Lihat Slip</span><span class="btn btn-sm btn-outline">Unduh CSV</span><span class="btn btn-sm btn-blue" id="payBtnXlsx">Unduh XLSX</span></div>
+              </div>
+              <div class="kpi-4">
+                <div class="kpi"><small>Total Slip Final</small><strong>24 slip</strong></div>
+                <div class="kpi" style="border-color:#86efac;background:#f0fdf4;"><small style="color:#166534;">Sudah Dibayar</small><strong style="color:#166534;">1 dibayar</strong></div>
+                <div class="kpi" style="border-color:#fde68a;background:#fffbeb;"><small style="color:#92400e;">Belum Dibayar</small><strong style="color:#92400e;">23 belum dibayar</strong></div>
+                <div class="kpi"><small>Selisih / Settlement</small><strong>0 perlu diselesaikan</strong></div>
+              </div>
+              <div class="toast-success" id="payToast">✓ Daftar transfer XLSX diunduh (hanya status Belum dibayar) &amp; pembayaran Rina Saputri dicatat Sudah dibayar.</div>
               <div class="card">
+                <div class="card-head"><div><strong>Pembayaran dan selisih per pegawai</strong><small>Revisi payroll dan settlement tersimpan sebagai riwayat terpisah.</small></div><span class="badge badge-muted">Revisi 2</span></div>
                 <table>
-                  <thead><tr><th>Pegawai</th><th>Net Dibayar</th><th>Status Bayar</th><th>Tanggal &amp; Referensi</th><th>Aksi</th></tr></thead>
+                  <thead><tr><th>Pegawai</th><th>Net Slip</th><th>Status</th><th>Settlement &amp; Riwayat</th><th>Referensi &amp; Bukti</th><th>Catat Status</th></tr></thead>
                   <tbody>
                     <tr style="background:#f8fcfd;">
-                      <td><strong>Rina Saputri</strong><div style="font-size:11.5px;color:#64748b;">NPK-1042</div></td>
-                      <td><strong>Rp 4.820.000</strong></td>
-                      <td>
-                        <div style="position:relative;height:24px;">
-                          <span class="badge badge-warning" id="payStatUnpaid" style="position:absolute;left:0;top:0;">Belum dibayar</span>
-                          <span class="badge badge-success" id="payStatPaid" style="position:absolute;left:0;top:0;opacity:0;">Sudah dibayar</span>
-                        </div>
-                      </td>
-                      <td><div class="input-box" style="height:34px;font-size:13px;"><span class="typed-text" id="payRefVal">25 Jan 2027 · PAY-20270125-001</span></div></td>
-                      <td><span class="btn btn-sm btn-green" id="payBtnSave">Simpan Status</span></td>
+                      <td><strong>Rina Saputri</strong><div style="font-size:11px;color:#475569;">NPK-1042</div></td>
+                      <td><strong>Rp 5.070.000,00</strong></td>
+                      <td><div style="position:relative;height:22px;"><span class="badge badge-warning" id="payStatUnpaid" style="position:absolute;left:0;top:0;">Belum dibayar</span><span class="badge badge-success" id="payStatPaid" style="position:absolute;left:0;top:0;opacity:0;">Sudah dibayar</span></div></td>
+                      <td>Pembayaran dasar</td>
+                      <td><div class="input-box" style="height:32px;font-size:12px;"><span class="typed-text" id="payRefVal">25 Jan 2027 · PAY-20270125 · bukti.pdf</span></div></td>
+                      <td><span class="btn btn-sm btn-blue" id="payBtnSave">Simpan status</span></td>
                     </tr>
                   </tbody>
                 </table>
@@ -340,35 +434,54 @@
         </div>
       </section>
 
-      <!-- S6 (61-72s): KARYAWAN — SLIP GAJI SAYA -->
-      <section id="s6" class="scene" data-start="61" data-duration="11" data-track-index="5">
+      <!-- S7 (74-88s): KARYAWAN — REAL SLIP GAJI SAYA (CARD LIST -> DETAIL SLIP GAJI 3 PANEL + JEJAK FORMULA) -->
+      <section id="s7" class="scene" data-start="74" data-duration="14" data-track-index="6">
         <div class="kjppt-shell">
           <aside class="kjppt-sidebar">
             <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
             <div class="kjppt-sidebar-kicker">HRIS KJPPT</div>
-            <div class="kjppt-nav"><div class="kjppt-nav-item">Dashboard HRD</div><div class="kjppt-nav-item">Absensi Saya</div><div class="kjppt-nav-item">Lembur</div><div class="kjppt-nav-item active">Slip Gaji Saya <span class="kjppt-nav-dot"></span></div></div>
+            <div class="kjppt-nav"><div class="kjppt-nav-item">Dashboard HRD</div><div class="kjppt-nav-item">Panduan</div><div class="kjppt-nav-item active">Slip Gaji Saya <span class="kjppt-nav-dot"></span></div><div class="kjppt-nav-item">Perjalanan Dinas</div></div>
             <div class="kjppt-collapse">&lsaquo;</div>
           </aside>
           <div class="kjppt-main-col">
             <header class="kjppt-topbar">
-              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Slip Gaji Saya — Desember 2026</strong></div></div>
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Detail Slip Gaji</strong></div></div>
               <div class="topbar-right"><div class="user-chip role-employee"><div><strong>Rina Saputri</strong><span>Karyawan</span></div></div></div>
             </header>
             <div class="kjppt-body">
-              <div class="card" id="slipCard" style="border:2px solid #86efac;">
-                <div class="card-head" style="background:#f0fdf4;">
-                  <div><strong style="color:#166534;font-size:17px;">Slip Gaji Final — Periode Desember 2026 (Revisi #1)</strong><small>Rina Saputri (NPK-1042) · Status Pembayaran: Sudah dibayar (25 Jan 2027)</small></div>
-                  <span class="badge badge-success" style="font-size:15px;padding:6px 14px;">Take Home Pay: Rp 4.820.000</span>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div><div style="font-size:10.5px;font-weight:700;color:#0e7490;">SNAPSHOT FINAL</div><h2 style="font-size:21px;font-weight:800;">Slip Gaji PAY-2026-12</h2><div style="font-size:12px;color:#475569;">2026-12-01 – 2026-12-31 · Tanggal bayar 2027-01-25</div></div>
+                <div style="display:flex;gap:8px;"><span class="btn btn-sm btn-light">Panduan Alur Payroll</span><span class="btn btn-sm btn-light">&larr; Riwayat Slip</span></div>
+              </div>
+              <div class="card card-pad" style="font-size:12.5px;display:flex;justify-content:space-between;align-items:center;">
+                <div><strong>Status slip:</strong> <span class="badge badge-success">Final · revisi #2</span> &nbsp; <strong>Status transfer:</strong> <span class="badge badge-success">Sudah dicatat (25 Jan 2027)</span></div>
+                <span style="color:#475569;font-size:11.5px;">Slip final menandakan perhitungan disahkan; transfer dicatat terpisah oleh keuangan.</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:12px;">
+                <div class="card">
+                  <div class="card-head"><strong>Pendapatan karyawan</strong><strong style="color:#166534;">Rp 5.235.000,00</strong></div>
+                  <table>
+                    <tbody>
+                      <tr><td>Gaji Pokok &amp; Tunjangan Tetap</td><td style="text-align:right;"><strong>Rp 4.800.000,00</strong></td></tr>
+                      <tr><td>Upah Lembur (OT-20261208-015 · 3 Jam)</td><td style="text-align:right;"><strong>Rp 185.000,00</strong></td></tr>
+                      <tr><td>Adjustment Satu Periode (Insentif)</td><td style="text-align:right;"><strong>Rp 250.000,00</strong></td></tr>
+                    </tbody>
+                  </table>
                 </div>
-                <table>
-                  <thead><tr><th>Komponen</th><th>Kategori</th><th>Keterangan</th><th style="text-align:right;">Nominal</th></tr></thead>
-                  <tbody>
-                    <tr><td><strong>Gaji Pokok &amp; Tunjangan Tetap</strong></td><td>Pendapatan</td><td>21 hari hadir valid (10.080 menit dibayar)</td><td style="text-align:right;"><strong>Rp 4.800.000</strong></td></tr>
-                    <tr><td><strong>Upah Lembur (Disetujui 3 Tahap)</strong></td><td>Pendapatan</td><td>OT-20261208-015 · 3,00 Jam</td><td style="text-align:right;"><strong style="color:#166534;">+ Rp 185.000</strong></td></tr>
-                    <tr><td><strong>BPJS &amp; PPh 21 (Versi Resmi Efektif)</strong></td><td>Potongan</td><td>Sesuai aturan pajak aktif</td><td style="text-align:right;color:#991b1b;"><strong>- Rp 165.000</strong></td></tr>
-                  </tbody>
-                </table>
-                <div class="card-pad" style="background:#f8fafc;font-size:13px;color:#475569;">Catatan: Reimbursement perjalanan dinas dibayarkan terpisah pada menu <strong>Perjalanan Dinas &rarr; Klaim Reimburse Dinas</strong>.</div>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  <div class="card">
+                    <div class="card-head"><strong>Potongan karyawan</strong><strong style="color:#991b1b;">- Rp 165.000,00</strong></div>
+                    <div class="card-pad" style="font-size:12.5px;display:flex;justify-content:space-between;"><span>BPJS Karyawan &amp; PPh 21 (Versi Resmi)</span><strong>Rp 165.000,00</strong></div>
+                  </div>
+                  <div class="card">
+                    <div class="card-head"><strong>Kontribusi perusahaan · di luar THP</strong><strong>Rp 210.000,00</strong></div>
+                    <div class="card-pad" style="font-size:12px;color:#475569;">BPJS pemberi kerja tidak mengurangi Take-Home Pay (<strong>Rp 5.070.000,00</strong>).</div>
+                  </div>
+                </div>
+              </div>
+              <div class="card card-pad" style="font-size:12.5px;color:#475569;display:flex;justify-content:space-between;">
+                <strong>&#9662; Jejak formula snapshot (Detail teknis perhitungan)</strong>
+                <span>Reimbursement perjalanan dinas dibayarkan terpisah di menu Perjalanan Dinas.</span>
               </div>
             </div>
           </div>
@@ -389,13 +502,14 @@
           <span class="role-pill rp-emp" id="rpEmp">KARYAWAN</span>
         </div>
         <div class="caption-text-wrap">
-          <div class="caption-line" id="c1">Alur lengkap Payroll HRIS KJPPT: dari Buat Periode Draft, Review, Approval, Finalisasi Gate Produksi, sampai Slip Gaji.</div>
-          <div class="caption-line" id="c2a">Admin Payroll: Klik + Buat Periode Draft, ketik periode 2026-12, lalu simpan agar baris periode masuk ke tabel.</div>
-          <div class="caption-line" id="c2b">Admin Payroll: Klik Hitung Draft untuk menarik absensi, cuti berbayar, libur nasional, dan lembur terverifikasi.</div>
-          <div class="caption-line" id="c3">Bendahara / Admin: Buka halaman Review, cek rincian komponen &amp; adjustment, lalu klik Ajukan Persetujuan.</div>
-          <div class="caption-line" id="c4">Ketua &amp; Admin: Pimpinan klik Setujui Payroll, lalu jalankan Finalisasi saat Gate Kesiapan Produksi berstatus Aktif.</div>
-          <div class="caption-line" id="c5">Bendahara: Ekspor daftar transfer (.xlsx), lalu catat tanggal, referensi transfer, dan status Sudah dibayar per pegawai.</div>
-          <div class="caption-line" id="c6">Karyawan: Slip Gaji Final (termasuk lembur &amp; potongan PPh 21) langsung dapat dilihat pada menu Slip Gaji Saya.</div>
+          <div class="caption-line" id="c1">Panduan lengkap 1:1 UI aktual Payroll HRIS KJPPT: Hub Payroll, Review, Approval 2 tahap, Gate 7 bukti, Pembayaran, &amp; Slip.</div>
+          <div class="caption-line" id="c2a">Admin Payroll: Periksa Kalender &amp; Konfigurasi Payroll, lalu klik + Buat Periode Draft dan isi tanggal bayar tgl 25 bulan berikutnya.</div>
+          <div class="caption-line" id="c2b">Admin Payroll: Baris PAY-2026-12 masuk tabel Periode Payroll, lalu klik Hitung Draft agar status siap masuk Review.</div>
+          <div class="caption-line" id="c3">Review &amp; Penyesuaian: Tinjau kartu tiap karyawan, tambah Adjustment Satu Periode bila perlu, klik Hitung ulang, lalu Ajukan Persetujuan.</div>
+          <div class="caption-line" id="c4">Persetujuan Berjenjang: Bendahara menyetujui Tahap 1, lalu Ketua menyetujui Tahap 2 atas Revisi #2 yang terkunci.</div>
+          <div class="caption-line" id="c5">Gate Produksi (7 Bukti): Admin melengkapi 7 bukti rilis, klik Terima gate &amp; Aktifkan finalisasi produksi, lalu Finalisasi di Hub Payroll.</div>
+          <div class="caption-line" id="c6">Bendahara: Di Pembayaran Payroll, unduh transfer CSV/XLSX (hanya Belum dibayar), lalu catat referensi, bukti, &amp; Simpan status.</div>
+          <div class="caption-line" id="c7">Karyawan: Buka Slip Gaji Saya &rarr; Lihat Slip untuk melihat Pendapatan, Potongan, Kontribusi Perusahaan, &amp; Jejak Formula.</div>
         </div>
         <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
       </footer>
@@ -403,97 +517,121 @@
 
     <script>
       const tl = gsap.timeline({ paused: true });
-      tl.to("#progressFill", { width: "100%", duration: 72, ease: "none" }, 0);
+      tl.to("#progressFill", { width: "100%", duration: 88, ease: "none" }, 0);
 
       function clickAt(x, y, at) {
-        tl.to("#cursor", { x, y, opacity: 1, duration: 0.58, ease: "power2.out" }, at);
-        tl.to("#cursor", { scale: 0.84, duration: 0.1, ease: "power1.in" }, at + 0.6);
-        tl.to("#cursor", { scale: 1, duration: 0.12, ease: "power1.out" }, at + 0.7);
-        tl.fromTo("#clickRipple", { x: x + 8, y: y + 6, scale: 0.2, opacity: 0.9 }, { scale: 1.45, opacity: 0, duration: 0.45, ease: "power2.out" }, at + 0.62);
+        tl.to("#cursor", { x, y, opacity: 1, duration: 0.55, ease: "power2.out" }, at);
+        tl.to("#cursor", { scale: 0.84, duration: 0.1, ease: "power1.in" }, at + 0.58);
+        tl.to("#cursor", { scale: 1, duration: 0.12, ease: "power1.out" }, at + 0.68);
+        tl.fromTo("#clickRipple", { x: x + 8, y: y + 6, scale: 0.2, opacity: 0.9 }, { scale: 1.45, opacity: 0, duration: 0.42, ease: "power2.out" }, at + 0.6);
+      }
+      function clickEl(sel, fx, fy, at) {
+        const el = document.querySelector(sel);
+        const root = document.getElementById("root").getBoundingClientRect();
+        let x = fx, y = fy;
+        if (el) {
+          const r = el.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) {
+            x = Math.round(r.left - root.left + r.width / 2);
+            y = Math.round(r.top - root.top + r.height / 2);
+          }
+        }
+        clickAt(x, y, at);
       }
       function typeField(phSel, valSel, boxSel, at, dur) {
         if (phSel) tl.to(phSel, { opacity: 0, duration: 0.12 }, at);
-        if (boxSel) tl.to(boxSel, { borderColor: "#1ca3b4", backgroundColor: "#f4fbfc", duration: 0.15 }, at);
+        if (boxSel) tl.to(boxSel, { borderColor: "#0e7490", backgroundColor: "#f4fbfc", duration: 0.15 }, at);
         tl.to(valSel, { clipPath: "inset(0 0% 0 0)", duration: dur, ease: "none" }, at + 0.08);
       }
-      function showCap(sel, start, end) {
+      function showBanner(sel, start, end) {
         tl.to(sel, { opacity: 1, duration: 0.25 }, start);
-        if (end < 72) tl.to(sel, { opacity: 0, duration: 0.2 }, end);
-      }
-      function showRole(sel, start, end) {
-        tl.to(sel, { opacity: 1, duration: 0.25 }, start);
-        if (end < 72) tl.to(sel, { opacity: 0, duration: 0.2 }, end);
+        if (end < 88) tl.to(sel, { opacity: 0, duration: 0.2 }, end);
       }
 
-      // S1 (0-4s): Intro
+      // S1 (0-4s)
       tl.set(["#s1", "#c1", "#rpIntro"], { opacity: 1 }, 0);
-      tl.fromTo("#ps1", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28 }, 0.35);
-      tl.fromTo("#ps2", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28 }, 0.65);
-      tl.fromTo("#ps3", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28 }, 0.95);
-      tl.fromTo("#ps4", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28 }, 1.25);
-      tl.fromTo("#ps5", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28 }, 1.55);
+      tl.fromTo("#ps1", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26 }, 0.3);
+      tl.fromTo("#ps2", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26 }, 0.55);
+      tl.fromTo("#ps3", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26 }, 0.8);
+      tl.fromTo("#ps4", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26 }, 1.05);
+      tl.fromTo("#ps5", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26 }, 1.3);
       tl.to(["#s1", "#c1", "#rpIntro"], { opacity: 0, duration: 0.35 }, 3.7);
 
-      // S2 (4-21s): Hub Payroll — Open Modal, Type Period, Save -> Row Enters Table -> Click Hitung Draft!
+      // S2 (4-23s): Hub Payroll -> Real 5-Field Modal -> Row Enters -> Hitung Draft
       tl.to("#s2", { opacity: 1, duration: 0.35 }, 4.0);
-      showRole("#rpAdmin", 4.0, 20.7);
-      showCap("#c2a", 4.0, 12.6);
-      tl.set("#cursor", { x: 1790, y: 112, opacity: 1 }, 4.4);
-      clickAt(1790, 112, 4.6); // + Buat Periode Draft
-      tl.to("#pModalBackdrop", { opacity: 1, duration: 0.35 }, 5.5);
+      showBanner("#rpAdmin", 4.0, 22.7);
+      showBanner("#c2a", 4.0, 12.8);
+      tl.set("#cursor", { x: 665, y: 132, opacity: 1 }, 4.4);
+      clickAt(665, 132, 4.6); // + Buat Periode Draft (real left bar!)
+      tl.to("#pModalBackdrop", { opacity: 1, duration: 0.35 }, 5.4);
       typeField("#pmPerPh", "#pmPerVal", "#pmPerBox", 6.2, 0.7);
       typeField(null, "#pmStartVal", null, 7.0, 0.5);
       typeField(null, "#pmEndVal", null, 7.6, 0.5);
       typeField(null, "#pmCutVal", null, 8.2, 0.5);
-      typeField(null, "#pmPolVal", null, 8.8, 0.5);
-      clickAt(1200, 645, 9.6); // Save Draft
-      tl.to("#pModalBackdrop", { opacity: 0, duration: 0.3 }, 10.5);
-      tl.fromTo("#pNewRow", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.45 }, 10.9);
+      typeField(null, "#pmPolVal", null, 8.8, 0.6);
+      clickAt(1285, 675, 9.9); // Buat Draft
+      tl.to("#pModalBackdrop", { opacity: 0, duration: 0.3 }, 10.8);
+      tl.fromTo("#pNewRow", { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.45 }, 11.2);
 
-      showCap("#c2b", 12.8, 20.7);
-      clickAt(1550, 358, 14.0); // Hitung Draft
-      tl.to("#pStatDraft", { opacity: 0, duration: 0.2 }, 15.0);
-      tl.to("#pStatReview", { opacity: 1, duration: 0.3 }, 15.1);
-      tl.to("#pToast", { opacity: 1, duration: 0.35 }, 15.3);
-      tl.to("#s2", { opacity: 0, duration: 0.35 }, 20.7);
+      showBanner("#c2b", 13.0, 22.7);
+      clickEl("#pBtnCalc", 1535, 444, 14.5); // Hitung Draft
+      tl.to("#pStatDraft", { opacity: 0, duration: 0.2 }, 15.5);
+      tl.to("#pStatReview", { opacity: 1, duration: 0.3 }, 15.6);
+      tl.to("#pToast", { opacity: 1, duration: 0.35 }, 15.8);
+      tl.to("#s2", { opacity: 0, duration: 0.35 }, 22.7);
 
-      // S3 (21-35s): Review Page -> Ajukan Persetujuan
-      tl.to("#s3", { opacity: 1, duration: 0.35 }, 21.0);
-      showRole("#rpBend", 21.0, 34.7);
-      showCap("#c3", 21.0, 34.7);
-      clickAt(1800, 210, 28.0); // Ajukan Persetujuan
-      tl.to("#rBtnSubmit", { boxShadow: "0 0 0 6px rgba(28,163,180,0.45)", duration: 0.3 }, 28.4);
-      tl.to("#rToast", { opacity: 1, duration: 0.35 }, 29.0);
-      tl.to("#s3", { opacity: 0, duration: 0.35 }, 34.7);
+      // S3 (23-39s): Review (Per-Employee Cards) -> Adjustment Modal -> Recalc Rev #2 -> Ajukan Persetujuan
+      tl.to("#s3", { opacity: 1, duration: 0.35 }, 23.0);
+      showBanner("#rpBend", 23.0, 38.7);
+      showBanner("#c3", 23.0, 38.7);
+      clickAt(1615, 98, 24.4); // + Adjustment Satu Periode
+      tl.to("#adjModal", { opacity: 1, duration: 0.3 }, 25.3);
+      typeField(null, "#adjAmtVal", null, 26.0, 0.7);
+      typeField(null, "#adjDescVal", null, 26.9, 1.0);
+      typeField(null, "#adjRefVal", null, 28.1, 0.8);
+      clickAt(1275, 682, 29.4); // Simpan Adjustment
+      tl.to("#adjModal", { opacity: 0, duration: 0.3 }, 30.3);
+      clickAt(1750, 165, 31.2); // Hitung ulang · buat revisi baru
+      clickAt(1795, 98, 33.6); // Ajukan Persetujuan
+      tl.to("#rToast", { opacity: 1, duration: 0.35 }, 34.5);
+      tl.to("#s3", { opacity: 0, duration: 0.35 }, 38.7);
 
-      // S4 (35-48s): Ketua Approval + Gate Produksi Finalisasi
-      tl.to("#s4", { opacity: 1, duration: 0.35 }, 35.0);
-      showRole("#rpKetua", 35.0, 47.7);
-      showCap("#c4", 35.0, 47.7);
-      clickAt(365, 222, 37.5); // Setujui Payroll
-      tl.to("#aToast1", { opacity: 1, duration: 0.35 }, 38.4);
-      clickAt(1225, 222, 42.2); // Finalisasi Periode
-      tl.to("#aToast2", { opacity: 1, duration: 0.35 }, 43.1);
-      tl.to("#s4", { opacity: 0, duration: 0.35 }, 47.7);
+      // S4 (39-49s): 2-Step Approval (Bendahara -> Ketua)
+      tl.to("#s4", { opacity: 1, duration: 0.35 }, 39.0);
+      showBanner("#rpKetua", 39.0, 48.7);
+      showBanner("#c4", 39.0, 48.7);
+      clickAt(375, 250, 40.5); // Setujui Bendahara
+      tl.to("#appToast1", { opacity: 1, duration: 0.3 }, 41.4);
+      clickAt(1220, 250, 43.8); // Setujui Ketua
+      tl.to("#appToast2", { opacity: 1, duration: 0.3 }, 44.7);
+      tl.to("#s4", { opacity: 0, duration: 0.35 }, 48.7);
 
-      // S5 (48-61s): Bendahara Pembayaran Payroll (Export + Type Ref + Mark Paid)
-      tl.to("#s5", { opacity: 1, duration: 0.35 }, 48.0);
-      showRole("#rpBend", 48.0, 60.7);
-      showCap("#c5", 48.0, 60.7);
-      clickAt(1770, 110, 49.4); // Ekspor Daftar Transfer
-      typeField(null, "#payRefVal", null, 52.0, 1.1);
-      clickAt(1605, 265, 54.4); // Simpan Status
-      tl.to("#payStatUnpaid", { opacity: 0, duration: 0.2 }, 55.3);
-      tl.to("#payStatPaid", { opacity: 1, duration: 0.3 }, 55.4);
-      tl.to("#payToast", { opacity: 1, duration: 0.35 }, 55.6);
+      // S5 (49-61s): Gate Kesiapan Produksi (7 Bukti -> Terima -> Aktifkan -> Finalisasi)
+      tl.to("#s5", { opacity: 1, duration: 0.35 }, 49.0);
+      showBanner("#rpAdmin", 49.0, 60.7);
+      showBanner("#c5", 49.0, 60.7);
+      clickEl("#gBtnAccept", 1560, 344, 51.8); // Terima gate
+      clickEl("#gBtnActivate", 1755, 344, 54.4); // Aktifkan finalisasi produksi
+      tl.to("#gToast", { opacity: 1, duration: 0.35 }, 55.3);
       tl.to("#s5", { opacity: 0, duration: 0.35 }, 60.7);
 
-      // S6 (61-72s): Karyawan Slip Gaji Saya
+      // S6 (61-74s): Bendahara Pembayaran Payroll (Unduh XLSX + Catat Status + Bukti)
       tl.to("#s6", { opacity: 1, duration: 0.35 }, 61.0);
-      showRole("#rpEmp", 61.0, 72.0);
-      showCap("#c6", 61.0, 72.0);
-      tl.to("#cursor", { opacity: 0, duration: 0.2 }, 61.0);
-      tl.to("#slipCard", { boxShadow: "0 0 0 6px rgba(22,163,74,0.3)", duration: 0.4 }, 62.5);
+      showBanner("#rpBend", 61.0, 73.7);
+      showBanner("#c6", 61.0, 73.7);
+      clickAt(1830, 98, 62.5); // Unduh XLSX
+      typeField(null, "#payRefVal", null, 64.6, 1.3);
+      clickEl("#payBtnSave", 1725, 344, 67.2); // Simpan status
+      tl.to("#payStatUnpaid", { opacity: 0, duration: 0.2 }, 68.1);
+      tl.to("#payStatPaid", { opacity: 1, duration: 0.3 }, 68.2);
+      tl.to("#payToast", { opacity: 1, duration: 0.35 }, 68.4);
+      tl.to("#s6", { opacity: 0, duration: 0.35 }, 73.7);
+
+      // S7 (74-88s): Karyawan Detail Slip Gaji (3 sections + Jejak Formula)
+      tl.to("#s7", { opacity: 1, duration: 0.35 }, 74.0);
+      showBanner("#rpEmp", 74.0, 88.0);
+      showBanner("#c7", 74.0, 88.0);
+      tl.to("#cursor", { opacity: 0, duration: 0.2 }, 74.0);
 
       window.__timelines["main"] = tl;
       tl.seek(0);
