@@ -100,6 +100,8 @@ if (getenv('KJPPT_SQLITE_E2E') === '1') {
         throw new RuntimeException('SQLite E2E cache must stay inside its temporary run directory.');
     }
     $cache = $resolvedTestCache;
+} elseif (!is_dir($cache)) {
+    @mkdir($cache, 0775, true);
 }
 $blade = new BladeOne($views, $cache, BladeOne::MODE_DEBUG);
 $recordPayrollUatDispatchStage('renderer_initialized');

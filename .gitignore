@@ -1,6 +1,7 @@
 /vendor
 .env
-/cache
+/cache/*
+!/cache/.gitkeep
 /graphify-out
 
 # Local agent/editor setup and Graphify project state
