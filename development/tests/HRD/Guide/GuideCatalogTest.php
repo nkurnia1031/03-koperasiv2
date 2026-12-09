@@ -203,7 +203,8 @@ final class GuideCatalogTest extends TestCase
         $projectRoot = dirname(__DIR__, 4);
         $expectedVideos = [
             'hrd-overtime' => 'assets/guides/hrd-overtime/panduan-lembur.mp4',
-            'hrd-business-trip-reimburse' => 'assets/guides/hrd-business-trip-reimburse/panduan-dinas-reimburse.mp4',
+            'hrd-business-trip' => 'assets/guides/hrd-business-trip/panduan-perjalanan-dinas.mp4',
+            'hrd-business-trip-reimburse' => 'assets/guides/hrd-business-trip/panduan-perjalanan-dinas.mp4',
             'hrd-payroll-workflow' => 'assets/guides/hrd-payroll-workflow/panduan-payroll.mp4',
         ];
 
@@ -247,6 +248,19 @@ final class GuideCatalogTest extends TestCase
         $payload = json_encode($overtime, JSON_UNESCAPED_UNICODE);
         self::assertIsString($payload);
         foreach (['Rina Wulandari', 'OVT-20261209-001', 'Manager SDM', 'Bendahara I/II', 'Ketua / Admin', 'Manajemen Lembur'] as $expected) {
+            self::assertStringContainsString($expected, $payload);
+        }
+    }
+
+    public function testBusinessTripGuideCoversEndToEndWorkflowWithDummyUseCase(): void
+    {
+        $trip = GuideCatalog::find('hrd-business-trip');
+        self::assertIsArray($trip);
+        self::assertCount(7, $trip['steps']);
+
+        $payload = json_encode($trip, JSON_UNESCAPED_UNICODE);
+        self::assertIsString($payload);
+        foreach (['Rina Wulandari', 'BT-20261209-001', 'Audit Cabang Dumai', 'Admin HRD', 'Bendahara', 'Ketua', 'Pembayaran Reimbursement'] as $expected) {
             self::assertStringContainsString($expected, $payload);
         }
     }

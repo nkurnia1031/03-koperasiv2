@@ -5,6 +5,8 @@ const publishedGuides = [
   { id: 'hrd-dashboard', title: 'Mengenal halaman HRIS', hasVideo: true },
   { id: 'hrd-attendance', title: 'Cara melakukan absensi', hasVideo: true },
   { id: 'hrd-overtime', title: 'Cara mengajukan dan menyetujui lembur', hasVideo: true },
+  { id: 'hrd-business-trip', title: 'Cara mengajukan dinas dan laporan biaya', hasVideo: true },
+  { id: 'hrd-business-trip-reimburse', title: 'Pembayaran Reimbursement Dinas', hasVideo: true },
   { id: 'coop-shu', title: 'Cara memeriksa status SHU', hasVideo: false },
 ];
 

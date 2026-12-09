@@ -1,186 +1,945 @@
 <!doctype html>
-<html lang="id">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=1920,height=1080" />
-  <title>Perjalanan Dinas dan Settlement — Panduan HRIS</title>
-  <script src="assets/gsap.min.js"></script>
-  <style>
-    * { box-sizing:border-box; }
-    html, body { width:1920px; height:1080px; margin:0; overflow:hidden; background:#0b343b; color:#fff; font-family:Inter,Arial,sans-serif; }
-    #root { position:relative; width:1920px; height:1080px; overflow:hidden; background:#0b343b; }
-    .scene { position:absolute; inset:0; opacity:0; pointer-events:none; }
-    .shot-wrap { position:absolute; inset:0; transform-origin:50% 50%; overflow:hidden; }
-    .screen { position:absolute; display:block; object-fit:contain; max-width:none; max-height:none; }
-    .desktop-screen { left:240px; top:54px; width:1440px; height:900px; }
-    .mobile-screen { left:765px; top:72px; width:390px; height:844px; }
-    .route-label { position:absolute; left:78px; top:14px; max-width:1320px; min-height:34px; color:#f8fafc; font-size:26px; line-height:34px; font-weight:700; letter-spacing:.01em; }
-    .access-label { position:absolute; right:78px; top:14px; max-width:480px; padding:6px 13px; border-radius:9px; background:#f6c85f; color:#152c33; font-size:20px; line-height:26px; font-weight:750; text-align:center; }
-    .caption-box { position:absolute; left:210px; right:210px; bottom:20px; height:100px; padding:13px 24px; display:flex; flex-direction:column; justify-content:center; background:rgba(5,35,41,.96); border-left:6px solid #ed8b46; border-radius:10px; box-shadow:0 12px 35px rgba(0,0,0,.24); opacity:0; }
-    .caption-title { color:#83d7d3; font-size:15px; line-height:20px; font-weight:800; letter-spacing:.08em; }
-    .caption-words { display:flex; flex-wrap:wrap; gap:2px 7px; align-items:center; color:white; font-size:29px; line-height:38px; font-weight:750; }
-    .word { display:inline-block; padding:0 3px; border-radius:5px; }
-    audio { display:none; }
-  </style>
-</head>
-<body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="32.456" data-width="1920" data-height="1080" data-fps="30">
-  <section id="scene-01" class="clip scene" data-start="0.000" data-duration="5.497" data-track-index="1" data-layout-allow-overlap>
-  <div id="scene-01-shot" class="shot-wrap"><img id="scene-01-screen" class="screen desktop-screen" src="assets/screens/scene-01.png" alt="Dari sidebar buka Perjalanan Dinas, lalu pilih Ajukan perjalanan." /></div>
-  <div class="route-label">Sidebar HRIS › Perjalanan Dinas › Ajukan perjalanan</div>
-  <div class="access-label">Akses: Pengajuan sendiri: hrd.trip.self</div>
-  <div id="scene-01-caption" class="caption-box"><span class="caption-title">PANDUAN HRIS</span><span class="caption-words"><span id="scene-01-w0" class="word">Dari</span> <span id="scene-01-w1" class="word">sidebar</span> <span id="scene-01-w2" class="word">buka</span> <span id="scene-01-w3" class="word">Perjalanan</span> <span id="scene-01-w4" class="word">Dinas,</span> <span id="scene-01-w5" class="word">lalu</span> <span id="scene-01-w6" class="word">pilih</span> <span id="scene-01-w7" class="word">Ajukan</span> <span id="scene-01-w8" class="word">perjalanan.</span></span></div>
-</section><section id="scene-02" class="clip scene" data-start="5.497" data-duration="6.851" data-track-index="1" data-layout-allow-overlap>
-  <div id="scene-02-shot" class="shot-wrap"><img id="scene-02-screen" class="screen desktop-screen" src="assets/screens/scene-02.png" alt="Isi nama tugas, tanggal perjalanan, maksud dinas, dan lokasi tujuan utama." /></div>
-  <div class="route-label">Form perjalanan › Nama, tanggal, tujuan</div>
-  <div class="access-label">Akses: Estimasi biaya mengikuti tanggal dan kebijakan SK</div>
-  <div id="scene-02-caption" class="caption-box"><span class="caption-title">PANDUAN HRIS</span><span class="caption-words"><span id="scene-02-w0" class="word">Isi</span> <span id="scene-02-w1" class="word">nama</span> <span id="scene-02-w2" class="word">tugas,</span> <span id="scene-02-w3" class="word">tanggal</span> <span id="scene-02-w4" class="word">perjalanan,</span> <span id="scene-02-w5" class="word">maksud</span> <span id="scene-02-w6" class="word">dinas,</span> <span id="scene-02-w7" class="word">dan</span> <span id="scene-02-w8" class="word">lokasi</span> <span id="scene-02-w9" class="word">tujuan</span> <span id="scene-02-w10" class="word">utama.</span></span></div>
-</section><section id="scene-03" class="clip scene" data-start="12.348" data-duration="6.575" data-track-index="1" data-layout-allow-overlap>
-  <div id="scene-03-shot" class="shot-wrap"><img id="scene-03-screen" class="screen desktop-screen" src="assets/screens/scene-03.png" alt="Lengkapi rencana transportasi, hotel, itinerary, dan dokumen pendukung." /></div>
-  <div class="route-label">Form perjalanan › Transportasi, hotel, itinerary, dokumen</div>
-  <div class="access-label">Akses: Kirim untuk approval hanya setelah data diperiksa</div>
-  <div id="scene-03-caption" class="caption-box"><span class="caption-title">PANDUAN HRIS</span><span class="caption-words"><span id="scene-03-w0" class="word">Lengkapi</span> <span id="scene-03-w1" class="word">rencana</span> <span id="scene-03-w2" class="word">transportasi,</span> <span id="scene-03-w3" class="word">hotel,</span> <span id="scene-03-w4" class="word">itinerary,</span> <span id="scene-03-w5" class="word">dan</span> <span id="scene-03-w6" class="word">dokumen</span> <span id="scene-03-w7" class="word">pendukung.</span></span></div>
-</section><section id="scene-04" class="clip scene" data-start="18.923" data-duration="6.377" data-track-index="1" data-layout-allow-overlap>
-  <div id="scene-04-shot" class="shot-wrap"><img id="scene-04-screen" class="screen desktop-screen" src="assets/screens/scene-04.png" alt="Sesudah status memenuhi syarat, buka tab Klaim Reimburse Dinas dan pilih Isi Klaim." /></div>
-  <div class="route-label">Perjalanan Dinas › Tab Klaim Reimburse Dinas › Isi Klaim</div>
-  <div class="access-label">Akses: Tersedia setelah status perjalanan memenuhi syarat</div>
-  <div id="scene-04-caption" class="caption-box"><span class="caption-title">PANDUAN HRIS</span><span class="caption-words"><span id="scene-04-w0" class="word">Sesudah</span> <span id="scene-04-w1" class="word">status</span> <span id="scene-04-w2" class="word">memenuhi</span> <span id="scene-04-w3" class="word">syarat,</span> <span id="scene-04-w4" class="word">buka</span> <span id="scene-04-w5" class="word">tab</span> <span id="scene-04-w6" class="word">Klaim</span> <span id="scene-04-w7" class="word">Reimburse</span> <span id="scene-04-w8" class="word">Dinas</span> <span id="scene-04-w9" class="word">dan</span> <span id="scene-04-w10" class="word">pilih</span> <span id="scene-04-w11" class="word">Isi</span> <span id="scene-04-w12" class="word">Klaim.</span></span></div>
-</section><section id="scene-05" class="clip scene" data-start="25.300" data-duration="7.156" data-track-index="1" data-layout-allow-overlap>
-  <div id="scene-05-shot" class="shot-wrap"><img id="scene-05-screen" class="screen desktop-screen" src="assets/screens/scene-05.png" alt="Reviewer membuka Management Dinas dan Settlement dari sidebar untuk meninjau deklarasi." /></div>
-  <div class="route-label">Sidebar HRIS › Management Dinas &amp; Settlement › Detail / Settlement</div>
-  <div class="access-label">Akses: Review: hrd.trip.review; verifikasi: hrd.trip.verify</div>
-  <div id="scene-05-caption" class="caption-box"><span class="caption-title">PANDUAN HRIS</span><span class="caption-words"><span id="scene-05-w0" class="word">Reviewer</span> <span id="scene-05-w1" class="word">membuka</span> <span id="scene-05-w2" class="word">Management</span> <span id="scene-05-w3" class="word">Dinas</span> <span id="scene-05-w4" class="word">dan</span> <span id="scene-05-w5" class="word">Settlement</span> <span id="scene-05-w6" class="word">dari</span> <span id="scene-05-w7" class="word">sidebar</span> <span id="scene-05-w8" class="word">untuk</span> <span id="scene-05-w9" class="word">meninjau</span> <span id="scene-05-w10" class="word">deklarasi.</span></span></div>
-</section>
-  <audio id="voiceover" class="clip" data-start="0" data-duration="31.656" data-track-index="20" data-volume="1" src="assets/voiceover.wav"></audio>
-  <audio id="music" class="clip" data-start="0" data-duration="32.456" data-track-index="21" data-volume="0.14" data-fade-out="0.8" src="assets/music.wav"></audio>
-</div>
-<script>
-  window.__timelines = window.__timelines || {};
-  const tl = gsap.timeline({paused:true});
-  tl.set(".scene", {opacity:0});
-  tl.set("#scene-01", {opacity:1}, 0);
-  tl.fromTo("#scene-01-shot", {scale: 1.025, x: 0, y: 8}, {scale:1, x:0, y:0, duration:2.400, ease:"power1.out"}, 0.000);
-tl.fromTo("#scene-01-caption", {opacity:0, y:14}, {opacity:1, y:0, duration:0.18, ease:"power2.out"}, 0.060);
-tl.to("#scene-01-caption", {opacity:0, duration:0.12, ease:"power1.in"}, 5.377);
-tl.set("#scene-01-w0", {backgroundColor:"#fde047", color:"#102a32"}, 0.100);
-tl.set("#scene-01-w0", {backgroundColor:"transparent", color:"#ffffff"}, 0.491);
-tl.set("#scene-01-w1", {backgroundColor:"#fde047", color:"#102a32"}, 0.491);
-tl.set("#scene-01-w1", {backgroundColor:"transparent", color:"#ffffff"}, 1.174);
-tl.set("#scene-01-w2", {backgroundColor:"#fde047", color:"#102a32"}, 1.174);
-tl.set("#scene-01-w2", {backgroundColor:"transparent", color:"#ffffff"}, 1.565);
-tl.set("#scene-01-w3", {backgroundColor:"#fde047", color:"#102a32"}, 1.565);
-tl.set("#scene-01-w3", {backgroundColor:"transparent", color:"#ffffff"}, 2.542);
-tl.set("#scene-01-w4", {backgroundColor:"#fde047", color:"#102a32"}, 2.542);
-tl.set("#scene-01-w4", {backgroundColor:"transparent", color:"#ffffff"}, 3.128);
-tl.set("#scene-01-w5", {backgroundColor:"#fde047", color:"#102a32"}, 3.128);
-tl.set("#scene-01-w5", {backgroundColor:"transparent", color:"#ffffff"}, 3.518);
-tl.set("#scene-01-w6", {backgroundColor:"#fde047", color:"#102a32"}, 3.518);
-tl.set("#scene-01-w6", {backgroundColor:"transparent", color:"#ffffff"}, 4.007);
-tl.set("#scene-01-w7", {backgroundColor:"#fde047", color:"#102a32"}, 4.007);
-tl.set("#scene-01-w7", {backgroundColor:"transparent", color:"#ffffff"}, 4.593);
-tl.set("#scene-01-w8", {backgroundColor:"#fde047", color:"#102a32"}, 4.593);
-tl.set("#scene-01-w8", {backgroundColor:"transparent", color:"#ffffff"}, 5.667);
-tl.fromTo("#scene-02-shot", {scale: 1.018, x: -14, y: 0}, {scale:1, x:0, y:0, duration:2.400, ease:"power1.out"}, 5.497);
-tl.fromTo("#scene-02-caption", {opacity:0, y:14}, {opacity:1, y:0, duration:0.18, ease:"power2.out"}, 5.577);
-tl.to("#scene-02-caption", {opacity:0, duration:0.12, ease:"power1.in"}, 12.228);
-tl.set("#scene-02-w0", {backgroundColor:"#fde047", color:"#102a32"}, 5.617);
-tl.set("#scene-02-w0", {backgroundColor:"transparent", color:"#ffffff"}, 5.938);
-tl.set("#scene-02-w1", {backgroundColor:"#fde047", color:"#102a32"}, 5.938);
-tl.set("#scene-02-w1", {backgroundColor:"transparent", color:"#ffffff"}, 6.366);
-tl.set("#scene-02-w2", {backgroundColor:"#fde047", color:"#102a32"}, 6.366);
-tl.set("#scene-02-w2", {backgroundColor:"transparent", color:"#ffffff"}, 7.009);
-tl.set("#scene-02-w3", {backgroundColor:"#fde047", color:"#102a32"}, 7.009);
-tl.set("#scene-02-w3", {backgroundColor:"transparent", color:"#ffffff"}, 7.758);
-tl.set("#scene-02-w4", {backgroundColor:"#fde047", color:"#102a32"}, 7.758);
-tl.set("#scene-02-w4", {backgroundColor:"transparent", color:"#ffffff"}, 8.935);
-tl.set("#scene-02-w5", {backgroundColor:"#fde047", color:"#102a32"}, 8.935);
-tl.set("#scene-02-w5", {backgroundColor:"transparent", color:"#ffffff"}, 9.578);
-tl.set("#scene-02-w6", {backgroundColor:"#fde047", color:"#102a32"}, 9.578);
-tl.set("#scene-02-w6", {backgroundColor:"transparent", color:"#ffffff"}, 10.220);
-tl.set("#scene-02-w7", {backgroundColor:"#fde047", color:"#102a32"}, 10.220);
-tl.set("#scene-02-w7", {backgroundColor:"transparent", color:"#ffffff"}, 10.541);
-tl.set("#scene-02-w8", {backgroundColor:"#fde047", color:"#102a32"}, 10.541);
-tl.set("#scene-02-w8", {backgroundColor:"transparent", color:"#ffffff"}, 11.183);
-tl.set("#scene-02-w9", {backgroundColor:"#fde047", color:"#102a32"}, 11.183);
-tl.set("#scene-02-w9", {backgroundColor:"transparent", color:"#ffffff"}, 11.826);
-tl.set("#scene-02-w10", {backgroundColor:"#fde047", color:"#102a32"}, 11.826);
-tl.set("#scene-02-w10", {backgroundColor:"transparent", color:"#ffffff"}, 12.468);
-tl.fromTo("#scene-03-shot", {scale: 1.018, x: 14, y: -4}, {scale:1, x:0, y:0, duration:2.400, ease:"power1.out"}, 12.348);
-tl.fromTo("#scene-03-caption", {opacity:0, y:14}, {opacity:1, y:0, duration:0.18, ease:"power2.out"}, 12.428);
-tl.to("#scene-03-caption", {opacity:0, duration:0.12, ease:"power1.in"}, 18.803);
-tl.set("#scene-03-w0", {backgroundColor:"#fde047", color:"#102a32"}, 12.468);
-tl.set("#scene-03-w0", {backgroundColor:"transparent", color:"#ffffff"}, 13.290);
-tl.set("#scene-03-w1", {backgroundColor:"#fde047", color:"#102a32"}, 13.290);
-tl.set("#scene-03-w1", {backgroundColor:"transparent", color:"#ffffff"}, 14.009);
-tl.set("#scene-03-w2", {backgroundColor:"#fde047", color:"#102a32"}, 14.009);
-tl.set("#scene-03-w2", {backgroundColor:"transparent", color:"#ffffff"}, 15.345);
-tl.set("#scene-03-w3", {backgroundColor:"#fde047", color:"#102a32"}, 15.345);
-tl.set("#scene-03-w3", {backgroundColor:"transparent", color:"#ffffff"}, 15.961);
-tl.set("#scene-03-w4", {backgroundColor:"#fde047", color:"#102a32"}, 15.961);
-tl.set("#scene-03-w4", {backgroundColor:"transparent", color:"#ffffff"}, 16.988);
-tl.set("#scene-03-w5", {backgroundColor:"#fde047", color:"#102a32"}, 16.988);
-tl.set("#scene-03-w5", {backgroundColor:"transparent", color:"#ffffff"}, 17.297);
-tl.set("#scene-03-w6", {backgroundColor:"#fde047", color:"#102a32"}, 17.297);
-tl.set("#scene-03-w6", {backgroundColor:"transparent", color:"#ffffff"}, 18.016);
-tl.set("#scene-03-w7", {backgroundColor:"#fde047", color:"#102a32"}, 18.016);
-tl.set("#scene-03-w7", {backgroundColor:"transparent", color:"#ffffff"}, 19.043);
-tl.fromTo("#scene-04-shot", {scale: 1.025, x: 0, y: 8}, {scale:1, x:0, y:0, duration:2.400, ease:"power1.out"}, 18.923);
-tl.fromTo("#scene-04-caption", {opacity:0, y:14}, {opacity:1, y:0, duration:0.18, ease:"power2.out"}, 19.003);
-tl.to("#scene-04-caption", {opacity:0, duration:0.12, ease:"power1.in"}, 25.180);
-tl.set("#scene-04-w0", {backgroundColor:"#fde047", color:"#102a32"}, 19.043);
-tl.set("#scene-04-w0", {backgroundColor:"transparent", color:"#ffffff"}, 19.672);
-tl.set("#scene-04-w1", {backgroundColor:"#fde047", color:"#102a32"}, 19.672);
-tl.set("#scene-04-w1", {backgroundColor:"transparent", color:"#ffffff"}, 20.211);
-tl.set("#scene-04-w2", {backgroundColor:"#fde047", color:"#102a32"}, 20.211);
-tl.set("#scene-04-w2", {backgroundColor:"transparent", color:"#ffffff"}, 20.929);
-tl.set("#scene-04-w3", {backgroundColor:"#fde047", color:"#102a32"}, 20.929);
-tl.set("#scene-04-w3", {backgroundColor:"transparent", color:"#ffffff"}, 21.558);
-tl.set("#scene-04-w4", {backgroundColor:"#fde047", color:"#102a32"}, 21.558);
-tl.set("#scene-04-w4", {backgroundColor:"transparent", color:"#ffffff"}, 21.917);
-tl.set("#scene-04-w5", {backgroundColor:"#fde047", color:"#102a32"}, 21.917);
-tl.set("#scene-04-w5", {backgroundColor:"transparent", color:"#ffffff"}, 22.187);
-tl.set("#scene-04-w6", {backgroundColor:"#fde047", color:"#102a32"}, 22.187);
-tl.set("#scene-04-w6", {backgroundColor:"transparent", color:"#ffffff"}, 22.636);
-tl.set("#scene-04-w7", {backgroundColor:"#fde047", color:"#102a32"}, 22.636);
-tl.set("#scene-04-w7", {backgroundColor:"transparent", color:"#ffffff"}, 23.444);
-tl.set("#scene-04-w8", {backgroundColor:"#fde047", color:"#102a32"}, 23.444);
-tl.set("#scene-04-w8", {backgroundColor:"transparent", color:"#ffffff"}, 23.893);
-tl.set("#scene-04-w9", {backgroundColor:"#fde047", color:"#102a32"}, 23.893);
-tl.set("#scene-04-w9", {backgroundColor:"transparent", color:"#ffffff"}, 24.163);
-tl.set("#scene-04-w10", {backgroundColor:"#fde047", color:"#102a32"}, 24.163);
-tl.set("#scene-04-w10", {backgroundColor:"transparent", color:"#ffffff"}, 24.612);
-tl.set("#scene-04-w11", {backgroundColor:"#fde047", color:"#102a32"}, 24.612);
-tl.set("#scene-04-w11", {backgroundColor:"transparent", color:"#ffffff"}, 24.881);
-tl.set("#scene-04-w12", {backgroundColor:"#fde047", color:"#102a32"}, 24.881);
-tl.set("#scene-04-w12", {backgroundColor:"transparent", color:"#ffffff"}, 25.420);
-tl.fromTo("#scene-05-shot", {scale: 1.018, x: -14, y: 0}, {scale:1, x:0, y:0, duration:2.400, ease:"power1.out"}, 25.300);
-tl.fromTo("#scene-05-caption", {opacity:0, y:14}, {opacity:1, y:0, duration:0.18, ease:"power2.out"}, 25.380);
-tl.to("#scene-05-caption", {opacity:0, duration:0.12, ease:"power1.in"}, 32.336);
-tl.set("#scene-05-w0", {backgroundColor:"#fde047", color:"#102a32"}, 25.420);
-tl.set("#scene-05-w0", {backgroundColor:"transparent", color:"#ffffff"}, 26.068);
-tl.set("#scene-05-w1", {backgroundColor:"#fde047", color:"#102a32"}, 26.068);
-tl.set("#scene-05-w1", {backgroundColor:"transparent", color:"#ffffff"}, 26.635);
-tl.set("#scene-05-w2", {backgroundColor:"#fde047", color:"#102a32"}, 26.635);
-tl.set("#scene-05-w2", {backgroundColor:"transparent", color:"#ffffff"}, 27.445);
-tl.set("#scene-05-w3", {backgroundColor:"#fde047", color:"#102a32"}, 27.445);
-tl.set("#scene-05-w3", {backgroundColor:"transparent", color:"#ffffff"}, 27.850);
-tl.set("#scene-05-w4", {backgroundColor:"#fde047", color:"#102a32"}, 27.850);
-tl.set("#scene-05-w4", {backgroundColor:"transparent", color:"#ffffff"}, 28.093);
-tl.set("#scene-05-w5", {backgroundColor:"#fde047", color:"#102a32"}, 28.093);
-tl.set("#scene-05-w5", {backgroundColor:"transparent", color:"#ffffff"}, 28.904);
-tl.set("#scene-05-w6", {backgroundColor:"#fde047", color:"#102a32"}, 28.904);
-tl.set("#scene-05-w6", {backgroundColor:"transparent", color:"#ffffff"}, 29.228);
-tl.set("#scene-05-w7", {backgroundColor:"#fde047", color:"#102a32"}, 29.228);
-tl.set("#scene-05-w7", {backgroundColor:"transparent", color:"#ffffff"}, 29.795);
-tl.set("#scene-05-w8", {backgroundColor:"#fde047", color:"#102a32"}, 29.795);
-tl.set("#scene-05-w8", {backgroundColor:"transparent", color:"#ffffff"}, 30.200);
-tl.set("#scene-05-w9", {backgroundColor:"#fde047", color:"#102a32"}, 30.200);
-tl.set("#scene-05-w9", {backgroundColor:"transparent", color:"#ffffff"}, 30.848);
-tl.set("#scene-05-w10", {backgroundColor:"#fde047", color:"#102a32"}, 30.848);
-tl.set("#scene-05-w10", {backgroundColor:"transparent", color:"#ffffff"}, 31.658);
-  tl.set("#scene-02", {opacity:1}, 5.497);tl.set("#scene-03", {opacity:1}, 12.348);tl.set("#scene-04", {opacity:1}, 18.923);tl.set("#scene-05", {opacity:1}, 25.300);
-  tl.set("#scene-01", {opacity:0}, 5.497);tl.set("#scene-02", {opacity:0}, 12.348);tl.set("#scene-03", {opacity:0}, 18.923);tl.set("#scene-04", {opacity:0}, 25.300);tl.set("#scene-05", {opacity:0}, 32.456);
-  window.__timelines["main"] = tl;
-</script>
-</body>
+<html lang="id" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Panduan Perjalanan Dinas &amp; Reimburse Lintas Role (V6) — HRIS KJPPT</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg: #f3f6f8;
+        --surface: #ffffff;
+        --ink: #1e293b;
+        --muted: #475569;
+        --border: #dfe7ec;
+        --sidebar: #15535c;
+        --sidebar-dark: #10424a;
+        --cream: #f5f2be;
+        --teal: #0e7490;
+        --teal-dark: #135058;
+        --green: #166534;
+        --green-bg: #dcfce7;
+        --amber: #92400e;
+        --amber-bg: #fef3c7;
+        --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0d2b31; font-family: var(--font-sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+      .scene { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+
+      .kjppt-shell { position: absolute; inset: 0 0 100px 0; display: grid; grid-template-columns: 244px 1fr; background: var(--bg); }
+      .kjppt-sidebar { background: linear-gradient(180deg, var(--sidebar) 0%, var(--sidebar-dark) 100%); color: #d9ecef; display: flex; flex-direction: column; }
+      .kjppt-logo-box { background: var(--cream); margin: 10px 10px 0; border-radius: 6px; padding: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.16); }
+      .kjppt-logo-box img { width: 100%; height: auto; display: block; }
+      .kjppt-sidebar-kicker { text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #9ac6cc; padding: 10px 12px 8px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+      .kjppt-nav { padding: 10px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
+      .kjppt-nav-item { padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; color: #d6eaed; display: flex; align-items: center; justify-content: space-between; }
+      .kjppt-nav-item.active { background: rgba(255,255,255,0.17); color: #fff; font-weight: 700; box-shadow: inset 3px 0 0 #5eead4; }
+      .kjppt-nav-dot { width: 7px; height: 7px; border-radius: 999px; background: #5eead4; }
+      .kjppt-collapse { width: 34px; height: 34px; border-radius: 999px; background: rgba(255,255,255,0.14); color: #fff; display: grid; place-items: center; margin: 0 auto 14px; font-weight: 700; }
+
+      .kjppt-main-col { display: flex; flex-direction: column; min-width: 0; }
+      .kjppt-topbar { height: 56px; background: #fff; border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; }
+      .topbar-left { display: flex; align-items: center; gap: 12px; }
+      .topbar-title small { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); }
+      .topbar-title strong { font-size: 16.5px; color: var(--ink); font-weight: 750; }
+      .topbar-right { display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--muted); }
+      .btn-coop { border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px 11px; font-size: 12px; font-weight: 650; color: var(--ink); background: #fff; }
+      .user-chip { display: flex; align-items: center; padding: 4px 12px; border-radius: 999px; border: 1.5px solid var(--border); background: #f8fafc; }
+      .user-chip strong { display: block; font-size: 12.5px; color: var(--ink); line-height: 1.15; }
+      .user-chip span { display: block; font-size: 11px; font-weight: 700; }
+      .role-employee { border-color: #38bdf8; background: #f0f9ff; } .role-employee span { color: #0369a1; }
+      .role-admin { border-color: #2dd4bf; background: #f0fdfa; } .role-admin span { color: #0f766e; }
+      .role-bendahara { border-color: #fbbf24; background: #fffbeb; } .role-bendahara span { color: #b45309; }
+      .role-ketua { border-color: #a855f7; background: #faf5ff; } .role-ketua span { color: #7e22ce; }
+
+      .kjppt-body { padding: 16px 24px; display: flex; flex-direction: column; gap: 11px; flex: 1; overflow: hidden; }
+      .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 3px 10px rgba(15,23,42,0.04); }
+      .card-pad { padding: 13px 16px; }
+      .card-head { padding: 11px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+      .card-head strong { font-size: 14.5px; }
+      .card-head small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+      .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+      .badge-info { background: #e0f5f8; color: #0e6b78; }
+      .badge-success { background: var(--green-bg); color: var(--green); }
+      .badge-warning { background: var(--amber-bg); color: var(--amber); }
+      .badge-muted { background: #edf2f7; color: #475569; }
+      .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 650; border: 1px solid transparent; }
+      .btn-teal { background: var(--teal); color: #fff; }
+      .btn-green { background: #15803d; color: #fff; }
+      .btn-outline { background: #fff; color: var(--teal-dark); border-color: #9ad4dd; }
+      .btn-light { background: #fff; color: var(--ink); border-color: var(--border); }
+      .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+      .info-banner { background: #e6f6f8; border: 1px solid #a8dde4; color: #0f4f59; border-radius: 9px; padding: 9px 14px; font-size: 12.5px; line-height: 1.4; }
+      .toast-success { background: #dcfce7; border: 1px solid #86efac; color: #166534; border-radius: 9px; padding: 8px 14px; font-size: 13px; font-weight: 650; opacity: 0; }
+
+      .stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+      .step-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; }
+      .step-card.is-current { border-color: var(--teal); background: #effafb; }
+      .step-num { display: inline-grid; place-items: center; width: 21px; height: 21px; border-radius: 999px; background: #e0f5f8; color: var(--teal-dark); font-size: 11.5px; font-weight: 800; margin-right: 6px; }
+      .step-card.is-current .step-num { background: var(--teal); color: #fff; }
+      .step-card strong { font-size: 13px; }
+      .step-card small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+      .tabs { display: flex; gap: 6px; border-bottom: 2px solid var(--border); }
+      .tab { padding: 8px 15px; font-size: 13.5px; font-weight: 650; color: var(--muted); border-radius: 8px 8px 0 0; display: inline-flex; align-items: center; gap: 7px; }
+      .tab.active { background: #fff; color: var(--teal-dark); border: 1px solid var(--border); border-bottom: 3px solid var(--teal); margin-bottom: -2px; }
+      .dt-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; border-bottom: 1px solid #eef2f6; font-size: 12px; color: var(--muted); }
+      .dt-input { display: inline-block; border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px 10px; background: #fff; color: var(--ink); min-width: 140px; }
+      table { width: 100%; border-collapse: collapse; }
+      th { text-align: left; background: #f6f9fb; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; padding: 9px 12px; border-bottom: 1px solid var(--border); }
+      td { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid #eef2f6; vertical-align: middle; }
+
+      .modal-backdrop { position: absolute; inset: 0 0 100px 0; background: rgba(15,35,42,0.56); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; z-index: 20; }
+      .modal-box { width: 1460px; background: #fff; border-radius: 15px; box-shadow: 0 28px 60px rgba(0,0,0,0.35); overflow: hidden; }
+      .modal-head { padding: 13px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #f9fcfc; }
+      .modal-head h2 { font-size: 19px; font-weight: 750; }
+      .modal-body { padding: 14px 20px; display: flex; flex-direction: column; gap: 10px; }
+      .form-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; }
+      .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+      .input-box { position: relative; height: 38px; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 0 11px; display: flex; align-items: center; font-size: 13.5px; font-weight: 600; background: #fff; overflow: hidden; }
+      .input-box .placeholder { position: absolute; left: 11px; color: #64748b; font-weight: 400; }
+      .typed-text { display: inline-block; white-space: nowrap; clip-path: inset(0 100% 0 0); color: var(--ink); }
+
+      .estimate-panel { border: 2px solid #8bd0da; border-radius: 11px; background: #f4fbfc; padding: 11px 14px; }
+      .estimate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+      .est-card { background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 10px 13px; }
+      .est-card.reimburse { border-color: #86efac; }
+      .est-card h3 { font-size: 13.5px; font-weight: 750; margin-bottom: 4px; }
+      .est-card.reimburse h3 { color: var(--green); }
+      .est-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-top: 1px solid #eef2f6; font-size: 12.5px; }
+      .est-row:first-of-type { border-top: 0; }
+      .est-row small { display: block; font-size: 11px; color: var(--muted); }
+      .est-total { display: flex; justify-content: space-between; align-items: center; border-top: 2px solid var(--border); margin-top: 5px; padding-top: 6px; font-size: 14.5px; font-weight: 800; }
+      .est-card.reimburse .est-total { color: var(--green); }
+      .modal-foot { padding: 11px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; background: #f8fafc; }
+
+      .detail-hero { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; gap: 18px; }
+      .detail-hero h2 { font-size: 21px; font-weight: 800; margin: 3px 0; }
+      .status-box { min-width: 390px; background: #eff8f9; border: 1px solid #cde7e2; border-radius: 11px; padding: 12px 15px; display: flex; flex-direction: column; gap: 6px; }
+      .anchor-nav { display: flex; gap: 16px; font-size: 12.5px; font-weight: 700; color: var(--teal-dark); padding: 2px 4px; }
+      .detail-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
+      .facts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 18px; padding: 13px 16px; }
+      .fact dt { font-size: 11px; color: var(--muted); } .fact dd { font-size: 13.5px; font-weight: 700; margin-top: 1px; }
+      .timeline { padding: 12px 16px; display: flex; flex-direction: column; gap: 11px; }
+      .tl-item { display: flex; gap: 11px; align-items: flex-start; }
+      .tl-dot { width: 11px; height: 11px; border-radius: 999px; margin-top: 4px; flex: 0 0 auto; background: #cbd5e1; }
+      .tl-dot.done { background: #15803d; } .tl-dot.current { background: var(--teal); box-shadow: 0 0 0 4px rgba(14,116,144,0.2); }
+      .metric-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .metric-box { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; }
+      .metric-box small { display: block; font-size: 11.5px; color: var(--muted); }
+      .metric-box strong { display: block; font-size: 18px; font-weight: 800; margin-top: 3px; }
+
+      .intro-wrap { position: absolute; inset: 0 0 100px 0; background: linear-gradient(135deg, #0f3f47 0%, #15535c 55%, #0d2b31 100%); color: #fff; padding: 62px 86px; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+      .intro-brand { display: flex; align-items: center; gap: 20px; }
+      .intro-logo { width: 225px; background: var(--cream); border-radius: 12px; padding: 10px 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.28); }
+      .intro-logo img { width: 100%; height: auto; display: block; }
+      .intro-pill { background: rgba(94,234,212,0.16); border: 1px solid rgba(94,234,212,0.45); color: #99f6e4; padding: 7px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+      .intro-title { font-size: 56px; font-weight: 850; line-height: 1.08; letter-spacing: -0.025em; max-width: 1450px; }
+      .intro-sub { font-size: 20.5px; color: #d5ecef; max-width: 1320px; line-height: 1.45; }
+      .role-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 6px; }
+      .role-card { background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.2); border-radius: 14px; padding: 16px 18px; opacity: 0; }
+      .role-card span { display: inline-block; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; }
+      .role-card strong { display: block; font-size: 18px; margin-bottom: 4px; }
+      .role-card p { font-size: 13.5px; color: #cde4e7; line-height: 1.4; }
+
+      #cursor { position: absolute; left: 0; top: 0; width: 40px; height: 40px; z-index: 70; opacity: 0; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.35)); }
+      #clickRipple { position: absolute; left: 0; top: 0; width: 60px; height: 60px; margin-left: -30px; margin-top: -30px; border-radius: 999px; border: 4px solid var(--teal); background: rgba(14,116,144,0.25); z-index: 65; opacity: 0; transform: scale(0.2); }
+      .caption-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 100px; background: #0d2b31; border-top: 3px solid #22a6b3; color: #fff; padding: 0 42px; display: flex; align-items: center; justify-content: space-between; gap: 22px; z-index: 80; }
+      .role-badge-wrap { position: relative; width: 175px; height: 38px; flex: 0 0 auto; }
+      .role-pill { position: absolute; inset: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 13.5px; font-weight: 800; letter-spacing: 0.04em; opacity: 0; }
+      .rp-intro { background: #22a6b3; color: #052026; } .rp-emp { background: #38bdf8; color: #082f49; } .rp-admin { background: #2dd4bf; color: #042f2e; } .rp-bend { background: #fbbf24; color: #451a03; } .rp-ketua { background: #c084fc; color: #2e1065; }
+      .caption-text-wrap { position: relative; flex: 1; height: 60px; display: flex; align-items: center; }
+      .caption-line { position: absolute; left: 0; right: 0; font-size: 20.5px; font-weight: 650; line-height: 1.3; color: #fff; opacity: 0; }
+      .progress-track { width: 200px; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.2); overflow: hidden; flex: 0 0 auto; }
+      .progress-fill { width: 0%; height: 100%; background: #5eead4; }
+
+      /* Gen-Z / Gen-Alpha Kinetic Caption + Dynamic Camera Layer */
+      #cameraStage { position: absolute; inset: 0; width: 1920px; height: 1080px; transform-origin: 50% 50%; will-change: transform; }
+      .caption-bar { display: none !important; }
+      #genzCapWrap {
+        position: absolute; left: 0; right: 0; margin: 0 auto; bottom: 24px;
+        z-index: 95; display: flex; flex-direction: column; align-items: center; gap: 8px;
+        pointer-events: none; max-width: 1260px; width: max-content;
+      }
+      .genz-pill {
+        display: flex; align-items: center; gap: 14px;
+        background: rgba(15, 23, 42, 0.94);
+        border: 2px solid rgba(56, 189, 248, 0.72);
+        box-shadow: 0 18px 44px rgba(2, 6, 23, 0.48), 0 0 0 1px rgba(255,255,255,0.08) inset;
+        border-radius: 18px; padding: 12px 24px;
+      }
+      .genz-role-tag {
+        font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+        padding: 5px 12px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+        background: #38bdf8; color: #0f172a;
+      }
+      .genz-role-tag.admin { background: #34d399; color: #064e3b; }
+      .genz-role-tag.bendahara { background: #fbbf24; color: #451a03; }
+      .genz-role-tag.ketua { background: #c084fc; color: #2e1065; }
+      .genz-role-tag.mgr { background: #2dd4bf; color: #042f2e; }
+      .genz-words {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+        font-size: 24px; font-weight: 800; line-height: 1.25; color: #f8fafc;
+        letter-spacing: -0.01em;
+      }
+      .genz-w {
+        display: inline-block; padding: 2px 7px; border-radius: 8px;
+        color: #f1f5f9;
+      }
+      .genz-w.hot {
+        background: #fde047; color: #0f172a;
+        box-shadow: 0 4px 14px rgba(253, 224, 71, 0.35);
+      }
+      #gateSticker {
+        position: absolute; right: 36px; bottom: 112px; z-index: 96;
+        background: linear-gradient(135deg, #fef08a 0%, #fde047 100%);
+        color: #0f172a; border: 2px solid #0f172a;
+        border-radius: 14px; padding: 10px 18px;
+        font-size: 16px; font-weight: 800; letter-spacing: 0.01em;
+        box-shadow: 6px 6px 0 #0f172a; opacity: 0; pointer-events: none;
+
+      }
+      #roleFlash {
+        position: absolute; top: 76px; left: 0; right: 0; margin: 0 auto; width: max-content;
+        z-index: 97; background: #0f172a; color: #fde047;
+        border: 2px solid #38bdf8; border-radius: 999px;
+        padding: 8px 22px; font-size: 15px; font-weight: 800; letter-spacing: 0.06em;
+        box-shadow: 0 12px 28px rgba(2, 6, 23, 0.38); opacity: 0; pointer-events: none;
+      }
+
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="127.3" data-width="1920" data-height="1080">
+
+      <!-- S1 (0-4s): INTRO -->
+      <div id="cameraStage">
+      <section id="s1" class="scene">
+        <div class="intro-wrap">
+          <div class="intro-brand">
+            <div class="intro-logo"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
+            <div class="intro-pill">Panduan Interaktif 1:1 UI Aktual · HRIS KJPPT</div>
+          </div>
+          <h1 class="intro-title">Perjalanan Dinas &amp; Klaim Reimburse</h1>
+          <p class="intro-sub">
+            Simulasi lengkap sesuai tampilan aplikasi: <strong>Ajukan Dinas &amp; Estimasi SK &rarr; Management &amp; Detail Dinas (Approval 3 Tahap) &rarr; Settlement &amp; Input Hotel &rarr; Modal Pembayaran Manual Bendahara</strong>.
+          </p>
+          <div class="role-cards">
+            <div class="role-card" id="rc1"><span style="background:#38bdf8;color:#082f49;">1 · KARYAWAN</span><strong>Ajukan &amp; Klaim</strong><p>Buka form, cek estimasi SK, cetak SPPD, lalu isi Settlement &amp; struk.</p></div>
+            <div class="role-card" id="rc2"><span style="background:#2dd4bf;color:#042f2e;">2 · ADMIN HRD</span><strong>Management &amp; Hotel</strong><p>Approval tahap 1, kelola Default Expense SK, dan input aktual hotel kantor.</p></div>
+            <div class="role-card" id="rc3"><span style="background:#fbbf24;color:#451a03;">3 · BENDAHARA</span><strong>Verifikasi &amp; Bayar</strong><p>Approval tahap 2, verifikasi settlement, &amp; catat transfer + bukti bayar.</p></div>
+            <div class="role-card" id="rc4"><span style="background:#c084fc;color:#2e1065;">4 · KETUA</span><strong>Persetujuan Akhir</strong><p>Approval tahap 3 di Detail Dinas untuk mengaktifkan SPPD &amp; klaim.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S2 (4-24s): KARYAWAN — INDEX (REAL LEFT BUTTONS + DATATABLES + AKSI) -> MODAL (CATATAN + ESTIMASI SK + TUJUAN DINAS + ASAL/TUJUAN + SURAT TUGAS) -> ROW MASUK TABEL -->
+      <section id="s2" class="scene">
+        <div class="kjppt-shell">
+          <aside class="kjppt-sidebar">
+            <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
+            <div class="kjppt-sidebar-kicker">HRIS KJPPT</div>
+            <div class="kjppt-nav"><div class="kjppt-nav-item">Dashboard HRD</div><div class="kjppt-nav-item">Panduan</div><div class="kjppt-nav-item">Slip Gaji Saya</div><div class="kjppt-nav-item">Absensi</div><div class="kjppt-nav-item">Cuti &amp; Izin</div><div class="kjppt-nav-item">Lembur</div><div class="kjppt-nav-item active" id="s2NavTrip">Perjalanan Dinas <span class="kjppt-nav-dot"></span></div></div>
+            <div class="kjppt-collapse">&lsaquo;</div>
+          </aside>
+          <div class="kjppt-main-col">
+            <header class="kjppt-topbar">
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Perjalanan Dinas</strong></div></div>
+              <div class="topbar-right"><span>Rabu, 9 Desember 2026</span><div class="user-chip role-employee"><div><strong>Rina Wulandari</strong><span>Karyawan</span></div></div></div>
+            </header>
+            <div class="kjppt-body">
+              <div>
+                <div style="font-size:11px;font-weight:700;color:#0e7490;">EMPLOYEE SELF SERVICE</div>
+                <h2 style="font-size:22px;font-weight:800;">Perjalanan Dinas &amp; Reimburse</h2>
+                <p style="font-size:12.5px;color:#475569;margin-bottom:8px;">Ajukan perjalanan dinas, lihat estimasi biaya sesuai SK, lalu isi klaim/deklarasi reimbursement setelah disetujui.</p>
+                <div style="display:flex;gap:8px;"><span class="btn btn-light">Panduan Dinas &amp; Reimburse</span><span class="btn btn-teal" id="s2BtnAjukan">+ Ajukan perjalanan</span></div>
+              </div>
+              <div class="stepper">
+                <div class="step-card is-current"><span class="step-num">1</span><strong>Ajukan Dinas</strong><small>Isi jadwal &amp; lihat estimasi reimburse SK.</small></div>
+                <div class="step-card"><span class="step-num">2</span><strong>Persetujuan</strong><small>Admin, Bendahara, lalu Ketua memutus dinas.</small></div>
+                <div class="step-card"><span class="step-num">3</span><strong>Klaim / Deklarasi</strong><small>Isi biaya riil &amp; struk di tab Klaim Reimburse.</small></div>
+                <div class="step-card"><span class="step-num">4</span><strong>Verifikasi &amp; Bayar</strong><small>Admin input hotel, Bendahara verifikasi &amp; bayar manual.</small></div>
+              </div>
+              <div class="toast-success" id="s2Toast">✓ Perjalanan dinas BT-20261209-001 berhasil dikirim untuk approval.</div>
+              <div class="tabs"><div class="tab active">Semua Perjalanan Dinas <span class="badge badge-muted">2</span></div><div class="tab">Klaim Reimburse Dinas</div></div>
+              <div class="card">
+                <div class="card-head"><div><strong>Riwayat perjalanan dinas</strong><small>Buka detail dinas atau ajukan klaim/deklarasi biaya setelah dinas disetujui.</small></div><span class="badge badge-muted">2 pengajuan</span></div>
+                <div class="dt-bar"><div>Tampilkan <span class="dt-input" style="min-width:44px;">25</span></div><div>Cari: <span class="dt-input"></span></div></div>
+                <table>
+                  <thead><tr><th>Nomor</th><th>Nama perjalanan</th><th>Periode</th><th>Tujuan</th><th>Status</th><th>Klaim / Deklarasi</th><th>Aksi</th></tr></thead>
+                  <tbody>
+                    <tr id="s2NewRow" style="background:#effafb;opacity:0;">
+                      <td><strong>BT-20261209-001</strong></td>
+                      <td><strong>Audit Cabang Dumai</strong></td>
+                      <td>10 Des – 12 Des 2026</td>
+                      <td>Dumai</td>
+                      <td><span class="badge badge-info">Menunggu Persetujuan</span></td>
+                      <td><span class="badge badge-muted">Belum diisi</span></td>
+                      <td><span class="btn btn-sm btn-outline">Detail dinas</span> <span class="btn btn-sm btn-light">Batalkan</span> <span class="btn btn-sm btn-light">SPPD</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>TRIP-20261102-018</strong></td>
+                      <td>Kunjungan Operasional Dumai</td>
+                      <td>02 Nov – 03 Nov 2026</td>
+                      <td>Dumai</td>
+                      <td><span class="badge badge-success">Selesai</span></td>
+                      <td><span class="badge badge-success">Terverifikasi</span><div style="font-size:11px;color:#475569;">Hak terima: Rp 475.000</div></td>
+                      <td><span class="btn btn-sm btn-outline">Detail dinas</span> <span class="btn btn-sm btn-outline">Lihat Klaim</span> <span class="btn btn-sm btn-outline" id="s9BtnCetak">Cetak Settlement</span> <span class="btn btn-sm btn-light">SPPD</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REAL BUSINESS TRIP CREATE MODAL -->
+        <div class="modal-backdrop" id="s2ModalBackdrop" data-layout-allow-overlap data-layout-allow-occlusion>
+          <div class="modal-box" id="s2ModalBox" data-layout-allow-overlap data-layout-allow-occlusion>
+            <div class="modal-head"><h2>Ajukan perjalanan dinas</h2><span class="badge badge-info">Form Pengajuan &amp; Estimasi SK</span></div>
+            <div class="modal-body" id="s2ModalBody">
+              <div class="info-banner"><strong>Catatan:</strong> sistem mencatat pengajuan, itinerary, approval, dokumen, dan klaim/deklarasi. Pemesanan hotel atau tiket kantor tetap mengikuti kebijakan kantor dan nilainya diinput oleh Admin.</div>
+              <div class="form-row">
+                <div class="field"><label>Nama perjalanan *</label><div class="input-box" id="fNameBox"><span class="placeholder" id="fNamePh">Contoh: Kunjungan koordinasi proyek PKU</span><span class="typed-text" id="fNameVal">Audit Cabang Dumai</span></div></div>
+                <div class="field"><label>Tanggal mulai *</label><div class="input-box" id="fStartBox"><span class="placeholder" id="fStartPh">mm/dd/yyyy</span><span class="typed-text" id="fStartVal">10 Des 2026</span></div></div>
+                <div class="field"><label>Tanggal selesai *</label><div class="input-box" id="fEndBox"><span class="placeholder" id="fEndPh">mm/dd/yyyy</span><span class="typed-text" id="fEndVal">12 Des 2026</span></div></div>
+              </div>
+              <div class="estimate-panel">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div><strong style="font-size:14.5px;color:#135058;">Estimasi Biaya &amp; Reimbursement (Sesuai SK)</strong><div style="font-size:11.5px;color:#475569;">Kategori: Karyawan · Simulasi awal 1 hari (isi tanggal mulai &amp; selesai untuk menyesuaikan).</div></div>
+                  <div style="position:relative;width:155px;height:28px;">
+                    <span class="badge badge-muted" id="durBefore" style="position:absolute;right:0;top:0;font-size:12.5px;padding:4px 11px;">1 hari / 0 malam</span>
+                    <span class="badge badge-info" id="durAfter" style="position:absolute;right:0;top:0;font-size:12.5px;padding:4px 11px;opacity:0;">3 hari / 2 malam</span>
+                  </div>
+                </div>
+                <div class="estimate-grid">
+                  <div class="est-card reimburse" id="estReimbCard">
+                    <h3>Estimasi Diterima Karyawan (Reimburse)</h3>
+                    <div class="est-row"><div><strong>Daily allowance</strong><div style="position:relative;height:14px;"><small id="daSubBefore" style="position:absolute;left:0;top:0;white-space:nowrap;">1 hari × Rp 100.000</small><small id="daSubAfter" style="position:absolute;left:0;top:0;white-space:nowrap;opacity:0;">3 hari × Rp 100.000</small></div></div><div style="position:relative;width:105px;height:18px;text-align:right;"><strong id="daBefore" style="position:absolute;right:0;">Rp 100.000</strong><strong id="daAfter" style="position:absolute;right:0;opacity:0;color:#166534;">Rp 300.000</strong></div></div>
+                    <div class="est-row"><div><strong>Laundry</strong><small>1 klaim × Rp 25.000</small></div><strong>Rp 25.000</strong></div>
+                    <div class="est-row"><div><strong>Transport</strong><small>PP / perjalanan × Rp 250.000</small></div><strong>Rp 250.000</strong></div>
+                    <div class="est-total"><span>Subtotal Estimasi Reimburse</span><div style="position:relative;width:120px;height:22px;text-align:right;"><span id="totBefore" style="position:absolute;right:0;">Rp 375.000</span><span id="totAfter" style="position:absolute;right:0;opacity:0;">Rp 575.000</span></div></div>
+                  </div>
+                  <div class="est-card">
+                    <h3 style="color:#475569;">Dipesan &amp; Diinput Admin (Bukan Reimburse)</h3>
+                    <div class="est-row"><div><strong>Hotel Karyawan</strong><div style="position:relative;height:14px;"><small id="hotSubBefore" style="position:absolute;left:0;top:0;white-space:nowrap;">0 malam × Rp 650.000</small><small id="hotSubAfter" style="position:absolute;left:0;top:0;white-space:nowrap;opacity:0;">2 malam × Rp 650.000</small></div></div><div style="position:relative;width:115px;height:18px;text-align:right;"><strong id="hotBefore" style="position:absolute;right:0;">Rp 0</strong><strong id="hotAfter" style="position:absolute;right:0;opacity:0;">Rp 1.300.000</strong></div></div>
+                    <div class="est-total" style="color:#475569;"><span>Pagu Estimasi Kantor</span><div style="position:relative;width:125px;height:22px;text-align:right;"><span id="hotTotBefore" style="position:absolute;right:0;">Rp 0</span><span id="hotTotAfter" style="position:absolute;right:0;opacity:0;">Rp 1.300.000</span></div></div>
+                    <div style="font-size:11px;color:#475569;margin-top:4px;">Hotel dipesankan oleh kantor dan nilai aktualnya diinput oleh Admin.</div>
+                  </div>
+                </div>
+              </div>
+              <div class="field"><label>Tujuan dinas *</label><div class="input-box" id="fPurpBox"><span class="placeholder" id="fPurpPh">Tuliskan tugas atau tujuan perjalanan secara singkat.</span><span class="typed-text" id="fPurpVal">Koordinasi proyek dan evaluasi operasional cabang Dumai</span></div></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+                <div class="field"><label>Asal utama</label><div class="input-box"><span class="typed-text" id="fOrigVal">Pekanbaru</span></div></div>
+                <div class="field"><label>Lokasi tujuan utama *</label><div class="input-box" id="fDestBox"><span class="placeholder" id="fDestPh">Contoh: Dumai</span><span class="typed-text" id="fDestVal">Dumai</span></div></div>
+                <div class="field"><label>Dokumen surat tugas (PDF/JPG)</label><div class="input-box"><span class="badge badge-success" id="fDocBadge" style="opacity:0;">✓ surat-tugas-dmi.pdf</span></div></div>
+              </div>
+            </div>
+            <div class="modal-foot"><span class="btn btn-light">Batal</span><span class="btn btn-teal" id="s2BtnSubmit">Kirim untuk approval</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S3 (24-33s): ADMIN HRD — MANAGEMENT DINAS & SETTLEMENT + DEFAULT EXPENSE SK -->
+      <section id="s3" class="scene">
+        <div class="kjppt-shell">
+          <aside class="kjppt-sidebar">
+            <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
+            <div class="kjppt-sidebar-kicker">HRIS KJPPT</div>
+            <div class="kjppt-nav"><div class="kjppt-nav-item">Dashboard HRD</div><div class="kjppt-nav-item">Karyawan</div><div class="kjppt-nav-item active" id="s3NavManage">Management Dinas <span class="kjppt-nav-dot"></span></div><div class="kjppt-nav-item">Role &amp; Akses</div></div>
+            <div class="kjppt-collapse">&lsaquo;</div>
+          </aside>
+          <div class="kjppt-main-col">
+            <header class="kjppt-topbar">
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Management Perjalanan Dinas</strong></div></div>
+              <div class="topbar-right"><span class="btn-coop">&harr; Kelola Koperasi</span><div class="user-chip role-admin"><div><strong>Admin HRD</strong><span>Admin</span></div></div></div>
+            </header>
+            <div class="kjppt-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div><div style="font-size:11px;font-weight:700;color:#0e7490;">HRD / PERJALANAN DINAS</div><h2 style="font-size:21px;font-weight:800;">Management Dinas &amp; Settlement</h2></div>
+                <div style="display:flex;gap:8px;"><span class="btn btn-sm btn-light">Panduan Dinas &amp; Reimburse</span><span class="btn btn-sm btn-teal">Pembayaran Reimbursement</span></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><div><strong>Daftar perjalanan dinas</strong><small>Filter, pencarian, dan aksi massal tetap berada dalam konteks tabel.</small></div><span class="badge badge-muted">2 data</span></div>
+                <div class="dt-bar"><div style="display:flex;gap:8px;"><span>Status perjalanan: <strong style="color:#1e293b;">Semua</strong></span><span>Status settlement: <strong style="color:#1e293b;">Semua</strong></span><span class="btn btn-sm btn-outline">Muat ulang</span><span class="btn btn-sm btn-light">Reset filter</span></div><div>Cari: <span class="dt-input"></span></div></div>
+                <table>
+                  <thead><tr><th>Karyawan</th><th>Perjalanan</th><th>Periode</th><th>Status</th><th>Settlement</th><th>Aksi</th></tr></thead>
+                  <tbody>
+                    <tr style="background:#effafb;">
+                      <td><strong>Rina Wulandari</strong><div style="font-size:11px;color:#475569;">BT-20261209-001</div></td>
+                      <td>Audit Cabang Dumai</td>
+                      <td>10–12 Des 2026</td>
+                      <td><span class="badge badge-info">Menunggu Persetujuan</span><div style="font-size:11px;color:#475569;">Tahap 1 · Admin</div></td>
+                      <td><span class="badge badge-muted">Belum ada</span></td>
+                      <td><span class="btn btn-sm btn-outline" id="s3BtnDetail">Detail dinas</span> <span class="btn btn-sm btn-green" id="s3BtnApprove">Setujui</span> <span class="btn btn-sm btn-light">Kembalikan</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Ahmad Fauzi</strong><div style="font-size:11px;color:#475569;">BT-20261120-014</div></td>
+                      <td>Kunjungan Mitra Duri</td>
+                      <td>20–21 Nov 2026</td>
+                      <td><span class="badge badge-success">Selesai</span></td>
+                      <td><span class="badge badge-success">Terverifikasi</span></td>
+                      <td><span class="btn btn-sm btn-outline">Detail dinas</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div style="padding:8px 16px;background:#f8fafc;font-size:12px;color:#475569;display:flex;align-items:center;gap:8px;"><strong>Aksi massal:</strong><span class="dt-input" style="min-width:110px;">Pilih aksi</span><span class="btn btn-sm btn-teal">Proses pilihan</span></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><div><strong>Default Expense &amp; Batas Reimbursement (SK Aktif)</strong><small>Tarif bawaan sistem dikelola aktif/nonaktif; tarif kustom dapat ditambah.</small></div><span class="btn btn-sm btn-teal">+ Tambah default kustom</span></div>
+                <table>
+                  <thead><tr><th>Kode</th><th>Kategori</th><th>Nominal</th><th>Satuan</th><th>Pemesanan</th><th>Status</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>daily_allowance</strong></td><td>allowance</td><td>Rp 100.000</td><td>day</td><td>self_reimburse</td><td><span class="badge badge-success">Aktif</span></td></tr>
+                    <tr><td><strong>hotel_employee</strong></td><td>hotel</td><td>Rp 650.000</td><td>night</td><td>office</td><td><span class="badge badge-success">Aktif</span></td></tr>
+                    <tr><td><strong>transport</strong> &amp; <strong>laundry</strong></td><td>transport / laundry</td><td>Rp 250.000 / Rp 25.000</td><td>trip / claim</td><td>self_reimburse</td><td><span class="badge badge-success">Aktif</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S4 (33-43s): DETAIL PERJALANAN DINAS (6 ANCHOR TABS, KARYAWAN, APPROVAL BENDAHARA TAHAP 2, KOMENTAR) -->
+      <section id="s4" class="scene">
+        <div class="kjppt-shell">
+          <aside class="kjppt-sidebar">
+            <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
+            <div class="kjppt-sidebar-kicker">HRIS KJPPT</div>
+            <div class="kjppt-nav"><div class="kjppt-nav-item">Dashboard HRD</div><div class="kjppt-nav-item active">Management Dinas <span class="kjppt-nav-dot"></span></div><div class="kjppt-nav-item">Pembayaran Reimbursement</div></div>
+            <div class="kjppt-collapse">&lsaquo;</div>
+          </aside>
+          <div class="kjppt-main-col">
+            <header class="kjppt-topbar">
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Detail Perjalanan Dinas</strong></div></div>
+              <div class="topbar-right"><div class="user-chip role-bendahara"><div><strong>Siti Rahma</strong><span>Bendahara (Tahap 2/3)</span></div></div></div>
+            </header>
+            <div class="kjppt-body">
+              <div class="detail-hero">
+                <div><div style="font-size:12px;font-weight:700;color:#0e7490;">&larr; Kembali ke management dinas</div><h2>Audit Cabang Dumai</h2><div style="font-size:12.5px;color:#475569;">BT-20261209-001 · 10 Des 2026 sampai 12 Des 2026</div></div>
+                <div class="status-box"><span style="font-size:10.5px;font-weight:800;color:#475569;">STATUS SAAT INI</span><div><span class="badge badge-info">Menunggu Persetujuan · Tahap 2/3 (Bendahara)</span></div><div style="display:flex;gap:7px;margin-top:2px;"><span class="btn btn-sm btn-green" id="s4BtnApprove">✓ Setujui (Tahap 2)</span><span class="btn btn-sm btn-light">Kembalikan</span><span class="btn btn-sm btn-light">Panduan</span></div></div>
+              </div>
+              <div class="anchor-nav"><span>Ringkasan</span><span>Rute perjalanan</span><span>Approval</span><span>Dokumen</span><span>Komentar</span><span>Audit</span></div>
+              <div class="detail-grid">
+                <div class="card">
+                  <div class="card-head"><div><strong>Ringkasan dinas</strong><small>Informasi utama dasar pemeriksaan.</small></div><span class="badge badge-info">Tahap 2/3</span></div>
+                  <dl class="facts-grid">
+                    <div class="fact"><dt>Asal &rarr; Tujuan</dt><dd>Pekanbaru &rarr; Dumai</dd></div>
+                    <div class="fact"><dt>Rencana hotel</dt><dd>Dipesankan oleh Admin (2 malam)</dd></div>
+                    <div class="fact"><dt>Karyawan</dt><dd>Rina Wulandari (NPK-1042)</dd></div>
+                    <div class="fact"><dt>Dokumen</dt><dd>✓ surat-tugas-dmi.pdf</dd></div>
+                  </dl>
+                </div>
+                <div class="card">
+                  <div class="card-head"><div><strong>Riwayat approval &amp; Comment history</strong></div></div>
+                  <div class="timeline">
+                    <div class="tl-item"><div class="tl-dot done"></div><div><strong>1. Pemeriksaan Admin</strong><small>Admin HRD · Disetujui sesuai SK</small></div></div>
+                    <div class="tl-item"><div class="tl-dot current" id="s4Dot2"></div><div><strong>2. Pemeriksaan Bendahara</strong><small>Menunggu keputusan Bendahara</small></div></div>
+                    <div class="tl-item"><div class="tl-dot"></div><div><strong>3. Persetujuan Ketua</strong><small>Menunggu tahap 2 selesai</small></div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="toast-success" id="s4Toast">✓ Tahap 2/3 disetujui Bendahara · Diteruskan ke Ketua untuk persetujuan akhir.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S5 (43-51s): KETUA — PERSETUJUAN AKHIR TAHAP 3/3 DI DETAIL DINAS -->
+      <section id="s5" class="scene">
+        <div class="kjppt-shell">
+          <aside class="kjppt-sidebar">
+            <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
+            <div class="kjppt-sidebar-kicker">HRIS KJPPT</div>
+            <div class="kjppt-nav"><div class="kjppt-nav-item">Dashboard HRD</div><div class="kjppt-nav-item active">Management Dinas <span class="kjppt-nav-dot"></span></div></div>
+            <div class="kjppt-collapse">&lsaquo;</div>
+          </aside>
+          <div class="kjppt-main-col">
+            <header class="kjppt-topbar">
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Detail Perjalanan Dinas</strong></div></div>
+              <div class="topbar-right"><div class="user-chip role-ketua"><div><strong>Budi Hartono</strong><span>Ketua (Tahap 3/3)</span></div></div></div>
+            </header>
+            <div class="kjppt-body">
+              <div class="detail-hero">
+                <div><div style="font-size:12px;font-weight:700;color:#0e7490;">&larr; Kembali ke management dinas</div><h2>Audit Cabang Dumai</h2><div style="font-size:12.5px;color:#475569;">BT-20261209-001 · Persetujuan Akhir Tahap 3/3</div></div>
+                <div class="status-box" id="s5StatusBox"><span style="font-size:10.5px;font-weight:800;color:#475569;">STATUS SAAT INI</span><div style="position:relative;height:24px;"><span class="badge badge-warning" id="s5StatBefore" style="position:absolute;left:0;top:0;">Menunggu Persetujuan Ketua (3/3)</span><span class="badge badge-success" id="s5StatAfter" style="position:absolute;left:0;top:0;opacity:0;">Disetujui (Tahap 3/3 Selesai)</span></div><div style="display:flex;gap:7px;margin-top:2px;"><span class="btn btn-sm btn-green" id="s5BtnApprove">✓ Setujui (Tahap 3)</span><span class="btn btn-sm btn-outline">Lihat settlement</span><span class="btn btn-sm btn-light" id="s5BtnCetakSppd">Cetak SPPD</span></div></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><div><strong>Riwayat approval lengkap</strong></div><div style="position:relative;width:130px;height:24px;"><span class="badge badge-warning" id="s5CardBefore" style="position:absolute;right:0;top:0;">Tahap 3/3</span><span class="badge badge-success" id="s5CardAfter" style="position:absolute;right:0;top:0;opacity:0;">Disetujui</span></div></div>
+                <div class="timeline">
+                  <div class="tl-item"><div class="tl-dot done"></div><div><strong>1. Pemeriksaan Admin</strong><small>Admin HRD · Disetujui — Surat tugas lengkap.</small></div></div>
+                  <div class="tl-item"><div class="tl-dot done"></div><div><strong>2. Pemeriksaan Bendahara</strong><small>Siti Rahma · Disetujui — Sesuai SK.</small></div></div>
+                  <div class="tl-item"><div class="tl-dot current" id="s5Dot3"></div><div><strong>3. Persetujuan Ketua</strong><div style="position:relative;height:16px;"><small id="s5TlBefore" style="position:absolute;left:0;top:0;white-space:nowrap;">Menunggu keputusan akhir Ketua.</small><small id="s5TlAfter" style="position:absolute;left:0;top:0;white-space:nowrap;opacity:0;color:#166534;">Budi Hartono · Disetujui — SPPD aktif &amp; tombol Isi Klaim terbuka.</small></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S6 (51-61s): KARYAWAN — HALAMAN PENUH SETTLEMENT PERJALANAN DINAS (BUKAN MODAL!) -->
+      <section id="s6" class="scene">
+        <div class="kjppt-shell">
+          <aside class="kjppt-sidebar">
+            <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
+            <div class="kjppt-sidebar-kicker">HRIS KJPPT</div>
+            <div class="kjppt-nav"><div class="kjppt-nav-item">Dashboard HRD</div><div class="kjppt-nav-item">Panduan</div><div class="kjppt-nav-item active">Perjalanan Dinas <span class="kjppt-nav-dot"></span></div></div>
+            <div class="kjppt-collapse">&lsaquo;</div>
+          </aside>
+          <div class="kjppt-main-col">
+            <header class="kjppt-topbar">
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Settlement Perjalanan Dinas</strong></div></div>
+              <div class="topbar-right"><div class="user-chip role-employee"><div><strong>Rina Wulandari</strong><span>Karyawan · Isi Klaim</span></div></div></div>
+            </header>
+            <div class="kjppt-body">
+              <div class="detail-hero" style="padding:12px 18px;">
+                <div><div style="font-size:12px;font-weight:700;color:#0e7490;">&larr; Kembali ke detail dinas · BT-20261209-001</div><h2>Expense summary (Klaim / Deklarasi)</h2></div>
+                <div style="display:flex;gap:8px;align-items:center;"><span class="btn btn-sm btn-light">Panduan</span><span class="btn btn-sm btn-teal" id="s6BtnSubmit">Kirim klaim untuk verifikasi</span></div>
+              </div>
+              <div class="metric-3">
+                <div class="metric-box"><small>Total klaim karyawan</small><strong>Rp 575.000</strong></div>
+                <div class="metric-box"><small>Uang muka</small><strong>Rp 0</strong></div>
+                <div class="metric-box" style="border-color:#86efac;background:#f0fdf4;"><small style="color:#166534;">Dibayar ke karyawan (Reimburse)</small><strong style="color:#166534;">Rp 575.000</strong></div>
+              </div>
+              <div class="detail-grid" style="grid-template-columns:1.6fr 1fr;">
+                <div class="card">
+                  <div class="card-head"><div><strong>Daftar biaya aktual</strong><small>Input nominal riil &amp; unggah bukti struk (PDF/JPG/PNG).</small></div><span class="badge badge-info">3 item reimburse</span></div>
+                  <table>
+                    <thead><tr><th>Biaya</th><th>Qty</th><th>Nominal Riil</th><th>Lampiran Bukti</th></tr></thead>
+                    <tbody>
+                      <tr><td><strong>Uang Transport PP</strong></td><td>1</td><td><div class="input-box" style="height:32px;font-size:12.5px;"><span class="typed-text" id="cVal1">Rp 250.000</span></div></td><td><span class="badge badge-success" id="cFile1" style="opacity:0;">✓ tiket-dmi-pp.pdf</span></td></tr>
+                      <tr><td><strong>Daily Allowance</strong></td><td>3 hari</td><td><div class="input-box" style="height:32px;font-size:12.5px;"><span class="typed-text" id="cVal2">Rp 300.000</span></div></td><td><span class="badge badge-muted">Sesuai SK</span></td></tr>
+                      <tr><td><strong>Uang Laundry</strong></td><td>1</td><td><div class="input-box" style="height:32px;font-size:12.5px;"><span class="typed-text" id="cVal3">Rp 25.000</span></div></td><td><span class="badge badge-success" id="cFile3" style="opacity:0;">✓ struk-laundry.jpg</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="card">
+                  <div class="card-head"><div><strong>Acuan biaya (SK) &amp; Attachment</strong></div></div>
+                  <div class="card-pad" style="font-size:12.5px;display:flex;flex-direction:column;gap:7px;">
+                    <div style="display:flex;justify-content:space-between;"><span>Daily allowance (self_reimburse)</span><strong>Rp 100.000</strong></div>
+                    <div style="display:flex;justify-content:space-between;"><span>Transport (self_reimburse)</span><strong>Rp 250.000</strong></div>
+                    <div style="display:flex;justify-content:space-between;"><span>Laundry (self_reimburse)</span><strong>Rp 25.000</strong></div>
+                    <div style="display:flex;justify-content:space-between;color:#475569;"><span>Hotel Karyawan (office · Admin)</span><strong>Rp 650.000/mlm</strong></div>
+                  </div>
+                </div>
+              </div>
+              <div class="toast-success" id="s6Toast">✓ Klaim / Deklarasi biaya (Rp 575.000) berhasil dikirim untuk verifikasi Admin &amp; Bendahara.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S7 (61-71s): ADMIN & BENDAHARA — HALAMAN SETTLEMENT (INPUT HOTEL KANTOR + VERIFIKASI) -->
+      <section id="s7" class="scene">
+        <div class="kjppt-shell">
+          <aside class="kjppt-sidebar">
+            <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
+            <div class="kjppt-sidebar-kicker">HRIS KJPPT</div>
+            <div class="kjppt-nav"><div class="kjppt-nav-item">Management Dinas</div><div class="kjppt-nav-item active">Settlement Dinas <span class="kjppt-nav-dot"></span></div><div class="kjppt-nav-item">Pembayaran Reimbursement</div></div>
+            <div class="kjppt-collapse">&lsaquo;</div>
+          </aside>
+          <div class="kjppt-main-col">
+            <header class="kjppt-topbar">
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Settlement Perjalanan Dinas (Management)</strong></div></div>
+              <div class="topbar-right"><div class="user-chip role-admin"><div><strong>Admin &amp; Bendahara</strong><span>Input Hotel &amp; Verifikasi</span></div></div></div>
+            </header>
+            <div class="kjppt-body">
+              <div class="metric-3">
+                <div class="metric-box"><small>Total expense (termasuk hotel kantor)</small><strong>Rp 1.855.000</strong></div>
+                <div class="metric-box"><small>Hotel kantor (input Admin)</small><strong>Rp 1.280.000</strong></div>
+                <div class="metric-box" style="border-color:#86efac;background:#f0fdf4;"><small style="color:#166534;">Dibayar ke karyawan (Reimburse)</small><strong style="color:#166534;">Rp 575.000</strong></div>
+              </div>
+              <div class="card">
+                <div class="card-head">
+                  <div><strong>Input Nilai Aktual Hotel (Office) &amp; Verifikasi Settlement</strong><small>Hotel dipesankan kantor tidak mengurangi hak terima karyawan (Rp 575.000).</small></div>
+                  <div style="display:flex;gap:8px;"><span class="btn btn-sm btn-green" id="s7BtnVerify">✓ Verifikasi Settlement</span><span class="btn btn-sm btn-light">Kembalikan untuk Perbaikan</span></div>
+                </div>
+                <div class="card-pad" style="display:grid;grid-template-columns:1.2fr 1fr;gap:14px;">
+                  <div class="field"><label>4. Hotel Karyawan (2 malam, Pagu Rp 1.300.000 · booking: office)</label><div class="input-box"><span class="typed-text" id="s7HotelVal">Rp 1.280.000 (2 mlm × Rp 640.000 · Inv #HTL-DMI-88)</span></div></div>
+                  <div class="info-banner" style="display:flex;align-items:center;">Status Settlement: <strong id="s7VerifText" style="margin-left:6px;color:#166534;">Terverifikasi · Siap Pembayaran Manual</strong></div>
+                </div>
+              </div>
+              <div class="toast-success" id="s7Toast">✓ Hotel aktual Rp 1.280.000 tersimpan &amp; Settlement Terverifikasi! Lanjut ke menu Pembayaran Reimbursement.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S8 (71-83s): BENDAHARA — HALAMAN PEMBAYARAN REIMBURSEMENT DINAS + MODAL CATAT PEMBAYARAN -->
+      <section id="s8" class="scene">
+        <div class="kjppt-shell">
+          <aside class="kjppt-sidebar">
+            <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
+            <div class="kjppt-sidebar-kicker">HRIS KJPPT</div>
+            <div class="kjppt-nav"><div class="kjppt-nav-item">Management Dinas</div><div class="kjppt-nav-item active" id="s8NavReimburse">Pembayaran Reimbursement <span class="kjppt-nav-dot"></span></div></div>
+            <div class="kjppt-collapse">&lsaquo;</div>
+          </aside>
+          <div class="kjppt-main-col">
+            <header class="kjppt-topbar">
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Pembayaran Reimbursement Dinas</strong></div></div>
+              <div class="topbar-right"><div class="user-chip role-bendahara"><div><strong>Siti Rahma</strong><span>Bendahara</span></div></div></div>
+            </header>
+            <div class="kjppt-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div><div style="font-size:11px;font-weight:700;color:#0e7490;">HRD / PERJALANAN DINAS</div><h2 style="font-size:21px;font-weight:800;">Pembayaran Reimbursement Dinas</h2><p style="font-size:12.5px;color:#475569;">Dibayarkan terpisah dari slip payroll setelah settlement terverifikasi.</p></div>
+                <div style="display:flex;gap:8px;"><span class="btn btn-sm btn-light">Panduan Dinas &amp; Reimburse</span><span class="btn btn-sm btn-outline">&larr; Management Dinas</span></div>
+              </div>
+              <div class="toast-success" id="s8Toast">✓ Pembayaran manual Rp 575.000 (Ref: TRF-BCA-20261215-042) &amp; bukti transfer tersimpan.</div>
+              <div class="card">
+                <div class="card-head"><div><strong>Daftar Reimbursement Terverifikasi</strong><small>Hanya Admin HRD dan Bendahara yang dapat mencatat pembayaran manual.</small></div><span class="badge badge-muted">1 data</span></div>
+                <table>
+                  <thead><tr><th>Perjalanan</th><th>Karyawan</th><th>Reimbursement</th><th>Status Bayar</th><th>Tanggal &amp; Referensi</th><th>Bukti</th><th>Aksi</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>BT-20261209-001</strong><div style="font-size:11px;color:#475569;">Audit Cabang Dumai</div></td>
+                      <td><strong>Rina Wulandari</strong><div style="font-size:11px;color:#475569;">NPK-1042</div></td>
+                      <td><strong>Rp 575.000</strong></td>
+                      <td><div style="position:relative;height:22px;"><span class="badge badge-warning" id="s8StatUnpaid" style="position:absolute;left:0;top:0;">Belum dibayar</span><span class="badge badge-success" id="s8StatPaid" style="position:absolute;left:0;top:0;opacity:0;">Sudah dibayar</span></div></td>
+                      <td><div style="position:relative;height:18px;"><span id="s8RefBefore" style="position:absolute;left:0;">Menunggu pencatatan</span><strong id="s8RefAfter" style="position:absolute;left:0;opacity:0;">15 Des 2026 · TRF-BCA-20261215-042</strong></div></td>
+                      <td><span class="badge badge-success" id="s8ProofBadge" style="opacity:0;">✓ bukti-trf.pdf</span></td>
+                      <td><span class="btn btn-sm btn-teal" id="s8BtnPay">Catat pembayaran</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REAL PAYMENT MODAL -->
+        <div class="modal-backdrop" id="s8PayModal" data-layout-allow-overlap data-layout-allow-occlusion>
+          <div class="modal-box" style="width:760px;" data-layout-allow-overlap data-layout-allow-occlusion>
+            <div class="modal-head"><h2>Catat Pembayaran Reimbursement Dinas</h2><span class="badge badge-info">BT-20261209-001</span></div>
+            <div class="modal-body">
+              <div class="field"><label>Nominal dibayar (Rp) — otomatis mengikuti settlement terverifikasi</label><div class="input-box" style="background:#f1f5f9;">575000.00</div></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div class="field"><label>Tanggal pembayaran aktual</label><div class="input-box"><span class="typed-text" id="pDateVal">15 Des 2026</span></div></div>
+                <div class="field"><label>Referensi transaksi</label><div class="input-box"><span class="typed-text" id="pRefVal">TRF-BCA-20261215-042</span></div></div>
+              </div>
+              <div class="field"><label>Bukti pembayaran (PDF / JPG / PNG · maks 10 MB)</label><div class="input-box"><span class="badge badge-success" id="pProofFile" style="opacity:0;">✓ bukti-transfer-042.pdf</span></div></div>
+            </div>
+            <div class="modal-foot"><span class="btn btn-light">Batal</span><span class="btn btn-teal" id="s8BtnSavePay">Simpan pembayaran</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S9 (83-92s): KARYAWAN — TAB KLAIM REIMBURSE DINAS LUNAS -->
+      <section id="s9" class="scene">
+        <div class="kjppt-shell">
+          <aside class="kjppt-sidebar">
+            <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
+            <div class="kjppt-sidebar-kicker">HRIS KJPPT</div>
+            <div class="kjppt-nav"><div class="kjppt-nav-item">Dashboard HRD</div><div class="kjppt-nav-item active">Perjalanan Dinas <span class="kjppt-nav-dot"></span></div><div class="kjppt-nav-item">Panduan</div></div>
+            <div class="kjppt-collapse">&lsaquo;</div>
+          </aside>
+          <div class="kjppt-main-col">
+            <header class="kjppt-topbar">
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Perjalanan Dinas &amp; Reimburse</strong></div></div>
+              <div class="topbar-right"><div class="user-chip role-employee"><div><strong>Rina Wulandari</strong><span>Karyawan</span></div></div></div>
+            </header>
+            <div class="kjppt-body">
+              <div class="tabs"><div class="tab">Semua Perjalanan Dinas <span class="badge badge-muted">2</span></div><div class="tab active">Klaim Reimburse Dinas <span class="badge badge-success">Lunas</span></div></div>
+              <div class="info-banner"><strong>Cara Klaim Reimburse (Deklarasi Dinas):</strong> Reimbursement dibayarkan manual oleh Bendahara terpisah dari slip payroll. Biaya hotel kantor diinput Admin dan tidak mengurangi hak terima Anda.</div>
+              <div class="card" id="s9FinalCard" style="border:2px solid #86efac;">
+                <div class="card-head" style="background:#f0fdf4;">
+                  <div><strong style="color:#166534;font-size:16px;">✓ Daftar Klaim Reimburse Dinas — Terverifikasi &amp; Sudah Dibayar</strong><small>Transport PP + Daily Allowance + Laundry (Rp 575.000) lunas; Hotel kantor dicatat terpisah.</small></div>
+                  <span class="btn btn-sm btn-light">Lihat Panduan</span>
+                </div>
+                <table>
+                  <thead><tr><th>Nomor &amp; Tujuan</th><th>Periode</th><th>Status Klaim</th><th>Hak Terima (Reimburse)</th><th>Pembayaran Manual</th><th>Aksi Klaim</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>BT-20261209-001</strong><div style="font-size:11.5px;color:#475569;">Audit Cabang Dumai · Dumai</div></td>
+                      <td>10–12 Des 2026</td>
+                      <td><span class="badge badge-success">Terverifikasi</span></td>
+                      <td><strong style="font-size:15px;color:#166534;">Rp 575.000</strong></td>
+                      <td><span class="badge badge-success">Sudah dibayar</span><div style="font-size:11px;color:#475569;">15 Des 2026</div></td>
+                      <td><span class="btn btn-sm btn-outline">Lihat Klaim / Deklarasi</span> <span class="btn btn-sm btn-outline" id="s9BtnCetak">Cetak Settlement</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="clickRipple"></div>
+      <svg id="cursor" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M6 3L29 17.5L18.2 19.6L13.5 30L6 3Z" fill="#135058" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round" />
+      </svg>
+
+
+      </div>
+
+      <audio id="voMaster" src="audio/vo-master.mp3" data-start="0"></audio>
+      <div id="roleFlash" data-layout-allow-overlap></div>
+      <div id="gateSticker" data-layout-allow-overlap></div>
+      <div id="genzCapWrap" data-layout-allow-overlap>
+        <div class="genz-pill">
+          <span class="genz-role-tag" id="genzRoleTag">PANDUAN</span>
+          <div class="genz-words" id="genzWords"></div>
+        </div>
+      </div>
+<footer class="caption-bar">
+        <div class="role-badge-wrap">
+          <span class="role-pill rp-intro" id="rpIntro">PANDUAN DINAS</span>
+          <span class="role-pill rp-emp" id="rpEmp">KARYAWAN</span>
+          <span class="role-pill rp-admin" id="rpAdmin">ADMIN HRD</span>
+          <span class="role-pill rp-bend" id="rpBend">BENDAHARA</span>
+          <span class="role-pill rp-ketua" id="rpKetua">KETUA</span>
+        </div>
+        <div class="caption-text-wrap">
+          <div class="caption-line" id="c1">Panduan lengkap 1:1 UI aktual Perjalanan Dinas &amp; Reimburse (studi kasus Dumai 3 hari / 2 malam).</div>
+          <div class="caption-line" id="c2a">Karyawan: Klik + Ajukan perjalanan di kiri atas halaman untuk membuka formulir &amp; kalkulator estimasi SK.</div>
+          <div class="caption-line" id="c2b">Karyawan: Isi nama, tanggal (estimasi otomatis Rp 375.000 &rarr; Rp 575.000 + Pagu Hotel Rp 1.300.000), tujuan dinas, asal/tujuan &amp; surat tugas.</div>
+          <div class="caption-line" id="c2c">Karyawan: Klik Kirim untuk approval — modal tertutup dan baris BT-20261209-001 langsung muncul di tabel Riwayat.</div>
+          <div class="caption-line" id="c3">Admin HRD: Buka Management Dinas &amp; Settlement (termasuk filter, aksi massal, &amp; Default Expense SK), lalu setujui Tahap 1.</div>
+          <div class="caption-line" id="c4">Bendahara: Buka Detail Perjalanan Dinas (Ringkasan, Rute, Approval, Dokumen, Komentar, Audit) lalu klik Setujui (Tahap 2).</div>
+          <div class="caption-line" id="c5">Ketua: Klik Setujui (Tahap 3) pada Detail Dinas — status berubah Disetujui, SPPD &amp; klaim reimburse aktif.</div>
+          <div class="caption-line" id="c6">Karyawan: Dari tab Klaim Reimburse Dinas, buka halaman penuh Settlement Perjalanan Dinas, isi biaya riil + struk, lalu kirim.</div>
+          <div class="caption-line" id="c7">Admin &amp; Bendahara: Di Settlement Management, Admin input nilai aktual hotel kantor (Rp 1.280.000) &amp; Bendahara verifikasi (Hak terima tetap Rp 575.000).</div>
+          <div class="caption-line" id="c8">Bendahara: Buka Pembayaran Reimbursement Dinas, klik Catat pembayaran, isi tanggal, referensi, &amp; unggah bukti transfer.</div>
+          <div class="caption-line" id="c9">Karyawan: Tab Klaim Reimburse Dinas menampilkan status Terverifikasi &amp; Sudah dibayar (Rp 575.000) beserta tombol Cetak.</div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </footer>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.to("#progressFill", { width: "100%", duration: 127.3, ease: "none" }, 0);
+
+      function clickAt(x, y, at) {
+        tl.to("#cursor", { x, y, opacity: 1, duration: 0.52, ease: "power2.out" }, at);
+        tl.to("#cursor", { scale: 0.84, duration: 0.1, ease: "power1.in" }, at + 0.55);
+        tl.to("#cursor", { scale: 1, duration: 0.12, ease: "power1.out" }, at + 0.65);
+        tl.fromTo("#clickRipple", { x: x + 8, y: y + 6, scale: 0.2, opacity: 0.95 }, { scale: 1.55, opacity: 0, duration: 0.45, ease: "power2.out" }, at + 0.57);
+      }
+      function clickEl(sel, fx, fy, at, ringColor) {
+        const el = document.querySelector(sel);
+        const root = document.getElementById("root").getBoundingClientRect();
+        let x = fx, y = fy;
+        if (el) {
+          const r = el.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) {
+            x = Math.round(r.left - root.left + r.width / 2);
+            y = Math.round(r.top - root.top + r.height / 2);
+          }
+          tl.to(sel, { boxShadow: "0 0 0 5px " + (ringColor || "rgba(245,158,11,0.78)"), duration: 0.22 }, at + 0.42);
+          tl.to(sel, { boxShadow: "0 0 0 0px rgba(245,158,11,0)", duration: 0.35 }, at + 1.32);
+        }
+        clickAt(x, y, at);
+      }
+      function typeField(phSel, valSel, boxSel, at, dur) {
+        if (phSel) tl.to(phSel, { opacity: 0, duration: 0.12 }, at);
+        if (boxSel) tl.to(boxSel, { borderColor: "#0e7490", backgroundColor: "#f4fbfc", duration: 0.15 }, at);
+        tl.to(valSel, { clipPath: "inset(0 0% 0 0)", duration: dur, ease: "none" }, at + 0.08);
+      }
+      function showBanner(sel, start, end) {
+        tl.to(sel, { opacity: 1, duration: 0.25 }, start);
+        if (end < 127.3) tl.to(sel, { opacity: 0, duration: 0.2 }, end);
+      }
+
+      const VO_BEATS = [{"id": "b1", "voice": "id-ID-GadisNeural", "start": 0.2, "end": 10.856, "text": "Halo tim KJPPT! Ini panduan lengkap Perjalanan Dinas sampai Reimburse cair. Cek role-nya baik-baik biar nggak nyasar menu ya!", "role": "PANDUAN DINAS", "cls": ""}, {"id": "b2a", "voice": "id-ID-GadisNeural", "start": 11.606, "end": 20.174, "text": "Pertama, dari akun Karyawan, klik menu Perjalanan Dinas di sidebar lalu klik Ajukan perjalanan di kiri atas.", "role": "POV 1 · KARYAWAN", "cls": ""}, {"id": "b2b", "voice": "id-ID-GadisNeural", "start": 20.624, "end": 33.296, "text": "Isi nama dan tanggal dinas. Estimasi hak terima langsung auto-hitung! Ingat ya: hotel dipesan dan diinput Admin, jadi nggak mengurangi hak terima kamu.", "role": "POV 1 · ESTIMATOR SK", "cls": ""}, {"id": "b2c", "voice": "id-ID-GadisNeural", "start": 33.746, "end": 45.65, "text": "Scroll ke bawah, lengkapi tujuan, rute, dan upload surat tugas PDF, lalu klik Kirim untuk approval. Baris pengajuan langsung masuk tabel!", "role": "POV 1 · KIRIM SPPD", "cls": ""}, {"id": "b3", "voice": "id-ID-ArdiNeural", "start": 46.8, "end": 56.16, "text": "Sekarang pindah ke Admin HRD di menu Management Dinas. Di sini Admin bisa filter, atur Default Expense SK, lalu klik Setujui tahap satu.", "role": "POV 2 · ADMIN HRD (1/3)", "cls": "admin"}, {"id": "b4", "voice": "id-ID-ArdiNeural", "start": 57.21, "end": 66.33, "text": "Lanjut tahap dua oleh Bendahara di Detail Perjalanan Dinas. Cek ringkasan biaya, rute, dan dokumen, lalu klik Setujui tahap dua.", "role": "POV 3 · BENDAHARA (2/3)", "cls": "bendahara"}, {"id": "b5", "voice": "id-ID-ArdiNeural", "start": 67.38, "end": 75.756, "text": "Tahap tiga final oleh Ketua. Begitu disetujui, SPPD siap dicetak dan tombol Isi Klaim Settlement otomatis terbuka buat karyawan!", "role": "POV 4 · KETUA (3/3 FINAL)", "cls": "ketua"}, {"id": "b6", "voice": "id-ID-GadisNeural", "start": 76.806, "end": 90.342, "text": "Balik ke karyawan! Buka tab Klaim Reimburse Dinas lalu isi Settlement. Masukkan nominal riil, upload struk PDF atau foto, lalu kirim untuk verifikasi.", "role": "POV 5 · KARYAWAN KLAIM", "cls": ""}, {"id": "b7", "voice": "id-ID-ArdiNeural", "start": 91.392, "end": 100.8, "text": "Penting nih: Admin input nilai aktual hotel kantor, lalu Bendahara klik Verifikasi Settlement. Hak terima karyawan tetap utuh sesuai klaim terverifikasi!", "role": "POV 6 · VERIFIKASI", "cls": "admin"}, {"id": "b8", "voice": "id-ID-ArdiNeural", "start": 101.85, "end": 114.09, "text": "Catat! Menu Pembayaran Reimbursement hanya muncul di login Bendahara atau Admin HRD. Klik Catat pembayaran, isi tanggal, referensi, upload bukti transfer, lalu simpan!", "role": "POV 7 · BAYAR REIMBURSE", "cls": "bendahara"}, {"id": "b9", "voice": "id-ID-GadisNeural", "start": 115.24, "end": 125.728, "text": "Selesai! Di akun karyawan, tab Klaim Reimburse Dinas langsung berubah Lunas dan siap cetak Settlement. Gampang banget kan?", "role": "SELESAI · LUNAS", "cls": ""}];
+
+      function camFocus(scale, ox, oy, at, dur) {
+        tl.to("#cameraStage", {
+          scale: scale,
+          transformOrigin: ox + "% " + oy + "%",
+          duration: dur || 0.7,
+          ease: "power2.inOut"
+        }, at);
+      }
+      function showGate(text, start, end) {
+        const el = document.getElementById("gateSticker");
+        if (!el) return;
+        tl.call(() => { el.textContent = text; }, null, start);
+        tl.fromTo(el, { opacity: 0, y: 16, scale: 0.86, rotation: -3 }, { opacity: 1, y: 0, scale: 1, rotation: -1.2, duration: 0.32, ease: "back.out(1.7)" }, start + 0.02);
+        tl.to(el, { opacity: 0, y: -8, scale: 0.94, duration: 0.24, ease: "power2.in" }, end);
+      }
+      function flashRole(text, at) {
+        const el = document.getElementById("roleFlash");
+        if (!el) return;
+        tl.call(() => { el.textContent = text; }, null, at);
+        tl.fromTo(el, { opacity: 0, y: -14, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.25, ease: "back.out(1.6)" }, at + 0.02);
+        tl.to(el, { opacity: 0, y: -10, duration: 0.25 }, at + 1.85);
+      }
+      function mountGenzCaptions(beats) {
+        const tagEl = document.getElementById("genzRoleTag");
+        const wordsEl = document.getElementById("genzWords");
+        if (!tagEl || !wordsEl) return;
+        const chunks = [];
+        beats.forEach(b => {
+          const toks = b.text.split(/\s+/).filter(Boolean);
+          const groups = [];
+          for (let i = 0; i < toks.length; i += 6) {
+            groups.push(toks.slice(i, i + 6));
+          }
+          const span = Math.max(0.8, (b.end - b.start) - 0.15);
+          const totalChars = groups.reduce((s, g) => s + g.join("").length, 0) || 1;
+          let cur = b.start + 0.05;
+          groups.forEach((g, gi) => {
+            const gChars = g.join("").length || 1;
+            const gDur = span * (gChars / totalChars);
+            chunks.push({ role: b.role, cls: b.cls || "", words: g, start: cur, end: cur + gDur, pop: gi === 0 });
+            cur += gDur;
+          });
+        });
+        chunks.forEach((ch, ci) => {
+          const wSpans = ch.words.map((w, wi) => '<span class="genz-w" id="gw_' + ci + '_' + wi + '">' + w.replace(/&/g,"&amp;").replace(/</g,"&lt;") + '</span>').join(" ");
+          tl.call(() => {
+            tagEl.textContent = ch.role;
+            tagEl.className = "genz-role-tag " + ch.cls;
+            wordsEl.innerHTML = wSpans;
+          }, null, ch.start);
+          if (ch.pop) {
+            tl.fromTo("#genzCapWrap", { y: 10, scale: 0.95 }, { y: 0, scale: 1, duration: 0.22, ease: "back.out(1.5)" }, ch.start + 0.01);
+          }
+          const wDur = (ch.end - ch.start) / Math.max(1, ch.words.length);
+          ch.words.forEach((_, wi) => {
+            const wt = ch.start + wi * wDur;
+            tl.call(() => {
+              const all = wordsEl.querySelectorAll(".genz-w");
+              all.forEach((n, idx) => n.classList.toggle("hot", idx === wi));
+            }, null, wt + 0.01);
+          });
+        });
+      }
+
+      mountGenzCaptions(VO_BEATS);
+
+      // S1 (Intro)
+      tl.set(["#s1", "#rpIntro"], { opacity: 1 }, 0);
+      tl.fromTo("#rc1", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "back.out(1.4)" }, 0.4);
+      tl.fromTo("#rc2", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "back.out(1.4)" }, 1.2);
+      tl.fromTo("#rc3", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "back.out(1.4)" }, 2.0);
+      tl.fromTo("#rc4", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "back.out(1.4)" }, 2.8);
+      showGate("🎯 7 POV · 2 SUARA VO · 1 ALUR LENGKAP", 3.5, 10.76);
+      tl.to(["#s1", "#rpIntro"], { opacity: 0, duration: 0.35 }, 11.01);
+
+      // S2 (POV 1 Karyawan — Sidebar -> Modal -> Typing -> Scroll -> Submit -> Table Row)
+      tl.to("#s2", { opacity: 1, duration: 0.35 }, 11.41);
+      showBanner("#rpEmp", 11.41, 46.35);
+      flashRole("👤 POV 1 · KARYAWAN (RINA WULANDARI)", 11.61);
+      clickEl("#s2NavTrip", 122, 430, 12.81, "rgba(94,234,212,0.85)");
+      camFocus(1.12, 28, 16, 14.61, 0.65);
+      clickEl("#s2BtnAjukan", 540, 155, 15.71, "rgba(245,158,11,0.85)");
+      camFocus(1.0, 50, 50, 16.81, 0.55);
+      tl.to("#s2ModalBackdrop", { opacity: 1, duration: 0.35 }, 17.01);
+      tl.fromTo("#s2ModalBox", { y: 18, scale: 0.97 }, { y: 0, scale: 1, duration: 0.35, ease: "back.out(1.3)" }, 17.01);
+
+      // b2b: Typing + Estimator SK
+      typeField("#fNamePh", "#fNameVal", "#fNameBox", 20.82, 1.3);
+      typeField("#fStartPh", "#fStartVal", "#fStartBox", 22.32, 0.7);
+      typeField("#fEndPh", "#fEndVal", "#fEndBox", 23.22, 0.7);
+      camFocus(1.14, 52, 46, 24.12, 0.75);
+      tl.to(["#durBefore", "#daSubBefore", "#daBefore", "#totBefore", "#hotSubBefore", "#hotBefore", "#hotTotBefore"], { opacity: 0, duration: 0.22 }, 24.62);
+      tl.to(["#durAfter", "#daSubAfter", "#daAfter", "#totAfter", "#hotSubAfter", "#hotAfter", "#hotTotAfter"], { opacity: 1, duration: 0.28 }, 24.72);
+      tl.to("#estReimbCard", { boxShadow: "0 0 0 5px rgba(22,101,52,0.34)", duration: 0.35 }, 25.02);
+      showGate("🏨 HOTEL DIINPUT ADMIN · HAK TERIMA UTUH", 27.02, 33.20);
+      camFocus(1.0, 50, 50, 33.10, 0.55);
+
+      // b2c: Scroll modal smoothly + type tujuan/rute + upload PDF + click submit
+      tl.to("#s2ModalBody", { y: -14, duration: 0.5, ease: "power2.inOut" }, 33.85);
+      typeField("#fPurpPh", "#fPurpVal", "#fPurpBox", 34.25, 1.3);
+      typeField(null, "#fOrigVal", null, 35.75, 0.6);
+      typeField("#fDestPh", "#fDestVal", "#fDestBox", 36.55, 0.8);
+      tl.to("#fDocBadge", { opacity: 1, duration: 0.3 }, 37.55);
+      clickEl("#s2BtnSubmit", 1560, 818, 38.95, "rgba(245,158,11,0.85)");
+      tl.to("#s2ModalBackdrop", { opacity: 0, duration: 0.3 }, 39.95);
+      tl.to("#s2Toast", { opacity: 1, duration: 0.35 }, 40.35);
+      tl.fromTo("#s2NewRow", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.4)" }, 40.45);
+      tl.to("#s2", { opacity: 0, duration: 0.35 }, 46.25);
+
+      // S3 (POV 2 Admin HRD — Tahap 1/3)
+      tl.to("#s3", { opacity: 1, duration: 0.35 }, 46.45);
+      showBanner("#rpAdmin", 46.45, 56.71);
+      flashRole("🛡️ POV 2 · ADMIN HRD (TAHAP 1/3)", 46.80);
+      clickEl("#s3NavManage", 122, 340, 47.70, "rgba(94,234,212,0.85)");
+      camFocus(1.12, 82, 32, 51.20, 0.65);
+      clickEl("#s3BtnApprove", 1580, 290, 52.40, "rgba(21,128,61,0.7)");
+      camFocus(1.0, 50, 50, 55.16, 0.55);
+      tl.to("#s3", { opacity: 0, duration: 0.35 }, 56.66);
+
+      // S4 (POV 3 Bendahara — Tahap 2/3)
+      tl.to("#s4", { opacity: 1, duration: 0.35 }, 56.86);
+      showBanner("#rpBend", 56.86, 66.88);
+      flashRole("💼 POV 3 · BENDAHARA (TAHAP 2/3)", 57.21);
+      camFocus(1.12, 80, 22, 61.41, 0.65);
+      clickEl("#s4BtnApprove", 1545, 165, 62.71, "rgba(21,128,61,0.7)");
+      tl.to("#s4Dot2", { backgroundColor: "#15803d", duration: 0.25 }, 63.51);
+      tl.to("#s4Toast", { opacity: 1, duration: 0.35 }, 63.61);
+      camFocus(1.0, 50, 50, 65.53, 0.5);
+      tl.to("#s4", { opacity: 0, duration: 0.35 }, 66.83);
+
+      // S5 (POV 4 Ketua — Tahap 3/3 Final + Cetak SPPD)
+      tl.to("#s5", { opacity: 1, duration: 0.35 }, 67.03);
+      showBanner("#rpKetua", 67.03, 76.31);
+      flashRole("🏛️ POV 4 · KETUA (TAHAP 3/3 FINAL)", 67.38);
+      showGate("🔒 WAJIB 3 TAHAP APPROVAL DULU", 68.18, 75.56);
+      clickEl("#s5BtnApprove", 1545, 165, 69.88, "rgba(21,128,61,0.7)");
+      tl.to(["#s5StatBefore", "#s5CardBefore", "#s5TlBefore"], { opacity: 0, duration: 0.2 }, 70.68);
+      tl.to(["#s5StatAfter", "#s5CardAfter", "#s5TlAfter"], { opacity: 1, duration: 0.3 }, 70.78);
+      tl.to("#s5Dot3", { backgroundColor: "#15803d", duration: 0.25 }, 70.78);
+      clickEl("#s5BtnCetakSppd", 1740, 165, 72.58, "rgba(14,116,144,0.75)");
+      tl.to("#s5", { opacity: 0, duration: 0.35 }, 76.26);
+
+      // S6 (POV 5 Karyawan — Halaman Penuh Settlement + Typing + Upload Struk + Submit)
+      tl.to("#s6", { opacity: 1, duration: 0.35 }, 76.46);
+      showBanner("#rpEmp", 76.46, 90.89);
+      flashRole("👤 POV 5 · KARYAWAN (ISI SETTLEMENT)", 76.81);
+      typeField(null, "#cVal1", null, 79.81, 0.9);
+      tl.to("#cFile1", { opacity: 1, duration: 0.25 }, 80.91);
+      typeField(null, "#cVal2", null, 81.91, 0.8);
+      typeField(null, "#cVal3", null, 83.11, 0.8);
+      tl.to("#cFile3", { opacity: 1, duration: 0.25 }, 84.21);
+      camFocus(1.12, 88, 16, 84.91, 0.65);
+      clickEl("#s6BtnSubmit", 1775, 110, 86.01, "rgba(245,158,11,0.85)");
+      tl.to("#s6Toast", { opacity: 1, duration: 0.35 }, 86.91);
+      camFocus(1.0, 50, 50, 89.14, 0.5);
+      tl.to("#s6", { opacity: 0, duration: 0.35 }, 90.84);
+
+      // S7 (POV 6 Admin Input Hotel + Bendahara Verifikasi Settlement)
+      tl.to("#s7", { opacity: 1, duration: 0.35 }, 91.04);
+      showBanner("#rpAdmin", 91.04, 101.35);
+      flashRole("🛡️ POV 6 · ADMIN INPUT HOTEL & BENDAHARA VERIFIKASI", 91.39);
+      typeField(null, "#s7HotelVal", null, 92.79, 1.5);
+      showGate("🏨 HOTEL DIINPUT ADMIN · HAK TERIMA TETAP UTUH", 94.39, 100.60);
+      clickEl("#s7BtnVerify", 1560, 200, 96.59, "rgba(21,128,61,0.7)");
+      tl.to("#s7Toast", { opacity: 1, duration: 0.35 }, 97.49);
+      tl.to("#s7", { opacity: 0, duration: 0.35 }, 101.30);
+
+      // S8 (POV 7 Bendahara — Menu Pembayaran Reimbursement + Modal Catat Pembayaran)
+      tl.to("#s8", { opacity: 1, duration: 0.35 }, 101.50);
+      showBanner("#rpBend", 101.50, 114.64);
+      flashRole("💼 POV 7 · PEMBAYARAN REIMBURSEMENT (BENDAHARA)", 101.85);
+      clickEl("#s8NavReimburse", 122, 390, 102.65, "rgba(94,234,212,0.85)");
+      showGate("⚠️ MENU BAYAR HANYA DI BENDAHARA / ADMIN HRD", 103.25, 113.99);
+      clickEl("#s8BtnPay", 1700, 294, 105.65, "rgba(245,158,11,0.85)");
+      tl.to("#s8PayModal", { opacity: 1, duration: 0.3 }, 106.55);
+      typeField(null, "#pDateVal", null, 107.45, 0.75);
+      typeField(null, "#pRefVal", null, 108.45, 1.0);
+      tl.to("#pProofFile", { opacity: 1, duration: 0.3 }, 109.75);
+      clickEl("#s8BtnSavePay", 1240, 655, 110.95, "rgba(245,158,11,0.85)");
+      tl.to("#s8PayModal", { opacity: 0, duration: 0.3 }, 111.85);
+      tl.to(["#s8StatUnpaid", "#s8RefBefore"], { opacity: 0, duration: 0.2 }, 112.15);
+      tl.to(["#s8StatPaid", "#s8RefAfter", "#s8ProofBadge"], { opacity: 1, duration: 0.3 }, 112.25);
+      tl.to("#s8Toast", { opacity: 1, duration: 0.35 }, 112.45);
+      tl.to("#s8", { opacity: 0, duration: 0.35 }, 114.69);
+
+      // S9 (Selesai — Karyawan Tab Klaim Reimburse Dinas LUNAS + Cetak Settlement)
+      tl.to("#s9", { opacity: 1, duration: 0.35 }, 114.89);
+      showBanner("#rpEmp", 114.89, 127.3);
+      flashRole("✅ KARYAWAN · REIMBURSE CAIR & LUNAS!", 115.24);
+      showGate("🎉 STATUS LUNAS · TERPISAH DARI SLIP PAYROLL", 116.84, 126.70);
+      clickEl("#s9BtnCetak", 1720, 320, 120.04, "rgba(14,116,144,0.8)");
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
 </html>
