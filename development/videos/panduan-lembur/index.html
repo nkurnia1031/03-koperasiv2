@@ -1,184 +1,737 @@
 <!doctype html>
-<html lang="id">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=1920,height=1080" />
-  <title>Pengajuan dan Pengelolaan Lembur — Panduan HRIS</title>
-  <script src="assets/gsap.min.js"></script>
-  <style>
-    * { box-sizing:border-box; }
-    html, body { width:1920px; height:1080px; margin:0; overflow:hidden; background:#0b343b; color:#fff; font-family:Inter,Arial,sans-serif; }
-    #root { position:relative; width:1920px; height:1080px; overflow:hidden; background:#0b343b; }
-    .scene { position:absolute; inset:0; opacity:0; pointer-events:none; }
-    .shot-wrap { position:absolute; inset:0; transform-origin:50% 50%; overflow:hidden; }
-    .screen { position:absolute; display:block; object-fit:contain; max-width:none; max-height:none; }
-    .desktop-screen { left:240px; top:54px; width:1440px; height:900px; }
-    .mobile-screen { left:765px; top:72px; width:390px; height:844px; }
-    .route-label { position:absolute; left:78px; top:14px; max-width:1320px; min-height:34px; color:#f8fafc; font-size:26px; line-height:34px; font-weight:700; letter-spacing:.01em; }
-    .access-label { position:absolute; right:78px; top:14px; max-width:480px; padding:6px 13px; border-radius:9px; background:#f6c85f; color:#152c33; font-size:20px; line-height:26px; font-weight:750; text-align:center; }
-    .caption-box { position:absolute; left:210px; right:210px; bottom:20px; height:100px; padding:13px 24px; display:flex; flex-direction:column; justify-content:center; background:rgba(5,35,41,.96); border-left:6px solid #ed8b46; border-radius:10px; box-shadow:0 12px 35px rgba(0,0,0,.24); opacity:0; }
-    .caption-title { color:#83d7d3; font-size:15px; line-height:20px; font-weight:800; letter-spacing:.08em; }
-    .caption-words { display:flex; flex-wrap:wrap; gap:2px 7px; align-items:center; color:white; font-size:29px; line-height:38px; font-weight:750; }
-    .word { display:inline-block; padding:0 3px; border-radius:5px; }
-    audio { display:none; }
-  </style>
-</head>
-<body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="27.848" data-width="1920" data-height="1080" data-fps="30">
-  <section id="scene-01" class="clip scene" data-start="0.000" data-duration="4.744" data-track-index="1" data-layout-allow-overlap>
-  <div id="scene-01-shot" class="shot-wrap"><img id="scene-01-screen" class="screen desktop-screen" src="assets/screens/scene-01.png" alt="Dari sidebar HRIS buka Lembur lalu pilih Ajukan Lembur." /></div>
-  <div class="route-label">Sidebar HRIS › Lembur › Ajukan Lembur</div>
-  <div class="access-label">Akses: Pengajuan sendiri: hrd.overtime.self</div>
-  <div id="scene-01-caption" class="caption-box"><span class="caption-title">PANDUAN HRIS</span><span class="caption-words"><span id="scene-01-w0" class="word">Dari</span> <span id="scene-01-w1" class="word">sidebar</span> <span id="scene-01-w2" class="word">HRIS</span> <span id="scene-01-w3" class="word">buka</span> <span id="scene-01-w4" class="word">Lembur</span> <span id="scene-01-w5" class="word">lalu</span> <span id="scene-01-w6" class="word">pilih</span> <span id="scene-01-w7" class="word">Ajukan</span> <span id="scene-01-w8" class="word">Lembur.</span></span></div>
-</section><section id="scene-02" class="clip scene" data-start="4.744" data-duration="6.551" data-track-index="1" data-layout-allow-overlap>
-  <div id="scene-02-shot" class="shot-wrap"><img id="scene-02-screen" class="screen desktop-screen" src="assets/screens/scene-02.png" alt="Isi tanggal kerja, jam mulai, dan jam selesai tanpa mencari surat perintah lembur." /></div>
-  <div class="route-label">Form Ajukan Lembur › Tanggal dan jam</div>
-  <div class="access-label">Akses: Bukti absensi hari yang sama dapat menjadi referensi</div>
-  <div id="scene-02-caption" class="caption-box"><span class="caption-title">PANDUAN HRIS</span><span class="caption-words"><span id="scene-02-w0" class="word">Isi</span> <span id="scene-02-w1" class="word">tanggal</span> <span id="scene-02-w2" class="word">kerja,</span> <span id="scene-02-w3" class="word">jam</span> <span id="scene-02-w4" class="word">mulai,</span> <span id="scene-02-w5" class="word">dan</span> <span id="scene-02-w6" class="word">jam</span> <span id="scene-02-w7" class="word">selesai</span> <span id="scene-02-w8" class="word">tanpa</span> <span id="scene-02-w9" class="word">mencari</span> <span id="scene-02-w10" class="word">surat</span> <span id="scene-02-w11" class="word">perintah</span> <span id="scene-02-w12" class="word">lembur.</span></span></div>
-</section><section id="scene-03" class="clip scene" data-start="11.295" data-duration="5.209" data-track-index="1" data-layout-allow-overlap>
-  <div id="scene-03-shot" class="shot-wrap"><img id="scene-03-screen" class="screen desktop-screen" src="assets/screens/scene-03.png" alt="Pilih justifikasi yang sesuai dan jelaskan jenis pekerjaan sebelum mengirim." /></div>
-  <div class="route-label">Form Ajukan Lembur › Jenis pekerjaan dan justifikasi</div>
-  <div class="access-label">Akses: Periksa rentang jam sebelum memilih Kirim Pengajuan</div>
-  <div id="scene-03-caption" class="caption-box"><span class="caption-title">PANDUAN HRIS</span><span class="caption-words"><span id="scene-03-w0" class="word">Pilih</span> <span id="scene-03-w1" class="word">justifikasi</span> <span id="scene-03-w2" class="word">yang</span> <span id="scene-03-w3" class="word">sesuai</span> <span id="scene-03-w4" class="word">dan</span> <span id="scene-03-w5" class="word">jelaskan</span> <span id="scene-03-w6" class="word">jenis</span> <span id="scene-03-w7" class="word">pekerjaan</span> <span id="scene-03-w8" class="word">sebelum</span> <span id="scene-03-w9" class="word">mengirim.</span></span></div>
-</section><section id="scene-04" class="clip scene" data-start="16.504" data-duration="4.803" data-track-index="1" data-layout-allow-overlap>
-  <div id="scene-04-shot" class="shot-wrap"><img id="scene-04-screen" class="screen desktop-screen" src="assets/screens/scene-04.png" alt="Pantau status dari Riwayat Pengajuan sesudah pengajuan dikirim." /></div>
-  <div class="route-label">Lembur › Riwayat Pengajuan</div>
-  <div class="access-label">Akses: Keputusan mengikuti tahap approval yang ditugaskan</div>
-  <div id="scene-04-caption" class="caption-box"><span class="caption-title">PANDUAN HRIS</span><span class="caption-words"><span id="scene-04-w0" class="word">Pantau</span> <span id="scene-04-w1" class="word">status</span> <span id="scene-04-w2" class="word">dari</span> <span id="scene-04-w3" class="word">Riwayat</span> <span id="scene-04-w4" class="word">Pengajuan</span> <span id="scene-04-w5" class="word">sesudah</span> <span id="scene-04-w6" class="word">pengajuan</span> <span id="scene-04-w7" class="word">dikirim.</span></span></div>
-</section><section id="scene-05" class="clip scene" data-start="21.307" data-duration="6.541" data-track-index="1" data-layout-allow-overlap>
-  <div id="scene-05-shot" class="shot-wrap"><img id="scene-05-screen" class="screen desktop-screen" src="assets/screens/scene-05.png" alt="Admin membuka Manajemen Lembur dari sidebar untuk memeriksa antrean dan rekap." /></div>
-  <div class="route-label">Sidebar HRIS › Manajemen Lembur</div>
-  <div class="access-label">Akses: hrd.overtime.manage; recap route adalah alias</div>
-  <div id="scene-05-caption" class="caption-box"><span class="caption-title">PANDUAN HRIS</span><span class="caption-words"><span id="scene-05-w0" class="word">Admin</span> <span id="scene-05-w1" class="word">membuka</span> <span id="scene-05-w2" class="word">Manajemen</span> <span id="scene-05-w3" class="word">Lembur</span> <span id="scene-05-w4" class="word">dari</span> <span id="scene-05-w5" class="word">sidebar</span> <span id="scene-05-w6" class="word">untuk</span> <span id="scene-05-w7" class="word">memeriksa</span> <span id="scene-05-w8" class="word">antrean</span> <span id="scene-05-w9" class="word">dan</span> <span id="scene-05-w10" class="word">rekap.</span></span></div>
-</section>
-  <audio id="voiceover" class="clip" data-start="0" data-duration="27.048" data-track-index="20" data-volume="1" src="assets/voiceover.wav"></audio>
-  <audio id="music" class="clip" data-start="0" data-duration="27.848" data-track-index="21" data-volume="0.14" data-fade-out="0.8" src="assets/music.wav"></audio>
-</div>
-<script>
-  window.__timelines = window.__timelines || {};
-  const tl = gsap.timeline({paused:true});
-  tl.set(".scene", {opacity:0});
-  tl.set("#scene-01", {opacity:1}, 0);
-  tl.fromTo("#scene-01-shot", {scale: 1.025, x: 0, y: 8}, {scale:1, x:0, y:0, duration:2.400, ease:"power1.out"}, 0.000);
-tl.fromTo("#scene-01-caption", {opacity:0, y:14}, {opacity:1, y:0, duration:0.18, ease:"power2.out"}, 0.060);
-tl.to("#scene-01-caption", {opacity:0, duration:0.12, ease:"power1.in"}, 4.624);
-tl.set("#scene-01-w0", {backgroundColor:"#fde047", color:"#102a32"}, 0.100);
-tl.set("#scene-01-w0", {backgroundColor:"transparent", color:"#ffffff"}, 0.510);
-tl.set("#scene-01-w1", {backgroundColor:"#fde047", color:"#102a32"}, 0.510);
-tl.set("#scene-01-w1", {backgroundColor:"transparent", color:"#ffffff"}, 1.227);
-tl.set("#scene-01-w2", {backgroundColor:"#fde047", color:"#102a32"}, 1.227);
-tl.set("#scene-01-w2", {backgroundColor:"transparent", color:"#ffffff"}, 1.636);
-tl.set("#scene-01-w3", {backgroundColor:"#fde047", color:"#102a32"}, 1.636);
-tl.set("#scene-01-w3", {backgroundColor:"transparent", color:"#ffffff"}, 2.046);
-tl.set("#scene-01-w4", {backgroundColor:"#fde047", color:"#102a32"}, 2.046);
-tl.set("#scene-01-w4", {backgroundColor:"transparent", color:"#ffffff"}, 2.661);
-tl.set("#scene-01-w5", {backgroundColor:"#fde047", color:"#102a32"}, 2.661);
-tl.set("#scene-01-w5", {backgroundColor:"transparent", color:"#ffffff"}, 3.070);
-tl.set("#scene-01-w6", {backgroundColor:"#fde047", color:"#102a32"}, 3.070);
-tl.set("#scene-01-w6", {backgroundColor:"transparent", color:"#ffffff"}, 3.582);
-tl.set("#scene-01-w7", {backgroundColor:"#fde047", color:"#102a32"}, 3.582);
-tl.set("#scene-01-w7", {backgroundColor:"transparent", color:"#ffffff"}, 4.197);
-tl.set("#scene-01-w8", {backgroundColor:"#fde047", color:"#102a32"}, 4.197);
-tl.set("#scene-01-w8", {backgroundColor:"transparent", color:"#ffffff"}, 4.914);
-tl.fromTo("#scene-02-shot", {scale: 1.018, x: -14, y: 0}, {scale:1, x:0, y:0, duration:2.400, ease:"power1.out"}, 4.744);
-tl.fromTo("#scene-02-caption", {opacity:0, y:14}, {opacity:1, y:0, duration:0.18, ease:"power2.out"}, 4.824);
-tl.to("#scene-02-caption", {opacity:0, duration:0.12, ease:"power1.in"}, 11.175);
-tl.set("#scene-02-w0", {backgroundColor:"#fde047", color:"#102a32"}, 4.864);
-tl.set("#scene-02-w0", {backgroundColor:"transparent", color:"#ffffff"}, 5.145);
-tl.set("#scene-02-w1", {backgroundColor:"#fde047", color:"#102a32"}, 5.145);
-tl.set("#scene-02-w1", {backgroundColor:"transparent", color:"#ffffff"}, 5.800);
-tl.set("#scene-02-w2", {backgroundColor:"#fde047", color:"#102a32"}, 5.800);
-tl.set("#scene-02-w2", {backgroundColor:"transparent", color:"#ffffff"}, 6.361);
-tl.set("#scene-02-w3", {backgroundColor:"#fde047", color:"#102a32"}, 6.361);
-tl.set("#scene-02-w3", {backgroundColor:"transparent", color:"#ffffff"}, 6.642);
-tl.set("#scene-02-w4", {backgroundColor:"#fde047", color:"#102a32"}, 6.642);
-tl.set("#scene-02-w4", {backgroundColor:"transparent", color:"#ffffff"}, 7.204);
-tl.set("#scene-02-w5", {backgroundColor:"#fde047", color:"#102a32"}, 7.204);
-tl.set("#scene-02-w5", {backgroundColor:"transparent", color:"#ffffff"}, 7.484);
-tl.set("#scene-02-w6", {backgroundColor:"#fde047", color:"#102a32"}, 7.484);
-tl.set("#scene-02-w6", {backgroundColor:"transparent", color:"#ffffff"}, 7.765);
-tl.set("#scene-02-w7", {backgroundColor:"#fde047", color:"#102a32"}, 7.765);
-tl.set("#scene-02-w7", {backgroundColor:"transparent", color:"#ffffff"}, 8.420);
-tl.set("#scene-02-w8", {backgroundColor:"#fde047", color:"#102a32"}, 8.420);
-tl.set("#scene-02-w8", {backgroundColor:"transparent", color:"#ffffff"}, 8.888);
-tl.set("#scene-02-w9", {backgroundColor:"#fde047", color:"#102a32"}, 8.888);
-tl.set("#scene-02-w9", {backgroundColor:"transparent", color:"#ffffff"}, 9.543);
-tl.set("#scene-02-w10", {backgroundColor:"#fde047", color:"#102a32"}, 9.543);
-tl.set("#scene-02-w10", {backgroundColor:"transparent", color:"#ffffff"}, 10.011);
-tl.set("#scene-02-w11", {backgroundColor:"#fde047", color:"#102a32"}, 10.011);
-tl.set("#scene-02-w11", {backgroundColor:"transparent", color:"#ffffff"}, 10.760);
-tl.set("#scene-02-w12", {backgroundColor:"#fde047", color:"#102a32"}, 10.760);
-tl.set("#scene-02-w12", {backgroundColor:"transparent", color:"#ffffff"}, 11.415);
-tl.fromTo("#scene-03-shot", {scale: 1.018, x: 14, y: -4}, {scale:1, x:0, y:0, duration:2.400, ease:"power1.out"}, 11.295);
-tl.fromTo("#scene-03-caption", {opacity:0, y:14}, {opacity:1, y:0, duration:0.18, ease:"power2.out"}, 11.375);
-tl.to("#scene-03-caption", {opacity:0, duration:0.12, ease:"power1.in"}, 16.384);
-tl.set("#scene-03-w0", {backgroundColor:"#fde047", color:"#102a32"}, 11.415);
-tl.set("#scene-03-w0", {backgroundColor:"transparent", color:"#ffffff"}, 11.804);
-tl.set("#scene-03-w1", {backgroundColor:"#fde047", color:"#102a32"}, 11.804);
-tl.set("#scene-03-w1", {backgroundColor:"transparent", color:"#ffffff"}, 12.659);
-tl.set("#scene-03-w2", {backgroundColor:"#fde047", color:"#102a32"}, 12.659);
-tl.set("#scene-03-w2", {backgroundColor:"transparent", color:"#ffffff"}, 12.970);
-tl.set("#scene-03-w3", {backgroundColor:"#fde047", color:"#102a32"}, 12.970);
-tl.set("#scene-03-w3", {backgroundColor:"transparent", color:"#ffffff"}, 13.436);
-tl.set("#scene-03-w4", {backgroundColor:"#fde047", color:"#102a32"}, 13.436);
-tl.set("#scene-03-w4", {backgroundColor:"transparent", color:"#ffffff"}, 13.670);
-tl.set("#scene-03-w5", {backgroundColor:"#fde047", color:"#102a32"}, 13.670);
-tl.set("#scene-03-w5", {backgroundColor:"transparent", color:"#ffffff"}, 14.292);
-tl.set("#scene-03-w6", {backgroundColor:"#fde047", color:"#102a32"}, 14.292);
-tl.set("#scene-03-w6", {backgroundColor:"transparent", color:"#ffffff"}, 14.680);
-tl.set("#scene-03-w7", {backgroundColor:"#fde047", color:"#102a32"}, 14.680);
-tl.set("#scene-03-w7", {backgroundColor:"transparent", color:"#ffffff"}, 15.380);
-tl.set("#scene-03-w8", {backgroundColor:"#fde047", color:"#102a32"}, 15.380);
-tl.set("#scene-03-w8", {backgroundColor:"transparent", color:"#ffffff"}, 15.924);
-tl.set("#scene-03-w9", {backgroundColor:"#fde047", color:"#102a32"}, 15.924);
-tl.set("#scene-03-w9", {backgroundColor:"transparent", color:"#ffffff"}, 16.624);
-tl.fromTo("#scene-04-shot", {scale: 1.025, x: 0, y: 8}, {scale:1, x:0, y:0, duration:2.400, ease:"power1.out"}, 16.504);
-tl.fromTo("#scene-04-caption", {opacity:0, y:14}, {opacity:1, y:0, duration:0.18, ease:"power2.out"}, 16.584);
-tl.to("#scene-04-caption", {opacity:0, duration:0.12, ease:"power1.in"}, 21.187);
-tl.set("#scene-04-w0", {backgroundColor:"#fde047", color:"#102a32"}, 16.624);
-tl.set("#scene-04-w0", {backgroundColor:"transparent", color:"#ffffff"}, 17.139);
-tl.set("#scene-04-w1", {backgroundColor:"#fde047", color:"#102a32"}, 17.139);
-tl.set("#scene-04-w1", {backgroundColor:"transparent", color:"#ffffff"}, 17.653);
-tl.set("#scene-04-w2", {backgroundColor:"#fde047", color:"#102a32"}, 17.653);
-tl.set("#scene-04-w2", {backgroundColor:"transparent", color:"#ffffff"}, 17.996);
-tl.set("#scene-04-w3", {backgroundColor:"#fde047", color:"#102a32"}, 17.996);
-tl.set("#scene-04-w3", {backgroundColor:"transparent", color:"#ffffff"}, 18.597);
-tl.set("#scene-04-w4", {backgroundColor:"#fde047", color:"#102a32"}, 18.597);
-tl.set("#scene-04-w4", {backgroundColor:"transparent", color:"#ffffff"}, 19.369);
-tl.set("#scene-04-w5", {backgroundColor:"#fde047", color:"#102a32"}, 19.369);
-tl.set("#scene-04-w5", {backgroundColor:"transparent", color:"#ffffff"}, 19.969);
-tl.set("#scene-04-w6", {backgroundColor:"#fde047", color:"#102a32"}, 19.969);
-tl.set("#scene-04-w6", {backgroundColor:"transparent", color:"#ffffff"}, 20.741);
-tl.set("#scene-04-w7", {backgroundColor:"#fde047", color:"#102a32"}, 20.741);
-tl.set("#scene-04-w7", {backgroundColor:"transparent", color:"#ffffff"}, 21.427);
-tl.fromTo("#scene-05-shot", {scale: 1.018, x: -14, y: 0}, {scale:1, x:0, y:0, duration:2.400, ease:"power1.out"}, 21.307);
-tl.fromTo("#scene-05-caption", {opacity:0, y:14}, {opacity:1, y:0, duration:0.18, ease:"power2.out"}, 21.387);
-tl.to("#scene-05-caption", {opacity:0, duration:0.12, ease:"power1.in"}, 27.728);
-tl.set("#scene-05-w0", {backgroundColor:"#fde047", color:"#102a32"}, 21.427);
-tl.set("#scene-05-w0", {backgroundColor:"transparent", color:"#ffffff"}, 21.840);
-tl.set("#scene-05-w1", {backgroundColor:"#fde047", color:"#102a32"}, 21.840);
-tl.set("#scene-05-w1", {backgroundColor:"transparent", color:"#ffffff"}, 22.418);
-tl.set("#scene-05-w2", {backgroundColor:"#fde047", color:"#102a32"}, 22.418);
-tl.set("#scene-05-w2", {backgroundColor:"transparent", color:"#ffffff"}, 23.160);
-tl.set("#scene-05-w3", {backgroundColor:"#fde047", color:"#102a32"}, 23.160);
-tl.set("#scene-05-w3", {backgroundColor:"transparent", color:"#ffffff"}, 23.656);
-tl.set("#scene-05-w4", {backgroundColor:"#fde047", color:"#102a32"}, 23.656);
-tl.set("#scene-05-w4", {backgroundColor:"transparent", color:"#ffffff"}, 23.986);
-tl.set("#scene-05-w5", {backgroundColor:"#fde047", color:"#102a32"}, 23.986);
-tl.set("#scene-05-w5", {backgroundColor:"transparent", color:"#ffffff"}, 24.564);
-tl.set("#scene-05-w6", {backgroundColor:"#fde047", color:"#102a32"}, 24.564);
-tl.set("#scene-05-w6", {backgroundColor:"transparent", color:"#ffffff"}, 24.976);
-tl.set("#scene-05-w7", {backgroundColor:"#fde047", color:"#102a32"}, 24.976);
-tl.set("#scene-05-w7", {backgroundColor:"transparent", color:"#ffffff"}, 25.719);
-tl.set("#scene-05-w8", {backgroundColor:"#fde047", color:"#102a32"}, 25.719);
-tl.set("#scene-05-w8", {backgroundColor:"transparent", color:"#ffffff"}, 26.297);
-tl.set("#scene-05-w9", {backgroundColor:"#fde047", color:"#102a32"}, 26.297);
-tl.set("#scene-05-w9", {backgroundColor:"transparent", color:"#ffffff"}, 26.545);
-tl.set("#scene-05-w10", {backgroundColor:"#fde047", color:"#102a32"}, 26.545);
-tl.set("#scene-05-w10", {backgroundColor:"transparent", color:"#ffffff"}, 27.040);
-  tl.set("#scene-02", {opacity:1}, 4.744);tl.set("#scene-03", {opacity:1}, 11.295);tl.set("#scene-04", {opacity:1}, 16.504);tl.set("#scene-05", {opacity:1}, 21.307);
-  tl.set("#scene-01", {opacity:0}, 4.744);tl.set("#scene-02", {opacity:0}, 11.295);tl.set("#scene-03", {opacity:0}, 16.504);tl.set("#scene-04", {opacity:0}, 21.307);tl.set("#scene-05", {opacity:0}, 27.848);
-  window.__timelines["main"] = tl;
-</script>
-</body>
+<html lang="id" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Panduan Pengajuan &amp; Persetujuan Lembur 3 Tahap (V6) — HRIS KJPPT</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg: #f3f6f8;
+        --ink: #1e293b;
+        --muted: #475569;
+        --border: #dfe7ec;
+        --sidebar: #15535c;
+        --sidebar-dark: #10424a;
+        --cream: #f5f2be;
+        --teal: #0e7490;
+        --teal-bright: #1da1b8;
+        --teal-dark: #135058;
+        --green: #166534;
+        --green-bg: #dcfce7;
+        --amber: #92400e;
+        --amber-bg: #fef3c7;
+        --red: #b91c1c;
+        --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0d2b31; font-family: var(--font-sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+      .scene { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+
+      .kjppt-shell { position: absolute; inset: 0 0 100px 0; display: grid; grid-template-columns: 244px 1fr; background: var(--bg); }
+      .kjppt-sidebar { background: linear-gradient(180deg, var(--sidebar) 0%, var(--sidebar-dark) 100%); color: #d9ecef; display: flex; flex-direction: column; }
+      .kjppt-logo-box { background: var(--cream); margin: 10px 10px 0; border-radius: 6px; padding: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.16); }
+      .kjppt-logo-box img { width: 100%; height: auto; display: block; }
+      .kjppt-sidebar-kicker { text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #9ac6cc; padding: 10px 12px 8px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+      .kjppt-nav { padding: 10px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
+      .kjppt-nav-item { padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; color: #d6eaed; display: flex; align-items: center; justify-content: space-between; border: 2px solid transparent; }
+      .kjppt-nav-item.active { background: rgba(255,255,255,0.18); color: #fff; font-weight: 750; box-shadow: inset 3px 0 0 #5eead4; }
+      .kjppt-nav-dot { width: 7px; height: 7px; border-radius: 999px; background: #5eead4; }
+      .kjppt-collapse { width: 34px; height: 34px; border-radius: 999px; background: rgba(255,255,255,0.14); color: #fff; display: grid; place-items: center; margin: 0 auto 14px; font-weight: 700; }
+
+      .kjppt-main-col { display: flex; flex-direction: column; min-width: 0; }
+      .kjppt-topbar { height: 56px; background: #fff; border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; }
+      .topbar-left { display: flex; align-items: center; gap: 12px; }
+      .topbar-title small { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); }
+      .topbar-title strong { font-size: 16.5px; color: var(--ink); font-weight: 750; }
+      .topbar-right { display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--muted); }
+      .btn-coop { border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px 11px; font-size: 12px; font-weight: 650; color: var(--ink); background: #fff; }
+      .user-chip { display: flex; align-items: center; padding: 4px 12px; border-radius: 999px; border: 1.5px solid var(--border); background: #f8fafc; }
+      .user-chip strong { display: block; font-size: 12.5px; color: var(--ink); line-height: 1.15; }
+      .user-chip span { display: block; font-size: 11px; font-weight: 700; }
+      .role-employee { border-color: #38bdf8; background: #f0f9ff; } .role-employee span { color: #0369a1; }
+      .role-manager { border-color: #2dd4bf; background: #f0fdfa; } .role-manager span { color: #0f766e; }
+      .role-bendahara { border-color: #fbbf24; background: #fffbeb; } .role-bendahara span { color: #b45309; }
+      .role-ketua { border-color: #a855f7; background: #faf5ff; } .role-ketua span { color: #7e22ce; }
+
+      .kjppt-body { padding: 16px 24px; display: flex; flex-direction: column; gap: 11px; flex: 1; overflow: hidden; }
+      .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 3px 10px rgba(15,23,42,0.04); }
+      .card-pad { padding: 12px 16px; }
+      .card-head { padding: 11px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+      .card-head strong { font-size: 14.5px; }
+      .card-head small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+      .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+      .badge-info { background: #e0f5f8; color: #0e6b78; }
+      .badge-success { background: var(--green-bg); color: var(--green); }
+      .badge-warning { background: var(--amber-bg); color: var(--amber); }
+      .badge-muted { background: #edf2f7; color: #475569; }
+      .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 650; border: 1.5px solid transparent; }
+      .btn-teal { background: var(--teal); color: #fff; }
+      .btn-green { background: #15803d; color: #fff; }
+      .btn-outline { background: #fff; color: var(--teal-dark); border-color: #9ad4dd; }
+      .btn-outline-green { background: #fff; color: #15803d; border-color: #86efac; }
+      .btn-outline-amber { background: #fff; color: #b45309; border-color: #fcd34d; }
+      .btn-outline-red { background: #fff; color: var(--red); border-color: #fca5a5; }
+      .btn-light { background: #fff; color: var(--ink); border-color: var(--border); }
+      .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+      .toast-success { background: #dcfce7; border: 1px solid #86efac; color: #166534; border-radius: 9px; padding: 8px 14px; font-size: 13px; font-weight: 650; opacity: 0; }
+      .dt-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; border-bottom: 1px solid #eef2f6; font-size: 12px; color: var(--muted); }
+      .dt-input { display: inline-block; border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px 10px; background: #fff; color: var(--ink); min-width: 120px; }
+
+      table { width: 100%; border-collapse: collapse; }
+      th { text-align: left; background: #f6f9fb; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; padding: 9px 12px; border-bottom: 1px solid var(--border); }
+      td { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid #eef2f6; vertical-align: middle; }
+
+      .modal-backdrop { position: absolute; inset: 0 0 100px 0; background: rgba(15,35,42,0.58); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; z-index: 20; }
+      .modal-box { width: 820px; background: #fff; border-radius: 15px; box-shadow: 0 28px 60px rgba(0,0,0,0.35); overflow: hidden; }
+      .modal-head { padding: 13px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #f9fcfc; }
+      .modal-head h2 { font-size: 19px; font-weight: 750; }
+      .modal-body { padding: 15px 20px; display: flex; flex-direction: column; gap: 11px; }
+      .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+      .input-box { position: relative; height: 39px; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 0 12px; display: flex; align-items: center; font-size: 14px; font-weight: 600; background: #fff; overflow: hidden; }
+      .input-box .placeholder { position: absolute; left: 12px; color: #64748b; font-weight: 400; }
+      .typed-text { display: inline-block; white-space: nowrap; clip-path: inset(0 100% 0 0); color: var(--ink); }
+      .check-row { display: flex; align-items: center; gap: 9px; font-size: 13.5px; padding: 4px 6px; border-radius: 7px; }
+      .chk-box { width: 19px; height: 19px; border: 2px solid #94a3b8; border-radius: 5px; display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 800; }
+      .modal-foot { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; background: #f8fafc; }
+
+      .kpi-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+      .kpi { background: #f8fafc; border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; }
+      .kpi small { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+      .kpi strong { display: block; font-size: 17px; font-weight: 800; margin-top: 2px; }
+
+      .intro-wrap { position: absolute; inset: 0 0 100px 0; background: linear-gradient(135deg, #0f3f47 0%, #15535c 55%, #0d2b31 100%); color: #fff; padding: 62px 86px; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+      .intro-brand { display: flex; align-items: center; gap: 20px; }
+      .intro-logo { width: 225px; background: var(--cream); border-radius: 12px; padding: 10px 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.28); }
+      .intro-logo img { width: 100%; height: auto; display: block; }
+      .intro-pill { background: rgba(94,234,212,0.16); border: 1px solid rgba(94,234,212,0.45); color: #99f6e4; padding: 7px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+      .intro-title { font-size: 56px; font-weight: 850; line-height: 1.08; letter-spacing: -0.025em; }
+      .intro-sub { font-size: 20.5px; color: #d5ecef; max-width: 1320px; line-height: 1.45; }
+      .tier-intro-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 6px; }
+      .tier-intro { background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.2); border-radius: 14px; padding: 16px 18px; opacity: 0; }
+      .tier-intro span { display: inline-block; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; }
+      .tier-intro strong { display: block; font-size: 18px; margin-bottom: 4px; }
+      .tier-intro p { font-size: 13.5px; color: #cde4e7; line-height: 1.4; }
+
+      #cursor { position: absolute; left: 0; top: 0; width: 42px; height: 42px; z-index: 70; opacity: 0; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.42)); }
+      #clickRipple { position: absolute; left: 0; top: 0; width: 68px; height: 68px; margin-left: -34px; margin-top: -34px; border-radius: 999px; border: 4px solid #f59e0b; background: rgba(245,158,11,0.28); z-index: 65; opacity: 0; }
+
+      /* Gen-Z / Gen-Alpha Kinetic Caption + Dynamic Camera Layer */
+      #cameraStage { position: absolute; inset: 0; width: 1920px; height: 1080px; transform-origin: 50% 50%; will-change: transform; }
+      #genzCapWrap {
+        position: absolute; left: 0; right: 0; margin: 0 auto; bottom: 24px;
+        z-index: 95; display: flex; flex-direction: column; align-items: center; gap: 8px;
+        pointer-events: none; max-width: 1260px; width: max-content;
+      }
+      .genz-pill {
+        display: flex; align-items: center; gap: 14px;
+        background: rgba(15, 23, 42, 0.94);
+        border: 2px solid rgba(56, 189, 248, 0.72);
+        box-shadow: 0 18px 44px rgba(2, 6, 23, 0.48), 0 0 0 1px rgba(255,255,255,0.08) inset;
+        border-radius: 18px; padding: 12px 24px;
+      }
+      .genz-role-tag {
+        font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+        padding: 5px 12px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+        background: #38bdf8; color: #0f172a;
+      }
+      .genz-role-tag.admin { background: #34d399; color: #064e3b; }
+      .genz-role-tag.bendahara { background: #fbbf24; color: #451a03; }
+      .genz-role-tag.ketua { background: #c084fc; color: #2e1065; }
+      .genz-role-tag.mgr { background: #2dd4bf; color: #042f2e; }
+      .genz-words {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+        font-size: 24px; font-weight: 800; line-height: 1.25; color: #f8fafc;
+        letter-spacing: -0.01em;
+      }
+      .genz-w { display: inline-block; padding: 2px 7px; border-radius: 8px; color: #f1f5f9; }
+      .genz-w.hot { background: #fde047; color: #0f172a; box-shadow: 0 4px 14px rgba(253, 224, 71, 0.35); }
+      #gateSticker {
+        position: absolute; right: 36px; bottom: 112px; z-index: 96;
+        background: linear-gradient(135deg, #fef08a 0%, #fde047 100%);
+        color: #0f172a; border: 2px solid #0f172a;
+        border-radius: 14px; padding: 10px 18px;
+        font-size: 16px; font-weight: 800; letter-spacing: 0.01em;
+        box-shadow: 6px 6px 0 #0f172a; opacity: 0; pointer-events: none;
+      }
+      #roleFlash {
+        position: absolute; top: 76px; left: 0; right: 0; margin: 0 auto; width: max-content;
+        z-index: 97; background: #0f172a; color: #fde047;
+        border: 2px solid #38bdf8; border-radius: 999px;
+        padding: 8px 22px; font-size: 15px; font-weight: 800; letter-spacing: 0.06em;
+        box-shadow: 0 12px 28px rgba(2, 6, 23, 0.38); opacity: 0; pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="90" data-width="1920" data-height="1080">
+
+      <div id="cameraStage">
+      <!-- S1 (0-10.8s): INTRO -->
+      <section id="s1" class="scene">
+        <div class="intro-wrap">
+          <div class="intro-brand">
+            <div class="intro-logo"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
+            <div class="intro-pill">Panduan Interaktif 5 POV · HRIS KJPPT</div>
+          </div>
+          <h1 class="intro-title">Pengajuan &amp; Persetujuan Lembur 3 Tahap</h1>
+          <p class="intro-sub">
+            Simulasi lengkap dengan contoh data nyata (<strong>OVT-20261209-001 · Rina Wulandari · 3,00 Jam</strong>): <strong>Karyawan ajukan lembur &rarr; Inbox Approval (1. Manager SDM &rarr; 2. Bendahara I/II &rarr; 3. Ketua / Admin) &rarr; Manajemen Lembur</strong>.
+          </p>
+          <div class="tier-intro-grid">
+            <div class="tier-intro" id="ti1"><span style="background:#38bdf8;color:#082f49;">POV 1 · KARYAWAN</span><strong>Ajukan Lembur</strong><p>Buka menu Lembur, klik + Ajukan lembur, isi jadwal &amp; justifikasi, lalu kirim.</p></div>
+            <div class="tier-intro" id="ti2"><span style="background:#2dd4bf;color:#042f2e;">POV 2 · TAHAP 1/3</span><strong>Manager SDM</strong><p>Buka Approval HRD, cek detail pengajuan, lalu klik Setujui pertama kali.</p></div>
+            <div class="tier-intro" id="ti3"><span style="background:#fbbf24;color:#451a03;">POV 3 · TAHAP 2/3</span><strong>Bendahara (I / II)</strong><p>Antrean muncul setelah Tahap 1. Verifikasi anggaran lalu klik Setujui.</p></div>
+            <div class="tier-intro" id="ti4"><span style="background:#c084fc;color:#2e1065;">POV 4–5 · FINAL &amp; REKAP</span><strong>Ketua / Admin</strong><p>Setujui final di Approval HRD, lalu kelola Rekap, PDF SPKL &amp; Excel.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S2 (10.8-39.6s): POV 1 — KARYAWAN (HRD-Overtime + MODAL + RIWAYAT TERISI) -->
+      <section id="s2" class="scene">
+        <div class="kjppt-shell">
+          <aside class="kjppt-sidebar">
+            <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
+            <div class="kjppt-sidebar-kicker">HRIS KJPPT</div>
+            <div class="kjppt-nav">
+              <div class="kjppt-nav-item">Dashboard HRD</div>
+              <div class="kjppt-nav-item">Beranda Saya</div>
+              <div class="kjppt-nav-item">Panduan</div>
+              <div class="kjppt-nav-item">Absensi</div>
+              <div class="kjppt-nav-item">Cuti &amp; Izin</div>
+              <div class="kjppt-nav-item active" id="otNavLembur">Lembur <span class="kjppt-nav-dot"></span></div>
+              <div class="kjppt-nav-item">Perjalanan Dinas</div>
+              <div class="kjppt-nav-item">Notifikasi</div>
+            </div>
+            <div class="kjppt-collapse">&lsaquo;</div>
+          </aside>
+          <div class="kjppt-main-col">
+            <header class="kjppt-topbar">
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Lembur</strong></div></div>
+              <div class="topbar-right"><span>Rabu, 9 Desember 2026</span><div class="user-chip role-employee"><div><strong>Rina Wulandari</strong><span>Karyawan · hrd.overtime.self</span></div></div></div>
+            </header>
+            <div class="kjppt-body">
+              <div>
+                <div style="font-size:11px;font-weight:700;color:#0e7490;">EMPLOYEE SELF SERVICE</div>
+                <h2 style="font-size:22px;font-weight:800;">Lembur</h2>
+                <p style="font-size:12.5px;color:#475569;margin-bottom:8px;">Ajukan lembur berdasarkan tanggal dan interval kerja. Persetujuan berjenjang: <strong>1. Manager SDM &rarr; 2. Bendahara (I/II) &rarr; 3. Ketua / Admin</strong>.</p>
+                <div style="display:flex;gap:8px;"><span class="btn btn-light">Panduan Lembur</span><span class="btn btn-teal" id="otBtnOpen">+ Ajukan lembur</span></div>
+              </div>
+              <div class="toast-success" id="otToast">✓ Pengajuan lembur OVT-20261209-001 (3,00 Jam) berhasil dikirim ke Tahap 1/3 (Manager SDM).</div>
+              <div class="card">
+                <div class="card-head"><strong>Riwayat pengajuan</strong><span class="badge badge-muted">3 pengajuan</span></div>
+                <div class="dt-bar"><div>Tampilkan <span class="dt-input" style="min-width:44px;">25</span></div><div>Cari: <span class="dt-input"></span></div></div>
+                <table>
+                  <thead><tr><th>Nomor</th><th>Tanggal</th><th>Total Jam</th><th>Jam mulai lembur</th><th>Jam selesai lembur</th><th>Status &amp; Tahap Persetujuan</th><th>Aksi</th></tr></thead>
+                  <tbody>
+                    <tr id="otNewRow" style="background:#effafb;opacity:0;">
+                      <td><strong>OVT-20261209-001</strong></td>
+                      <td>09 Des 2026</td>
+                      <td><strong>3,00 Jam</strong></td>
+                      <td>17:00</td>
+                      <td>20:00</td>
+                      <td><span class="badge badge-info">Menunggu Persetujuan</span><div style="font-size:11.5px;color:#475569;margin-top:2px;">Tahap 1/3 · Persetujuan Manager SDM</div></td>
+                      <td><span class="btn btn-sm btn-outline">Edit</span> <span class="btn btn-sm btn-light">Batalkan</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>OVT-20261128-009</strong></td>
+                      <td>28 Nov 2026</td>
+                      <td>2,00 Jam</td>
+                      <td>17:00</td>
+                      <td>19:00</td>
+                      <td><span class="badge badge-success">Disetujui</span><div style="font-size:11.5px;color:#475569;margin-top:2px;">Selesai (3/3 tahap disetujui)</div></td>
+                      <td>-</td>
+                    </tr>
+                    <tr>
+                      <td><strong>OVT-20261119-004</strong></td>
+                      <td>19 Nov 2026</td>
+                      <td>2,00 Jam</td>
+                      <td>17:30</td>
+                      <td>19:30</td>
+                      <td><span class="badge badge-success">Disetujui</span><div style="font-size:11.5px;color:#475569;margin-top:2px;">Selesai (3/3 tahap disetujui)</div></td>
+                      <td>-</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REAL OVERTIME CREATE MODAL MATCHING SCREENSHOT 03 -->
+        <div class="modal-backdrop" id="otModalBackdrop" data-layout-allow-overlap data-layout-allow-occlusion>
+          <div class="modal-box" id="otModalBox" data-layout-allow-overlap data-layout-allow-occlusion>
+            <div class="modal-head"><h2>Ajukan lembur</h2><span class="badge badge-info">Form Pengajuan Lembur</span></div>
+            <div class="modal-body">
+              <div style="background:#e6f6f8;border:1px solid #a8dde4;border-radius:8px;padding:9px 12px;font-size:12.5px;color:#0f4f59;">Bukti absensi pada tanggal yang dipilih bersifat opsional. Total jam dihitung dari interval lembur yang Anda isi.</div>
+              <div class="field"><label>Tanggal kerja *</label><div class="input-box" id="otDateBox"><span class="placeholder" id="otDatePh">mm/dd/yyyy</span><span class="typed-text" id="otDateVal">09/12/2026</span></div><div style="font-size:11px;color:#475569;margin-top:3px;">Jika tersedia, absensi pada tanggal yang sama akan disimpan sebagai referensi.</div></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div class="field"><label>Jam mulai lembur *</label><div class="input-box" id="otStartBox"><span class="placeholder" id="otStartPh">--:--</span><span class="typed-text" id="otStartVal">17:00</span></div></div>
+                <div class="field"><label>Jam selesai lembur *</label><div class="input-box" id="otEndBox"><span class="placeholder" id="otEndPh">--:--</span><span class="typed-text" id="otEndVal">20:00</span></div></div>
+              </div>
+              <div style="position:relative;height:22px;font-size:13px;">
+                <span id="otDurBefore" style="position:absolute;left:0;color:#475569;">Isi jam mulai dan selesai untuk melihat durasi.</span>
+                <strong id="otDurAfter" style="position:absolute;left:0;color:#166534;opacity:0;">Durasi terhitung otomatis: 3 jam 0 menit (3,00 Jam)</strong>
+              </div>
+              <div class="field"><label>Jenis pekerjaan</label><div class="input-box" id="otProjBox"><span class="placeholder" id="otProjPh">Contoh: Penginputan payroll akhir bulan</span><span class="typed-text" id="otProjVal">Rekonsiliasi Tutup Buku Bulanan</span></div></div>
+              <div class="field">
+                <label>Justifikasi *</label>
+                <div class="check-row"><div class="chk-box"></div><span>Kebutuhan operasional</span></div>
+                <div class="check-row" id="otChkRow2"><div class="chk-box" id="otChk2">✓</div><span>Penyelesaian target pekerjaan</span></div>
+                <div class="check-row"><div class="chk-box"></div><span>Pekerjaan mendesak</span></div>
+              </div>
+            </div>
+            <div class="modal-foot"><span class="btn btn-light">Batal</span><span class="btn btn-teal" id="otBtnSubmit">Kirim pengajuan</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S3 (39.6-49.4s): POV 2 — MANAGER SDM (INBOX APPROVAL TAHAP 1/3) -->
+      <section id="s3" class="scene">
+        <div class="kjppt-shell">
+          <aside class="kjppt-sidebar">
+            <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
+            <div class="kjppt-sidebar-kicker">HRIS KJPPT</div>
+            <div class="kjppt-nav">
+              <div class="kjppt-nav-item">Dashboard HRD</div>
+              <div class="kjppt-nav-item">Panduan</div>
+              <div class="kjppt-nav-item active" id="s3NavApproval">Approval HRD <span class="kjppt-nav-dot"></span></div>
+              <div class="kjppt-nav-item">Karyawan</div>
+              <div class="kjppt-nav-item">Notifikasi</div>
+            </div>
+            <div class="kjppt-collapse">&lsaquo;</div>
+          </aside>
+          <div class="kjppt-main-col">
+            <header class="kjppt-topbar">
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Approval HRD</strong></div></div>
+              <div class="topbar-right"><span>Rabu, 9 Desember 2026</span><div class="user-chip role-manager"><div><strong>Desri Yanti</strong><span>Manager SDM · Tahap 1/3</span></div></div></div>
+            </header>
+            <div class="kjppt-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div><div style="font-size:11px;font-weight:700;color:#0e7490;">WORKFLOW HRD</div><h2 style="font-size:22px;font-weight:800;">Inbox Approval</h2><p style="font-size:12.5px;color:#475569;">Keputusan dilakukan berurutan sesuai role dan tidak dapat diubah setelah tersimpan.</p></div>
+                <div style="display:flex;gap:8px;"><span class="btn btn-sm btn-light">Panduan HRIS</span><span class="btn btn-sm btn-outline">Notifikasi <span class="badge badge-info">2</span></span></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><strong>Menunggu tindakan saya</strong><span class="badge badge-info">2 pengajuan</span></div>
+                <div class="dt-bar"><div>Tampilkan <span class="dt-input" style="min-width:44px;">25</span></div><div>Cari: <span class="dt-input"></span></div></div>
+                <table>
+                  <thead><tr><th>Pengajuan</th><th>Pemohon</th><th>Langkah</th><th>Dikirim</th><th>Aksi</th></tr></thead>
+                  <tbody>
+                    <tr style="background:#effafb;">
+                      <td><strong>overtime · OVT-20261209-001</strong><div style="font-size:11.5px;color:#475569;">09 Des 2026 (17:00–20:00 · 3,00 Jam) · Rekonsiliasi Tutup Buku Bulanan</div></td>
+                      <td><strong>Rina Wulandari</strong></td>
+                      <td><strong>Tahap 1/3 · Persetujuan Manager SDM</strong><div style="font-size:11px;color:#475569;">role: manager</div></td>
+                      <td>09 Des 2026 20:10</td>
+                      <td><span class="btn btn-sm btn-light">Detail</span> <span class="btn btn-sm btn-green" id="s3BtnApp">✓ Setujui</span> <span class="btn btn-sm btn-outline-amber">Kembalikan</span> <span class="btn btn-sm btn-outline-red">Tolak</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>leave · LV-20261209-004</strong><div style="font-size:11.5px;color:#475569;">Cuti Tahunan · 14–15 Des 2026 (2 hari)</div></td>
+                      <td>Ahmad Fauzi</td>
+                      <td>Persetujuan Manager<div style="font-size:11px;color:#475569;">role: manager</div></td>
+                      <td>09 Des 2026 14:22</td>
+                      <td><span class="btn btn-sm btn-light">Detail</span> <span class="btn btn-sm btn-outline-green">✓ Setujui</span> <span class="btn btn-sm btn-outline-amber">Kembalikan</span> <span class="btn btn-sm btn-outline-red">Tolak</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="toast-success" id="s3Toast">✓ Keputusan Tahap 1/3 tersimpan oleh Manager SDM · OVT-20261209-001 diteruskan ke Bendahara (I / II).</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S4 (49.4-61.5s): POV 3 — BENDAHARA (I/II) (INBOX APPROVAL TAHAP 2/3) -->
+      <section id="s4" class="scene">
+        <div class="kjppt-shell">
+          <aside class="kjppt-sidebar">
+            <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
+            <div class="kjppt-sidebar-kicker">HRIS KJPPT</div>
+            <div class="kjppt-nav">
+              <div class="kjppt-nav-item">Dashboard HRD</div>
+              <div class="kjppt-nav-item active" id="s4NavApproval">Approval HRD <span class="kjppt-nav-dot"></span></div>
+              <div class="kjppt-nav-item">Manajemen Lembur</div>
+              <div class="kjppt-nav-item">Pembayaran Reimbursement</div>
+              <div class="kjppt-nav-item">Payroll</div>
+            </div>
+            <div class="kjppt-collapse">&lsaquo;</div>
+          </aside>
+          <div class="kjppt-main-col">
+            <header class="kjppt-topbar">
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Approval HRD</strong></div></div>
+              <div class="topbar-right"><span>Rabu, 9 Desember 2026</span><div class="user-chip role-bendahara"><div><strong>Siti Rahma</strong><span>Bendahara I/II · Tahap 2/3</span></div></div></div>
+            </header>
+            <div class="kjppt-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div><div style="font-size:11px;font-weight:700;color:#0e7490;">WORKFLOW HRD</div><h2 style="font-size:22px;font-weight:800;">Inbox Approval</h2><p style="font-size:12.5px;color:#475569;">Antrean Bendahara I / II baru muncul setelah Manager SDM menyetujui Tahap 1/3.</p></div>
+                <div style="display:flex;gap:8px;"><span class="btn btn-sm btn-light">Panduan HRIS</span><span class="btn btn-sm btn-outline">Notifikasi <span class="badge badge-info">2</span></span></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><strong>Menunggu tindakan saya</strong><span class="badge badge-warning">Tahap 2/3 · Bendahara</span></div>
+                <table>
+                  <thead><tr><th>Pengajuan</th><th>Pemohon</th><th>Langkah</th><th>Riwayat Sebelumnya</th><th>Aksi</th></tr></thead>
+                  <tbody>
+                    <tr style="background:#fffbeb;">
+                      <td><strong>overtime · OVT-20261209-001</strong><div style="font-size:11.5px;color:#475569;">3,00 Jam · Rekonsiliasi Tutup Buku Bulanan</div></td>
+                      <td><strong>Rina Wulandari</strong></td>
+                      <td><strong>Tahap 2/3 · Persetujuan Bendahara (I / II)</strong><div style="font-size:11px;color:#475569;">role: bendahara</div></td>
+                      <td><span class="badge badge-success">✓ 1. Manager SDM</span></td>
+                      <td><span class="btn btn-sm btn-light">Detail</span> <span class="btn btn-sm btn-green" id="s4BtnApp">✓ Setujui</span> <span class="btn btn-sm btn-outline-amber">Kembalikan</span> <span class="btn btn-sm btn-outline-red">Tolak</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>business_trip · BT-20261208-011</strong><div style="font-size:11.5px;color:#475569;">Kunjungan Audit Cabang Dumai · 2 hari</div></td>
+                      <td>Hendra Wijaya</td>
+                      <td>Persetujuan Bendahara<div style="font-size:11px;color:#475569;">role: bendahara</div></td>
+                      <td><span class="badge badge-success">✓ 1. Manager SDM</span></td>
+                      <td><span class="btn btn-sm btn-light">Detail</span> <span class="btn btn-sm btn-outline-green">✓ Setujui</span> <span class="btn btn-sm btn-outline-amber">Kembalikan</span> <span class="btn btn-sm btn-outline-red">Tolak</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="toast-success" id="s4Toast">✓ Keputusan Tahap 2/3 tersimpan oleh Bendahara · Diteruskan ke Ketua / Admin (Tahap 3/3).</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S5 (61.5-71.4s): POV 4 — KETUA / ADMIN (INBOX APPROVAL TAHAP 3/3 FINAL) -->
+      <section id="s5" class="scene">
+        <div class="kjppt-shell">
+          <aside class="kjppt-sidebar">
+            <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
+            <div class="kjppt-sidebar-kicker">HRIS KJPPT</div>
+            <div class="kjppt-nav">
+              <div class="kjppt-nav-item">Dashboard HRD</div>
+              <div class="kjppt-nav-item active" id="s5NavApproval">Approval HRD <span class="kjppt-nav-dot"></span></div>
+              <div class="kjppt-nav-item">Manajemen Lembur</div>
+              <div class="kjppt-nav-item">Payroll</div>
+              <div class="kjppt-nav-item">Laporan HRD</div>
+            </div>
+            <div class="kjppt-collapse">&lsaquo;</div>
+          </aside>
+          <div class="kjppt-main-col">
+            <header class="kjppt-topbar">
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Approval HRD</strong></div></div>
+              <div class="topbar-right"><span>Rabu, 9 Desember 2026</span><div class="user-chip role-ketua"><div><strong>Budi Hartono</strong><span>Ketua / Admin · Tahap 3/3</span></div></div></div>
+            </header>
+            <div class="kjppt-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div><div style="font-size:11px;font-weight:700;color:#0e7490;">WORKFLOW HRD</div><h2 style="font-size:22px;font-weight:800;">Inbox Approval</h2><p style="font-size:12.5px;color:#475569;">Persetujuan akhir dapat diberikan oleh Ketua atau Admin (OR multi-role).</p></div>
+                <div style="display:flex;gap:8px;"><span class="btn btn-sm btn-light">Panduan HRIS</span><span class="btn btn-sm btn-outline">Notifikasi <span class="badge badge-info">2</span></span></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><strong>Menunggu tindakan saya</strong><span class="badge badge-success">Tahap 3/3 · Final</span></div>
+                <table>
+                  <thead><tr><th>Pengajuan</th><th>Pemohon</th><th>Langkah</th><th>Riwayat Sebelumnya</th><th>Aksi</th></tr></thead>
+                  <tbody>
+                    <tr style="background:#f0fdf4;">
+                      <td><strong>overtime · OVT-20261209-001</strong><div style="font-size:11.5px;color:#475569;">3,00 Jam · Rekonsiliasi Tutup Buku Bulanan</div></td>
+                      <td><strong>Rina Wulandari</strong></td>
+                      <td><strong>Tahap 3/3 · Persetujuan Ketua / Admin</strong><div style="font-size:11px;color:#475569;">role: ketua, super_admin</div></td>
+                      <td><span class="badge badge-success">✓ 1. Manager</span> <span class="badge badge-success">✓ 2. Bendahara</span></td>
+                      <td><span class="btn btn-sm btn-light">Detail</span> <span class="btn btn-sm btn-green" id="s5BtnApp">✓ Setujui</span> <span class="btn btn-sm btn-outline-red">Tolak</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>overtime · OVT-20261208-014</strong><div style="font-size:11.5px;color:#475569;">2,00 Jam · Pemeliharaan Server Kasir</div></td>
+                      <td>Dedi Kurniawan</td>
+                      <td>Tahap 3/3 · Persetujuan Ketua / Admin<div style="font-size:11px;color:#475569;">role: ketua, super_admin</div></td>
+                      <td><span class="badge badge-success">✓ 1. Manager</span> <span class="badge badge-success">✓ 2. Bendahara</span></td>
+                      <td><span class="btn btn-sm btn-light">Detail</span> <span class="btn btn-sm btn-outline-green">✓ Setujui</span> <span class="btn btn-sm btn-outline-red">Tolak</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="toast-success" id="s5Toast">✓ Tahap 3/3 selesai! OVT-20261209-001 resmi DISETUJUI (3,00 Jam) &amp; masuk Rekap + Draft Payroll.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S6 (71.4-90.0s): POV 5 — ADMIN / BENDAHARA (MANAJEMEN LEMBUR TERISI PENUH) -->
+      <section id="s6" class="scene">
+        <div class="kjppt-shell">
+          <aside class="kjppt-sidebar">
+            <div class="kjppt-logo-box"><img src="assets/logo.png" alt="Koperasi Pekerja Putri Tujuh" /></div>
+            <div class="kjppt-sidebar-kicker">HRIS KJPPT</div>
+            <div class="kjppt-nav">
+              <div class="kjppt-nav-item">Dashboard HRD</div>
+              <div class="kjppt-nav-item">Approval HRD</div>
+              <div class="kjppt-nav-item active" id="s6NavManage">Manajemen Lembur <span class="kjppt-nav-dot"></span></div>
+              <div class="kjppt-nav-item">Payroll</div>
+              <div class="kjppt-nav-item">Laporan HRD</div>
+            </div>
+            <div class="kjppt-collapse">&lsaquo;</div>
+          </aside>
+          <div class="kjppt-main-col">
+            <header class="kjppt-topbar">
+              <div class="topbar-left"><span style="font-size:18px;color:#475569;">&equiv;</span><div class="topbar-title"><small>HRIS KJPPT</small><strong>Manajemen Lembur</strong></div></div>
+              <div class="topbar-right"><span class="btn-coop">&harr; Kelola Koperasi</span><div class="user-chip role-bendahara"><div><strong>Admin / Bendahara</strong><span>Rekap, Excel &amp; PDF SPKL</span></div></div></div>
+            </header>
+            <div class="kjppt-body" style="gap:9px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div><div style="font-size:10.5px;font-weight:700;color:#0e7490;">HRD / LEMBUR</div><h2 style="font-size:20px;font-weight:800;">Manajemen Lembur</h2></div>
+                <span class="btn btn-sm btn-light">Panduan Lembur</span>
+              </div>
+              <div class="card card-pad" style="display:flex;justify-content:space-between;align-items:center;padding:9px 15px;">
+                <div><strong style="font-size:13.5px;">Batas lembur bulanan</strong><div style="font-size:11.5px;color:#475569;">Batas ini dipakai saat karyawan mengirim pengajuan baru.</div></div>
+                <div style="display:flex;gap:8px;align-items:center;font-size:12.5px;"><span>Jam per bulan</span><span class="dt-input" style="min-width:52px;">60</span><span class="btn btn-sm btn-outline">Simpan batas</span><span class="btn btn-sm btn-light">Manage justifikasi</span></div>
+              </div>
+              <div class="card">
+                <div class="card-head" style="padding:9px 15px;">
+                  <div><strong>Rekap lembur</strong><small>Preset: 1 minggu · Bulan ini · Tahun ini · Filter karyawan &amp; justifikasi.</small></div>
+                  <div style="display:flex;gap:8px;"><span class="btn btn-sm btn-teal" id="s6BtnFilter">Terapkan filter</span><span class="btn btn-sm btn-green" id="s6BtnExcel">Ekspor Excel (.xlsx)</span></div>
+                </div>
+                <div class="card-pad" style="display:flex;flex-direction:column;gap:10px;padding:10px 15px;">
+                  <div class="kpi-5">
+                    <div class="kpi"><small>Pengajuan</small><strong>4</strong></div>
+                    <div class="kpi"><small>Total Jam</small><strong>11,00</strong></div>
+                    <div class="kpi"><small>Disetujui</small><strong style="color:#166534;">11,00 jam</strong></div>
+                    <div class="kpi"><small>Menunggu / Ditolak</small><strong>0,00 / 0,00</strong></div>
+                    <div class="kpi" style="border-color:#86efac;background:#f0fdf4;"><small style="color:#166534;">Nilai Disetujui</small><strong style="color:#166534;">Rp 678.334</strong></div>
+                  </div>
+                  <div style="display:grid;grid-template-columns:1fr 1.75fr;gap:12px;align-items:center;">
+                    <div style="border:1px solid #dfe7ec;border-radius:9px;padding:8px 12px;background:#fafdfe;">
+                      <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;">Grafik Nilai Lembur (Rp)</div>
+                      <svg viewBox="0 0 360 72" style="width:100%;height:68px;display:block;">
+                        <line x1="20" y1="60" x2="345" y2="60" stroke="#cbd5e1" stroke-width="1.5" />
+                        <rect x="42" y="34" width="46" height="26" rx="4" fill="#0e7490" />
+                        <rect x="118" y="24" width="46" height="36" rx="4" fill="#0e7490" />
+                        <rect x="194" y="18" width="46" height="42" rx="4" fill="#0e7490" />
+                        <rect x="270" y="10" width="46" height="50" rx="4" fill="#15803d" />
+                        <text x="65" y="70" text-anchor="middle" font-size="10" fill="#475569">19 Nov</text>
+                        <text x="141" y="70" text-anchor="middle" font-size="10" fill="#475569">28 Nov</text>
+                        <text x="217" y="70" text-anchor="middle" font-size="10" fill="#475569">05 Des</text>
+                        <text x="293" y="70" text-anchor="middle" font-size="10" fill="#166534">09 Des</text>
+                      </svg>
+                    </div>
+                    <div style="border:1px solid #dfe7ec;border-radius:9px;overflow:hidden;">
+                      <table>
+                        <thead><tr><th>Validasi &amp; Rekap per Pengajuan</th><th>Jam</th><th>Status</th><th>PDF</th></tr></thead>
+                        <tbody>
+                          <tr style="background:#f0fdf4;"><td><strong>OVT-20261209-001</strong> · Rina Wulandari</td><td><strong>3,00 Jam</strong></td><td><span class="badge badge-success">Disetujui (3/3)</span></td><td><span class="btn btn-sm btn-outline" id="s6BtnPdf">PDF SPKL</span></td></tr>
+                          <tr><td><strong>OVT-20261205-012</strong> · Dedi Kurniawan</td><td>4,00 Jam</td><td><span class="badge badge-success">Disetujui (3/3)</span></td><td><span class="btn btn-sm btn-outline">PDF SPKL</span></td></tr>
+                          <tr><td><strong>OVT-20261128-009</strong> · Rina Wulandari</td><td>2,00 Jam</td><td><span class="badge badge-success">Disetujui (3/3)</span></td><td><span class="btn btn-sm btn-outline">PDF SPKL</span></td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="toast-success" id="s6Toast">✓ File Rekap Lembur (.xlsx) berhasil diunduh · PDF SPKL tersedia · 11,00 Jam lembur siap masuk Draft Payroll.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="clickRipple"></div>
+      <svg id="cursor" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M6 3L29 17.5L18.2 19.6L13.5 30L6 3Z" fill="#135058" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round" />
+      </svg>
+      </div>
+
+      <audio id="voMaster" src="audio/vo-master.mp3" data-start="0"></audio>
+      <div id="roleFlash" data-layout-allow-overlap></div>
+      <div id="gateSticker" data-layout-allow-overlap></div>
+      <div id="genzCapWrap" data-layout-allow-overlap>
+        <div class="genz-pill">
+          <span class="genz-role-tag" id="genzRoleTag">PANDUAN</span>
+          <div class="genz-words" id="genzWords"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      function clickAt(x, y, at) {
+        tl.to("#cursor", { x, y, opacity: 1, duration: 0.55, ease: "power2.out" }, at);
+        tl.to("#cursor", { scale: 0.84, duration: 0.1, ease: "power1.in" }, at + 0.58);
+        tl.to("#cursor", { scale: 1, duration: 0.12, ease: "power1.out" }, at + 0.68);
+        tl.fromTo("#clickRipple", { x: x + 8, y: y + 6, scale: 0.2, opacity: 0.95 }, { scale: 1.55, opacity: 0, duration: 0.45, ease: "power2.out" }, at + 0.6);
+      }
+      function clickEl(sel, fx, fy, at, ringColor) {
+        const el = document.querySelector(sel);
+        const root = document.getElementById("root").getBoundingClientRect();
+        let x = fx, y = fy;
+        if (el) {
+          const r = el.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) {
+            x = Math.round(r.left - root.left + r.width / 2);
+            y = Math.round(r.top - root.top + r.height / 2);
+          }
+          tl.to(sel, { boxShadow: "0 0 0 5px " + (ringColor || "rgba(245,158,11,0.75)"), duration: 0.22 }, at + 0.45);
+          tl.to(sel, { boxShadow: "0 0 0 0px rgba(245,158,11,0)", duration: 0.35 }, at + 1.35);
+        }
+        clickAt(x, y, at);
+      }
+      function typeField(phSel, valSel, boxSel, at, dur) {
+        if (phSel) tl.to(phSel, { opacity: 0, duration: 0.12 }, at);
+        if (boxSel) tl.to(boxSel, { borderColor: "#0e7490", backgroundColor: "#f4fbfc", duration: 0.15 }, at);
+        tl.to(valSel, { clipPath: "inset(0 0% 0 0)", duration: dur, ease: "none" }, at + 0.08);
+      }
+
+      const VO_BEATS = [
+        { "id": "b1", "start": 0.2, "end": 10.256, "text": "Hai guys! Ini alur Lembur terbaru KJPPT. Wajib lewat tiga tahap approval berurutan, no skip-skip!", "role": "PANDUAN LEMBUR", "cls": "" },
+        { "id": "b2a", "start": 11.0, "end": 17.312, "text": "Dari akun Karyawan, buka menu Lembur lalu klik Ajukan lembur di kiri atas.", "role": "POV 1 · KARYAWAN", "cls": "" },
+        { "id": "b2b", "start": 17.7, "end": 30.588, "text": "Isi tanggal, jam mulai dan selesai, durasi otomatis terhitung tiga jam. Tulis jenis pekerjaan, wajib pilih salah satu dari tiga justifikasi, lalu kirim!", "role": "POV 1 · FORM LEMBUR", "cls": "" },
+        { "id": "b2c", "start": 31.0, "end": 38.968, "text": "Pengajuan langsung masuk tabel Riwayat dengan status Menunggu Persetujuan Tahap satu dari tiga di Manager SDM.", "role": "POV 1 · RIWAYAT", "cls": "" },
+        { "id": "b3", "start": 40.0, "end": 48.784, "text": "Tahap satu: Manager SDM buka Inbox Approval di menu Approval HRD, cek detailnya, lalu klik Setujui.", "role": "POV 2 · MANAGER SDM (1/3)", "cls": "mgr" },
+        { "id": "b4", "start": 49.8, "end": 60.864, "text": "Tahap dua: Bendahara satu atau dua! Antrean baru muncul setelah Manager SDM menyetujui. Cek dan klik Setujui lagi.", "role": "POV 3 · BENDAHARA (2/3)", "cls": "bendahara" },
+        { "id": "b5", "start": 61.9, "end": 70.732, "text": "Tahap tiga final: Ketua atau Admin memberi persetujuan akhir. Status resmi berubah jadi Disetujui!", "role": "POV 4 · KETUA / ADMIN (3/3)", "cls": "ketua" },
+        { "id": "b6", "start": 71.8, "end": 88.624, "text": "Info penting: menu Manajemen Lembur khusus Admin dan Bendahara. Di sini bisa atur batas jam bulanan, filter grafik, cetak PDF SPKL, dan Ekspor Excel. Jam lembur otomatis siap masuk Payroll!", "role": "POV 5 · MANAJEMEN LEMBUR", "cls": "bendahara" }
+      ];
+
+      function camFocus(scale, ox, oy, at, dur) {
+        tl.to("#cameraStage", {
+          scale: scale,
+          transformOrigin: ox + "% " + oy + "%",
+          duration: dur || 0.7,
+          ease: "power2.inOut"
+        }, at);
+      }
+      function showGate(text, start, end) {
+        const el = document.getElementById("gateSticker");
+        if (!el) return;
+        tl.call(() => { el.textContent = text; }, null, start);
+        tl.fromTo(el, { opacity: 0, y: 16, scale: 0.86, rotation: -3 }, { opacity: 1, y: 0, scale: 1, rotation: -1.2, duration: 0.32, ease: "back.out(1.7)" }, start + 0.02);
+        tl.to(el, { opacity: 0, y: -8, scale: 0.94, duration: 0.24, ease: "power2.in" }, end);
+      }
+      function flashRole(text, at) {
+        const el = document.getElementById("roleFlash");
+        if (!el) return;
+        tl.call(() => { el.textContent = text; }, null, at);
+        tl.fromTo(el, { opacity: 0, y: -14, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.25, ease: "back.out(1.6)" }, at + 0.02);
+        tl.to(el, { opacity: 0, y: -10, duration: 0.25 }, at + 1.85);
+      }
+      function mountGenzCaptions(beats) {
+        const tagEl = document.getElementById("genzRoleTag");
+        const wordsEl = document.getElementById("genzWords");
+        if (!tagEl || !wordsEl) return;
+        const chunks = [];
+        beats.forEach(b => {
+          const toks = b.text.split(/\s+/).filter(Boolean);
+          const groups = [];
+          for (let i = 0; i < toks.length; i += 6) {
+            groups.push(toks.slice(i, i + 6));
+          }
+          const span = Math.max(0.8, (b.end - b.start) - 0.15);
+          const totalChars = groups.reduce((s, g) => s + g.join("").length, 0) || 1;
+          let cur = b.start + 0.05;
+          groups.forEach((g, gi) => {
+            const gChars = g.join("").length || 1;
+            const gDur = span * (gChars / totalChars);
+            chunks.push({ role: b.role, cls: b.cls || "", words: g, start: cur, end: cur + gDur, pop: gi === 0 });
+            cur += gDur;
+          });
+        });
+        chunks.forEach((ch, ci) => {
+          const wSpans = ch.words.map((w, wi) => '<span class="genz-w" id="gw_' + ci + '_' + wi + '">' + w.replace(/&/g,"&amp;").replace(/</g,"&lt;") + '</span>').join(" ");
+          tl.call(() => {
+            tagEl.textContent = ch.role;
+            tagEl.className = "genz-role-tag " + ch.cls;
+            wordsEl.innerHTML = wSpans;
+          }, null, ch.start);
+          if (ch.pop) {
+            tl.fromTo("#genzCapWrap", { y: 10, scale: 0.95 }, { y: 0, scale: 1, duration: 0.22, ease: "back.out(1.5)" }, ch.start + 0.01);
+          }
+          const wDur = (ch.end - ch.start) / Math.max(1, ch.words.length);
+          ch.words.forEach((_, wi) => {
+            const wt = ch.start + wi * wDur;
+            tl.call(() => {
+              const all = wordsEl.querySelectorAll(".genz-w");
+              all.forEach((n, idx) => n.classList.toggle("hot", idx === wi));
+            }, null, wt + 0.01);
+          });
+        });
+      }
+
+      mountGenzCaptions(VO_BEATS);
+
+      // S1 (0 - 10.8s): INTRO
+      tl.set("#s1", { opacity: 1 }, 0);
+      tl.fromTo("#ti1", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.32, ease: "back.out(1.4)" }, 0.4);
+      tl.fromTo("#ti2", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.32, ease: "back.out(1.4)" }, 1.1);
+      tl.fromTo("#ti3", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.32, ease: "back.out(1.4)" }, 1.8);
+      tl.fromTo("#ti4", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.32, ease: "back.out(1.4)" }, 2.5);
+      showGate("🔒 NO SKIP-SKIP: WAJIB 3 TAHAP BERURUTAN", 3.4, 10.2);
+      tl.to("#s1", { opacity: 0, duration: 0.35 }, 10.4);
+
+      // S2 (10.8 - 39.6s): POV 1 KARYAWAN — KLIK MENU LEMBUR -> KLIK + AJUKAN LEMBUR -> ISI FORM -> KIRIM -> RIWAYAT
+      tl.to("#s2", { opacity: 1, duration: 0.35 }, 10.8);
+      flashRole("👤 POV 1 · KARYAWAN (RINA WULANDARI)", 11.0);
+      clickEl("#otNavLembur", 122, 415, 11.4, "rgba(94,234,212,0.85)");
+      camFocus(1.12, 24, 18, 12.8, 0.6);
+      clickEl("#otBtnOpen", 475, 155, 13.7, "rgba(245,158,11,0.85)");
+      camFocus(1.0, 50, 50, 14.9, 0.6);
+      tl.to("#otModalBackdrop", { opacity: 1, duration: 0.35 }, 15.1);
+
+      // b2b: FORM INPUT & CHECKBOX & SUBMIT
+      typeField("#otDatePh", "#otDateVal", "#otDateBox", 17.8, 0.8);
+      typeField("#otStartPh", "#otStartVal", "#otStartBox", 19.0, 0.7);
+      typeField("#otEndPh", "#otEndVal", "#otEndBox", 20.0, 0.7);
+      tl.to("#otDurBefore", { opacity: 0, duration: 0.2 }, 21.0);
+      tl.to("#otDurAfter", { opacity: 1, duration: 0.3 }, 21.1);
+      typeField("#otProjPh", "#otProjVal", "#otProjBox", 22.4, 1.5);
+      camFocus(1.14, 48, 66, 24.0, 0.7);
+      clickEl("#otChk2", 595, 650, 25.0, "rgba(14,116,144,0.8)");
+      tl.to("#otChk2", { backgroundColor: "#0e7490", borderColor: "#0e7490", duration: 0.2 }, 25.7);
+      tl.to("#otChkRow2", { backgroundColor: "#e6f6f8", duration: 0.25 }, 25.7);
+      showGate("✅ WAJIB PILIH 1 DARI 3 JUSTIFIKASI", 25.2, 30.2);
+      camFocus(1.0, 50, 50, 27.6, 0.6);
+      clickEl("#otBtnSubmit", 1265, 760, 28.5, "rgba(245,158,11,0.85)");
+
+      // b2c: RIWAYAT PENGAJUAN
+      tl.to("#otModalBackdrop", { opacity: 0, duration: 0.3 }, 30.6);
+      tl.to("#otToast", { opacity: 1, duration: 0.35 }, 31.1);
+      tl.fromTo("#otNewRow", { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.4)" }, 31.3);
+      tl.to("#s2", { opacity: 0, duration: 0.35 }, 39.2);
+
+      // S3 (39.6 - 49.4s): POV 2 MANAGER SDM (TAHAP 1/3)
+      tl.to("#s3", { opacity: 1, duration: 0.35 }, 39.6);
+      flashRole("📋 POV 2 · MANAGER SDM (TAHAP 1/3)", 39.8);
+      clickEl("#s3NavApproval", 122, 325, 40.8, "rgba(94,234,212,0.85)");
+      camFocus(1.14, 82, 30, 43.2, 0.7);
+      clickEl("#s3BtnApp", 1500, 298, 44.5, "rgba(21,128,61,0.65)");
+      tl.to("#s3Toast", { opacity: 1, duration: 0.35 }, 45.5);
+      camFocus(1.0, 50, 50, 47.6, 0.5);
+      tl.to("#s3", { opacity: 0, duration: 0.35 }, 49.0);
+
+      // S4 (49.4 - 61.5s): POV 3 BENDAHARA I/II (TAHAP 2/3)
+      tl.to("#s4", { opacity: 1, duration: 0.35 }, 49.4);
+      flashRole("💼 POV 3 · BENDAHARA I / II (TAHAP 2/3)", 49.6);
+      clickEl("#s4NavApproval", 122, 285, 50.8, "rgba(94,234,212,0.85)");
+      showGate("⏳ ANTREAN BARU MUNCUL SETELAH TAHAP 1", 51.2, 56.8);
+      camFocus(1.12, 80, 28, 55.2, 0.6);
+      clickEl("#s4BtnApp", 1525, 265, 56.5, "rgba(21,128,61,0.65)");
+      tl.to("#s4Toast", { opacity: 1, duration: 0.35 }, 57.5);
+      camFocus(1.0, 50, 50, 59.8, 0.5);
+      tl.to("#s4", { opacity: 0, duration: 0.35 }, 61.1);
+
+      // S5 (61.5 - 71.4s): POV 4 KETUA / ADMIN (TAHAP 3/3 FINAL)
+      tl.to("#s5", { opacity: 1, duration: 0.35 }, 61.5);
+      flashRole("🏛️ POV 4 · KETUA / ADMIN (TAHAP 3/3 FINAL)", 61.7);
+      clickEl("#s5NavApproval", 122, 285, 62.8, "rgba(94,234,212,0.85)");
+      camFocus(1.12, 82, 28, 64.4, 0.6);
+      clickEl("#s5BtnApp", 1635, 265, 65.5, "rgba(21,128,61,0.65)");
+      tl.to("#s5Toast", { opacity: 1, duration: 0.35 }, 66.5);
+      camFocus(1.0, 50, 50, 69.6, 0.5);
+      tl.to("#s5", { opacity: 0, duration: 0.35 }, 71.0);
+
+      // S6 (71.4 - 90.0s): POV 5 ADMIN / BENDAHARA (MANAJEMEN LEMBUR)
+      tl.to("#s6", { opacity: 1, duration: 0.35 }, 71.4);
+      flashRole("📊 POV 5 · MANAJEMEN LEMBUR (ADMIN / BENDAHARA)", 71.6);
+      clickEl("#s6NavManage", 122, 325, 72.6, "rgba(94,234,212,0.85)");
+      showGate("📊 REKAP, PDF SPKL & EXCEL KHUSUS ADMIN / BENDAHARA", 73.2, 88.8);
+      camFocus(1.10, 76, 30, 75.4, 0.7);
+      clickEl("#s6BtnFilter", 1640, 222, 76.8, "rgba(14,116,144,0.75)");
+      clickEl("#s6BtnPdf", 1805, 515, 79.4, "rgba(14,116,144,0.75)");
+      clickEl("#s6BtnExcel", 1800, 222, 82.0, "rgba(21,128,61,0.7)");
+      tl.to("#s6Toast", { opacity: 1, duration: 0.35 }, 83.2);
+      camFocus(1.0, 50, 50, 85.2, 0.7);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
 </html>
