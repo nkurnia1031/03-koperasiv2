@@ -154,6 +154,7 @@
             const fresh = page.querySelector(selector + ' tbody');
             if (!fresh) throw new Error('Tabel tidak tersedia pada respons. Periksa sesi dan hak akses Anda.');
             const rows = Array.from(fresh.rows).filter(function (row) { return !row.querySelector('td[colspan]'); });
+            disposeHelpTips(table.tBodies && table.tBodies[0] ? table.tBodies[0] : table);
             if ($ && $.fn.dataTable && $.fn.dataTable.isDataTable(table)) {
                 const api = $(table).DataTable();
                 const currentPage = api.page();
@@ -162,6 +163,7 @@
             } else {
                 table.tBodies[0].replaceChildren(...Array.from(fresh.rows));
             }
+            initHelpTips(table);
         } finally {
             setLoading(table, false);
         }
@@ -185,6 +187,7 @@
                 return { selector: item.selector, current: item.current, fresh: fresh };
             });
             replacements.forEach(function (item) {
+                disposeHelpTips(item.current);
                 const freshNode = document.importNode ? document.importNode(item.fresh, true) : item.fresh.cloneNode(true);
                 const currentTables = Array.from(item.current.querySelectorAll('table'));
                 const freshTables = Array.from(freshNode.querySelectorAll('table'));
@@ -224,6 +227,58 @@
 
     function refreshFragment(selector) { return refreshFragments([selector]); }
 
+    function collectBoundHelpTips(root) {
+        const scope = root || document;
+        const nodes = [];
+        if (scope.nodeType === 1 && scope.getAttribute('data-kj-help-bound') === '1') nodes.push(scope);
+        if (scope.querySelectorAll) {
+            scope.querySelectorAll('[data-kj-help-bound="1"]').forEach(function (node) { nodes.push(node); });
+        }
+        return nodes;
+    }
+
+    function disposeHelpTips(root) {
+        if (!$ || !$.fn || typeof $.fn.tooltip !== 'function') return;
+        collectBoundHelpTips(root).forEach(function (node) {
+            try { $(node).tooltip('dispose'); } catch (error) { /* ignore detached node */ }
+            node.removeAttribute('data-kj-help-bound');
+        });
+    }
+
+    function hideHelpTips(root, exceptElement) {
+        if (!$ || !$.fn || typeof $.fn.tooltip !== 'function') return;
+        collectBoundHelpTips(root).forEach(function (node) {
+            if (exceptElement && node === exceptElement) return;
+            try { $(node).tooltip('hide'); } catch (error) { /* ignore detached node */ }
+        });
+    }
+
+    function initHelpTips(root) {
+        if (!$ || !$.fn || typeof $.fn.tooltip !== 'function') return;
+        const scope = root || document;
+        const nodes = [];
+        if (scope.nodeType === 1 && scope.hasAttribute('data-kj-help')) nodes.push(scope);
+        if (scope.querySelectorAll) {
+            scope.querySelectorAll('[data-kj-help]').forEach(function (node) { nodes.push(node); });
+        }
+        nodes.forEach(function (node) {
+            if (node.getAttribute('data-kj-help-bound') === '1') return;
+            const text = (node.getAttribute('data-kj-help') || '').trim();
+            if (!text) return;
+            const placement = node.getAttribute('data-kj-help-placement') || 'top';
+            node.setAttribute('data-kj-help-bound', '1');
+            $(node).tooltip({
+                container: 'body',
+                placement: placement,
+                trigger: 'hover focus click',
+                html: false,
+                boundary: 'viewport',
+                title: function () { return this.getAttribute('data-kj-help') || ''; },
+                template: '<div class="tooltip kj-help-tooltip" role="tooltip"><div class="arrow"></div><div class="tooltip-inner"></div></div>'
+            });
+        });
+    }
+
     window.KjHrisUi = window.KjHrisUi || {};
     window.KjHrisUi.language = language;
     window.KjHrisUi.prioritizeActionColumns = prioritizeActionColumns;
@@ -239,6 +294,40 @@
     window.KjHrisUi.refreshTable = refreshTable;
     window.KjHrisUi.refreshFragment = refreshFragment;
     window.KjHrisUi.refreshFragments = refreshFragments;
+    window.KjHrisUi.initHelpTips = initHelpTips;
+    window.KjHrisUi.hideHelpTips = hideHelpTips;
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { initHelpTips(document); });
+    } else {
+        initHelpTips(document);
+    }
+
+    document.addEventListener('hris:fragments-refreshed', function () {
+        initHelpTips(document);
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' || event.key === 'Esc') {
+            hideHelpTips(document);
+        }
+    });
+
+    document.addEventListener('click', function (event) {
+        const trigger = event.target.closest ? event.target.closest('[data-kj-help]') : null;
+        if (trigger) {
+            hideHelpTips(document, trigger);
+            return;
+        }
+        if (event.target.closest && event.target.closest('.kj-help-tooltip')) return;
+        hideHelpTips(document);
+    });
+
+    if ($ && $.fn) {
+        $(document).on('shown.bs.modal', function (event) {
+            initHelpTips(event.target || document);
+        });
+    }
 
     document.addEventListener('shown.bs.collapse', function () {
         adjustTables(document);

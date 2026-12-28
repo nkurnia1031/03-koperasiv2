@@ -82,16 +82,14 @@ final class PayrollAdjustmentPreviewService
         )));
         $blockers = $sourceValidation['blockers'] ?? [];
 
-        return $this->preview($draftInput, $policy, $adjustments, [
+        return $this->preview($draftInput, $policy, $adjustments, array_merge($sourceValidation, [
             'gross' => round((float) ($payroll->gross ?? 0), 2),
             'deductions' => round((float) ($payroll->deductions ?? 0), 2),
             'net' => $net,
-            'employer_contributions' => 0.0,
-            'details' => [],
             'warnings' => $warnings,
             'blockers' => $blockers,
             'can_finalize' => $net >= 0 && $warnings === [] && $blockers === [],
-        ]);
+        ]));
     }
 
     /** @param list<object|array<string,mixed>> $adjustments @return array<string,mixed> */

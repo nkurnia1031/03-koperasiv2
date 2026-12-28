@@ -17,11 +17,22 @@ final class Payroll56RequestScopePolicyTest extends TestCase
         }
     }
 
-    public function testAllOtherUatScopesRemainDraftOnly(): void
+    public function testAllOtherUatScopesRemainPreApprovalOnly(): void
     {
-        self::assertTrue(\Payroll56RequestScopePolicy::allowsPeriodStatus('draft', '28B', false));
+        foreach (['draft', 'review'] as $status) {
+            self::assertTrue(\Payroll56RequestScopePolicy::allowsPeriodStatus($status, '28B', false), $status);
+            self::assertTrue(\Payroll56RequestScopePolicy::allowsPeriodStatus($status, '', false), $status);
+        }
 
-        foreach ([['review', '28B', false], ['review', '28B', true], ['approved', '28B', false], ['finalized', '28B', false], ['review', '56', false], ['paid', '56', true]] as [$status, $scope, $lightSmokeEnabled]) {
+        foreach ([
+            ['approved', '28B', false],
+            ['approved', '28B', true],
+            ['finalized', '28B', false],
+            ['approved', '56', false],
+            ['finalized', '56', false],
+            ['paid', '28B', false],
+            ['paid', '56', true],
+        ] as [$status, $scope, $lightSmokeEnabled]) {
             self::assertFalse(
                 \Payroll56RequestScopePolicy::allowsPeriodStatus($status, $scope, $lightSmokeEnabled),
                 $status . ' (scope ' . $scope . ')'

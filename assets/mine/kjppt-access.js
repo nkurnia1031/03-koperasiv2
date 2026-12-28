@@ -22,9 +22,21 @@
     const canAudit = page.dataset.canAudit === '1';
     const csrf = page.dataset.csrf || '';
     const workspaceLocked = page.dataset.workspaceLocked === '1';
-    const terms = workspaceLocked
-        ? { role: 'peran', roleCapital: 'Peran', newRole: 'Peran baru', custom: 'Khusus', permission: 'izin', permissionCapital: 'Izin', assignment: 'penugasan' }
-        : { role: 'role', roleCapital: 'Role', newRole: 'Role baru', custom: 'Custom', permission: 'permission', permissionCapital: 'Permission', assignment: 'assignment' };
+    const terms = {
+        role: 'peran',
+        roleCapital: 'Peran',
+        newRole: 'Peran baru',
+        custom: 'Khusus',
+        permission: 'izin',
+        permissionCapital: 'Izin',
+        assignment: 'penugasan'
+    };
+    const riskLabels = {
+        low: 'Rendah',
+        medium: 'Sedang',
+        high: 'Tinggi',
+        critical: 'Kritis'
+    };
     const routes = workspaceLocked ? {
         roles: 'Koperasi-Access-Role-Api',
         permissions: 'Koperasi-Access-Permission-Api',
@@ -46,7 +58,7 @@
     };
     const $ = (selector) => page.querySelector(selector);
     const $$ = (selector) => Array.from(page.querySelectorAll(selector));
-    const labels = { cooperative: 'Koperasi', hrd: 'HRIS' };
+    const labels = { cooperative: 'Koperasi', hrd: 'HRIS', global: 'Semua ruang kerja' };
 
     function text(value, fallback) {
         const result = value === null || value === undefined || value === '' ? fallback : value;
@@ -322,6 +334,405 @@
         };
     }
 
+    const hrdPermissionGroups = {
+        access: 'Pengelolaan akses',
+        attendance: 'Absensi',
+        'business-trip': 'Perjalanan dinas',
+        business_trip: 'Perjalanan dinas',
+        ess: 'Layanan mandiri karyawan',
+        guide: 'Panduan',
+        identity: 'Data karyawan',
+        leave: 'Cuti dan izin',
+        'master-data': 'Data master HRIS',
+        master_data: 'Data master HRIS',
+        overtime: 'Lembur',
+        payroll: 'Payroll',
+        reporting: 'Laporan dan dasbor',
+        workflow: 'Persetujuan dan notifikasi',
+        workspace: 'Ruang kerja'
+    };
+
+    const hrdPermissionCatalog = {
+        'access.assignment.manage': {
+            label: 'Kelola penugasan peran akun',
+            description: 'Mengizinkan mencari akun, menugaskan peran, serta mencabut atau membatalkan penugasan peran sesuai batas ruang kerja dan otorisasi server.'
+        },
+        'access.audit.view': {
+            label: 'Lihat riwayat perubahan akses',
+            description: 'Mengizinkan membuka catatan perubahan peran, izin, dan penugasan akun tanpa menampilkan kata sandi atau token.'
+        },
+        'access.permission.view': {
+            label: 'Lihat katalog izin akses',
+            description: 'Mengizinkan membaca daftar izin yang dapat didelegasikan pada halaman pengelolaan peran. Izin ini tidak mengubah peran.'
+        },
+        'access.role.manage': {
+            label: 'Kelola peran dan izin akses',
+            description: 'Mengizinkan membuat, mengubah, mengarsipkan, memulihkan peran khusus, serta menyimpan daftar izinnya. Peran sistem tetap dilindungi.'
+        },
+        'access.role.view': {
+            label: 'Lihat halaman peran dan akses',
+            description: 'Mengizinkan membuka halaman Role & Akses serta melihat daftar peran dan detailnya. Perubahan memerlukan izin pengelolaan terpisah.'
+        },
+        'hrd.approval.decide': {
+            label: 'Putuskan pengajuan di kotak persetujuan',
+            description: 'Mengizinkan menyetujui atau menolak pengajuan yang menunggu keputusan pada kotak persetujuan HRIS sesuai kewenangan alur kerja.'
+        },
+        'hrd.approval.inbox': {
+            label: 'Buka kotak persetujuan',
+            description: 'Mengizinkan melihat daftar pengajuan yang membutuhkan persetujuan. Pengambilan keputusan memerlukan izin keputusan persetujuan.'
+        },
+        'hrd.assignment.manage': {
+            label: 'Kelola penempatan dan atasan karyawan',
+            description: 'Mengizinkan menambah atau memperbarui penempatan jabatan, unit, dan struktur atasan karyawan.'
+        },
+        'hrd.assignment.view': {
+            label: 'Lihat penempatan dan struktur karyawan',
+            description: 'Mengizinkan melihat data penempatan jabatan, unit kerja, dan atasan karyawan tanpa mengubah data.'
+        },
+        'hrd.attendance.manage': {
+            label: 'Kelola dan koreksi absensi karyawan',
+            description: 'Mengizinkan mengelola jadwal, memvalidasi, atau mencatat koreksi kehadiran karyawan sesuai aturan absensi.'
+        },
+        'hrd.attendance.self': {
+            label: 'Catat dan lihat absensi sendiri',
+            description: 'Mengizinkan karyawan melakukan check-in, check-out, dan melihat riwayat kehadiran miliknya sendiri.'
+        },
+        'hrd.attendance.view': {
+            label: 'Lihat rekap absensi karyawan',
+            description: 'Mengizinkan melihat daftar dan rekap absensi karyawan dalam cakupan akses yang diizinkan tanpa mengubah catatan kehadiran.'
+        },
+        'hrd.audit.view': {
+            label: 'Lihat log audit HRIS',
+            description: 'Mengizinkan membaca catatan aktivitas penting di modul HRIS untuk kebutuhan pemantauan dan pemeriksaan.'
+        },
+        'hrd.dashboard.view': {
+            label: 'Lihat dasbor HRIS',
+            description: 'Mengizinkan membuka halaman ringkasan dasbor HRIS sesuai peran dan ruang kerja akun.'
+        },
+        'hrd.demo.readiness.view': {
+            label: 'Lihat status kesiapan modul HRIS',
+            description: 'Mengizinkan membaca status kesiapan fitur HRIS pada panel pemeriksaan operasional.'
+        },
+        'hrd.employee.manage': {
+            label: 'Kelola data karyawan',
+            description: 'Mengizinkan menambah, memperbarui, mengaktifkan login, mengubah status kerja, atau mengarsipkan data karyawan.'
+        },
+        'hrd.employee.sensitive': {
+            label: 'Lihat data sensitif karyawan',
+            description: 'Mengizinkan melihat informasi sensitif karyawan seperti data identitas atau rekening tertentu sesuai kebijakan privasi.'
+        },
+        'hrd.employee.view': {
+            label: 'Lihat direktori dan profil karyawan',
+            description: 'Mengizinkan membuka daftar karyawan dan melihat profil dasarnya tanpa mengubah data.'
+        },
+        'hrd.ess.self': {
+            label: 'Akses layanan mandiri karyawan',
+            description: 'Mengizinkan karyawan melihat profil sendiri, mengunggah atau mengunduh dokumen pribadi, serta memperbarui data mandiri yang diizinkan.'
+        },
+        'hrd.guide.view': {
+            label: 'Buka panduan pengguna HRIS',
+            description: 'Mengizinkan membaca halaman panduan penggunaan alur HRIS dan payroll.'
+        },
+        'hrd.leave.balance.adjust': {
+            label: 'Sesuaikan saldo cuti karyawan',
+            description: 'Mengizinkan menambah atau menyesuaikan saldo cuti karyawan secara manual dengan pencatatan audit.'
+        },
+        'hrd.leave.manage': {
+            label: 'Kelola dan proses pengajuan cuti',
+            description: 'Mengizinkan memproses, menyetujui, menolak, atau mengelola pengajuan cuti karyawan pada menu Cuti.'
+        },
+        'hrd.leave.self': {
+            label: 'Ajukan dan lihat cuti sendiri',
+            description: 'Mengizinkan karyawan mengajukan permohonan cuti, mengubah sebelum disetujui, serta melihat saldo dan riwayat cuti pribadi.'
+        },
+        'hrd.leave.type.manage': {
+            label: 'Kelola jenis cuti dan status berbayar',
+            description: 'Mengizinkan menambah, mengubah, mengaktifkan, atau menonaktifkan jenis cuti beserta aturan apakah cuti dibayar pada perhitungan payroll.'
+        },
+        'hrd.leave.view': {
+            label: 'Lihat daftar cuti karyawan',
+            description: 'Mengizinkan melihat daftar pengajuan dan rekap cuti karyawan tanpa menyetujui atau mengubah data.'
+        },
+        'hrd.master.manage': {
+            label: 'Kelola data master HRIS',
+            description: 'Mengizinkan menambah, mengubah, mengarsipkan, atau memulihkan data master seperti departemen, jabatan, lokasi, dan hari libur.'
+        },
+        'hrd.master.view': {
+            label: 'Lihat data master HRIS',
+            description: 'Mengizinkan melihat daftar data master organisasi HRIS tanpa hak perubahan.'
+        },
+        'hrd.notification.view': {
+            label: 'Lihat notifikasi HRIS',
+            description: 'Mengizinkan membaca daftar notifikasi dan menandainya telah dibaca pada akun sendiri.'
+        },
+        'hrd.overtime.manage': {
+            label: 'Kelola dan proses lembur karyawan',
+            description: 'Mengizinkan meninjau, memproses, dan mengelola pengajuan serta rekap lembur karyawan.'
+        },
+        'hrd.overtime.payroll': {
+            label: 'Sinkronkan lembur ke payroll',
+            description: 'Mengizinkan menarik atau menyinkronkan data lembur yang telah disetujui ke perhitungan payroll.'
+        },
+        'hrd.overtime.rule.manage': {
+            label: 'Kelola aturan dan batas lembur',
+            description: 'Mengizinkan mengatur kebijakan, batas jam, dan kode justifikasi lembur.'
+        },
+        'hrd.overtime.self': {
+            label: 'Ajukan dan lihat lembur sendiri',
+            description: 'Mengizinkan karyawan mengajukan SPKL/lembur, mengubah sebelum disetujui, dan memantau riwayat lembur sendiri.'
+        },
+        'hrd.overtime.view': {
+            label: 'Lihat rekap lembur karyawan',
+            description: 'Mengizinkan melihat daftar, rekap, dan ekspor tampilan lembur sesuai cakupan akses tanpa mengubah pengajuan.'
+        },
+        'hrd.payroll.adjustment.create': {
+            label: 'Buat penyesuaian payroll',
+            description: 'Mengizinkan mencatat penyesuaian tambahan atau potongan payroll di luar komponen tetap dengan jejak audit.'
+        },
+        'hrd.payroll.adjustment.one_period.create': {
+            label: 'Buat penyesuaian satu periode payroll',
+            description: 'Mengizinkan mencatat penyesuaian khusus satu periode payroll sebelum atau saat revisi periode berjalan.'
+        },
+        'hrd.payroll.adjustment.review': {
+            label: 'Tinjau penyesuaian payroll',
+            description: 'Mengizinkan memeriksa dan meninjau daftar penyesuaian payroll sebelum disetujui atau difinalisasi.'
+        },
+        'hrd.payroll.adjustment.view': {
+            label: 'Lihat daftar penyesuaian payroll',
+            description: 'Mengizinkan melihat riwayat penyesuaian payroll tanpa membuat atau mengubah catatan.'
+        },
+        'hrd.payroll.approve': {
+            label: 'Setujui payroll untuk finalisasi',
+            description: 'Mengizinkan memberikan persetujuan akhir payroll sebelum periode difinalisasi. Pemeriksaan aturan bisnis dan blokir nilai negatif tetap berlaku.'
+        },
+        'hrd.payroll.component.assign': {
+            label: 'Tetapkan komponen gaji karyawan',
+            description: 'Mengizinkan memasangkan komponen gaji, level, atau nominal efektif pada profil penggajian karyawan.'
+        },
+        'hrd.payroll.component.manage': {
+            label: 'Kelola katalog komponen gaji',
+            description: 'Mengizinkan membuat, mengubah, mengarsipkan, atau memulihkan katalog komponen gaji dan tingkatannya.'
+        },
+        'hrd.payroll.component.view': {
+            label: 'Lihat katalog dan komponen gaji',
+            description: 'Mengizinkan melihat daftar komponen gaji serta penetapannya tanpa mengubah konfigurasi.'
+        },
+        'hrd.payroll.correction.create': {
+            label: 'Buat koreksi menit kerja payroll',
+            description: 'Mengizinkan mengajukan koreksi menit kerja terjadwal berbukti pada periode payroll sebelum keputusan.'
+        },
+        'hrd.payroll.correction.decide': {
+            label: 'Putuskan koreksi menit kerja payroll',
+            description: 'Mengizinkan menyetujui atau menolak pengajuan koreksi menit kerja terjadwal pada periode payroll.'
+        },
+        'hrd.payroll.finalize': {
+            label: 'Finalisasi dan buka revisi payroll',
+            description: 'Mengizinkan memfinalisasi periode payroll yang telah disetujui atau membuka revisi pada periode yang sama sesuai aturan gate.'
+        },
+        'hrd.payroll.payment.export': {
+            label: 'Ekspor daftar transfer pembayaran payroll',
+            description: 'Mengizinkan mengunduh daftar transfer gaji untuk pembayaran manual. Berisiko tinggi karena memuat data pembayaran karyawan.'
+        },
+        'hrd.payroll.payment.record': {
+            label: 'Catat status pembayaran manual payroll',
+            description: 'Mengizinkan mencatat bukti pembayaran, status sudah/belum dibayar, serta penyesuaian selisih pembayaran manual payroll.'
+        },
+        'hrd.payroll.payment.view': {
+            label: 'Lihat status pembayaran payroll',
+            description: 'Mengizinkan melihat daftar dan status pembayaran payroll tanpa mengekspor transfer atau mencatat pembayaran.'
+        },
+        'hrd.payroll.policy.manage': {
+            label: 'Kelola kebijakan dan kalender payroll',
+            description: 'Mengizinkan mengatur kebijakan siklus payroll, sinkronisasi hari libur, serta parameter dasar penggajian.'
+        },
+        'hrd.payroll.prepare': {
+            label: 'Siapkan dan hitung draf payroll',
+            description: 'Mengizinkan membuka hub payroll, menyiapkan periode, dan menghitung draf penggajian sebelum tahap peninjauan.'
+        },
+        'hrd.payroll.recalculate': {
+            label: 'Hitung ulang periode payroll',
+            description: 'Mengizinkan menjalankan perhitungan ulang payroll setelah ada perubahan absensi, koreksi, atau penyesuaian.'
+        },
+        'hrd.payroll.release.accept': {
+            label: 'Terima bukti gate rilis payroll',
+            description: 'Mengizinkan menyatakan penerimaan bukti kesiapan operasional pada gate rilis payroll produksi.'
+        },
+        'hrd.payroll.release.activate': {
+            label: 'Aktifkan finalisasi payroll produksi',
+            description: 'Mengizinkan mengaktifkan atau menonaktifkan gerbang finalisasi payroll produksi setelah seluruh syarat gate terpenuhi.'
+        },
+        'hrd.payroll.release.evidence.manage': {
+            label: 'Kelola bukti operasional gate rilis payroll',
+            description: 'Mengizinkan mencatat dan memperbarui bukti pemeriksaan operasional pada wizard gate rilis payroll produksi.'
+        },
+        'hrd.payroll.release.view': {
+            label: 'Lihat gate kesiapan payroll produksi',
+            description: 'Mengizinkan memantau status checklist dan bukti kesiapan rilis payroll produksi tanpa mengubah status aktivasi.'
+        },
+        'hrd.payroll.review': {
+            label: 'Tinjau draf dan rincian payroll',
+            description: 'Mengizinkan memeriksa rincian perhitungan, peringatan, dan kesiapan payroll sebelum disetujui.'
+        },
+        'hrd.payroll.self': {
+            label: 'Lihat slip gaji sendiri',
+            description: 'Mengizinkan karyawan membuka dan mengunduh slip gaji final miliknya sendiri.'
+        },
+        'hrd.payroll.sensitive': {
+            label: 'Lihat rincian nominal sensitif payroll',
+            description: 'Mengizinkan membuka detail nominal gaji, pajak, dan informasi pembayaran sensitif pada modul payroll.'
+        },
+        'hrd.payroll.tax.approve': {
+            label: 'Setujui versi aturan pajak PPh 21',
+            description: 'Mengizinkan menyetujui versi aturan pajak PPh 21 bertanggal efektif agar dapat dipakai pada perhitungan payroll.'
+        },
+        'hrd.payroll.tax.manage': {
+            label: 'Kelola versi aturan pajak PPh 21',
+            description: 'Mengizinkan membuat dan memperbarui draf versi aturan pajak PPh 21 sebelum diajukan untuk persetujuan.'
+        },
+        'hrd.payroll.tax.view': {
+            label: 'Lihat aturan pajak PPh 21',
+            description: 'Mengizinkan melihat daftar dan detail versi aturan pajak PPh 21 tanpa mengubah atau menyetujui.'
+        },
+        'hrd.payroll.zero.confirm': {
+            label: 'Konfirmasi gaji nol pada payroll',
+            description: 'Mengizinkan mengonfirmasi secara eksplisit kasus karyawan dengan nilai gaji nol agar payroll tetap teraudit.'
+        },
+        'hrd.permission.manage': {
+            label: 'Kelola pengajuan izin karyawan',
+            description: 'Mengizinkan meninjau, menyetujui, atau menolak pengajuan izin tidak hadir karyawan.'
+        },
+        'hrd.permission.self': {
+            label: 'Ajukan dan lihat izin sendiri',
+            description: 'Mengizinkan karyawan mengajukan izin tidak hadir, mengubah sebelum disetujui, dan melihat riwayat izinnya sendiri.'
+        },
+        'hrd.report.attendance': {
+            label: 'Lihat laporan absensi',
+            description: 'Mengizinkan membuka laporan rekap kehadiran karyawan.'
+        },
+        'hrd.report.audit': {
+            label: 'Lihat laporan audit HRIS',
+            description: 'Mengizinkan membuka laporan jejak audit aktivitas HRIS.'
+        },
+        'hrd.report.export': {
+            label: 'Ekspor laporan HRIS',
+            description: 'Mengizinkan mengunduh atau mengekspor laporan HRIS yang dapat diakses akun.'
+        },
+        'hrd.report.leave': {
+            label: 'Lihat laporan cuti dan izin',
+            description: 'Mengizinkan membuka laporan rekap cuti dan izin karyawan.'
+        },
+        'hrd.report.overtime': {
+            label: 'Lihat laporan lembur',
+            description: 'Mengizinkan membuka laporan rekap lembur karyawan.'
+        },
+        'hrd.report.payroll': {
+            label: 'Lihat laporan payroll',
+            description: 'Mengizinkan membuka laporan ringkasan dan rincian payroll sesuai batas akses data sensitif.'
+        },
+        'hrd.report.trip': {
+            label: 'Lihat laporan perjalanan dinas',
+            description: 'Mengizinkan membuka laporan perjalanan dinas dan biayanya.'
+        },
+        'hrd.role.manage': {
+            label: 'Kelola peran identitas HRIS',
+            description: 'Mengizinkan mengelola pengaturan peran pada modul identitas karyawan HRIS.'
+        },
+        'hrd.trip.approve': {
+            label: 'Setujui perjalanan dinas',
+            description: 'Mengizinkan menyetujui atau menolak pengajuan perjalanan dinas sesuai alur persetujuan.'
+        },
+        'hrd.trip.comment': {
+            label: 'Beri catatan pada perjalanan dinas',
+            description: 'Mengizinkan menambahkan komentar atau catatan tindak lanjut pada pengajuan perjalanan dinas.'
+        },
+        'hrd.trip.cost.view': {
+            label: 'Lihat rincian biaya perjalanan dinas',
+            description: 'Mengizinkan melihat estimasi dan realisasi biaya perjalanan dinas tanpa mengubah data.'
+        },
+        'hrd.trip.expense.manage': {
+            label: 'Kelola standar biaya perjalanan dinas',
+            description: 'Mengizinkan menambah, mengubah, mengaktifkan, atau mengarsipkan komponen biaya standar perjalanan dinas.'
+        },
+        'hrd.trip.manage': {
+            label: 'Kelola seluruh perjalanan dinas',
+            description: 'Mengizinkan tindakan administrasi pada pengajuan dan penyelesaian perjalanan dinas karyawan.'
+        },
+        'hrd.trip.reimbursement.pay': {
+            label: 'Catat pembayaran reimbursement dinas',
+            description: 'Mengizinkan mencatat pembayaran manual reimbursement perjalanan dinas yang terpisah dari slip payroll.'
+        },
+        'hrd.trip.reimbursement.view': {
+            label: 'Lihat status reimbursement dinas',
+            description: 'Mengizinkan melihat daftar dan status pembayaran reimbursement perjalanan dinas tanpa mencatat pembayaran.'
+        },
+        'hrd.trip.review': {
+            label: 'Tinjau pengajuan perjalanan dinas',
+            description: 'Mengizinkan memeriksa kelengkapan pengajuan dan laporan perjalanan dinas sebelum persetujuan.'
+        },
+        'hrd.trip.self': {
+            label: 'Ajukan dan kelola perjalanan dinas sendiri',
+            description: 'Mengizinkan karyawan membuat pengajuan perjalanan dinas, melengkapi laporan realisasi, dan memantau statusnya sendiri.'
+        },
+        'hrd.trip.verify': {
+            label: 'Verifikasi laporan dan bukti dinas',
+            description: 'Mengizinkan memverifikasi dokumen pertanggungjawaban dan bukti pengeluaran perjalanan dinas.'
+        },
+        'hrd.trip.view': {
+            label: 'Lihat daftar perjalanan dinas',
+            description: 'Mengizinkan melihat daftar pengajuan perjalanan dinas karyawan tanpa mengubah atau menyetujui.'
+        },
+        'hrd.workflow.manage': {
+            label: 'Kelola konfigurasi alur persetujuan',
+            description: 'Mengizinkan mengatur aturan dan tahapan alur persetujuan pada modul HRIS.'
+        },
+        'hrd.workspace.access': {
+            label: 'Akses ruang kerja HRIS',
+            description: 'Mengizinkan membuka ruang kerja HRIS. Menu dan tindakan di dalamnya tetap memerlukan izin terkait.'
+        },
+        'hrd.workspace.switch': {
+            label: 'Pindah ruang kerja Koperasi dan HRIS',
+            description: 'Mengizinkan berpindah antara ruang kerja Koperasi dan HRIS bila akun memiliki akses pada keduanya.'
+        }
+    };
+
+    function hrdPermissionGroup(permission) {
+        const moduleKey = text(permission.module, '').toLowerCase();
+        const groupKey = text(permission.group_label, '').toLowerCase();
+        const codePrefix = text(permission.code, '').split('.')[0].toLowerCase();
+        const secondSegment = text(permission.code, '').split('.')[1] || '';
+        return hrdPermissionGroups[moduleKey]
+            || hrdPermissionGroups[groupKey]
+            || hrdPermissionGroups[secondSegment.toLowerCase()]
+            || hrdPermissionGroups[codePrefix]
+            || 'Akses HRIS lainnya';
+    }
+
+    function hrdPermissionCopy(permission) {
+        const code = text(permission.code, '');
+        if (hrdPermissionCatalog[code]) return hrdPermissionCatalog[code];
+        const fallbackLabel = text(permission.name, 'Izin HRIS tambahan');
+        return {
+            label: fallbackLabel,
+            description: 'Mengizinkan tindakan terkait ' + fallbackLabel.toLowerCase() + ' pada ruang kerja HRIS sesuai pemeriksaan otorisasi server.'
+        };
+    }
+
+    function permissionGroup(permission) {
+        const code = text(permission.code, '');
+        if (code.startsWith('coop.') || text(permission.workspace, '') === 'cooperative') {
+            return cooperativePermissionGroup(permission);
+        }
+        return hrdPermissionGroup(permission);
+    }
+
+    function permissionCopy(permission) {
+        const code = text(permission.code, '');
+        if (code.startsWith('coop.') || text(permission.workspace, '') === 'cooperative') {
+            return cooperativePermissionCopy(permission);
+        }
+        return hrdPermissionCopy(permission);
+    }
+
     function initializePermissionTooltips(container) {
         const jquery = window.jQuery;
         if (!jquery || !jquery.fn || typeof jquery.fn.tooltip !== 'function') return;
@@ -485,18 +896,18 @@
         const selected = new Set(Array.isArray(role.permission_codes) ? role.permission_codes : []);
         const groups = {};
         state.permissions.forEach((permission) => {
-            const group = workspaceLocked
-                ? cooperativePermissionGroup(permission)
-                : text(permission.group_label, text(permission.module, 'Lainnya'));
+            const group = permissionGroup(permission);
             if (!groups[group]) groups[group] = [];
             groups[group].push(permission);
         });
         const names = Object.keys(groups).sort((left, right) => left.localeCompare(right));
         if (!names.length) {
-            $('#accessPermissionMessage').textContent = 'Katalog ' + terms.permission + ' belum tersedia untuk ' + (workspaceLocked ? 'Koperasi' : 'workspace ini') + '.';
+            $('#accessPermissionMessage').textContent = 'Katalog ' + terms.permission + ' belum tersedia untuk ' + (labels[state.workspace] || 'ruang kerja ini') + '.';
             return;
         }
-        $('#accessPermissionMessage').textContent = disabled ? (Number(role.is_system) ? terms.roleCapital + ' sistem tidak dapat diubah.' : 'Anda tidak memiliki hak untuk mengubah ' + terms.role + ' ini.') : terms.permissionCapital + ' yang terlihat sudah dibatasi sesuai akses Anda.';
+        $('#accessPermissionMessage').textContent = disabled
+            ? (Number(role.is_system) ? terms.roleCapital + ' sistem tidak dapat diubah.' : 'Anda tidak memiliki hak untuk mengubah ' + terms.role + ' ini.')
+            : terms.permissionCapital + ' yang terlihat sudah dibatasi sesuai akses Anda.';
         names.forEach((group) => {
             const wrapper = document.createElement('div');
             wrapper.className = 'kj-access-permission-group';
@@ -524,62 +935,119 @@
                 const title = document.createElement('span');
                 title.className = 'kj-access-permission-title';
                 const name = document.createElement('span');
-                const permissionCopy = workspaceLocked ? cooperativePermissionCopy(permission) : null;
-                name.textContent = permissionCopy ? permissionCopy.label : text(permission.name, permission.code);
+                const copy = permissionCopy(permission);
+                name.textContent = copy.label;
                 const risk = document.createElement('span');
                 const riskCode = text(permission.risk_level, 'medium').toLowerCase();
-                const riskName = workspaceLocked
-                    ? ({ low: 'Rendah', medium: 'Sedang', high: 'Tinggi', critical: 'Kritis' }[riskCode] || riskCode)
-                    : riskCode;
+                const riskName = riskLabels[riskCode] || riskCode;
                 risk.className = 'kj-access-risk kj-access-risk-' + riskCode;
                 risk.textContent = riskName;
                 title.append(name, risk);
                 const code = document.createElement('span');
                 code.className = 'kj-access-permission-code';
                 code.textContent = text(permission.code, '-');
-                code.hidden = workspaceLocked;
+                code.hidden = true;
                 main.append(title, code);
                 label.append(checkbox, main);
                 row.appendChild(label);
-                if (permissionCopy) {
-                    const info = document.createElement('button');
-                    info.type = 'button';
-                    info.className = 'kj-access-permission-info';
-                    info.setAttribute('aria-label', 'Penjelasan untuk izin: ' + permissionCopy.label);
-                    info.setAttribute('data-toggle', 'tooltip');
-                    info.setAttribute('data-placement', 'top');
-                    info.setAttribute('data-container', 'body');
-                    info.title = permissionCopy.description;
-                    const icon = document.createElement('i');
-                    icon.className = 'fas fa-info-circle';
-                    icon.setAttribute('aria-hidden', 'true');
-                    info.appendChild(icon);
-                    row.appendChild(info);
-                }
+                const info = document.createElement('button');
+                info.type = 'button';
+                info.className = 'kj-access-permission-info';
+                info.setAttribute('aria-label', 'Penjelasan untuk izin: ' + copy.label);
+                info.setAttribute('data-toggle', 'tooltip');
+                info.setAttribute('data-placement', 'top');
+                info.setAttribute('data-container', 'body');
+                info.title = copy.description;
+                const icon = document.createElement('i');
+                icon.className = 'fas fa-info-circle';
+                icon.setAttribute('aria-hidden', 'true');
+                info.appendChild(icon);
+                row.appendChild(info);
                 wrapper.appendChild(row);
             });
             container.appendChild(wrapper);
         });
-        if (workspaceLocked) initializePermissionTooltips(container);
+        initializePermissionTooltips(container);
+    }
+
+    function initAccountSelect2() {
+        const select = $('#accessAccount');
+        const jquery = window.jQuery;
+        if (!select || !jquery || !jquery.fn || typeof jquery.fn.select2 !== 'function') return;
+        const $select = jquery(select);
+        if ($select.data('select2')) return;
+        $select.select2({
+            theme: 'bootstrap4',
+            width: '100%',
+            allowClear: true,
+            placeholder: select.dataset.placeholder || 'Cari nama atau Nopek...',
+            minimumInputLength: 0,
+            language: {
+                searching: () => 'Mencari akun...',
+                loadingMore: () => 'Memuat akun lainnya...',
+                noResults: () => 'Akun tidak ditemukan.',
+                errorLoading: () => 'Gagal memuat daftar akun.'
+            },
+            ajax: {
+                url: () => routes.roles,
+                dataType: 'json',
+                delay: 200,
+                cache: false,
+                headers: { Accept: 'application/json' },
+                xhrFields: { withCredentials: true },
+                data: (queryParams) => ({
+                    resource: 'accounts',
+                    workspace: state.workspace,
+                    q: queryParams.term || '',
+                    page: queryParams.page || 1,
+                    per_page: 10
+                }),
+                processResults: (payload) => {
+                    if (!payload || !payload.status) {
+                        return { results: [], pagination: { more: false } };
+                    }
+                    const items = Array.isArray(payload.data?.items) ? payload.data.items : [];
+                    return {
+                        results: items.map((item) => ({
+                            id: String(item.id),
+                            text: text(item.label, text(item.nama, 'Akun #' + item.id))
+                        })),
+                        pagination: {
+                            more: Boolean(payload.data?.has_more)
+                        }
+                    };
+                }
+            }
+        });
+    }
+
+    function clearAccountSelection() {
+        const select = $('#accessAccount');
+        if (!select) return;
+        const jquery = window.jQuery;
+        select.replaceChildren();
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = select.dataset.placeholder || 'Cari nama atau Nopek...';
+        select.appendChild(placeholder);
+        select.value = '';
+        if (jquery && jquery.fn && typeof jquery.fn.select2 === 'function' && jquery(select).data('select2')) {
+            jquery(select).val(null).trigger('change');
+        }
     }
 
     function renderAccountOptions(role) {
         const select = $('#accessAccount');
-        const previous = select.value;
-        select.replaceChildren();
-        const placeholder = document.createElement('option');
-        placeholder.value = '';
-        placeholder.textContent = state.accounts.length ? 'Pilih akun...' : 'Tidak ada akun yang tersedia';
-        select.appendChild(placeholder);
-        state.accounts.forEach((account) => {
-            const option = document.createElement('option');
-            option.value = account.idAnggota;
-            option.textContent = text(account.nama, 'Tanpa nama') + ' · ' + text(account.employee_number || account.nomorPekerja || account.email, 'tanpa nomor');
-            select.appendChild(option);
-        });
-        select.value = previous;
-        select.disabled = !canAssign || state.creating || !role || roleIsArchived(role);
-        $('#accessAssignButton').disabled = select.disabled;
+        if (!select) return;
+        initAccountSelect2();
+        const disabled = !canAssign || state.creating || !role || roleIsArchived(role);
+        select.disabled = disabled;
+        $('#accessAssignButton').disabled = disabled;
+        const jquery = window.jQuery;
+        if (jquery && jquery.fn && typeof jquery.fn.select2 === 'function' && jquery(select).data('select2')) {
+            jquery(select).prop('disabled', disabled);
+            if (disabled) clearAccountSelection();
+        }
     }
 
     function renderAssignments(role) {
@@ -672,6 +1140,7 @@
                 state.pendingWorkspace = null;
                 if (nextWorkspace !== state.workspace) {
                     state.workspace = nextWorkspace;
+                    clearAccountSelection();
                     setWorkspaceTabVisual(state.workspace);
                     void loadRoles();
                 }
@@ -713,7 +1182,7 @@
 
     async function saveRole() {
         const form = $('#accessRoleForm');
-        if (!form.checkValidity()) { form.classList.add('was-validated'); showMessage('Lengkapi kode dan nama role dengan format yang benar.', 'error'); return; }
+        if (!form.checkValidity()) { form.classList.add('was-validated'); showMessage('Lengkapi kode dan nama ' + terms.role + ' dengan format yang benar.', 'error'); return; }
         const role = selectedRole();
         if (!role || (!state.creating && Number(role.is_system))) return;
         const button = $('#accessSaveButton');
@@ -761,6 +1230,8 @@
             await requestJson(routes.accountRoles, { method: 'POST', body: params({ account_id: account, role_code: role.code, workspace: state.workspace, effective_from: $('#accessEffectiveFrom').value || new Date().toISOString().slice(0, 10), effective_until: $('#accessEffectiveUntil').value }), headers: { Accept: 'application/json' } });
             showMessage(terms.roleCapital + ' berhasil diberikan kepada akun.', 'success');
             $('#accessAssignmentForm').reset();
+            clearAccountSelection();
+            $('#accessEffectiveFrom').value = new Date().toISOString().slice(0, 10);
             await loadRoles(role.id);
         } catch (error) { showMessage(error.message, 'error'); }
     }
@@ -790,7 +1261,7 @@
         panel.hidden = false;
         rows.replaceChildren();
         const loading = document.createElement('tr');
-        const cell = document.createElement('td'); cell.colSpan = 5; cell.className = 'text-muted text-center py-3'; cell.textContent = 'Memuat audit...'; loading.appendChild(cell); rows.appendChild(loading);
+        const cell = document.createElement('td'); cell.colSpan = 5; cell.className = 'text-muted text-center py-3'; cell.textContent = 'Memuat riwayat perubahan...'; loading.appendChild(cell); rows.appendChild(loading);
         try {
             const payload = await requestJson(routes.audit + '?workspace=' + encodeURIComponent(state.workspace));
             rows.replaceChildren();
@@ -798,7 +1269,8 @@
             if (!logs.length) { cell.textContent = 'Belum ada perubahan tercatat.'; rows.appendChild(loading); return; }
             logs.forEach((log) => {
                 const tr = document.createElement('tr');
-                [log.created_at, log.actor_name || ('Akun #' + log.actor_id), log.action, text(log.target_type, '-') + ' #' + text(log.target_id, '-'), workspaceLocked ? 'Koperasi' : log.workspace].forEach((value) => { const td = document.createElement('td'); td.textContent = text(value, '-'); tr.appendChild(td); });
+                const workspaceText = workspaceLocked ? 'Koperasi' : (labels[log.workspace] || text(log.workspace, '-'));
+                [log.created_at, log.actor_name || ('Akun #' + log.actor_id), log.action, text(log.target_type, '-') + ' #' + text(log.target_id, '-'), workspaceText].forEach((value) => { const td = document.createElement('td'); td.textContent = text(value, '-'); tr.appendChild(td); });
                 rows.appendChild(tr);
             });
         } catch (error) { showMessage(error.message, 'error'); }
@@ -819,6 +1291,7 @@
         }
         state.workspace = workspace;
         state.selectedRoleId = 0;
+        clearAccountSelection();
         setWorkspaceTabVisual(workspace);
         await loadRoles();
     }));
@@ -835,6 +1308,13 @@
     $('#accessReadPreset')?.addEventListener('click', () => { if (!canManage) return; $$('#accessPermissionGroups input[type="checkbox"]').forEach((input) => { input.checked = /(^|\.)(view|self)(\.|$)/i.test(input.value) || /\.dashboard\.view$/.test(input.value); }); markDirty(true); });
     $('#accessClearPreset')?.addEventListener('click', () => { if (!canManage) return; $$('#accessPermissionGroups input[type="checkbox"]').forEach((input) => { input.checked = false; }); markDirty(true); });
     $('#accessRoleForm')?.addEventListener('input', () => markDirty(true));
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        const jquery = window.jQuery;
+        if (jquery && jquery.fn && typeof jquery.fn.tooltip === 'function') {
+            jquery(page).find('[data-toggle="tooltip"]').tooltip('hide');
+        }
+    });
 
     const today = new Date().toISOString().slice(0, 10);
     $('#accessEffectiveFrom').value = today;

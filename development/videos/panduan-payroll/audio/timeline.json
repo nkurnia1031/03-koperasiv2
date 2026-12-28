@@ -1,0 +1,86 @@
+{
+  "totalDuration": 105.342,
+  "beats": [
+    {
+      "id": "b1",
+      "voice": "id-ID-GadisNeural",
+      "start": 0.2,
+      "end": 12.248,
+      "text": "Halo tim KJPPT! Ini panduan lengkap Payroll dari Kalender Kerja, Draft, Review, sampai Slip Gaji terbit. Yuk simak gate pentingnya!",
+      "role": "PANDUAN PAYROLL",
+      "cls": ""
+    },
+    {
+      "id": "b2",
+      "voice": "id-ID-ArdiNeural",
+      "start": 12.948,
+      "end": 22.74,
+      "text": "Pertama, Admin Payroll buka Kalender Payroll, klik Ambil Pembaruan libur nasional, catat alasan saat menambah atau mengubah tanggal, lalu cek Aturan PPh dua satu aktif!",
+      "role": "POV 1 · KALENDER & PPH21",
+      "cls": "admin"
+    },
+    {
+      "id": "b3a",
+      "voice": "id-ID-ArdiNeural",
+      "start": 23.44,
+      "end": 31.888,
+      "text": "Lanjut di Hub Payroll, klik Buat Periode Draft dan ketik periode Desember. Ingat ya: tanggal bayar wajib tanggal dua lima bulan berikutnya!",
+      "role": "POV 2 · BUAT PERIODE",
+      "cls": "admin"
+    },
+    {
+      "id": "b3b",
+      "voice": "id-ID-ArdiNeural",
+      "start": 32.338,
+      "end": 40.042,
+      "text": "Begitu periode baru masuk tabel, klik Hitung Draft untuk menarik menit berbayar dari absensi, cuti berbayar, dan lembur tervalidasi.",
+      "role": "POV 2 · HITUNG DRAFT",
+      "cls": "admin"
+    },
+    {
+      "id": "b4",
+      "voice": "id-ID-ArdiNeural",
+      "start": 40.742,
+      "end": 55.646,
+      "text": "Di halaman Review, cek kartu pegawai. Kalau ada insentif atau koreksi, klik Adjustment Satu Periode tanpa mengubah master gaji. Wajib klik Hitung ulang, lalu Ajukan Persetujuan. Net minus otomatis memblokir finalisasi!",
+      "role": "POV 3 · REVIEW & ADJUSTMENT",
+      "cls": "admin"
+    },
+    {
+      "id": "b5",
+      "voice": "id-ID-ArdiNeural",
+      "start": 56.346,
+      "end": 64.458,
+      "text": "Persetujuan berjalan berurutan dua tahap: Bendahara klik Setujui tahap satu, lalu Ketua klik Setujui Final tahap dua atas revisi yang terkunci.",
+      "role": "POV 4 · APPROVAL 2 TAHAP",
+      "cls": "bendahara"
+    },
+    {
+      "id": "b6",
+      "voice": "id-ID-ArdiNeural",
+      "start": 65.158,
+      "end": 74.95,
+      "text": "Khusus Admin: buka Gate Kesiapan Produksi, catat tujuh bukti rilis sampai terpenuhi, klik Terima gate dan Aktifkan finalisasi produksi, lalu klik Finalisasi di Hub Payroll!",
+      "role": "POV 5 · GATE & FINALISASI",
+      "cls": "admin"
+    },
+    {
+      "id": "b7",
+      "voice": "id-ID-ArdiNeural",
+      "start": 75.65,
+      "end": 86.69,
+      "text": "Di menu Pembayaran Payroll khusus Bendahara atau Admin, unduh file transfer CSV atau XLSX untuk status Belum dibayar, lalu klik Catat Pembayaran, isi referensi, dan upload bukti transfer!",
+      "role": "POV 6 · PEMBAYARAN PAYROLL",
+      "cls": "bendahara"
+    },
+    {
+      "id": "b8",
+      "voice": "id-ID-GadisNeural",
+      "start": 87.39,
+      "end": 103.542,
+      "text": "Selesai! Karyawan buka menu Slip Gaji Saya, pilih periode Desember, klik Lihat Slip untuk cek rincian pendapatan, potongan, jejak formula, dan cetak slip. Reimburse dinas dibayar terpisah ya!",
+      "role": "POV 7 · SLIP GAJI SAYA",
+      "cls": ""
+    }
+  ]
+}

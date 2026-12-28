@@ -26,6 +26,7 @@
     "browser:report": "playwright show-report",
     "ci:playwright": "playwright test --config=playwright.ci.config.js",
     "payroll:light-smoke": "playwright test --config=playwright.payroll-smoke.config.js",
+    "hris:e2e-75": "playwright test --config=playwright.hris-e2e.config.js",
     "uat:playwright": "playwright test --config=playwright.uat.config.js",
     "test:sqlite:runner": "node --test tests/e2e/sqlite-run-context.test.cjs",
     "e2e:sqlite": "node scripts/e2e/run-sqlite-playwright.cjs"

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=1920,height=1080" />
+  <title>Mode Uji Coba sebagai Karyawan — Panduan HRIS</title>
+  <script src="assets/gsap.min.js"></script>
+  <style>
+    * { box-sizing:border-box; }
+    html, body { width:1920px; height:1080px; margin:0; overflow:hidden; background:#0b343b; color:#fff; font-family:Inter,Arial,sans-serif; }
+    #root { position:relative; width:1920px; height:1080px; overflow:hidden; background:#0b343b; }
+    .scene { position:absolute; inset:0; opacity:0; pointer-events:none; }
+    .shot-wrap { position:absolute; inset:0; transform-origin:50% 50%; overflow:hidden; }
+    .screen { position:absolute; display:block; object-fit:contain; max-width:none; max-height:none; }
+    .desktop-screen { left:240px; top:54px; width:1440px; height:900px; }
+    .mobile-screen { left:765px; top:72px; width:390px; height:844px; }
+    .route-label { position:absolute; left:78px; top:14px; max-width:1320px; min-height:34px; color:#f8fafc; font-size:26px; line-height:34px; font-weight:700; letter-spacing:.01em; }
+    .access-label { position:absolute; right:78px; top:14px; max-width:480px; padding:6px 13px; border-radius:9px; background:#f6c85f; color:#152c33; font-size:20px; line-height:26px; font-weight:750; text-align:center; }
+    .caption-box { position:absolute; left:210px; right:210px; bottom:20px; height:100px; padding:13px 24px; display:flex; flex-direction:column; justify-content:center; background:rgba(5,35,41,.96); border-left:6px solid #ed8b46; border-radius:10px; box-shadow:0 12px 35px rgba(0,0,0,.24); opacity:0; }
+    .caption-title { color:#83d7d3; font-size:15px; line-height:20px; font-weight:800; letter-spacing:.08em; }
+    .caption-words { display:flex; flex-wrap:wrap; gap:2px 7px; align-items:center; color:white; font-size:29px; line-height:38px; font-weight:750; }
+    .word { display:inline-block; padding:0 3px; border-radius:5px; }
+    audio { display:none; }
+  </style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="20.240" data-width="1920" data-height="1080" data-fps="30">
+  <section id="scene-01" class="clip scene" data-start="0.000" data-duration="7.071" data-track-index="1" data-layout-allow-overlap>
+  <div id="scene-01-shot" class="shot-wrap"><img id="scene-01-screen" class="screen desktop-screen" src="assets/screens/scene-01.png" alt="Dari sidebar buka Karyawan, cari akun aktif, lalu buka Aksi pada baris yang diizinkan." /></div>
+  <div class="route-label">Sidebar HRIS › Karyawan › Aksi</div>
+  <div class="access-label">Akses: hrd.employee.manage; development atau HRD_IMPERSONATION_ENABLED</div>
+  <div id="scene-01-caption" class="caption-box"><span class="caption-title">PANDUAN HRIS</span><span class="caption-words"><span id="scene-01-w0" class="word">Dari</span> <span id="scene-01-w1" class="word">sidebar</span> <span id="scene-01-w2" class="word">buka</span> <span id="scene-01-w3" class="word">Karyawan,</span> <span id="scene-01-w4" class="word">cari</span> <span id="scene-01-w5" class="word">akun</span> <span id="scene-01-w6" class="word">aktif,</span> <span id="scene-01-w7" class="word">lalu</span> <span id="scene-01-w8" class="word">buka</span> <span id="scene-01-w9" class="word">Aksi</span> <span id="scene-01-w10" class="word">pada</span> <span id="scene-01-w11" class="word">baris</span> <span id="scene-01-w12" class="word">yang</span> <span id="scene-01-w13" class="word">diizinkan.</span></span></div>
+</section><section id="scene-02" class="clip scene" data-start="7.071" data-duration="6.921" data-track-index="1" data-layout-allow-overlap>
+  <div id="scene-02-shot" class="shot-wrap"><img id="scene-02-screen" class="screen desktop-screen" src="assets/screens/scene-02.png" alt="Pilih Login sebagai karyawan dan baca konfirmasi bahwa OTP dilewati serta sesi Admin disimpan." /></div>
+  <div class="route-label">Aksi › Login sebagai karyawan › Konfirmasi browser</div>
+  <div class="access-label">Akses: Target tertentu dilindungi; gunakan hanya untuk uji coba</div>
+  <div id="scene-02-caption" class="caption-box"><span class="caption-title">PANDUAN HRIS</span><span class="caption-words"><span id="scene-02-w0" class="word">Pilih</span> <span id="scene-02-w1" class="word">Login</span> <span id="scene-02-w2" class="word">sebagai</span> <span id="scene-02-w3" class="word">karyawan</span> <span id="scene-02-w4" class="word">dan</span> <span id="scene-02-w5" class="word">baca</span> <span id="scene-02-w6" class="word">konfirmasi</span> <span id="scene-02-w7" class="word">bahwa</span> <span id="scene-02-w8" class="word">OTP</span> <span id="scene-02-w9" class="word">dilewati</span> <span id="scene-02-w10" class="word">serta</span> <span id="scene-02-w11" class="word">sesi</span> <span id="scene-02-w12" class="word">Admin</span> <span id="scene-02-w13" class="word">disimpan.</span></span></div>
+</section><section id="scene-03" class="clip scene" data-start="13.992" data-duration="6.248" data-track-index="1" data-layout-allow-overlap>
+  <div id="scene-03-shot" class="shot-wrap"><img id="scene-03-screen" class="screen desktop-screen" src="assets/screens/scene-03.png" alt="Akhiri mode uji coba melalui tombol Kembali ke Admin pada banner kuning." /></div>
+  <div class="route-label">Banner Mode uji coba › Kembali ke Admin</div>
+  <div class="access-label">Akses: Akun utama dipulihkan tanpa mengubah password atau role</div>
+  <div id="scene-03-caption" class="caption-box"><span class="caption-title">PANDUAN HRIS</span><span class="caption-words"><span id="scene-03-w0" class="word">Akhiri</span> <span id="scene-03-w1" class="word">mode</span> <span id="scene-03-w2" class="word">uji</span> <span id="scene-03-w3" class="word">coba</span> <span id="scene-03-w4" class="word">melalui</span> <span id="scene-03-w5" class="word">tombol</span> <span id="scene-03-w6" class="word">Kembali</span> <span id="scene-03-w7" class="word">ke</span> <span id="scene-03-w8" class="word">Admin</span> <span id="scene-03-w9" class="word">pada</span> <span id="scene-03-w10" class="word">banner</span> <span id="scene-03-w11" class="word">kuning.</span></span></div>
+</section>
+  <audio id="voiceover" class="clip" data-start="0" data-duration="19.440" data-track-index="20" data-volume="1" src="assets/voiceover.wav"></audio>
+  <audio id="music" class="clip" data-start="0" data-duration="20.240" data-track-index="21" data-volume="0.14" data-fade-out="0.8" src="assets/music.wav"></audio>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({paused:true});
+  tl.set(".scene", {opacity:0});
+  tl.set("#scene-01", {opacity:1}, 0);
+  tl.fromTo("#scene-01-shot", {scale: 1.025, x: 0, y: 8}, {scale:1, x:0, y:0, duration:2.400, ease:"power1.out"}, 0.000);
+tl.fromTo("#scene-01-caption", {opacity:0, y:14}, {opacity:1, y:0, duration:0.18, ease:"power2.out"}, 0.060);
+tl.to("#scene-01-caption", {opacity:0, duration:0.12, ease:"power1.in"}, 6.951);
+tl.set("#scene-01-w0", {backgroundColor:"#fde047", color:"#102a32"}, 0.100);
+tl.set("#scene-01-w0", {backgroundColor:"transparent", color:"#ffffff"}, 0.491);
+tl.set("#scene-01-w1", {backgroundColor:"#fde047", color:"#102a32"}, 0.491);
+tl.set("#scene-01-w1", {backgroundColor:"transparent", color:"#ffffff"}, 1.176);
+tl.set("#scene-01-w2", {backgroundColor:"#fde047", color:"#102a32"}, 1.176);
+tl.set("#scene-01-w2", {backgroundColor:"transparent", color:"#ffffff"}, 1.567);
+tl.set("#scene-01-w3", {backgroundColor:"#fde047", color:"#102a32"}, 1.567);
+tl.set("#scene-01-w3", {backgroundColor:"transparent", color:"#ffffff"}, 2.448);
+tl.set("#scene-01-w4", {backgroundColor:"#fde047", color:"#102a32"}, 2.448);
+tl.set("#scene-01-w4", {backgroundColor:"transparent", color:"#ffffff"}, 2.839);
+tl.set("#scene-01-w5", {backgroundColor:"#fde047", color:"#102a32"}, 2.839);
+tl.set("#scene-01-w5", {backgroundColor:"transparent", color:"#ffffff"}, 3.230);
+tl.set("#scene-01-w6", {backgroundColor:"#fde047", color:"#102a32"}, 3.230);
+tl.set("#scene-01-w6", {backgroundColor:"transparent", color:"#ffffff"}, 3.817);
+tl.set("#scene-01-w7", {backgroundColor:"#fde047", color:"#102a32"}, 3.817);
+tl.set("#scene-01-w7", {backgroundColor:"transparent", color:"#ffffff"}, 4.209);
+tl.set("#scene-01-w8", {backgroundColor:"#fde047", color:"#102a32"}, 4.209);
+tl.set("#scene-01-w8", {backgroundColor:"transparent", color:"#ffffff"}, 4.600);
+tl.set("#scene-01-w9", {backgroundColor:"#fde047", color:"#102a32"}, 4.600);
+tl.set("#scene-01-w9", {backgroundColor:"transparent", color:"#ffffff"}, 4.991);
+tl.set("#scene-01-w10", {backgroundColor:"#fde047", color:"#102a32"}, 4.991);
+tl.set("#scene-01-w10", {backgroundColor:"transparent", color:"#ffffff"}, 5.382);
+tl.set("#scene-01-w11", {backgroundColor:"#fde047", color:"#102a32"}, 5.382);
+tl.set("#scene-01-w11", {backgroundColor:"transparent", color:"#ffffff"}, 5.871);
+tl.set("#scene-01-w12", {backgroundColor:"#fde047", color:"#102a32"}, 5.871);
+tl.set("#scene-01-w12", {backgroundColor:"transparent", color:"#ffffff"}, 6.263);
+tl.set("#scene-01-w13", {backgroundColor:"#fde047", color:"#102a32"}, 6.263);
+tl.set("#scene-01-w13", {backgroundColor:"transparent", color:"#ffffff"}, 7.241);
+tl.fromTo("#scene-02-shot", {scale: 1.018, x: -14, y: 0}, {scale:1, x:0, y:0, duration:2.400, ease:"power1.out"}, 7.071);
+tl.fromTo("#scene-02-caption", {opacity:0, y:14}, {opacity:1, y:0, duration:0.18, ease:"power2.out"}, 7.151);
+tl.to("#scene-02-caption", {opacity:0, duration:0.12, ease:"power1.in"}, 13.872);
+tl.set("#scene-02-w0", {backgroundColor:"#fde047", color:"#102a32"}, 7.191);
+tl.set("#scene-02-w0", {backgroundColor:"transparent", color:"#ffffff"}, 7.618);
+tl.set("#scene-02-w1", {backgroundColor:"#fde047", color:"#102a32"}, 7.618);
+tl.set("#scene-02-w1", {backgroundColor:"transparent", color:"#ffffff"}, 8.045);
+tl.set("#scene-02-w2", {backgroundColor:"#fde047", color:"#102a32"}, 8.045);
+tl.set("#scene-02-w2", {backgroundColor:"transparent", color:"#ffffff"}, 8.644);
+tl.set("#scene-02-w3", {backgroundColor:"#fde047", color:"#102a32"}, 8.644);
+tl.set("#scene-02-w3", {backgroundColor:"transparent", color:"#ffffff"}, 9.327);
+tl.set("#scene-02-w4", {backgroundColor:"#fde047", color:"#102a32"}, 9.327);
+tl.set("#scene-02-w4", {backgroundColor:"transparent", color:"#ffffff"}, 9.583);
+tl.set("#scene-02-w5", {backgroundColor:"#fde047", color:"#102a32"}, 9.583);
+tl.set("#scene-02-w5", {backgroundColor:"transparent", color:"#ffffff"}, 9.925);
+tl.set("#scene-02-w6", {backgroundColor:"#fde047", color:"#102a32"}, 9.925);
+tl.set("#scene-02-w6", {backgroundColor:"transparent", color:"#ffffff"}, 10.780);
+tl.set("#scene-02-w7", {backgroundColor:"#fde047", color:"#102a32"}, 10.780);
+tl.set("#scene-02-w7", {backgroundColor:"transparent", color:"#ffffff"}, 11.207);
+tl.set("#scene-02-w8", {backgroundColor:"#fde047", color:"#102a32"}, 11.207);
+tl.set("#scene-02-w8", {backgroundColor:"transparent", color:"#ffffff"}, 11.463);
+tl.set("#scene-02-w9", {backgroundColor:"#fde047", color:"#102a32"}, 11.463);
+tl.set("#scene-02-w9", {backgroundColor:"transparent", color:"#ffffff"}, 12.147);
+tl.set("#scene-02-w10", {backgroundColor:"#fde047", color:"#102a32"}, 12.147);
+tl.set("#scene-02-w10", {backgroundColor:"transparent", color:"#ffffff"}, 12.574);
+tl.set("#scene-02-w11", {backgroundColor:"#fde047", color:"#102a32"}, 12.574);
+tl.set("#scene-02-w11", {backgroundColor:"transparent", color:"#ffffff"}, 12.916);
+tl.set("#scene-02-w12", {backgroundColor:"#fde047", color:"#102a32"}, 12.916);
+tl.set("#scene-02-w12", {backgroundColor:"transparent", color:"#ffffff"}, 13.343);
+tl.set("#scene-02-w13", {backgroundColor:"#fde047", color:"#102a32"}, 13.343);
+tl.set("#scene-02-w13", {backgroundColor:"transparent", color:"#ffffff"}, 14.112);
+tl.fromTo("#scene-03-shot", {scale: 1.018, x: 14, y: -4}, {scale:1, x:0, y:0, duration:2.400, ease:"power1.out"}, 13.992);
+tl.fromTo("#scene-03-caption", {opacity:0, y:14}, {opacity:1, y:0, duration:0.18, ease:"power2.out"}, 14.072);
+tl.to("#scene-03-caption", {opacity:0, duration:0.12, ease:"power1.in"}, 20.120);
+tl.set("#scene-03-w0", {backgroundColor:"#fde047", color:"#102a32"}, 14.112);
+tl.set("#scene-03-w0", {backgroundColor:"transparent", color:"#ffffff"}, 14.634);
+tl.set("#scene-03-w1", {backgroundColor:"#fde047", color:"#102a32"}, 14.634);
+tl.set("#scene-03-w1", {backgroundColor:"transparent", color:"#ffffff"}, 14.983);
+tl.set("#scene-03-w2", {backgroundColor:"#fde047", color:"#102a32"}, 14.983);
+tl.set("#scene-03-w2", {backgroundColor:"transparent", color:"#ffffff"}, 15.244);
+tl.set("#scene-03-w3", {backgroundColor:"#fde047", color:"#102a32"}, 15.244);
+tl.set("#scene-03-w3", {backgroundColor:"transparent", color:"#ffffff"}, 15.592);
+tl.set("#scene-03-w4", {backgroundColor:"#fde047", color:"#102a32"}, 15.592);
+tl.set("#scene-03-w4", {backgroundColor:"transparent", color:"#ffffff"}, 16.202);
+tl.set("#scene-03-w5", {backgroundColor:"#fde047", color:"#102a32"}, 16.202);
+tl.set("#scene-03-w5", {backgroundColor:"transparent", color:"#ffffff"}, 16.724);
+tl.set("#scene-03-w6", {backgroundColor:"#fde047", color:"#102a32"}, 16.724);
+tl.set("#scene-03-w6", {backgroundColor:"transparent", color:"#ffffff"}, 17.334);
+tl.set("#scene-03-w7", {backgroundColor:"#fde047", color:"#102a32"}, 17.334);
+tl.set("#scene-03-w7", {backgroundColor:"transparent", color:"#ffffff"}, 17.508);
+tl.set("#scene-03-w8", {backgroundColor:"#fde047", color:"#102a32"}, 17.508);
+tl.set("#scene-03-w8", {backgroundColor:"transparent", color:"#ffffff"}, 17.944);
+tl.set("#scene-03-w9", {backgroundColor:"#fde047", color:"#102a32"}, 17.944);
+tl.set("#scene-03-w9", {backgroundColor:"transparent", color:"#ffffff"}, 18.292);
+tl.set("#scene-03-w10", {backgroundColor:"#fde047", color:"#102a32"}, 18.292);
+tl.set("#scene-03-w10", {backgroundColor:"transparent", color:"#ffffff"}, 18.814);
+tl.set("#scene-03-w11", {backgroundColor:"#fde047", color:"#102a32"}, 18.814);
+tl.set("#scene-03-w11", {backgroundColor:"transparent", color:"#ffffff"}, 19.424);
+  tl.set("#scene-02", {opacity:1}, 7.071);tl.set("#scene-03", {opacity:1}, 13.992);
+  tl.set("#scene-01", {opacity:0}, 7.071);tl.set("#scene-02", {opacity:0}, 13.992);tl.set("#scene-03", {opacity:0}, 20.240);
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

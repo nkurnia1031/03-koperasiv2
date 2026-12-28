@@ -40,8 +40,11 @@ const passwords = {
   PAYROLL_UAT_BENDAHARA_PASSWORD: crypto.randomBytes(36).toString('base64url'),
   PAYROLL_UAT_EMPLOYEE_PASSWORD: crypto.randomBytes(36).toString('base64url')
 };
-if (process.env.PAYROLL_UAT_LIGHT_SMOKE === '1') {
+if (process.env.PAYROLL_UAT_LIGHT_SMOKE === '1' || process.env.HRIS_E2E_75 === '1') {
   passwords.PAYROLL_UAT_PIMPINAN_PASSWORD = crypto.randomBytes(36).toString('base64url');
+}
+if (process.env.HRIS_E2E_75 === '1') {
+  passwords.PAYROLL_UAT_AUDITOR_PASSWORD = crypto.randomBytes(36).toString('base64url');
 }
 
 const values = {
@@ -52,8 +55,11 @@ const values = {
   PAYROLL_UAT_BENDAHARA_LOGIN: 'UAT-BENDAHARA',
   ...passwords
 };
-if (process.env.PAYROLL_UAT_LIGHT_SMOKE === '1') {
+if (process.env.PAYROLL_UAT_LIGHT_SMOKE === '1' || process.env.HRIS_E2E_75 === '1') {
   values.PAYROLL_UAT_PIMPINAN_LOGIN = 'UAT-PIMPINAN';
+}
+if (process.env.HRIS_E2E_75 === '1') {
+  values.PAYROLL_UAT_AUDITOR_LOGIN = 'UAT-AUDITOR';
 }
 
 for (const [name, value] of Object.entries(passwords)) {
@@ -61,7 +67,7 @@ for (const [name, value] of Object.entries(passwords)) {
   process.stdout.write(`::add-mask::${value}\n`);
 }
 
-for (const value of [target, values.PAYROLL_UAT_ADMIN_LOGIN, values.PAYROLL_UAT_BENDAHARA_LOGIN, values.PAYROLL_UAT_PIMPINAN_LOGIN, 'UAT-EMP-EMPLOYEE'].filter(Boolean)) {
+for (const value of [target, values.PAYROLL_UAT_ADMIN_LOGIN, values.PAYROLL_UAT_BENDAHARA_LOGIN, values.PAYROLL_UAT_PIMPINAN_LOGIN, values.PAYROLL_UAT_AUDITOR_LOGIN, 'UAT-EMP-EMPLOYEE'].filter(Boolean)) {
   process.stdout.write(`::add-mask::${value}\n`);
 }
 

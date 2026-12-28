@@ -64,9 +64,7 @@ final class PayrollFinalizationService
                     'hash' => (string) ($existing->final_hash ?? ''),
                 ];
             }
-            if (substr((string) ($period->start_date ?? ''), 5, 2) === '12') {
-                throw new HrConflictException('Payroll Desember tetap diblokir sampai scope rekonsiliasi pajak tahunan disetujui.');
-            }
+            // December is temporarily allowed with normal monthly rates until annual Pasal 17 reconciliation scope is implemented.
             ($this->releaseGate ?? new PayrollReleaseGateService($this->connection))->assertActiveForUpdate();
             $policy = array_replace_recursive(
                 PayrollPolicyService::defaults(),

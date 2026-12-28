@@ -45,6 +45,7 @@ final class SalaryComponentController extends HrdController
             || $gate->allows($actorId, 'hrd.payroll.tax.manage')
             || $gate->allows($actorId, 'hrd.payroll.tax.approve');
         $catalog['canManageComponents'] = $gate->allows($actorId, 'hrd.payroll.component.manage');
+        $catalog['canPreparePayroll'] = $gate->allows($actorId, 'hrd.payroll.prepare');
         $catalog['canAccessApproval'] = $gate->allows($actorId, 'hrd.approval.inbox');
         $catalog['canManageAssignments'] = $gate->allows($actorId, 'hrd.employee.manage')
             || $gate->allows($actorId, 'hrd.payroll.component.assign');

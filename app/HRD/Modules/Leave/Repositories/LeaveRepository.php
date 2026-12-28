@@ -10,7 +10,16 @@ final class LeaveRepository
 
     public function employee(int $actorId): ?object { return $this->first($this->connection->run("SELECT e.* FROM hr_employees e WHERE e.idAnggota=? AND e.deleted_at IS NULL AND e.employment_status='active' LIMIT 1", $actorId)); }
     public function type(string $code): ?object { return $this->first($this->connection->run('SELECT * FROM hr_leave_types WHERE code=? AND active=1 AND deleted_at IS NULL LIMIT 1', $code)); }
-    public function activeTypes(): array { return $this->connection->run('SELECT id, code, name, category, requires_attachment, deducts_balance FROM hr_leave_types WHERE active=1 AND deleted_at IS NULL ORDER BY name') ?: []; }
+    public function activeTypes(): array { return $this->connection->run('SELECT id, code, name, category, default_days, requires_attachment, deducts_balance, is_paid FROM hr_leave_types WHERE active=1 AND deleted_at IS NULL ORDER BY name') ?: []; }
+    public function allTypes(): array { return $this->connection->run('SELECT id, code, name, category, default_days, requires_attachment, deducts_balance, is_paid, active FROM hr_leave_types WHERE deleted_at IS NULL ORDER BY active DESC, name ASC, id ASC') ?: []; }
+    public function findTypeById(int $id): ?object { return $this->first($this->connection->run('SELECT id, code, name, category, default_days, requires_attachment, deducts_balance, is_paid, active FROM hr_leave_types WHERE id=? AND deleted_at IS NULL LIMIT 1', $id)); }
+    public function findTypeByCode(string $code, ?int $excludeId = null): ?object
+    {
+        if ($excludeId !== null && $excludeId > 0) {
+            return $this->first($this->connection->run('SELECT id, code FROM hr_leave_types WHERE code=? AND id<>? LIMIT 1', $code, $excludeId));
+        }
+        return $this->first($this->connection->run('SELECT id, code FROM hr_leave_types WHERE code=? LIMIT 1', $code));
+    }
     public function policy(int $typeId, string $employmentType, string $date): ?object { return $this->first($this->connection->run('SELECT * FROM hr_leave_policies WHERE leave_type_id=? AND active=1 AND effective_from<=? AND (effective_until IS NULL OR effective_until>=?) AND (employment_type IS NULL OR employment_type=?) ORDER BY employment_type IS NOT NULL DESC, effective_from DESC LIMIT 1', $typeId, $date, $date, $employmentType)); }
     public function balance(int $employeeId, int $typeId, int $year, bool $lock=false): ?object { $sql='SELECT * FROM hr_leave_balances WHERE employee_id=? AND leave_type_id=? AND year=? LIMIT 1'; if ($lock) $sql.=' FOR UPDATE'; return $this->first($this->connection->run($sql, $employeeId, $typeId, $year)); }
     public function overlaps(int $employeeId, string $start, string $end): bool { return !empty($this->connection->run("SELECT id FROM hr_leave_requests WHERE employee_id=? AND status IN ('submitted','in_progress','approved') AND start_date<=? AND end_date>=? LIMIT 1", $employeeId, $end, $start)); }

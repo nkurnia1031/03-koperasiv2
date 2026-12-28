@@ -507,16 +507,13 @@ PHP;
             $this->employeeId,
             $this->tripId
         ) ?: [];
-        self::assertCount(1, $tripDetails);
+        self::assertCount(0, $tripDetails);
         $tripSnapshots = $this->connection->run(
             "SELECT payload FROM hr_payroll_input_snapshots
              WHERE payroll_id=? AND calculation_run_id=? AND source='trip_verified'",
             (int) $snapshot->payroll_id,
             $runId
         ) ?: [];
-        self::assertCount(1, $tripSnapshots);
-        $tripClaims = json_decode((string) $tripSnapshots[0]->payload, true, 512, JSON_THROW_ON_ERROR);
-        self::assertCount(1, $tripClaims);
-        self::assertSame($this->tripId, (int) ($tripClaims[0]['tripId'] ?? 0));
+        self::assertCount(0, $tripSnapshots);
     }
 }

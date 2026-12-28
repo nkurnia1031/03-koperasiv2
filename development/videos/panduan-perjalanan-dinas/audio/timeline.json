@@ -1,0 +1,104 @@
+{
+  "totalDuration": 127.3,
+  "beats": [
+    {
+      "id": "b1",
+      "voice": "id-ID-GadisNeural",
+      "start": 0.2,
+      "end": 10.856,
+      "text": "Halo tim KJPPT! Ini panduan lengkap Perjalanan Dinas sampai Reimburse cair. Cek role-nya baik-baik biar nggak nyasar menu ya!",
+      "role": "PANDUAN DINAS",
+      "cls": ""
+    },
+    {
+      "id": "b2a",
+      "voice": "id-ID-GadisNeural",
+      "start": 11.606,
+      "end": 20.174,
+      "text": "Pertama, dari akun Karyawan, klik menu Perjalanan Dinas di sidebar lalu klik Ajukan perjalanan di kiri atas.",
+      "role": "POV 1 · KARYAWAN",
+      "cls": ""
+    },
+    {
+      "id": "b2b",
+      "voice": "id-ID-GadisNeural",
+      "start": 20.624,
+      "end": 33.296,
+      "text": "Isi nama dan tanggal dinas. Estimasi hak terima langsung auto-hitung! Ingat ya: hotel dipesan dan diinput Admin, jadi nggak mengurangi hak terima kamu.",
+      "role": "POV 1 · ESTIMATOR SK",
+      "cls": ""
+    },
+    {
+      "id": "b2c",
+      "voice": "id-ID-GadisNeural",
+      "start": 33.746,
+      "end": 45.65,
+      "text": "Scroll ke bawah, lengkapi tujuan, rute, dan upload surat tugas PDF, lalu klik Kirim untuk approval. Baris pengajuan langsung masuk tabel!",
+      "role": "POV 1 · KIRIM SPPD",
+      "cls": ""
+    },
+    {
+      "id": "b3",
+      "voice": "id-ID-ArdiNeural",
+      "start": 46.8,
+      "end": 56.16,
+      "text": "Sekarang pindah ke Admin HRD di menu Management Dinas. Di sini Admin bisa filter, atur Default Expense SK, lalu klik Setujui tahap satu.",
+      "role": "POV 2 · ADMIN HRD (1/3)",
+      "cls": "admin"
+    },
+    {
+      "id": "b4",
+      "voice": "id-ID-ArdiNeural",
+      "start": 57.21,
+      "end": 66.33,
+      "text": "Lanjut tahap dua oleh Bendahara di Detail Perjalanan Dinas. Cek ringkasan biaya, rute, dan dokumen, lalu klik Setujui tahap dua.",
+      "role": "POV 3 · BENDAHARA (2/3)",
+      "cls": "bendahara"
+    },
+    {
+      "id": "b5",
+      "voice": "id-ID-ArdiNeural",
+      "start": 67.38,
+      "end": 75.756,
+      "text": "Tahap tiga final oleh Ketua. Begitu disetujui, SPPD siap dicetak dan tombol Isi Klaim Settlement otomatis terbuka buat karyawan!",
+      "role": "POV 4 · KETUA (3/3 FINAL)",
+      "cls": "ketua"
+    },
+    {
+      "id": "b6",
+      "voice": "id-ID-GadisNeural",
+      "start": 76.806,
+      "end": 90.342,
+      "text": "Balik ke karyawan! Buka tab Klaim Reimburse Dinas lalu isi Settlement. Masukkan nominal riil, upload struk PDF atau foto, lalu kirim untuk verifikasi.",
+      "role": "POV 5 · KARYAWAN KLAIM",
+      "cls": ""
+    },
+    {
+      "id": "b7",
+      "voice": "id-ID-ArdiNeural",
+      "start": 91.392,
+      "end": 100.8,
+      "text": "Penting nih: Admin input nilai aktual hotel kantor, lalu Bendahara klik Verifikasi Settlement. Hak terima karyawan tetap utuh sesuai klaim terverifikasi!",
+      "role": "POV 6 · VERIFIKASI",
+      "cls": "admin"
+    },
+    {
+      "id": "b8",
+      "voice": "id-ID-ArdiNeural",
+      "start": 101.85,
+      "end": 114.09,
+      "text": "Catat! Menu Pembayaran Reimbursement hanya muncul di login Bendahara atau Admin HRD. Klik Catat pembayaran, isi tanggal, referensi, upload bukti transfer, lalu simpan!",
+      "role": "POV 7 · BAYAR REIMBURSE",
+      "cls": "bendahara"
+    },
+    {
+      "id": "b9",
+      "voice": "id-ID-GadisNeural",
+      "start": 115.24,
+      "end": 125.728,
+      "text": "Selesai! Di akun karyawan, tab Klaim Reimburse Dinas langsung berubah Lunas dan siap cetak Settlement. Gampang banget kan?",
+      "role": "SELESAI · LUNAS",
+      "cls": ""
+    }
+  ]
+}

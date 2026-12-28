@@ -21,7 +21,8 @@ final class PayrollClaimService
             SELECT t.employee_id, t.id as trip_id, t.trip_number, s.payable_to_employee, s.verified_at, s.status
             FROM hr_business_trip_settlements s
             JOIN hr_business_trips t ON t.id = s.trip_id
-            WHERE s.status = 'verified' AND s.payable_to_employee > 0";
+            WHERE s.status = 'verified' AND s.payable_to_employee > 0
+            AND NOT EXISTS (SELECT 1 FROM hr_business_trip_reimbursement_payments p WHERE p.trip_id = s.trip_id AND p.payment_status = 'paid')";
         $params = [];
         if ($from !== null && $to !== null) {
             $sql .= ' AND t.start_date <= ? AND t.end_date >= ?';
@@ -59,6 +60,7 @@ final class PayrollClaimService
              FROM hr_business_trip_settlements s
              JOIN hr_business_trips t ON t.id=s.trip_id
              WHERE s.status='verified' AND s.payable_to_employee > 0
+            AND NOT EXISTS (SELECT 1 FROM hr_business_trip_reimbursement_payments p WHERE p.trip_id = s.trip_id AND p.payment_status = 'paid')
                AND t.end_date BETWEEN ? AND ?
                AND s.verified_at <= ?
              ORDER BY t.end_date ASC, t.id ASC",

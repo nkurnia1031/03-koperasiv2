@@ -1,0 +1,20 @@
+1
+00:00:00,100 --> 00:00:04,984
+Desktop membuka pembayaran reimbursement langsung dari sidebar HRIS.
+
+2
+00:00:04,934 --> 00:00:12,075
+Di mobile ketuk Menu pada navigasi bawah untuk membuka daftar menu, lalu pilih Pembayaran Reimbursement.
+
+3
+00:00:12,075 --> 00:00:19,028
+Pada halaman pembayaran, gunakan filter status lalu periksa daftar yang sudah diverifikasi.
+
+4
+00:00:19,028 --> 00:00:27,029
+Bendahara, Ketua, dan Auditor default dapat membaca; Ketua dan Auditor bersifat baca saja.
+
+5
+00:00:27,029 --> 00:00:34,491
+Pencatatan butuh izin bayar dan baris eligible; daftar capture kosong sehingga tombol catat tidak tampak.
+

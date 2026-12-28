@@ -1,6 +1,7 @@
 /vendor
 .env
-/cache
+/cache/*
+!/cache/.gitkeep
 /graphify-out
 
 # Local agent/editor setup and Graphify project state
@@ -20,6 +21,8 @@
 /development/AkunDemo.md
 /development/archive/
 /development/database/2023_03_koperasi_hartas.sql
+/2023_03_koperasi_hartas.sql
+/storage/hrd/attendance/
 /development/scratch/
 /development/Rencana/temp/
 **/__pycache__/
@@ -31,6 +34,12 @@
 !/export/.gitkeep
 /upload/*
 !/upload/.gitkeep
+!/upload/koperasi.png
+!/upload/logo.png
+!/upload/logo2.png
+!/upload/no-img-placeholder.png
+!/upload/profil.png
+!/upload/template.xlsx
 /development/output/
 /development/temp/
 /ref/
@@ -45,3 +54,7 @@
 graphify-out/cost.json
 graphify-out/20*/
 
+# HyperFrames build caches and uncompressed intermediate audio
+/development/videos/*/.hyperframes/
+/development/videos/*/.media/
+/development/videos/*/assets/*.wav

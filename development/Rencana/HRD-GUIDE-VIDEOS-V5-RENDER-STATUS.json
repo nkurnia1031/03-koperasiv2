@@ -1,0 +1,155 @@
+{
+  "guides": {
+    "hrd-dashboard": {
+      "project": "development/videos/panduan-hrd-dashboard",
+      "output": "assets/guides/hrd-dashboard/panduan-hrd-dashboard.mp4",
+      "source_sha256": "8560866ff35b8fe17f517a50226882dde42902e87ebda6afcabb2f5cce9eca5e",
+      "output_sha256": "3df302e3e1f18caad4fbf82543851b1dce361cd0ac9b43928c7df1814fa4e78d",
+      "bytes": 9794755,
+      "profile": "H.264 1920x1080 30fps + AAC stereo 48kHz",
+      "hyperframes": "0.10.26",
+      "rendered_at_utc": "2026-12-09T13:27:04+00:00"
+    },
+    "hrd-master-data": {
+      "project": "development/videos/panduan-hrd-master-data",
+      "output": "assets/guides/hrd-master-data/panduan-master-data-organisasi.mp4",
+      "source_sha256": "9e2138bf28306d2f31107063e8ab7a2e9ea196cb19436f00b704a40ba0ae861f",
+      "output_sha256": "7cf563cfc5aca514e34b4893b980e853b8ee452b496883caafb862cdf65a268d",
+      "bytes": 9723587,
+      "profile": "H.264 1920x1080 30fps + AAC stereo 48kHz",
+      "hyperframes": "0.10.26",
+      "rendered_at_utc": "2026-12-09T13:31:35+00:00"
+    },
+    "hrd-employee-create": {
+      "project": "development/videos/panduan-hrd-karyawan",
+      "output": "assets/guides/hrd-employee-create/panduan-karyawan.mp4",
+      "source_sha256": "487f49eba60d16fd34bf37cf4fd14597acbc9b73c23cfc6bb33840b7b6d1a2c1",
+      "output_sha256": "31cc15649a140f9eb6c143eeb567cc5f2852a5b4f3663c5b187e9f8835c26939",
+      "bytes": 9049996,
+      "profile": "H.264 1920x1080 30fps + AAC stereo 48kHz",
+      "hyperframes": "0.10.26",
+      "rendered_at_utc": "2026-12-09T13:35:39+00:00"
+    },
+    "hrd-login-as": {
+      "project": "development/videos/panduan-hrd-login-as",
+      "output": "assets/guides/hrd-login-as/panduan-login-sebagai-karyawan.mp4",
+      "source_sha256": "495309b163ce8d954b655dad7ba257598363bf6da9bebb4982149c50bbf944be",
+      "output_sha256": "c7834c767e2e0724bf58abd4cadbd1af748b9cb5f60e29229dec320cd5ecbeaa",
+      "bytes": 7908021,
+      "profile": "H.264 1920x1080 30fps + AAC stereo 48kHz",
+      "hyperframes": "0.10.26",
+      "rendered_at_utc": "2026-12-09T13:39:33+00:00"
+    },
+    "hrd-attendance": {
+      "project": "development/videos/panduan-hrd-absensi",
+      "output": "assets/guides/hrd-attendance/panduan-absensi.mp4",
+      "source_sha256": "46a7008f66fc3cc35b2c9d36b16bf983145ad2894c5dc6d294ea80164ce6a428",
+      "output_sha256": "41f6d81c4d163e2820dbf785a0c6c9c81a30c823643d09b39f054479804825c0",
+      "bytes": 10286717,
+      "profile": "H.264 1920x1080 30fps + AAC stereo 48kHz",
+      "hyperframes": "0.10.26",
+      "rendered_at_utc": "2026-12-09T13:44:08+00:00"
+    },
+    "hrd-ess": {
+      "project": "development/videos/panduan-hrd-ess",
+      "output": "assets/guides/hrd-ess/panduan-layanan-karyawan.mp4",
+      "source_sha256": "afa696ef571624e21c03afa9a649064218432c0ad5e8052e97ec71a03eff17d7",
+      "output_sha256": "3047c7303af86dc7cf4060acee7628aeb4e0abc804b0cff68e5300c76b4babe5",
+      "bytes": 8935160,
+      "profile": "H.264 1920x1080 30fps + AAC stereo 48kHz",
+      "hyperframes": "0.10.26",
+      "rendered_at_utc": "2026-12-09T13:48:49+00:00"
+    },
+    "hrd-leave": {
+      "project": "development/videos/panduan-hrd-cuti-izin",
+      "output": "assets/guides/hrd-leave/panduan-cuti-izin.mp4",
+      "source_sha256": "b4c775c23ddfb2a541976a4b595da319d42ed177e0a6ae1f5729d1f6b24360f6",
+      "output_sha256": "31f4585ee029534934a7f2d8f06d6242699dff87dec4a7318a6d94f4846dd06f",
+      "bytes": 10466711,
+      "profile": "H.264 1920x1080 30fps + AAC stereo 48kHz",
+      "hyperframes": "0.10.26",
+      "rendered_at_utc": "2026-12-09T13:53:51+00:00"
+    },
+    "hrd-overtime": {
+      "project": "development/videos/panduan-lembur",
+      "output": "assets/guides/hrd-overtime/panduan-lembur.mp4",
+      "source_sha256": "23b0460a282ad503458de2fd186b74d249c53256a8dbfdaafc39b57caf495395",
+      "output_sha256": "9a51fb6b764b07b2c0cec9153fc915f5b95193808a4644156dea1bd360c40bf0",
+      "bytes": 10260751,
+      "profile": "H.264 1920x1080 30fps + AAC stereo 48kHz",
+      "hyperframes": "0.10.26",
+      "rendered_at_utc": "2026-12-09T13:56:07+00:00"
+    },
+    "hrd-business-trip": {
+      "project": "development/videos/panduan-perjalanan-dinas",
+      "output": "assets/guides/hrd-business-trip/panduan-perjalanan-dinas.mp4",
+      "source_sha256": "024f4d73aca52d0b0a37a8d9dffb726f5f3d57c6789fbe1834214fed4c62af72",
+      "output_sha256": "4c39141df0e7068d8055bff094af4215bde26ac19bed2c7dc7d63f4e23d81671",
+      "bytes": 13033619,
+      "profile": "H.264 1920x1080 30fps + AAC stereo 48kHz",
+      "hyperframes": "0.10.26",
+      "rendered_at_utc": "2026-12-09T13:58:20+00:00"
+    },
+    "hrd-business-trip-reimburse": {
+      "project": "development/videos/panduan-dinas-reimburse",
+      "output": "assets/guides/hrd-business-trip-reimburse/panduan-dinas-reimburse.mp4",
+      "source_sha256": "9b12a13712c1d297776f19022981075ae06d38481f36938470724476c26c4d2c",
+      "output_sha256": "cd5ab607bc4a80352f1618cc3eba2f4848ecb6791398ce2f00ccc3c4a91161ab",
+      "bytes": 11478115,
+      "profile": "H.264 1920x1080 30fps + AAC stereo 48kHz",
+      "hyperframes": "0.10.26",
+      "rendered_at_utc": "2026-12-09T14:01:59+00:00"
+    },
+    "hrd-payroll-workflow": {
+      "project": "development/videos/panduan-payroll",
+      "output": "assets/guides/hrd-payroll-workflow/panduan-payroll.mp4",
+      "source_sha256": "ee078b284536021de9e923e6c49eccdc686658439b887849886a44e8d1c1c7ae",
+      "output_sha256": "f3bbb7b5d6b4d0fccf3c891dd54a42371baf4bd49eaaa3514fcf9c2f660cf0b5",
+      "bytes": 17346810,
+      "profile": "H.264 1920x1080 30fps + AAC stereo 48kHz",
+      "hyperframes": "0.10.26",
+      "rendered_at_utc": "2026-12-09T14:06:21+00:00"
+    },
+    "hrd-payroll-calendar": {
+      "project": "development/videos/panduan-payroll-kalender",
+      "output": "assets/guides/hrd-payroll-calendar/panduan-kalender-payroll.mp4",
+      "source_sha256": "cf4c95a02cd2158e19bb5db56d8ce41270a9b48cdf944257cb554b88a5ebde96",
+      "output_sha256": "f50391ba741882715856ed1a796f4258230269010a0401ba39fceb218cdd9ff0",
+      "bytes": 10197237,
+      "profile": "H.264 1920x1080 30fps + AAC stereo 48kHz",
+      "hyperframes": "0.10.26",
+      "rendered_at_utc": "2026-12-09T14:08:05+00:00"
+    },
+    "hrd-reporting": {
+      "project": "development/videos/panduan-hrd-laporan",
+      "output": "assets/guides/hrd-reporting/panduan-laporan-hrd.mp4",
+      "source_sha256": "8ddc417a990e7abe2df0734ae8fe6b4738b39eb7baa4cb4bf099ce9badc32d36",
+      "output_sha256": "013c0ef7b17e6c5ba924c542281c66cbbccc1355eee875034efc478349907f67",
+      "bytes": 5973858,
+      "profile": "H.264 1920x1080 30fps + AAC stereo 48kHz",
+      "hyperframes": "0.10.26",
+      "rendered_at_utc": "2026-12-09T14:09:22+00:00"
+    },
+    "hrd-approval-notifications": {
+      "project": "development/videos/panduan-hrd-approval-notifikasi",
+      "output": "assets/guides/hrd-approval-notifications/panduan-approval-notifikasi.mp4",
+      "source_sha256": "1da1bf9ff9cce221c60c2085e9d6d2af29a9743898cc004fbfd6e2bc759a9565",
+      "output_sha256": "be841d9b8962b86a07e438c2005a96031f2c3716ca20dfa31294582da7a20408",
+      "bytes": 5368592,
+      "profile": "H.264 1920x1080 30fps + AAC stereo 48kHz",
+      "hyperframes": "0.10.26",
+      "rendered_at_utc": "2026-12-09T14:10:38+00:00"
+    },
+    "hrd-access-roles": {
+      "project": "development/videos/panduan-hrd-role-akses",
+      "output": "assets/guides/hrd-access-roles/panduan-role-akses.mp4",
+      "source_sha256": "19abcaae2354e73fa225b9bc3c0108cde7f15dfa32ac10058d77ff439d6c9a0b",
+      "output_sha256": "d07f63df2d5ebb67d3d3d9c6471e222f746221e8673c9093b93b6a5312dd08e4",
+      "bytes": 9778073,
+      "profile": "H.264 1920x1080 30fps + AAC stereo 48kHz",
+      "hyperframes": "0.10.26",
+      "rendered_at_utc": "2026-12-09T14:12:13+00:00"
+    }
+  },
+  "updated_at_utc": "2026-12-09T14:12:13+00:00"
+}

@@ -19,7 +19,7 @@ async function openRolePage(page) {
   const response = await page.goto('Access-Role', { waitUntil: 'domcontentloaded' });
   await expectHealthyHtmlPage(page, response, /\/Access-Role(?:$|[?#])/);
   await expect(page.locator('#accessPage')).toHaveAttribute('data-can-manage', '1');
-  await expect(page.getByRole('button', { name: /Pilih role/ }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /Pilih peran/ }).first()).toBeVisible();
   await expect(page.locator('#accessRefreshButton')).toBeEnabled();
   await expect(page.locator('#accessPermissionGroups input[type="checkbox"]').first()).toBeVisible();
 }
@@ -57,7 +57,7 @@ test.describe('16D Role & Akses', () => {
     let roleArchived = false;
     let roleCrudResponse = null;
     try {
-      await page.getByRole('button', { name: 'Role baru' }).click();
+      await page.getByRole('button', { name: 'Peran baru' }).click();
       await page.locator('#accessRoleCode').fill(`e2e_access_${suffix}`);
       await page.locator('#accessRoleName').fill(name);
       const roleCreated = page.waitForResponse(response => {
@@ -74,8 +74,8 @@ test.describe('16D Role & Akses', () => {
       const createdRole = await createResponse.json();
       roleId = Number(createdRole.data?.role_id || createdRole.role_id || 0);
       expect(roleId).toBeGreaterThan(0);
-      await expect(page.getByText('Role dan permission berhasil disimpan.')).toBeVisible();
-      const roleButton = page.getByRole('button', { name: `Pilih role ${name}` });
+      await expect(page.getByText('Peran dan izin berhasil disimpan.')).toBeVisible();
+      const roleButton = page.getByRole('button', { name: `Pilih peran ${name}` });
       await expect(roleButton).toBeVisible();
       await roleButton.click();
       page.once('dialog', dialog => dialog.accept());
@@ -86,7 +86,7 @@ test.describe('16D Role & Akses', () => {
       await page.getByRole('button', { name: 'Arsipkan' }).click();
       const archiveResponse = await archived;
       expect(archiveResponse.status()).toBe(200);
-      await expect(page.getByText('Role berhasil diarsipkan.')).toBeVisible({ timeout: 10_000 });
+      await expect(page.getByText('Peran berhasil diarsipkan.')).toBeVisible({ timeout: 10_000 });
       roleArchived = true;
     } finally {
       if (!roleArchived && roleId <= 0 && roleCrudResponse) {
@@ -108,7 +108,7 @@ test.describe('16D Role & Akses', () => {
     let roleArchived = false;
     let roleCrudResponse = null;
     try {
-      await page.getByRole('button', { name: 'Role baru' }).click();
+      await page.getByRole('button', { name: 'Peran baru' }).click();
       await page.locator('#accessRoleCode').fill(`e2e_grant_${suffix}`);
       await page.locator('#accessRoleName').fill(name);
 
@@ -129,11 +129,11 @@ test.describe('16D Role & Akses', () => {
       const createdRole = await createResponse.json();
       roleId = Number(createdRole.data?.role_id || createdRole.role_id || 0);
       expect(roleId).toBeGreaterThan(0);
-      await expect(page.getByText('Role dan permission berhasil disimpan.')).toBeVisible();
+      await expect(page.getByText('Peran dan izin berhasil disimpan.')).toBeVisible();
       await expect(permission).toBeChecked();
 
       await page.reload({ waitUntil: 'domcontentloaded' });
-      const roleButton = page.getByRole('button', { name: `Pilih role ${name}` });
+      const roleButton = page.getByRole('button', { name: `Pilih peran ${name}` });
       await expect(roleButton).toBeVisible();
       await roleButton.click();
       const persistedPermission = page.locator('#accessPermissionGroups input[type="checkbox"][value="coop.member.view"]');
@@ -147,7 +147,7 @@ test.describe('16D Role & Akses', () => {
       await page.locator('#accessArchiveButton').click();
       const archiveResponse = await archived;
       expect(archiveResponse.status()).toBe(200);
-      await expect(page.getByText('Role berhasil diarsipkan.')).toBeVisible({ timeout: 10_000 });
+      await expect(page.getByText('Peran berhasil diarsipkan.')).toBeVisible({ timeout: 10_000 });
       roleArchived = true;
     } finally {
       if (!roleArchived && roleId <= 0 && roleCrudResponse) {
@@ -198,8 +198,12 @@ test.describe('COOP-ACCESS-44 Role & Akses Koperasi', () => {
     expect(tamperedMutation.status()).toBe(403);
     expect(tamperedMutation.headers()['content-type'] || '').toContain('application/json');
 
-    const accountId = await page.locator('#accessAccount option').nth(1).getAttribute('value');
-    expect(accountId, 'Fixture harus menyediakan akun sintetis untuk menguji penolakan role global').not.toBeNull();
+    const accountsResponse = await page.request.get(new URL('Koperasi-Access-Role-Api?resource=accounts&workspace=cooperative&page=1&per_page=10', page.url()).toString(), { maxRedirects: 0 });
+    expect(accountsResponse.status()).toBe(200);
+    expect(accountsResponse.headers()['content-type'] || '').toContain('application/json');
+    const accountsPayload = await accountsResponse.json();
+    const accountId = accountsPayload.data?.items?.[0]?.id ? String(accountsPayload.data.items[0].id) : null;
+    expect(accountId, 'Fixture harus menyediakan akun sintetis melalui pencarian AJAX untuk menguji penolakan role global').not.toBeNull();
     const globalRoleAssignment = await page.request.post(new URL('Koperasi-Access-Account-Roles', page.url()).toString(), {
       form: {
         _hrd_csrf: csrf,
@@ -283,5 +287,127 @@ test.describe('COOP-ACCESS-44 Role & Akses Koperasi', () => {
       }
     }
     expect(runtimeErrors, 'Konteks Koperasi tidak boleh menghasilkan error JavaScript').toEqual([]);
+  });
+});
+
+test.describe('ACCESS-ROLE-UX-47 Role & Akses HRIS dan Koperasi', () => {
+  test('tab HRIS memakai copy Indonesia, tooltip ikon (i) via keyboard, Select2 AJAX, dan bebas overflow di mobile', async ({ page }) => {
+    const runtimeErrors = monitorRuntimeErrors(page);
+    await openRolePage(page);
+
+    const hrisPermissionsLoaded = page.waitForResponse(response => {
+      const url = new URL(response.url());
+      return response.request().method() === 'GET'
+        && url.pathname.endsWith('/Access-Permission-Api')
+        && url.searchParams.get('workspace') === 'hrd';
+    });
+    await page.getByRole('tab', { name: 'HRIS' }).click();
+    await hrisPermissionsLoaded;
+    await expect(page.locator('#accessWorkspaceLabel')).toHaveText('HRIS');
+    await expect(page.locator('#accessRefreshButton')).toBeEnabled();
+    await expect(page.getByRole('heading', { name: 'Izin menu dan tindakan' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Peran baru' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Riwayat perubahan' })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+
+    const infoButton = page.locator('#accessPermissionGroups .kj-access-permission-info').first();
+    await expect(infoButton).toBeVisible();
+    await infoButton.focus();
+    await expect(infoButton).toBeFocused();
+    await expect(page.locator('.tooltip.kj-access-permission-tooltip .tooltip-inner')).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    // Open Select2 AJAX account picker and verify empty search state
+    const select2Selection = page.locator('.kj-access-account-group .select2-selection--single');
+    await expect(select2Selection).toBeVisible();
+    const initialAccountsRequest = page.waitForResponse(response => {
+      const url = new URL(response.url());
+      return response.request().method() === 'GET'
+        && url.pathname.endsWith('/Access-Role-Api')
+        && url.searchParams.get('resource') === 'accounts'
+        && url.searchParams.get('workspace') === 'hrd';
+    });
+    await select2Selection.click();
+    const initialAccountsResponse = await initialAccountsRequest;
+    expect(initialAccountsResponse.status()).toBe(200);
+    expect(initialAccountsResponse.headers()['content-type'] || '').toContain('application/json');
+    const initialAccountsPayload = await initialAccountsResponse.json();
+    expect(initialAccountsPayload.status).toBe(true);
+    expect(initialAccountsPayload.data?.per_page).toBe(10);
+
+    const searchInput = page.locator('.select2-container--open .select2-search__field');
+    await expect(searchInput).toBeVisible();
+    const emptySearchRequest = page.waitForResponse(response => {
+      const url = new URL(response.url());
+      return response.request().method() === 'GET'
+        && url.pathname.endsWith('/Access-Role-Api')
+        && url.searchParams.get('resource') === 'accounts'
+        && url.searchParams.get('q') === 'ZZZ_TIDAK_ADA_99999';
+    });
+    await searchInput.fill('ZZZ_TIDAK_ADA_99999');
+    await emptySearchRequest;
+    await expect(page.locator('.select2-results__message')).toContainText('Akun tidak ditemukan.');
+    await page.keyboard.press('Escape');
+
+    // If fixture has an eligible HRIS account, verify select -> assign -> reload persistence -> revoke cleanup
+    const firstEligible = initialAccountsPayload.data?.items?.[0];
+    if (firstEligible && firstEligible.id) {
+      const targetQuery = firstEligible.nomorPekerja || firstEligible.nama;
+      await select2Selection.click();
+      const matchRequest = page.waitForResponse(response => {
+        const url = new URL(response.url());
+        return response.request().method() === 'GET'
+          && url.pathname.endsWith('/Access-Role-Api')
+          && url.searchParams.get('resource') === 'accounts'
+          && url.searchParams.get('q') === targetQuery;
+      });
+      await page.locator('.select2-container--open .select2-search__field').fill(targetQuery);
+      await matchRequest;
+      const option = page.locator('.select2-results__option').filter({ hasText: firstEligible.label }).first();
+      await expect(option).toBeVisible();
+      await option.click();
+
+      const assignResponsePromise = page.waitForResponse(response => {
+        const url = new URL(response.url());
+        return response.request().method() === 'POST' && url.pathname.endsWith('/Access-Account-Roles');
+      });
+      await page.locator('#accessAssignButton').click();
+      const assignResponse = await assignResponsePromise;
+      expect([200, 409]).toContain(assignResponse.status());
+
+      if (assignResponse.status() === 200) {
+        await expect(page.getByText('Peran berhasil diberikan kepada akun.')).toBeVisible();
+        await page.reload({ waitUntil: 'domcontentloaded' });
+        const reloadHrisPermissions = page.waitForResponse(response => {
+          const url = new URL(response.url());
+          return response.request().method() === 'GET'
+            && url.pathname.endsWith('/Access-Permission-Api')
+            && url.searchParams.get('workspace') === 'hrd';
+        });
+        await page.getByRole('tab', { name: 'HRIS' }).click();
+        await reloadHrisPermissions;
+        await expect(page.locator('#accessRefreshButton')).toBeEnabled();
+        await expect(page.locator('#accessAssignmentRows')).toContainText(firstEligible.nama);
+
+        // Cleanup assignment to keep fixture clean
+        const assignedRow = page.locator('#accessAssignmentRows tr', { hasText: firstEligible.nama }).first();
+        const revokeButton = assignedRow.getByRole('button', { name: /Cabut|Batalkan/ });
+        if (await revokeButton.count()) {
+          page.once('dialog', dialog => dialog.accept());
+          const revokeResponsePromise = page.waitForResponse(response => {
+            const url = new URL(response.url());
+            return response.request().method() === 'DELETE' && url.pathname.endsWith('/Access-Account-Roles');
+          });
+          await revokeButton.click();
+          const revokeResponse = await revokeResponsePromise;
+          expect(revokeResponse.status()).toBe(200);
+        }
+      }
+    }
+
+    // Mobile viewport check without horizontal overflow
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expectNoHorizontalOverflow(page);
+    expect(runtimeErrors, 'Tab HRIS Role & Akses tidak boleh menghasilkan error JavaScript').toEqual([]);
   });
 });

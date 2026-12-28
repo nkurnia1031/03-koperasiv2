@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace app\HRD\Modules\Workspace\Controllers;
 
 use app\DB;
-use app\Access\AccessPermissionGate;
-use app\DemoReadinessCatalog;
 use app\HRD\Http\HrdController;
 use app\HRD\Http\HrdResponse;
 use app\HRD\Modules\Identity\Repositories\IdentityRepository;
@@ -14,7 +12,6 @@ use app\HRD\Modules\Identity\Services\EmployeeImpersonationService;
 use app\HRD\Modules\Identity\Services\RbacPermissionGate;
 use app\HRD\Modules\Workspace\Services\WorkspaceContext;
 use app\HRD\Modules\Workspace\Repositories\WorkspacePreferenceRepository;
-use app\HRD\Support\SessionAdmin;
 
 final class WorkspaceController extends HrdController
 {
@@ -30,14 +27,7 @@ final class WorkspaceController extends HrdController
 
     protected function pagePayload(mixed $request, array $session): array
     {
-        $admin = SessionAdmin::fromSession($session);
-
-        return [
-            'demoReadiness' => DemoReadinessCatalog::summary(
-                new AccessPermissionGate(DB::con()),
-                (int) ($admin->idAnggota ?? 0)
-            ),
-        ];
+        return [];
     }
 
     public function switchWorkspace(mixed $request = null, mixed $session = null, mixed $blade = null): HrdResponse

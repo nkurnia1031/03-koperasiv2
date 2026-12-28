@@ -1,0 +1,100 @@
+name: Deploy to panel.koperasi-ppt.com
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "development/**"
+      - "docs/**"
+      - "*.md"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-koperasi-prod
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v5
+
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Backup current production code
+        env:
+          DEPLOY_SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
+          DEPLOY_SSH_PORT: ${{ secrets.DEPLOY_SSH_PORT }}
+          DEPLOY_SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
+          SHORT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          ssh -i ~/.ssh/deploy_key -p "${DEPLOY_SSH_PORT}" \
+            -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts \
+            "${DEPLOY_SSH_USER}@${DEPLOY_SSH_HOST}" \
+            "SHORT_SHA='${SHORT_SHA:0:12}' bash -s" <<'EOF'
+          set -euo pipefail
+          STAMP="$(date -u +%Y%m%d-%H%M%S)"
+          BDIR="$HOME/deploy-backups/${STAMP}-pre-${SHORT_SHA}"
+          mkdir -p "$BDIR"
+          cd "$HOME/public_html/panel.koperasi-ppt.com"
+          tar -czf "$BDIR/code-backup.tar.gz" app assets db router views index.php env.php phinx.php bank.json
+          # Retain last 10 automatic backups
+          ls -1dt "$HOME"/deploy-backups/20*-pre-* 2>/dev/null | tail -n +11 | xargs -r rm -rf
+          echo "Backup created: $BDIR/code-backup.tar.gz"
+          EOF
+
+      - name: Sync production files via rsync over SSH
+        env:
+          DEPLOY_SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
+          DEPLOY_SSH_PORT: ${{ secrets.DEPLOY_SSH_PORT }}
+          DEPLOY_SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
+        run: |
+          set -euo pipefail
+          RSYNC_SSH="ssh -i ~/.ssh/deploy_key -p ${DEPLOY_SSH_PORT} -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts"
+          REMOTE="${DEPLOY_SSH_USER}@${DEPLOY_SSH_HOST}:/home/${DEPLOY_SSH_USER}/public_html/panel.koperasi-ppt.com"
+          for dir in app assets db router views; do
+            rsync -az --checksum -e "$RSYNC_SSH" "${dir}/" "${REMOTE}/${dir}/"
+          done
+          rsync -az --checksum -e "$RSYNC_SSH" \
+            index.php env.php phinx.php bank.json favicon.svg composer.json composer.lock LICENSE LICENSE.txt \
+            "${REMOTE}/"
+
+      - name: Clear Blade cache and verify live HTTP 200
+        env:
+          DEPLOY_SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
+          DEPLOY_SSH_PORT: ${{ secrets.DEPLOY_SSH_PORT }}
+          DEPLOY_SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
+        run: |
+          set -euo pipefail
+          ssh -i ~/.ssh/deploy_key -p "${DEPLOY_SSH_PORT}" \
+            -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts \
+            "${DEPLOY_SSH_USER}@${DEPLOY_SSH_HOST}" <<'EOF'
+          set -euo pipefail
+          cd "$HOME/public_html/panel.koperasi-ppt.com"
+          find cache -maxdepth 1 -type f -name '*.php' -delete 2>/dev/null || true
+          php -l index.php
+          php -l app/HRD/Modules/Payroll/Controllers/PayrollController.php
+          EOF
+          STATUS="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 https://panel.koperasi-ppt.com/)"
+          echo "Live HTTP status: $STATUS"
+          if [ "$STATUS" != "200" ] && [ "$STATUS" != "302" ]; then
+            echo "Unexpected HTTP status: $STATUS" >&2
+            exit 1
+          fi

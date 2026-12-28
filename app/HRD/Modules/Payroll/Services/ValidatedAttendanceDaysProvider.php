@@ -29,10 +29,10 @@ final class ValidatedAttendanceDaysProvider implements PayrollQuantitySourceProv
             $rows = $this->connection->run(
                 "SELECT a.id attendance_id,a.work_date,COALESCE(a.effective_work_minutes,a.work_minutes,0) work_minutes,r.reviewed_at
                  FROM hr_attendances a
-                 JOIN hr_attendance_reviews r ON r.attendance_id=a.id AND r.validity_status='accepted'
+                 LEFT JOIN hr_attendance_reviews r ON r.attendance_id=a.id
                  WHERE a.employee_id=? AND a.work_date BETWEEN ? AND ?
                    AND COALESCE(a.effective_work_minutes,a.work_minutes,0)>0
-                   AND (r.reviewed_at IS NULL OR r.reviewed_at<=?)
+                   AND COALESCE(r.validity_status,'accepted')='accepted'
                    AND NOT EXISTS (
                        SELECT 1 FROM hr_business_trips bt
                        WHERE bt.employee_id=a.employee_id AND bt.status IN ('approved','ongoing','awaiting_settlement','completed','settled')
@@ -57,8 +57,7 @@ final class ValidatedAttendanceDaysProvider implements PayrollQuantitySourceProv
                  ORDER BY a.work_date,a.id",
                 $context->employeeId,
                 $context->periodStart,
-                $to,
-                $cutoff
+                $to
             ) ?: [];
         }
 

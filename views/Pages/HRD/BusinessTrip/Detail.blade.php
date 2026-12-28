@@ -14,18 +14,31 @@
     $tripStatus = (string) ($trip->status ?? '');
     $settlementStatus = (string) ($settlement->status ?? '');
     $statusLabels = [
-        'draft' => 'Draft',
-        'submitted' => 'Dikirim',
-        'in_approval' => 'Menunggu approval',
+        'draft' => 'Draf',
+        'submitted' => 'Menunggu Persetujuan',
+        'in_approval' => 'Menunggu Persetujuan',
+        'pending_approval' => 'Menunggu Persetujuan',
         'approved' => 'Disetujui',
-        'ongoing' => 'Sedang berjalan',
-        'awaiting_settlement' => 'Menunggu settlement',
+        'ongoing' => 'Sedang Berlangsung',
+        'awaiting_settlement' => 'Menunggu Klaim / Deklarasi',
         'settled' => 'Selesai',
-        'returned' => 'Perlu perbaikan',
+        'completed' => 'Selesai',
+        'returned' => 'Perlu Perbaikan',
+        'rejected' => 'Ditolak',
         'cancelled' => 'Dibatalkan',
     ];
+    $settlementStatusLabels = [
+        '' => 'Belum diajukan',
+        'submitted' => 'Menunggu Verifikasi',
+        'returned' => 'Perlu Perbaikan',
+        'verified' => 'Terverifikasi',
+        'approved' => 'Terverifikasi',
+        'settled' => 'Selesai',
+        'posted' => 'Selesai',
+        'rejected' => 'Ditolak',
+    ];
     $statusLabel = $statusLabels[$tripStatus] ?? ($tripStatus !== '' ? $tripStatus : 'Belum tersedia');
-    $statusTone = in_array($tripStatus, ['approved', 'ongoing', 'settled'], true) ? 'success' : (in_array($tripStatus, ['returned', 'cancelled'], true) ? 'danger' : (in_array($tripStatus, ['in_approval', 'awaiting_settlement'], true) ? 'warning' : 'info'));
+    $statusTone = in_array($tripStatus, ['approved', 'ongoing', 'settled', 'completed'], true) ? 'success' : (in_array($tripStatus, ['returned', 'rejected', 'cancelled'], true) ? 'danger' : (in_array($tripStatus, ['in_approval', 'pending_approval', 'submitted', 'awaiting_settlement'], true) ? 'warning' : 'info'));
     $dateLabel = static fn (mixed $value): string => $value ? date('d M Y', strtotime((string) $value)) : '-';
     $moneyLabel = static fn (mixed $value): string => 'Rp ' . number_format((float) ($value ?? 0), 0, ',', '.');
     $selected = static fn (mixed $actual, string $expected): string => (string) $actual === $expected ? ' selected' : '';
@@ -82,6 +95,7 @@
                     @if($settlement)
                         <a class="btn btn-light btn-sm" href="{{ $isManagement ? 'HRD-BusinessTrip-Verification-PrintSettlement' : 'HRD-BusinessTrip-PrintSettlement' }}?id={{ (int) $trip->id }}" target="_blank" rel="noopener">Cetak</a>
                     @endif
+                    <a class="btn btn-light border btn-sm" href="HRD-Guide-Detail?key=hrd-business-trip-reimburse"><i class="fas fa-book-open mr-1" aria-hidden="true"></i>Panduan</a>
                 </div>
             </aside>
         </header>
@@ -120,7 +134,7 @@
                     <dl class="bt-facts">
                         <div class="bt-fact"><dt>Nama</dt><dd>{{ $employee->nama ?? $trip->employee_name ?? '-' }}</dd></div>
                         <div class="bt-fact"><dt>Email</dt><dd>{{ $employee->email ?? $trip->employee_email ?? '-' }}</dd></div>
-                        <div class="bt-fact"><dt>Status settlement</dt><dd>{{ $statusLabels[$settlementStatus] ?? ($settlementStatus !== '' ? $settlementStatus : 'Belum diajukan') }}</dd></div>
+                        <div class="bt-fact"><dt>Status settlement</dt><dd>{{ $settlementStatusLabels[$settlementStatus] ?? ($settlementStatus !== '' ? $settlementStatus : 'Belum diajukan') }}</dd></div>
                         <div class="bt-fact"><dt>Dibuat</dt><dd>{{ $dateLabel($trip->created_at ?? null) }}</dd></div>
                     </dl>
                 </div>

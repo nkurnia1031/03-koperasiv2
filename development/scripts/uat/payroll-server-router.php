@@ -5,6 +5,7 @@ declare(strict_types=1);
 use app\DB;
 
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'Payroll56RequestScopePolicy.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'PayrollUatStaticAssetPolicy.php';
 
 $root = dirname(__DIR__, 3);
 $pageDebugEnabled = getenv('PAYROLL_UAT_CI') === '1' && getenv('PAYROLL_UAT_PAGE_DEBUG') === '1';
@@ -86,14 +87,7 @@ if (str_contains($requestPath, "\0") || str_contains($requestPath, '\\') || in_a
 }
 
 $relativePath = ltrim($requestPath, '/');
-$candidatePath = $relativePath === '' ? false : realpath($root . DIRECTORY_SEPARATOR . $relativePath);
-$isPublicAsset = str_starts_with($relativePath, 'assets/') || $relativePath === 'favicon.svg';
-$staticExtensions = ['css', 'gif', 'ico', 'jpeg', 'jpg', 'js', 'png', 'svg', 'ttf', 'webp', 'woff', 'woff2'];
-if ($isPublicAsset
-    && $candidatePath !== false
-    && is_file($candidatePath)
-    && str_starts_with($candidatePath, rtrim($root, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)
-    && in_array(strtolower(pathinfo($candidatePath, PATHINFO_EXTENSION)), $staticExtensions, true)) {
+if (PayrollUatStaticAssetPolicy::isAllowedPublicAsset($root, $relativePath)) {
     return false;
 }
 
@@ -103,6 +97,7 @@ try {
     foreach ([
         'APP_ENV', 'DB_DRIVER', 'DB_NAME', 'DB_USER', 'DB_PASS', 'DB_HOST', 'DB_PORT',
         'AUTH_BYPASS_LOGIN_CHALLENGES', 'HRD_DEMO_FIXTURES_ENABLED', 'PAYROLL_UAT_TARGET_SCHEMA', 'JWT_KEY',
+        'HRD_PRIVATE_STORAGE_PATH',
     ] as $environmentName) {
         $environmentValue = getenv($environmentName);
         if ($environmentValue !== false) {
@@ -189,7 +184,8 @@ function assertPayrollUatRequestScope(string $root): void
         || !Payroll56RequestScopePolicy::allowsPeriodStatus(
             $periodStatuses[0],
             is_string($authScope) ? $authScope : '',
-            getenv('PAYROLL_UAT_LIGHT_SMOKE') === '1'
+            getenv('PAYROLL_UAT_LIGHT_SMOKE') === '1',
+            getenv('HRIS_E2E_75') === '1'
         )) {
         throw new RuntimeException('The disposable payroll fixture is incomplete.');
     }

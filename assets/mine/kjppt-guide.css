@@ -2,10 +2,58 @@
 .guide-hero { border-left: 4px solid var(--kj-color-info); }
 .guide-card { transition: border-color var(--kj-motion-fast), box-shadow var(--kj-motion-fast), transform var(--kj-motion-fast); }
 .guide-card:hover { border-color: var(--kj-color-info); box-shadow: var(--kj-shadow-md); transform: translateY(-2px); }
+.guide-card__top { align-items: center; display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; }
 .guide-card__category { color: var(--kj-color-info-strong); font-size: var(--kj-font-size-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.guide-card__video-tag { align-items: center; background: var(--kj-color-info-soft); border-radius: var(--kj-radius-sm, 6px); color: var(--kj-color-info-strong); display: inline-flex; font-size: .75rem; font-weight: 600; gap: .35rem; padding: .2rem .5rem; }
 .guide-card__title { color: var(--kj-color-ink); font-size: var(--kj-font-size-lg); margin: var(--kj-space-3) 0 var(--kj-space-2); }
 .guide-breadcrumb { align-items: center; display: flex; gap: .6rem; color: var(--kj-color-muted); font-size: var(--kj-font-size-sm); }
 .guide-breadcrumb a { color: var(--kj-color-info-strong); }
+
+/* Seri Video Tutorial HRIS */
+.guide-video-hub { border-top: 3px solid var(--kj-color-info); }
+.guide-video-hub__header { align-items: flex-end; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; margin-bottom: var(--kj-space-4); }
+.guide-video-hub__layout { display: grid; gap: var(--kj-space-4); grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); align-items: start; }
+.guide-video-stage { background: #0f172a; border: 1px solid var(--kj-color-border); border-radius: var(--kj-radius-md); overflow: hidden; aspect-ratio: 16 / 9; width: 100%; }
+.guide-video-stage__player { display: block; height: 100%; width: 100%; background: #0f172a; }
+.guide-video-stage__meta { margin-top: var(--kj-space-3); }
+.guide-video-stage__badges { align-items: center; display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .5rem; }
+.guide-ep-code { background: var(--kj-color-info-strong); border-radius: var(--kj-radius-sm, 6px); color: #ffffff; display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .04em; padding: .2rem .55rem; }
+.guide-ep-babak { color: var(--kj-color-info-strong); font-size: var(--kj-font-size-xs); font-weight: 700; }
+.guide-ep-duration { color: var(--kj-color-muted); font-size: var(--kj-font-size-xs); font-weight: 600; }
+.guide-video-stage__title { color: var(--kj-color-ink); font-size: var(--kj-font-size-lg); font-weight: 700; margin: 0 0 .35rem; }
+.guide-video-stage__caption { color: var(--kj-color-muted); font-size: var(--kj-font-size-sm); margin: 0 0 var(--kj-space-3); }
+.guide-video-stage__actions { align-items: center; display: flex; flex-wrap: wrap; gap: .6rem; }
+.guide-video-error { background: #fff5f5; border: 1px solid #f5c2c7; border-radius: var(--kj-radius-md); color: #842029; font-size: var(--kj-font-size-sm); margin-top: .75rem; padding: .75rem 1rem; }
+
+.guide-playlist { background: var(--kj-color-canvas); border: 1px solid var(--kj-color-border); border-radius: var(--kj-radius-md); display: flex; flex-direction: column; overflow: hidden; }
+.guide-babak-tabs { background: #ffffff; border-bottom: 1px solid var(--kj-color-border); display: flex; flex-wrap: wrap; gap: .35rem; padding: .65rem; }
+.guide-babak-tab { background: transparent; border: 1px solid var(--kj-color-border); border-radius: var(--kj-radius-sm, 6px); color: var(--kj-color-ink); cursor: pointer; font-size: .8rem; font-weight: 600; min-height: 36px; padding: .35rem .65rem; transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+.guide-babak-tab:hover { background: var(--kj-color-info-soft); border-color: var(--kj-color-info); color: var(--kj-color-info-strong); }
+.guide-babak-tab.is-active { background: var(--kj-color-info-strong); border-color: var(--kj-color-info-strong); color: #ffffff; }
+.guide-babak-tab:focus-visible,
+.guide-episode-btn:focus-visible,
+.guide-detail-ep-btn:focus-visible { outline: 2px solid var(--kj-color-info-strong); outline-offset: 2px; }
+
+.guide-episode-list { display: flex; flex-direction: column; gap: .45rem; max-height: 430px; overflow-y: auto; padding: .65rem; }
+.guide-episode-btn { align-items: flex-start; background: #ffffff; border: 1px solid var(--kj-color-border); border-radius: var(--kj-radius-md); color: var(--kj-color-ink); cursor: pointer; display: flex; gap: .65rem; min-height: 54px; padding: .65rem .75rem; text-align: left; transition: border-color .15s ease, background-color .15s ease; width: 100%; }
+.guide-episode-btn:hover { border-color: var(--kj-color-info); background: #f8fbfc; }
+.guide-episode-btn.is-active { background: var(--kj-color-info-soft); border-color: var(--kj-color-info-strong); }
+.guide-episode-btn__code { background: var(--kj-color-canvas); border: 1px solid var(--kj-color-border); border-radius: var(--kj-radius-sm, 6px); color: var(--kj-color-ink); flex: 0 0 auto; font-size: .72rem; font-weight: 700; padding: .2rem .45rem; margin-top: .1rem; }
+.guide-episode-btn.is-active .guide-episode-btn__code { background: var(--kj-color-info-strong); border-color: var(--kj-color-info-strong); color: #ffffff; }
+.guide-episode-btn__body { min-width: 0; flex: 1 1 auto; }
+.guide-episode-btn__title { display: block; font-size: .875rem; font-weight: 600; line-height: 1.35; color: var(--kj-color-ink); }
+.guide-episode-btn__sub { color: var(--kj-color-muted); display: block; font-size: .75rem; margin-top: .15rem; }
+
+/* Detail page multi-episode strip */
+.guide-detail-playlist { border-top: 1px solid var(--kj-color-border); margin-top: var(--kj-space-4); padding-top: var(--kj-space-3); }
+.guide-detail-playlist__label { color: var(--kj-color-ink); font-size: var(--kj-font-size-sm); font-weight: 700; margin-bottom: .6rem; }
+.guide-detail-playlist__grid { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.guide-detail-ep-btn { align-items: flex-start; background: var(--kj-color-canvas); border: 1px solid var(--kj-color-border); border-radius: var(--kj-radius-md); color: var(--kj-color-ink); cursor: pointer; display: flex; flex-direction: column; gap: .25rem; min-height: 44px; padding: .65rem .8rem; text-align: left; transition: border-color .15s ease, background-color .15s ease; width: 100%; }
+.guide-detail-ep-btn:hover { border-color: var(--kj-color-info); background: #ffffff; }
+.guide-detail-ep-btn.is-active { background: var(--kj-color-info-soft); border-color: var(--kj-color-info-strong); }
+.guide-detail-ep-btn__top { align-items: center; display: flex; gap: .45rem; justify-content: space-between; width: 100%; }
+.guide-detail-ep-btn__title { font-size: .85rem; font-weight: 600; line-height: 1.35; }
+
 .guide-step .kj-panel__body { display: flex; gap: var(--kj-space-4); }
 .guide-step__number { align-items: center; background: var(--kj-color-info-soft); border-radius: 50%; color: var(--kj-color-brand); display: flex; flex: 0 0 2.5rem; font-weight: 700; height: 2.5rem; justify-content: center; }
 .guide-step__content { min-width: 0; width: 100%; }
@@ -21,6 +69,22 @@
 .guide-help__item h4 { color: var(--kj-color-ink); font-size: var(--kj-font-size-md); margin: 0 0 .35rem; }
 .guide-help__item p { color: var(--kj-color-muted); margin: 0; }
 .guide-next { border-left: 4px solid var(--kj-color-brand); }
-@media (prefers-reduced-motion: reduce) { .guide-card { transition: none; } }
-@media (max-width: 767.98px) { .guide-help__list { grid-template-columns: 1fr; } }
-@media (max-width: 575.98px) { .guide-step .kj-panel__body { gap: var(--kj-space-3); } .guide-step__number { flex-basis: 2rem; height: 2rem; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .guide-card,
+    .guide-babak-tab,
+    .guide-episode-btn,
+    .guide-detail-ep-btn { transition: none; }
+}
+@media (max-width: 991.98px) {
+    .guide-video-hub__layout { grid-template-columns: 1fr; }
+    .guide-episode-list { max-height: 360px; }
+}
+@media (max-width: 767.98px) {
+    .guide-help__list { grid-template-columns: 1fr; }
+}
+@media (max-width: 575.98px) {
+    .guide-step .kj-panel__body { gap: var(--kj-space-3); }
+    .guide-step__number { flex-basis: 2rem; height: 2rem; }
+    .guide-babak-tab { min-height: 44px; }
+}

@@ -31,9 +31,16 @@ final class BusinessTripRepository
     public function trips(int $employeeId): array
     {
         return $this->connection->run(
-            'SELECT t.*, s.status settlement_status, s.total_expense, s.payable_to_employee, s.refundable_by_employee
-             FROM hr_business_trips t LEFT JOIN hr_business_trip_settlements s ON s.trip_id=t.id
-             WHERE t.employee_id=? ORDER BY t.start_date DESC,t.id DESC LIMIT 100',
+            "SELECT t.*, s.status settlement_status, s.total_expense, s.payable_to_employee, s.refundable_by_employee,
+                    COALESCE(rp.payment_status, 'unpaid') reimbursement_payment_status,
+                    rp.paid_amount reimbursement_paid_amount,
+                    rp.paid_date reimbursement_paid_date,
+                    rp.transaction_reference reimbursement_transaction_reference,
+                    rp.paid_at reimbursement_paid_at
+             FROM hr_business_trips t
+             LEFT JOIN hr_business_trip_settlements s ON s.trip_id=t.id
+             LEFT JOIN hr_business_trip_reimbursement_payments rp ON rp.trip_id=t.id
+             WHERE t.employee_id=? ORDER BY t.start_date DESC,t.id DESC LIMIT 100",
             $employeeId
         ) ?: [];
     }
@@ -50,6 +57,11 @@ final class BusinessTripRepository
             "SELECT t.*, a.nama employee_name, e.idAnggota employee_account_id,
                     s.id settlement_id, s.status settlement_status, s.total_expense,
                     s.payable_to_employee, s.refundable_by_employee,
+                    COALESCE(rp.payment_status, 'unpaid') reimbursement_payment_status,
+                    rp.paid_amount reimbursement_paid_amount,
+                    rp.paid_date reimbursement_paid_date,
+                    rp.transaction_reference reimbursement_transaction_reference,
+                    rp.paid_at reimbursement_paid_at,
                     COALESCE(cp.manual_claim_total, 0) manual_claim_total,
                     r.current_sequence approval_sequence, r.status approval_status,
                     ws.approver_role_code approval_role, ws.action_label approval_label
@@ -57,6 +69,7 @@ final class BusinessTripRepository
              JOIN hr_employees e ON e.id=t.employee_id
              JOIN anggota a ON a.idAnggota=e.idAnggota
              LEFT JOIN hr_business_trip_settlements s ON s.trip_id=t.id
+             LEFT JOIN hr_business_trip_reimbursement_payments rp ON rp.trip_id=t.id
              LEFT JOIN (
                  SELECT trip_id, SUM(planned_amount) manual_claim_total
                  FROM hr_business_trip_cost_plans GROUP BY trip_id
@@ -96,6 +109,20 @@ final class BusinessTripRepository
             $sql .= ' FOR UPDATE';
         }
         return $this->first($this->connection->run($sql, $tripId));
+    }
+
+    public function reimbursementPayment(int $tripId): ?object
+    {
+        return $this->first($this->connection->run(
+            'SELECT p.id, p.trip_id, p.settlement_id, p.payment_status, p.paid_amount, p.paid_date,
+                    p.transaction_reference, p.note, p.paid_by, p.paid_at,
+                    p.proof_mime_type, p.proof_extension, p.proof_file_size,
+                    a.nama paid_by_name
+             FROM hr_business_trip_reimbursement_payments p
+             LEFT JOIN anggota a ON a.idAnggota = p.paid_by
+             WHERE p.trip_id = ? LIMIT 1',
+            $tripId
+        ));
     }
 
     public function expenses(int $settlementId): array

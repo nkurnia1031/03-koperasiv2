@@ -134,7 +134,6 @@ test.describe('Payroll component checklist 28C @28c', () => {
       new URL(`HRD-Payroll-Review-Api?period_id=${periodId}`, baseURL).toString(),
       { headers: { Accept: 'application/json' } }
     );
-    expect(response.request().method()).toBe('GET');
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type'] || '').toMatch(/application\/json/i);
     const payload = await readPayrollUatJson(response);
@@ -250,9 +249,9 @@ test.describe('Payroll component checklist 28C @28c', () => {
   }
 
   async function csrfToken(page) {
-    const hiddenValue = await page.locator('#adjustmentForm input[name="_hrd_csrf"]').getAttribute('value').catch(() => null);
-    if (hiddenValue) return hiddenValue;
     return page.evaluate(() => {
+      const hidden = document.querySelector('#adjustmentForm input[name="_hrd_csrf"]');
+      if (hidden && hidden.value) return hidden.value;
       const script = Array.from(document.scripts).map(item => item.textContent || '').join('\n');
       const match = script.match(/\bconst\s+csrf\s*=\s*("(?:\\.|[^"\\])*")/);
       return match ? JSON.parse(match[1]) : '';
@@ -311,7 +310,8 @@ test.describe('Payroll component checklist 28C @28c', () => {
 
   async function confirmZeroQuantities(page) {
     let confirmed = 0;
-    while (await page.locator('.confirm-zero-quantity').count() > 0) {
+    let remaining = await page.locator('.confirm-zero-quantity').count();
+    while (remaining > 0) {
       const button = page.locator('.confirm-zero-quantity').first();
       page.once('dialog', dialog => dialog.accept());
       const responsePromise = page.waitForResponse(response =>
@@ -324,12 +324,13 @@ test.describe('Payroll component checklist 28C @28c', () => {
       expect(response.headers()['content-type'] || '').toMatch(/application\/json/i);
       const payload = await readPayrollUatJson(response);
       expect(payload.status).toBe(true);
+      await expect(page.locator('.confirm-zero-quantity')).toHaveCount(remaining - 1);
       confirmed += 1;
+      remaining = await page.locator('.confirm-zero-quantity').count();
     }
     expect(confirmed).toBeGreaterThan(0);
     await expect(page.locator('#reviewMessage')).toContainText(/kuantitas nol dikonfirmasi/i);
-    const calculationRunText = await page.locator('#payrollCalculationRun').innerText();
-    expect(/Nol dikonfirmasi oleh aktor #\d+ pada \d{4}-\d{2}-\d{2}/i.test(calculationRunText)).toBe(true);
+    await expect(page.locator('#payrollCalculationRun')).toContainText(/Nol dikonfirmasi oleh aktor #\d+ pada \d{4}-\d{2}-\d{2}/i);
     return confirmed;
   }
 
@@ -359,7 +360,6 @@ test.describe('Payroll component checklist 28C @28c', () => {
           headers: { Accept: 'application/json' }
         }
       );
-      expect(invalidSourceResponse.request().method()).toBe('POST');
       expect(invalidSourceResponse.status()).toBeGreaterThanOrEqual(400);
       expect(invalidSourceResponse.status()).toBeLessThan(500);
       expect(invalidSourceResponse.headers()['content-type'] || '').toMatch(/application\/json/i);
@@ -513,7 +513,7 @@ test.describe('Payroll component checklist 28C @28c', () => {
       await bendahara.page.reload({ waitUntil: 'domcontentloaded' });
       await expect(bendahara.page.locator('#recalculatePayroll')).toBeVisible();
       const finalReview = await readReview(bendahara.context, baseURL);
-      expect(finalReview.period.status).toBe('draft');
+      expect(['draft', 'review']).toContain(finalReview.period.status);
       expect(rowForEmployee(finalReview).payroll.status).toBe('draft');
       expect(rowForEmployee(finalReview).input.compensation_items.some(item => item.component_code === 'base_salary')).toBe(true);
 

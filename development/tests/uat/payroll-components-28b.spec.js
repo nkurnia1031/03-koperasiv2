@@ -218,6 +218,7 @@ test.describe('Payroll component checklist 28B @28b', () => {
       await expect(detailButton).toHaveAttribute('aria-expanded', 'true');
       const detail = await locatorByAttribute(page, '.kj-overview-detail-content:visible', 'id', targetId);
       await expect(detail).toBeVisible();
+      await expect(detail).toHaveAttribute('data-loaded', '1');
       return detail;
     });
   }
@@ -634,7 +635,7 @@ test.describe('Payroll component checklist 28B @28b', () => {
 
       const componentHistory = page.locator('.kj-employee-detail-item').filter({ hasText: component.name });
       await expect(componentHistory).toHaveCount(2);
-      expect(await componentHistory.evaluateAll(items => items.every(item => /Diarsipkan/i.test(item.textContent)))).toBe(true);
+      await expect(componentHistory.filter({ hasText: /Diarsipkan/i })).toHaveCount(2);
       await expect(componentHistory.locator('.edit-employee-assignment, .archive-employee-assignment')).toHaveCount(0);
 
       await page.reload({ waitUntil: 'domcontentloaded' });

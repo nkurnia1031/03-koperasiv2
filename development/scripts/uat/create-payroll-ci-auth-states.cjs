@@ -20,11 +20,23 @@ const stateFilesByScope = {
     bendahara: 'payroll-28c-bendahara.json',
     denied: 'payroll-28c-employee-denied.json'
   },
+  '28d': {
+    admin: 'payroll-28d-admin.json',
+    bendahara: 'payroll-28d-bendahara.json',
+    denied: 'payroll-28d-employee-denied.json'
+  },
   '56': {
     admin: 'payroll-56-admin.json',
     bendahara: 'payroll-56-bendahara.json',
     denied: 'payroll-56-employee.json',
     pimpinan: 'payroll-56-pimpinan.json'
+  },
+  '75': {
+    admin: 'hris-75-admin.json',
+    bendahara: 'hris-75-bendahara.json',
+    denied: 'hris-75-employee.json',
+    pimpinan: 'hris-75-pimpinan.json',
+    auditor: 'hris-75-auditor.json'
   }
 };
 const stateFiles = stateFilesByScope[authScope];
@@ -52,6 +64,12 @@ const identities = [
     password: process.env.PAYROLL_UAT_PIMPINAN_PASSWORD,
     environmentPath: 'PAYROLL_UAT_PIMPINAN_AUTH_FILE',
     file: stateFiles.pimpinan
+  }] : []),
+  ...(stateFiles?.auditor ? [{
+    username: process.env.PAYROLL_UAT_AUDITOR_LOGIN,
+    password: process.env.PAYROLL_UAT_AUDITOR_PASSWORD,
+    environmentPath: 'PAYROLL_UAT_AUDITOR_AUTH_FILE',
+    file: stateFiles.auditor
   }] : [])
 ];
 

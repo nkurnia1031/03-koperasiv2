@@ -96,7 +96,7 @@
                                             @foreach ($whitelist['entries'] as $entry)
                                                 <tr>
                                                     <td>{{ $entry['nomorPekerja'] ?? '' }}</td>
-                                                    <td>{{ !($entry['is_active'] ?? false) ? 'Dicabut' : (($entry['account_active'] ?? false) ? 'Aktif' : 'Tidak efektif — akun nonaktif atau belum terhubung') }}</td>
+                                                    <td>{{ !($entry['is_active'] ?? false) ? 'Dicabut' : (($entry['account_active'] ?? false) ? 'Aktif' : 'Tidak efektif, akun nonaktif atau belum terhubung') }}</td>
                                                     <td>{{ ($entry['account_active'] ?? false) ? 'Terhubung ke akun aktif' : (($entry['account_linked'] ?? false) ? 'Akun terhubung tetapi nonaktif' : 'Belum terhubung ke akun dengan nomor yang sama') }}</td>
                                                     <td>{{ ($entry['is_active'] ?? false) ? ($entry['created_at'] ?? '-') : ($entry['revoked_at'] ?? '-') }}</td>
                                                 </tr>
@@ -177,7 +177,7 @@
                             <div class="alert alert-danger" role="alert" aria-live="assertive">
                                 <strong>Import dihentikan sebelum perubahan.</strong> Koreksi konflik workbook/database berikut, lalu unggah ulang.
                                 @if (!empty($result['conflicts']))
-                                    <ul class="mb-0 mt-2">@foreach ($result['conflicts'] as $conflict)<li><code>{{ $conflict['code'] ?? 'conflict' }}</code> — baris {{ implode(', ', $conflict['rows'] ?? []) }}</li>@endforeach</ul>
+                                    <ul class="mb-0 mt-2">@foreach ($result['conflicts'] as $conflict)<li><code>{{ $conflict['code'] ?? 'conflict' }}</code>: baris {{ implode(', ', $conflict['rows'] ?? []) }}</li>@endforeach</ul>
                                 @else
                                     <p class="mb-0 mt-1">Workbook tidak dapat diproses.</p>
                                 @endif

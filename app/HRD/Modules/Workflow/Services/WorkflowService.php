@@ -65,7 +65,7 @@ final class WorkflowService
             $payload = ['request_id' => $requestId, 'entity_type' => $entityType, 'entity_id' => $entityId, 'requester_id' => $requesterId];
             $this->audit($requesterId, 'hr.approval.submitted', $entityType, $entityId, $correlationId, null, $payload, $now);
             $this->outbox('hr.approval.submitted', $entityType, $entityId, $correlationId, $payload, $now);
-            $this->notifyRoles([$definition->approver_role_code], 'approval.submitted', 'Approval baru menunggu tindakan', "Pengajuan {$entityType} #{$entityId} menunggu persetujuan Anda.", 'HRD-Approval', $payload, $now);
+            $this->notifyRoles(WorkflowRepository::parseRoles((string) $definition->approver_role_code), 'approval.submitted', 'Approval baru menunggu tindakan', "Pengajuan {$entityType} #{$entityId} menunggu persetujuan Anda.", 'HRD-Approval', $payload, $now);
             return $requestId;
         });
     }
@@ -211,7 +211,15 @@ final class WorkflowService
                 throw new HrConflictException('Entity approval berubah saat keputusan dimulai. Muat ulang lalu coba lagi.');
             }
             if ((int) $request->requester_id === $actorId) throw new HrAuthorizationException('Pembuat pengajuan tidak boleh menyetujui pengajuannya sendiri.');
-            if (!$this->roleAuthorization->allowsRole($actorId, (string) $request->approver_role_code)) throw new HrAuthorizationException('Anda tidak memiliki role untuk memutuskan langkah approval ini.');
+            $allowedStepRoles = WorkflowRepository::parseRoles((string) $request->approver_role_code);
+            $actorAllowed = false;
+            foreach ($allowedStepRoles as $roleCode) {
+                if ($this->roleAuthorization->allowsRole($actorId, $roleCode)) {
+                    $actorAllowed = true;
+                    break;
+                }
+            }
+            if (!$actorAllowed) throw new HrAuthorizationException('Anda tidak memiliki role untuk memutuskan langkah approval ini.');
 
             $before = ['status' => $request->status, 'current_sequence' => (int) $request->current_sequence];
             $now = date('Y-m-d H:i:s');
@@ -226,7 +234,7 @@ final class WorkflowService
                 $event = 'hr.approval.approved';
                 $after = ['status' => 'in_progress', 'current_sequence' => (int) $next->sequence_no];
                 $payload = ['request_id' => $requestId, 'entity_type' => $request->entity_type, 'entity_id' => (int) $request->entity_id, 'actor_id' => $actorId, 'decision' => $decision, 'next_sequence' => (int) $next->sequence_no];
-                $this->notifyRoles([(string) $next->approver_role_code], 'approval.next', 'Approval berikutnya tersedia', "Pengajuan {$request->entity_type} #{$request->entity_id} membutuhkan tindakan Anda.", 'HRD-Approval', $payload, $now);
+                $this->notifyRoles(WorkflowRepository::parseRoles((string) $next->approver_role_code), 'approval.next', 'Approval berikutnya tersedia', "Pengajuan {$request->entity_type} #{$request->entity_id} membutuhkan tindakan Anda.", 'HRD-Approval', $payload, $now);
             } else {
                 $status = $decision === 'approved' ? 'approved' : ($decision === 'rejected' ? 'rejected' : 'returned');
                 $this->connection->update('hr_approval_requests', ['status' => $status, 'completed_at' => $now], ['id' => $requestId]);

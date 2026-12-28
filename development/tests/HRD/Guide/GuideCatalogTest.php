@@ -13,7 +13,7 @@ final class GuideCatalogTest extends TestCase
     {
         $guides = GuideCatalog::all();
         self::assertNotEmpty($guides);
-        self::assertCount(12, $guides);
+        self::assertCount(19, $guides);
         self::assertCount(count($guides), array_unique(array_column($guides, 'id')));
 
         $expectedIds = [
@@ -24,7 +24,14 @@ final class GuideCatalogTest extends TestCase
             'hrd-leave',
             'hrd-overtime',
             'hrd-business-trip',
+            'hrd-business-trip-reimburse',
+            'hrd-payroll-workflow',
             'hrd-payroll-calendar',
+            'hrd-master-data',
+            'hrd-ess',
+            'hrd-reporting',
+            'hrd-approval-notifications',
+            'hrd-access-roles',
             'coop-umrah-simulation',
             'coop-surat-kuasa',
             'coop-shu',
@@ -66,8 +73,12 @@ final class GuideCatalogTest extends TestCase
         self::assertSame('hrd-overtime', $overtime[0]['id']);
 
         $trip = GuideCatalog::search('dinas', 'Pengajuan');
-        self::assertCount(1, $trip);
-        self::assertSame('hrd-business-trip', $trip[0]['id']);
+        self::assertCount(2, $trip);
+        self::assertSame(['hrd-business-trip', 'hrd-business-trip-reimburse'], array_column($trip, 'id'));
+
+        $workflow = GuideCatalog::search('alur payroll', 'Payroll');
+        self::assertCount(1, $workflow);
+        self::assertSame('hrd-payroll-workflow', $workflow[0]['id']);
 
         $calendar = GuideCatalog::search('kalender', 'Payroll');
         self::assertCount(1, $calendar);
@@ -185,5 +196,104 @@ final class GuideCatalogTest extends TestCase
         $text = json_encode($shu, JSON_UNESCAPED_UNICODE);
         self::assertIsString($text);
         self::assertStringContainsString('belum tersedia', strtolower($text));
+    }
+
+    public function testPublishedGuideVideosExistAndAreConfigured(): void
+    {
+        $projectRoot = dirname(__DIR__, 4);
+        $expectedVideos = [
+            'hrd-overtime' => 'assets/guides/hrd-overtime/panduan-lembur.mp4',
+            'hrd-business-trip' => 'assets/guides/hrd-business-trip/panduan-perjalanan-dinas.mp4',
+            'hrd-business-trip-reimburse' => 'assets/guides/hrd-business-trip/panduan-perjalanan-dinas.mp4',
+            'hrd-payroll-workflow' => 'assets/guides/hrd-payroll-workflow/panduan-payroll.mp4',
+            'hrd-payroll-calendar' => 'assets/guides/hrd-payroll-workflow/panduan-payroll.mp4',
+        ];
+
+        $foundVideos = [];
+        foreach (GuideCatalog::all() as $guide) {
+            if (empty($guide['video'])) {
+                continue;
+            }
+            $video = $guide['video'];
+            self::assertIsArray($video, $guide['id']);
+            self::assertNotEmpty($video['src'] ?? '', $guide['id']);
+            self::assertNotEmpty($video['title'] ?? '', $guide['id']);
+            self::assertNotEmpty($video['caption'] ?? '', $guide['id']);
+
+            $assetPath = $projectRoot . '/' . $video['src'];
+            self::assertFileExists($assetPath, (string) $video['src']);
+            self::assertGreaterThan(0, filesize($assetPath), (string) $video['src']);
+            $foundVideos[$guide['id']] = $video['src'];
+        }
+
+        foreach ($expectedVideos as $guideId => $expectedRelativePath) {
+            self::assertSame($expectedRelativePath, $foundVideos[$guideId] ?? null, $guideId);
+        }
+    }
+
+    public function testGuideDetailViewDoesNotRenderStepScreenshots(): void
+    {
+        $detailView = (string) file_get_contents(dirname(__DIR__, 4) . '/views/Pages/HRD/Guide/Detail.blade.php');
+        self::assertStringNotContainsString('guide-step__figure', $detailView);
+        self::assertStringNotContainsString('guide-step__image', $detailView);
+        self::assertStringContainsString('<video', $detailView);
+        self::assertStringContainsString('guide-step__result', $detailView);
+    }
+
+    public function testOvertimeGuideCoversFullFivePovWorkflowWithDummyUseCase(): void
+    {
+        $overtime = GuideCatalog::find('hrd-overtime');
+        $this->assertGuideContains($overtime, 8, [
+            'Rina Wulandari',
+            'OVT-20261209-001',
+            'Manager SDM',
+            'Bendahara I/II',
+            'Ketua / Admin',
+            'Manajemen Lembur',
+        ]);
+    }
+
+    public function testBusinessTripGuideCoversEndToEndWorkflowWithDummyUseCase(): void
+    {
+        $trip = GuideCatalog::find('hrd-business-trip');
+        $this->assertGuideContains($trip, 7, [
+            'Rina Wulandari',
+            'BT-20261209-001',
+            'Audit Cabang Dumai',
+            'Admin HRD',
+            'Bendahara',
+            'Ketua',
+            'Pembayaran Reimbursement',
+        ]);
+    }
+
+    public function testPayrollGuideCoversEndToEndWorkflowWithDummyUseCase(): void
+    {
+        $payroll = GuideCatalog::find('hrd-payroll-workflow');
+        $this->assertGuideContains($payroll, 7, [
+            'Rina Wulandari',
+            'PAY-2026-12',
+            '25/01/2027',
+            'Kalender Payroll',
+            'Adjustment Satu Periode',
+            'Bendahara',
+            'Ketua',
+            'Gate Kesiapan Produksi',
+            'Pembayaran Payroll',
+            'Slip Gaji Saya',
+        ]);
+    }
+
+    /** @param list<string> $expectedSubstrings */
+    private function assertGuideContains(?array $guide, int $expectedStepCount, array $expectedSubstrings): void
+    {
+        self::assertIsArray($guide);
+        self::assertCount($expectedStepCount, $guide['steps']);
+
+        $payload = json_encode($guide, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        self::assertIsString($payload);
+        foreach ($expectedSubstrings as $expected) {
+            self::assertStringContainsString($expected, $payload);
+        }
     }
 }

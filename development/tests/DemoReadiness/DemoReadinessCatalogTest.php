@@ -51,6 +51,41 @@ final class DemoReadinessCatalogTest extends TestCase
         self::assertStringNotContainsString('fixture', strtolower($publicCopy));
         self::assertStringContainsString('Anda dapat', $publicCopy);
     }
+
+    public function testReadinessPanelLivesOnMigrationWebOnlyAndRemovesLegacyDemoBannerWording(): void
+    {
+        $root = dirname(__DIR__, 3);
+        $coopDashboard = (string) file_get_contents($root . '/views/Pages/Dashboard/Index.blade.php');
+        $hrdDashboard = (string) file_get_contents($root . '/views/Pages/HRD/Workspace/Dashboard.blade.php');
+        $migrationWeb = (string) file_get_contents($root . '/views/Pages/Migration/Web.blade.php');
+
+        self::assertStringNotContainsString('Komponen.DemoReadiness', $coopDashboard);
+        self::assertStringNotContainsString('Komponen.DemoReadiness', $hrdDashboard);
+        self::assertStringContainsString("@include('Komponen.DemoReadiness')", $migrationWeb);
+
+        $cacheDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'demo-readiness-' . bin2hex(random_bytes(4));
+        mkdir($cacheDir, 0777, true);
+        try {
+            $blade = new \eftec\bladeone\BladeOne($root . DIRECTORY_SEPARATOR . 'views', $cacheDir, \eftec\bladeone\BladeOne::MODE_DEBUG);
+            $summary = DemoReadinessCatalog::summary(new DemoReadinessPermissionGate(['hrd.demo.readiness.view' => true]), 1);
+            $rendered = $blade->run('Komponen.DemoReadiness', ['demoReadiness' => $summary]);
+
+            self::assertStringNotContainsString('Demo masih dalam tahap penyempurnaan', $rendered);
+            self::assertStringContainsString('Status kesiapan modul (catatan rilis)', $rendered);
+            self::assertStringContainsString('Release Gate #54', $rendered);
+            self::assertStringContainsString('Diperbarui ' . $summary['updated_at'], $rendered);
+
+            $emptyRendered = trim($blade->run('Komponen.DemoReadiness', ['demoReadiness' => DemoReadinessCatalog::emptySummary()]));
+            self::assertSame('', $emptyRendered);
+        } finally {
+            foreach (scandir($cacheDir) ?: [] as $file) {
+                if ($file !== '.' && $file !== '..') {
+                    @unlink($cacheDir . DIRECTORY_SEPARATOR . $file);
+                }
+            }
+            @rmdir($cacheDir);
+        }
+    }
 }
 
 final class DemoReadinessPermissionGate implements PermissionGate
