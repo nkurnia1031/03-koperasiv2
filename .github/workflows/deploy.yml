@@ -19,7 +19,7 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Checkout main
         uses: actions/checkout@v5
@@ -47,17 +47,30 @@ jobs:
           set -euo pipefail
           ssh -i ~/.ssh/deploy_key -p "${DEPLOY_SSH_PORT}" \
             -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts \
+            -o ConnectTimeout=30 -o ServerAliveInterval=20 -o ServerAliveCountMax=6 \
             "${DEPLOY_SSH_USER}@${DEPLOY_SSH_HOST}" \
             "SHORT_SHA='${SHORT_SHA:0:12}' bash -s" <<'EOF'
           set -euo pipefail
+          echo "[backup] connected at $(date -u +%H:%M:%S)"
+          # Retain last 9 backups before creating the new one (max 10 total)
+          (ls -1dt "$HOME"/deploy-backups/20*-pre-* 2>/dev/null || true) | tail -n +10 | xargs -r rm -rf
           STAMP="$(date -u +%Y%m%d-%H%M%S)"
           BDIR="$HOME/deploy-backups/${STAMP}-pre-${SHORT_SHA}"
           mkdir -p "$BDIR"
           cd "$HOME/public_html/panel.koperasi-ppt.com"
-          tar -czf "$BDIR/code-backup.tar.gz" app assets db router views index.php env.php phinx.php bank.json
-          # Retain last 10 automatic backups
-          ls -1dt "$HOME"/deploy-backups/20*-pre-* 2>/dev/null | tail -n +11 | xargs -r rm -rf
-          echo "Backup created: $BDIR/code-backup.tar.gz"
+          tar \
+            --exclude='assets/guides' \
+            --exclude='assets/vendor' \
+            --exclude='assets/css/vendor' \
+            --exclude='assets/mine/fontawesome-free' \
+            --exclude='assets/mine/summernote-*' \
+            --exclude='db/GeoLite2-*.mmdb' \
+            --exclude='*.mp4' \
+            --exclude='*.zip' \
+            -cf - app assets db router views index.php env.php phinx.php bank.json \
+            | gzip -1 > "$BDIR/code-backup.tar.gz"
+          SIZE="$(du -h "$BDIR/code-backup.tar.gz" | cut -f1)"
+          echo "Backup created: $BDIR/code-backup.tar.gz (${SIZE}) at $(date -u +%H:%M:%S)"
           EOF
 
       - name: Sync production files via rsync over SSH
@@ -67,12 +80,14 @@ jobs:
           DEPLOY_SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
         run: |
           set -euo pipefail
-          RSYNC_SSH="ssh -i ~/.ssh/deploy_key -p ${DEPLOY_SSH_PORT} -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts"
+          RSYNC_SSH="ssh -i ~/.ssh/deploy_key -p ${DEPLOY_SSH_PORT} -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts -o ConnectTimeout=30 -o ServerAliveInterval=20 -o ServerAliveCountMax=6"
           REMOTE="${DEPLOY_SSH_USER}@${DEPLOY_SSH_HOST}:/home/${DEPLOY_SSH_USER}/public_html/panel.koperasi-ppt.com"
           for dir in app assets db router views; do
-            rsync -az --checksum -e "$RSYNC_SSH" "${dir}/" "${REMOTE}/${dir}/"
+            echo "[sync] ${dir}/"
+            rsync -az --checksum --timeout=120 -e "$RSYNC_SSH" "${dir}/" "${REMOTE}/${dir}/"
           done
-          rsync -az --checksum -e "$RSYNC_SSH" \
+          echo "[sync] root files"
+          rsync -az --checksum --timeout=120 -e "$RSYNC_SSH" \
             index.php env.php phinx.php bank.json favicon.svg composer.json composer.lock LICENSE LICENSE.txt \
             "${REMOTE}/"
 
@@ -85,10 +100,11 @@ jobs:
           set -euo pipefail
           ssh -i ~/.ssh/deploy_key -p "${DEPLOY_SSH_PORT}" \
             -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts \
+            -o ConnectTimeout=30 -o ServerAliveInterval=20 -o ServerAliveCountMax=6 \
             "${DEPLOY_SSH_USER}@${DEPLOY_SSH_HOST}" <<'EOF'
           set -euo pipefail
           cd "$HOME/public_html/panel.koperasi-ppt.com"
-          find cache -maxdepth 1 -type f -name '*.php' -delete 2>/dev/null || true
+          find cache -maxdepth 1 -type f \( -name '*.php' -o -name '*.bladec' \) -delete 2>/dev/null || true
           php -l index.php
           php -l app/HRD/Modules/Payroll/Controllers/PayrollController.php
           EOF

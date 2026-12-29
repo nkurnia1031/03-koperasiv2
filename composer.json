@@ -7,7 +7,6 @@
         "tightenco/collect": "^9.52.0",
         "clancats/hydrahon": "^1.1",
         "eftec/bladeone": "^4.8",
-        "plasticbrain/php-flash-messages": "^1.0",
         "phpmailer/phpmailer": "^6.1",
         "box/spout": "^3.1",
         "loilo/fuse": "^6.6",
@@ -28,12 +27,18 @@
     "autoload": {
         "psr-4": {
             "app\\": "app/",
-            "router\\": "router/"
+            "router\\": "router/",
+            "Plasticbrain\\FlashMessages\\": "app/Support/Plasticbrain/"
         }
     },
     "autoload-dev": {
         "psr-4": {
             "Tests\\": "development/tests/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.2.0"
         }
     }
 }
