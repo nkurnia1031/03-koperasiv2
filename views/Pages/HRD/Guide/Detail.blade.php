@@ -104,7 +104,7 @@
 @endsection
 
 @section('css')
-<link rel="stylesheet" href="assets/mine/kjppt-guide.css">
+<link rel="stylesheet" href="assets/mine/kjppt-guide.css?v={{ is_file('assets/mine/kjppt-guide.css') ? filemtime('assets/mine/kjppt-guide.css') : '1' }}">
 @endsection
 
 @section('js')

@@ -172,14 +172,14 @@
     @yield('modal')
     @include('Layout.js')
     @if ($isHrdWorkspace)
-    <script src="assets/mine/kjppt-hris-ui.js"></script>
+    <script src="assets/mine/kjppt-hris-ui.js?v={{ is_file('assets/mine/kjppt-hris-ui.js') ? filemtime('assets/mine/kjppt-hris-ui.js') : '1' }}"></script>
     @endif
     @yield('js')
 
     <script src="assets/mine/simple-scrollbar.min.js?v={{ is_file('assets/mine/simple-scrollbar.min.js') ? filemtime('assets/mine/simple-scrollbar.min.js') : '1' }}"></script>
     @if ($isHrdWorkspace)
-    <script src="assets/mine/kjppt-ui.js"></script>
-    <script src="assets/mine/kjppt-hris-shell.js"></script>
+    <script src="assets/mine/kjppt-ui.js?v={{ is_file('assets/mine/kjppt-ui.js') ? filemtime('assets/mine/kjppt-ui.js') : '1' }}"></script>
+    <script src="assets/mine/kjppt-hris-shell.js?v={{ is_file('assets/mine/kjppt-hris-shell.js') ? filemtime('assets/mine/kjppt-hris-shell.js') : '1' }}"></script>
     <script>
     (function () {
         function normalizeQuantities(root) {
@@ -218,7 +218,7 @@
     </script>
     @endif
     @if (!$isHrdWorkspace)
-    <script src="assets/mine/kjppt-cooperative-shell.js"></script>
+    <script src="assets/mine/kjppt-cooperative-shell.js?v={{ is_file('assets/mine/kjppt-cooperative-shell.js') ? filemtime('assets/mine/kjppt-cooperative-shell.js') : '1' }}"></script>
     @endif
 </body>
 </html>
